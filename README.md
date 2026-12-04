@@ -8,6 +8,10 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 
 **Try it at [www.fournal.net](https://www.fournal.net).** On the first screen, type `NEW` to make an account, or `LOCAL` to keep your journal on your device only, with no account at all. Just curious? Type `TRY`: no email, no password, nothing saved. If you like what you wrote, press Esc and type `NEW`, `LOCAL` or `LOGIN` to keep it.
 
+## Why
+
+Fournal was born out of necessity. As a graduate student I needed a place for uninterrupted, focused writing: no feeds, no pings, no streaks. Just a quiet page that opens on today and saves by itself. Questions, ideas or bugs: [hello@fournal.net](mailto:hello@fournal.net).
+
 ## Privacy FAQ
 
 **Can the person who runs Fournal read my journal?**

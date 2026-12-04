@@ -404,6 +404,7 @@ async function cloudStep(v){
     if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
     if (t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','local'); line(); return localGreet(); }
     if (t.toUpperCase()==='FAQ'){ bootin.classList.add('wide'); line(); reflow(FAQ, colsIn(boot)-2).forEach(l=>line(l)); return; }
+    if (t.toUpperCase()==='ABOUT'){ bootin.classList.add('wide'); line(); reflow(ABOUT, Math.min(72, colsIn(boot)-2)).forEach(l=>line(l)); return; }
     if (t.toUpperCase()==='TRY'||t.toUpperCase()==='GUEST'){ signup=false; return startTry(); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
     email=t.toLowerCase();
@@ -995,6 +996,11 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  - In your browser's Network tab, saved entries start with enc1:",
  "  - Privacy policy: www.fournal.net/privacy",
  "  - Terms: www.fournal.net/terms",
+ "",
+ "Why does Fournal exist?",
+ "  It was born out of necessity. As a graduate student I needed a place",
+ "  for uninterrupted, focused writing: no feeds, no pings, just the page.",
+ "  Questions or ideas: hello@fournal.net",
  ""];
 /* narrow screens: re-wrap indented help text so it doesn't break mid-thought */
 function reflow(lines, W){
@@ -1006,7 +1012,7 @@ function reflow(lines, W){
     if (i0<2 || /\S {2,}\S/.test(l)) { if (l.length<=W) { out.push(l); continue; } }
     let words=l.trim().split(/\s+/), j=i+1;
     while (j<lines.length && lines[j].trim() && ind(lines[j])===h && h>=2 && !(h===i0 && /^\s*(\d+\.|-) /.test(lines[j]))) { words.push(...lines[j].trim().split(/\s+/)); j++; }
-    if (h<2 && j===i+1) { out.push(l); continue; }
+    if (h<2 && j===i+1 && l.length<=W) { out.push(l); continue; }
     const mk=(l.slice(i0).match(/^(\d+\.|-) /)||[''])[0].length, lead=l.slice(0,i0), hang=' '.repeat(Math.min(Math.max(h, i0+mk), Math.floor(W/3)));
     let cur=lead;
     for (const w of words){ if (cur.trim() && (cur+' '+w).length>W) { out.push(cur); cur=hang+w; } else cur+= cur.trim() ? ' '+w : w; }
@@ -1015,6 +1021,10 @@ function reflow(lines, W){
   return out;
 }
 function colsIn(el){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.cssText='visibility:hidden;position:absolute;white-space:pre'; document.body.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); return Math.max(24, Math.floor(el.clientWidth/(w||8))-1); }
+const ABOUT=['ABOUT FOURNAL','',
+ 'Fournal was born out of necessity. As a graduate student I needed a place for uninterrupted, focused writing: no feeds, no pings, no streaks. Just a quiet page that opens on today and saves by itself.','',
+ 'It is free and encrypted, and the code is public:','github.com/farazahmeds/fournal','',
+ 'Questions, ideas or bugs: hello@fournal.net',''];
 const HELP=['FOURNAL HELP','',
  'Every time you come in, you land on today\'s page, ready to type.',
  'It saves by itself. Press ESC for the command line, F1 for this help.',
@@ -1049,6 +1059,7 @@ const HELP=['FOURNAL HELP','',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
  '  FAQ              How your privacy works',
+ '  ABOUT            Why Fournal exists, and how to get in touch',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.','',
  'WHILE WRITING','',
@@ -1173,6 +1184,7 @@ async function run(v){
   if (!c) return closeCmd();
   if (c==='HELP'||c==='?'||c==='H') return show(HELP);
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
+  if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
   if (tryMode && (c==='BACKUP'||c==='RESTORE')) return show(['Drive backup needs an account or a LOCAL journal.','Type NEW or LOCAL to keep what you wrote first.']);
   if (c==='EXPORT') {
