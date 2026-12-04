@@ -63,6 +63,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
 
+<script src="config.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -93,50 +94,32 @@ function applyColor(n){
 try{ applyColor(localStorage.getItem('fournal:color')||'GREY'); }catch(e){ applyColor('GREY'); }
 
 /* ---------- storage ----------
-   Every keystroke lands in this browser at once (cache and offline fallback).
-   When Claude's per-person cloud store is available, entries also go there,
-   under data/users/<id>/..., which only that signed-in person can read.
-   A later hosted version swaps these few functions for its own API. */
-let db=null, uid=null;
+   Cloud mode (config.js holds Supabase keys): log in with email + password,
+   entries live in Postgres and row-level security lets each person read only
+   their own rows. Local mode (no keys): one password, this browser only.
+   Either way every keystroke is cached in this browser first. */
+const CFG = window.FOURNAL_CONFIG || {};
+let sb=null, uid=null, online=false;
 const ready = (async () => {
-  try {
-    for (let i=0; i<30 && !(window.claude && window.claude.use); i++) await new Promise(r=>setTimeout(r,100));
-    if (!window.claude || !window.claude.use) return;
-    const both = Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    const [d,u] = await Promise.race([both, new Promise(r=>setTimeout(()=>r([null,null]),10000))]);
-    const id = u ? await u.id() : null;
-    if (d && id) { db=d; uid=id; }
-  } catch (e) {}
-})();
-const lk = k => 'fournal:'+(uid||'local')+':'+k;
-const ls = {
-  get(k){ try { return JSON.parse(localStorage.getItem(lk(k))); } catch(e){ return null; } },
-  set(k,v){ try { localStorage.setItem(lk(k), JSON.stringify(v)); } catch(e){} },
-};
-const metaRef = () => db.doc('data/users/'+uid+'/meta');
-const entries = () => db.doc('data/users/'+uid+'/journal').collection('entries');
-
-async function getMeta(){
-  const local = ls.get('meta');
-  if (db) {
-    try {
-      const s = await metaRef().get();
-      if (s.exists) { const m=s.data(); ls.set('meta',m); return m; }
-      if (local) { metaRef().set(local).catch(()=>{}); }
-    } catch(e){}
-  }
-  return local;
-}
-async function setMeta(m){ ls.set('meta',m); if (db) { try { await metaRef().set(m); } catch(e){} } }
+  if (!CFG.supabaseUrl || !CFG.supabaseKey) return;
+  await new Promise((res,rej)=>{ const t=document.createElement('script'); t.src='vendor/supabase.js'; t.onload=res; t.onerror=rej; document.head.append(t); });
+  sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+})().catch(()=>{ line('Could not load the login library. Using this browser only.'); });
+const gget = k => { try { return JSON.parse(localStorage.getItem('fournal:'+k)); } catch(e){ return null; } };
+const gset = (k,v) => { try { localStorage.setItem('fournal:'+k, JSON.stringify(v)); } catch(e){} };
+const lk = k => (uid||'local')+':'+k;
+const ls = { get: k => gget(lk(k)), set: (k,v) => gset(lk(k),v) };
+const isNet = e => !e || e.status===0 || /fetch|network|timed? ?out/i.test(String(e.message||e.name||''));
 
 async function getEntry(k){
   let l = ls.get('e:'+k);
-  if (db) {
+  if (online) {
     try {
-      const s = await entries().doc(k).get();
-      if (s.exists) {
-        const c = s.data();
-        if (!l || (c.t||0) >= (l.t||0)) { l = {text:String(c.text||''), t:c.t||0}; ls.set('e:'+k,l); }
+      const {data,error} = await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
+      if (error) throw error;
+      if (data) {
+        const t = Date.parse(data.updated_at)||0;
+        if (!l || t >= (l.t||0)) { l = {text:String(data.body||''), t}; ls.set('e:'+k,l); }
         else l.push = true;
       } else if (l && l.text) l.push = true;
     } catch(e){}
@@ -144,23 +127,41 @@ async function getEntry(k){
   return l;
 }
 async function cloudPut(k,text){
-  if (!db) return false;
-  await entries().doc(k).set({text, t:Date.now(), words:words(text)});
+  if (!online) return false;
+  const {error} = await sb.from('entries').upsert({user_id:uid, day:k, body:text, words:words(text), updated_at:new Date().toISOString()});
+  if (error) throw error;
   return true;
 }
+function localKeys(prefix){
+  const out=[];
+  try { for (let i=0;i<localStorage.length;i++){ const key=localStorage.key(i); if (key && key.startsWith(prefix)) out.push(key); } } catch(e){}
+  return out;
+}
 async function list(){
-  const m = new Map();
-  try {
-    const p = lk('e:');
-    for (let i=0;i<localStorage.length;i++){ const key=localStorage.key(i);
-      if (key && key.startsWith(p)) { const v=JSON.parse(localStorage.getItem(key)); if (v && v.text) m.set(key.slice(p.length), words(v.text)); } }
-  } catch(e){}
-  if (db) { try { const s = await entries().get(); for (const d of s.docs){ const x=d.data()||{}; if (x.text) m.set(d.id, typeof x.words==='number'?x.words:words(x.text)); } } catch(e){} }
+  const m = new Map(), p='fournal:'+lk('e:');
+  for (const key of localKeys(p)){ const v=gget(key.slice(8)); if (v && v.text) m.set(key.slice(p.length), words(v.text)); }
+  if (online) { try { const {data} = await sb.from('entries').select('day,words'); for (const r of data||[]) if (r.words) m.set(String(r.day), r.words); } catch(e){} }
   return [...m].sort((a,b)=> a[0]<b[0]?1:-1);
 }
+/* entries written before logins existed (local mode) move to the account once */
+async function migrateLocal(){
+  if (!online || gget('migrated:'+uid)) return;
+  const p='fournal:local:e:', rows=[];
+  for (const key of localKeys(p)){ const v=gget(key.slice(8)); if (v && v.text) rows.push({user_id:uid, day:key.slice(p.length), body:v.text, words:words(v.text), updated_at:new Date(v.t||Date.now()).toISOString()}); }
+  if (rows.length){
+    const {data} = await sb.from('entries').select('day');
+    const have = new Set((data||[]).map(r=>String(r.day)));
+    const add = rows.filter(r=>!have.has(r.day));
+    if (add.length){ const {error} = await sb.from('entries').insert(add); if (error) return; line('Moved '+add.length+' entr'+(add.length===1?'y':'ies')+' from this browser into your account.'); }
+  }
+  gset('migrated:'+uid, true);
+}
+async function saveColor(name){
+  if (online) { try { await sb.from('settings').upsert({user_id:uid, color:name, updated_at:new Date().toISOString()}); } catch(e){} }
+  else if (!sb) { const m=gget('local:meta'); if (m) gset('local:meta', {...m, color:name}); }
+}
 
-/* ---------- password ----------
-   A gate, not encryption: see the note that came with this page. */
+/* ---------- password ---------- */
 async function hash(pw,salt){
   try {
     const enc=new TextEncoder();
@@ -169,19 +170,24 @@ async function hash(pw,salt){
     return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
   } catch(e){ let h=5381; for (const c of salt+pw) h=((h*33)^c.charCodeAt(0))>>>0; return 'x'+h; }
 }
+const newSalt = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 
 /* ---------- boot prompt ---------- */
-let mode='pw', first='', busy=false;
-let meta=null;
-const metaP = ready.then(getMeta).then(m => (meta=m));
-let todayP = metaP.then(()=>getEntry(today()));
-metaP.then(m => {
-  if (m && COLORS[m.color]) applyColor(m.color);
-  line(db ? 'Journal storage: cloud, private to your account' : 'Journal storage: this browser only');
-  if (!m && mode==='pw' && !busy) { line('No journal yet. Choose a password to start one.'); mode='new1'; pl.textContent='NEW PASSWORD: '; }
-});
-function line(s){ const d=document.createElement('div'); d.textContent=s||'\u00a0'; log.append(d); boot.scrollTop=1e9; }
-function renderKi(){ if (mode==='cmd') cv.textContent=' '+ki.value; else pv.textContent='*'.repeat(ki.value.length); }
+let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
+function line(s){ const d=document.createElement('div'); d.textContent=s||' '; log.append(d); boot.scrollTop=1e9; }
+function ask(m,label){ mode=m; pl.textContent=label; ki.type = m==='email' ? 'text' : 'password'; }
+function greet(){
+  if (sb) {
+    if (email) { line('User: '+email+'   (empty password = switch user)'); ask('pw','PASSWORD: '); }
+    else { line('Log in with your email. New here? Type NEW.'); ask('email','EMAIL: '); }
+  } else {
+    const m=gget('local:meta'); if (m && COLORS[m.color]) applyColor(m.color);
+    line('Journal storage: this browser only');
+    if (!m) { line('No journal yet. Choose a password to start one.'); ask('new1','NEW PASSWORD: '); }
+  }
+}
+ready.then(greet);
+function renderKi(){ if (mode==='cmd') cv.textContent=' '+ki.value; else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
@@ -195,33 +201,68 @@ document.addEventListener('keydown', e => {
 async function submit(v){
   if (mode==='cmd') return run(v.trim());
   if (busy) return; busy=true;
-  line(pl.textContent+'*'.repeat(v.length)); pl.parentNode.style.visibility='hidden';
-  try {
-    await metaP; const m = meta;
-    if (!m && mode==='pw') mode='new1';
-    if (mode==='new1'){
-      if (!v) line('Password cannot be empty.');
-      else { first=v; mode='new2'; pl.textContent='CONFIRM PASSWORD: '; }
-    } else if (mode==='new2'){
-      if (v!==first){ line('Passwords do not match. Try again.'); line(); mode='new1'; pl.textContent='NEW PASSWORD: '; }
-      else {
-        const salt=crypto.getRandomValues ? [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16)).join('') : String(Math.random());
-        meta={salt, h:await hash(v,salt), created:Date.now()}; await setMeta(meta);
-        first=''; return unlock();
-      }
-    } else {
-      if (await hash(v,m.salt)===m.h) return unlock();
-      line('Access denied.'); line();
-    }
-  } finally { busy=false; pl.parentNode.style.visibility=''; }
+  line(pl.textContent + (mode==='email' ? v : '*'.repeat(v.length))); pl.parentNode.style.visibility='hidden';
+  try { await ready; await (sb ? cloudStep(v) : localStep(v)); }
+  finally { busy=false; pl.parentNode.style.visibility=''; }
+}
+
+async function localStep(v){
+  const m=gget('local:meta');
+  if (!m && mode==='pw') mode='new1';
+  if (mode==='new1'){ if (!v) line('Password cannot be empty.'); else { first=v; ask('new2','CONFIRM PASSWORD: '); } }
+  else if (mode==='new2'){
+    if (v!==first){ line('Passwords do not match. Try again.'); line(); ask('new1','NEW PASSWORD: '); return; }
+    const salt=newSalt(); gset('local:meta', {salt, h:await hash(v,salt), created:Date.now()}); first=''; return unlock();
+  } else {
+    if (await hash(v,m.salt)===m.h) return unlock();
+    line('Access denied.'); line();
+  }
+}
+
+async function cloudStep(v){
+  if (mode==='email'){
+    const t=v.trim();
+    if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
+    email=t.toLowerCase();
+    return signup ? ask('new1','NEW PASSWORD: ') : ask('pw','PASSWORD: ');
+  }
+  if (mode==='new1'){ if (v.length<8){ line('Use at least 8 characters.'); return; } first=v; return ask('new2','CONFIRM PASSWORD: '); }
+  if (mode==='new2'){
+    if (v!==first){ line('Passwords do not match.'); return ask('new1','NEW PASSWORD: '); }
+    first=''; signup=false;
+    let r; try { r = await sb.auth.signUp({email, password:v}); } catch(e){ r={error:e}; }
+    if (r.error){ line('Could not create the account: '+(r.error.message||'network error')); line(); return ask('email','EMAIL: '); }
+    if (!r.data.session){ gset('email',email); line('Account created. Open the confirmation email, then log in here.'); line(); return ask('pw','PASSWORD: '); }
+    return loggedIn(r.data.user, v);
+  }
+  if (!v){ email=''; signup=false; line(); line('Switch user. Type NEW for a new account.'); return ask('email','EMAIL: '); }
+  let r; try { r = await sb.auth.signInWithPassword({email, password:v}); } catch(e){ r={error:e}; }
+  if (!r.error) return loggedIn(r.data.user, v);
+  if (isNet(r.error)) {
+    const o=gget('offline:'+email);
+    if (o && await hash(v,o.salt)===o.h){ uid=o.uid; online=false; line('No connection. Writing offline; it syncs at your next login.'); return unlock(); }
+    line('No connection, and this device has not logged in before.'); line(); return;
+  }
+  const msg=String(r.error.message||'');
+  if (/confirm/i.test(msg)) line('Confirm your email first (check your inbox), then log in.');
+  else if (/invalid login/i.test(msg)) { line('Access denied: wrong password, or no account for '+email+' yet.'); line('To create one: press Enter on an empty password, then type NEW.'); }
+  else line('Access denied: '+msg);
+  line();
+}
+async function loggedIn(user, pw){
+  uid=user.id; online=true; gset('email', email);
+  sb.from('settings').select('color').maybeSingle().then(({data})=>{ if (data && COLORS[data.color]) applyColor(data.color); }, ()=>{});
+  await unlock();
+  migrateLocal().catch(()=>{});
+  const salt=newSalt(); hash(pw,salt).then(h=>gset('offline:'+email, {uid, salt, h}));
 }
 
 /* ---------- editor ---------- */
 let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text';
-  const k=today(), pre=todayP; todayP=null;
-  await openEntry(k, pre ? await pre : undefined);
+  await openEntry(today());
 }
 async function openEntry(k, pre){
   await flush();
@@ -234,7 +275,7 @@ async function openEntry(k, pre){
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (e && e.push){ dirty=true; flush(); }
 }
-function status(s){ sl.textContent = s+'  │  '+words(ta.value)+' WORDS' + (db?'':'  │  THIS BROWSER ONLY'); }
+function status(s){ sl.textContent = s+'  │  '+words(ta.value)+' WORDS' + (online?'':sb?'  │  OFFLINE':'  │  THIS BROWSER ONLY'); }
 ta.addEventListener('input', () => {
   ls.set('e:'+cur, {text:ta.value, t:Date.now()});
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
@@ -246,7 +287,7 @@ async function flush(){
   dirty=false; const k=cur, text=ta.value;
   inflight = cloudPut(k,text)
     .then(()=>{ if (k===cur) status('SAVED '+hm(Date.now())); })
-    .catch(()=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING'); tSave=setTimeout(flush,15000); })
+    .catch(e=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
     .finally(()=>{ inflight=null; });
   await inflight;
 }
@@ -283,7 +324,7 @@ function show(lines){ out.textContent=lines.join('\n'); out.hidden=false; out.sc
 const HELP=['FOURNAL COMMANDS','',
  '  DIR              List your entries',
  '  TODAY            Open today\'s entry',
- '  OPEN 2026-12-01  Open an entry by date',
+ '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR)',
  '  YESTERDAY        Open yesterday\'s entry',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
@@ -293,6 +334,7 @@ const HELP=['FOURNAL COMMANDS','',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.',
  'Everything saves by itself as you type.'];
+let lastDir=[];
 async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
@@ -301,17 +343,23 @@ async function run(v){
   if (c==='DIR'||c==='LS'){
     show(['Reading...']);
     const rows=await list(); let total=0;
+    lastDir=rows.map(x=>x[0]);
     const L=[' Directory of C:\\FOURNAL',''];
-    for (const [k,w] of rows){ total+=w; L.push(' '+k+'  '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase().padEnd(4)+String(w).padStart(7)+' words'+(k===cur?'   <- open':'')); }
-    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words');
+    for (const [i,[k,w]] of rows.entries()){ total+=w; L.push(String(i+1).padStart(3)+'  '+k+'  '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase().padEnd(4)+String(w).padStart(7)+' words'+(k===cur?'   <- open':'')); }
+    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words', '', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).');
     return show(L);
   }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
   if (c==='OPEN'||c==='TYPE'||c==='EDIT'||c==='CD'){
-    const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(a);
-    if (!m) return show(['Usage: OPEN YYYY-MM-DD   e.g. OPEN '+today()]);
-    const k=m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+    if (!a) return run('DIR');
+    let k=null, m;
+    if (/^\d{1,3}$/.test(a) && lastDir[+a-1]) k=lastDir[+a-1];
+    else if ((m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(a))) k=m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+    else if ((m=/^(\d{1,2})[-\/.](\d{1,2})$/.exec(a))) k=new Date().getFullYear()+'-'+pad(+m[1])+'-'+pad(+m[2]);
+    else if (/^yesterday$/i.test(a)) return run('YESTERDAY');
+    else if (/^today$/i.test(a)) return run('TODAY');
+    if (!k) return show(['Usage: OPEN 2026-12-01, OPEN 12-01, or OPEN 2 (a number from DIR).','Type DIR to see your entries.']);
     if (isNaN(kDate(k)) || dayKey(kDate(k))!==k) return show(['Invalid date.']);
     closeCmd(); return openEntry(k);
   }
@@ -323,12 +371,13 @@ async function run(v){
   if (c==='COLOR'||c==='COLOUR'){
     const n=a.toUpperCase(), name=COLORS[n]?n:CODES[n];
     if (!name) return show(['Usage: COLOR GREEN | BRIGHTGREEN | AMBER | GREY | WHITE','       or DOS codes: COLOR 02 | 0A | 0E | 07 | 0F']);
-    applyColor(name); if (meta){ meta={...meta,color:name}; setMeta(meta); }
+    applyColor(name); saveColor(name);
     return closeCmd();
   }
   if (c==='LOCK'||c==='EXIT'||c==='QUIT'){ await flush(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
-    cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ki.type='password'; mode='pw';
-    pl.textContent='PASSWORD: '; line('Journal locked.'); line(); ki.focus(); return; }
+    cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
+    if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
+    uid=null; online=false; line('Journal locked.'); line(); ki.focus(); return; }
   show(['Bad command or file name','','Type HELP for the list of commands.']);
 }
 

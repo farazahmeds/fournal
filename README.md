@@ -25,15 +25,27 @@ It is a single static file. Open `index.html` in a browser, or serve the folder:
 npx serve .
 ```
 
-## Storage today
+## Logins and storage
 
-- Outside claude.ai (any normal web host), entries are kept in the browser's `localStorage`.
-- Inside a claude.ai artifact, entries also sync to a per-person private store.
-- The password is hashed (PBKDF2) and checked in the browser. That is a lock screen, **not** real security: anyone with access to the browser can read `localStorage`.
+Fournal runs in one of two modes, chosen by `config.js`:
+
+- **Cloud mode** (Supabase keys filled in): log in with email and password. Entries live in Supabase Postgres, and row-level security means each account can only read its own rows. The password is checked by Supabase's server. Your email is remembered, so after the first time you only type the password. Press Enter on an empty password to switch user, and type `NEW` at the email prompt to create an account.
+- **Local mode** (keys empty): one password, entries kept in this browser only. The password check happens in the browser, so it is a lock screen, not real security.
+
+In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. Entries written in local mode move into your account the first time you log in.
+
+### Setting up Supabase
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste in [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+3. Open **Project Settings > API** (or **API Keys**) and copy the Project URL and the publishable (anon) key into `config.js`.
+4. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
+
+The Supabase client is kept in `vendor/supabase.js` (supabase-js 2.119.2, MIT, see `vendor/SUPABASE-LICENSE`) and only loads in cloud mode.
 
 ## Roadmap
 
 1. Host the static page (Vercel or Cloudflare Pages, both deploy from a private repo).
-2. Real accounts and storage: Supabase (Postgres + Auth) with row-level security, so each user only reads their own entries and the password is checked server-side.
+2. ~~Real accounts and storage~~ done: Supabase Auth + Postgres with row-level security.
 3. Optional Google Drive backup: Google OAuth + a scheduled export of entries as `.txt` files.
 4. Self-hosted IBM VGA font for a more exact DOS look.
