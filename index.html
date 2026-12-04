@@ -54,6 +54,8 @@ html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,v
 #escb .tap,#escc{display:none}
 #escc{cursor:pointer;flex:none}
 @media (pointer:coarse){#escb .key{display:none} #escb .tap,#escc{display:inline}}
+#mir .fd{opacity:.35}
+html.focus #ta,html.focus #mir{padding-bottom:60vh}
 #logo{display:block;color:var(--fg);width:min(100%,calc(var(--fs) * 28));height:auto;margin:0 0 1em}
 </style>
 </head>
@@ -110,8 +112,26 @@ const SIZES=[12,14,16,20,24,28,32,40,48];
 function applySize(n){ const st=document.documentElement.style; if (n) st.setProperty('--fs', n+'px'); else st.removeProperty('--fs'); try{ n ? localStorage.setItem('fournal:size', n) : localStorage.removeItem('fournal:size'); }catch(e){} }
 const curSize=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||16;
 try{ const z=+localStorage.getItem('fournal:size'); if (z) applySize(z); }catch(e){}
+try{ const w=+localStorage.getItem('fournal:width'); if (w) applyWidth(w); }catch(e){}
+function applyWidth(n){ const pg=document.querySelector('.page'); if (pg) pg.style.maxWidth = n ? n+'ch' : ''; try{ n ? localStorage.setItem('fournal:width', n) : localStorage.removeItem('fournal:width'); }catch(e){} }
+let focusOn=false, soundOn=false;
+function applyFocus(on){ focusOn=!!on; document.documentElement.classList.toggle('focus', focusOn); try{ localStorage.setItem('fournal:focus', focusOn?'1':''); }catch(e){} }
+function applySound(on){ soundOn=!!on; try{ localStorage.setItem('fournal:sound', soundOn?'1':''); }catch(e){} }
+let actx=null;
+function click(big){
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const n=Math.floor(actx.sampleRate*(big?0.05:0.025)), buf=actx.createBuffer(1,n,actx.sampleRate), d=buf.getChannelData(0);
+    for (let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n, big?3:6);
+    const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+    f.type='bandpass'; f.frequency.value=big?900:1800+Math.random()*600; f.Q.value=1.2; g.gain.value=big?0.5:0.35;
+    src.buffer=buf; src.connect(f); f.connect(g); g.connect(actx.destination); src.start();
+  } catch(e){}
+}
 function applyCursor(n){ document.documentElement.classList.toggle('cu-line', n==='LINE'); try{ localStorage.setItem('fournal:cursor', n==='LINE'?'LINE':'BLOCK'); }catch(e){} }
 try{ applyCursor(localStorage.getItem('fournal:cursor')); }catch(e){}
+try{ applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localStorage.getItem('fournal:sound')==='1'); }catch(e){}
 
 /* ---------- storage ----------
    Cloud mode (config.js holds Supabase keys): log in with email + password,
@@ -237,6 +257,7 @@ function localKeys(prefix){
   try { for (let i=0;i<localStorage.length;i++){ const key=localStorage.key(i); if (key && key.startsWith(prefix)) out.push(key); } } catch(e){}
   return out;
 }
+const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
 const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
 async function allEntries(){
   const m=new Map();
@@ -246,7 +267,7 @@ async function allEntries(){
   return [...m].filter(x=>x[1]).sort((a,b)=> a[0]<b[0]?1:-1);
 }
 async function list(){
-  return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t)]);
+  return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t), STAR_RX.test(t)]);
 }
 /* first login with encryption: lock up anything still stored as plain text,
    and move entries written before logins existed (local mode) into the account */
@@ -468,7 +489,19 @@ function paint(){
   let off=0, done = ta.selectionStart!==ta.selectionEnd || document.activeElement!==ta;
   const add=(t,c)=>{ if (!t) return; if (!c) { frag.append(t); return; } const e=document.createElement('span'); e.className=c; e.textContent=t; frag.append(e); };
   const caret=(ch,c)=>{ const e=document.createElement('span'); e.className='cur'+(c?' '+c:''); e.textContent=ch; frag.append(e); };
-  for (const [t,c] of segs(v)){
+  let parts=segs(v);
+  if (focusOn) {
+    const ps=v.lastIndexOf('\n\n', Math.max(0,p-1)), a0=ps<0?0:ps+2, pe0=v.indexOf('\n\n', p), b0=pe0<0?v.length:pe0;
+    const outp=[]; let o=0;
+    for (const [t,c] of parts){
+      const cuts=[0,t.length,a0-o,b0-o].filter(x=>x>0&&x<t.length).concat([0,t.length]);
+      const pts=[...new Set(cuts)].sort((x,y)=>x-y);
+      for (let i=0;i<pts.length-1;i++){ const s0=o+pts[i], piece=t.slice(pts[i],pts[i+1]); outp.push([piece, (s0>=a0&&s0<b0) ? c : ((c?c+' ':'')+'fd')]); }
+      o+=t.length;
+    }
+    parts=outp;
+  }
+  for (const [t,c] of parts){
     if (!done && p>=off && p<off+t.length){
       const k=p-off, ch=t[k]; add(t.slice(0,k),c);
       if (ch==='\n') { caret(' ',c); add(t.slice(k),c); } else { caret(ch,c); add(t.slice(k+1),c); }
@@ -477,7 +510,9 @@ function paint(){
     off+=t.length;
   }
   if (!done) caret(' ','');
-  frag.append('\n'); mir.replaceChildren(frag); mir.scrollTop=ta.scrollTop;
+  frag.append('\n'); mir.replaceChildren(frag);
+  if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
+  mir.scrollTop=ta.scrollTop;
   slashHint();
 }
 
@@ -492,6 +527,12 @@ const SLASH={
   help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
 };
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
+function setText(v){ ta.value=v; ta.dispatchEvent(new Event('input')); }
+async function saveDay(k, text){
+  if (k===cur) { setText(text); return flush(); }
+  await cachePut(k, text, Date.now());
+  if (online) await cloudPut(k, text);
+}
 function setTitle(text){
   ta.focus();
   const v=ta.value, m=/^# +(.*)$/m.exec(v);
@@ -540,7 +581,8 @@ addEventListener('resize', repaint);
 if (document.fonts) document.fonts.ready.then(repaint);
 
 ta.addEventListener('keydown', e => {
-  if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) stampIfNeeded();
+  if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
+  else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
   if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
   else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(HELP); }
@@ -603,6 +645,12 @@ const HELP=['FOURNAL HELP','',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
  '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
+ '  THEN             What you wrote on this date in past months and years',
+ '  STAR / STARS     Star this day / list starred days (UNSTAR removes)',
+ '  FOCUS            Keep your line in the middle, dim the rest',
+ '  WIDTH 60         Narrower text column (WIDTH AUTO for full)',
+ '  SOUND ON         Typewriter clicks (SOUND OFF)',
+ '  IMPORT           Bring back entries from an EXPORT file',
  '  CURSOR LINE      Underscore cursor _ (CURSOR BLOCK for the block)',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
@@ -663,13 +711,13 @@ async function run(v){
     const sep=(l,m,r)=>' '+l+C.map(c=>'─'.repeat(c[1]+2)).join(m)+r;
     const cell=(x,c)=>{ x=String(x); if (x.length>c[1]) x=x.slice(0,c[1]-1)+'…'; return ' '+(c[2]==='r'?x.padStart(c[1]):x.padEnd(c[1]))+' '; };
     const L=[' Directory of C:\\FOURNAL','',sep('┌','┬','┐'),' │'+C.map(c=>cell(c[0],c)).join('│')+'│',sep('├','┼','┤')];
-    for (const [i,[k,w,t]] of rows.entries()){
+    for (const [i,[k,w,t]] of rows.entries()){ /* rows[i][3] = starred */
       total+=w;
-      const vals=[i+1,fmt(k),...(wide?[kDate(k).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase().slice(0,3)]:[]),w,(k===cur?'► ':'')+(t||'')];
+      const vals=[i+1,fmt(k),...(wide?[kDate(k).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase().slice(0,3)]:[]),w,(k===cur?'► ':'')+(rows[i][3]?'* ':'')+(t||'')];
       L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
     }
     L.push(sep('└','┴','┘'));
-    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing.');
+    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now   * = starred', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing.');
     return show(L);
   }
   if (c==='FIND'||c==='SEARCH'||c==='GREP'){
@@ -749,6 +797,59 @@ async function run(v){
     else if (/^\d{1,2}$/.test(v)) n=Math.min(64, Math.max(10, +v));
     else return show(['Usage: SIZE 24, SIZE +, SIZE - or SIZE AUTO']);
     applySize(n); repaint(); return show(['Font size: '+n+'px.'+(n%8?'  (16, 24 or 32 look sharpest)':'')]);
+  }
+  if (c==='THEN'||c==='ONTHISDAY'){
+    show(['Reading...']);
+    const now=new Date(), md=dayKey(now).slice(5), dd=dayKey(now).slice(8), td=today();
+    const all=await allEntries();
+    const yrs=all.filter(([k])=>k!==td && k.slice(5)===md);
+    const mos=all.filter(([k])=>k!==td && k.slice(8)===dd && k.slice(5)!==md && (now-kDate(k))<370*864e5);
+    const rows=[...yrs,...mos]; lastDir=rows.map(x=>x[0]);
+    if (!rows.length) return show([' On this day','',' Nothing written on this date in an earlier month or year yet.']);
+    const ago=k=>{ const d=kDate(k), m=(now.getFullYear()-d.getFullYear())*12+now.getMonth()-d.getMonth(); return m>=12&&m%12===0 ? (m/12)+' year'+(m>12?'s':'')+' ago' : m+' month'+(m>1?'s':'')+' ago'; };
+    const L=[' On this day',''];
+    rows.forEach(([k,t],i)=>{ const first=(t.split('\n').find(x=>x.trim() && !/^── \d\d:\d\d ──$/.test(x))||'').replace(/^# +/,''); L.push(String(i+1).padStart(3)+'  '+k+'  '+ago(k).padEnd(14)+first.slice(0,40)); });
+    L.push('', ' Type OPEN and a number to read one.');
+    return show(L);
+  }
+  if (c==='STAR'||c==='UNSTAR'){
+    const v0=ta.value, has=STAR_RX.test(v0);
+    if (c==='UNSTAR' || has) { if (!has) return show(['This day is not starred.']); setText(v0.replace(/[ \t]*(^|\s)#star(?![\p{L}\p{N}_-])/giu,'$1').replace(/\n+$/,'\n').replace(/^\n$/,'')); await flush(); return show(['Star removed from '+cur+'.']); }
+    setText(v0.replace(/\s*$/,'') + (v0.trim() ? '\n\n' : '') + '#star'); await flush();
+    return show(['Starred '+cur+'. It shows with * in DIR; STARS lists every starred day.','(The star is a #star tag at the end of the entry, so it stays encrypted.)']);
+  }
+  if (c==='STARS') return run('FIND #star');
+  if (c==='FOCUS'){
+    const v=a.toUpperCase(); applyFocus(v==='OFF' ? false : v==='ON' ? true : !focusOn); repaint();
+    return show(['Focus mode '+(focusOn?'on: the line you are on stays in the middle and other paragraphs dim.':'off.'),'Type FOCUS again to switch.']);
+  }
+  if (c==='WIDTH'){
+    const v=a.toUpperCase();
+    if (!v) return show(['Text width: '+(localStorage.getItem('fournal:width')||'full (80)')+' columns.','','WIDTH 60     narrower column, easier to read','WIDTH AUTO   back to full width']);
+    if (v==='AUTO'||v==='FULL'||v==='RESET') { applyWidth(0); repaint(); return show(['Text width: full.']); }
+    if (!/^\d{2,3}$/.test(v)) return show(['Usage: WIDTH 60 or WIDTH AUTO']);
+    const n=Math.max(30, Math.min(120, +v)); applyWidth(n); repaint(); return show(['Text width: '+n+' columns.']);
+  }
+  if (c==='SOUND'){
+    const v=a.toUpperCase(); applySound(v==='ON' ? true : v==='OFF' ? false : !soundOn); if (soundOn) click(true);
+    return show(['Typewriter sound '+(soundOn?'on.':'off.')+'  SOUND '+(soundOn?'OFF':'ON')+' to switch.']);
+  }
+  if (c==='IMPORT'){
+    const f=await new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept='.txt,text/plain'; i.onchange=()=>res(i.files[0]||null); addEventListener('focus', ()=>setTimeout(()=>res(i.files[0]||null),800), {once:true}); i.click(); });
+    if (!f) return show(['No file chosen. IMPORT reads a file made by EXPORT.']);
+    const txt=await f.text(), rx=/^==== (\d{4}-\d\d-\d\d)(?: \([^)]*\))? ====\n\n?/gm, hits=[...txt.matchAll(rx)];
+    if (!hits.length) return show(['That file is not a Fournal EXPORT file.']);
+    show(['Importing '+hits.length+' entries...']);
+    let added=0, merged=0, same=0;
+    for (let i=0;i<hits.length;i++){
+      const k=hits[i][1], body=txt.slice(hits[i].index+hits[i][0].length, i+1<hits.length?hits[i+1].index:txt.length).replace(/\s+$/,'');
+      if (!body) continue;
+      const have=(await getEntry(k)||{}).text||'';
+      if (have.trim()===body.trim() || have.includes(body)) { same++; continue; }
+      const next = have.trim() ? have.replace(/\s+$/,'')+'\n\n── imported ──\n'+body : body;
+      await saveDay(k, next); have.trim() ? merged++ : added++;
+    }
+    const dz=n=>n+' day'+(n===1?'':'s'); return show(['Import finished.','',' '+dz(added)+' added',' '+dz(merged)+' had different text here: the imported text was added below a ── imported ── line',' '+dz(same)+' already here, unchanged']);
   }
   if (c==='CURSOR'){
     const v=a.toUpperCase();
