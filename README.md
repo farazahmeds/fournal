@@ -34,6 +34,8 @@ A copy of your entries is kept in your browser so you can write offline. That co
 **Can I check what the server sees?**
 Yes. Open your browser's developer tools, go to the Network tab, and write a few words. The saved `body` starts with `enc1:` followed by unreadable text.
 
+Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms: [www.fournal.net/terms](https://www.fournal.net/terms)
+
 ## Use
 
 - First visit: type `NEW` (account, synced) or `LOCAL` (this device only), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
