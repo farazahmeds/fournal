@@ -6,7 +6,7 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 
 *Born out of vacation boredom and access to far too many AI tokens. No productivity was harmed in the making of this journal, mostly because there wasn't any to begin with.*
 
-**Try it at [www.fournal.net](https://www.fournal.net).** On the first screen, type `NEW` to make an account, or `LOCAL` to keep your journal on your device only, with no account at all.
+**Try it at [www.fournal.net](https://www.fournal.net).** On the first screen, type `NEW` to make an account, or `LOCAL` to keep your journal on your device only, with no account at all. Just curious? Type `TRY`: no email, no password, nothing saved. If you like what you wrote, press Esc and type `NEW`, `LOCAL` or `LOGIN` to keep it.
 
 ## Privacy FAQ
 
@@ -38,7 +38,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 
 ## Use
 
-- First visit: type `NEW` (account, synced) or `LOCAL` (this device only), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
+- First visit: type `NEW` (account, synced) or `LOCAL` (this device only), then choose a password. Or `TRY` to write without logging in; it lives only in that tab until you keep it with `NEW`, `LOCAL` or `LOGIN` (the text is added to the journal you open, below a `── from trying it out ──` line if that day already has text). After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
 - **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
 - **Esc** opens the command line (on a phone, tap `[ ESC ]` at the bottom of the screen):
 

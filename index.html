@@ -150,6 +150,9 @@ try{ applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localSt
    Either way every keystroke is cached in this browser first. */
 const CFG = window.FOURNAL_CONFIG || {};
 let sb=null, uid=null, online=false, localMode=false;
+/* TRY: no login at all. Entries live only in this tab's memory (mem) and are
+   gone when it closes, unless the person keeps them with NEW, LOCAL or LOGIN. */
+let tryMode=false, carry=null; const mem=new Map();
 const ready = (async () => {
   if (!CFG.supabaseUrl || !CFG.supabaseKey) return;
   await new Promise((res,rej)=>{ const t=document.createElement('script'); t.src='vendor/supabase.js'; t.onload=res; t.onerror=rej; document.head.append(t); });
@@ -158,7 +161,7 @@ const ready = (async () => {
 const gget = k => { try { return JSON.parse(localStorage.getItem('fournal:'+k)); } catch(e){ return null; } };
 const gset = (k,v) => { try { localStorage.setItem('fournal:'+k, JSON.stringify(v)); } catch(e){} };
 const lk = k => (uid||'local')+':'+k;
-const ls = { get: k => gget(lk(k)), set: (k,v) => gset(lk(k),v) };
+const ls = { get: k => tryMode ? (mem.get(k)||null) : gget(lk(k)), set: (k,v) => tryMode ? mem.set(k,v) : gset(lk(k),v) };
 const isNet = e => !e || e.status===0 || /fetch|network|timed? ?out/i.test(String(e.message||e.name||''));
 
 /* ---------- encryption ----------
@@ -271,7 +274,8 @@ const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
 const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
 async function allEntries(){
   const m=new Map();
-  for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
+  if (tryMode) { for (const [key,v] of mem) if (key.startsWith('e:') && v.text) m.set(key.slice(2), v.text); }
+  else for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
   if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } } catch(e){} }
   if (cur) m.set(cur, ta.value);
   return [...m].filter(x=>x[1]).sort((a,b)=> a[0]<b[0]?1:-1);
@@ -335,7 +339,7 @@ function greet(){
   } else localGreet();
 }
 function emailHint(){
-  hint.innerHTML='Type your email to log in, or:\n<b>NEW</b> account   <b>LOCAL</b> this device only   <b>FAQ</b> privacy';
+  hint.innerHTML='Type your email to log in, or:\n<b>NEW</b> account   <b>LOCAL</b> this device only\n<b>TRY</b> it first, no login   <b>FAQ</b> privacy';
   hint.hidden=false;
 }
 function localGreet(){
@@ -389,6 +393,7 @@ async function cloudStep(v){
     if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
     if (t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','local'); line(); return localGreet(); }
     if (t.toUpperCase()==='FAQ'){ line(); FAQ.forEach(l=>line(l)); return; }
+    if (t.toUpperCase()==='TRY'||t.toUpperCase()==='GUEST'){ signup=false; return startTry(); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
     email=t.toLowerCase();
     return signup ? ask('new1','NEW PASSWORD: ') : ask('pw','PASSWORD: ');
@@ -435,6 +440,8 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock();
   await openEntry(today());
+  if (tryMode) { openCmd(); show(TRYING); return; }
+  if (carry) { const c=carry; carry=null; await mergeEntries(c, 'from trying it out'); await openEntry(today()); }
   autoBackup();
   if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); openCmd(); show([...WELCOME, ...HELP.slice(5)]); }
 }
@@ -466,7 +473,7 @@ function showDay(){
   $('day').textContent = ds + (cur===today() ? '  '+hm(Date.now()) : '');
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
-function status(s){ lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
+function status(s){ if (tryMode) s='TRYING: NOT SAVED'; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (tryMode?'':localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', () => {
   lastEdit=Date.now();
   cachePut(cur, ta.value, Date.now());
@@ -553,13 +560,13 @@ async function saveDay(k, text){
 }
 /* add entries [[day,text],...] without overwriting: new days are added, a day
    with different text gets the incoming text below a ── imported ── line */
-async function mergeEntries(list){
+async function mergeEntries(list, label='imported'){
   let added=0, merged=0, same=0;
   for (const [k,raw] of list){
     const body=String(raw||'').replace(/\s+$/,''); if (!body || !/^\d{4}-\d\d-\d\d$/.test(k)) continue;
     const have=(await getEntry(k)||{}).text||'';
     if (have.trim()===body.trim() || have.includes(body)) { same++; continue; }
-    await saveDay(k, have.trim() ? have.replace(/\s+$/,'')+'\n\n── imported ──\n'+body : body);
+    await saveDay(k, have.trim() ? have.replace(/\s+$/,'')+'\n\n── '+label+' ──\n'+body : body);
     have.trim() ? merged++ : added++;
   }
   return {added,merged,same};
@@ -775,9 +782,41 @@ const HELP=['FOURNAL HELP','',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
  '  Type / and the bottom bar shows the matches. ENTER runs one.','',
  'Everything saves by itself as you type.'];
+const TRYING=['TRYING FOURNAL','',
+ 'No login, nothing saved: close this tab and it is gone.',
+ 'Write anything. Every command works; F1 lists them.','',
+ 'Want to keep it? Press ESC, then type:',
+ '  NEW              Make an account and keep what you wrote here',
+ '  LOCAL            Keep it on this device only, with a password',
+ '  LOGIN            Add it to an account you already have',
+ '  LOCK             Leave and throw it away','',
+ 'Press ESC to go back to writing.',''];
+function startTry(){
+  tryMode=true; localMode=false; uid=null; online=false; DEK=null; mem.clear();
+  addEventListener('beforeunload', tryWarn);
+  return unlock();
+}
+function tryWarn(e){ if (tryMode && [...mem.values()].some(v=>v.text&&v.text.trim())) { e.preventDefault(); e.returnValue=''; } }
+/* leave TRY: back to the login screen; to = 'NEW' | 'LOCAL' | 'LOGIN' carries the text along */
+async function endTry(to){
+  clearTimeout(tSave); if (cur) mem.set('e:'+cur, {text:ta.value, t:Date.now()});
+  const kept=[...mem].filter(([k,v])=>k.startsWith('e:') && v.text && v.text.trim()).map(([k,v])=>[k.slice(2), v.text]);
+  tryMode=false; mem.clear(); dirty=false; removeEventListener('beforeunload', tryWarn);
+  uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ki.type='text';
+  carry = to && kept.length ? kept : null;
+  line(); ki.focus();
+  if (to && kept.length) line('What you wrote will be added once you are in.');
+  if (to==='LOCAL'){ localMode=true; gset('mode','local'); return localGreet(); }
+  if (to==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
+  line(to ? '' : 'Trial closed. Nothing was saved.'); email=''; signup=false;
+  if (!sb){ localMode=true; return localGreet(); }
+  emailHint(); return ask('email','EMAIL: ');
+}
 let lastDir=[];
 async function lock(msg){
   if (mode!=='edit' && mode!=='cmd') return;
+  if (tryMode) return endTry(null);
   clearTimeout(lockT); await flush(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
@@ -786,7 +825,7 @@ async function lock(msg){
 /* auto-lock: after N quiet minutes (default 10) the journal locks itself */
 let lockT=0;
 const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : 10; };
-function armLock(){ clearTimeout(lockT); if (lockMins() && (mode==='edit'||mode==='cmd')) lockT=setTimeout(()=>lock('Locked after '+lockMins()+' quiet minutes.'), lockMins()*60000); }
+function armLock(){ clearTimeout(lockT); if (!tryMode && lockMins() && (mode==='edit'||mode==='cmd')) lockT=setTimeout(()=>lock('Locked after '+lockMins()+' quiet minutes.'), lockMins()*60000); }
 ['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (mode==='edit'||mode==='cmd') armLock(); }, true));
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 let calYM=null;
@@ -795,6 +834,8 @@ async function run(v){
   if (!c) return closeCmd();
   if (c==='HELP'||c==='?'||c==='H') return show(HELP);
   if (c==='FAQ') return show(FAQ);
+  if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
+  if (tryMode && (c==='BACKUP'||c==='RESTORE')) return show(['Drive backup needs an account or a LOCAL journal.','Type NEW or LOCAL to keep what you wrote first.']);
   if (c==='EXPORT') {
     const all=(await allEntries()).reverse();
     if (!all.length) return show(['Nothing to export yet.']);
