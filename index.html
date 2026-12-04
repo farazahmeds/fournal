@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fournal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet machine that exists only for writing
+   IDEA: an IBM PC in text mode, nothing on screen but the page
+   PICTURE: the screen itself, grey glyphs on black and one blinking block
+   COLOUR and TYPE: VGA black #000, grey #aaa, bright #fff, dim #555; VT323
+   LAYOUT: path line, the page (80 columns), inverted status line */
+:root{color-scheme:dark;--fg:#aaa;--hi:#fff;--dim:#555;--glow:0px;--fs:clamp(20px,0.9vw + 14px,27px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--fg);font:var(--fs)/1.2 'VT323','Lucida Console','Courier New',ui-monospace,monospace;overflow:hidden;-webkit-font-smoothing:none}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,2.5vw) max(8px,env(safe-area-inset-bottom))}
+#boot{overflow-y:auto;white-space:pre-wrap;cursor:text}
+.hi{color:var(--hi)}
+.cur{background:var(--fg);animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+#ki{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;background:#000;color:#000}
+.bar{display:flex;justify-content:space-between;gap:2ch;white-space:nowrap;overflow:hidden;flex:none}
+.bar>span{overflow:hidden;text-overflow:clip}
+.rule{flex:none;overflow:hidden;white-space:nowrap;color:var(--dim);height:1.2em}
+.rule::before{content:"════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════"}
+.page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
+#ta,#mir,#out{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
+#ta::-webkit-scrollbar,#mir::-webkit-scrollbar,#out::-webkit-scrollbar{display:none}
+#ta{background:transparent;color:var(--fg);resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
+#ta::selection{background:var(--fg);color:#000}
+body{text-shadow:0 0 var(--glow) var(--fg)}
+#mir,.st{text-shadow:none}
+#mir{color:transparent;pointer-events:none;overflow:hidden}
+#mir .cur{mix-blend-mode:difference}
+#out{background:#000;overflow-y:auto;color:var(--fg)}
+.st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
+.cl{padding:0}
+@media (max-width:600px){.hide-s{display:none}}
+</style>
+</head>
+<body>
+
+<div class="scr" id="boot">
+<div id="log"><div class="hi">FOURNAL  Version 0.1</div><div>(C) 2026 Faraz. A journal, nothing else.</div><div>&nbsp;</div></div><div><span id="pl">PASSWORD: </span><span id="pv"></span><span class="cur">&nbsp;</span></div>
+</div>
+
+<div class="scr" id="ed" hidden>
+  <div class="bar"><span class="hi" id="path"></span><span id="day" class="hide-s"></span></div>
+  <div class="rule"></div>
+  <div class="page">
+    <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
+    <div id="mir" aria-hidden="true"></div>
+    <pre id="out" hidden></pre>
+  </div>
+  <div class="bar st" id="st"><span id="sl">READY</span><span>ESC=COMMANDS</span></div>
+  <div class="bar cl" id="cl" hidden><span>C:\FOURNAL&gt;<span id="cv"></span><span class="cur">&nbsp;</span></span></div>
+</div>
+
+<input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const log=$('log'), pl=$('pl'), pv=$('pv'), ki=$('ki'), boot=$('boot'), ed=$('ed'), ta=$('ta'),
+      mir=$('mir'), out=$('out'), sl=$('sl'), st=$('st'), cl=$('cl'), cv=$('cv');
+const pad = n => String(n).padStart(2,'0');
+const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => dayKey(new Date());
+const hm = t => { const d=new Date(t); return pad(d.getHours())+':'+pad(d.getMinutes()); };
+const words = s => (String(s||'').match(/\S+/g)||[]).length;
+const kDate = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+const longDate = k => kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+
+/* ---------- screen colour (COLOR command) ---------- */
+const COLORS={
+  GREY:{fg:'#aaaaaa',hi:'#ffffff',dim:'#555555',glow:'0px'},
+  GREEN:{fg:'#3bb85a',hi:'#7fe39a',dim:'#174d26',glow:'1px'},
+  BRIGHTGREEN:{fg:'#55ff55',hi:'#ccffcc',dim:'#1d6b1d',glow:'2px'},
+  AMBER:{fg:'#e6a02e',hi:'#ffd27a',dim:'#5c4010',glow:'1px'},
+  WHITE:{fg:'#e8e8e8',hi:'#ffffff',dim:'#666666',glow:'0px'},
+};
+const CODES={'07':'GREY','0A':'BRIGHTGREEN','02':'GREEN','0E':'AMBER','06':'AMBER','0F':'WHITE',GRAY:'GREY'};
+function applyColor(n){
+  const c=COLORS[n]||COLORS.GREY, st=document.documentElement.style;
+  st.setProperty('--fg',c.fg); st.setProperty('--hi',c.hi); st.setProperty('--dim',c.dim); st.setProperty('--glow',c.glow);
+  try{ localStorage.setItem('fournal:color', COLORS[n]?n:'GREY'); }catch(e){}
+}
+try{ applyColor(localStorage.getItem('fournal:color')||'GREY'); }catch(e){ applyColor('GREY'); }
+
+/* ---------- storage ----------
+   Every keystroke lands in this browser at once (cache and offline fallback).
+   When Claude's per-person cloud store is available, entries also go there,
+   under data/users/<id>/..., which only that signed-in person can read.
+   A later hosted version swaps these few functions for its own API. */
+let db=null, uid=null;
+const ready = (async () => {
+  try {
+    for (let i=0; i<30 && !(window.claude && window.claude.use); i++) await new Promise(r=>setTimeout(r,100));
+    if (!window.claude || !window.claude.use) return;
+    const both = Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    const [d,u] = await Promise.race([both, new Promise(r=>setTimeout(()=>r([null,null]),10000))]);
+    const id = u ? await u.id() : null;
+    if (d && id) { db=d; uid=id; }
+  } catch (e) {}
+})();
+const lk = k => 'fournal:'+(uid||'local')+':'+k;
+const ls = {
+  get(k){ try { return JSON.parse(localStorage.getItem(lk(k))); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(lk(k), JSON.stringify(v)); } catch(e){} },
+};
+const metaRef = () => db.doc('data/users/'+uid+'/meta');
+const entries = () => db.doc('data/users/'+uid+'/journal').collection('entries');
+
+async function getMeta(){
+  const local = ls.get('meta');
+  if (db) {
+    try {
+      const s = await metaRef().get();
+      if (s.exists) { const m=s.data(); ls.set('meta',m); return m; }
+      if (local) { metaRef().set(local).catch(()=>{}); }
+    } catch(e){}
+  }
+  return local;
+}
+async function setMeta(m){ ls.set('meta',m); if (db) { try { await metaRef().set(m); } catch(e){} } }
+
+async function getEntry(k){
+  let l = ls.get('e:'+k);
+  if (db) {
+    try {
+      const s = await entries().doc(k).get();
+      if (s.exists) {
+        const c = s.data();
+        if (!l || (c.t||0) >= (l.t||0)) { l = {text:String(c.text||''), t:c.t||0}; ls.set('e:'+k,l); }
+        else l.push = true;
+      } else if (l && l.text) l.push = true;
+    } catch(e){}
+  }
+  return l;
+}
+async function cloudPut(k,text){
+  if (!db) return false;
+  await entries().doc(k).set({text, t:Date.now(), words:words(text)});
+  return true;
+}
+async function list(){
+  const m = new Map();
+  try {
+    const p = lk('e:');
+    for (let i=0;i<localStorage.length;i++){ const key=localStorage.key(i);
+      if (key && key.startsWith(p)) { const v=JSON.parse(localStorage.getItem(key)); if (v && v.text) m.set(key.slice(p.length), words(v.text)); } }
+  } catch(e){}
+  if (db) { try { const s = await entries().get(); for (const d of s.docs){ const x=d.data()||{}; if (x.text) m.set(d.id, typeof x.words==='number'?x.words:words(x.text)); } } catch(e){} }
+  return [...m].sort((a,b)=> a[0]<b[0]?1:-1);
+}
+
+/* ---------- password ----------
+   A gate, not encryption: see the note that came with this page. */
+async function hash(pw,salt){
+  try {
+    const enc=new TextEncoder();
+    const key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+    const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},key,256);
+    return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  } catch(e){ let h=5381; for (const c of salt+pw) h=((h*33)^c.charCodeAt(0))>>>0; return 'x'+h; }
+}
+
+/* ---------- boot prompt ---------- */
+let mode='pw', first='', busy=false;
+let meta=null;
+const metaP = ready.then(getMeta).then(m => (meta=m));
+let todayP = metaP.then(()=>getEntry(today()));
+metaP.then(m => {
+  if (m && COLORS[m.color]) applyColor(m.color);
+  line(db ? 'Journal storage: cloud, private to your account' : 'Journal storage: this browser only');
+  if (!m && mode==='pw' && !busy) { line('No journal yet. Choose a password to start one.'); mode='new1'; pl.textContent='NEW PASSWORD: '; }
+});
+function line(s){ const d=document.createElement('div'); d.textContent=s||'\u00a0'; log.append(d); boot.scrollTop=1e9; }
+function renderKi(){ if (mode==='cmd') cv.textContent=' '+ki.value; else pv.textContent='*'.repeat(ki.value.length); }
+ki.addEventListener('input', renderKi);
+ki.addEventListener('keydown', e => {
+  if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
+  else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
+});
+boot.addEventListener('click', ()=>ki.focus());
+document.addEventListener('keydown', e => {
+  if (mode!=='edit' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
+}, true);
+
+async function submit(v){
+  if (mode==='cmd') return run(v.trim());
+  if (busy) return; busy=true;
+  line(pl.textContent+'*'.repeat(v.length)); pl.parentNode.style.visibility='hidden';
+  try {
+    await metaP; const m = meta;
+    if (!m && mode==='pw') mode='new1';
+    if (mode==='new1'){
+      if (!v) line('Password cannot be empty.');
+      else { first=v; mode='new2'; pl.textContent='CONFIRM PASSWORD: '; }
+    } else if (mode==='new2'){
+      if (v!==first){ line('Passwords do not match. Try again.'); line(); mode='new1'; pl.textContent='NEW PASSWORD: '; }
+      else {
+        const salt=crypto.getRandomValues ? [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16)).join('') : String(Math.random());
+        meta={salt, h:await hash(v,salt), created:Date.now()}; await setMeta(meta);
+        first=''; return unlock();
+      }
+    } else {
+      if (await hash(v,m.salt)===m.h) return unlock();
+      line('Access denied.'); line();
+    }
+  } finally { busy=false; pl.parentNode.style.visibility=''; }
+}
+
+/* ---------- editor ---------- */
+let cur=null, dirty=false, tSave=0, inflight=null;
+async function unlock(){
+  mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text';
+  const k=today(), pre=todayP; todayP=null;
+  await openEntry(k, pre ? await pre : undefined);
+}
+async function openEntry(k, pre){
+  await flush();
+  const e = pre!==undefined ? pre : await getEntry(k);
+  cur=k; out.hidden=true;
+  ta.value = e ? e.text : '';
+  $('path').textContent='C:\\FOURNAL\\'+k.slice(0,4)+'\\'+k.slice(5)+'.TXT';
+  $('day').textContent=longDate(k);
+  status(e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
+  ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
+  if (e && e.push){ dirty=true; flush(); }
+}
+function status(s){ sl.textContent = s+'  │  '+words(ta.value)+' WORDS' + (db?'':'  │  THIS BROWSER ONLY'); }
+ta.addEventListener('input', () => {
+  ls.set('e:'+cur, {text:ta.value, t:Date.now()});
+  dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
+});
+async function flush(){
+  clearTimeout(tSave);
+  if (inflight) await inflight;
+  if (!dirty || !cur) return;
+  dirty=false; const k=cur, text=ta.value;
+  inflight = cloudPut(k,text)
+    .then(()=>{ if (k===cur) status('SAVED '+hm(Date.now())); })
+    .catch(()=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING'); tSave=setTimeout(flush,15000); })
+    .finally(()=>{ inflight=null; });
+  await inflight;
+}
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) flush(); });
+
+/* block cursor: a mirror of the text with one inverted cell at the caret */
+function paint(){
+  if (ed.hidden) return;
+  const v=ta.value, p=ta.selectionEnd, ch=v.charAt(p), inl = ch && ch!=='\n';
+  const s=document.createElement('span'); s.className='cur'; s.textContent = inl ? ch : '\u00a0';
+  mir.replaceChildren(v.slice(0,p), s, v.slice(inl?p+1:p)+'\n');
+  s.hidden = ta.selectionStart!==ta.selectionEnd || document.activeElement!==ta;
+  mir.scrollTop = ta.scrollTop;
+}
+let raf=0; const repaint=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(paint); };
+document.addEventListener('selectionchange', repaint);
+['keydown','keyup','click','scroll','focus','blur'].forEach(ev=>ta.addEventListener(ev, repaint));
+addEventListener('resize', repaint);
+if (document.fonts) document.fonts.ready.then(repaint);
+
+ta.addEventListener('keydown', e => {
+  if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
+  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
+  else if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
+});
+
+/* ---------- command line (Esc) ---------- */
+function openCmd(){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
+function closeCmd(){ mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
+ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
+cl.addEventListener('click', ()=>ki.focus());
+function show(lines){ out.textContent=lines.join('\n'); out.hidden=false; out.scrollTop=0; }
+const HELP=['FOURNAL COMMANDS','',
+ '  DIR              List your entries',
+ '  TODAY            Open today\'s entry',
+ '  OPEN 2026-12-01  Open an entry by date',
+ '  YESTERDAY        Open yesterday\'s entry',
+ '  COPY             Copy this entry to the clipboard',
+ '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
+ '                   (BRIGHTGREEN for the loud one)',
+ '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
+ '  LOCK             Lock the journal',
+ '  HELP             This list','',
+ 'ENTER on an empty line, or ESC, goes back to writing.',
+ 'Everything saves by itself as you type.'];
+async function run(v){
+  const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
+  if (!c) return closeCmd();
+  if (c==='HELP'||c==='?') return show(HELP);
+  if (c==='CLS') { out.hidden=true; return; }
+  if (c==='DIR'||c==='LS'){
+    show(['Reading...']);
+    const rows=await list(); let total=0;
+    const L=[' Directory of C:\\FOURNAL',''];
+    for (const [k,w] of rows){ total+=w; L.push(' '+k+'  '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase().padEnd(4)+String(w).padStart(7)+' words'+(k===cur?'   <- open':'')); }
+    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words');
+    return show(L);
+  }
+  if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
+  if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
+  if (c==='OPEN'||c==='TYPE'||c==='EDIT'||c==='CD'){
+    const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(a);
+    if (!m) return show(['Usage: OPEN YYYY-MM-DD   e.g. OPEN '+today()]);
+    const k=m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+    if (isNaN(kDate(k)) || dayKey(kDate(k))!==k) return show(['Invalid date.']);
+    closeCmd(); return openEntry(k);
+  }
+  if (c==='COPY'){
+    try { await navigator.clipboard.writeText(ta.value); show(['Entry copied to clipboard.']); }
+    catch(e){ show(['Copy was blocked by the browser.']); }
+    return;
+  }
+  if (c==='COLOR'||c==='COLOUR'){
+    const n=a.toUpperCase(), name=COLORS[n]?n:CODES[n];
+    if (!name) return show(['Usage: COLOR GREEN | BRIGHTGREEN | AMBER | GREY | WHITE','       or DOS codes: COLOR 02 | 0A | 0E | 07 | 0F']);
+    applyColor(name); if (meta){ meta={...meta,color:name}; setMeta(meta); }
+    return closeCmd();
+  }
+  if (c==='LOCK'||c==='EXIT'||c==='QUIT'){ await flush(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+    cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ki.type='password'; mode='pw';
+    pl.textContent='PASSWORD: '; line('Journal locked.'); line(); ki.focus(); return; }
+  show(['Bad command or file name','','Type HELP for the list of commands.']);
+}
+
+ki.focus();
+}
+</script>
+</body>
+</html>
