@@ -46,6 +46,14 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
 .cl{padding:0}
 @media (max-width:600px){.hide-s{display:none}}
+html.cu-line .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em)}
+html.cu-line #mir .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:var(--fg)}
+html.cu-line #mir .cur.b,html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,transparent .14em);color:var(--hi)}
+html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,var(--dim) .14em)}
+#escb{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#escb .tap,#escc{display:none}
+#escc{cursor:pointer;flex:none}
+@media (pointer:coarse){#escb .key{display:none} #escb .tap,#escc{display:inline}}
 #logo{display:block;color:var(--fg);width:min(100%,calc(var(--fs) * 28));height:auto;margin:0 0 1em}
 </style>
 </head>
@@ -63,8 +71,8 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
     <div id="mir" aria-hidden="true"></div>
     <pre id="out" hidden></pre>
   </div>
-  <div class="bar st" id="st"><span id="sl">READY</span><span>F1=HELP  ESC=COMMANDS</span></div>
-  <div class="bar cl" id="cl" hidden><span>C:\FOURNAL&gt;<span id="cv"></span><span class="cur">&nbsp;</span></span></div>
+  <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
+  <div class="bar cl" id="cl" hidden><span>C:\FOURNAL&gt;<span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
@@ -98,6 +106,8 @@ function applyColor(n){
   try{ localStorage.setItem('fournal:color', COLORS[n]?n:'GREY'); }catch(e){}
 }
 try{ applyColor(localStorage.getItem('fournal:color')||'GREY'); }catch(e){ applyColor('GREY'); }
+function applyCursor(n){ document.documentElement.classList.toggle('cu-line', n==='LINE'); try{ localStorage.setItem('fournal:cursor', n==='LINE'?'LINE':'BLOCK'); }catch(e){} }
+try{ applyCursor(localStorage.getItem('fournal:cursor')); }catch(e){}
 
 /* ---------- storage ----------
    Cloud mode (config.js holds Supabase keys): log in with email + password,
@@ -523,7 +533,9 @@ ta.addEventListener('keydown', e => {
 function openCmd(){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
 function closeCmd(){ mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
-cl.addEventListener('click', ()=>ki.focus());
+cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
+$('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); });
+$('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') closeCmd(); });
 function show(lines){ out.textContent=lines.join('\n'); out.hidden=false; out.scrollTop=0; }
 const WELCOME=['WELCOME TO FOURNAL','',
  'This is your journal. Each day gets its own page, and it saves as you type.',
@@ -552,7 +564,8 @@ const FAQ=['PRIVACY FAQ','',
  '  In your browser\'s Network tab, saved entries start with enc1:',''];
 const HELP=['FOURNAL HELP','',
  'Every time you come in, you land on today\'s page, ready to type.',
- 'It saves by itself. Press ESC for the command line, F1 for this help.','',
+ 'It saves by itself. Press ESC for the command line, F1 for this help.',
+ 'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              List your entries',
  '  FIND word        Search all entries (FIND #tag for a tag)',
@@ -566,6 +579,8 @@ const HELP=['FOURNAL HELP','',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
  '  LOCK             Lock the journal',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
+ '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
+ '  CURSOR LINE      Underscore cursor _ (CURSOR BLOCK for the block)',
  '  EXPORT           Download all entries as a .txt file',
  '  FAQ              How your privacy works',
  '  HELP             This list','',
@@ -594,6 +609,7 @@ const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? 
 function armLock(){ clearTimeout(lockT); if (lockMins() && (mode==='edit'||mode==='cmd')) lockT=setTimeout(()=>lock('Locked after '+lockMins()+' quiet minutes.'), lockMins()*60000); }
 ['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (mode==='edit'||mode==='cmd') armLock(); }, true));
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let calYM=null;
 async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
@@ -639,6 +655,40 @@ async function run(v){
   }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
+  if (c==='CAL'||c==='CALENDAR'){
+    const now=new Date(); let y=now.getFullYear(), mo=now.getMonth()+1, m;
+    if (!a) {}
+    else if ((m=/^(\d{4})[-\/.](\d{1,2})$/.exec(a))) { y=+m[1]; mo=+m[2]; }
+    else if ((m=/^(\d{1,2})$/.exec(a))) { mo=+m[1]; if (mo>now.getMonth()+1) y--; }
+    else if (/^(prev|back|-)$/i.test(a) && calYM) { [y,mo]=calYM; if (--mo<1){mo=12;y--;} }
+    else if (/^(next|\+)$/i.test(a) && calYM) { [y,mo]=calYM; if (++mo>12){mo=1;y++;} }
+    else return show(['Usage: CAL, CAL 11, CAL 2025-11, CAL PREV or CAL NEXT']);
+    if (mo<1||mo>12) return show(['Invalid month.']);
+    calYM=[y,mo];
+    const pre=y+'-'+pad(mo)+'-', have=new Set((await list()).filter(x=>x[0].startsWith(pre)).map(x=>+x[0].slice(8)));
+    const first=new Date(y,mo-1,1), days=new Date(y,mo,0).getDate(), lead=(first.getDay()+6)%7, td=today();
+    const title=first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}).toUpperCase();
+    const L=[' '.repeat(Math.max(0,Math.floor((28-title.length)/2)))+title,'',' Mo  Tu  We  Th  Fr  Sa  Su'];
+    let row='    '.repeat(lead);
+    for (let d=1; d<=days; d++){
+      const k=pre+pad(d), cell = have.has(d) ? '['+String(d).padStart(2)+']' : (k===td ? '<'+String(d).padStart(2)+'>' : ' '+String(d).padStart(2)+' ');
+      row+=cell; if ((lead+d)%7===0 || d===days){ L.push(row.replace(/\s+$/,'')); row=''; }
+    }
+    L.push('', '[ ] days you wrote'+(td.startsWith(pre)?'   < > today':''), '', 'Type a day number to open it. CAL PREV / CAL NEXT for other months.');
+    return show(L);
+  }
+  if (/^\d{1,2}$/.test(c) && calYM && !out.hidden && out.textContent.includes('days you wrote')){
+    const k=calYM[0]+'-'+pad(calYM[1])+'-'+pad(+c);
+    if (isNaN(kDate(k)) || dayKey(kDate(k))!==k) return show(['No such day in that month.']);
+    closeCmd(); return openEntry(k);
+  }
+  if (c==='CURSOR'){
+    const v=a.toUpperCase();
+    if (v==='_'||v==='LINE'||v==='UNDERSCORE') applyCursor('LINE');
+    else if (v==='BLOCK'||v==='█') applyCursor('BLOCK');
+    else return show(['Usage: CURSOR BLOCK or CURSOR LINE (an underscore _)']);
+    return show(['Cursor set to '+(v==='BLOCK'||v==='█'?'block':'underscore')+'.']);
+  }
   if (c==='OPEN'||c==='TYPE'||c==='EDIT'||c==='CD'){
     if (!a) return run('DIR');
     let k=null, m;
