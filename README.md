@@ -50,7 +50,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `TODAY` / `YESTERDAY` | Open that day's entry |
 | `OPEN 12-01` / `OPEN 3` | Open an entry by date or by its number in `DIR`/`FIND` |
 | `COPY` | Copy the entry to the clipboard |
-| `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE` (or DOS codes `02 0A 0E 07 0F`) |
+| `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE`, `CRT` (bluish white with a phosphor glow, like an old monitor) (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
 | `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |

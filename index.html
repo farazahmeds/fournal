@@ -109,8 +109,9 @@ const COLORS={
   BRIGHTGREEN:{fg:'#55ff55',hi:'#ccffcc',dim:'#1d6b1d',glow:'2px'},
   AMBER:{fg:'#e6a02e',hi:'#ffd27a',dim:'#5c4010',glow:'1px'},
   WHITE:{fg:'#e8e8e8',hi:'#ffffff',dim:'#666666',glow:'0px'},
+  CRT:{fg:'#dfe9f7',hi:'#ffffff',dim:'#4f5b6e',glow:'3px'},
 };
-const CODES={'07':'GREY','0A':'BRIGHTGREEN','02':'GREEN','0E':'AMBER','06':'AMBER','0F':'WHITE',GRAY:'GREY'};
+const CODES={'07':'GREY','0A':'BRIGHTGREEN','02':'GREEN','0E':'AMBER','06':'AMBER','0F':'WHITE',GRAY:'GREY',DOS:'CRT'};
 function applyColor(n){
   const c=COLORS[n]||COLORS.GREY, st=document.documentElement.style;
   st.setProperty('--fg',c.fg); st.setProperty('--hi',c.hi); st.setProperty('--dim',c.dim); st.setProperty('--glow',c.glow);
@@ -734,7 +735,7 @@ const HELP=['FOURNAL HELP','',
  '  YESTERDAY        Open yesterday\'s entry',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
- '                   (BRIGHTGREEN for the loud one)',
+ '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
  '  LOCK             Lock the journal',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
@@ -1003,7 +1004,7 @@ async function run(v){
   }
   if (c==='COLOR'||c==='COLOUR'){
     const n=a.toUpperCase(), name=COLORS[n]?n:CODES[n];
-    if (!name) return show(['Usage: COLOR GREEN | BRIGHTGREEN | AMBER | GREY | WHITE','       or DOS codes: COLOR 02 | 0A | 0E | 07 | 0F']);
+    if (!name) return show(['Usage: COLOR GREEN | BRIGHTGREEN | AMBER | GREY | WHITE | CRT','       or DOS codes: COLOR 02 | 0A | 0E | 07 | 0F']);
     applyColor(name); saveColor(name);
     return closeCmd();
   }
