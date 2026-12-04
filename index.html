@@ -910,6 +910,7 @@ const HELP=['FOURNAL HELP','',
  '  LOCK             Lock the journal',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
+ '  STATS            A plot of the days you wrote, and a few numbers',
  '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
  '  THEN             What you wrote on this date in past months and years',
  '  STAR / STARS     Star this day / list starred days (UNSTAR removes)',
@@ -1054,6 +1055,52 @@ async function run(v){
       L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
     });
     L.push(sep('└','┴','┘'), '', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+' found. Type OPEN and a number to open one.');
+    return show(L);
+  }
+  if (c==='STATS'||c==='STAT'){
+    show(['Reading...']);
+    const all=(await allEntries()).filter(([,t])=>words(t)>0);
+    if (!all.length) return show([' Nothing to count yet. Just start writing.']);
+    const now=new Date(), ym=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1), endM=now.getFullYear()*12+now.getMonth();
+    const firstK=all[all.length-1][0], n=Math.min(36, Math.max(12, endM-ym(firstK)+1)), startM=endM-n+1;
+    const per=new Array(n).fill(0);
+    for (const [k] of all){ const i=ym(k)-startM; if (i>=0&&i<n) per[i]++; }
+    const cols=screenCols(), H=9, max=Math.max(4, Math.ceil(Math.max(...per)/4)*4), lw=String(max).length+1;
+    const W=Math.max(n, Math.min(cols-lw-6, n*6));
+    const xs=i=> n===1?0:Math.round(i*(W-1)/(n-1));
+    const val=x=>{ if (n===1) return per[0]; const f=x*(n-1)/(W-1), i=Math.min(n-2,Math.floor(f)); return per[i]+(per[i+1]-per[i])*(f-i); };
+    const row=x=>Math.round(val(x)/max*(H-1));
+    const g=Array.from({length:H},()=>new Array(W).fill(' '));
+    for (let x=0; x<W; x++){
+      const r0=row(x), r1= x<W-1 ? row(x+1) : r0;
+      g[r0][x] = r1>r0 ? '/' : r1<r0 ? '\\' : '─';
+      for (let r=Math.min(r0,r1)+1; r<Math.max(r0,r1); r++) g[r][x]='│';
+    }
+    const ylab=r=>{ const v=Math.round(r/(H-1)*max); return (r%4===0) ? String(v).padStart(lw-1) : ' '.repeat(lw-1); };
+    const L=[' Days written each month',''];
+    for (let r=H-1; r>=0; r--) L.push(' '+ylab(r)+' ┤'+g[r].join('').replace(/\s+$/,''));
+    const MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const step=Math.max(1, Math.ceil(4/Math.max(1,(W-1)/Math.max(1,n-1))));
+    let axis=new Array(W).fill('─'), lab=new Array(W+4).fill(' ');
+    for (let i=0; i<n; i+=step){ const x=xs(i); axis[x]='┴'; const m=(startM+i)%12, s=m===0||i===0 ? MN[m].slice(0,3) : MN[m]; for (let j=0;j<s.length;j++) lab[Math.max(0,x-1)+j]=s[j]; }
+    L.push(' '+' '.repeat(lw-1)+' └'+axis.join(''));
+    L.push(' '+' '.repeat(lw+1)+lab.join('').replace(/\s+$/,''));
+    const my=m=>MN[m%12]+' '+Math.floor(m/12);
+    L.push(' '+' '.repeat(lw+1)+my(startM)+' to '+my(endM));
+    const ws=all.map(([k,t])=>[k,words(t)]), tot=ws.reduce((s,x)=>s+x[1],0), long=ws.reduce((a,b)=>b[1]>a[1]?b:a);
+    const byM=new Map(); for (const [k] of all){ const m=k.slice(0,7); byM.set(m,(byM.get(m)||0)+1); }
+    const best=[...byM].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?1:-1))[0];
+    const wd=new Array(7).fill(0); for (const [k] of all) wd[(kDate(k).getDay()+6)%7]++;
+    const WD=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'], bw=wd.indexOf(Math.max(...wd));
+    const tags=new Map(); for (const [,t] of all) for (const m of t.matchAll(/(?:^|[\s(])(#[\p{L}\p{N}_-]+)/gmu)) { const x=m[1].toLowerCase(); if (x!=='#star') tags.set(x,(tags.get(x)||0)+1); }
+    const top=[...tags].sort((a,b)=>b[1]-a[1]).slice(0,3);
+    const nice=k=>kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    const mName=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    const S=[['Days written',String(all.length)],['Words',tot.toLocaleString('en-GB')],['Average per day',Math.round(tot/all.length)+' words'],
+      ['Longest day',nice(long[0])+', '+long[1].toLocaleString('en-GB')+' words'],['First entry',nice(firstK)],
+      ['Busiest month',mName(best[0])+', '+best[1]+' day'+(best[1]===1?'':'s')],['Most often on',WD[bw]],
+      ...(top.length?[['Top tags',top.map(([t,k])=>t+' ('+k+')').join('  ')]]:[])];
+    L.push('', ...S.map(([a,b])=>'  '+a.padEnd(17)+b));
     return show(L);
   }
   if (c==='TAGS'){
