@@ -98,7 +98,7 @@ const pad = n => String(n).padStart(2,'0');
 const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today = () => dayKey(new Date());
 const hm = t => { const d=new Date(t); return pad(d.getHours())+':'+pad(d.getMinutes()); };
-const words = s => (String(s||'').replace(/^── \d\d:\d\d ──$/gm,'').match(/\S+/g)||[]).length;
+const words = s => (String(s||'').replace(/^── \d\d:\d\d ──$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
 const kDate = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
 const longDate = k => kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
 
@@ -495,12 +495,13 @@ document.addEventListener('visibilitychange', ()=>{ if (document.hidden) flush()
 
 /* block cursor: a mirror of the text with one inverted cell at the caret */
 /* Inline marks: **bold** shows as bright text (DOS high intensity), #tags are highlighted. */
-const MARK=/(\*\*)([^*\n]+?)(\*\*)|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──)$/gmu;
+const MARK=/(\*\*)([^*\n]+?)(\*\*)|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──)$|([┌┐└┘├┤┬┴┼─│]+)/gmu;
 function segs(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
   const push=(t,c)=>{ if (t) out.push([t,c]); };
   while ((m=MARK.exec(v))){
-    if (m[6]) { push(v.slice(i,m.index),''); push(m[6], m[6][0]==='#' ? 'b' : 'mk'); i=m.index+m[6].length; }
+    if (m[7]) { push(v.slice(i,m.index),''); push(m[7],'mk'); i=m.index+m[7].length; }
+    else if (m[6]) { push(v.slice(i,m.index),''); push(m[6], m[6][0]==='#' ? 'b' : 'mk'); i=m.index+m[6].length; }
     else if (m[1]) { push(v.slice(i,m.index),''); push('**','mk'); push(m[2],'b'); push('**','mk'); i=m.index+m[0].length; }
     else { const st=m.index+m[4].length; push(v.slice(i,st),''); push(m[5],'tag'); i=st+m[5].length; }
   }
@@ -549,6 +550,9 @@ const SLASH={
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   title:{help:'give this day a title', run:()=>setTitle()},
+  table:{help:'insert a table', run:()=>tblInsert()},
+  col:{help:'add a table column', run:()=>tblEdit(m=>{ m.rows.forEach(row=>row.splice(m.c+1,0,'')); m.c++; m.off=0; })},
+  row:{help:'add a table row', run:()=>tblEdit(m=>{ m.rows.splice(m.r+1,0,[]); m.r++; m.c=0; m.off=0; })},
   help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
 };
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
@@ -676,6 +680,107 @@ function slashHint(){
     sl.textContent = h.hits.map(k=>'/'+k+(h.hits.length<3?' '+SLASH[k].help:'')).join('   ') + '   ENTER=DO IT';
   } else if (hinting){ hinting=false; sl.textContent=lastStatus; }
 }
+/* ---------- tables ----------
+   A table is plain text drawn with box characters, so EXPORT, FIND and
+   backups see ordinary text. Typing in a cell lines the table up again;
+   Tab / Shift+Tab move between cells, Enter adds a row (Enter on an empty
+   last row leaves the table), /col adds a column, /row adds a row. */
+const TB=/^[┌│├└]/, BOXCH=/[┌┐└┘├┤┬┴┼─│]/;
+let tblBusy=false;
+function tblBlock(v,p){
+  const ls=v.lastIndexOf('\n',p-1)+1, le0=v.indexOf('\n',p), le=le0<0?v.length:le0;
+  if (!TB.test(v.slice(ls,le))) return null;
+  let a=ls; while (a>0){ const ps=v.lastIndexOf('\n',a-2)+1; if (!TB.test(v.slice(ps,a-1))) break; a=ps; }
+  let b=le; while (b<v.length){ const n0=v.indexOf('\n',b+1), ne=n0<0?v.length:n0; if (!TB.test(v.slice(b+1,ne))) break; b=ne; }
+  return {a,b};
+}
+/* read the table around the caret: rows of cell texts, and where the caret is */
+function tblRead(){
+  const v=ta.value, p=ta.selectionStart, blk=tblBlock(v,p); if (!blk) return null;
+  const m={a:blk.a, b:blk.b, rows:[], r:0, c:0, off:0}; let pos=blk.a, found=false;
+  for (const ln of v.slice(blk.a,blk.b).split('\n')){
+    const here = p>=pos && p<=pos+ln.length;
+    if (ln[0]==='│'){
+      const parts=ln.split('│').slice(1); if (parts.length>1 && parts[parts.length-1].trim()==='') parts.pop();
+      const row=[]; let s0=pos+1;
+      parts.forEach((raw,i)=>{
+        const lead = raw[0]===' ' ? 1 : 0; let txt=raw.slice(lead).replace(/\s+$/,'');
+        if (here && !found && p>=s0 && p<=s0+raw.length){
+          const o=Math.max(0, p-s0-lead); if (o>txt.length) txt=raw.slice(lead, lead+o);
+          m.r=m.rows.length; m.c=i; m.off=Math.min(o, txt.length); found=true;
+        }
+        row.push(txt); s0+=raw.length+1;
+      });
+      m.rows.push(row);
+    } else if (here && !found) { m.r=m.rows.length; m.c=0; m.off=0; found=true; }
+    pos+=ln.length+1;
+  }
+  if (!m.rows.length) m.rows.push([]);
+  m.r=Math.min(m.r, m.rows.length-1);
+  return m;
+}
+function tblDraw(m){
+  const nc=Math.max(1, ...m.rows.map(r=>r.length)); m.rows.forEach(r=>{ while (r.length<nc) r.push(''); });
+  const w=[...Array(nc)].map((_,c)=>Math.max(3, ...m.rows.map(r=>r[c].length)));
+  const edge=(l,mid,rt)=>l+w.map(x=>'─'.repeat(x+2)).join(mid)+rt;
+  const out=[edge('┌','┬','┐')]; let caretLine=0;
+  m.rows.forEach((r,i)=>{
+    if (i===m.r) caretLine=out.length;
+    out.push('│'+r.map((t,c)=>' '+t.padEnd(w[c])+' ').join('│')+'│');
+    if (i===0 && m.rows.length>1) out.push(edge('├','┼','┤'));
+  });
+  out.push(edge('└','┴','┘'));
+  const c=Math.min(m.c, nc-1), off=Math.min(m.off, m.rows[m.r][c].length);
+  const col=1+w.slice(0,c).reduce((n,x)=>n+x+3,0)+1+off;
+  return {text:out.join('\n'), caret:out.slice(0,caretLine).reduce((n,l)=>n+l.length+1,0)+col};
+}
+function tblWrite(m){
+  const d=tblDraw(m), v=ta.value;
+  if (v.slice(m.a,m.b)!==d.text){
+    tblBusy=true; ta.setSelectionRange(m.a,m.b); ins(d.text);
+    if (ta.value.slice(m.a, m.a+d.text.length)!==d.text){ ta.setRangeText(d.text, m.a, m.b); ta.dispatchEvent(new Event('input')); } /* inside another edit the browser refuses execCommand */
+    tblBusy=false;
+  }
+  ta.setSelectionRange(m.a+d.caret, m.a+d.caret); repaint();
+}
+function tblEdit(fn){ const m=tblRead(); if (!m) return false; fn(m); tblWrite(m); return true; }
+function tblInsert(){
+  const v=ta.value, p=ta.selectionStart, ls=v.lastIndexOf('\n',p-1)+1;
+  if (v.slice(ls,p).trim()) ins('\n');
+  const after=ta.selectionStart; ins(' '); // placeholder line for the table
+  const m={a:after, b:after+1, rows:[['',''],['','']], r:0, c:0, off:0};
+  tblWrite(m);
+  const e=m.a+tblDraw(m).text.length; if (ta.value[e]!=='\n'){ const q=ta.selectionStart; ta.setSelectionRange(e,e); ins('\n'); ta.setSelectionRange(q,q); }
+}
+ta.addEventListener('input', e=>{ if (!tblBusy && !e.isComposing) Promise.resolve().then(()=>{ if (!tblBusy && ta.selectionStart===ta.selectionEnd) tblEdit(()=>{}); }); });
+function tblKey(e){
+  if (!['Tab','Enter','Backspace','Delete'].includes(e.key) || ta.selectionStart!==ta.selectionEnd) return false;
+  const m=tblRead(); if (!m || !m.rows[m.r]) return false;
+  const nc=Math.max(1, ...m.rows.map(r=>r.length)), row=m.rows[m.r], txt=row[m.c]||'';
+  if (e.key==='Tab'){
+    if (e.shiftKey){ if (m.c>0) m.c--; else if (m.r>0){ m.r--; m.c=nc-1; } }
+    else if (m.c<nc-1) m.c++;
+    else { if (m.r===m.rows.length-1) m.rows.push([]); m.r++; m.c=0; }
+    m.off=(m.rows[m.r][m.c]||'').length; tblWrite(m); return true;
+  }
+  if (e.key==='Enter'){
+    if (e.shiftKey) return false;
+    const empty=row.every(t=>!t);
+    if (empty && m.r===m.rows.length-1 && m.rows.length>1){ /* leave the table */
+      m.rows.pop(); m.r=m.rows.length-1; tblWrite(m);
+      const end=m.a+tblDraw(m).text.length; ta.setSelectionRange(end,end);
+      if (ta.value[end]==='\n'){ ta.setSelectionRange(end+1,end+1); } else ins('\n');
+      repaint(); return true;
+    }
+    m.rows.splice(m.r+1,0,[]); m.r++; m.c=0; m.off=0; tblWrite(m); return true;
+  }
+  if (e.key==='Backspace' && m.off===0){
+    if (m.c===0 && row.every(t=>!t) && m.rows.length>1){ m.rows.splice(m.r,1); m.r=Math.max(0,m.r-1); m.c=0; m.off=(m.rows[m.r][0]||'').length; tblWrite(m); }
+    return true; /* never eat a border */
+  }
+  if (e.key==='Delete' && m.off>=txt.length) return true;
+  return false;
+}
 function runSlash(){
   const h=slashAt(); if (!h || !h.hits.length) return false;
   const k = SLASH[h.w] ? h.w : h.hits[0];
@@ -693,6 +798,7 @@ ta.addEventListener('keydown', e => {
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
   if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
+  else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
   else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(HELP); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
@@ -777,6 +883,8 @@ const HELP=['FOURNAL HELP','',
  '  /line            Insert a divider line',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /title           Give this day a title (shown in DIR)',
+ '  /table           Insert a table: TAB next cell, ENTER new row,',
+ '                   ENTER on an empty last row leaves it; /col adds a column',
  '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
