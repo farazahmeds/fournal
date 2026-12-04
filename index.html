@@ -38,7 +38,7 @@ body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',u
 #ta::-webkit-scrollbar,#mir::-webkit-scrollbar{display:none}
 /* long screens (FAQ, DIR, STATS...) show a thin DOS-style scroll bar on the right */
 #out,#boot{scrollbar-width:thin;scrollbar-color:var(--dim) #000}
-#out{padding-right:14px}
+#out{right:auto;width:calc(100vw - max(14px,2.5vw));padding-right:14px;box-sizing:border-box}
 #out::-webkit-scrollbar,#boot::-webkit-scrollbar{width:10px;background:#000}
 #out::-webkit-scrollbar-thumb,#boot::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
 #ta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
@@ -373,7 +373,7 @@ ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
   else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
-  else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(HELP); }
+  else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(reflow(HELP, screenCols()-1)); }
 });
 boot.addEventListener('click', ()=>ki.focus());
 document.addEventListener('keydown', e => {
@@ -593,7 +593,7 @@ const SLASH={
   left:{help:'move the cursor back to the start', run:()=>setAlign('left')},
   col:{help:'add a table column', run:()=>tblEdit(m=>{ m.rows.forEach(row=>row.splice(m.c+1,0,'')); m.c++; m.off=0; })},
   row:{help:'add a table row', run:()=>tblEdit(m=>{ m.rows.splice(m.r+1,0,[]); m.r++; m.c=0; m.off=0; })},
-  help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
+  help:{help:'show help', run:()=>{ openCmd(); show(reflow(HELP, screenCols()-1)); }},
 };
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
 function setText(v){ ta.value=v; ta.dispatchEvent(new Event('input')); }
@@ -970,7 +970,7 @@ ta.addEventListener('keydown', e => {
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
-  else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(HELP); }
+  else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(reflow(HELP, screenCols()-1)); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){ e.preventDefault(); openCmd(); ki.value='FIND '; renderKi(); show(['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.']); }
@@ -984,7 +984,7 @@ ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
 $('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); });
 $('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') closeCmd(); });
-function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; out.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); return Math.max(30, Math.floor((out.clientWidth||ta.clientWidth)/(w||8))); }
+function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; out.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); const cs=getComputedStyle(out), box=out.getBoundingClientRect().width || (innerWidth-out.getBoundingClientRect().left); /* reserve the right padding and the scroll bar, so text wraps the same whether or not the bar is showing */ return Math.max(20, Math.floor((box-parseFloat(cs.paddingRight||0)-10)/(w||8))); }
 /* FIND #label: just the labelled paragraphs. A label tags the paragraph it sits in;
    a paragraph of nothing but labels tags the whole day. */
 function showLabelled(a, rows, rxs){
@@ -1105,12 +1105,18 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  ""];
 /* narrow screens: re-wrap indented help text so it doesn't break mid-thought */
 function reflow(lines, W){
-  if (W>=74) return lines;
+  if (lines.every(l=>l.length<=W)) return lines;
   const ind=l=>l.match(/^ */)[0].length, out=[];
   for (let i=0;i<lines.length;i++){
     const l=lines[i]; if (!l.trim()) { out.push(l); continue; }
     const i0=ind(l), nx=lines[i+1]||'', h=(nx.trim() && ind(nx)>i0) ? ind(nx) : i0;
     if (i0<2 || /\S {2,}\S/.test(l)) { if (l.length<=W) { out.push(l); continue; } }
+    const tm=i0>=1 && /^( *\S(?:.*?\S)?)( {2,})(?=\S)/.exec(l);
+    if (tm || i0>=8) { /* a command-table row: wrap just its description, under itself */
+      const col=tm ? tm[0].length : i0, hang=' '.repeat(col<=W/2 ? col : i0+2);
+      let cur=l.slice(0,col), has=false; if (col>W/2) { out.push(cur.trimEnd()); cur=hang; } /* no room beside it: description goes on the next line */ for (const w of l.slice(col).trim().split(/\s+/)){ if (has && (cur+' '+w).length>W) { out.push(cur); cur=hang+w; } else { cur+= has ? ' '+w : w; has=true; } }
+      out.push(cur); continue;
+    }
     let words=l.trim().split(/\s+/), j=i+1;
     while (j<lines.length && lines[j].trim() && ind(lines[j])===h && h>=2 && !(h===i0 && /^\s*(\d+\.|-) /.test(lines[j]))) { words.push(...lines[j].trim().split(/\s+/)); j++; }
     if (h<2 && j===i+1 && l.length<=W) { out.push(l); continue; }
@@ -1295,7 +1301,7 @@ let calYM=null;
 async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
-  if (c==='HELP'||c==='?'||c==='H') return show(HELP);
+  if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1));
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
