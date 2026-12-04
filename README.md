@@ -61,6 +61,8 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `WIDTH 60` | Narrower text column; `WIDTH AUTO` for full width |
 | `SOUND ON` | Typewriter clicks while you type (off by default); `SOUND OFF` |
 | `IMPORT` | Bring entries back from an `EXPORT` file. New days are added; a day with different text gets the imported text below a `── imported ──` line |
+| `BACKUP` | Back up every entry to your Google Drive, still encrypted, as `fournal-backup.json`. The first time turns on a daily backup at login; `BACKUP OFF` stops it, `BACKUP STATUS` shows the last one |
+| `RESTORE` | Bring entries back from the Drive backup (same merge rules as `IMPORT`) |
 | `CURSOR LINE` | Underscore cursor `_`; `CURSOR BLOCK` brings back the block |
 | `TITLE My day` | Set the open day's title |
 | `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |

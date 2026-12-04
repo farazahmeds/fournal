@@ -4,5 +4,6 @@
 // Leave them empty to run in "this browser only" mode.
 window.FOURNAL_CONFIG = {
   supabaseUrl: 'https://wjuvnvjrfwarsiczbsfq.supabase.co', // e.g. 'https://abcd1234.supabase.co'
+  googleClientId: '433368506503-pq408d8j2rd8ekkp73t8el832fmm0uj3.apps.googleusercontent.com', // Google Drive backup (public OAuth client ID)
   supabaseKey: 'sb_publishable_MmY5qAORfy4zyM4XHmBKPw_QjUR6VHr', // the project's publishable (anon) key
 };

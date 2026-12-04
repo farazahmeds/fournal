@@ -427,6 +427,7 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock();
   await openEntry(today());
+  autoBackup();
   if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); openCmd(); show([...WELCOME, ...HELP.slice(5)]); }
 }
 /* time stamps: coming back to today's page after 30+ quiet minutes adds a dim
@@ -533,6 +534,78 @@ async function saveDay(k, text){
   await cachePut(k, text, Date.now());
   if (online) await cloudPut(k, text);
 }
+/* add entries [[day,text],...] without overwriting: new days are added, a day
+   with different text gets the incoming text below a ── imported ── line */
+async function mergeEntries(list){
+  let added=0, merged=0, same=0;
+  for (const [k,raw] of list){
+    const body=String(raw||'').replace(/\s+$/,''); if (!body || !/^\d{4}-\d\d-\d\d$/.test(k)) continue;
+    const have=(await getEntry(k)||{}).text||'';
+    if (have.trim()===body.trim() || have.includes(body)) { same++; continue; }
+    await saveDay(k, have.trim() ? have.replace(/\s+$/,'')+'\n\n── imported ──\n'+body : body);
+    have.trim() ? merged++ : added++;
+  }
+  return {added,merged,same};
+}
+
+/* ---------- Google Drive backup ----------
+   Uses Google's drive.file permission: Fournal can only see the one file it
+   creates. The file holds every entry still encrypted (enc1:...), plus the
+   password-wrapped key, so it is unreadable without the journal password. */
+const GID=CFG.googleClientId||'', DFILE='fournal-backup.json';
+let gTok=null, gExp=0, gisP=null;
+function loadGis(){
+  return gisP || (gisP=new Promise((res,rej)=>{ const t=document.createElement('script'); t.src='https://accounts.google.com/gsi/client'; t.onload=res; t.onerror=()=>{ gisP=null; rej(new Error('Could not reach Google.')); }; document.head.append(t); }));
+}
+async function gToken(interactive){
+  if (gTok && Date.now()<gExp-60000) return gTok;
+  if (!GID) throw new Error('Drive backup is not set up on this site.');
+  await loadGis();
+  return new Promise((res,rej)=>{
+    const c=google.accounts.oauth2.initTokenClient({client_id:GID, scope:'https://www.googleapis.com/auth/drive.file',
+      callback:r=>{ if (r && r.access_token){ gTok=r.access_token; gExp=Date.now()+(+r.expires_in||3600)*1000; res(gTok); } else rej(new Error((r&&r.error)||'Google did not allow access.')); },
+      error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'The Google window was closed.':e&&e.type==='popup_failed_to_open'?'The browser blocked the Google window. Allow pop-ups for this site.':'Google sign-in failed.'))});
+    c.requestAccessToken({prompt: interactive ? '' : 'none'});
+  });
+}
+const dKey=()=>'drive:'+(uid||'local');
+async function gFetch(url, opt){
+  const r=await fetch(url, {...opt, headers:{...(opt&&opt.headers||{}), Authorization:'Bearer '+gTok}});
+  if (r.status===401) { gTok=null; throw new Error('Google access expired. Type BACKUP again.'); }
+  if (!r.ok) throw new Error('Google Drive error '+r.status);
+  return r;
+}
+async function findBackup(){
+  const st=gget(dKey())||{};
+  if (st.id) { try { await gFetch('https://www.googleapis.com/drive/v3/files/'+st.id+'?fields=id,trashed'); return st.id; } catch(e){ if (/expired/.test(e.message)) throw e; } }
+  const q=encodeURIComponent("name='"+DFILE+"' and trashed=false");
+  const j=await (await gFetch('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,modifiedTime)&orderBy=modifiedTime desc')).json();
+  return (j.files&&j.files[0]&&j.files[0].id)||null;
+}
+async function backupNow(){
+  if (!DEK) throw new Error('Unlock your journal first.');
+  const entries={};
+  for (const [k,t] of await allEntries()) entries[k]=await enc(t);
+  const km = localMode ? gget('local:meta')||{} : gget('key:'+email)||{};
+  const data=JSON.stringify({app:'fournal', v:1, made:new Date().toISOString(), mode:localMode?'local':'account',
+    key:{salt:km.ks||km.salt, wrapped:km.wrapped, iter:km.iter||ITER}, entries});
+  let id=await findBackup();
+  if (id) await gFetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media', {method:'PATCH', headers:{'Content-Type':'application/json'}, body:data});
+  else {
+    const fd=new FormData();
+    fd.append('metadata', new Blob([JSON.stringify({name:DFILE, mimeType:'application/json', description:'Fournal journal backup (encrypted)'})], {type:'application/json'}));
+    fd.append('file', new Blob([data], {type:'application/json'}));
+    id=(await (await gFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method:'POST', body:fd})).json()).id;
+  }
+  const st={...(gget(dKey())||{}), id, last:Date.now()}; gset(dKey(), st);
+  return Object.keys(entries).length;
+}
+async function autoBackup(){
+  const st=gget(dKey())||{};
+  if (!st.auto || !GID || Date.now()-(st.last||0) < 20*3600e3) return;
+  try { await gToken(false); const n=await backupNow(); status('BACKED UP '+n+' DAYS TO DRIVE'); } catch(e){}
+}
+
 function setTitle(text){
   ta.focus();
   const v=ta.value, m=/^# +(.*)$/m.exec(v);
@@ -652,6 +725,8 @@ const HELP=['FOURNAL HELP','',
  '  WIDTH 60         Narrower text column (WIDTH AUTO for full)',
  '  SOUND ON         Typewriter clicks (SOUND OFF)',
  '  IMPORT           Bring back entries from an EXPORT file',
+ '  BACKUP           Back up to your Google Drive, encrypted (BACKUP ON = daily)',
+ '  RESTORE          Bring entries back from your Drive backup',
  '  CURSOR LINE      Underscore cursor _ (CURSOR BLOCK for the block)',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
@@ -835,21 +910,48 @@ async function run(v){
     const v=a.toUpperCase(); applySound(v==='ON' ? true : v==='OFF' ? false : !soundOn); if (soundOn) click(true);
     return show(['Typewriter sound '+(soundOn?'on.':'off.')+'  SOUND '+(soundOn?'OFF':'ON')+' to switch.']);
   }
+  if (c==='BACKUP'){
+    const v=a.toUpperCase(), st=gget(dKey())||{};
+    if (!GID) return show(['Drive backup is not set up on this site.']);
+    if (v==='OFF') { gset(dKey(), {...st, auto:false}); return show(['Daily Drive backup is off. Your existing backup file stays in Drive.']); }
+    if (v==='STATUS') return show(['Daily backup: '+(st.auto?'on':'off'), 'Last backup: '+(st.last?new Date(st.last).toLocaleString('en-GB'):'never')]);
+    show(['Connecting to Google Drive...']);
+    try {
+      await gToken(true);
+      show(['Backing up...']);
+      const n=await backupNow();
+      if (v==='ON' || st.auto===undefined) gset(dKey(), {...(gget(dKey())||{}), auto:true});
+      const on=(gget(dKey())||{}).auto;
+      return show(['Backed up '+n+' day'+(n===1?'':'s')+' to Google Drive as '+DFILE+'.','',
+        'The file is encrypted: it can only be read with your journal password.',
+        on ? 'Daily backup is on: Fournal updates it when you log in (at most once a day). BACKUP OFF stops it.' : 'BACKUP ON backs up automatically once a day.',
+        'RESTORE brings entries back from it.']);
+    } catch(e){ return show(['Backup failed: '+e.message]); }
+  }
+  if (c==='RESTORE'){
+    if (!GID) return show(['Drive backup is not set up on this site.']);
+    show(['Connecting to Google Drive...']);
+    try {
+      await gToken(true);
+      const id=await findBackup(); if (!id) return show(['No Fournal backup found in your Google Drive.']);
+      const j=await (await gFetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).json();
+      if (!j || j.app!=='fournal' || !j.entries) return show(['That file is not a Fournal backup.']);
+      const list=[]; let bad=0;
+      for (const [k,c1] of Object.entries(j.entries)) { try { list.push([k, await dec(c1)]); } catch(e){ bad++; } }
+      if (!list.length && bad) return show(['This backup was made with a different journal (another account, LOCAL mode, or another password), so it cannot be opened here.']);
+      show(['Restoring '+list.length+' days...']);
+      const {added,merged,same}=await mergeEntries(list);
+      const dz=n=>n+' day'+(n===1?'':'s');
+      return show(['Restore finished (backup from '+new Date(j.made).toLocaleString('en-GB')+').','',' '+dz(added)+' added',' '+dz(merged)+' had different text here: the backup text was added below a ── imported ── line',' '+dz(same)+' already here, unchanged']);
+    } catch(e){ return show(['Restore failed: '+e.message]); }
+  }
   if (c==='IMPORT'){
     const f=await new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept='.txt,text/plain'; i.onchange=()=>res(i.files[0]||null); addEventListener('focus', ()=>setTimeout(()=>res(i.files[0]||null),800), {once:true}); i.click(); });
     if (!f) return show(['No file chosen. IMPORT reads a file made by EXPORT.']);
     const txt=await f.text(), rx=/^==== (\d{4}-\d\d-\d\d)(?: \([^)]*\))? ====\n\n?/gm, hits=[...txt.matchAll(rx)];
     if (!hits.length) return show(['That file is not a Fournal EXPORT file.']);
     show(['Importing '+hits.length+' entries...']);
-    let added=0, merged=0, same=0;
-    for (let i=0;i<hits.length;i++){
-      const k=hits[i][1], body=txt.slice(hits[i].index+hits[i][0].length, i+1<hits.length?hits[i+1].index:txt.length).replace(/\s+$/,'');
-      if (!body) continue;
-      const have=(await getEntry(k)||{}).text||'';
-      if (have.trim()===body.trim() || have.includes(body)) { same++; continue; }
-      const next = have.trim() ? have.replace(/\s+$/,'')+'\n\n── imported ──\n'+body : body;
-      await saveDay(k, next); have.trim() ? merged++ : added++;
-    }
+    const {added,merged,same}=await mergeEntries(hits.map((h,i)=>[h[1], txt.slice(h.index+h[0].length, i+1<hits.length?hits[i+1].index:txt.length)]));
     const dz=n=>n+' day'+(n===1?'':'s'); return show(['Import finished.','',' '+dz(added)+' added',' '+dz(merged)+' had different text here: the imported text was added below a ── imported ── line',' '+dz(same)+' already here, unchanged']);
   }
   if (c==='CURSOR'){
