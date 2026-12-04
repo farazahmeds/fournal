@@ -52,6 +52,7 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
 | `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |
+| `SIZE 24` | Font size in pixels; `SIZE +` / `SIZE -` step it, `SIZE AUTO` fits the screen again. Remembered in this browser |
 | `CURSOR LINE` | Underscore cursor `_`; `CURSOR BLOCK` brings back the block |
 | `TITLE My day` | Set the open day's title |
 | `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |

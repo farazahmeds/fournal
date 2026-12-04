@@ -106,6 +106,10 @@ function applyColor(n){
   try{ localStorage.setItem('fournal:color', COLORS[n]?n:'GREY'); }catch(e){}
 }
 try{ applyColor(localStorage.getItem('fournal:color')||'GREY'); }catch(e){ applyColor('GREY'); }
+const SIZES=[12,14,16,20,24,28,32,40,48];
+function applySize(n){ const st=document.documentElement.style; if (n) st.setProperty('--fs', n+'px'); else st.removeProperty('--fs'); try{ n ? localStorage.setItem('fournal:size', n) : localStorage.removeItem('fournal:size'); }catch(e){} }
+const curSize=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||16;
+try{ const z=+localStorage.getItem('fournal:size'); if (z) applySize(z); }catch(e){}
 function applyCursor(n){ document.documentElement.classList.toggle('cu-line', n==='LINE'); try{ localStorage.setItem('fournal:cursor', n==='LINE'?'LINE':'BLOCK'); }catch(e){} }
 try{ applyCursor(localStorage.getItem('fournal:cursor')); }catch(e){}
 
@@ -597,6 +601,7 @@ const HELP=['FOURNAL HELP','',
  '  LOCK             Lock the journal',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
+ '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
  '  CURSOR LINE      Underscore cursor _ (CURSOR BLOCK for the block)',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
@@ -718,6 +723,16 @@ async function run(v){
     const k=calYM[0]+'-'+pad(calYM[1])+'-'+pad(+c);
     if (isNaN(kDate(k)) || dayKey(kDate(k))!==k) return show(['No such day in that month.']);
     closeCmd(); return openEntry(k);
+  }
+  if (c==='SIZE'||c==='FONT'){
+    const v=a.toUpperCase(), now=curSize(); let n;
+    if (!v) return show(['Font size is '+now+'px.','','SIZE 24       pick a size ('+SIZES.join(', ')+')','SIZE + / -    one step bigger or smaller','SIZE AUTO     fit to the screen (the default)','','16, 24 and 32 are the sharpest for this font.']);
+    if (v==='AUTO'||v==='RESET') { applySize(0); return show(['Font size: automatic ('+curSize()+'px on this screen).']); }
+    if (v==='+'||v==='UP'||v==='BIGGER') n=SIZES.find(x=>x>now)||SIZES[SIZES.length-1];
+    else if (v==='-'||v==='DOWN'||v==='SMALLER') n=[...SIZES].reverse().find(x=>x<now)||SIZES[0];
+    else if (/^\d{1,2}$/.test(v)) n=Math.min(64, Math.max(10, +v));
+    else return show(['Usage: SIZE 24, SIZE +, SIZE - or SIZE AUTO']);
+    applySize(n); repaint(); return show(['Font size: '+n+'px.'+(n%8?'  (16, 24 or 32 look sharpest)':'')]);
   }
   if (c==='CURSOR'){
     const v=a.toUpperCase();
