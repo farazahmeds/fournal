@@ -40,7 +40,8 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir{color:var(--fg);pointer-events:none;overflow:hidden}
 #mir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
-#mir .b{color:var(--hi)} #mir .mk{color:var(--dim)} #mir .tag{color:var(--hi);background:var(--dim)}
+#mir .b{color:var(--hi)} #mir .mk{color:var(--dim)} #mir .tag{color:#000;background:var(--dim)}
+.chip{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -503,6 +504,11 @@ document.addEventListener('visibilitychange', ()=>{ if (document.hidden) flush()
 
 /* block cursor: a mirror of the text with one inverted cell at the caret */
 /* Inline marks: **bold** shows as bright text (DOS high intensity), #tags are highlighted. */
+/* labels (#tags) are chips: each name gets its own steady colour */
+const CHIPS=['#6f9fd0','#7fbf86','#d0b060','#d08a8f','#a593d6','#6fc0bf','#d0956a','#b0b7c3'];
+const chipColor=t=>{ let h=0; for (const ch of t.toLowerCase()) h=(h*31+ch.codePointAt(0))>>>0; return CHIPS[h%CHIPS.length]; };
+const TAG_RX=/(^|[\s(])(#[\p{L}\p{N}_-]+)/gmu;
+const htm=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 const MARK=/(\*\*)([^*\n]+?)(\*\*)|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──)$|([┌┐└┘├┤┬┴┼─│]+)/gmu;
 function segs(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
@@ -519,7 +525,8 @@ function paint(){
   if (ed.hidden) return;
   const v=ta.value, p=ta.selectionEnd, frag=document.createDocumentFragment();
   let off=0, done = ta.selectionStart!==ta.selectionEnd || document.activeElement!==ta;
-  const add=(t,c)=>{ if (!t) return; if (!c) { frag.append(t); return; } const e=document.createElement('span'); e.className=c; e.textContent=t; frag.append(e); };
+  const add=(t,c)=>{ if (!t) return; if (!c) { frag.append(t); return; } const e=document.createElement('span'); e.className=c; e.textContent=t; if (/\btag\b/.test(c)) e.style.background=chipColor(tagNow); frag.append(e); };
+  let tagNow='';
   const caret=(ch,c)=>{ const e=document.createElement('span'); e.className='cur'+(c?' '+c:''); e.textContent=ch; frag.append(e); };
   let parts=segs(v);
   if (focusOn) {
@@ -534,6 +541,7 @@ function paint(){
     parts=outp;
   }
   for (const [t,c] of parts){
+    if (/\btag\b/.test(c||'') && (t[0]==='#' || !tagNow)) tagNow=t;
     if (!done && p>=off && p<off+t.length){
       const k=p-off, ch=t[k]; add(t.slice(0,k),c);
       if (ch==='\n') { caret(' ',c); add(t.slice(k),c); } else { caret(ch,c); add(t.slice(k+1),c); }
@@ -552,6 +560,7 @@ function paint(){
 const SLASH={
   bold:{help:'bold text', run:()=>wrap('**')},
   tag: {help:'add a #tag', run:()=>ins('#')},
+  label:{help:'label this paragraph: /label work', run:()=>ins('#')},
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
@@ -794,6 +803,13 @@ function tblKey(e){
   return false;
 }
 /* /table(2,3), /table 2,3 or /table 2x3: rows, then columns */
+function labelArgs(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
+  const m=/(^|\s)[\/\\](?:label|tag)\s+#?([\p{L}\p{N}_-]+)\s*$/iu.exec(v.slice(ls,p)); if (!m) return false;
+  ta.setSelectionRange(ls+m.index+m[1].length, p); document.execCommand('delete');
+  ins('#'+m[2].toLowerCase()+' '); return true;
+}
 function tableArgs(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
@@ -846,7 +862,7 @@ if (document.fonts) document.fonts.ready.then(repaint);
 ta.addEventListener('keydown', e => {
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
-  if (e.key==='Enter' && !e.shiftKey && (tableArgs() || bulletEnter())) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (labelArgs() || tableArgs() || bulletEnter())) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
@@ -865,7 +881,25 @@ cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
 $('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); });
 $('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') closeCmd(); });
 function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; out.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); return Math.max(30, Math.floor((out.clientWidth||ta.clientWidth)/(w||8))); }
-function show(lines){ out.textContent=lines.join('\n'); out.hidden=false; out.scrollTop=0; }
+/* FIND #label: just the labelled paragraphs. A label tags the paragraph it sits in;
+   a paragraph of nothing but labels tags the whole day. */
+function showLabelled(a, rows, rxs){
+  const L=[], cols=screenCols(); let n=0;
+  rows.forEach(([k,t],i)=>{
+    const paras=t.replace(/^── \d\d:\d\d ──$/gm,'').split(/\n[ \t]*\n/).map(x=>x.replace(/^\n+|\s+$/g,'')).filter(x=>x.trim());
+    const bare=x=>!x.replace(TAG_RX,'$1').replace(/^# .*$/gm,'').trim();
+    let hit=paras.filter(x=>rxs.every(r=>r.test(x)));
+    if (!hit.length || hit.some(bare)) hit=paras.filter(x=>!bare(x)&&!/^# /.test(x));
+    if (!hit.length) hit=paras;
+    const d=kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase().replace(/,/g,''), ti=titleOf(t);
+    L.push(' '+String(i+1).padStart(String(rows.length).length)+'  '+d+(ti?'  '+ti:''), ' '+'─'.repeat(Math.min(cols-2, 40)));
+    for (const x of hit){ L.push(...x.replace(/^# .*\n?/,'').split('\n').map(l=>'   '+l), ''); n++; }
+  });
+  L.unshift(' '+a+'   '+n+' passage'+(n===1?'':'s')+' on '+rows.length+' day'+(rows.length===1?'':'s'), '');
+  L.push(' Type OPEN and a number to open the whole day.');
+  return show(L);
+}
+function show(lines){ out.innerHTML=htm(lines.join('\n')).replace(TAG_RX,(m,a,t)=>a+'<span class="chip" style="background:'+chipColor(t)+'">'+t+'</span>'); out.hidden=false; out.scrollTop=0; }
 const WELCOME=['WELCOME TO FOURNAL','',
  'This is your journal. Each day gets its own page, and it saves as you type.',
  'Just start writing. Everything below is optional.','',
@@ -899,7 +933,7 @@ const HELP=['FOURNAL HELP','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              List your entries',
  '  FIND words       Search everything: titles, text, #tags (or Ctrl+F)',
- '  TAGS             List your tags',
+ '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR)',
  '  YESTERDAY        Open yesterday\'s entry',
@@ -930,6 +964,7 @@ const HELP=['FOURNAL HELP','',
  'WHILE WRITING','',
  '  /bold            Bold text (or Ctrl+B; wraps a selection)',
  '  /tag             Start a #tag',
+ '  /label work      Label this paragraph #work (a label on its own line labels the day)',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
  '  /cls  /clear     Fresh screen (the text stays above)',
@@ -1037,6 +1072,7 @@ async function run(v){
     const rxs=terms.map(w=> w.startsWith('#') ? new RegExp(esc(w)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(w),'i'));
     const rows=(await allEntries()).filter(([,t])=>rxs.every(r=>r.test(t)));
     lastDir=rows.map(x=>x[0]);
+    if (rows.length && terms.every(w=>/^#[\p{L}\p{N}_-]+$/u.test(w))) return showLabelled(a, rows, rxs);
     if (!rows.length) return show([' Searching for "'+a+'"','',' Nothing found.'+(terms.length>1?' Every word has to appear; try fewer words.':'')]);
     const cols=screenCols(), wide=cols>=60, nw=String(rows.length).length+1;
     const yr=String(new Date().getFullYear()), short=!wide && rows.every(r=>r[0].startsWith(yr)), dw=wide?10:short?5:8;
@@ -1125,13 +1161,14 @@ async function run(v){
     L.push('', ...S.map(([a,b])=>'  '+a.padEnd(17)+b));
     return show(L);
   }
-  if (c==='TAGS'){
+  if (c==='LABEL' && a) return run('FIND #'+a.replace(/^#/,''));
+  if (c==='TAGS'||c==='LABELS'){
     show(['Reading...']);
     const n=new Map();
     for (const [,t] of await allEntries()) for (const m of t.matchAll(/(?:^|[\s(])(#[\p{L}\p{N}_-]+)/gmu)) { const g=m[1].toLowerCase(); n.set(g,(n.get(g)||0)+1); }
     const rows=[...n].sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));
     if (!rows.length) return show(['No tags yet. Type #something in an entry, or use /tag while writing.']);
-    return show([' Your tags','', ...rows.map(([g,k])=>'  '+g.padEnd(24)+String(k).padStart(4)+' use'+(k===1?'':'s')), '', ' Type FIND #tag to see the entries.']);
+    return show([' Your labels','', ...rows.map(([g,k])=>'  '+g.padEnd(24)+String(k).padStart(4)+' use'+(k===1?'':'s')), '', ' Type FIND #label to see just those paragraphs.']);
   }
   if (c==='TITLE'){
     const t=v.trim().slice(c0.length).trim();
