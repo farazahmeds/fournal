@@ -6,7 +6,7 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 
 *Born out of vacation boredom and access to far too many AI tokens. No productivity was harmed in the making of this journal, mostly because there wasn't any to begin with.*
 
-**Try it at [www.fournal.net](https://www.fournal.net).** Type `NEW` on the first screen to make an account.
+**Try it at [www.fournal.net](https://www.fournal.net).** On the first screen, type `NEW` to make an account, or `LOCAL` to keep your journal on your device only, with no account at all.
 
 ## Privacy FAQ
 
@@ -15,6 +15,9 @@ No. Your entries are encrypted in your own browser (AES-256-GCM) before they are
 
 **How does that work, in short?**
 When you make an account, your browser creates a random secret key. That key is locked with a second key made from your password (PBKDF2-SHA256, 310,000 rounds, a random salt per person), and only the locked version is stored. When you log in, your browser unlocks the key, keeps it in memory, and uses it to encrypt and decrypt your entries. It is forgotten when you lock the journal or close the tab.
+
+**Can I skip the account and the server altogether?**
+Yes. Type `LOCAL` on the first screen. Your journal is encrypted with your password and kept in this browser only. Nothing is sent to any server, and you can confirm it in the Network tab. The catch: it doesn't sync between devices, and clearing the browser's data erases it, so use `EXPORT` now and then to keep a backup.
 
 **What is not encrypted?**
 Your email address, which days you wrote on and when you last saved, the word count of each day, and your colour setting. The words you write, including titles and #tags, are encrypted.
@@ -33,7 +36,7 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 
 ## Use
 
-- First visit: choose a password. After that: `PASSWORD:` → Enter → today's entry.
+- First visit: type `NEW` (account, synced) or `LOCAL` (this device only), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
 - **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
 - **Esc** opens the command line:
 
@@ -48,6 +51,7 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE` (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
+| `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |
 | `FAQ` | How your privacy works (also works at the login screen) |
 | `HELP` | Show commands |
 
@@ -76,7 +80,7 @@ npx serve .
 Fournal runs in one of two modes, chosen by `config.js`:
 
 - **Cloud mode** (Supabase keys filled in): log in with email and password. Entries live in Supabase Postgres, and row-level security means each account can only read its own rows. The password is checked by Supabase's server. Your email is remembered, so after the first time you only type the password. Press Enter on an empty password to switch user, and type `NEW` at the email prompt to create an account.
-- **Local mode** (keys empty): one password, entries kept in this browser only. The password check happens in the browser, so it is a lock screen, not real security.
+- **Local mode** (type `LOCAL` at the first screen, or automatically when the keys are empty): no account and no server. Entries are encrypted with the same AES-256-GCM scheme, and the wrapped key is kept in the browser. Nothing leaves the device, nothing syncs, and there is no password reset. Back up with `EXPORT`.
 
 ### Encryption (cloud mode)
 
@@ -84,7 +88,7 @@ Entries are encrypted in the browser with AES-256-GCM before they are saved anyw
 
 There is no password recovery: a forgotten password means the entries can't be decrypted. Entries saved before encryption existed are encrypted on the next login.
 
-In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. Entries written in local mode move into your account the first time you log in.
+In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. A LOCAL journal stays separate from any account on the same browser.
 
 ### Setting up Supabase
 
