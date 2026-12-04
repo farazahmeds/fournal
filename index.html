@@ -287,7 +287,7 @@ async function flush(){
   dirty=false; const k=cur, text=ta.value;
   inflight = cloudPut(k,text)
     .then(()=>{ if (k===cur) status('SAVED '+hm(Date.now())); })
-    .catch(()=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING'); tSave=setTimeout(flush,15000); })
+    .catch(e=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
     .finally(()=>{ inflight=null; });
   await inflight;
 }
