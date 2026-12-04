@@ -338,9 +338,13 @@ function ask(m,label){ if (label!=='EMAIL: ') hint.hidden=true; mode=m; pl.textC
 function greet(){
   localMode = !sb || gget('mode')==='local';
   if (!localMode) {
-    if (email) { line('User: '+email); line('(empty password = switch user)','dim'); ask('pw','PASSWORD: '); }
+    if (email) { line('User: '+email); ask('pw','PASSWORD: '); pwHint(); }
     else { emailHint(); ask('email','EMAIL: '); }
   } else localGreet();
+}
+function pwHint(){
+  hint.innerHTML='Press <b>ENTER</b> with no password for\n<b>NEW</b>  <b>LOCAL</b>  <b>TRY</b>  <b>FAQ</b> or another user';
+  hint.hidden=false;
 }
 function emailHint(){
   hint.innerHTML='<b>NEW</b> account   <b>LOCAL</b> this device only\n<b>TRY</b> it first, no login   <b>FAQ</b> privacy';
