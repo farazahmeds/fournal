@@ -16,6 +16,10 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 
+-- Newer Supabase projects don't give the API access to new tables by default.
+-- Logged-in users may use these tables; the policies below limit them to their own rows.
+grant select, insert, update, delete on public.entries, public.settings to authenticated;
+
 alter table public.entries  enable row level security;
 alter table public.settings enable row level security;
 
