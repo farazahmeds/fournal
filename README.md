@@ -38,7 +38,7 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 
 - First visit: type `NEW` (account, synced) or `LOCAL` (this device only), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
 - **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
-- **Esc** opens the command line:
+- **Esc** opens the command line (on a phone, tap `[ ESC ]` at the bottom of the screen):
 
 | Command | What it does |
 |---|---|
@@ -51,6 +51,8 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE` (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
+| `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |
+| `CURSOR LINE` | Underscore cursor `_`; `CURSOR BLOCK` brings back the block |
 | `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |
 | `FAQ` | How your privacy works (also works at the login screen) |
 | `HELP` | Show commands |
