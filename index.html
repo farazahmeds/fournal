@@ -244,7 +244,11 @@ async function cloudStep(v){
     if (o && await hash(v,o.salt)===o.h){ uid=o.uid; online=false; line('No connection. Writing offline; it syncs at your next login.'); return unlock(); }
     line('No connection, and this device has not logged in before.'); line(); return;
   }
-  line(/confirm/i.test(r.error.message||'') ? 'Confirm your email first, then log in.' : 'Access denied.'); line();
+  const msg=String(r.error.message||'');
+  if (/confirm/i.test(msg)) line('Confirm your email first (check your inbox), then log in.');
+  else if (/invalid login/i.test(msg)) { line('Access denied: wrong password, or no account for '+email+' yet.'); line('To create one: press Enter on an empty password, then type NEW.'); }
+  else line('Access denied: '+msg);
+  line();
 }
 async function loggedIn(user, pw){
   uid=user.id; online=true; gset('email', email);
