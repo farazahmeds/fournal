@@ -58,9 +58,11 @@ html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,v
 #mir .fd{opacity:.35}
 html.focus #ta,html.focus #mir{padding-bottom:60vh}
 html.clean #ta,html.clean #mir{padding-bottom:100vh}
-#logo{display:flex;justify-content:space-between;gap:calc(var(--fs) * .5);color:var(--fg);width:100%;height:calc(var(--fs) * 2.55);margin:0 0 1.5em}
+#logo{display:flex;justify-content:space-between;gap:calc(var(--fs) * .5);color:var(--fg);width:min(100%,36ch);height:calc(var(--fs) * 2.55);margin:0 0 1.5em}
 #logo svg{height:100%;width:auto;flex:none}
-#bootin{margin:auto;max-width:min(100%,80ch);padding:1em 0}
+#bootin{margin:auto;width:min(100%,36ch);padding:1em 0;overflow-wrap:anywhere}
+#bootin.wide{width:auto;max-width:min(100%,80ch)}
+#log .dim{color:var(--dim)}
 #foot{flex:none;text-align:center;color:var(--dim);padding:.5em 0 0}
 #hint{color:var(--dim);margin-top:.8em;white-space:pre-wrap}
 #hint b{color:var(--fg);font-weight:normal}
@@ -331,12 +333,12 @@ const newSalt = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.t
 
 /* ---------- boot prompt ---------- */
 let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
-function line(s){ const d=document.createElement('div'); d.textContent=s||' '; log.append(d); boot.scrollTop=1e9; }
+function line(s,cls){ const d=document.createElement('div'); d.textContent=s||' '; if (cls) d.className=cls; log.append(d); boot.scrollTop=1e9; }
 function ask(m,label){ if (label!=='EMAIL: ') hint.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email' ? 'text' : 'password'; }
 function greet(){
   localMode = !sb || gget('mode')==='local';
   if (!localMode) {
-    if (email) { line('User: '+email+'   (empty password = switch user)'); ask('pw','PASSWORD: '); }
+    if (email) { line('User: '+email); line('(empty password = switch user)','dim'); ask('pw','PASSWORD: '); }
     else { emailHint(); ask('email','EMAIL: '); }
   } else localGreet();
 }
@@ -346,7 +348,7 @@ function emailHint(){
 }
 function localGreet(){
   const m=gget('local:meta'); if (m && COLORS[m.color]) applyColor(m.color);
-  line('Journal storage: this device only'+(sb?'   (empty password = switch)':''));
+  line('Journal storage: this device only'); if (sb) line('(empty password = switch)','dim');
   if (!m) { line('No journal on this device yet. Choose a password to start one.'); line('Nothing you write here is sent anywhere.'); ask('new1','NEW PASSWORD: '); }
   else ask('pw','PASSWORD: ');
 }
@@ -394,7 +396,7 @@ async function cloudStep(v){
     const t=v.trim();
     if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
     if (t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','local'); line(); return localGreet(); }
-    if (t.toUpperCase()==='FAQ'){ line(); FAQ.forEach(l=>line(l)); return; }
+    if (t.toUpperCase()==='FAQ'){ bootin.classList.add('wide'); line(); FAQ.forEach(l=>line(l)); return; }
     if (t.toUpperCase()==='TRY'||t.toUpperCase()==='GUEST'){ signup=false; return startTry(); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
     email=t.toLowerCase();
