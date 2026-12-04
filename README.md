@@ -4,6 +4,8 @@
 
 A journal that looks and feels like a DOS screen. Open it, type your password, and you're straight into today's entry with the cursor blinking. Everything saves as you type.
 
+*Born out of vacation boredom and access to far too many AI tokens. No productivity was harmed in the making of this journal, mostly because there wasn't any to begin with.*
+
 **Try it at [www.fournal.net](https://www.fournal.net).** Type `NEW` on the first screen to make an account.
 
 ## Privacy FAQ
