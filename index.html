@@ -19,6 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#000}
+#saver{position:fixed;inset:0;z-index:99;background:#000;cursor:none}
 body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',ui-monospace,monospace;overflow:hidden;-webkit-font-smoothing:none}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,2.5vw) max(8px,env(safe-area-inset-bottom))}
 #boot{overflow-y:auto;white-space:pre-wrap;cursor:text}
@@ -964,6 +965,7 @@ const HELP=['FOURNAL HELP','',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
  '  LOCK             Lock the journal',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
+ '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
  '  STATS            A plot of the days you wrote, and a few numbers',
  '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
@@ -1039,7 +1041,59 @@ async function lock(msg){
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; line(msg); line(); ki.focus();
+  wasLocked=true; saverOn(); saverArm();
 }
+/* ---------- screensaver on the lock screen: slow, dim, never shows any writing ---------- */
+const SAVERS=['BIRDS','STARS','LOGO','OFF'];
+const saverKind=()=>{ const v=gget('saver'); return SAVERS.includes(v)?v:'BIRDS'; };
+let sv=null, svIdle=0, wasLocked=false;
+function saverOn(){
+  const kind=saverKind(); if (kind==='OFF' || sv) return;
+  const c=document.createElement('canvas'); c.id='saver'; document.body.append(c);
+  const x=c.getContext('2d'), cs=getComputedStyle(document.documentElement);
+  const fg=cs.getPropertyValue('--fg').trim()||'#aaa', dim=cs.getPropertyValue('--dim').trim()||'#555';
+  const fam="'IBM VGA','Lucida Console',monospace";
+  let W=0,H=0; const size=()=>{ W=c.width=innerWidth; H=c.height=innerHeight; }; size();
+  const R=Math.random, things=[];
+  if (kind==='BIRDS') for (let i=0;i<7;i++) things.push({x:R()*W, y:H*(.15+R()*.55), v:8+R()*10, ph:R()*6, s:14+Math.round(R()*10)});
+  if (kind==='STARS') for (let i=0;i<120;i++) things.push({x:(R()-.5)*W, y:(R()-.5)*H, z:R()*W});
+  const logo={x:R()*W*.5, y:R()*H*.5, dx:14, dy:10};
+  let last=performance.now(), drawn=0;
+  const frame=t=>{
+    if (!sv) return; sv.raf=requestAnimationFrame(frame);
+    if (t-drawn<80) return; const dt=Math.min(.2,(t-last)/1000); last=t; drawn=t;
+    x.fillStyle='#000'; x.fillRect(0,0,W,H);
+    if (kind==='BIRDS'){
+      for (const b of things){
+        b.x-=b.v*dt; b.ph+=dt*2.4; if (b.x<-60){ b.x=W+20+R()*200; b.y=H*(.15+R()*.55); }
+        x.font=b.s+'px '+fam; x.fillStyle=b.s>19?fg:dim; x.globalAlpha=.75;
+        x.fillText(Math.sin(b.ph*2.2)>0?'\\v/':'-v-', b.x, b.y+Math.sin(b.ph)*6);
+      }
+    } else if (kind==='STARS'){
+      for (const s of things){
+        s.z-=40*dt; if (s.z<1){ s.x=(R()-.5)*W; s.y=(R()-.5)*H; s.z=W; }
+        const k=W/2/s.z, px=W/2+s.x*k, py=H/2+s.y*k, r=Math.max(1,2.2-s.z/W*2);
+        x.globalAlpha=Math.min(1,1.2-s.z/W); x.fillStyle=fg; x.fillRect(px,py,r,r);
+      }
+    } else {
+      const fs=Math.max(24,Math.round(Math.min(W,H)/9)); x.font=fs+'px '+fam;
+      const w=x.measureText('FOURNAL').width;
+      logo.x+=logo.dx*dt; logo.y+=logo.dy*dt;
+      if (logo.x<0||logo.x+w>W) logo.dx*=-1; if (logo.y<0||logo.y+fs>H) logo.dy*=-1;
+      logo.x=Math.max(0,Math.min(W-w,logo.x)); logo.y=Math.max(0,Math.min(H-fs,logo.y));
+      x.globalAlpha=.35; x.fillStyle=fg; x.fillText('FOURNAL', logo.x, logo.y+fs*.85);
+    }
+    x.globalAlpha=.5; x.fillStyle=dim; x.font='14px '+fam; x.fillText('LOCKED - press a key or tap', 16, H-16);
+    x.globalAlpha=1;
+  };
+  sv={c, raf:requestAnimationFrame(frame), size}; addEventListener('resize', size);
+}
+function saverOff(){ if (!sv) return; cancelAnimationFrame(sv.raf); removeEventListener('resize', sv.size); sv.c.remove(); sv=null; }
+function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && mode==='pw') svIdle=setTimeout(()=>{ if (wasLocked && !boot.hidden && mode==='pw') saverOn(); }, 60000); }
+['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, e=>{
+  if (sv){ saverOff(); e.preventDefault(); e.stopPropagation(); ki.focus(); }
+  saverArm();
+}, true));
 /* auto-lock: after N quiet minutes (default 10) the journal locks itself */
 let lockT=0;
 const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : 10; };
@@ -1338,6 +1392,11 @@ async function run(v){
     return closeCmd();
   }
   if (c==='LOCK'||c==='EXIT'||c==='QUIT') return lock('Journal locked.');
+  if (c==='SAVER'||c==='SCREENSAVER'){
+    const k=a.toUpperCase();
+    if (!SAVERS.includes(k)) return show(['Screen saver: '+saverKind(),'','Usage: SAVER BIRDS, SAVER STARS, SAVER LOGO or SAVER OFF','It shows when the journal locks. Any key brings back the password.']);
+    gset('saver',k); return show([k==='OFF'?'Screen saver off.':'Screen saver: '+k+'. It shows when the journal locks (try LOCK).']);
+  }
   if (c==='AUTOLOCK'){
     if (!/^\d{1,3}$/.test(a)) return show(['Auto-lock is '+(lockMins()?'on: after '+lockMins()+' minutes without typing.':'off.'),'','Usage: AUTOLOCK 10   (minutes; AUTOLOCK 0 turns it off)']);
     gset('autolock', +a); armLock(); return show([+a ? 'Fournal will lock after '+a+' minutes without typing.' : 'Auto-lock is off.']);

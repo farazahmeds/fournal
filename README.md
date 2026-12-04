@@ -53,6 +53,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE`, `CRT` (soft blue-grey with a faint phosphor glow, like an old monitor) (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
+| `SAVER BIRDS` | Screen saver when the journal locks: `BIRDS` (default), `STARS`, `LOGO` or `OFF`. Slow and dim, never shows your writing; any key brings back the password, and it returns after a quiet minute |
 | `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |
 | `STATS` | A small plot of how many days you wrote each month, plus a few plain numbers (words, longest day, busiest month, top tags). Only when you type it. |
 | `SIZE 24` | Font size in pixels; `SIZE +` / `SIZE -` step it, `SIZE AUTO` fits the screen again. Remembered in this browser |
