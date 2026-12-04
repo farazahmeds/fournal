@@ -139,8 +139,10 @@ function click(big){
     src.buffer=buf; src.connect(f); f.connect(g); g.connect(actx.destination); src.start();
   } catch(e){}
 }
-function applyCursor(n){ document.documentElement.classList.toggle('cu-line', n==='LINE'); try{ localStorage.setItem('fournal:cursor', n==='LINE'?'LINE':'BLOCK'); }catch(e){} }
-try{ applyCursor(localStorage.getItem('fournal:cursor')); }catch(e){}
+/* underscore is the default; only an explicit CURSOR command is remembered
+   (the old fournal:cursor key was written for everyone, so it is ignored) */
+function applyCursor(n, keep){ document.documentElement.classList.toggle('cu-line', n!=='BLOCK'); if (keep) try{ localStorage.setItem('fournal:cursor2', n==='BLOCK'?'BLOCK':'LINE'); }catch(e){} }
+try{ applyCursor(localStorage.getItem('fournal:cursor2')||'LINE'); }catch(e){ applyCursor('LINE'); }
 try{ applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localStorage.getItem('fournal:sound')==='1'); }catch(e){}
 
 /* ---------- storage ----------
@@ -764,7 +766,7 @@ const HELP=['FOURNAL HELP','',
  '  BACKUP           Back up to your Google Drive, encrypted (BACKUP ON = daily)',
  '  RESTORE          Bring entries back from your Drive backup',
  '  CLS / CLEAR      Fresh screen; your text stays, scroll up to see it',
- '  CURSOR LINE      Underscore cursor _ (CURSOR BLOCK for the block)',
+ '  CURSOR BLOCK     Block cursor █ (CURSOR LINE for the underscore _)',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
  '  FAQ              How your privacy works',
@@ -1028,8 +1030,8 @@ async function run(v){
   }
   if (c==='CURSOR'){
     const v=a.toUpperCase();
-    if (v==='_'||v==='LINE'||v==='UNDERSCORE') applyCursor('LINE');
-    else if (v==='BLOCK'||v==='█') applyCursor('BLOCK');
+    if (v==='_'||v==='LINE'||v==='UNDERSCORE') applyCursor('LINE', true);
+    else if (v==='BLOCK'||v==='█') applyCursor('BLOCK', true);
     else return show(['Usage: CURSOR BLOCK or CURSOR LINE (an underscore _)']);
     return show(['Cursor set to '+(v==='BLOCK'||v==='█'?'block':'underscore')+'.']);
   }
