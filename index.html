@@ -41,7 +41,8 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
 #mir .b{color:var(--hi)} #mir .mk{color:var(--dim)} #mir .tag{color:#000;background:var(--dim)}
-.chip{color:#000}
+.chip{color:#000;cursor:pointer}
+#out .n{color:var(--dim)}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -899,6 +900,26 @@ function showLabelled(a, rows, rxs){
   L.push(' Type OPEN and a number to open the whole day.');
   return show(L);
 }
+/* every label as a chip, wrapped like a cloud; busier labels get bigger blocks. Click one to search it. */
+async function labelCloud(head){
+  show(['Reading...']);
+  const n=new Map();
+  for (const [,t] of await allEntries()) for (const m of t.matchAll(TAG_RX)) { const g=m[2].toLowerCase(); n.set(g,(n.get(g)||0)+1); }
+  const rows=[...n].sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));
+  const top=head ? htm(head.join('\n'))+'\n\n' : '';
+  if (!rows.length) { out.innerHTML=top+htm(' No labels yet. Type #work in an entry, or /label work while writing.'); out.hidden=false; return; }
+  const W=screenCols()-2, mx=rows[0][1], lines=[]; let cur='', len=0;
+  for (const [g,k] of rows){
+    const pd=' '.repeat(mx>1 ? Math.round((k-1)/(mx-1)*2) : 0), w=g.length+pd.length*2+String(k).length+3;
+    const html='<span class="chip" data-l="'+g+'" style="background:'+chipColor(g)+'">'+pd+htm(g)+pd+'</span><span class="n"> '+k+'</span>  ';
+    if (len && len+w>W){ lines.push(cur); cur=''; len=0; }
+    cur+=html; len+=w;
+  }
+  lines.push(cur);
+  out.innerHTML=top+' Your labels'+'\n\n '+lines.join('\n\n ')+'\n\n'+htm(' Click a label, or type FIND #label, to see just those paragraphs.');
+  out.hidden=false; out.scrollTop=0;
+}
+out.addEventListener('click', e=>{ const c=e.target.closest('.chip'); if (c) run('FIND '+(c.dataset.l||c.textContent.trim())); });
 function show(lines){ out.innerHTML=htm(lines.join('\n')).replace(TAG_RX,(m,a,t)=>a+'<span class="chip" style="background:'+chipColor(t)+'">'+t+'</span>'); out.hidden=false; out.scrollTop=0; }
 const WELCOME=['WELCOME TO FOURNAL','',
  'This is your journal. Each day gets its own page, and it saves as you type.',
@@ -1066,7 +1087,7 @@ async function run(v){
     return show(L);
   }
   if (c==='FIND'||c==='SEARCH'||c==='GREP'){
-    if (!a) return show(['Usage: FIND word   FIND two words   FIND #tag','Searches every entry: titles, text and tags. Ctrl+F also opens it.']);
+    if (!a) return labelCloud([' Usage: FIND word   FIND two words   FIND #label',' Searches every entry: titles, text and labels. Ctrl+F also opens it.']);
     show(['Searching...']);
     const terms=a.split(/\s+/).filter(Boolean);
     const rxs=terms.map(w=> w.startsWith('#') ? new RegExp(esc(w)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(w),'i'));
@@ -1162,14 +1183,7 @@ async function run(v){
     return show(L);
   }
   if (c==='LABEL' && a) return run('FIND #'+a.replace(/^#/,''));
-  if (c==='TAGS'||c==='LABELS'){
-    show(['Reading...']);
-    const n=new Map();
-    for (const [,t] of await allEntries()) for (const m of t.matchAll(/(?:^|[\s(])(#[\p{L}\p{N}_-]+)/gmu)) { const g=m[1].toLowerCase(); n.set(g,(n.get(g)||0)+1); }
-    const rows=[...n].sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));
-    if (!rows.length) return show(['No tags yet. Type #something in an entry, or use /tag while writing.']);
-    return show([' Your labels','', ...rows.map(([g,k])=>'  '+g.padEnd(24)+String(k).padStart(4)+' use'+(k===1?'':'s')), '', ' Type FIND #label to see just those paragraphs.']);
-  }
+  if (c==='TAGS'||c==='LABELS') return labelCloud();
   if (c==='TITLE'){
     const t=v.trim().slice(c0.length).trim();
     closeCmd(); setTitle(t||null); return;
