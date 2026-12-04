@@ -42,7 +42,7 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 
 | Command | What it does |
 |---|---|
-| `DIR` | List your entries (numbered) |
+| `DIR` | Table of your entries: number, date, day, words and title |
 | `FIND word` / `FIND #tag` | Search all entries |
 | `TAGS` | List your tags with counts |
 | `TODAY` / `YESTERDAY` | Open that day's entry |
@@ -53,6 +53,7 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
 | `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |
 | `CURSOR LINE` | Underscore cursor `_`; `CURSOR BLOCK` brings back the block |
+| `TITLE My day` | Set the open day's title |
 | `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |
 | `FAQ` | How your privacy works (also works at the login screen) |
 | `HELP` | Show commands |
@@ -64,7 +65,7 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 - `/time`, `/date`, `/line` insert the time, the date or a divider.
 - Type `/` and the status bar lists matching commands; Enter (or Tab) runs one.
 
-- A line starting with `# ` is a heading; the first one becomes the day's title in `DIR`.
+- `/title` gives the day a title (it adds a `# ` line at the top, or jumps to the one that's there). A line starting with `# ` is a heading; the first one is the day's title in `DIR`.
 - Coming back to today's page after 30+ quiet minutes adds a dim `── 14:32 ──` line, so one day can hold several sittings.
 
 Entries stay plain text, so they read fine anywhere (exports, Google Drive later).
