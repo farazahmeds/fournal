@@ -1,6 +1,33 @@
+<p align="center"><img src="docs/banner.png" alt="FOURNAL" width="600"></p>
+
 # Fournal
 
 A journal that looks and feels like a DOS screen. Open it, type your password, and you're straight into today's entry with the cursor blinking. Everything saves as you type.
+
+**Try it at [www.fournal.net](https://www.fournal.net).** Type `NEW` on the first screen to make an account.
+
+## Privacy FAQ
+
+**Can the person who runs Fournal read my journal?**
+No. Your entries are encrypted in your own browser (AES-256-GCM) before they are sent anywhere. The database only ever receives scrambled ciphertext, and the key to unscramble it is locked with your password, which the site owner doesn't have.
+
+**How does that work, in short?**
+When you make an account, your browser creates a random secret key. That key is locked with a second key made from your password (PBKDF2-SHA256, 310,000 rounds, a random salt per person), and only the locked version is stored. When you log in, your browser unlocks the key, keeps it in memory, and uses it to encrypt and decrypt your entries. It is forgotten when you lock the journal or close the tab.
+
+**What is not encrypted?**
+Your email address, which days you wrote on and when you last saved, the word count of each day, and your colour setting. The words you write, including titles and #tags, are encrypted.
+
+**Does my password leave my computer?**
+Yes, once, to log you in, like on any website. It travels over HTTPS to Supabase (the login service), which stores only a hash of it. The encryption key is derived from it separately, in your browser. This means you are trusting that the site's code does what this page says, which is why the code is public: you can read [`index.html`](index.html) (search for `wrapDek` and `enc(`) to check.
+
+**What if I forget my password?**
+Your entries can't be recovered. Nobody holds a spare key, which is the point. Pick a password you will remember.
+
+**Is anything stored on my device?**
+A copy of your entries is kept in your browser so you can write offline. That copy is encrypted too.
+
+**Can I check what the server sees?**
+Yes. Open your browser's developer tools, go to the Network tab, and write a few words. The saved `body` starts with `enc1:` followed by unreadable text.
 
 ## Use
 
@@ -19,6 +46,7 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE` (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
+| `FAQ` | How your privacy works (also works at the login screen) |
 | `HELP` | Show commands |
 
 ### While writing

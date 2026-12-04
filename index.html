@@ -274,7 +274,7 @@ function ask(m,label){ mode=m; pl.textContent=label; ki.type = m==='email' ? 'te
 function greet(){
   if (sb) {
     if (email) { line('User: '+email+'   (empty password = switch user)'); ask('pw','PASSWORD: '); }
-    else { line('Log in with your email. New here? Type NEW to make an account.'); ask('email','EMAIL: '); }
+    else { line('Log in with your email. New here? Type NEW to make an account.'); line('Type FAQ to see how your journal stays private.'); ask('email','EMAIL: '); }
   } else {
     const m=gget('local:meta'); if (m && COLORS[m.color]) applyColor(m.color);
     line('Journal storage: this browser only');
@@ -319,6 +319,7 @@ async function cloudStep(v){
   if (mode==='email'){
     const t=v.trim();
     if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
+    if (t.toUpperCase()==='FAQ'){ line(); FAQ.forEach(l=>line(l)); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
     email=t.toLowerCase();
     return signup ? ask('new1','NEW PASSWORD: ') : ask('pw','PASSWORD: ');
@@ -332,7 +333,7 @@ async function cloudStep(v){
     if (!r.data.session){ gset('email',email); line('Account created. Open the confirmation email, then log in here.'); line(); return ask('pw','PASSWORD: '); }
     return loggedIn(r.data.user, v);
   }
-  if (!v){ email=''; signup=false; line(); line('Switch user. Type NEW for a new account.'); return ask('email','EMAIL: '); }
+  if (!v){ email=''; signup=false; line(); line('Switch user. Type NEW for a new account, or FAQ for privacy.'); return ask('email','EMAIL: '); }
   let r; try { r = await sb.auth.signInWithPassword({email, password:v}); } catch(e){ r={error:e}; }
   if (!r.error) return loggedIn(r.data.user, v);
   if (isNet(r.error)) {
@@ -502,6 +503,23 @@ const WELCOME=['WELCOME TO FOURNAL','',
  'This is your journal. Each day gets its own page, and it saves as you type.',
  'Just start writing. Everything below is optional.','',
  'Press ESC to come back here any time, or F1 for help.',''];
+const FAQ=['PRIVACY FAQ','',
+ 'Can the person who runs Fournal read my journal?',
+ '  No. Entries are encrypted in your browser (AES-256) before they are',
+ '  saved. The server only stores scrambled text. The key to read it is',
+ '  locked with your password, which only you know.','',
+ 'What is not encrypted?',
+ '  Your email, which days you wrote on, word counts and your colour.',
+ '  Everything you write, titles and #tags included, is encrypted.','',
+ 'Does my password leave my computer?',
+ '  Once, over HTTPS, to log you in, like any website. The login service',
+ '  stores only a hash of it. The encryption key is made from it',
+ '  separately, inside your browser.','',
+ 'What if I forget my password?',
+ '  Your entries cannot be recovered. Nobody has a spare key.','',
+ 'How can I check?',
+ '  The code is public: github.com/farazahmeds/fournal',
+ '  In your browser\'s Network tab, saved entries start with enc1:',''];
 const HELP=['FOURNAL HELP','',
  'Every time you come in, you land on today\'s page, ready to type.',
  'It saves by itself. Press ESC for the command line, F1 for this help.','',
@@ -518,6 +536,7 @@ const HELP=['FOURNAL HELP','',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
  '  LOCK             Lock the journal',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
+ '  FAQ              How your privacy works',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.','',
  'WHILE WRITING','',
@@ -548,6 +567,7 @@ async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
   if (c==='HELP'||c==='?'||c==='H') return show(HELP);
+  if (c==='FAQ') return show(FAQ);
   if (c==='CLS') { out.hidden=true; return; }
   if (c==='DIR'||c==='LS'){
     show(['Reading...']);
