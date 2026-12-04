@@ -5,6 +5,7 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 ## Use
 
 - First visit: choose a password. After that: `PASSWORD:` → Enter → today's entry.
+- **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
 - **Esc** opens the command line:
 
 | Command | What it does |
@@ -46,6 +47,12 @@ Fournal runs in one of two modes, chosen by `config.js`:
 
 - **Cloud mode** (Supabase keys filled in): log in with email and password. Entries live in Supabase Postgres, and row-level security means each account can only read its own rows. The password is checked by Supabase's server. Your email is remembered, so after the first time you only type the password. Press Enter on an empty password to switch user, and type `NEW` at the email prompt to create an account.
 - **Local mode** (keys empty): one password, entries kept in this browser only. The password check happens in the browser, so it is a lock screen, not real security.
+
+### Encryption (cloud mode)
+
+Entries are encrypted in the browser with AES-256-GCM before they are saved anywhere, both in Supabase and in the browser's own copy. Each account has a random key, stored only in encrypted form (wrapped with a PBKDF2 key from the person's password, 310k iterations) in their login's metadata. The database owner sees only ciphertext. Word counts and dates are not encrypted.
+
+There is no password recovery: a forgotten password means the entries can't be decrypted. Entries saved before encryption existed are encrypted on the next login.
 
 In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. Entries written in local mode move into your account the first time you log in.
 

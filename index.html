@@ -62,7 +62,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
     <div id="mir" aria-hidden="true"></div>
     <pre id="out" hidden></pre>
   </div>
-  <div class="bar st" id="st"><span id="sl">READY</span><span>ESC=COMMANDS</span></div>
+  <div class="bar st" id="st"><span id="sl">READY</span><span>F1=HELP  ESC=COMMANDS</span></div>
   <div class="bar cl" id="cl" hidden><span>C:\FOURNAL&gt;<span id="cv"></span><span class="cur">&nbsp;</span></span></div>
 </div>
 
@@ -116,15 +116,85 @@ const lk = k => (uid||'local')+':'+k;
 const ls = { get: k => gget(lk(k)), set: (k,v) => gset(lk(k),v) };
 const isNet = e => !e || e.status===0 || /fetch|network|timed? ?out/i.test(String(e.message||e.name||''));
 
+/* ---------- encryption ----------
+   In cloud mode every entry is encrypted in the browser before it is saved
+   anywhere (Supabase or this browser's cache), with AES-256-GCM. The key (DEK)
+   is random per person and is stored only "wrapped" (encrypted) with a key
+   derived from their password, in their login's metadata. Without the password
+   nobody, including whoever runs the database, can read the entries. */
+let DEK=null;
+const ITER=310000, te=new TextEncoder(), td=new TextDecoder();
+const b64 = u8 => { let s=''; for (let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+async function kek(pw, salt, iter){
+  const base=await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:unb64(salt), iterations:iter||ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['wrapKey','unwrapKey']);
+}
+async function wrapDek(pw, salt, key){
+  const iv=rand(12), w=new Uint8Array(await crypto.subtle.wrapKey('raw', key, await kek(pw,salt), {name:'AES-GCM', iv}));
+  const out=new Uint8Array(12+w.length); out.set(iv); out.set(w,12); return b64(out);
+}
+async function unwrapDek(pw, salt, wrapped, iter){
+  const d=unb64(wrapped);
+  return crypto.subtle.unwrapKey('raw', d.subarray(12), await kek(pw,salt,iter), {name:'AES-GCM', iv:d.subarray(0,12)}, {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+}
+async function enc(text){
+  if (!DEK) return text;
+  const iv=rand(12), c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, DEK, te.encode(text)));
+  const out=new Uint8Array(12+c.length); out.set(iv); out.set(c,12); return 'enc1:'+b64(out);
+}
+async function dec(s){
+  s=String(s||''); if (!s.startsWith('enc1:')) return s;
+  if (!DEK) throw new Error('locked');
+  const d=unb64(s.slice(5));
+  return td.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:d.subarray(0,12)}, DEK, d.subarray(12)));
+}
+/* set up or open this person's key at login */
+async function openKey(user, pw){
+  const md=(user && user.user_metadata)||{};
+  let salt=md.fk_salt, wrapped=md.fk_wrapped, iter=md.fk_iter||ITER;
+  if (salt && wrapped) {
+    try { DEK = await unwrapDek(pw, salt, wrapped, iter); }
+    catch(e){ throw new Error('Your journal key does not match this password (was the password reset?).'); }
+  } else {
+    const key=await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+    salt=b64(rand(16)); wrapped=await wrapDek(pw, salt, key); iter=ITER;
+    const {error}=await sb.auth.updateUser({data:{fk_salt:salt, fk_wrapped:wrapped, fk_iter:iter, fk_v:1}});
+    if (error) throw new Error('Could not set up encryption: '+error.message);
+    DEK=key;
+  }
+  gset('key:'+email, {uid:user.id, salt, wrapped, iter});
+  try { localStorage.removeItem('fournal:offline:'+email); } catch(e){}
+}
+
+/* this browser's copy of each entry (encrypted when a key is open) */
+const cacheSeq={};
+async function cachePut(k, text, t){
+  const n=(cacheSeq[k]=(cacheSeq[k]||0)+1), c=DEK ? await enc(text) : null;
+  if (n!==cacheSeq[k]) return;
+  ls.set('e:'+k, c ? {c, t} : {text, t});
+}
+async function cacheRead(v){
+  if (!v) return null;
+  if (v.c) { try { return {text:await dec(v.c), t:v.t||0}; } catch(e){ return null; } }
+  return v.text!=null ? {text:v.text, t:v.t||0} : null;
+}
+async function localEntries(prefix){
+  const out=[];
+  for (const key of localKeys(prefix)){ const v=await cacheRead(gget(key.slice(8))); if (v && v.text) out.push([key.slice(prefix.length), v.text, v.t]); }
+  return out;
+}
+
 async function getEntry(k){
-  let l = ls.get('e:'+k);
+  let l = await cacheRead(ls.get('e:'+k));
   if (online) {
     try {
       const {data,error} = await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
       if (error) throw error;
       if (data) {
         const t = Date.parse(data.updated_at)||0;
-        if (!l || t >= (l.t||0)) { l = {text:String(data.body||''), t}; ls.set('e:'+k,l); }
+        if (!l || t >= (l.t||0)) { l = {text:await dec(data.body), t}; cachePut(k, l.text, t); }
         else l.push = true;
       } else if (l && l.text) l.push = true;
     } catch(e){}
@@ -133,7 +203,7 @@ async function getEntry(k){
 }
 async function cloudPut(k,text){
   if (!online) return false;
-  const {error} = await sb.from('entries').upsert({user_id:uid, day:k, body:text, words:words(text), updated_at:new Date().toISOString()});
+  const {error} = await sb.from('entries').upsert({user_id:uid, day:k, body:await enc(text), words:words(text), updated_at:new Date().toISOString()});
   if (error) throw error;
   return true;
 }
@@ -143,24 +213,43 @@ function localKeys(prefix){
   return out;
 }
 const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
-async function list(){
-  const m = new Map(), p='fournal:'+lk('e:');
-  for (const key of localKeys(p)){ const v=gget(key.slice(8)); if (v && v.text) m.set(key.slice(p.length), [words(v.text), titleOf(v.text)]); }
-  if (online) { try { const {data} = await sb.from('entries').select('day,words,body'); for (const r of data||[]) if (r.body) m.set(String(r.day), [r.words||words(r.body), titleOf(r.body)]); } catch(e){} }
-  return [...m].map(([k,[w,t]])=>[k,w,t]).sort((a,b)=> a[0]<b[0]?1:-1);
+async function allEntries(){
+  const m=new Map();
+  for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
+  if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } } catch(e){} }
+  if (cur) m.set(cur, ta.value);
+  return [...m].filter(x=>x[1]).sort((a,b)=> a[0]<b[0]?1:-1);
 }
-/* entries written before logins existed (local mode) move to the account once */
-async function migrateLocal(){
-  if (!online || gget('migrated:'+uid)) return;
-  const p='fournal:local:e:', rows=[];
-  for (const key of localKeys(p)){ const v=gget(key.slice(8)); if (v && v.text) rows.push({user_id:uid, day:key.slice(p.length), body:v.text, words:words(v.text), updated_at:new Date(v.t||Date.now()).toISOString()}); }
-  if (rows.length){
-    const {data} = await sb.from('entries').select('day');
-    const have = new Set((data||[]).map(r=>String(r.day)));
-    const add = rows.filter(r=>!have.has(r.day));
-    if (add.length){ const {error} = await sb.from('entries').insert(add); if (error) return; line('Moved '+add.length+' entr'+(add.length===1?'y':'ies')+' from this browser into your account.'); }
+async function list(){
+  return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t)]);
+}
+/* first login with encryption: lock up anything still stored as plain text,
+   and move entries written before logins existed (local mode) into the account */
+async function secureExisting(){
+  if (!online || !DEK) return;
+  if (!gget('encrypted:'+uid)) {
+    const {data,error} = await sb.from('entries').select('day,body,updated_at');
+    if (error) return;
+    const plain=(data||[]).filter(r=>r.body && !String(r.body).startsWith('enc1:'));
+    for (const r of plain){
+      const {error:e2} = await sb.from('entries').update({body:await enc(r.body)}).eq('day', r.day).eq('user_id', uid);
+      if (e2) return;
+    }
+    for (const [k,t,ts] of await localEntries('fournal:'+lk('e:'))) await cachePut(k, t, ts);
+    gset('encrypted:'+uid, true);
+    if (plain.length) line('Encrypted '+plain.length+' older entr'+(plain.length===1?'y':'ies')+'.');
   }
-  gset('migrated:'+uid, true);
+  if (!gget('migrated:'+uid)) {
+    const rows=[];
+    for (const [k,t,ts] of await localEntries('fournal:local:e:')) rows.push({user_id:uid, day:k, body:await enc(t), words:words(t), updated_at:new Date(ts||Date.now()).toISOString()});
+    if (rows.length){
+      const {data} = await sb.from('entries').select('day');
+      const have = new Set((data||[]).map(r=>String(r.day)));
+      const add = rows.filter(r=>!have.has(r.day));
+      if (add.length){ const {error} = await sb.from('entries').insert(add); if (error) return; }
+    }
+    gset('migrated:'+uid, true);
+  }
 }
 async function saveColor(name){
   if (online) { try { await sb.from('settings').upsert({user_id:uid, color:name, updated_at:new Date().toISOString()}); } catch(e){} }
@@ -185,7 +274,7 @@ function ask(m,label){ mode=m; pl.textContent=label; ki.type = m==='email' ? 'te
 function greet(){
   if (sb) {
     if (email) { line('User: '+email+'   (empty password = switch user)'); ask('pw','PASSWORD: '); }
-    else { line('Log in with your email. New here? Type NEW.'); ask('email','EMAIL: '); }
+    else { line('Log in with your email. New here? Type NEW to make an account.'); ask('email','EMAIL: '); }
   } else {
     const m=gget('local:meta'); if (m && COLORS[m.color]) applyColor(m.color);
     line('Journal storage: this browser only');
@@ -198,6 +287,7 @@ ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
   else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
+  else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(HELP); }
 });
 boot.addEventListener('click', ()=>ki.focus());
 document.addEventListener('keydown', e => {
@@ -246,8 +336,12 @@ async function cloudStep(v){
   let r; try { r = await sb.auth.signInWithPassword({email, password:v}); } catch(e){ r={error:e}; }
   if (!r.error) return loggedIn(r.data.user, v);
   if (isNet(r.error)) {
-    const o=gget('offline:'+email);
-    if (o && await hash(v,o.salt)===o.h){ uid=o.uid; online=false; line('No connection. Writing offline; it syncs at your next login.'); return unlock(); }
+    const o=gget('key:'+email);
+    if (o) {
+      try { DEK = await unwrapDek(v, o.salt, o.wrapped, o.iter); }
+      catch(e){ line('Access denied.'); line(); return; }
+      uid=o.uid; online=false; line('No connection. Writing offline; it syncs at your next login.'); return unlock();
+    }
     line('No connection, and this device has not logged in before.'); line(); return;
   }
   const msg=String(r.error.message||'');
@@ -257,11 +351,13 @@ async function cloudStep(v){
   line();
 }
 async function loggedIn(user, pw){
+  line('Unlocking...');
+  try { await openKey(user, pw); }
+  catch(e){ line(e.message); line(); try { await sb.auth.signOut({scope:'local'}); } catch(_){} return; }
   uid=user.id; online=true; gset('email', email);
   sb.from('settings').select('color').maybeSingle().then(({data})=>{ if (data && COLORS[data.color]) applyColor(data.color); }, ()=>{});
   await unlock();
-  migrateLocal().catch(()=>{});
-  const salt=newSalt(); hash(pw,salt).then(h=>gset('offline:'+email, {uid, salt, h}));
+  secureExisting().catch(()=>{});
 }
 
 /* ---------- editor ---------- */
@@ -269,6 +365,7 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock();
   await openEntry(today());
+  if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); openCmd(); show([...WELCOME, ...HELP.slice(5)]); }
 }
 /* time stamps: coming back to today's page after 30+ quiet minutes adds a dim
    ── HH:MM ── line before the first new keystroke (also at the top of a new day) */
@@ -294,7 +391,7 @@ async function openEntry(k, pre){
 function status(s){ lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (online?'':sb?'  │  OFFLINE':'  │  THIS BROWSER ONLY'); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', () => {
   lastEdit=Date.now();
-  ls.set('e:'+cur, {text:ta.value, t:Date.now()});
+  cachePut(cur, ta.value, Date.now());
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
 });
 async function flush(){
@@ -350,6 +447,7 @@ const SLASH={
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
+  help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
 };
 function ins(t){ document.execCommand('insertText', false, t); }
 function wrap(m){
@@ -388,6 +486,7 @@ ta.addEventListener('keydown', e => {
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) stampIfNeeded();
   if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
+  else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(HELP); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
   else if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
@@ -399,7 +498,14 @@ function closeCmd(){ mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=tr
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', ()=>ki.focus());
 function show(lines){ out.textContent=lines.join('\n'); out.hidden=false; out.scrollTop=0; }
-const HELP=['FOURNAL COMMANDS','',
+const WELCOME=['WELCOME TO FOURNAL','',
+ 'This is your journal. Each day gets its own page, and it saves as you type.',
+ 'Just start writing. Everything below is optional.','',
+ 'Press ESC to come back here any time, or F1 for help.',''];
+const HELP=['FOURNAL HELP','',
+ 'Every time you come in, you land on today\'s page, ready to type.',
+ 'It saves by itself. Press ESC for the command line, F1 for this help.','',
+ 'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              List your entries',
  '  FIND word        Search all entries (FIND #tag for a tag)',
  '  TAGS             List your tags',
@@ -419,6 +525,7 @@ const HELP=['FOURNAL COMMANDS','',
  '  /tag             Start a #tag',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
+ '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
  '  Type / and the bottom bar shows the matches. ENTER runs one.','',
@@ -429,25 +536,18 @@ async function lock(msg){
   clearTimeout(lockT); await flush(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
-  uid=null; online=false; line(msg); line(); ki.focus();
+  uid=null; online=false; DEK=null; line(msg); line(); ki.focus();
 }
 /* auto-lock: after N quiet minutes (default 10) the journal locks itself */
 let lockT=0;
 const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : 10; };
 function armLock(){ clearTimeout(lockT); if (lockMins() && (mode==='edit'||mode==='cmd')) lockT=setTimeout(()=>lock('Locked after '+lockMins()+' quiet minutes.'), lockMins()*60000); }
 ['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (mode==='edit'||mode==='cmd') armLock(); }, true));
-async function allEntries(){
-  const m=new Map(), p='fournal:'+lk('e:');
-  for (const key of localKeys(p)){ const v=gget(key.slice(8)); if (v && v.text) m.set(key.slice(p.length), v.text); }
-  if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) m.set(String(r.day), r.body); } catch(e){} }
-  if (cur) m.set(cur, ta.value);
-  return [...m].filter(x=>x[1]).sort((a,b)=> a[0]<b[0]?1:-1);
-}
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
-  if (c==='HELP'||c==='?') return show(HELP);
+  if (c==='HELP'||c==='?'||c==='H') return show(HELP);
   if (c==='CLS') { out.hidden=true; return; }
   if (c==='DIR'||c==='LS'){
     show(['Reading...']);
