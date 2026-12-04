@@ -1057,6 +1057,28 @@ async function run(v){
     L.push(sep('└','┴','┘'), '', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+' found. Type OPEN and a number to open one.');
     return show(L);
   }
+  if (c==='USERS'||c==='OWNER'){
+    const bad=()=>show(['Bad command or file name','','Type HELP for the list of commands.']);
+    if (!online || !sb || tryMode) return bad();
+    let r; try { r = await sb.rpc('owner_stats'); } catch(e){ return bad(); }
+    if (r.error || !r.data) return bad();
+    const d=r.data, row=(a,b)=>'  '+a.padEnd(17)+b;
+    const L=[' Fournal, owner view (counts only)','',
+      row('Accounts', d.accounts+' ('+d.confirmed+' confirmed)'),
+      row('New accounts', d.new7+' this week, '+d.new30+' in 30d'),
+      row('Logged in', d.seen7+' this week, '+d.seen30+' in 30d'),
+      row('Wrote something', d.wrote7+' this week, '+d.wrote30+' in 30d'),
+      row('Ever wrote', d.writers+' people'),
+      row('Entries (days)', String(d.entries))];
+    const s=d.signups||[];
+    if (s.length){
+      const mx=Math.max(...s.map(x=>+x[1])), bw=Math.max(1, Math.min(30, screenCols()-20));
+      L.push('', ' Sign-ups by month', '');
+      for (const [m,n] of s) L.push('  '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m.slice(5,7)-1]+' '+m.slice(0,4)+' '+'█'.repeat(Math.max(1,Math.round(n/mx*bw)))+' '+n);
+    }
+    L.push('', ' Only your account can see this.', ' LOCAL and TRY users have no account,', ' so they are not counted.');
+    return show(L);
+  }
   if (c==='STATS'||c==='STAT'){
     show(['Reading...']);
     const all=(await allEntries()).filter(([,t])=>words(t)>0);
