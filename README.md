@@ -75,6 +75,9 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 - `**text**` shows as bright text (DOS high intensity). `/bold` or Ctrl+B inserts it, wrapping any selection.
 - `#tag` is highlighted and searchable. `/tag` starts one.
 - `/time`, `/date`, `/line` insert the time, the date or a divider.
+- `/table(2,3)` inserts an empty table with 2 rows and 3 columns (`/table 2,3` and `/table 2x3` work too; plain `/table` is 2×2), drawn with DOS box lines. Type in a cell and the table lines itself up; Tab goes to the next cell (and adds a row at the end), Enter adds a row, Enter on an empty last row leaves the table, `/col` adds a column and `/row` a row. It's saved as plain text, so FIND, EXPORT and backups see it as normal text.
+- `/bullet` starts a `•` list. Enter starts the next point; Enter on an empty point ends the list.
+- `/center` and `/right` move the cursor to the middle or the right of a fresh line, like a typewriter tab; what you type then flows normally from there. `/left` goes back to the start of the line. It's just spaces, so it stays plain text.
 - `/cls` or `/clear` gives you a fresh screen, same as `CLS`; the text stays above.
 - Type `/` and the status bar lists matching commands; Enter (or Tab) runs one.
 
