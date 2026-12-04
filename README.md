@@ -88,7 +88,7 @@ Entries are encrypted in the browser with AES-256-GCM before they are saved anyw
 
 There is no password recovery: a forgotten password means the entries can't be decrypted. Entries saved before encryption existed are encrypted on the next login.
 
-In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. Entries written in local mode move into your account the first time you log in.
+In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. A LOCAL journal stays separate from any account on the same browser.
 
 ### Setting up Supabase
 
