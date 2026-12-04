@@ -27,6 +27,9 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 - `/time`, `/date`, `/line` insert the time, the date or a divider.
 - Type `/` and the status bar lists matching commands; Enter (or Tab) runs one.
 
+- A line starting with `# ` is a heading; the first one becomes the day's title in `DIR`.
+- Coming back to today's page after 30+ quiet minutes adds a dim `── 14:32 ──` line, so one day can hold several sittings.
+
 Entries stay plain text, so they read fine anywhere (exports, Google Drive later).
 
 ## Run locally
