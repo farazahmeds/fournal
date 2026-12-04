@@ -19,6 +19,9 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#000}
+#toast{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);max-width:min(90vw,60ch);text-align:center;white-space:pre-wrap;color:var(--hi);opacity:0;transition:opacity 1.2s;pointer-events:none;z-index:100}
+#toast.on{opacity:.55}
+#tm{color:var(--dim)}
 #saver{position:fixed;inset:0;z-index:99;background:#000;cursor:none}
 body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',ui-monospace,monospace;overflow:hidden;-webkit-font-smoothing:none}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,2.5vw) max(8px,env(safe-area-inset-bottom))}
@@ -85,7 +88,8 @@ html.clean #ta,html.clean #mir{padding-bottom:100vh}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><span id="day"></span></div>
+  <div class="bar top"><span id="tm"></span><span id="day"></span></div>
+  <div id="toast" aria-live="polite"></div>
   <div class="page">
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
@@ -569,6 +573,14 @@ const SLASH={
   bold:{help:'bold text', run:()=>wrap('**')},
   tag: {help:'add a #tag', run:()=>ins('#')},
   label:{help:'label this paragraph: /label work', run:()=>ins('#')},
+  pom:{help:'pomodoro 25/5 (/pom 50 10)', run:()=>timeCmd('POM','')},
+  pomodoro:{help:'pomodoro 25/5 (/pomodoro 50 10)', run:()=>timeCmd('POM','')},
+  pomoff:{help:'stop the pomodoro', run:()=>timeCmd('POMOFF','')},
+  pomodorooff:{help:'stop the pomodoro', run:()=>timeCmd('POMOFF','')},
+  remindme:{help:'/remindme 10 message', run:()=>timeCmd('REMINDME','')},
+  stopwatch:{help:'start / stop a stopwatch', run:()=>timeCmd('STOPWATCH','')},
+  timers:{help:'what is running (/timers off)', run:()=>timeCmd('TIMERS','')},
+  timeme:{help:'time spent writing today (/timeme off)', run:()=>timeCmd('TIMEME','')},
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
@@ -818,6 +830,95 @@ function labelArgs(){
   ta.setSelectionRange(ls+m.index+m[1].length, p); document.execCommand('delete');
   ins('#'+m[2].toLowerCase()+' '); return true;
 }
+/* ---------- timing: pomodoro, reminders, stopwatch, time spent. All opt-in, all kept in this browser. ---------- */
+const T={ get:()=>gget('timers')||{}, set:v=>gset('timers',v) };
+const mmss=s=>{ s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':'+pad(m):m)+':'+pad(x); };
+const hmin=s=>{ const m=Math.round(s/60); return m<60 ? m+' min' : Math.floor(m/60)+' h '+pad(m%60)+' min'; };
+let toastT=0;
+function toast(msg, secs){
+  const el=$('toast'); el.textContent=msg; el.classList.add('on'); clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('on'), (secs||10)*1000);
+}
+function chime(){
+  if (!soundOn) return;
+  try { actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=660; g.gain.setValueAtTime(.12,actx.currentTime); g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+1.2);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+1.2); } catch(e){}
+}
+const unlocked=()=>!ed.hidden;
+function notify(msg, secret){ chime(); toast(unlocked() || !secret ? msg : 'Reminder (unlock to read it)', 12); }
+/* time spent: writing counts while you type (pauses after a quiet minute); on screen counts while the journal is open and visible */
+let lastKey=0, sessW=0, sessS=0;
+const timeOn=()=>gget('timeme')!==false;
+function timeAdd(kind, s){
+  if (!timeOn()) return;
+  const k='time:'+today(), v=gget(k)||{w:0,s:0}; v[kind]=(v[kind]||0)+s; gset(k,v);
+  if (kind==='w') sessW+=s; else sessS+=s;
+}
+ta.addEventListener('input', ()=>{ const n=Date.now(); if (lastKey && n-lastKey<60000) timeAdd('w', (n-lastKey)/1000); lastKey=n; });
+function timeTick(){
+  const now=Date.now(), t=T.get(); let dirty=false, bits=[];
+  if (unlocked() && !document.hidden) timeAdd('s', 1);
+  if (t.pom){
+    const {work,brk,start}=t.pom, cyc=(work+brk)*60, e=((now-start)/1000)%cyc, inWork=e<work*60;
+    const phase=inWork?'w':'b';
+    if (t.pom.phase && t.pom.phase!==phase){ notify(inWork ? 'Break over. Back to it: '+work+' min.' : 'Take a '+brk+' min break.'); }
+    if (t.pom.phase!==phase){ t.pom.phase=phase; dirty=true; }
+    bits.push((inWork?'POM ':'BREAK ')+mmss(inWork ? work*60-e : cyc-e));
+  }
+  if (t.rem && t.rem.length){
+    const due=t.rem.filter(r=>r.at<=now);
+    if (due.length){ for (const r of due) notify(r.msg||"Time's up.", true); t.rem=t.rem.filter(r=>r.at>now); dirty=true; }
+    if (t.rem.length) bits.push('REMIND '+mmss((Math.min(...t.rem.map(r=>r.at))-now)/1000));
+  }
+  if (t.sw) bits.push('WATCH '+mmss((now-t.sw)/1000));
+  if (dirty) T.set(t);
+  $('tm').textContent = bits.length ? bits.join('  ')+'  ' : '';
+}
+setInterval(timeTick, 1000);
+/* /pom 25 5, /pomoff, /remindme 10 stretch, /timeme, /timeme off, /stopwatch, /timers, /timers off */
+function timeCmd(c, a){
+  const t=T.get(), n=(a.match(/\d+(\.\d+)?/g)||[]).map(Number);
+  if (c==='POM'||c==='POMODORO'){
+    if (/^off|stop$/i.test(a.trim())) return timeCmd('POMOFF','');
+    const work=Math.min(240,n[0]||25), brk=Math.min(120,n[1]||5);
+    t.pom={work, brk, start:Date.now(), phase:'w'}; T.set(t); timeTick();
+    return toast('Pomodoro on: '+work+' min work, '+brk+' min break, on repeat. /pomoff stops it.', 6);
+  }
+  if (c==='POMOFF'||c==='POMODOROOFF'){ delete t.pom; T.set(t); timeTick(); return toast('Pomodoro off.', 4); }
+  if (c==='REMINDME'||c==='REMIND'){
+    if (!n.length || !(n[0]>0)) return toast('Usage: /remindme 10 stretch your legs', 6);
+    const msg=a.replace(/^\s*\d+(\.\d+)?\s*(m|min|mins|minutes)?\b\s*/i,'').trim();
+    (t.rem=t.rem||[]).push({at:Date.now()+n[0]*60000, msg}); T.set(t); timeTick();
+    return toast('Reminder in '+n[0]+' min'+(msg?': '+msg:'.'), 5);
+  }
+  if (c==='STOPWATCH'||c==='SW'){
+    if (t.sw){ const s=(Date.now()-t.sw)/1000; delete t.sw; T.set(t); timeTick(); return toast('Stopwatch: '+mmss(s)+'.', 8); }
+    t.sw=Date.now(); T.set(t); timeTick(); return toast('Stopwatch started. /stopwatch again stops it.', 5);
+  }
+  if (c==='TIMERS'){
+    if (/^(off|clear|stop)$/i.test(a.trim())){ T.set({}); timeTick(); return toast('All timers off.', 4); }
+    const L=[]; if (t.pom) L.push('pomodoro '+t.pom.work+'/'+t.pom.brk); if (t.sw) L.push('stopwatch'); for (const r of t.rem||[]) L.push('reminder in '+mmss((r.at-Date.now())/1000));
+    return toast(L.length ? 'Running: '+L.join(', ')+'.  /timers off stops all.' : 'No timers running.', 8);
+  }
+  if (c==='TIMEME'){
+    const v=a.trim().toLowerCase();
+    if (v==='off'){ gset('timeme',false); return toast('Time tracking off. /timeme on to resume.', 5); }
+    if (v==='on'){ gset('timeme',true); return toast('Time tracking on. Kept in this browser only.', 5); }
+    if (!timeOn()) return toast('Time tracking is off. /timeme on to resume.', 5);
+    const d=gget('time:'+today())||{w:0,s:0};
+    let ww=0, ws=0; for (let i=0;i<7;i++){ const x=new Date(); x.setDate(x.getDate()-i); const v2=gget('time:'+dayKey(x))||{}; ww+=v2.w||0; ws+=v2.s||0; }
+    return toast('Today: '+hmin(d.w)+' writing, '+hmin(d.s)+' on screen.   This session: '+hmin(sessW)+' writing.   Last 7 days: '+hmin(ww)+' writing.', 12);
+  }
+}
+const TIME_CMDS=['POM','POMODORO','POMOFF','POMODOROOFF','REMINDME','REMIND','STOPWATCH','SW','TIMERS','TIMEME'];
+function timeArgs(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
+  const m=/(^|\s)\/(pomodoro|pom|pomoff|pomodorooff|remindme|stopwatch|timers|timeme)\b([^\n\/]*)$/i.exec(v.slice(ls,p)); if (!m) return false;
+  ta.setSelectionRange(ls+m.index+m[1].length, p); document.execCommand('delete');
+  timeCmd(m[2].toUpperCase(), m[3]||''); return true;
+}
 function tableArgs(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
@@ -870,7 +971,7 @@ if (document.fonts) document.fonts.ready.then(repaint);
 ta.addEventListener('keydown', e => {
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
-  if (e.key==='Enter' && !e.shiftKey && (labelArgs() || tableArgs() || bulletEnter())) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || labelArgs() || tableArgs() || bulletEnter())) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
@@ -1080,6 +1181,12 @@ const HELP=['FOURNAL HELP','',
  '  /bullet          Start a • list (ENTER continues, ENTER twice ends it)',
  '  /center  /right  Move the cursor to the middle or right, like a tab',
  '                   (/left goes back to the start of the line)',
+ '  /pom             Pomodoro: 25 min work, 5 min break, repeating (/pom 50 10)',
+ '  /pomoff          Stop the pomodoro',
+ '  /remindme 10 tea A quiet note after 10 minutes',
+ '  /stopwatch       Start, and again to stop, a stopwatch',
+ '  /timeme          Time spent writing and on screen (/timeme off stops counting)',
+ '  /timers          What is running (/timers off stops all)',
  '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
@@ -1403,6 +1510,7 @@ async function run(v){
     if (!/^\d{2,3}$/.test(v)) return show(['Usage: WIDTH 60 or WIDTH AUTO']);
     const n=Math.max(30, Math.min(120, +v)); applyWidth(n); repaint(); return show(['Text width: '+n+' columns.']);
   }
+  if (TIME_CMDS.includes(c)){ closeCmd(); timeCmd(c, a); return; }
   if (c==='SOUND'){
     const v=a.toUpperCase(); applySound(v==='ON' ? true : v==='OFF' ? false : !soundOn); if (soundOn) click(true);
     return show(['Typewriter sound '+(soundOn?'on.':'off.')+'  SOUND '+(soundOn?'OFF':'ON')+' to switch.']);
