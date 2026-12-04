@@ -64,7 +64,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `BACKUP` | Back up every entry to your Google Drive, still encrypted, as `fournal-backup.json`. The first time turns on a daily backup at login; `BACKUP OFF` stops it, `BACKUP STATUS` shows the last one |
 | `RESTORE` | Bring entries back from the Drive backup (same merge rules as `IMPORT`) |
 | `CLS` / `CLEAR` | A fresh, empty screen to write on. Nothing is deleted: it's the same entry, and scrolling up shows what you wrote before |
-| `CURSOR LINE` | Underscore cursor `_`; `CURSOR BLOCK` brings back the block |
+| `CURSOR BLOCK` | Block cursor `█` instead of the default underscore `_`; `CURSOR LINE` brings the underscore back |
 | `TITLE My day` | Set the open day's title |
 | `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |
 | `FAQ` | How your privacy works (also works at the login screen) |
