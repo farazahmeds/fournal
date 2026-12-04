@@ -54,6 +54,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
 | `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |
+| `STATS` | A small plot of how many days you wrote each month, plus a few plain numbers (words, longest day, busiest month, top tags). Only when you type it. |
 | `SIZE 24` | Font size in pixels; `SIZE +` / `SIZE -` step it, `SIZE AUTO` fits the screen again. Remembered in this browser |
 | `THEN` | What you wrote on this date in past months and years |
 | `STAR` / `STARS` | Star the open day (adds a `#star` tag, so it stays encrypted) / list starred days. `UNSTAR` removes it |
