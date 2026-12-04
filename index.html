@@ -68,6 +68,12 @@ html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,v
 #mir .fd{opacity:.35}
 html.focus #ta,html.focus #mir{padding-bottom:60vh}
 html.clean #ta,html.clean #mir{padding-bottom:100vh}
+/* a short: the day's page blurs behind, the short is written in a box on top */
+#behind{position:absolute;inset:0;margin:0;font:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:var(--fg);opacity:.3;filter:blur(2.5px);pointer-events:none;user-select:none}
+html.short #ta,html.short #mir{top:max(.6em,7%);bottom:max(.6em,9%);left:max(0px,calc((100% - 72ch)/2));right:max(0px,calc((100% - 72ch)/2));border:4px double var(--fg);padding-top:.5em;padding-left:1ch;padding-right:1ch;box-sizing:border-box}
+html.short .page{max-width:none!important}
+html.short #mir{background:#000;box-shadow:0 0 0 1ch #000}
+html.short #ta{border-color:transparent}
 #logo{display:flex;justify-content:space-between;gap:calc(var(--fs) * .5);color:var(--fg);width:min(100%,36ch);height:calc(var(--fs) * 2.55);margin:0 0 1.5em}
 #logo svg{height:100%;width:auto;flex:none}
 #bootin{margin:auto;width:min(100%,36ch);padding:1em 0;overflow-wrap:anywhere}
@@ -90,6 +96,7 @@ html.clean #ta,html.clean #mir{padding-bottom:100vh}
   <div class="bar top"><span id="day"></span></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
+    <pre id="behind" aria-hidden="true" hidden></pre>
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
     <pre id="out" hidden></pre>
@@ -112,7 +119,13 @@ const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
 const today = () => dayKey(new Date());
 const hm = t => { const d=new Date(t); return pad(d.getHours())+':'+pad(d.getMinutes()); };
 const words = s => (String(s||'').replace(/^── \d\d:\d\d ──$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
-const kDate = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+/* a short's key is s + the moment it was started: s2026-12-04T185512 */
+const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
+const isShort = k => typeof k==='string' && k[0]==='s';
+const kDay = k => isShort(k) ? k.slice(1,11) : k;
+const kDate = k => { const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
+const kTime = k => isShort(k) ? k.slice(12,14)+':'+k.slice(14,16) : '';
+const newShortKey = () => { const d=new Date(); return 's'+dayKey(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); };
 const longDate = k => kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
 
 /* ---------- screen colour (COLOR command) ---------- */
@@ -263,7 +276,9 @@ async function getEntry(k){
   let l = await cacheRead(ls.get('e:'+k));
   if (online) {
     try {
-      const {data,error} = await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
+      if (isShort(k) && shortsDb===false) throw 0;
+      const {data,error} = isShort(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
+      if (error && isShort(k) && noTable(error)) shortsDb=false;
       if (error) throw error;
       if (data) {
         const t = Date.parse(data.updated_at)||0;
@@ -274,8 +289,17 @@ async function getEntry(k){
   }
   return l;
 }
+/* shorts live in their own table; until it exists (supabase/shorts.sql) they stay in this browser, encrypted */
+let shortsDb=null;
+const noTable = e => !!e && (e.code==='PGRST205' || e.code==='42P01' || /schema cache|does not exist/i.test(e.message||''));
 async function cloudPut(k,text){
   if (!online) return false;
+  if (isShort(k)) {
+    if (shortsDb===false) return false;
+    const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:kDate(k).toISOString(), updated_at:new Date().toISOString()});
+    if (error) { if (noTable(error)) { shortsDb=false; return false; } throw error; }
+    shortsDb=true; return true;
+  }
   const {error} = await sb.from('entries').upsert({user_id:uid, day:k, body:await enc(text), words:words(text), updated_at:new Date().toISOString()});
   if (error) throw error;
   return true;
@@ -287,14 +311,26 @@ function localKeys(prefix){
 }
 const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
 const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
-async function allEntries(){
+async function allItems(){
   const m=new Map();
   if (tryMode) { for (const [key,v] of mem) if (key.startsWith('e:') && v.text) m.set(key.slice(2), v.text); }
   else for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
+  const localShorts=[...m].filter(([k])=>isShort(k));
   if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } } catch(e){} }
+  if (online && shortsDb!==false) { try {
+    const {data,error} = await sb.from('shorts').select('id,body');
+    if (error) { if (noTable(error)) shortsDb=false; }
+    else {
+      shortsDb=true; const have=new Set();
+      for (const r of data||[]) { have.add(r.id); if (r.body) { try { m.set(r.id, await dec(r.body)); } catch(e){} } }
+      for (const [k,t] of localShorts) if (!have.has(k) && t.trim()) cloudPut(k,t).catch(()=>{}); /* written before the table existed */
+    }
+  } catch(e){} }
   if (cur) m.set(cur, ta.value);
-  return [...m].filter(x=>x[1]).sort((a,b)=> a[0]<b[0]?1:-1);
+  return [...m].filter(x=>x[1] && x[1].trim()).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
+const allEntries = async () => (await allItems()).filter(([k])=>!isShort(k));
+const allShorts = async () => (await allItems()).filter(([k])=>isShort(k));
 async function list(){
   return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t), STAR_RX.test(t)]);
 }
@@ -475,22 +511,43 @@ function stampIfNeeded(){
   const stamp='── '+hm(Date.now())+' ──\n';
   ins(!v.trim() ? stamp : (v.endsWith('\n\n') ? '' : v.endsWith('\n') ? '\n' : '\n\n') + stamp);
 }
+let shortBack=null;
+function shortUI(on){
+  document.documentElement.classList.toggle('short', on); $('behind').hidden=!on;
+  const key=document.querySelector('#escb .key'); if (key) key.textContent = on ? '/END=DONE  ESC=COMMANDS' : 'F1=HELP  ESC=COMMANDS';
+}
 async function openEntry(k, pre){
   await flush();
+  if (isShort(k) && cur && !isShort(cur)) { shortBack=cur; $('behind').textContent=ta.value; }
+  if (!isShort(k)) shortBack=null;
   const e = pre!==undefined ? pre : await getEntry(k);
-  cur=k; out.hidden=true; uncls();
+  cur=k; out.hidden=true; uncls(); shortUI(isShort(k));
   ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0;
   showDay();
   status(e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
+  if (isShort(k)) $('behind').scrollTop=1e9;
   if (e && e.push){ dirty=true; flush(); }
+}
+/* /short: a separate little piece of writing, saved on its own, never into the day */
+async function startShort(){
+  await openEntry(newShortKey(), {text:'', t:0});
+  status('NEW SHORT');
+}
+async function endShort(){
+  if (!isShort(cur)) { status('NOT IN A SHORT: /short STARTS ONE'); return; }
+  const k=cur, blank=!ta.value.trim();
+  await flush();
+  if (blank) { ls.set('e:'+k, null); if (online && shortsDb) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} } }
+  await openEntry(shortBack||today());
+  status(blank ? 'EMPTY SHORT DISCARDED' : 'SHORT SAVED (SHORTS LISTS THEM)');
 }
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
   if (!cur) return;
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
   const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
-  $('day').textContent = ds + (cur===today() ? '  '+hm(Date.now()) : '');
+  $('day').textContent = isShort(cur) ? 'SHORT  '+ds+'  '+kTime(cur) : ds + (cur===today() ? '  '+hm(Date.now()) : '');
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
 function status(s){ if (tryMode) s='TRYING: NOT SAVED'; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (tryMode?'':localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
@@ -505,7 +562,7 @@ async function flush(){
   if (!dirty || !cur) return;
   dirty=false; const k=cur, text=ta.value;
   inflight = cloudPut(k,text)
-    .then(()=>{ if (k===cur) status('SAVED '+hm(Date.now())); })
+    .then(ok=>{ if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && isShort(k) ? ' ON THIS DEVICE' : '')); })
     .catch(e=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
     .finally(()=>{ inflight=null; });
   await inflight;
@@ -586,6 +643,8 @@ const SLASH={
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   title:{help:'give this day a title', run:()=>setTitle()},
+  short:{help:'start a short: a separate piece, saved on its own', run:()=>startShort()},
+  end:{help:'finish the short and go back', run:()=>endShort()},
   table:{help:'insert a table, e.g. /table(2,3) = 2 rows, 3 columns', run:()=>tblInsert(2,2)},
   bullet:{help:'start a • list', run:()=>bulletStart()},
   center:{help:'move the cursor to the middle', run:()=>setAlign('center')},
@@ -607,7 +666,7 @@ async function saveDay(k, text){
 async function mergeEntries(list, label='imported'){
   let added=0, merged=0, same=0;
   for (const [k,raw] of list){
-    const body=String(raw||'').replace(/\s+$/,''); if (!body || !/^\d{4}-\d\d-\d\d$/.test(k)) continue;
+    const body=String(raw||'').replace(/\s+$/,''); if (!body || !(/^\d{4}-\d\d-\d\d$/.test(k) || SHORT_KEY.test(k))) continue;
     const have=(await getEntry(k)||{}).text||'';
     if (have.trim()===body.trim() || have.includes(body)) { same++; continue; }
     await saveDay(k, have.trim() ? have.replace(/\s+$/,'')+'\n\n── '+label+' ──\n'+body : body);
@@ -653,7 +712,7 @@ async function findBackup(){
 async function backupNow(){
   if (!DEK) throw new Error('Unlock your journal first.');
   const entries={};
-  for (const [k,t] of await allEntries()) entries[k]=await enc(t);
+  for (const [k,t] of await allItems()) entries[k]=await enc(t);
   const km = localMode ? gget('local:meta')||{} : gget('key:'+email)||{};
   const data=JSON.stringify({app:'fournal', v:1, made:new Date().toISOString(), mode:localMode?'local':'account',
     key:{salt:km.ks||km.salt, wrapped:km.wrapped, iter:km.iter||ITER}, entries});
@@ -995,19 +1054,20 @@ function showLabelled(a, rows, rxs){
     let hit=paras.filter(x=>rxs.every(r=>r.test(x)));
     if (!hit.length || hit.some(bare)) hit=paras.filter(x=>!bare(x)&&!/^# /.test(x));
     if (!hit.length) hit=paras;
-    const d=kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase().replace(/,/g,''), ti=titleOf(t);
+    const d=(isShort(k)?'SHORT ':'')+kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase().replace(/,/g,'')+(isShort(k)?' '+kTime(k):''), ti=titleOf(t);
     L.push(' '+String(i+1).padStart(String(rows.length).length)+'  '+d+(ti?'  '+ti:''), ' '+'─'.repeat(Math.min(cols-2, 40)));
     for (const x of hit){ L.push(...x.replace(/^# .*\n?/,'').split('\n').map(l=>'   '+l), ''); n++; }
   });
-  L.unshift(' '+a+'   '+n+' passage'+(n===1?'':'s')+' on '+rows.length+' day'+(rows.length===1?'':'s'), '');
-  L.push(' Type OPEN and a number to open the whole day.');
+  const ns=rows.filter(([k])=>isShort(k)).length, nd=rows.length-ns;
+  L.unshift(' '+a+'   '+n+' passage'+(n===1?'':'s')+' in '+[nd?nd+' day'+(nd===1?'':'s'):'', ns?ns+' short'+(ns===1?'':'s'):''].filter(Boolean).join(' and '), '');
+  L.push(' Type OPEN and a number to open the whole '+(ns&&!nd?'short':nd&&!ns?'day':'day or short')+'.');
   return show(L);
 }
 /* every label as a chip, wrapped like a cloud; busier labels get bigger blocks. Click one to search it. */
 async function labelCloud(head){
   show(['Reading...']);
   const n=new Map();
-  for (const [,t] of await allEntries()) for (const m of t.matchAll(TAG_RX)) { const g=m[2].toLowerCase(); n.set(g,(n.get(g)||0)+1); }
+  for (const [,t] of await allItems()) for (const m of t.matchAll(TAG_RX)) { const g=m[2].toLowerCase(); n.set(g,(n.get(g)||0)+1); }
   const rows=[...n].sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));
   const top=head ? htm(head.join('\n'))+'\n\n' : '';
   if (!rows.length) { out.innerHTML=top+htm(' No labels yet. Type #work in an entry, or /label work while writing.'); out.hidden=false; return; }
@@ -1054,8 +1114,9 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "",
  "What is not encrypted?",
  "  Your email, which days you wrote on and when you last saved them,",
- "  the word count of each day, and your colour setting. Everything you",
- "  write, titles and #labels included, is encrypted.",
+ "  the word count of each day, and your colour setting. For shorts, the",
+ "  time each was started and its word count. Everything you write,",
+ "  titles, #labels and shorts included, is encrypted.",
  "",
  "What if I forget my password?",
  "  Your entries cannot be recovered. Nobody has a spare key, and there is",
@@ -1138,10 +1199,11 @@ const HELP=['FOURNAL HELP','',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              List your entries',
+ '  SHORTS           List your shorts (separate pieces, many a day)',
  '  FIND words       Search everything: titles, text, #tags (or Ctrl+F)',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
- '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR)',
+ '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR, FIND or SHORTS)',
  '  YESTERDAY        Open yesterday\'s entry',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
@@ -1177,6 +1239,8 @@ const HELP=['FOURNAL HELP','',
  '  /line            Insert a divider line',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /title           Give this day a title (shown in DIR)',
+ '  /short           Start a short: the day blurs, only the short shows. It saves',
+ '                   on its own, never into the day. /end finishes it',
  '  /table(2,3)      Insert an empty table: 2 rows, 3 columns. TAB moves',
  '                   between cells; /row and /col add more',
  '  /bullet          Start a • list (ENTER continues, ENTER twice ends it)',
@@ -1213,7 +1277,7 @@ async function endTry(to){
   clearTimeout(tSave); if (cur) mem.set('e:'+cur, {text:ta.value, t:Date.now()});
   const kept=[...mem].filter(([k,v])=>k.startsWith('e:') && v.text && v.text.trim()).map(([k,v])=>[k.slice(2), v.text]);
   tryMode=false; mem.clear(); dirty=false; removeEventListener('beforeunload', tryWarn);
-  uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ki.type='text';
   carry = to && kept.length ? kept : null;
   line(); ki.focus();
@@ -1228,7 +1292,7 @@ let lastDir=[];
 async function lock(msg){
   if (mode!=='edit' && mode!=='cmd') return;
   if (tryMode) return endTry(null);
-  clearTimeout(lockT); await flush(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; line(msg); line(); ki.focus();
@@ -1307,14 +1371,40 @@ async function run(v){
   if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
   if (tryMode && (c==='BACKUP'||c==='RESTORE')) return show(['Drive backup needs an account or a LOCAL journal.','Type NEW or LOCAL to keep what you wrote first.']);
   if (c==='EXPORT') {
-    const all=(await allEntries()).reverse();
+    const items=(await allItems()).reverse(), all=[...items.filter(([k])=>!isShort(k)), ...items.filter(([k])=>isShort(k))];
     if (!all.length) return show(['Nothing to export yet.']);
-    const txt=all.map(([k,t])=>'==== '+k+' ('+longDate(k)+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
+    const txt=all.map(([k,t])=>'==== '+k+' ('+(isShort(k)?'SHORT, '+longDate(k)+' '+kTime(k):longDate(k))+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
     a.download='fournal-'+today()+'.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    return show(['Exported '+all.length+' entr'+(all.length===1?'y':'ies')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
+    const ns=all.filter(([k])=>isShort(k)).length, ne=all.length-ns;
+    return show(['Exported '+ne+' entr'+(ne===1?'y':'ies')+(ns?' and '+ns+' short'+(ns===1?'':'s'):'')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
   }
   if (c==='CLS'||c==='CLEAR') { closeCmd(); cls(); return; }
+  if (c==='SHORT'||c==='NEWSHORT') { closeCmd(); return startShort(); }
+  if (c==='END') { closeCmd(); return endShort(); }
+  if (c==='SHORTS'){
+    show(['Reading...']);
+    const rows=await allShorts(); let total=0;
+    lastDir=rows.map(x=>x[0]);
+    if (!rows.length) return show([' No shorts yet.','',' While writing, type /short to start one: the day blurs and only the short shows.',' /end finishes it. Each short is saved on its own, never into the day.']);
+    const cols=screenCols(), wide=cols>=60, nw=String(rows.length).length+1;
+    const yr=String(new Date().getFullYear()), sh=!wide && rows.every(r=>kDay(r[0]).startsWith(yr)), dw=wide?10:sh?5:8;
+    const fmt=k=>{ const d=kDay(k); return wide?d : sh?d.slice(5) : d.slice(2); };
+    const C0=[[' #'.padStart(nw),nw,'r'],['DATE',dw],['TIME',5],['WORDS',wide?6:5,'r']];
+    const tw=Math.max(8, Math.min(50, cols-1-(2+C0.reduce((n,c)=>n+c[1]+3,0)+3)));
+    const C=[...C0,[wide?'TITLE / FIRST LINE':'TEXT',tw]];
+    const sep=(l,m,r)=>' '+l+C.map(c=>'─'.repeat(c[1]+2)).join(m)+r;
+    const cell=(x,c)=>{ x=String(x); if (x.length>c[1]) x=x.slice(0,c[1]-1)+'…'; return ' '+(c[2]==='r'?x.padStart(c[1]):x.padEnd(c[1]))+' '; };
+    const L=[' Shorts','',sep('┌','┬','┐'),' │'+C.map(c=>cell(c[0],c)).join('│')+'│',sep('├','┼','┤')];
+    rows.forEach(([k,t],i)=>{
+      const w=words(t); total+=w;
+      const first=titleOf(t) || (t.split('\n').find(x=>x.trim())||'').trim();
+      L.push(' │'+C.map((c,j)=>cell([i+1,fmt(k),kTime(k),w,(k===cur?'► ':'')+first][j],c)).join('│')+'│');
+    });
+    L.push(sep('└','┴','┘'), '', ' '+rows.length+' short'+(rows.length===1?'':'s')+', '+total+' words.  Type OPEN and a number to open one.', ' /short starts a new one, /end finishes it, /title gives it a title.');
+    if (online && shortsDb===false) L.push('', ' These are kept in this browser for now (encrypted): the site\'s database', ' needs a small update before shorts can sync between devices.');
+    return show(L);
+  }
   if (c==='DIR'||c==='LS'){
     show(['Reading...']);
     const rows=await list(); let total=0;
@@ -1343,13 +1433,13 @@ async function run(v){
     show(['Searching...']);
     const terms=a.split(/\s+/).filter(Boolean);
     const rxs=terms.map(w=> w.startsWith('#') ? new RegExp(esc(w)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(w),'i'));
-    const rows=(await allEntries()).filter(([,t])=>rxs.every(r=>r.test(t)));
+    const rows=(await allItems()).filter(([,t])=>rxs.every(r=>r.test(t)));
     lastDir=rows.map(x=>x[0]);
     if (rows.length && terms.every(w=>/^#[\p{L}\p{N}_-]+$/u.test(w))) return showLabelled(a, rows, rxs);
     if (!rows.length) return show([' Searching for "'+a+'"','',' Nothing found.'+(terms.length>1?' Every word has to appear; try fewer words.':'')]);
     const cols=screenCols(), wide=cols>=60, nw=String(rows.length).length+1;
-    const yr=String(new Date().getFullYear()), short=!wide && rows.every(r=>r[0].startsWith(yr)), dw=wide?10:short?5:8;
-    const fmt=k=> wide?k : short?k.slice(5) : k.slice(2);
+    const yr=String(new Date().getFullYear()), short=!wide && rows.every(r=>kDay(r[0]).startsWith(yr)), anyS=rows.some(r=>isShort(r[0])), dw=(wide?10:short?5:8)+(anyS?2:0);
+    const fmt0=k=> wide?k : short?k.slice(5) : k.slice(2), fmt=k=>fmt0(kDay(k))+(isShort(k)?' S':'');
     const C0=[[' #'.padStart(nw),nw,'r'],['DATE',dw]], rest=cols-1-(2+C0.reduce((n,c)=>n+c[1]+3,0));
     const tw=wide?Math.min(24,Math.floor(rest*0.35)):0, sw=Math.max(10, rest-(wide?tw+3:0)-3);
     const C=[...C0,...(wide?[['TITLE',tw]]:[]),['FOUND',sw]];
@@ -1363,7 +1453,7 @@ async function run(v){
       const vals=[i+1,fmt(k),...(wide?[titleOf(t)]:[]),snip];
       L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
     });
-    L.push(sep('└','┴','┘'), '', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+' found. Type OPEN and a number to open one.');
+    L.push(sep('└','┴','┘'), '', ' '+rows.length+' found'+(anyS?' (S = a short)':'')+'. Type OPEN and a number to open one.');
     return show(L);
   }
   if (c==='USERS'||c==='OWNER'){
@@ -1554,7 +1644,7 @@ async function run(v){
   if (c==='IMPORT'){
     const f=await new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept='.txt,text/plain'; i.onchange=()=>res(i.files[0]||null); addEventListener('focus', ()=>setTimeout(()=>res(i.files[0]||null),800), {once:true}); i.click(); });
     if (!f) return show(['No file chosen. IMPORT reads a file made by EXPORT.']);
-    const txt=await f.text(), rx=/^==== (\d{4}-\d\d-\d\d)(?: \([^)]*\))? ====\n\n?/gm, hits=[...txt.matchAll(rx)];
+    const txt=await f.text(), rx=/^==== (\d{4}-\d\d-\d\d|s\d{4}-\d\d-\d\dT\d{6})(?: \([^)]*\))? ====\n\n?/gm, hits=[...txt.matchAll(rx)];
     if (!hits.length) return show(['That file is not a Fournal EXPORT file.']);
     show(['Importing '+hits.length+' entries...']);
     const {added,merged,same}=await mergeEntries(hits.map((h,i)=>[h[1], txt.slice(h.index+h[0].length, i+1<hits.length?hits[i+1].index:txt.length)]));
@@ -1576,7 +1666,7 @@ async function run(v){
     else if (/^yesterday$/i.test(a)) return run('YESTERDAY');
     else if (/^today$/i.test(a)) return run('TODAY');
     if (!k) return show(['Usage: OPEN 2026-12-01, OPEN 12-01, or OPEN 2 (a number from DIR).','Type DIR to see your entries.']);
-    if (isNaN(kDate(k)) || dayKey(kDate(k))!==k) return show(['Invalid date.']);
+    if (!isShort(k) && (isNaN(kDate(k)) || dayKey(kDate(k))!==k)) return show(['Invalid date.']);
     closeCmd(); return openEntry(k);
   }
   if (c==='COPY'){
