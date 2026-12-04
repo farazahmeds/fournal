@@ -56,6 +56,7 @@ html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,v
 @media (pointer:coarse){#escb .key{display:none} #escb .tap,#escc{display:inline}}
 #mir .fd{opacity:.35}
 html.focus #ta,html.focus #mir{padding-bottom:60vh}
+html.clean #ta,html.clean #mir{padding-bottom:100vh}
 #logo{display:block;color:var(--fg);width:min(100%,calc(var(--fs) * 14));height:auto;margin:0 0 1.5em}
 #bootin{margin:auto;width:100%;max-width:80ch;padding:1em 0}
 #hint{color:var(--dim);margin-top:1.5em;white-space:pre-wrap}
@@ -449,7 +450,7 @@ function stampIfNeeded(){
 async function openEntry(k, pre){
   await flush();
   const e = pre!==undefined ? pre : await getEntry(k);
-  cur=k; out.hidden=true;
+  cur=k; out.hidden=true; uncls();
   ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0;
   $('path').textContent='C:\\FOURNAL\\'+k.slice(0,4)+'\\'+k.slice(5)+'.TXT';
   $('day').textContent=longDate(k);
@@ -518,7 +519,7 @@ function paint(){
   }
   if (!done) caret(' ','');
   frag.append('\n'); mir.replaceChildren(frag);
-  if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
+  if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(cleanTop||0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
   mir.scrollTop=ta.scrollTop;
   slashHint();
 }
@@ -530,6 +531,8 @@ const SLASH={
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
+  cls:{help:'clear the screen (text stays)', run:()=>cls()},
+  clear:{help:'clear the screen (text stays)', run:()=>cls()},
   title:{help:'give this day a title', run:()=>setTitle()},
   help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
 };
@@ -626,6 +629,18 @@ function setTitle(text){
   }
   ta.scrollTop=0; repaint();
 }
+/* CLS / CLEAR: a fresh screen without touching the entry. Room is added below
+   the text and the line you are on scrolls to the top; scroll up to see the rest. */
+let cleanTop=null;
+function cls(){
+  ta.focus();
+  const v=ta.value, p=ta.selectionEnd;
+  if (p===v.length && v.trim()) { const e=v.replace(/\s+$/,'').length; if (v.slice(e)!=='\n\n') { ta.setSelectionRange(e,p); ins('\n\n'); } }
+  document.documentElement.classList.add('clean'); paint();
+  const cu=mir.querySelector('.cur'); cleanTop = cu ? cu.offsetTop : 0;
+  ta.scrollTop=cleanTop; mir.scrollTop=ta.scrollTop; repaint();
+}
+function uncls(){ cleanTop=null; document.documentElement.classList.remove('clean'); }
 function ins(t){ document.execCommand('insertText', false, t); }
 function wrap(m){
   const a=ta.selectionStart, b=ta.selectionEnd, sel=ta.value.slice(a,b);
@@ -733,6 +748,7 @@ const HELP=['FOURNAL HELP','',
  '  IMPORT           Bring back entries from an EXPORT file',
  '  BACKUP           Back up to your Google Drive, encrypted (BACKUP ON = daily)',
  '  RESTORE          Bring entries back from your Drive backup',
+ '  CLS / CLEAR      Fresh screen; your text stays, scroll up to see it',
  '  CURSOR LINE      Underscore cursor _ (CURSOR BLOCK for the block)',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
@@ -744,6 +760,7 @@ const HELP=['FOURNAL HELP','',
  '  /tag             Start a #tag',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
+ '  /cls  /clear     Fresh screen (the text stays above)',
  '  /title           Give this day a title (shown in DIR)',
  '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
@@ -753,7 +770,7 @@ const HELP=['FOURNAL HELP','',
 let lastDir=[];
 async function lock(msg){
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; line(msg); line(); ki.focus();
@@ -778,7 +795,7 @@ async function run(v){
     a.download='fournal-'+today()+'.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     return show(['Exported '+all.length+' entr'+(all.length===1?'y':'ies')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
   }
-  if (c==='CLS') { out.hidden=true; return; }
+  if (c==='CLS'||c==='CLEAR') { closeCmd(); cls(); return; }
   if (c==='DIR'||c==='LS'){
     show(['Reading...']);
     const rows=await list(); let total=0;

@@ -63,6 +63,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `IMPORT` | Bring entries back from an `EXPORT` file. New days are added; a day with different text gets the imported text below a `── imported ──` line |
 | `BACKUP` | Back up every entry to your Google Drive, still encrypted, as `fournal-backup.json`. The first time turns on a daily backup at login; `BACKUP OFF` stops it, `BACKUP STATUS` shows the last one |
 | `RESTORE` | Bring entries back from the Drive backup (same merge rules as `IMPORT`) |
+| `CLS` / `CLEAR` | A fresh, empty screen to write on. Nothing is deleted: it's the same entry, and scrolling up shows what you wrote before |
 | `CURSOR LINE` | Underscore cursor `_`; `CURSOR BLOCK` brings back the block |
 | `TITLE My day` | Set the open day's title |
 | `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |
@@ -74,6 +75,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 - `**text**` shows as bright text (DOS high intensity). `/bold` or Ctrl+B inserts it, wrapping any selection.
 - `#tag` is highlighted and searchable. `/tag` starts one.
 - `/time`, `/date`, `/line` insert the time, the date or a divider.
+- `/cls` or `/clear` gives you a fresh screen, same as `CLS`; the text stays above.
 - Type `/` and the status bar lists matching commands; Enter (or Tab) runs one.
 
 - `/title` gives the day a title (it adds a `# ` line at the top, or jumps to the one that's there). A line starting with `# ` is a heading; the first one is the day's title in `DIR`.
