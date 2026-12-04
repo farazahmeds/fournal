@@ -119,6 +119,10 @@ In both modes every keystroke is cached in the browser first. If you have logged
 
 The Supabase client is kept in `vendor/supabase.js` (supabase-js 2.119.2, MIT, see `vendor/SUPABASE-LICENSE`) and only loads in cloud mode.
 
+## Owner view
+
+`USERS` shows the site owner how many people use Fournal: accounts, new sign-ups, who logged in or wrote in the last 7 and 30 days, and sign-ups per month. It returns counts only, never emails or entries. To turn it on, open `supabase/owner.sql`, put your email on the marked line, and run it in Supabase > SQL Editor. The database checks every call against a private `owners` table, so for anyone else the command is just "Bad command".
+
 ## Roadmap
 
 1. Host the static page (Vercel or Cloudflare Pages, both deploy from a private repo).
