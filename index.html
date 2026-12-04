@@ -550,7 +550,8 @@ const SLASH={
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   title:{help:'give this day a title', run:()=>setTitle()},
-  table:{help:'insert a table', run:()=>tblInsert()},
+  table:{help:'insert a table, e.g. /table(2,3) = 2 rows, 3 columns', run:()=>tblInsert(2,2)},
+  bullet:{help:'start a • list', run:()=>bulletStart()},
   col:{help:'add a table column', run:()=>tblEdit(m=>{ m.rows.forEach(row=>row.splice(m.c+1,0,'')); m.c++; m.off=0; })},
   row:{help:'add a table row', run:()=>tblEdit(m=>{ m.rows.splice(m.r+1,0,[]); m.r++; m.c=0; m.off=0; })},
   help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
@@ -744,11 +745,11 @@ function tblWrite(m){
   ta.setSelectionRange(m.a+d.caret, m.a+d.caret); repaint();
 }
 function tblEdit(fn){ const m=tblRead(); if (!m) return false; fn(m); tblWrite(m); return true; }
-function tblInsert(){
+function tblInsert(R,C){
   const v=ta.value, p=ta.selectionStart, ls=v.lastIndexOf('\n',p-1)+1;
   if (v.slice(ls,p).trim()) ins('\n');
   const after=ta.selectionStart; ins(' '); // placeholder line for the table
-  const m={a:after, b:after+1, rows:[['',''],['','']], r:0, c:0, off:0};
+  const m={a:after, b:after+1, rows:[...Array(R)].map(()=>Array(C).fill('')), r:0, c:0, off:0};
   tblWrite(m);
   const e=m.a+tblDraw(m).text.length; if (ta.value[e]!=='\n'){ const q=ta.selectionStart; ta.setSelectionRange(e,e); ins('\n'); ta.setSelectionRange(q,q); }
 }
@@ -781,6 +782,27 @@ function tblKey(e){
   if (e.key==='Delete' && m.off>=txt.length) return true;
   return false;
 }
+/* /table(2,3), /table 2,3 or /table 2x3: rows, then columns */
+function tableArgs(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
+  const m=/(^|\s)\/table\s*\(?\s*(\d{1,2})\s*[,x×*]\s*(\d{1,2})\s*\)?\s*$/i.exec(v.slice(ls,p)); if (!m) return false;
+  const R=Math.min(30,Math.max(1,+m[2])), C=Math.min(12,Math.max(1,+m[3]));
+  ta.setSelectionRange(ls+m.index+m[1].length, p); document.execCommand('delete');
+  tblInsert(R,C); return true;
+}
+/* bullets: "• " starts a point; Enter carries it on, Enter on an empty point ends the list */
+function bulletStart(){
+  const v=ta.value, p=ta.selectionStart, ls=v.lastIndexOf('\n',p-1)+1;
+  if (v.slice(ls,p).trim()) ins('\n');
+  ins('• ');
+}
+function bulletEnter(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=/^(\s*)• /.exec(v.slice(ls,p)); if (!m) return false;
+  if (!v.slice(ls+m[0].length).split('\n')[0].trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
+  ins('\n'+m[1]+'• '); return true;
+}
 function runSlash(){
   const h=slashAt(); if (!h || !h.hits.length) return false;
   const k = SLASH[h.w] ? h.w : h.hits[0];
@@ -797,7 +819,8 @@ if (document.fonts) document.fonts.ready.then(repaint);
 ta.addEventListener('keydown', e => {
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
-  if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (tableArgs() || bulletEnter())) { e.preventDefault(); }
+  else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
   else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(HELP); }
@@ -883,8 +906,9 @@ const HELP=['FOURNAL HELP','',
  '  /line            Insert a divider line',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /title           Give this day a title (shown in DIR)',
- '  /table           Insert a table: TAB next cell, ENTER new row,',
- '                   ENTER on an empty last row leaves it; /col adds a column',
+ '  /table(2,3)      Insert an empty table: 2 rows, 3 columns. TAB moves',
+ '                   between cells; /row and /col add more',
+ '  /bullet          Start a • list (ENTER continues, ENTER twice ends it)',
  '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
