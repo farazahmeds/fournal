@@ -5,6 +5,7 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 ## Use
 
 - First visit: choose a password. After that: `PASSWORD:` → Enter → today's entry.
+- **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
 - **Esc** opens the command line:
 
 | Command | What it does |

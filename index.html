@@ -62,7 +62,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
     <div id="mir" aria-hidden="true"></div>
     <pre id="out" hidden></pre>
   </div>
-  <div class="bar st" id="st"><span id="sl">READY</span><span>ESC=COMMANDS</span></div>
+  <div class="bar st" id="st"><span id="sl">READY</span><span>F1=HELP  ESC=COMMANDS</span></div>
   <div class="bar cl" id="cl" hidden><span>C:\FOURNAL&gt;<span id="cv"></span><span class="cur">&nbsp;</span></span></div>
 </div>
 
@@ -274,7 +274,7 @@ function ask(m,label){ mode=m; pl.textContent=label; ki.type = m==='email' ? 'te
 function greet(){
   if (sb) {
     if (email) { line('User: '+email+'   (empty password = switch user)'); ask('pw','PASSWORD: '); }
-    else { line('Log in with your email. New here? Type NEW.'); ask('email','EMAIL: '); }
+    else { line('Log in with your email. New here? Type NEW to make an account.'); ask('email','EMAIL: '); }
   } else {
     const m=gget('local:meta'); if (m && COLORS[m.color]) applyColor(m.color);
     line('Journal storage: this browser only');
@@ -287,6 +287,7 @@ ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
   else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
+  else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(HELP); }
 });
 boot.addEventListener('click', ()=>ki.focus());
 document.addEventListener('keydown', e => {
@@ -364,6 +365,7 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock();
   await openEntry(today());
+  if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); openCmd(); show([...WELCOME, ...HELP.slice(5)]); }
 }
 /* time stamps: coming back to today's page after 30+ quiet minutes adds a dim
    ── HH:MM ── line before the first new keystroke (also at the top of a new day) */
@@ -445,6 +447,7 @@ const SLASH={
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
+  help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
 };
 function ins(t){ document.execCommand('insertText', false, t); }
 function wrap(m){
@@ -483,6 +486,7 @@ ta.addEventListener('keydown', e => {
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) stampIfNeeded();
   if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
+  else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(HELP); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
   else if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
@@ -494,7 +498,14 @@ function closeCmd(){ mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=tr
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', ()=>ki.focus());
 function show(lines){ out.textContent=lines.join('\n'); out.hidden=false; out.scrollTop=0; }
-const HELP=['FOURNAL COMMANDS','',
+const WELCOME=['WELCOME TO FOURNAL','',
+ 'This is your journal. Each day gets its own page, and it saves as you type.',
+ 'Just start writing. Everything below is optional.','',
+ 'Press ESC to come back here any time, or F1 for help.',''];
+const HELP=['FOURNAL HELP','',
+ 'Every time you come in, you land on today\'s page, ready to type.',
+ 'It saves by itself. Press ESC for the command line, F1 for this help.','',
+ 'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              List your entries',
  '  FIND word        Search all entries (FIND #tag for a tag)',
  '  TAGS             List your tags',
@@ -514,6 +525,7 @@ const HELP=['FOURNAL COMMANDS','',
  '  /tag             Start a #tag',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
+ '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
  '  Type / and the bottom bar shows the matches. ENTER runs one.','',
@@ -535,7 +547,7 @@ const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
-  if (c==='HELP'||c==='?') return show(HELP);
+  if (c==='HELP'||c==='?'||c==='H') return show(HELP);
   if (c==='CLS') { out.hidden=true; return; }
   if (c==='DIR'||c==='LS'){
     show(['Reading...']);
