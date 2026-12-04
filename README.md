@@ -44,8 +44,8 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 
 | Command | What it does |
 |---|---|
-| `DIR` | List your entries (numbered) |
-| `FIND word` / `FIND #tag` | Search all entries |
+| `DIR` | Table of your entries: number, date, day, words and title |
+| `FIND words` / `FIND #tag` | Search every entry (titles, text and tags). Every word must appear, in any order. `SEARCH` works too, and **Ctrl+F** opens it |
 | `TAGS` | List your tags with counts |
 | `TODAY` / `YESTERDAY` | Open that day's entry |
 | `OPEN 12-01` / `OPEN 3` | Open an entry by date or by its number in `DIR`/`FIND` |
@@ -54,7 +54,17 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
 | `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |
+| `SIZE 24` | Font size in pixels; `SIZE +` / `SIZE -` step it, `SIZE AUTO` fits the screen again. Remembered in this browser |
+| `THEN` | What you wrote on this date in past months and years |
+| `STAR` / `STARS` | Star the open day (adds a `#star` tag, so it stays encrypted) / list starred days. `UNSTAR` removes it |
+| `FOCUS` | Keeps the line you're on in the middle of the screen and dims the other paragraphs. `FOCUS` again turns it off |
+| `WIDTH 60` | Narrower text column; `WIDTH AUTO` for full width |
+| `SOUND ON` | Typewriter clicks while you type (off by default); `SOUND OFF` |
+| `IMPORT` | Bring entries back from an `EXPORT` file. New days are added; a day with different text gets the imported text below a `── imported ──` line |
+| `BACKUP` | Back up every entry to your Google Drive, still encrypted, as `fournal-backup.json`. The first time turns on a daily backup at login; `BACKUP OFF` stops it, `BACKUP STATUS` shows the last one |
+| `RESTORE` | Bring entries back from the Drive backup (same merge rules as `IMPORT`) |
 | `CURSOR LINE` | Underscore cursor `_`; `CURSOR BLOCK` brings back the block |
+| `TITLE My day` | Set the open day's title |
 | `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |
 | `FAQ` | How your privacy works (also works at the login screen) |
 | `HELP` | Show commands |
@@ -66,7 +76,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 - `/time`, `/date`, `/line` insert the time, the date or a divider.
 - Type `/` and the status bar lists matching commands; Enter (or Tab) runs one.
 
-- A line starting with `# ` is a heading; the first one becomes the day's title in `DIR`.
+- `/title` gives the day a title (it adds a `# ` line at the top, or jumps to the one that's there). A line starting with `# ` is a heading; the first one is the day's title in `DIR`.
 - Coming back to today's page after 30+ quiet minutes adds a dim `── 14:32 ──` line, so one day can hold several sittings.
 
 Entries stay plain text, so they read fine anywhere (exports, Google Drive later).

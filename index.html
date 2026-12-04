@@ -54,6 +54,8 @@ html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,v
 #escb .tap,#escc{display:none}
 #escc{cursor:pointer;flex:none}
 @media (pointer:coarse){#escb .key{display:none} #escb .tap,#escc{display:inline}}
+#mir .fd{opacity:.35}
+html.focus #ta,html.focus #mir{padding-bottom:60vh}
 #logo{display:block;color:var(--fg);width:min(100%,calc(var(--fs) * 28));height:auto;margin:0 0 1em}
 </style>
 </head>
@@ -106,8 +108,30 @@ function applyColor(n){
   try{ localStorage.setItem('fournal:color', COLORS[n]?n:'GREY'); }catch(e){}
 }
 try{ applyColor(localStorage.getItem('fournal:color')||'GREY'); }catch(e){ applyColor('GREY'); }
+const SIZES=[12,14,16,20,24,28,32,40,48];
+function applySize(n){ const st=document.documentElement.style; if (n) st.setProperty('--fs', n+'px'); else st.removeProperty('--fs'); try{ n ? localStorage.setItem('fournal:size', n) : localStorage.removeItem('fournal:size'); }catch(e){} }
+const curSize=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||16;
+try{ const z=+localStorage.getItem('fournal:size'); if (z) applySize(z); }catch(e){}
+try{ const w=+localStorage.getItem('fournal:width'); if (w) applyWidth(w); }catch(e){}
+function applyWidth(n){ const pg=document.querySelector('.page'); if (pg) pg.style.maxWidth = n ? n+'ch' : ''; try{ n ? localStorage.setItem('fournal:width', n) : localStorage.removeItem('fournal:width'); }catch(e){} }
+let focusOn=false, soundOn=false;
+function applyFocus(on){ focusOn=!!on; document.documentElement.classList.toggle('focus', focusOn); try{ localStorage.setItem('fournal:focus', focusOn?'1':''); }catch(e){} }
+function applySound(on){ soundOn=!!on; try{ localStorage.setItem('fournal:sound', soundOn?'1':''); }catch(e){} }
+let actx=null;
+function click(big){
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const n=Math.floor(actx.sampleRate*(big?0.05:0.025)), buf=actx.createBuffer(1,n,actx.sampleRate), d=buf.getChannelData(0);
+    for (let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n, big?3:6);
+    const src=actx.createBufferSource(), f=actx.createBiquadFilter(), g=actx.createGain();
+    f.type='bandpass'; f.frequency.value=big?900:1800+Math.random()*600; f.Q.value=1.2; g.gain.value=big?0.5:0.35;
+    src.buffer=buf; src.connect(f); f.connect(g); g.connect(actx.destination); src.start();
+  } catch(e){}
+}
 function applyCursor(n){ document.documentElement.classList.toggle('cu-line', n==='LINE'); try{ localStorage.setItem('fournal:cursor', n==='LINE'?'LINE':'BLOCK'); }catch(e){} }
 try{ applyCursor(localStorage.getItem('fournal:cursor')); }catch(e){}
+try{ applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localStorage.getItem('fournal:sound')==='1'); }catch(e){}
 
 /* ---------- storage ----------
    Cloud mode (config.js holds Supabase keys): log in with email + password,
@@ -233,6 +257,7 @@ function localKeys(prefix){
   try { for (let i=0;i<localStorage.length;i++){ const key=localStorage.key(i); if (key && key.startsWith(prefix)) out.push(key); } } catch(e){}
   return out;
 }
+const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
 const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
 async function allEntries(){
   const m=new Map();
@@ -242,7 +267,7 @@ async function allEntries(){
   return [...m].filter(x=>x[1]).sort((a,b)=> a[0]<b[0]?1:-1);
 }
 async function list(){
-  return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t)]);
+  return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t), STAR_RX.test(t)]);
 }
 /* first login with encryption: lock up anything still stored as plain text,
    and move entries written before logins existed (local mode) into the account */
@@ -402,6 +427,7 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock();
   await openEntry(today());
+  autoBackup();
   if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); openCmd(); show([...WELCOME, ...HELP.slice(5)]); }
 }
 /* time stamps: coming back to today's page after 30+ quiet minutes adds a dim
@@ -464,7 +490,19 @@ function paint(){
   let off=0, done = ta.selectionStart!==ta.selectionEnd || document.activeElement!==ta;
   const add=(t,c)=>{ if (!t) return; if (!c) { frag.append(t); return; } const e=document.createElement('span'); e.className=c; e.textContent=t; frag.append(e); };
   const caret=(ch,c)=>{ const e=document.createElement('span'); e.className='cur'+(c?' '+c:''); e.textContent=ch; frag.append(e); };
-  for (const [t,c] of segs(v)){
+  let parts=segs(v);
+  if (focusOn) {
+    const ps=v.lastIndexOf('\n\n', Math.max(0,p-1)), a0=ps<0?0:ps+2, pe0=v.indexOf('\n\n', p), b0=pe0<0?v.length:pe0;
+    const outp=[]; let o=0;
+    for (const [t,c] of parts){
+      const cuts=[0,t.length,a0-o,b0-o].filter(x=>x>0&&x<t.length).concat([0,t.length]);
+      const pts=[...new Set(cuts)].sort((x,y)=>x-y);
+      for (let i=0;i<pts.length-1;i++){ const s0=o+pts[i], piece=t.slice(pts[i],pts[i+1]); outp.push([piece, (s0>=a0&&s0<b0) ? c : ((c?c+' ':'')+'fd')]); }
+      o+=t.length;
+    }
+    parts=outp;
+  }
+  for (const [t,c] of parts){
     if (!done && p>=off && p<off+t.length){
       const k=p-off, ch=t[k]; add(t.slice(0,k),c);
       if (ch==='\n') { caret(' ',c); add(t.slice(k),c); } else { caret(ch,c); add(t.slice(k+1),c); }
@@ -473,7 +511,9 @@ function paint(){
     off+=t.length;
   }
   if (!done) caret(' ','');
-  frag.append('\n'); mir.replaceChildren(frag); mir.scrollTop=ta.scrollTop;
+  frag.append('\n'); mir.replaceChildren(frag);
+  if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
+  mir.scrollTop=ta.scrollTop;
   slashHint();
 }
 
@@ -484,8 +524,102 @@ const SLASH={
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
+  title:{help:'give this day a title', run:()=>setTitle()},
   help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
 };
+/* the day's title is its first "# " line; /title jumps to it or adds one at the top */
+function setText(v){ ta.value=v; ta.dispatchEvent(new Event('input')); }
+async function saveDay(k, text){
+  if (k===cur) { setText(text); return flush(); }
+  await cachePut(k, text, Date.now());
+  if (online) await cloudPut(k, text);
+}
+/* add entries [[day,text],...] without overwriting: new days are added, a day
+   with different text gets the incoming text below a ── imported ── line */
+async function mergeEntries(list){
+  let added=0, merged=0, same=0;
+  for (const [k,raw] of list){
+    const body=String(raw||'').replace(/\s+$/,''); if (!body || !/^\d{4}-\d\d-\d\d$/.test(k)) continue;
+    const have=(await getEntry(k)||{}).text||'';
+    if (have.trim()===body.trim() || have.includes(body)) { same++; continue; }
+    await saveDay(k, have.trim() ? have.replace(/\s+$/,'')+'\n\n── imported ──\n'+body : body);
+    have.trim() ? merged++ : added++;
+  }
+  return {added,merged,same};
+}
+
+/* ---------- Google Drive backup ----------
+   Uses Google's drive.file permission: Fournal can only see the one file it
+   creates. The file holds every entry still encrypted (enc1:...), plus the
+   password-wrapped key, so it is unreadable without the journal password. */
+const GID=CFG.googleClientId||'', DFILE='fournal-backup.json';
+let gTok=null, gExp=0, gisP=null;
+function loadGis(){
+  return gisP || (gisP=new Promise((res,rej)=>{ const t=document.createElement('script'); t.src='https://accounts.google.com/gsi/client'; t.onload=res; t.onerror=()=>{ gisP=null; rej(new Error('Could not reach Google.')); }; document.head.append(t); }));
+}
+async function gToken(interactive){
+  if (gTok && Date.now()<gExp-60000) return gTok;
+  if (!GID) throw new Error('Drive backup is not set up on this site.');
+  await loadGis();
+  return new Promise((res,rej)=>{
+    const c=google.accounts.oauth2.initTokenClient({client_id:GID, scope:'https://www.googleapis.com/auth/drive.file',
+      callback:r=>{ if (r && r.access_token){ gTok=r.access_token; gExp=Date.now()+(+r.expires_in||3600)*1000; res(gTok); } else rej(new Error((r&&r.error)||'Google did not allow access.')); },
+      error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'The Google window was closed.':e&&e.type==='popup_failed_to_open'?'The browser blocked the Google window. Allow pop-ups for this site.':'Google sign-in failed.'))});
+    c.requestAccessToken({prompt: interactive ? '' : 'none'});
+  });
+}
+const dKey=()=>'drive:'+(uid||'local');
+async function gFetch(url, opt){
+  const r=await fetch(url, {...opt, headers:{...(opt&&opt.headers||{}), Authorization:'Bearer '+gTok}});
+  if (r.status===401) { gTok=null; throw new Error('Google access expired. Type BACKUP again.'); }
+  if (!r.ok) throw new Error('Google Drive error '+r.status);
+  return r;
+}
+async function findBackup(){
+  const st=gget(dKey())||{};
+  if (st.id) { try { await gFetch('https://www.googleapis.com/drive/v3/files/'+st.id+'?fields=id,trashed'); return st.id; } catch(e){ if (/expired/.test(e.message)) throw e; } }
+  const q=encodeURIComponent("name='"+DFILE+"' and trashed=false");
+  const j=await (await gFetch('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,modifiedTime)&orderBy=modifiedTime desc')).json();
+  return (j.files&&j.files[0]&&j.files[0].id)||null;
+}
+async function backupNow(){
+  if (!DEK) throw new Error('Unlock your journal first.');
+  const entries={};
+  for (const [k,t] of await allEntries()) entries[k]=await enc(t);
+  const km = localMode ? gget('local:meta')||{} : gget('key:'+email)||{};
+  const data=JSON.stringify({app:'fournal', v:1, made:new Date().toISOString(), mode:localMode?'local':'account',
+    key:{salt:km.ks||km.salt, wrapped:km.wrapped, iter:km.iter||ITER}, entries});
+  let id=await findBackup();
+  if (id) await gFetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media', {method:'PATCH', headers:{'Content-Type':'application/json'}, body:data});
+  else {
+    const fd=new FormData();
+    fd.append('metadata', new Blob([JSON.stringify({name:DFILE, mimeType:'application/json', description:'Fournal journal backup (encrypted)'})], {type:'application/json'}));
+    fd.append('file', new Blob([data], {type:'application/json'}));
+    id=(await (await gFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {method:'POST', body:fd})).json()).id;
+  }
+  const st={...(gget(dKey())||{}), id, last:Date.now()}; gset(dKey(), st);
+  return Object.keys(entries).length;
+}
+async function autoBackup(){
+  const st=gget(dKey())||{};
+  if (!st.auto || !GID || Date.now()-(st.last||0) < 20*3600e3) return;
+  try { await gToken(false); const n=await backupNow(); status('BACKED UP '+n+' DAYS TO DRIVE'); } catch(e){}
+}
+
+function setTitle(text){
+  ta.focus();
+  const v=ta.value, m=/^# +(.*)$/m.exec(v);
+  if (m) {
+    const a=m.index+m[0].length-m[1].length, b=m.index+m[0].length;
+    if (text!=null) { ta.setSelectionRange(a,b); ins(text); }
+    else ta.setSelectionRange(b,b);
+  } else {
+    const t=text||'';
+    ta.setSelectionRange(0,0); ins('# '+t+'\n'+(v.trim() ? '\n' : ''));
+    ta.setSelectionRange(2+t.length, 2+t.length);
+  }
+  ta.scrollTop=0; repaint();
+}
 function ins(t){ document.execCommand('insertText', false, t); }
 function wrap(m){
   const a=ta.selectionStart, b=ta.selectionEnd, sel=ta.value.slice(a,b);
@@ -520,12 +654,14 @@ addEventListener('resize', repaint);
 if (document.fonts) document.fonts.ready.then(repaint);
 
 ta.addEventListener('keydown', e => {
-  if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) stampIfNeeded();
+  if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
+  else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
   if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
   else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(HELP); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
+  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){ e.preventDefault(); openCmd(); ki.value='FIND '; renderKi(); show(['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.']); }
   else if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
 });
 
@@ -536,6 +672,7 @@ ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
 $('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); });
 $('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') closeCmd(); });
+function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; out.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); return Math.max(30, Math.floor((out.clientWidth||ta.clientWidth)/(w||8))); }
 function show(lines){ out.textContent=lines.join('\n'); out.hidden=false; out.scrollTop=0; }
 const WELCOME=['WELCOME TO FOURNAL','',
  'This is your journal. Each day gets its own page, and it saves as you type.',
@@ -569,7 +706,7 @@ const HELP=['FOURNAL HELP','',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              List your entries',
- '  FIND word        Search all entries (FIND #tag for a tag)',
+ '  FIND words       Search everything: titles, text, #tags (or Ctrl+F)',
  '  TAGS             List your tags',
  '  TODAY            Open today\'s entry',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR)',
@@ -581,7 +718,17 @@ const HELP=['FOURNAL HELP','',
  '  LOCK             Lock the journal',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
+ '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
+ '  THEN             What you wrote on this date in past months and years',
+ '  STAR / STARS     Star this day / list starred days (UNSTAR removes)',
+ '  FOCUS            Keep your line in the middle, dim the rest',
+ '  WIDTH 60         Narrower text column (WIDTH AUTO for full)',
+ '  SOUND ON         Typewriter clicks (SOUND OFF)',
+ '  IMPORT           Bring back entries from an EXPORT file',
+ '  BACKUP           Back up to your Google Drive, encrypted (BACKUP ON = daily)',
+ '  RESTORE          Bring entries back from your Drive backup',
  '  CURSOR LINE      Underscore cursor _ (CURSOR BLOCK for the block)',
+ '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
  '  FAQ              How your privacy works',
  '  HELP             This list','',
@@ -591,6 +738,7 @@ const HELP=['FOURNAL HELP','',
  '  /tag             Start a #tag',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
+ '  /title           Give this day a title (shown in DIR)',
  '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
@@ -629,21 +777,50 @@ async function run(v){
     show(['Reading...']);
     const rows=await list(); let total=0;
     lastDir=rows.map(x=>x[0]);
-    const L=[' Directory of C:\\FOURNAL',''];
-    for (const [i,[k,w,t]] of rows.entries()){ total+=w; L.push(String(i+1).padStart(3)+'  '+k+'  '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase().padEnd(4)+String(w).padStart(6)+' words'+(t?'  '+t.slice(0,34):'')+(k===cur?'  <- open':'')); }
-    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words', '', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).');
+    if (!rows.length) return show([' Directory of C:\\FOURNAL','',' No entries yet. Just start writing.']);
+    const cols=screenCols(), wide=cols>=60, nw=String(rows.length).length+1;
+    const yr=String(new Date().getFullYear()), short=!wide && rows.every(r=>r[0].startsWith(yr)), dw=wide?10:short?5:8;
+    const fmt=k=> wide?k : short?k.slice(5) : k.slice(2);
+    const C0=[[' #'.padStart(nw),nw,'r'],['DATE',dw],...(wide?[['DAY',3]]:[]),['WORDS',wide?6:5,'r']];
+    const tw=Math.max(8, Math.min(40, cols-1-(2+C0.reduce((n,c)=>n+c[1]+3,0)+3)));
+    const C=[...C0,['TITLE',tw]];
+    const sep=(l,m,r)=>' '+l+C.map(c=>'─'.repeat(c[1]+2)).join(m)+r;
+    const cell=(x,c)=>{ x=String(x); if (x.length>c[1]) x=x.slice(0,c[1]-1)+'…'; return ' '+(c[2]==='r'?x.padStart(c[1]):x.padEnd(c[1]))+' '; };
+    const L=[' Directory of C:\\FOURNAL','',sep('┌','┬','┐'),' │'+C.map(c=>cell(c[0],c)).join('│')+'│',sep('├','┼','┤')];
+    for (const [i,[k,w,t]] of rows.entries()){ /* rows[i][3] = starred */
+      total+=w;
+      const vals=[i+1,fmt(k),...(wide?[kDate(k).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase().slice(0,3)]:[]),w,(k===cur?'► ':'')+(rows[i][3]?'* ':'')+(t||'')];
+      L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
+    }
+    L.push(sep('└','┴','┘'));
+    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now   * = starred', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing.');
     return show(L);
   }
-  if (c==='FIND'||c==='SEARCH'){
-    if (!a) return show(['Usage: FIND word   or   FIND #tag']);
+  if (c==='FIND'||c==='SEARCH'||c==='GREP'){
+    if (!a) return show(['Usage: FIND word   FIND two words   FIND #tag','Searches every entry: titles, text and tags. Ctrl+F also opens it.']);
     show(['Searching...']);
-    const rx = a.startsWith('#') ? new RegExp(esc(a)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(a),'i');
-    const rows=(await allEntries()).filter(([,t])=>rx.test(t));
+    const terms=a.split(/\s+/).filter(Boolean);
+    const rxs=terms.map(w=> w.startsWith('#') ? new RegExp(esc(w)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(w),'i'));
+    const rows=(await allEntries()).filter(([,t])=>rxs.every(r=>r.test(t)));
     lastDir=rows.map(x=>x[0]);
-    const L=[' Searching for "'+a+'"',''];
-    rows.forEach(([k,t],i)=>{ const ln=t.split('\n').find(x=>rx.test(x))||''; const at=Math.max(0,ln.search(rx)-20);
-      L.push(String(i+1).padStart(3)+'  '+k+'  '+(at?'...':'')+ln.slice(at,at+50).trim()); });
-    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+' found.'+(rows.length?' Type OPEN and a number to open one.':''));
+    if (!rows.length) return show([' Searching for "'+a+'"','',' Nothing found.'+(terms.length>1?' Every word has to appear; try fewer words.':'')]);
+    const cols=screenCols(), wide=cols>=60, nw=String(rows.length).length+1;
+    const yr=String(new Date().getFullYear()), short=!wide && rows.every(r=>r[0].startsWith(yr)), dw=wide?10:short?5:8;
+    const fmt=k=> wide?k : short?k.slice(5) : k.slice(2);
+    const C0=[[' #'.padStart(nw),nw,'r'],['DATE',dw]], rest=cols-1-(2+C0.reduce((n,c)=>n+c[1]+3,0));
+    const tw=wide?Math.min(24,Math.floor(rest*0.35)):0, sw=Math.max(10, rest-(wide?tw+3:0)-3);
+    const C=[...C0,...(wide?[['TITLE',tw]]:[]),['FOUND',sw]];
+    const sep=(l,m,r)=>' '+l+C.map(c=>'─'.repeat(c[1]+2)).join(m)+r;
+    const cell=(x,c)=>{ x=String(x); if (x.length>c[1]) x=x.slice(0,c[1]-1)+'…'; return ' '+(c[2]==='r'?x.padStart(c[1]):x.padEnd(c[1]))+' '; };
+    const L=[' Searching for "'+a+'"','',sep('┌','┬','┐'),' │'+C.map(c=>cell(c[0],c)).join('│')+'│',sep('├','┼','┤')];
+    rows.forEach(([k,t],i)=>{
+      const lines=t.split('\n'), ln=lines.find(x=>!/^# /.test(x) && rxs.some(r=>r.test(x))) || lines.find(x=>rxs.some(r=>r.test(x))) || '';
+      const at=Math.max(0, ln.search(rxs.find(r=>r.test(ln))||/$^/) - Math.floor(sw/3));
+      const snip=((at?'…':'')+ln.slice(at).trim()).replace(/^# +/,'');
+      const vals=[i+1,fmt(k),...(wide?[titleOf(t)]:[]),snip];
+      L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
+    });
+    L.push(sep('└','┴','┘'), '', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+' found. Type OPEN and a number to open one.');
     return show(L);
   }
   if (c==='TAGS'){
@@ -653,6 +830,10 @@ async function run(v){
     const rows=[...n].sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));
     if (!rows.length) return show(['No tags yet. Type #something in an entry, or use /tag while writing.']);
     return show([' Your tags','', ...rows.map(([g,k])=>'  '+g.padEnd(24)+String(k).padStart(4)+' use'+(k===1?'':'s')), '', ' Type FIND #tag to see the entries.']);
+  }
+  if (c==='TITLE'){
+    const t=v.trim().slice(c0.length).trim();
+    closeCmd(); setTitle(t||null); return;
   }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
@@ -682,6 +863,96 @@ async function run(v){
     const k=calYM[0]+'-'+pad(calYM[1])+'-'+pad(+c);
     if (isNaN(kDate(k)) || dayKey(kDate(k))!==k) return show(['No such day in that month.']);
     closeCmd(); return openEntry(k);
+  }
+  if (c==='SIZE'||c==='FONT'){
+    const v=a.toUpperCase(), now=curSize(); let n;
+    if (!v) return show(['Font size is '+now+'px.','','SIZE 24       pick a size ('+SIZES.join(', ')+')','SIZE + / -    one step bigger or smaller','SIZE AUTO     fit to the screen (the default)','','16, 24 and 32 are the sharpest for this font.']);
+    if (v==='AUTO'||v==='RESET') { applySize(0); return show(['Font size: automatic ('+curSize()+'px on this screen).']); }
+    if (v==='+'||v==='UP'||v==='BIGGER') n=SIZES.find(x=>x>now)||SIZES[SIZES.length-1];
+    else if (v==='-'||v==='DOWN'||v==='SMALLER') n=[...SIZES].reverse().find(x=>x<now)||SIZES[0];
+    else if (/^\d{1,2}$/.test(v)) n=Math.min(64, Math.max(10, +v));
+    else return show(['Usage: SIZE 24, SIZE +, SIZE - or SIZE AUTO']);
+    applySize(n); repaint(); return show(['Font size: '+n+'px.'+(n%8?'  (16, 24 or 32 look sharpest)':'')]);
+  }
+  if (c==='THEN'||c==='ONTHISDAY'){
+    show(['Reading...']);
+    const now=new Date(), md=dayKey(now).slice(5), dd=dayKey(now).slice(8), td=today();
+    const all=await allEntries();
+    const yrs=all.filter(([k])=>k!==td && k.slice(5)===md);
+    const mos=all.filter(([k])=>k!==td && k.slice(8)===dd && k.slice(5)!==md && (now-kDate(k))<370*864e5);
+    const rows=[...yrs,...mos]; lastDir=rows.map(x=>x[0]);
+    if (!rows.length) return show([' On this day','',' Nothing written on this date in an earlier month or year yet.']);
+    const ago=k=>{ const d=kDate(k), m=(now.getFullYear()-d.getFullYear())*12+now.getMonth()-d.getMonth(); return m>=12&&m%12===0 ? (m/12)+' year'+(m>12?'s':'')+' ago' : m+' month'+(m>1?'s':'')+' ago'; };
+    const L=[' On this day',''];
+    rows.forEach(([k,t],i)=>{ const first=(t.split('\n').find(x=>x.trim() && !/^── \d\d:\d\d ──$/.test(x))||'').replace(/^# +/,''); L.push(String(i+1).padStart(3)+'  '+k+'  '+ago(k).padEnd(14)+first.slice(0,40)); });
+    L.push('', ' Type OPEN and a number to read one.');
+    return show(L);
+  }
+  if (c==='STAR'||c==='UNSTAR'){
+    const v0=ta.value, has=STAR_RX.test(v0);
+    if (c==='UNSTAR' || has) { if (!has) return show(['This day is not starred.']); setText(v0.replace(/[ \t]*(^|\s)#star(?![\p{L}\p{N}_-])/giu,'$1').replace(/\n+$/,'\n').replace(/^\n$/,'')); await flush(); return show(['Star removed from '+cur+'.']); }
+    setText(v0.replace(/\s*$/,'') + (v0.trim() ? '\n\n' : '') + '#star'); await flush();
+    return show(['Starred '+cur+'. It shows with * in DIR; STARS lists every starred day.','(The star is a #star tag at the end of the entry, so it stays encrypted.)']);
+  }
+  if (c==='STARS') return run('FIND #star');
+  if (c==='FOCUS'){
+    const v=a.toUpperCase(); applyFocus(v==='OFF' ? false : v==='ON' ? true : !focusOn); repaint();
+    return show(['Focus mode '+(focusOn?'on: the line you are on stays in the middle and other paragraphs dim.':'off.'),'Type FOCUS again to switch.']);
+  }
+  if (c==='WIDTH'){
+    const v=a.toUpperCase();
+    if (!v) return show(['Text width: '+(localStorage.getItem('fournal:width')||'full (80)')+' columns.','','WIDTH 60     narrower column, easier to read','WIDTH AUTO   back to full width']);
+    if (v==='AUTO'||v==='FULL'||v==='RESET') { applyWidth(0); repaint(); return show(['Text width: full.']); }
+    if (!/^\d{2,3}$/.test(v)) return show(['Usage: WIDTH 60 or WIDTH AUTO']);
+    const n=Math.max(30, Math.min(120, +v)); applyWidth(n); repaint(); return show(['Text width: '+n+' columns.']);
+  }
+  if (c==='SOUND'){
+    const v=a.toUpperCase(); applySound(v==='ON' ? true : v==='OFF' ? false : !soundOn); if (soundOn) click(true);
+    return show(['Typewriter sound '+(soundOn?'on.':'off.')+'  SOUND '+(soundOn?'OFF':'ON')+' to switch.']);
+  }
+  if (c==='BACKUP'){
+    const v=a.toUpperCase(), st=gget(dKey())||{};
+    if (!GID) return show(['Drive backup is not set up on this site.']);
+    if (v==='OFF') { gset(dKey(), {...st, auto:false}); return show(['Daily Drive backup is off. Your existing backup file stays in Drive.']); }
+    if (v==='STATUS') return show(['Daily backup: '+(st.auto?'on':'off'), 'Last backup: '+(st.last?new Date(st.last).toLocaleString('en-GB'):'never')]);
+    show(['Connecting to Google Drive...']);
+    try {
+      await gToken(true);
+      show(['Backing up...']);
+      const n=await backupNow();
+      if (v==='ON' || st.auto===undefined) gset(dKey(), {...(gget(dKey())||{}), auto:true});
+      const on=(gget(dKey())||{}).auto;
+      return show(['Backed up '+n+' day'+(n===1?'':'s')+' to Google Drive as '+DFILE+'.','',
+        'The file is encrypted: it can only be read with your journal password.',
+        on ? 'Daily backup is on: Fournal updates it when you log in (at most once a day). BACKUP OFF stops it.' : 'BACKUP ON backs up automatically once a day.',
+        'RESTORE brings entries back from it.']);
+    } catch(e){ return show(['Backup failed: '+e.message]); }
+  }
+  if (c==='RESTORE'){
+    if (!GID) return show(['Drive backup is not set up on this site.']);
+    show(['Connecting to Google Drive...']);
+    try {
+      await gToken(true);
+      const id=await findBackup(); if (!id) return show(['No Fournal backup found in your Google Drive.']);
+      const j=await (await gFetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media')).json();
+      if (!j || j.app!=='fournal' || !j.entries) return show(['That file is not a Fournal backup.']);
+      const list=[]; let bad=0;
+      for (const [k,c1] of Object.entries(j.entries)) { try { list.push([k, await dec(c1)]); } catch(e){ bad++; } }
+      if (!list.length && bad) return show(['This backup was made with a different journal (another account, LOCAL mode, or another password), so it cannot be opened here.']);
+      show(['Restoring '+list.length+' days...']);
+      const {added,merged,same}=await mergeEntries(list);
+      const dz=n=>n+' day'+(n===1?'':'s');
+      return show(['Restore finished (backup from '+new Date(j.made).toLocaleString('en-GB')+').','',' '+dz(added)+' added',' '+dz(merged)+' had different text here: the backup text was added below a ── imported ── line',' '+dz(same)+' already here, unchanged']);
+    } catch(e){ return show(['Restore failed: '+e.message]); }
+  }
+  if (c==='IMPORT'){
+    const f=await new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept='.txt,text/plain'; i.onchange=()=>res(i.files[0]||null); addEventListener('focus', ()=>setTimeout(()=>res(i.files[0]||null),800), {once:true}); i.click(); });
+    if (!f) return show(['No file chosen. IMPORT reads a file made by EXPORT.']);
+    const txt=await f.text(), rx=/^==== (\d{4}-\d\d-\d\d)(?: \([^)]*\))? ====\n\n?/gm, hits=[...txt.matchAll(rx)];
+    if (!hits.length) return show(['That file is not a Fournal EXPORT file.']);
+    show(['Importing '+hits.length+' entries...']);
+    const {added,merged,same}=await mergeEntries(hits.map((h,i)=>[h[1], txt.slice(h.index+h[0].length, i+1<hits.length?hits[i+1].index:txt.length)]));
+    const dz=n=>n+' day'+(n===1?'':'s'); return show(['Import finished.','',' '+dz(added)+' added',' '+dz(merged)+' had different text here: the imported text was added below a ── imported ── line',' '+dz(same)+' already here, unchanged']);
   }
   if (c==='CURSOR'){
     const v=a.toUpperCase();
