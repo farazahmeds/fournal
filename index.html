@@ -31,12 +31,15 @@ body{color:var(--fg);font:var(--fs)/1.2 'VT323','Lucida Console','Courier New',u
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
 #ta,#mir,#out{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
 #ta::-webkit-scrollbar,#mir::-webkit-scrollbar,#out::-webkit-scrollbar{display:none}
-#ta{background:transparent;color:var(--fg);resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
-#ta::selection{background:var(--fg);color:#000}
+#ta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
+#ta::selection{background:rgba(150,150,150,.45);color:transparent}
 body{text-shadow:0 0 var(--glow) var(--fg)}
-#mir,.st{text-shadow:none}
-#mir{color:transparent;pointer-events:none;overflow:hidden}
-#mir .cur{mix-blend-mode:difference}
+.st{text-shadow:none}
+#mir{color:var(--fg);pointer-events:none;overflow:hidden}
+#mir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
+@keyframes blinkc{50%{background:transparent;color:var(--fg)}}
+#mir .b{color:var(--hi)} #mir .mk{color:var(--dim)} #mir .tag{color:var(--hi);background:var(--dim)}
+#mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
 .cl{padding:0}
@@ -275,7 +278,7 @@ async function openEntry(k, pre){
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (e && e.push){ dirty=true; flush(); }
 }
-function status(s){ sl.textContent = s+'  │  '+words(ta.value)+' WORDS' + (online?'':sb?'  │  OFFLINE':'  │  THIS BROWSER ONLY'); }
+function status(s){ lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (online?'':sb?'  │  OFFLINE':'  │  THIS BROWSER ONLY'); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', () => {
   ls.set('e:'+cur, {text:ta.value, t:Date.now()});
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
@@ -295,14 +298,71 @@ addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) flush(); });
 
 /* block cursor: a mirror of the text with one inverted cell at the caret */
+/* Inline marks: **bold** shows as bright text (DOS high intensity), #tags are highlighted. */
+const MARK=/(\*\*)([^*\n]+?)(\*\*)|(^|[\s(])(#[\p{L}\p{N}_-]+)/gmu;
+function segs(v){
+  const out=[]; let i=0, m; MARK.lastIndex=0;
+  const push=(t,c)=>{ if (t) out.push([t,c]); };
+  while ((m=MARK.exec(v))){
+    if (m[1]) { push(v.slice(i,m.index),''); push('**','mk'); push(m[2],'b'); push('**','mk'); i=m.index+m[0].length; }
+    else { const st=m.index+m[4].length; push(v.slice(i,st),''); push(m[5],'tag'); i=st+m[5].length; }
+  }
+  push(v.slice(i),''); return out;
+}
 function paint(){
   if (ed.hidden) return;
-  const v=ta.value, p=ta.selectionEnd, ch=v.charAt(p), inl = ch && ch!=='\n';
-  const s=document.createElement('span'); s.className='cur'; s.textContent = inl ? ch : '\u00a0';
-  mir.replaceChildren(v.slice(0,p), s, v.slice(inl?p+1:p)+'\n');
-  s.hidden = ta.selectionStart!==ta.selectionEnd || document.activeElement!==ta;
-  mir.scrollTop = ta.scrollTop;
+  const v=ta.value, p=ta.selectionEnd, frag=document.createDocumentFragment();
+  let off=0, done = ta.selectionStart!==ta.selectionEnd || document.activeElement!==ta;
+  const add=(t,c)=>{ if (!t) return; if (!c) { frag.append(t); return; } const e=document.createElement('span'); e.className=c; e.textContent=t; frag.append(e); };
+  const caret=(ch,c)=>{ const e=document.createElement('span'); e.className='cur'+(c?' '+c:''); e.textContent=ch; frag.append(e); };
+  for (const [t,c] of segs(v)){
+    if (!done && p>=off && p<off+t.length){
+      const k=p-off, ch=t[k]; add(t.slice(0,k),c);
+      if (ch==='\n') { caret(' ',c); add(t.slice(k),c); } else { caret(ch,c); add(t.slice(k+1),c); }
+      done=true;
+    } else add(t,c);
+    off+=t.length;
+  }
+  if (!done) caret(' ','');
+  frag.append('\n'); mir.replaceChildren(frag); mir.scrollTop=ta.scrollTop;
+  slashHint();
 }
+
+/* ---------- slash commands while writing ---------- */
+const SLASH={
+  bold:{help:'bold text', run:()=>wrap('**')},
+  tag: {help:'add a #tag', run:()=>ins('#')},
+  time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
+  date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
+  line:{help:'divider line', run:()=>ins('─'.repeat(40))},
+};
+function ins(t){ document.execCommand('insertText', false, t); }
+function wrap(m){
+  const a=ta.selectionStart, b=ta.selectionEnd, sel=ta.value.slice(a,b);
+  ins(m+sel+m); if (!sel) { const q=ta.selectionStart-m.length; ta.setSelectionRange(q,q); }
+}
+function slashAt(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return null;
+  const m=/(^|\s)\/([a-z]*)$/i.exec(ta.value.slice(Math.max(0,p-20),p));
+  if (!m) return null;
+  const w=m[2].toLowerCase(), hits=Object.keys(SLASH).filter(k=>k.startsWith(w));
+  return {start:p-w.length-1, end:p, w, hits};
+}
+let hinting=false, lastStatus='READY';
+function slashHint(){
+  const h = document.activeElement===ta ? slashAt() : null;
+  if (h && h.hits.length){
+    hinting=true;
+    sl.textContent = h.hits.map(k=>'/'+k+(h.hits.length<3?' '+SLASH[k].help:'')).join('   ') + '   ENTER=DO IT';
+  } else if (hinting){ hinting=false; sl.textContent=lastStatus; }
+}
+function runSlash(){
+  const h=slashAt(); if (!h || !h.hits.length) return false;
+  const k = SLASH[h.w] ? h.w : h.hits[0];
+  ta.setSelectionRange(h.start, h.end); document.execCommand('delete');
+  SLASH[k].run(); return true;
+}
+
 let raf=0; const repaint=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(paint); };
 document.addEventListener('selectionchange', repaint);
 ['keydown','keyup','click','scroll','focus','blur'].forEach(ev=>ta.addEventListener(ev, repaint));
@@ -310,7 +370,9 @@ addEventListener('resize', repaint);
 if (document.fonts) document.fonts.ready.then(repaint);
 
 ta.addEventListener('keydown', e => {
-  if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
+  if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
+  else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
+  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
   else if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
 });
@@ -323,6 +385,8 @@ cl.addEventListener('click', ()=>ki.focus());
 function show(lines){ out.textContent=lines.join('\n'); out.hidden=false; out.scrollTop=0; }
 const HELP=['FOURNAL COMMANDS','',
  '  DIR              List your entries',
+ '  FIND word        Search all entries (FIND #tag for a tag)',
+ '  TAGS             List your tags',
  '  TODAY            Open today\'s entry',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR)',
  '  YESTERDAY        Open yesterday\'s entry',
@@ -332,9 +396,23 @@ const HELP=['FOURNAL COMMANDS','',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
  '  LOCK             Lock the journal',
  '  HELP             This list','',
- 'ENTER on an empty line, or ESC, goes back to writing.',
+ 'ENTER on an empty line, or ESC, goes back to writing.','',
+ 'WHILE WRITING','',
+ '  /bold            Bold text (or Ctrl+B; wraps a selection)',
+ '  /tag             Start a #tag',
+ '  /time  /date     Insert the time or date',
+ '  /line            Insert a divider line',
+ '  Type / and the bottom bar shows the matches. ENTER runs one.','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
+async function allEntries(){
+  const m=new Map(), p='fournal:'+lk('e:');
+  for (const key of localKeys(p)){ const v=gget(key.slice(8)); if (v && v.text) m.set(key.slice(p.length), v.text); }
+  if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) m.set(String(r.day), r.body); } catch(e){} }
+  if (cur) m.set(cur, ta.value);
+  return [...m].filter(x=>x[1]).sort((a,b)=> a[0]<b[0]?1:-1);
+}
+const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
@@ -348,6 +426,26 @@ async function run(v){
     for (const [i,[k,w]] of rows.entries()){ total+=w; L.push(String(i+1).padStart(3)+'  '+k+'  '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'}).toUpperCase().padEnd(4)+String(w).padStart(7)+' words'+(k===cur?'   <- open':'')); }
     L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words', '', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).');
     return show(L);
+  }
+  if (c==='FIND'||c==='SEARCH'){
+    if (!a) return show(['Usage: FIND word   or   FIND #tag']);
+    show(['Searching...']);
+    const rx = a.startsWith('#') ? new RegExp(esc(a)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(a),'i');
+    const rows=(await allEntries()).filter(([,t])=>rx.test(t));
+    lastDir=rows.map(x=>x[0]);
+    const L=[' Searching for "'+a+'"',''];
+    rows.forEach(([k,t],i)=>{ const ln=t.split('\n').find(x=>rx.test(x))||''; const at=Math.max(0,ln.search(rx)-20);
+      L.push(String(i+1).padStart(3)+'  '+k+'  '+(at?'...':'')+ln.slice(at,at+50).trim()); });
+    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+' found.'+(rows.length?' Type OPEN and a number to open one.':''));
+    return show(L);
+  }
+  if (c==='TAGS'){
+    show(['Reading...']);
+    const n=new Map();
+    for (const [,t] of await allEntries()) for (const m of t.matchAll(/(?:^|[\s(])(#[\p{L}\p{N}_-]+)/gmu)) { const g=m[1].toLowerCase(); n.set(g,(n.get(g)||0)+1); }
+    const rows=[...n].sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));
+    if (!rows.length) return show(['No tags yet. Type #something in an entry, or use /tag while writing.']);
+    return show([' Your tags','', ...rows.map(([g,k])=>'  '+g.padEnd(24)+String(k).padStart(4)+' use'+(k===1?'':'s')), '', ' Type FIND #tag to see the entries.']);
   }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
