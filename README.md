@@ -63,7 +63,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE`, `CRT` (soft blue-grey with a faint phosphor glow, like an old monitor) (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
-| `/pom` / `/pomodoro` | Pomodoro: 25 min work, then a quiet see-through "take a 5 min break" note, on repeat (`/pom 50 10` for your own lengths). `/pomoff` stops it. A dim countdown sits next to the date |
+| `/pom` / `/pomodoro` | Pomodoro: 25 min work, then a quiet see-through "take a 5 min break" note, on repeat (`/pom 50 10` for your own lengths). `/pomoff` stops it. Nothing ticks on screen; `/timers` shows the time left |
 | `/remindme 10 tea` | A quiet note after 10 minutes. On the lock screen it only says a reminder is waiting |
 | `/stopwatch` | Start, and again to stop, a stopwatch |
 | `/timeme` | Time spent writing (counts while you type, pauses after a quiet minute) and on screen: today, this session, last 7 days. Kept in this browser only. `/timeme off` stops counting |

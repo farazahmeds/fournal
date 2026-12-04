@@ -21,7 +21,6 @@
 html,body{height:100%;margin:0;background:#000}
 #toast{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);max-width:min(90vw,60ch);text-align:center;white-space:pre-wrap;color:var(--hi);opacity:0;transition:opacity 1.2s;pointer-events:none;z-index:100}
 #toast.on{opacity:.55}
-#tm{color:var(--dim)}
 #saver{position:fixed;inset:0;z-index:99;background:#000;cursor:none}
 body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',ui-monospace,monospace;overflow:hidden;-webkit-font-smoothing:none}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,2.5vw) max(8px,env(safe-area-inset-bottom))}
@@ -88,7 +87,7 @@ html.clean #ta,html.clean #mir{padding-bottom:100vh}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><span id="tm"></span><span id="day"></span></div>
+  <div class="bar top"><span id="day"></span></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
@@ -857,23 +856,19 @@ function timeAdd(kind, s){
 }
 ta.addEventListener('input', ()=>{ const n=Date.now(); if (lastKey && n-lastKey<60000) timeAdd('w', (n-lastKey)/1000); lastKey=n; });
 function timeTick(){
-  const now=Date.now(), t=T.get(); let dirty=false, bits=[];
+  const now=Date.now(), t=T.get(); let dirty=false;
   if (unlocked() && !document.hidden) timeAdd('s', 1);
   if (t.pom){
     const {work,brk,start}=t.pom, cyc=(work+brk)*60, e=((now-start)/1000)%cyc, inWork=e<work*60;
     const phase=inWork?'w':'b';
     if (t.pom.phase && t.pom.phase!==phase){ notify(inWork ? 'Break over. Back to it: '+work+' min.' : 'Take a '+brk+' min break.'); }
     if (t.pom.phase!==phase){ t.pom.phase=phase; dirty=true; }
-    bits.push((inWork?'POM ':'BREAK ')+mmss(inWork ? work*60-e : cyc-e));
   }
   if (t.rem && t.rem.length){
     const due=t.rem.filter(r=>r.at<=now);
     if (due.length){ for (const r of due) notify(r.msg||"Time's up.", true); t.rem=t.rem.filter(r=>r.at>now); dirty=true; }
-    if (t.rem.length) bits.push('REMIND '+mmss((Math.min(...t.rem.map(r=>r.at))-now)/1000));
   }
-  if (t.sw) bits.push('WATCH '+mmss((now-t.sw)/1000));
   if (dirty) T.set(t);
-  $('tm').textContent = bits.length ? bits.join('  ')+'  ' : '';
 }
 setInterval(timeTick, 1000);
 /* /pom 25 5, /pomoff, /remindme 10 stretch, /timeme, /timeme off, /stopwatch, /timers, /timers off */
@@ -898,7 +893,7 @@ function timeCmd(c, a){
   }
   if (c==='TIMERS'){
     if (/^(off|clear|stop)$/i.test(a.trim())){ T.set({}); timeTick(); return toast('All timers off.', 4); }
-    const L=[]; if (t.pom) L.push('pomodoro '+t.pom.work+'/'+t.pom.brk); if (t.sw) L.push('stopwatch'); for (const r of t.rem||[]) L.push('reminder in '+mmss((r.at-Date.now())/1000));
+    const L=[]; if (t.pom){ const cyc=(t.pom.work+t.pom.brk)*60, e=((Date.now()-t.pom.start)/1000)%cyc, w=e<t.pom.work*60; L.push('pomodoro, '+(w?'work':'break')+' '+mmss(w?t.pom.work*60-e:cyc-e)+' left'); } if (t.sw) L.push('stopwatch at '+mmss((Date.now()-t.sw)/1000)); for (const r of t.rem||[]) L.push('reminder in '+mmss((r.at-Date.now())/1000));
     return toast(L.length ? 'Running: '+L.join(', ')+'.  /timers off stops all.' : 'No timers running.', 8);
   }
   if (c==='TIMEME'){
