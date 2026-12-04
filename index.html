@@ -33,7 +33,12 @@ body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',u
 .rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
 #ta,#mir,#out{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
-#ta::-webkit-scrollbar,#mir::-webkit-scrollbar,#out::-webkit-scrollbar{display:none}
+#ta::-webkit-scrollbar,#mir::-webkit-scrollbar{display:none}
+/* long screens (FAQ, DIR, STATS...) show a thin DOS-style scroll bar on the right */
+#out,#boot{scrollbar-width:thin;scrollbar-color:var(--dim) #000}
+#out{padding-right:14px}
+#out::-webkit-scrollbar,#boot::-webkit-scrollbar{width:10px;background:#000}
+#out::-webkit-scrollbar-thumb,#boot::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
 #ta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
 #ta::selection{background:rgba(150,150,150,.45);color:transparent}
 body{text-shadow:0 0 var(--glow) var(--fg)}
@@ -403,7 +408,8 @@ async function cloudStep(v){
     const t=v.trim();
     if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
     if (t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','local'); line(); return localGreet(); }
-    if (t.toUpperCase()==='FAQ'){ bootin.classList.add('wide'); line(); FAQ.forEach(l=>line(l)); return; }
+    if (t.toUpperCase()==='FAQ'){ bootin.classList.add('wide'); line(); const n0=log.children.length; reflow(FAQ, colsIn(boot)-2).forEach(l=>line(l)); boot.scrollTop+=log.children[n0].getBoundingClientRect().top-boot.getBoundingClientRect().top-8; return; }
+    if (t.toUpperCase()==='ABOUT'){ bootin.classList.add('wide'); line(); reflow(ABOUT, Math.min(72, colsIn(boot)-2)).forEach(l=>line(l)); return; }
     if (t.toUpperCase()==='TRY'||t.toUpperCase()==='GUEST'){ signup=false; return startTry(); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
     email=t.toLowerCase();
@@ -926,28 +932,104 @@ const WELCOME=['WELCOME TO FOURNAL','',
  'This is your journal. Each day gets its own page, and it saves as you type.',
  'Just start writing. Everything below is optional.','',
  'Press ESC to come back here any time, or F1 for help.',''];
-const FAQ=['PRIVACY FAQ','',
- 'Can the person who runs Fournal read my journal?',
- '  No. Entries are encrypted in your browser (AES-256) before they are',
- '  saved. The server only stores scrambled text. The key to read it is',
- '  locked with your password, which only you know.','',
- 'What is not encrypted?',
- '  Your email, which days you wrote on, word counts and your colour.',
- '  Everything you write, titles and #tags included, is encrypted.','',
- 'Does my password leave my computer?',
- '  Once, over HTTPS, to log you in, like any website. The login service',
- '  stores only a hash of it. The encryption key is made from it',
- '  separately, inside your browser.','',
- 'What if I forget my password?',
- '  Your entries cannot be recovered. Nobody has a spare key.','',
- 'Can I skip the account and the server altogether?',
- '  Yes. Type LOCAL at the first screen. Your journal is encrypted and kept',
- '  on this device only. Nothing is sent anywhere. It does not sync, so',
- '  use EXPORT now and then to keep a backup.','',
- 'How can I check?',
- '  Privacy policy: www.fournal.net/privacy   Terms: www.fournal.net/terms',
- '  The code is public: github.com/farazahmeds/fournal',
- '  In your browser\'s Network tab, saved entries start with enc1:',''];
+const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
+ "",
+ "Can the person who runs Fournal read my journal?",
+ "  No. Every entry is encrypted in your browser before it is saved or",
+ "  sent anywhere. The server only ever stores scrambled text, and the key",
+ "  to read it is locked with your password, which only you know.",
+ "",
+ "How does the encryption work, step by step?",
+ "  1. When you make an account, your browser makes a random 256-bit key.",
+ "     This key encrypts and decrypts your entries (AES-256-GCM).",
+ "  2. Your password is stretched into a second key (PBKDF2, SHA-256,",
+ "     310,000 rounds, with a random salt). That second key locks the",
+ "     first one. Only the locked copy is stored with your account.",
+ "  3. Each time you save, the entry is encrypted with a fresh random",
+ "     nonce. What reaches the server looks like enc1:k3J9xQ...",
+ "  4. When you log in, your browser unlocks the key with your password",
+ "     and decrypts your entries. The unlocked key lives only in memory",
+ "     and is gone when you lock, close the tab or log out.",
+ "",
+ "Does my password leave my computer?",
+ "  Once, over HTTPS, to log you in, like any website. The login service",
+ "  (Supabase) stores only a hash of it. The encryption key is made from",
+ "  it separately, inside your browser, and is never sent anywhere.",
+ "",
+ "What is not encrypted?",
+ "  Your email, which days you wrote on and when you last saved them,",
+ "  the word count of each day, and your colour setting. Everything you",
+ "  write, titles and #labels included, is encrypted.",
+ "",
+ "What if I forget my password?",
+ "  Your entries cannot be recovered. Nobody has a spare key, and there is",
+ "  no reset. That is the price of nobody else being able to read them.",
+ "",
+ "What is kept in this browser?",
+ "  A copy of each entry, encrypted the same way, so you can keep writing",
+ "  offline. Settings like size, cursor and sound stay here too.",
+ "",
+ "What are the ways to use it?",
+ "  - Account (NEW): encrypted, synced between your devices.",
+ "  - LOCAL: encrypted, on this device only. Nothing is sent to any",
+ "    server. No sync, so use EXPORT now and then.",
+ "  - TRY: no login. Kept in this tab's memory only; close the tab and",
+ "    it is gone, unless you keep it with NEW or LOCAL.",
+ "",
+ "What about the Google Drive backup?",
+ "  It is optional. Fournal can only see the one backup file it made, not",
+ "  the rest of your Drive. Entries in it stay encrypted with your key.",
+ "  Readable in the file: the dates you wrote on and when it was made.",
+ "  Your browser talks to Google directly; nothing goes through us.",
+ "",
+ "What does EXPORT give me?",
+ "  A plain .txt file of everything, NOT encrypted, so you can read it",
+ "  anywhere. Keep it somewhere safe.",
+ "",
+ "What does the person who runs Fournal see?",
+ "  An owner-only USERS command shows counts: how many accounts, how many",
+ "  signed up, logged in or wrote something lately. Like any site with",
+ "  logins, the owner can see account emails in the login service. Never",
+ "  your words. LOCAL and TRY users are not counted at all.",
+ "",
+ "Any ads, trackers or AI training?",
+ "  No ads, no tracking cookies, no analytics. Your writing is never used",
+ "  for anything, and it couldn't be: it can't be read.",
+ "",
+ "How can I check?",
+ "  - In your browser's Network tab, saved entries start with enc1:",
+ "  - The page's own code is readable: View Source in your browser.",
+ "  - Privacy policy: www.fournal.net/privacy",
+ "  - Terms: www.fournal.net/terms",
+ "",
+ "Why does Fournal exist?",
+ "  It was born out of necessity. As a graduate student I needed a place",
+ "  for uninterrupted, focused writing: no feeds, no pings, just the page.",
+ "  Questions or ideas: hello@fournal.net",
+ ""];
+/* narrow screens: re-wrap indented help text so it doesn't break mid-thought */
+function reflow(lines, W){
+  if (W>=74) return lines;
+  const ind=l=>l.match(/^ */)[0].length, out=[];
+  for (let i=0;i<lines.length;i++){
+    const l=lines[i]; if (!l.trim()) { out.push(l); continue; }
+    const i0=ind(l), nx=lines[i+1]||'', h=(nx.trim() && ind(nx)>i0) ? ind(nx) : i0;
+    if (i0<2 || /\S {2,}\S/.test(l)) { if (l.length<=W) { out.push(l); continue; } }
+    let words=l.trim().split(/\s+/), j=i+1;
+    while (j<lines.length && lines[j].trim() && ind(lines[j])===h && h>=2 && !(h===i0 && /^\s*(\d+\.|-) /.test(lines[j]))) { words.push(...lines[j].trim().split(/\s+/)); j++; }
+    if (h<2 && j===i+1 && l.length<=W) { out.push(l); continue; }
+    const mk=(l.slice(i0).match(/^(\d+\.|-) /)||[''])[0].length, lead=l.slice(0,i0), hang=' '.repeat(Math.min(Math.max(h, i0+mk), Math.floor(W/3)));
+    let cur=lead;
+    for (const w of words){ if (cur.trim() && (cur+' '+w).length>W) { out.push(cur); cur=hang+w; } else cur+= cur.trim() ? ' '+w : w; }
+    out.push(cur); i=j-1;
+  }
+  return out;
+}
+function colsIn(el){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.cssText='visibility:hidden;position:absolute;white-space:pre'; document.body.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); return Math.max(24, Math.floor(el.clientWidth/(w||8))-1); }
+const ABOUT=['ABOUT FOURNAL','',
+ 'Fournal was born out of necessity. As a graduate student I needed a place for uninterrupted, focused writing: no feeds, no pings, no streaks. Just a quiet page that opens on today and saves by itself.','',
+ 'It is free and encrypted. Type FAQ for how the privacy works.','',
+ 'Questions, ideas or bugs: hello@fournal.net',''];
 const HELP=['FOURNAL HELP','',
  'Every time you come in, you land on today\'s page, ready to type.',
  'It saves by itself. Press ESC for the command line, F1 for this help.',
@@ -982,6 +1064,7 @@ const HELP=['FOURNAL HELP','',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
  '  FAQ              How your privacy works',
+ '  ABOUT            Why Fournal exists, and how to get in touch',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.','',
  'WHILE WRITING','',
@@ -1043,6 +1126,12 @@ async function lock(msg){
   uid=null; online=false; DEK=null; line(msg); line(); ki.focus();
   wasLocked=true; saverOn(); saverArm();
 }
+/* PgUp / PgDn scroll long screens */
+document.addEventListener('keydown', e=>{
+  if (e.key!=='PageUp' && e.key!=='PageDown') return;
+  const el = !out.hidden ? out : !boot.hidden ? boot : null; if (!el) return;
+  e.preventDefault(); el.scrollBy(0, (e.key==='PageDown'?1:-1)*el.clientHeight*.9);
+});
 /* ---------- screensaver on the lock screen: slow, dim, never shows any writing ---------- */
 const SAVERS=['BIRDS','STARS','LOGO','OFF'];
 const saverKind=()=>{ const v=gget('saver'); return SAVERS.includes(v)?v:'BIRDS'; };
@@ -1105,7 +1194,8 @@ async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
   if (c==='HELP'||c==='?'||c==='H') return show(HELP);
-  if (c==='FAQ') return show(FAQ);
+  if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
+  if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
   if (tryMode && (c==='BACKUP'||c==='RESTORE')) return show(['Drive backup needs an account or a LOCAL journal.','Type NEW or LOCAL to keep what you wrote first.']);
   if (c==='EXPORT') {
