@@ -499,8 +499,18 @@ async function unlock(){
   if (tryMode) { openCmd(); show(TRYING); return; }
   if (carry) { const c=carry; carry=null; await mergeEntries(c, 'from trying it out'); await openEntry(today()); }
   autoBackup();
-  if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); openCmd(); show([...WELCOME, ...HELP.slice(5)]); }
+  if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)]); }
+  else if (gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
+/* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
+const NEWS=[
+ [5,'undo for everything (Ctrl+Z)', ['Ctrl+Z undoes every change, including CLS, tables, /center, bullets and','labels. Ctrl+Y or Ctrl+Shift+Z redoes. Each entry and short keeps its own','undo history while the tab is open.']],
+ [4,'shorts (/short)', ['/short opens a short: the day blurs and only the short shows. /end goes back.','Each short is saved on its own, never into the day. SHORTS lists them;','FIND and labels search them too.']],
+ [3,'quiet timers (/pom, /remindme)', ['/pom (/pomoff), /remindme 10 tea, /stopwatch, /timeme and /timers.','Nothing ticks on screen: a faint note appears only when one goes off.']],
+ [2,'#labels (/label work)', ['/label work labels a paragraph #work. FIND #work shows just those','paragraphs; FIND or LABELS on its own shows every label.']],
+ [1,'STATS and SAVER BIRDS', ['STATS plots the days you wrote. SAVER BIRDS (or STARS, LOGO) sets the','lock screen. THEN shows this date in earlier months and years. STAR marks a day.']],
+];
+const NEWS_V=NEWS[0][0];
 /* time stamps: coming back to today's page after 30+ quiet minutes adds a dim
    ── HH:MM ── line before the first new keystroke (also at the top of a new day) */
 const GAP=30*60000; let lastEdit=0;
@@ -522,7 +532,7 @@ async function openEntry(k, pre){
   if (!isShort(k)) shortBack=null;
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls(); shortUI(isShort(k));
-  ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0;
+  ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist();
   showDay();
   status(e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
@@ -551,7 +561,8 @@ function showDay(){
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
 function status(s){ if (tryMode) s='TRYING: NOT SAVED'; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (tryMode?'':localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
-ta.addEventListener('input', () => {
+ta.addEventListener('input', e => {
+  histInput(e);
   lastEdit=Date.now();
   cachePut(cur, ta.value, Date.now());
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
@@ -1012,7 +1023,7 @@ function setAlign(where){
 function runSlash(){
   const h=slashAt(); if (!h || !h.hits.length) return false;
   const k = SLASH[h.w] ? h.w : h.hits[0];
-  ta.setSelectionRange(h.start, h.end); document.execCommand('delete');
+  slashRun=true; ta.setSelectionRange(h.start, h.end); document.execCommand('delete'); slashRun=false; /* one undo takes back the command and the /word typed for it */
   SLASH[k].run(); return true;
 }
 
@@ -1022,7 +1033,39 @@ document.addEventListener('selectionchange', repaint);
 addEventListener('resize', repaint);
 if (document.fonts) document.fonts.ready.then(repaint);
 
+/* ---------- undo ----------
+   Our own history, so Ctrl+Z also undoes what commands do to the text
+   (CLS, tables, /center, bullets, labels, STAR...), which the browser's
+   own undo forgets. Typing is grouped into steps; each entry and short
+   keeps its own history while the tab is open. */
+const HIST=new Map(); let undoing=false, slashRun=false; window.__H=HIST;
+const hstate=()=>({v:ta.value, a:ta.selectionStart, b:ta.selectionEnd});
+function hist(){ let h=HIST.get(cur); if (!h || (!h.task && h.at.v!==ta.value)) { h={u:[], r:[], at:hstate(), t:0, kind:'', task:false}; HIST.set(cur, h); } return h; }
+const settle=f=>setTimeout(f,0); /* after the table re-draw (a microtask) the edit set off */
+function histInput(e){
+  if (undoing || !cur) return;
+  const h=HIST.get(cur); if (!h) { hist(); return; }
+  if (h.task) return; /* changes made together (a command, a table re-draw) are one step */
+  h.task=true;
+  const now=Date.now(), prev=h.at, d=ta.value.length-prev.v.length, it=(e&&e.inputType)||'';
+  const kind=e.isTrusted && it==='insertText' && d===1 ? 'type' : e.isTrusted && (it==='deleteContentBackward'||it==='deleteContentForward') && d===-1 ? 'del' : 'other';
+  const step = kind==='other' || kind!==h.kind || now-h.t>1500, top=h.u[h.u.length-1];
+  if (step && !slashRun && (!top || top.v!==prev.v)) { h.u.push(prev); if (h.u.length>500) h.u.shift(); }
+  h.r=[]; h.kind = kind==='other' ? '' : kind; h.t=now;
+  settle(()=>{ h.task=false; h.at=hstate(); });
+}
+document.addEventListener('selectionchange', ()=>{ const h=cur && HIST.get(cur); if (h && !h.task && document.activeElement===ta && h.at.v===ta.value) h.at=hstate(); });
+function histMove(back){
+  const h=hist(), from=back?h.u:h.r, to=back?h.r:h.u;
+  if (!from.length) { status(back?'NOTHING TO UNDO':'NOTHING TO REDO'); return; }
+  to.push(h.at.v===ta.value ? h.at : hstate()); const s0=from.pop();
+  undoing=true; ta.value=s0.v; ta.setSelectionRange(s0.a, s0.b); ta.dispatchEvent(new Event('input'));
+  h.kind=''; uncls(); ta.focus(); repaint();
+  settle(()=>{ undoing=false; h.at=hstate(); });
+}
+ta.addEventListener('beforeinput', e=>{ if (e.inputType==='historyUndo'||e.inputType==='historyRedo') { e.preventDefault(); histMove(e.inputType==='historyUndo'); } });
 ta.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && !e.altKey && (e.key.toLowerCase()==='z' || (e.key.toLowerCase()==='y' && !e.metaKey))) { e.preventDefault(); histMove(e.key.toLowerCase()==='z' && !e.shiftKey); return; }
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
   if (e.key==='Enter' && !e.shiftKey && (timeArgs() || labelArgs() || tableArgs() || bulletEnter())) { e.preventDefault(); }
@@ -1229,6 +1272,7 @@ const HELP=['FOURNAL HELP','',
  '  EXPORT           Download all entries as a .txt file',
  '  FAQ              How your privacy works',
  '  ABOUT            Why Fournal exists, and how to get in touch',
+ '  WHATSNEW         Recent additions',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.','',
  'WHILE WRITING','',
@@ -1366,6 +1410,13 @@ async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
   if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1));
+  if (c==='WHATSNEW'||c==='NEWS'||c==='NEW?') {
+    $('toast').classList.remove('on');
+    const L=[" What's new (newest first)",''];
+    for (const [,head,more] of NEWS){ L.push(' '+head.toUpperCase(), ...more.map(x=>'   '+x), ''); }
+    L.push(' HELP lists every command.');
+    return show(reflow(L, screenCols()-1));
+  }
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
