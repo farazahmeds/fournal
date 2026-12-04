@@ -105,7 +105,7 @@ try{ applyColor(localStorage.getItem('fournal:color')||'GREY'); }catch(e){ apply
    their own rows. Local mode (no keys): one password, this browser only.
    Either way every keystroke is cached in this browser first. */
 const CFG = window.FOURNAL_CONFIG || {};
-let sb=null, uid=null, online=false;
+let sb=null, uid=null, online=false, localMode=false;
 const ready = (async () => {
   if (!CFG.supabaseUrl || !CFG.supabaseKey) return;
   await new Promise((res,rej)=>{ const t=document.createElement('script'); t.src='vendor/supabase.js'; t.onload=res; t.onerror=rej; document.head.append(t); });
@@ -167,6 +167,16 @@ async function openKey(user, pw){
   }
   gset('key:'+email, {uid:user.id, salt, wrapped, iter});
   try { localStorage.removeItem('fournal:offline:'+email); } catch(e){}
+}
+
+/* local mode: same encryption, with the wrapped key kept in this browser */
+async function openLocalKey(pw, m){
+  if (m.ks && m.wrapped) { DEK = await unwrapDek(pw, m.ks, m.wrapped, m.iter); return m; }
+  const key=await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+  const ks=b64(rand(16)), wrapped=await wrapDek(pw, ks, key);
+  DEK=key; m={...m, ks, wrapped, iter:ITER}; gset('local:meta', m);
+  for (const [k,t,ts] of await localEntries('fournal:local:e:')) await cachePut(k, t, ts);
+  return m;
 }
 
 /* this browser's copy of each entry (encrypted when a key is open) */
@@ -240,7 +250,7 @@ async function secureExisting(){
     gset('encrypted:'+uid, true);
     if (plain.length) line('Encrypted '+plain.length+' older entr'+(plain.length===1?'y':'ies')+'.');
   }
-  if (!gget('migrated:'+uid)) {
+  if (!gget('migrated:'+uid) && !(gget('local:meta')||{}).wrapped) {
     const rows=[];
     for (const [k,t,ts] of await localEntries('fournal:local:e:')) rows.push({user_id:uid, day:k, body:await enc(t), words:words(t), updated_at:new Date(ts||Date.now()).toISOString()});
     if (rows.length){
@@ -254,7 +264,7 @@ async function secureExisting(){
 }
 async function saveColor(name){
   if (online) { try { await sb.from('settings').upsert({user_id:uid, color:name, updated_at:new Date().toISOString()}); } catch(e){} }
-  else if (!sb) { const m=gget('local:meta'); if (m) gset('local:meta', {...m, color:name}); }
+  else if (localMode) { const m=gget('local:meta'); if (m) gset('local:meta', {...m, color:name}); }
 }
 
 /* ---------- password ---------- */
@@ -273,14 +283,23 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 function line(s){ const d=document.createElement('div'); d.textContent=s||' '; log.append(d); boot.scrollTop=1e9; }
 function ask(m,label){ mode=m; pl.textContent=label; ki.type = m==='email' ? 'text' : 'password'; }
 function greet(){
-  if (sb) {
+  localMode = !sb || gget('mode')==='local';
+  if (!localMode) {
     if (email) { line('User: '+email+'   (empty password = switch user)'); ask('pw','PASSWORD: '); }
-    else { line('Log in with your email. New here? Type NEW to make an account.'); line('Type FAQ to see how your journal stays private.'); ask('email','EMAIL: '); }
-  } else {
-    const m=gget('local:meta'); if (m && COLORS[m.color]) applyColor(m.color);
-    line('Journal storage: this browser only');
-    if (!m) { line('No journal yet. Choose a password to start one.'); ask('new1','NEW PASSWORD: '); }
-  }
+    else { emailHint(); ask('email','EMAIL: '); }
+  } else localGreet();
+}
+function emailHint(){
+  line('Log in with your email, or:');
+  line('  NEW    make an account (synced, encrypted)');
+  line('  LOCAL  keep your journal on this device only, no account');
+  line('  FAQ    how your journal stays private');
+}
+function localGreet(){
+  const m=gget('local:meta'); if (m && COLORS[m.color]) applyColor(m.color);
+  line('Journal storage: this device only'+(sb?'   (empty password = switch)':''));
+  if (!m) { line('No journal on this device yet. Choose a password to start one.'); line('Nothing you write here is sent anywhere.'); ask('new1','NEW PASSWORD: '); }
+  else ask('pw','PASSWORD: ');
 }
 ready.then(greet);
 function renderKi(){ if (mode==='cmd') cv.textContent=' '+ki.value; else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
@@ -299,20 +318,25 @@ async function submit(v){
   if (mode==='cmd') return run(v.trim());
   if (busy) return; busy=true;
   line(pl.textContent + (mode==='email' ? v : '*'.repeat(v.length))); pl.parentNode.style.visibility='hidden';
-  try { await ready; await (sb ? cloudStep(v) : localStep(v)); }
+  try { await ready; await (localMode ? localStep(v) : cloudStep(v)); }
   finally { busy=false; pl.parentNode.style.visibility=''; }
 }
 
 async function localStep(v){
   const m=gget('local:meta');
+  if (!v && sb && (mode==='pw' || mode==='new1')){ gset('mode',null); localMode=false; line(); emailHint(); return ask('email','EMAIL: '); }
   if (!m && mode==='pw') mode='new1';
   if (mode==='new1'){ if (!v) line('Password cannot be empty.'); else { first=v; ask('new2','CONFIRM PASSWORD: '); } }
   else if (mode==='new2'){
     if (v!==first){ line('Passwords do not match. Try again.'); line(); ask('new1','NEW PASSWORD: '); return; }
-    const salt=newSalt(); gset('local:meta', {salt, h:await hash(v,salt), created:Date.now()}); first=''; return unlock();
+    const salt=newSalt(); first='';
+    await openLocalKey(v, {salt, h:await hash(v,salt), created:Date.now()});
+    line('There is no password reset. If you forget it, the journal cannot be opened.');
+    return unlock();
   } else {
-    if (await hash(v,m.salt)===m.h) return unlock();
-    line('Access denied.'); line();
+    if (await hash(v,m.salt)!==m.h){ line('Access denied.'); line(); return; }
+    try { await openLocalKey(v, m); } catch(e){ line('Access denied.'); line(); return; }
+    return unlock();
   }
 }
 
@@ -320,6 +344,7 @@ async function cloudStep(v){
   if (mode==='email'){
     const t=v.trim();
     if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
+    if (t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','local'); line(); return localGreet(); }
     if (t.toUpperCase()==='FAQ'){ line(); FAQ.forEach(l=>line(l)); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
     email=t.toLowerCase();
@@ -334,7 +359,7 @@ async function cloudStep(v){
     if (!r.data.session){ gset('email',email); line('Account created. Open the confirmation email, then log in here.'); line(); return ask('pw','PASSWORD: '); }
     return loggedIn(r.data.user, v);
   }
-  if (!v){ email=''; signup=false; line(); line('Switch user. Type NEW for a new account, or FAQ for privacy.'); return ask('email','EMAIL: '); }
+  if (!v){ email=''; signup=false; line(); line('Switch user.'); emailHint(); return ask('email','EMAIL: '); }
   let r; try { r = await sb.auth.signInWithPassword({email, password:v}); } catch(e){ r={error:e}; }
   if (!r.error) return loggedIn(r.data.user, v);
   if (isNet(r.error)) {
@@ -390,7 +415,7 @@ async function openEntry(k, pre){
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (e && e.push){ dirty=true; flush(); }
 }
-function status(s){ lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (online?'':sb?'  │  OFFLINE':'  │  THIS BROWSER ONLY'); if (!hinting) sl.textContent=lastStatus; }
+function status(s){ lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', () => {
   lastEdit=Date.now();
   cachePut(cur, ta.value, Date.now());
@@ -518,6 +543,10 @@ const FAQ=['PRIVACY FAQ','',
  '  separately, inside your browser.','',
  'What if I forget my password?',
  '  Your entries cannot be recovered. Nobody has a spare key.','',
+ 'Can I skip the account and the server altogether?',
+ '  Yes. Type LOCAL at the first screen. Your journal is encrypted and kept',
+ '  on this device only. Nothing is sent anywhere. It does not sync, so',
+ '  use EXPORT now and then to keep a backup.','',
  'How can I check?',
  '  The code is public: github.com/farazahmeds/fournal',
  '  In your browser\'s Network tab, saved entries start with enc1:',''];
@@ -537,6 +566,7 @@ const HELP=['FOURNAL HELP','',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
  '  LOCK             Lock the journal',
  '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
+ '  EXPORT           Download all entries as a .txt file',
  '  FAQ              How your privacy works',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.','',
@@ -569,6 +599,14 @@ async function run(v){
   if (!c) return closeCmd();
   if (c==='HELP'||c==='?'||c==='H') return show(HELP);
   if (c==='FAQ') return show(FAQ);
+  if (c==='EXPORT') {
+    const all=(await allEntries()).reverse();
+    if (!all.length) return show(['Nothing to export yet.']);
+    const txt=all.map(([k,t])=>'==== '+k+' ('+longDate(k)+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+    a.download='fournal-'+today()+'.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    return show(['Exported '+all.length+' entr'+(all.length===1?'y':'ies')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
+  }
   if (c==='CLS') { out.hidden=true; return; }
   if (c==='DIR'||c==='LS'){
     show(['Reading...']);
