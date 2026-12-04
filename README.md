@@ -9,13 +9,24 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 
 | Command | What it does |
 |---|---|
-| `DIR` | List your entries |
+| `DIR` | List your entries (numbered) |
+| `FIND word` / `FIND #tag` | Search all entries |
+| `TAGS` | List your tags with counts |
 | `TODAY` / `YESTERDAY` | Open that day's entry |
-| `OPEN 2026-12-01` | Open an entry by date |
+| `OPEN 12-01` / `OPEN 3` | Open an entry by date or by its number in `DIR`/`FIND` |
 | `COPY` | Copy the entry to the clipboard |
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE` (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
 | `HELP` | Show commands |
+
+### While writing
+
+- `**text**` shows as bright text (DOS high intensity). `/bold` or Ctrl+B inserts it, wrapping any selection.
+- `#tag` is highlighted and searchable. `/tag` starts one.
+- `/time`, `/date`, `/line` insert the time, the date or a divider.
+- Type `/` and the status bar lists matching commands; Enter (or Tab) runs one.
+
+Entries stay plain text, so they read fine anywhere (exports, Google Drive later).
 
 ## Run locally
 
