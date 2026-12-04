@@ -19,6 +19,12 @@ When you make an account, your browser creates a random secret key. That key is 
 **Can I skip the account and the server altogether?**
 Yes. Type `LOCAL` on the first screen. Your journal is encrypted with your password and kept in this browser only. Nothing is sent to any server, and you can confirm it in the Network tab. The catch: it doesn't sync between devices, and clearing the browser's data erases it, so use `EXPORT` now and then to keep a backup.
 
+**How does the encryption work?**
+When you make an account, your browser creates a random 256-bit key that encrypts your entries with AES-256-GCM, a fresh random nonce for every save. Your password is stretched with PBKDF2 (SHA-256, 310,000 rounds, random salt) into a second key that locks the first; only that locked copy is stored with your account. On login your browser unlocks it in memory, and it is gone when you lock or close the tab. LOCAL mode uses the same scheme with the locked key kept in the browser.
+
+**What does the site owner see?**
+An owner-only `USERS` command shows counts (accounts, sign-ups, recent logins and writing). Like any site with logins, the owner can see account emails in Supabase. Never your words.
+
 **What is not encrypted?**
 Your email address, which days you wrote on and when you last saved, the word count of each day, and your colour setting. The words you write, including titles and #tags, are encrypted.
 
