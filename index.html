@@ -46,6 +46,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
 .cl{padding:0}
 @media (max-width:600px){.hide-s{display:none}}
+.top{justify-content:flex-end;opacity:.6;margin:0 0 .8em}
 html.cu-line .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em)}
 html.cu-line #mir .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:var(--fg)}
 html.cu-line #mir .cur.b,html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,transparent .14em);color:var(--hi)}
@@ -74,8 +75,7 @@ html.clean #ta,html.clean #mir{padding-bottom:100vh}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar"><span class="hi" id="path"></span><span id="day" class="hide-s"></span></div>
-  <div class="rule"></div>
+  <div class="bar top"><span id="day"></span></div>
   <div class="page">
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
@@ -453,12 +453,19 @@ async function openEntry(k, pre){
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls();
   ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0;
-  $('path').textContent='C:\\FOURNAL\\'+k.slice(0,4)+'\\'+k.slice(5)+'.TXT';
-  $('day').textContent=longDate(k);
+  showDay();
   status(e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (e && e.push){ dirty=true; flush(); }
 }
+/* top right: the open day's date, plus the clock when it is today */
+function showDay(){
+  if (!cur) return;
+  const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
+  const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
+  $('day').textContent = ds + (cur===today() ? '  '+hm(Date.now()) : '');
+}
+setInterval(showDay, 20000); addEventListener('resize', showDay);
 function status(s){ lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', () => {
   lastEdit=Date.now();
