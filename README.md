@@ -17,6 +17,7 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 | `COPY` | Copy the entry to the clipboard |
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE` (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
+| `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
 | `HELP` | Show commands |
 
 ### While writing
@@ -59,4 +60,9 @@ The Supabase client is kept in `vendor/supabase.js` (supabase-js 2.119.2, MIT, s
 1. Host the static page (Vercel or Cloudflare Pages, both deploy from a private repo).
 2. ~~Real accounts and storage~~ done: Supabase Auth + Postgres with row-level security.
 3. Optional Google Drive backup: Google OAuth + a scheduled export of entries as `.txt` files.
-4. Self-hosted IBM VGA font for a more exact DOS look.
+4. ~~Self-hosted IBM VGA font~~ done.
+
+## Credits
+
+- Font: "Px437 IBM VGA 8x16" (WebPlus build) from [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) by VileR, licensed [CC BY-SA 4.0](fonts/oldschool-pc-fonts-LICENSE.txt).
+- [supabase-js](https://github.com/supabase/supabase-js), MIT.

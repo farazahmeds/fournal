@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fournal</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/WebPlus_IBM_VGA_8x16.woff" as="font" type="font/woff" crossorigin>
 <style>
+/* Px437/WebPlus IBM VGA 8x16 from the Ultimate Oldschool PC Font Pack by VileR (int10h.org), CC BY-SA 4.0 */
+@font-face{font-family:'IBM VGA';src:url(fonts/WebPlus_IBM_VGA_8x16.woff) format('woff');font-display:swap}
 /* VOICE: a quiet machine that exists only for writing
    IDEA: an IBM PC in text mode, nothing on screen but the page
    PICTURE: the screen itself, grey glyphs on black and one blinking block
    COLOUR and TYPE: VGA black #000, grey #aaa, bright #fff, dim #555; VT323
    LAYOUT: path line, the page (80 columns), inverted status line */
-:root{color-scheme:dark;--fg:#aaa;--hi:#fff;--dim:#555;--glow:0px;--fs:clamp(20px,0.9vw + 14px,27px)}
+:root{color-scheme:dark;--fg:#aaa;--hi:#fff;--dim:#555;--glow:0px;--fs:16px}
+@media (min-width:700px){:root{--fs:24px}}
+@media (min-width:1500px){:root{--fs:32px}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:#000}
-body{color:var(--fg);font:var(--fs)/1.2 'VT323','Lucida Console','Courier New',ui-monospace,monospace;overflow:hidden;-webkit-font-smoothing:none}
+body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',ui-monospace,monospace;overflow:hidden;-webkit-font-smoothing:none}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,2.5vw) max(8px,env(safe-area-inset-bottom))}
 #boot{overflow-y:auto;white-space:pre-wrap;cursor:text}
 .hi{color:var(--hi)}
@@ -27,7 +29,7 @@ body{color:var(--fg);font:var(--fs)/1.2 'VT323','Lucida Console','Courier New',u
 #ki{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;background:#000;color:#000}
 .bar{display:flex;justify-content:space-between;gap:2ch;white-space:nowrap;overflow:hidden;flex:none}
 .bar>span{overflow:hidden;text-overflow:clip}
-.rule{flex:none;height:0;border-top:4px double var(--dim);margin:.35em 0 .2em}
+.rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
 #ta,#mir,#out{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
 #ta::-webkit-scrollbar,#mir::-webkit-scrollbar,#out::-webkit-scrollbar{display:none}
@@ -264,7 +266,7 @@ async function loggedIn(user, pw){
 /* ---------- editor ---------- */
 let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
-  mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text';
+  mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock();
   await openEntry(today());
 }
 async function openEntry(k, pre){
@@ -395,6 +397,7 @@ const HELP=['FOURNAL COMMANDS','',
  '                   (BRIGHTGREEN for the loud one)',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
  '  LOCK             Lock the journal',
+ '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.','',
  'WHILE WRITING','',
@@ -405,6 +408,18 @@ const HELP=['FOURNAL COMMANDS','',
  '  Type / and the bottom bar shows the matches. ENTER runs one.','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
+async function lock(msg){
+  if (mode!=='edit' && mode!=='cmd') return;
+  clearTimeout(lockT); await flush(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
+  if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
+  uid=null; online=false; line(msg); line(); ki.focus();
+}
+/* auto-lock: after N quiet minutes (default 10) the journal locks itself */
+let lockT=0;
+const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : 10; };
+function armLock(){ clearTimeout(lockT); if (lockMins() && (mode==='edit'||mode==='cmd')) lockT=setTimeout(()=>lock('Locked after '+lockMins()+' quiet minutes.'), lockMins()*60000); }
+['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (mode==='edit'||mode==='cmd') armLock(); }, true));
 async function allEntries(){
   const m=new Map(), p='fournal:'+lk('e:');
   for (const key of localKeys(p)){ const v=gget(key.slice(8)); if (v && v.text) m.set(key.slice(p.length), v.text); }
@@ -472,10 +487,11 @@ async function run(v){
     applyColor(name); saveColor(name);
     return closeCmd();
   }
-  if (c==='LOCK'||c==='EXIT'||c==='QUIT'){ await flush(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
-    cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
-    if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
-    uid=null; online=false; line('Journal locked.'); line(); ki.focus(); return; }
+  if (c==='LOCK'||c==='EXIT'||c==='QUIT') return lock('Journal locked.');
+  if (c==='AUTOLOCK'){
+    if (!/^\d{1,3}$/.test(a)) return show(['Auto-lock is '+(lockMins()?'on: after '+lockMins()+' minutes without typing.':'off.'),'','Usage: AUTOLOCK 10   (minutes; AUTOLOCK 0 turns it off)']);
+    gset('autolock', +a); armLock(); return show([+a ? 'Fournal will lock after '+a+' minutes without typing.' : 'Auto-lock is off.']);
+  }
   show(['Bad command or file name','','Type HELP for the list of commands.']);
 }
 
