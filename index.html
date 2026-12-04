@@ -546,6 +546,7 @@ ta.addEventListener('keydown', e => {
   else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(HELP); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
+  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){ e.preventDefault(); openCmd(); ki.value='FIND '; renderKi(); show(['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.']); }
   else if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
 });
 
@@ -589,7 +590,7 @@ const HELP=['FOURNAL HELP','',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              List your entries',
- '  FIND word        Search all entries (FIND #tag for a tag)',
+ '  FIND words       Search everything: titles, text, #tags (or Ctrl+F)',
  '  TAGS             List your tags',
  '  TODAY            Open today\'s entry',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR)',
@@ -671,16 +672,31 @@ async function run(v){
     L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing.');
     return show(L);
   }
-  if (c==='FIND'||c==='SEARCH'){
-    if (!a) return show(['Usage: FIND word   or   FIND #tag']);
+  if (c==='FIND'||c==='SEARCH'||c==='GREP'){
+    if (!a) return show(['Usage: FIND word   FIND two words   FIND #tag','Searches every entry: titles, text and tags. Ctrl+F also opens it.']);
     show(['Searching...']);
-    const rx = a.startsWith('#') ? new RegExp(esc(a)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(a),'i');
-    const rows=(await allEntries()).filter(([,t])=>rx.test(t));
+    const terms=a.split(/\s+/).filter(Boolean);
+    const rxs=terms.map(w=> w.startsWith('#') ? new RegExp(esc(w)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(w),'i'));
+    const rows=(await allEntries()).filter(([,t])=>rxs.every(r=>r.test(t)));
     lastDir=rows.map(x=>x[0]);
-    const L=[' Searching for "'+a+'"',''];
-    rows.forEach(([k,t],i)=>{ const ln=t.split('\n').find(x=>rx.test(x))||''; const at=Math.max(0,ln.search(rx)-20);
-      L.push(String(i+1).padStart(3)+'  '+k+'  '+(at?'...':'')+ln.slice(at,at+50).trim()); });
-    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+' found.'+(rows.length?' Type OPEN and a number to open one.':''));
+    if (!rows.length) return show([' Searching for "'+a+'"','',' Nothing found.'+(terms.length>1?' Every word has to appear; try fewer words.':'')]);
+    const cols=screenCols(), wide=cols>=60, nw=String(rows.length).length+1;
+    const yr=String(new Date().getFullYear()), short=!wide && rows.every(r=>r[0].startsWith(yr)), dw=wide?10:short?5:8;
+    const fmt=k=> wide?k : short?k.slice(5) : k.slice(2);
+    const C0=[[' #'.padStart(nw),nw,'r'],['DATE',dw]], rest=cols-1-(2+C0.reduce((n,c)=>n+c[1]+3,0));
+    const tw=wide?Math.min(24,Math.floor(rest*0.35)):0, sw=Math.max(10, rest-(wide?tw+3:0)-3);
+    const C=[...C0,...(wide?[['TITLE',tw]]:[]),['FOUND',sw]];
+    const sep=(l,m,r)=>' '+l+C.map(c=>'─'.repeat(c[1]+2)).join(m)+r;
+    const cell=(x,c)=>{ x=String(x); if (x.length>c[1]) x=x.slice(0,c[1]-1)+'…'; return ' '+(c[2]==='r'?x.padStart(c[1]):x.padEnd(c[1]))+' '; };
+    const L=[' Searching for "'+a+'"','',sep('┌','┬','┐'),' │'+C.map(c=>cell(c[0],c)).join('│')+'│',sep('├','┼','┤')];
+    rows.forEach(([k,t],i)=>{
+      const lines=t.split('\n'), ln=lines.find(x=>!/^# /.test(x) && rxs.some(r=>r.test(x))) || lines.find(x=>rxs.some(r=>r.test(x))) || '';
+      const at=Math.max(0, ln.search(rxs.find(r=>r.test(ln))||/$^/) - Math.floor(sw/3));
+      const snip=((at?'…':'')+ln.slice(at).trim()).replace(/^# +/,'');
+      const vals=[i+1,fmt(k),...(wide?[titleOf(t)]:[]),snip];
+      L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
+    });
+    L.push(sep('└','┴','┘'), '', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+' found. Type OPEN and a number to open one.');
     return show(L);
   }
   if (c==='TAGS'){

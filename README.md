@@ -43,7 +43,7 @@ Yes. Open your browser's developer tools, go to the Network tab, and write a few
 | Command | What it does |
 |---|---|
 | `DIR` | Table of your entries: number, date, day, words and title |
-| `FIND word` / `FIND #tag` | Search all entries |
+| `FIND words` / `FIND #tag` | Search every entry (titles, text and tags). Every word must appear, in any order. `SEARCH` works too, and **Ctrl+F** opens it |
 | `TAGS` | List your tags with counts |
 | `TODAY` / `YESTERDAY` | Open that day's entry |
 | `OPEN 12-01` / `OPEN 3` | Open an entry by date or by its number in `DIR`/`FIND` |
