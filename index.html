@@ -552,9 +552,9 @@ const SLASH={
   title:{help:'give this day a title', run:()=>setTitle()},
   table:{help:'insert a table, e.g. /table(2,3) = 2 rows, 3 columns', run:()=>tblInsert(2,2)},
   bullet:{help:'start a • list', run:()=>bulletStart()},
-  center:{help:'centre this line', run:()=>setAlign('center')},
-  right:{help:'align this line right', run:()=>setAlign('right')},
-  left:{help:'align this line left', run:()=>setAlign(null)},
+  center:{help:'move the cursor to the middle', run:()=>setAlign('center')},
+  right:{help:'move the cursor to the right', run:()=>setAlign('right')},
+  left:{help:'move the cursor back to the start', run:()=>setAlign('left')},
   col:{help:'add a table column', run:()=>tblEdit(m=>{ m.rows.forEach(row=>row.splice(m.c+1,0,'')); m.c++; m.off=0; })},
   row:{help:'add a table row', run:()=>tblEdit(m=>{ m.rows.splice(m.r+1,0,[]); m.r++; m.c=0; m.off=0; })},
   help:{help:'show help', run:()=>{ openCmd(); show(HELP); }},
@@ -806,30 +806,22 @@ function bulletEnter(){
   if (!v.slice(ls+m[0].length).split('\n')[0].trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
   ins('\n'+m[1]+'• '); return true;
 }
-/* alignment: done with leading spaces, like an old DOS editor, so the text
-   stays plain. While it is on, the line you type re-aligns itself, and Enter
-   carries it to the next line; /left, or moving to another line, ends it. */
-let alignMode=null, alignBusy=false;
+/* /center, /right, /left move the cursor like a typewriter tab: spaces up to
+   the middle (or the right quarter, or back to the start) of a fresh line.
+   The text you then type flows normally from there and never moves. */
 function textCols(){
   const sp=document.createElement('span'); sp.textContent='0'.repeat(40); sp.style.visibility='hidden'; mir.append(sp);
   const w=sp.getBoundingClientRect().width/40; sp.remove();
   return Math.max(10, Math.floor(ta.clientWidth/(w||8)));
 }
-function alignLine(){
-  const v=ta.value, p=ta.selectionStart; if (p!==ta.selectionEnd) return;
-  const ls=v.lastIndexOf('\n',p-1)+1, le0=v.indexOf('\n',p), le=le0<0?v.length:le0, line=v.slice(ls,le);
-  if (TB.test(line)) return;
-  const lead=line.length-line.replace(/^ +/,'').length, body=line.slice(lead), W=textCols()-1;
-  const pad = !alignMode || alignMode==='left' || body.length>=W ? 0 : alignMode==='center' ? Math.floor((W-body.length)/2) : W-body.length;
-  if (pad===lead) return;
-  const off=Math.max(0, p-ls-lead);
-  alignBusy=true; ta.setSelectionRange(ls, ls+lead); if (lead && !pad) document.execCommand('delete'); else ins(' '.repeat(pad)); alignBusy=false;
-  ta.setSelectionRange(ls+pad+off, ls+pad+off); repaint();
+function setAlign(where){
+  let v=ta.value, p=ta.selectionStart, ls=v.lastIndexOf('\n',p-1)+1;
+  if (v.slice(ls,p).trim()){ ins('\n'); v=ta.value; p=ta.selectionStart; ls=p; }
+  const W=textCols(), col = where==='center' ? Math.floor(W/2) : where==='right' ? W-Math.max(12, Math.floor(W/4)) : 0;
+  ta.setSelectionRange(ls, p);
+  if (col) ins(' '.repeat(col)); else if (p>ls) document.execCommand('delete');
+  repaint();
 }
-function setAlign(m){ alignMode=m; if (!m){ alignMode='left'; alignLine(); alignMode=null; } else alignLine(); }
-ta.addEventListener('input', e=>{ if (alignMode && !alignBusy && !tblBusy && !e.isComposing) Promise.resolve().then(alignLine); });
-ta.addEventListener('mousedown', ()=>{ alignMode=null; });
-ta.addEventListener('keydown', e=>{ if (/^(Arrow|Page|Home|End)/.test(e.key)) alignMode=null; });
 function runSlash(){
   const h=slashAt(); if (!h || !h.hits.length) return false;
   const k = SLASH[h.w] ? h.w : h.hits[0];
@@ -936,7 +928,8 @@ const HELP=['FOURNAL HELP','',
  '  /table(2,3)      Insert an empty table: 2 rows, 3 columns. TAB moves',
  '                   between cells; /row and /col add more',
  '  /bullet          Start a • list (ENTER continues, ENTER twice ends it)',
- '  /center  /right  Align the line you are on (/left puts it back)',
+ '  /center  /right  Move the cursor to the middle or right, like a tab',
+ '                   (/left goes back to the start of the line)',
  '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
