@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fournal</title>
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Fournal">
 <link rel="preload" href="fonts/WebPlus_IBM_VGA_8x16.woff" as="font" type="font/woff" crossorigin>
 <style>
 /* Px437/WebPlus IBM VGA 8x16 from the Ultimate Oldschool PC Font Pack by VileR (int10h.org), CC BY-SA 4.0 */
@@ -178,6 +185,10 @@ try{ applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localSt
    Either way every keystroke is cached in this browser first. */
 const CFG = window.FOURNAL_CONFIG || {};
 let sb=null, uid=null, online=false, localMode=false;
+/* offPw: after an offline login, the password is held in memory (never stored)
+   only until the connection is back and the login can be made; LOCK forgets it.
+   updateReady: a newer version of Fournal is out; it loads at the next lock. */
+let offPw=null, updateReady=false;
 /* TRY: no login at all. Entries live only in this tab's memory (mem) and are
    gone when it closes, unless the person keeps them with NEW, LOCAL or LOGIN. */
 let tryMode=false, carry=null; const mem=new Map();
@@ -255,12 +266,18 @@ async function openLocalKey(pw, m){
 }
 
 /* this browser's copy of each entry (encrypted when a key is open) */
+/* Each copy also remembers p (changed here, not yet in the cloud) and s (the
+   cloud's time for the version it was based on), so a day changed on two
+   devices while one was offline can be spotted instead of overwritten.
+   how: undefined keeps the flags, 'edit' marks it changed here, a number = in sync at that cloud time */
 const cacheSeq={};
-async function cachePut(k, text, t){
+async function cachePut(k, text, t, how){
   const n=(cacheSeq[k]=(cacheSeq[k]||0)+1), c=DEK ? await enc(text) : null;
   if (n!==cacheSeq[k]) return;
-  ls.set('e:'+k, c ? {c, t} : {text, t});
+  const o=ls.get('e:'+k)||{}, f = how==='edit' ? {p:1, s:o.s} : typeof how==='number' ? {p:0, s:how} : {p:o.p, s:o.s};
+  ls.set('e:'+k, {...(c ? {c, t} : {text, t}), ...f});
 }
+const cacheFlag = (k, f) => { const o=ls.get('e:'+k); if (o) ls.set('e:'+k, {...o, ...f}); };
 async function cacheRead(v){
   if (!v) return null;
   if (v.c) { try { return {text:await dec(v.c), t:v.t||0}; } catch(e){ return null; } }
@@ -280,14 +297,34 @@ async function getEntry(k){
       const {data,error} = isShort(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
       if (error && isShort(k) && noTable(error)) shortsDb=false;
       if (error) throw error;
+      const o=ls.get('e:'+k)||{};
       if (data) {
         const t = Date.parse(data.updated_at)||0;
-        if (!l || t >= (l.t||0)) { l = {text:await dec(data.body), t}; cachePut(k, l.text, t); }
+        if (l && o.p && o.s!=null) { /* changed here while away */
+          if (t > o.s) { /* ...and in the cloud meanwhile */
+            const theirs=await dec(data.body);
+            if (theirs===l.text) { l.t=t; cacheFlag(k, {p:0, s:t}); }
+            else if ((l.t||0) > t) { await keepCopy(k, theirs); cacheFlag(k, {s:t}); l.push=true; }
+            else { await keepCopy(k, l.text); l = {text:theirs, t, other:true}; await cachePut(k, theirs, t, t); }
+          } else l.push = true;
+        }
+        else if (!l || t >= (l.t||0)) { l = {text:await dec(data.body), t}; cachePut(k, l.text, t, t); }
         else l.push = true;
       } else if (l && l.text) l.push = true;
     } catch(e){}
   }
   return l;
+}
+/* both versions of a day changed: the newer stays, the other is kept as a short
+   dated that day, so nothing is lost and nothing is merged by guesswork */
+async function keepCopy(k, text){
+  if (!String(text||'').trim()) return;
+  const d=new Date(); let n=0, key;
+  do { key='s'+kDay(k)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad((d.getSeconds()+n++)%60); } while (ls.get('e:'+key) && n<60);
+  const body='# Other version of '+(isShort(k)?'a short from ':'')+longDate(k)+'\n\n'+text;
+  await cachePut(key, body, Date.now(), 'edit');
+  try { const ts=await cloudPut(key, body); if (ts) cacheFlag(key, {p:0, s:ts}); } catch(e){}
+  toast('This '+(isShort(k)?'short':'day')+' was changed in two places. The newer is kept; the other is in SHORTS.', 10);
 }
 /* shorts live in their own table; until it exists (supabase/shorts.sql) they stay in this browser, encrypted */
 let shortsDb=null;
@@ -296,13 +333,15 @@ async function cloudPut(k,text){
   if (!online) return false;
   if (isShort(k)) {
     if (shortsDb===false) return false;
-    const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:kDate(k).toISOString(), updated_at:new Date().toISOString()});
+    const at=new Date();
+    const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:kDate(k).toISOString(), updated_at:at.toISOString()});
     if (error) { if (noTable(error)) { shortsDb=false; return false; } throw error; }
-    shortsDb=true; return true;
+    shortsDb=true; return at.getTime();
   }
-  const {error} = await sb.from('entries').upsert({user_id:uid, day:k, body:await enc(text), words:words(text), updated_at:new Date().toISOString()});
+  const at=new Date();
+  const {error} = await sb.from('entries').upsert({user_id:uid, day:k, body:await enc(text), words:words(text), updated_at:at.toISOString()});
   if (error) throw error;
-  return true;
+  return at.getTime();
 }
 function localKeys(prefix){
   const out=[];
@@ -367,6 +406,75 @@ async function saveColor(name){
   else if (localMode) { const m=gget('local:meta'); if (m) gset('local:meta', {...m, color:name}); }
 }
 
+/* ---------- offline and back again ----------
+   Writing never waits for the network: each change is saved here, encrypted,
+   first. When the connection returns, everything changed here is sent up.
+   If the cloud copy also changed meanwhile, the newer one wins and the other
+   is kept as a short (see keepCopy). */
+let syncing=null;
+function syncPending(){
+  return syncing || (syncing=(async()=>{
+    if (!online || !uid || tryMode || localMode) return;
+    const pre='fournal:'+lk('e:');
+    for (const key of localKeys(pre)){
+      const k=key.slice(pre.length), o=gget(key.slice(8));
+      if (!o || !o.p) continue;
+      if (k===cur) { await flush(); const l=await getEntry(k); if (l && l.other && k===cur) { ta.value=l.text; hist(); paint(); } if (l && l.push) { dirty=true; await flush(); } continue; }
+      const l=await getEntry(k);
+      if (l && l.push) { try { const ts=await cloudPut(k, l.text); if (ts) cacheFlag(k, {p:0, s:ts}); } catch(e){ break; } }
+    }
+  })().finally(()=>{ syncing=null; }));
+}
+let reconnecting=false;
+async function reconnect(){
+  if (!uid || tryMode || localMode || !sb || reconnecting || (navigator.onLine===false)) return;
+  if (online) return syncPending().catch(()=>{});
+  reconnecting=true;
+  try {
+    let user=null;
+    try { const {data}=await sb.auth.getSession(); user=data && data.session && data.session.user; } catch(e){}
+    if (!user && offPw) {
+      const r=await sb.auth.signInWithPassword({email, password:offPw});
+      if (r.error) { if (!isNet(r.error)) offPw=null; return; }
+      user=r.data.user;
+    }
+    if (!user || user.id!==uid) return;
+    const {error}=await sb.from('entries').select('day').limit(1);
+    if (error) return;
+    online=true; offPw=null;
+    await syncPending();
+    if (cur) status('BACK ONLINE, SAVED '+hm(Date.now()));
+  } catch(e){} finally { reconnecting=false; }
+}
+addEventListener('online', reconnect);
+setInterval(reconnect, 60000);
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) reconnect(); });
+
+/* ---------- the installed app, and keeping it current ----------
+   sw.js lets Fournal open with no connection. It always asks the server
+   first, so each new version arrives on the next open by itself. A window
+   left open for days notices a new version and loads it the next time it
+   locks (or right away when nobody is logged in), never mid-sentence. */
+let installEvt=null;
+addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt=e; });
+addEventListener('appinstalled', ()=>{ installEvt=null; });
+let verTag=null;
+async function checkVersion(){
+  if (!navigator.serviceWorker || updateReady) return;
+  try {
+    const r=await fetch('/', {method:'HEAD', cache:'no-store'}); if (!r.ok) return;
+    const tag=r.headers.get('etag')||r.headers.get('last-modified')||''; if (!tag) return;
+    if (verTag===null) verTag=tag; else if (tag!==verTag) updateReady=true;
+  } catch(e){}
+  if (updateReady && !unlockedNow() && !busy && !ki.value) location.reload();
+}
+const unlockedNow = () => mode==='edit' || mode==='cmd';
+if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) {
+  addEventListener('load', ()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{}); checkVersion(); });
+  setInterval(checkVersion, 30*60000);
+  document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) checkVersion(); });
+}
+
 /* ---------- password ---------- */
 async function hash(pw,salt){
   try {
@@ -403,7 +511,12 @@ function localGreet(){
   if (!m) { line('No journal on this device yet. Choose a password to start one.'); line('Nothing you write here is sent anywhere.'); ask('new1','NEW PASSWORD: '); }
   else ask('pw','PASSWORD: ');
 }
-ready.then(greet);
+ready.then(()=>{
+  greet();
+  /* a lock that loaded a newer version: show the lock message and saver as before */
+  let m=null; try { m=sessionStorage.getItem('fournal:relock'); sessionStorage.removeItem('fournal:relock'); } catch(e){}
+  if (m && mode==='pw') { line(m); line(); wasLocked=true; saverOn(); saverArm(); }
+});
 function renderKi(){ if (mode==='cmd') cv.textContent=' '+ki.value; else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
@@ -471,7 +584,7 @@ async function cloudStep(v){
     if (o) {
       try { DEK = await unwrapDek(v, o.salt, o.wrapped, o.iter); }
       catch(e){ line('Access denied.'); line(); return; }
-      uid=o.uid; online=false; line('No connection. Writing offline; it syncs at your next login.'); return unlock();
+      uid=o.uid; online=false; offPw=v; line('No connection. Writing offline; it syncs by itself once you are back online.'); return unlock();
     }
     line('No connection, and this device has not logged in before.'); line(); return;
   }
@@ -489,6 +602,7 @@ async function loggedIn(user, pw){
   sb.from('settings').select('color').maybeSingle().then(({data})=>{ if (data && COLORS[data.color]) applyColor(data.color); }, ()=>{});
   await unlock();
   secureExisting().catch(()=>{});
+  syncPending().catch(()=>{});
 }
 
 /* ---------- editor ---------- */
@@ -504,6 +618,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [8,'install it as an app (INSTALL)', ['Fournal can be installed on your phone or computer and opens with no','connection. Writing done offline syncs once you are back online. Type INSTALL.']],
  [7,'/underline', ['/underline (or Ctrl+U) underlines what you type next. To stop any style, press','SPACE then BACKSPACE, or ENTER, or type the command again.']],
  [6,'/strike, /italic and /numbers', ['/strike crosses text out and /italic slants it; type the same command again','(or /endstrike) to stop. Ctrl+I and Ctrl+Shift+X work too. /numbers starts a','1. 2. 3. list: ENTER adds the next number, ENTER twice ends it.']],
  [5,'undo for everything (Ctrl+Z)', ['Ctrl+Z undoes every change, including CLS, tables, /center, bullets and','labels. Ctrl+Y or Ctrl+Shift+Z redoes. Each entry and short keeps its own','undo history while the tab is open.']],
@@ -566,16 +681,17 @@ function status(s){ if (tryMode) s='TRYING: NOT SAVED'; lastStatus = s+'  │  '
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
-  cachePut(cur, ta.value, Date.now());
+  cachePut(cur, ta.value, Date.now(), 'edit');
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
 });
 async function flush(){
   clearTimeout(tSave);
   if (inflight) await inflight;
   if (!dirty || !cur) return;
-  dirty=false; const k=cur, text=ta.value;
+  dirty=false; const k=cur, text=ta.value, sent=Date.now();
   inflight = cloudPut(k,text)
-    .then(ok=>{ if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && isShort(k) ? ' ON THIS DEVICE' : '')); })
+    .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o && (o.t||0)<=sent) cacheFlag(k, {p:0, s:ok}); }
+      if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && isShort(k) ? ' ON THIS DEVICE' : '')); })
     .catch(e=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
     .finally(()=>{ inflight=null; });
   await inflight;
@@ -675,14 +791,15 @@ const SLASH={
   left:{help:'move the cursor back to the start', run:()=>setAlign('left')},
   col:{help:'add a table column', run:()=>tblEdit(m=>{ m.rows.forEach(row=>row.splice(m.c+1,0,'')); m.c++; m.off=0; })},
   row:{help:'add a table row', run:()=>tblEdit(m=>{ m.rows.splice(m.r+1,0,[]); m.r++; m.c=0; m.off=0; })},
+  install:{help:'install Fournal as an app', run:()=>{ openCmd(); run('INSTALL'); }},
   help:{help:'show help', run:()=>{ openCmd(); show(reflow(HELP, screenCols()-1)); }},
 };
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
 function setText(v){ ta.value=v; ta.dispatchEvent(new Event('input')); }
 async function saveDay(k, text){
   if (k===cur) { setText(text); return flush(); }
-  await cachePut(k, text, Date.now());
-  if (online) await cloudPut(k, text);
+  await cachePut(k, text, Date.now(), 'edit');
+  if (online) { const ts=await cloudPut(k, text); if (ts) cacheFlag(k, {p:0, s:ts}); }
 }
 /* add entries [[day,text],...] without overwriting: new days are added, a day
    with different text gets the incoming text below a ── imported ── line */
@@ -1239,6 +1356,16 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  A copy of each entry, encrypted the same way, so you can keep writing",
  "  offline. Settings like size, cursor and sound stay here too.",
  "",
+ "Can I install it, and use it offline?",
+ "  Yes. Type INSTALL (or /install while writing). In Chrome or Edge, on",
+ "  a computer or Android, your browser asks once and it is done. On",
+ "  iPhone or iPad: Safari's Share button, then Add to Home Screen.",
+ "  It then opens without a connection (log in online once first). What",
+ "  you write offline is saved on the device, encrypted, and syncs when",
+ "  you are back online. If a day was also changed on another device, the",
+ "  newer version is kept and the other is saved as a short. New versions",
+ "  of Fournal arrive by themselves.",
+ "",
  "What are the ways to use it?",
  "  - Account (NEW): encrypted, synced between your devices.",
  "  - LOCAL: encrypted, on this device only. Nothing is sent to any",
@@ -1302,6 +1429,23 @@ function reflow(lines, W){
   return out;
 }
 function colsIn(el){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.cssText='visibility:hidden;position:absolute;white-space:pre'; document.body.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); return Math.max(24, Math.floor(el.clientWidth/(w||8))-1); }
+/* where the browser can't open its own install box, the steps for that browser only */
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(UA) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const isFirefox=/Firefox\//.test(UA), isEdge=/Edg\//.test(UA), isAndroid=/Android/.test(UA);
+const isSafari=!isIOS && /Safari\//.test(UA) && !/Chrome\/|Chromium\/|Edg\//.test(UA);
+const installable=()=>!isIOS && !isFirefox && !isSafari;
+function installSteps(){
+  const L=['INSTALL FOURNAL AS AN APP',''];
+  if (isIOS) L.push('In Safari, tap the Share button (the square with an arrow),','then Add to Home Screen, then Add.');
+  else if (isSafari) L.push('In Safari, open the File menu and choose Add to Dock.');
+  else if (isFirefox) L.push('Firefox cannot install sites as apps. Open www.fournal.net in','Chrome or Edge and type INSTALL there.');
+  else if (isAndroid) L.push('Open the browser menu (three dots, top right) and choose','Install app or Add to Home screen.');
+  else if (isEdge) L.push('Open the menu (three dots, top right), then Apps, then','Install Fournal.');
+  else L.push('Open the menu (three dots, top right), then Cast, save and share,','then Install page as app. If it is not there, reload the page','and type INSTALL again.');
+  L.push('','Once installed, Fournal opens with no connection (log in online once','first). What you write offline is saved on the device, encrypted, and','syncs when you are back online. New versions arrive by themselves.','');
+  return L;
+}
 const ABOUT=['ABOUT FOURNAL','',
  'Fournal was born out of necessity. As a graduate student I needed a place for uninterrupted, focused writing: no feeds, no pings, no streaks. Just a quiet page that opens on today and saves by itself.','',
  'It is free and encrypted. Type FAQ for how the privacy works.','',
@@ -1342,6 +1486,7 @@ const HELP=['FOURNAL HELP','',
  '  EXPORT           Download all entries as a .txt file',
  '  FAQ              How your privacy works',
  '  ABOUT            Why Fournal exists, and how to get in touch',
+ '  INSTALL          Install Fournal as an app; it then opens offline too',
  '  WHATSNEW         Recent additions',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.','',
@@ -1415,8 +1560,10 @@ async function lock(msg){
   clearTimeout(lockT); await flush(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
-  uid=null; online=false; DEK=null; line(msg); line(); ki.focus();
-  wasLocked=true; saverOn(); saverArm();
+  uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
+  wasLocked=true;
+  if (updateReady) { try { sessionStorage.setItem('fournal:relock', msg); } catch(e){} return location.reload(); }
+  saverOn(); saverArm();
 }
 /* PgUp / PgDn scroll long screens */
 document.addEventListener('keydown', e=>{
@@ -1494,6 +1641,18 @@ async function run(v){
     return show(reflow(L, screenCols()-1));
   }
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
+  if (c==='INSTALL'||c==='APP'){
+    const done=matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (done) return show(['Fournal is installed on this device.','','It opens with no connection, and new versions arrive by themselves.']);
+    /* the browser may still be deciding; give it a moment */
+    for (let i=0; !installEvt && i<15 && installable(); i++) await new Promise(r=>setTimeout(r,200));
+    if (installEvt) {
+      const e=installEvt; installEvt=null; show(['Click Install in the box your browser just opened.']);
+      try { await e.prompt(); const r=await e.userChoice; show([r && r.outcome==='accepted' ? 'Installed. Fournal now has its own icon and opens offline.' : 'Not installed. Type INSTALL again any time.']); } catch(_){}
+      return;
+    }
+    return show(reflow(installSteps(), screenCols()-1));
+  }
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
   if (tryMode && (c==='BACKUP'||c==='RESTORE')) return show(['Drive backup needs an account or a LOCAL journal.','Type NEW or LOCAL to keep what you wrote first.']);
