@@ -63,6 +63,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir .mr{position:absolute;left:0;top:50%;white-space:nowrap;transform:translateY(-50%);transform-origin:0 50%}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
+#out .gap1{display:block;height:.45em}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -566,7 +567,7 @@ ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
   else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
-  else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(reflow(HELP, screenCols()-1)); }
+  else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(reflow(HELP, screenCols()-1), 1); }
 });
 boot.addEventListener('click', ()=>ki.focus());
 document.addEventListener('keydown', e => {
@@ -654,10 +655,10 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
-  if (tryMode) { openCmd(); show(TRYING); return; }
+  if (tryMode) { openCmd(); show(TRYING, 1); return; }
   if (carry) { const c=carry; carry=null; await mergeEntries(c, 'from trying it out'); await openEntry(today()); }
   autoBackup();
-  if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)]); }
+  if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); }
   else if (gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
@@ -967,7 +968,7 @@ const SLASH={
   install:{help:'install Fournal as an app', run:()=>{ openCmd(); run('INSTALL'); }},
   prompt:{help:'ask Claude: /prompt your question, then ENTER', run:()=>ins('/prompt ')},
   ask:{help:'ask Claude (same as /prompt)', run:()=>ins('/ask ')},
-  help:{help:'show help', run:()=>{ openCmd(); show(reflow(HELP, screenCols()-1)); }},
+  help:{help:'show help', run:()=>{ openCmd(); show(reflow(HELP, screenCols()-1), 1); }},
 };
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
 function setText(v){ ta.value=v; ta.dispatchEvent(new Event('input')); }
@@ -1532,7 +1533,7 @@ ta.addEventListener('keydown', e => {
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
-  else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(reflow(HELP, screenCols()-1)); }
+  else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(reflow(HELP, screenCols()-1), 1); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='i'){ e.preventDefault(); wrap('*'); }
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='u'){ e.preventDefault(); wrap('__'); }
@@ -1589,7 +1590,9 @@ async function labelCloud(head){
   out.hidden=false; out.scrollTop=0;
 }
 out.addEventListener('click', e=>{ const c=e.target.closest('.chip'); if (c) run('FIND '+(c.dataset.l||c.textContent.trim())); });
-function show(lines){ out.innerHTML=htm(lines.join('\n')).replace(TAG_RX,(m,a,t)=>a+'<span class="chip" style="background:'+chipColor(t)+'">'+t+'</span>'); out.hidden=false; out.scrollTop=0; }
+/* gap: command lists (HELP) get a little air before each command; its own wrapped lines stay together */
+const ind0=l=>l.match(/^ */)[0].length;
+function show(lines, gap){ out.innerHTML=htm(lines.map((l,i)=>i && gap && ind0(l)===2 && l.trim() && lines[i-1].trim() && ind0(lines[i-1])>=2 ? '\u0001'+l : l).join('\n')).replace(/\n\u0001/g,'<span class="gap1"></span>').replace(TAG_RX,(m,a,t)=>a+'<span class="chip" style="background:'+chipColor(t)+'">'+t+'</span>'); out.hidden=false; out.scrollTop=0; }
 const WELCOME=['WELCOME TO FOURNAL','',
  'This is your journal. Each day gets its own page, and it saves as you type.',
  'Just start writing. Everything below is optional.','',
@@ -1973,7 +1976,7 @@ let calYM=null;
 async function run(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
-  if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1));
+  if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1), 1);
   if (c==='WHATSNEW'||c==='NEWS'||c==='NEW?') {
     $('toast').classList.remove('on');
     const L=[" What's new (newest first)",''];
