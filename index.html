@@ -798,6 +798,7 @@ function stepOut(m){
   else ta.setSelectionRange(p+m.length, p+m.length);
   repaint(); return true;
 }
+function closeMarks(){ let n=0; while (n++<4 && ['__','~~','**','*'].some(stepOut)); }
 function wrap(m){
   if (stepOut(m)) return;
   const a=ta.selectionStart, b=ta.selectionEnd, sel=ta.value.slice(a,b);
@@ -1034,6 +1035,7 @@ function bulletStart(){
 }
 function bulletEnter(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  if ((slashAt()||{hits:[]}).hits.length) return false; /* "1. /bold" runs the command */
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=/^(\s*)• /.exec(v.slice(ls,p)); if (!m) return false;
   if (!v.slice(ls+m[0].length).split('\n')[0].trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
   ins('\n'+m[1]+'• '); return true;
@@ -1048,6 +1050,7 @@ function numberStart(){
 }
 function numberEnter(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  if ((slashAt()||{hits:[]}).hits.length) return false; /* "1. /bold" runs the command */
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=NUM.exec(v.slice(ls,p)); if (!m) return false;
   if (!v.slice(ls+m[0].length).split('\n')[0].trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
   ins('\n'+m[1]+(+m[2]+1)+'. '); return true;
@@ -1116,6 +1119,7 @@ ta.addEventListener('keydown', e => {
   if ((e.ctrlKey||e.metaKey) && !e.altKey && (e.key.toLowerCase()==='z' || (e.key.toLowerCase()==='y' && !e.metaKey))) { e.preventDefault(); histMove(e.key.toLowerCase()==='z' && !e.shiftKey); return; }
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
+  if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
   if (e.key==='Enter' && !e.shiftKey && (timeArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
