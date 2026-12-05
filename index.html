@@ -493,6 +493,7 @@ const rememberOn = () => gget('remember')!==false;
 async function rememberNow(){
   if (tryMode || !DEK || !rememberOn()) return;
   try { remembered = !!(await kv('put', 'unlocked', {kind: localMode?'local':'cloud', email, uid, key:DEK})); } catch(e){ remembered=false; }
+  armLock();
 }
 async function forget(){ remembered=false; try { await kv('del', 'unlocked'); } catch(e){} }
 /* at start: open straight onto today if this device was left unlocked */
@@ -656,7 +657,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [9,'stays unlocked on your device', ['Fournal now opens straight onto today on your own device, with no password.','LOCK locks it until the password is typed again. Shared computer? REMEMBER OFF.']],
+ [9,'stays unlocked on your device', ['Fournal now opens straight onto today on your own device, with no password.','LOCK locks it until the password is typed again; SIGNOUT signs out. AUTOLOCK 15','locks by itself after 15 quiet minutes. Shared computer? REMEMBER OFF.']],
  [8,'install it as an app (INSTALL)', ['Fournal can be installed on your phone or computer and opens with no','connection. Writing done offline syncs once you are back online. Type INSTALL.']],
  [7,'/underline', ['/underline (or Ctrl+U) underlines what you type next. To stop any style, press','SPACE then BACKSPACE, or ENTER, or type the command again.']],
  [6,'/strike, /italic and /numbers', ['/strike crosses text out and /italic slants it; type the same command again','(or /endstrike) to stop. Ctrl+I and Ctrl+Shift+X work too. /numbers starts a','1. 2. 3. list: ENTER adds the next number, ENTER twice ends it.']],
@@ -1400,8 +1401,10 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "Why doesn't it ask for my password every time?",
  "  On your own device it stays unlocked until you type LOCK. The opened",
  "  key is kept in this browser in a form that can be used but not copied",
- "  out; your password is never stored. LOCK forgets it. On a shared",
- "  computer, type REMEMBER OFF, or LOCK before you leave.",
+ "  out; your password is never stored. LOCK forgets it, and SIGNOUT also",
+ "  forgets your email. AUTOLOCK 15 locks it by itself after 15 quiet",
+ "  minutes (AUTOLOCK OFF: only when you type LOCK). On a shared computer,",
+ "  type REMEMBER OFF, or SIGNOUT before you leave.",
  "",
  "Can I install it, and use it offline?",
  "  Yes. Type INSTALL (or /install while writing). In Chrome or Edge, on",
@@ -1514,9 +1517,9 @@ const HELP=['FOURNAL HELP','',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
  '  LOCK             Lock the journal; the password is needed again',
+ '  SIGNOUT          Sign out: this device asks for email and password again',
  '  REMEMBER OFF     Ask for the password every time (for shared computers)',
- '  AUTOLOCK 10      After 10 quiet minutes, show the screen saver (or lock,',
- '                   with REMEMBER OFF). 0 = off',
+ '  AUTOLOCK 15      Lock after 15 quiet minutes (AUTOLOCK OFF: only LOCK locks)',
  '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
  '  STATS            A plot of the days you wrote, and a few numbers',
@@ -1614,6 +1617,21 @@ async function lock(msg){
   if (updateReady) { try { sessionStorage.setItem('fournal:relock', msg); } catch(e){} return location.reload(); }
   saverOn(); saverArm();
 }
+/* SIGNOUT: like LOCK, and this device also forgets who you are: next time it
+   asks for the email too. With LOCAL there is no account, so it simply locks. */
+async function signOut(){
+  if (tryMode) return endTry(null);
+  const wasLocal=localMode;
+  if (!wasLocal) {
+    try { localStorage.removeItem('fournal:key:'+email); } catch(e){}
+    gset('email', null);
+    if (sb) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
+  }
+  await lock('Signed out.');
+  saverOff(); clearTimeout(svIdle); wasLocked=false;
+  if (wasLocal) return;
+  location.reload(); /* a clean login screen, as on a first visit */
+}
 /* PgUp / PgDn scroll long screens */
 document.addEventListener('keydown', e=>{
   if (e.key!=='PageUp' && e.key!=='PageDown') return;
@@ -1673,8 +1691,16 @@ function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && mode
 }, true));
 /* auto-lock: after N quiet minutes (default 10) the journal locks itself */
 let lockT=0;
-const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : 10; };
-function armLock(){ clearTimeout(lockT); if (!tryMode && lockMins() && (mode==='edit'||mode==='cmd')) lockT=setTimeout(()=>remembered ? idle() : lock('Locked after '+lockMins()+' quiet minutes.'), lockMins()*60000); }
+const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : (remembered ? 0 : 10); };
+/* AUTOLOCK n locks for real after n quiet minutes, even on a remembered device.
+   Without a choice it is 10 minutes, except on a remembered device, where it is
+   off and quiet minutes only bring the screen saver. */
+function armLock(){
+  clearTimeout(lockT); if (tryMode || !(mode==='edit'||mode==='cmd')) return;
+  const m=lockMins();
+  if (m) lockT=setTimeout(()=>lock('Locked after '+m+' quiet minutes.'), m*60000);
+  else if (remembered) lockT=setTimeout(idle, 10*60000);
+}
 /* a remembered device that goes quiet: the screen saver covers the page (any key
    brings it back), and a waiting new version of Fournal loads now */
 async function idle(){
@@ -2022,6 +2048,7 @@ async function run(v){
     return closeCmd();
   }
   if (c==='LOCK'||c==='EXIT'||c==='QUIT') return lock('Journal locked.');
+  if (c==='SIGNOUT'||c==='LOGOUT'||c==='LOGOFF'||c==='SIGNOFF') return signOut();
   if (c==='REMEMBER'){
     if (tryMode) return show(['Nothing is remembered while trying it out.']);
     const w=(a||'').toUpperCase();
@@ -2037,8 +2064,10 @@ async function run(v){
     gset('saver',k); return show([k==='OFF'?'Screen saver off.':'Screen saver: '+k+'. It shows when the journal locks (try LOCK).']);
   }
   if (c==='AUTOLOCK'){
-    if (!/^\d{1,3}$/.test(a)) return show(['Auto-lock is '+(lockMins()?'on: after '+lockMins()+' minutes without typing.':'off.'),'','Usage: AUTOLOCK 10   (minutes; AUTOLOCK 0 turns it off)']);
-    gset('autolock', +a); armLock(); return show([+a ? 'Fournal will lock after '+a+' minutes without typing.' : 'Auto-lock is off.']);
+    const w=(a||'').toUpperCase(), n = w==='OFF' ? 0 : /^\d{1,3}$/.test(w) ? +w : null;
+    if (n===null) return show([(lockMins() ? 'Auto-lock is on: Fournal locks after '+lockMins()+' minutes without typing,' : 'Auto-lock is off.'), ...(lockMins() ? ['and the password is needed again.'] : remembered ? ['Quiet minutes only bring the screen saver; LOCK locks.'] : []),'','AUTOLOCK 15    lock after 15 quiet minutes','AUTOLOCK OFF   never lock by itself']);
+    gset('autolock', n); armLock();
+    return show([n ? 'Fournal will lock after '+n+' minutes without typing. The password is then needed again.' : 'Auto-lock is off. Fournal only locks when you type LOCK.']);
   }
   show(['Bad command or file name','','Type HELP for the list of commands.']);
 }
