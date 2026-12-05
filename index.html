@@ -48,7 +48,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir{color:var(--fg);pointer-events:none;overflow:hidden}
 #mir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
-#mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .mk{color:var(--dim)} #mir .tag{color:#000;background:var(--dim)}
+#mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .um{color:transparent;text-shadow:none} #mir .cur.um{color:transparent} #mir .tag{color:#000;background:var(--dim)}
 .chip{color:#000;cursor:pointer}
 #out .n{color:var(--dim)}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
@@ -504,6 +504,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [7,'/underline', ['/underline (or Ctrl+U) underlines what you type next. To stop any style, press','SPACE then BACKSPACE, or ENTER, or type the command again.']],
  [6,'/strike, /italic and /numbers', ['/strike crosses text out and /italic slants it; type the same command again','(or /endstrike) to stop. Ctrl+I and Ctrl+Shift+X work too. /numbers starts a','1. 2. 3. list: ENTER adds the next number, ENTER twice ends it.']],
  [5,'undo for everything (Ctrl+Z)', ['Ctrl+Z undoes every change, including CLS, tables, /center, bullets and','labels. Ctrl+Y or Ctrl+Shift+Z redoes. Each entry and short keeps its own','undo history while the tab is open.']],
  [4,'shorts (/short)', ['/short opens a short: the day blurs and only the short shows. /end goes back.','Each short is saved on its own, never into the day. SHORTS lists them;','FIND and labels search them too.']],
@@ -584,23 +585,25 @@ document.addEventListener('visibilitychange', ()=>{ if (document.hidden) flush()
 
 /* block cursor: a mirror of the text with one inverted cell at the caret */
 /* Inline marks: **bold** shows as bright text (DOS high intensity), *italic* slants,
-   ~~strike~~ is crossed out, #tags are highlighted. The markers stay as dim text. */
+   ~~strike~~ is crossed out, __underline__ is underlined, #tags are highlighted. The markers stay as dim text. */
 /* labels (#tags) are chips: each name gets its own steady colour */
 const CHIPS=['#6f9fd0','#7fbf86','#d0b060','#d08a8f','#a593d6','#6fc0bf','#d0956a','#b0b7c3'];
 const chipColor=t=>{ let h=0; for (const ch of t.toLowerCase()) h=(h*31+ch.codePointAt(0))>>>0; return CHIPS[h%CHIPS.length]; };
 const TAG_RX=/(^|[\s(])(#[\p{L}\p{N}_-]+)/gmu;
 const htm=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──)$|([┌┐└┘├┤┬┴┼─│]+)/gmu;
+const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──)$|([┌┐└┘├┤┬┴┼─│]+)/gmu;
+/* underline markers (__) would read as stray lines, so they are kept as blank cells */
 function segs(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
   const push=(t,c)=>{ if (t) out.push([t,c]); };
   while ((m=MARK.exec(v))){
-    if (m[10]) { push(v.slice(i,m.index),''); push(m[10],'mk'); i=m.index+m[10].length; }
-    else if (m[9]) { push(v.slice(i,m.index),''); push(m[9], m[9][0]==='#' ? 'b' : 'mk'); i=m.index+m[9].length; }
+    if (m[11]) { push(v.slice(i,m.index),''); push(m[11],'mk'); i=m.index+m[11].length; }
+    else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : 'mk'); i=m.index+m[10].length; }
     else if (m[1]) { push(v.slice(i,m.index),''); push('**','mk'); push(m[2],'b'); push('**','mk'); i=m.index+m[0].length; }
     else if (m[4]) { push(v.slice(i,m.index),''); push('~~','mk'); push(m[5],'s'); push('~~','mk'); i=m.index+m[0].length; }
-    else if (m[6]!==undefined) { push(v.slice(i,m.index),''); push('*','mk'); push(m[6],'i'); push('*','mk'); i=m.index+m[0].length; }
-    else { const st=m.index+m[7].length; push(v.slice(i,st),''); push(m[8],'tag'); i=st+m[8].length; }
+    else if (m[6]) { push(v.slice(i,m.index),''); push('__','um'); push(m[6],'u'); push('__','um'); i=m.index+m[0].length; }
+    else if (m[7]!==undefined) { push(v.slice(i,m.index),''); push('*','mk'); push(m[7],'i'); push('*','mk'); i=m.index+m[0].length; }
+    else { const st=m.index+m[8].length; push(v.slice(i,st),''); push(m[9],'tag'); i=st+m[9].length; }
   }
   push(v.slice(i),''); return out;
 }
@@ -650,6 +653,7 @@ const SLASH={
   pomoff:{help:'stop the pomodoro', run:()=>timeCmd('POMOFF','')},
   pomodorooff:{help:'stop the pomodoro', run:()=>timeCmd('POMOFF','')},
   remindme:{help:'/remindme 10 message', run:()=>timeCmd('REMINDME','')},
+  underline:{help:'underline text (again ends it)', run:()=>wrap('__')},
   stopwatch:{help:'start / stop a stopwatch', run:()=>timeCmd('STOPWATCH','')},
   strike:{help:'strike through text (again ends it)', run:()=>wrap('~~')},
   timers:{help:'what is running (/timers off)', run:()=>timeCmd('TIMERS','')},
@@ -794,6 +798,20 @@ function stepOut(m){
   else ta.setSelectionRange(p+m.length, p+m.length);
   repaint(); return true;
 }
+/* Space then Backspace at the end of a style ends it: the space goes and the
+   cursor steps out ("__done |__" becomes "__done__|"). An empty style just goes. */
+function backOut(){
+  const v=ta.value, p=ta.selectionStart; if (p!==ta.selectionEnd || v[p-1]!==' ') return false;
+  for (const m of ['__','~~','**','*']){
+    if (!v.startsWith(m,p) || (m==='*' && v[p+1]==='*') || !openMark(m)) continue;
+    if (v.slice(p-1-m.length,p-1)===m) { ta.setSelectionRange(p-1-m.length, p+m.length); document.execCommand('delete'); }
+    else { ta.setSelectionRange(p-1, p+m.length); ins(m); }
+    repaint(); return true;
+  }
+  return false;
+}
+let prevKeyDown='';
+function closeMarks(){ let n=0; while (n++<4 && ['__','~~','**','*'].some(stepOut)); }
 function wrap(m){
   if (stepOut(m)) return;
   const a=ta.selectionStart, b=ta.selectionEnd, sel=ta.value.slice(a,b);
@@ -1030,6 +1048,7 @@ function bulletStart(){
 }
 function bulletEnter(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  if ((slashAt()||{hits:[]}).hits.length) return false; /* "1. /bold" runs the command */
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=/^(\s*)• /.exec(v.slice(ls,p)); if (!m) return false;
   if (!v.slice(ls+m[0].length).split('\n')[0].trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
   ins('\n'+m[1]+'• '); return true;
@@ -1044,6 +1063,7 @@ function numberStart(){
 }
 function numberEnter(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  if ((slashAt()||{hits:[]}).hits.length) return false; /* "1. /bold" runs the command */
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=NUM.exec(v.slice(ls,p)); if (!m) return false;
   if (!v.slice(ls+m[0].length).split('\n')[0].trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
   ins('\n'+m[1]+(+m[2]+1)+'. '); return true;
@@ -1112,6 +1132,9 @@ ta.addEventListener('keydown', e => {
   if ((e.ctrlKey||e.metaKey) && !e.altKey && (e.key.toLowerCase()==='z' || (e.key.toLowerCase()==='y' && !e.metaKey))) { e.preventDefault(); histMove(e.key.toLowerCase()==='z' && !e.shiftKey); return; }
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
+  const prevKey=prevKeyDown; prevKeyDown=e.key;
+  if (e.key==='Backspace' && prevKey===' ' && !e.ctrlKey && !e.metaKey && !e.altKey && backOut()) { e.preventDefault(); return; }
+  if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
   if (e.key==='Enter' && !e.shiftKey && (timeArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
@@ -1119,6 +1142,7 @@ ta.addEventListener('keydown', e => {
   else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(reflow(HELP, screenCols()-1)); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='i'){ e.preventDefault(); wrap('*'); }
+  else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='u'){ e.preventDefault(); wrap('__'); }
   else if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='x'){ e.preventDefault(); wrap('~~'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){ e.preventDefault(); openCmd(); ki.value='FIND '; renderKi(); show(['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.']); }
@@ -1326,6 +1350,8 @@ const HELP=['FOURNAL HELP','',
  '  /italic          *Italic* text (or Ctrl+I). Again ends it',
  '  /strike          ~~Strike through~~ (or Ctrl+Shift+X). /strike again, or',
  '                   /endstrike, ends it',
+ '  /underline       __Underlined__ text (or Ctrl+U). Again ends it',
+ '                   Any style also ends with ENTER, or SPACE then BACKSPACE',
  '  /tag             Start a #tag',
  '  /label work      Label this paragraph #work (a label on its own line labels the day)',
  '  /time  /date     Insert the time or date',
