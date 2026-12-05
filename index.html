@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fournal</title>
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
@@ -791,6 +791,7 @@ const SLASH={
   left:{help:'move the cursor back to the start', run:()=>setAlign('left')},
   col:{help:'add a table column', run:()=>tblEdit(m=>{ m.rows.forEach(row=>row.splice(m.c+1,0,'')); m.c++; m.off=0; })},
   row:{help:'add a table row', run:()=>tblEdit(m=>{ m.rows.splice(m.r+1,0,[]); m.r++; m.c=0; m.off=0; })},
+  install:{help:'install Fournal as an app', run:()=>{ openCmd(); run('INSTALL'); }},
   help:{help:'show help', run:()=>{ openCmd(); show(reflow(HELP, screenCols()-1)); }},
 };
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
@@ -1356,9 +1357,9 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  offline. Settings like size, cursor and sound stay here too.",
  "",
  "Can I install it, and use it offline?",
- "  Yes. On a computer, in Chrome or Edge, click the install icon at the",
- "  right of the address bar. On Android, Chrome's menu, then Install app.",
- "  On iPhone or iPad, Safari's Share button, then Add to Home Screen.",
+ "  Yes. Type INSTALL (or /install while writing). In Chrome or Edge, on",
+ "  a computer or Android, your browser asks once and it is done. On",
+ "  iPhone or iPad: Safari's Share button, then Add to Home Screen.",
  "  It then opens without a connection (log in online once first). What",
  "  you write offline is saved on the device, encrypted, and syncs when",
  "  you are back online. If a day was also changed on another device, the",
@@ -1428,17 +1429,23 @@ function reflow(lines, W){
   return out;
 }
 function colsIn(el){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.cssText='visibility:hidden;position:absolute;white-space:pre'; document.body.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); return Math.max(24, Math.floor(el.clientWidth/(w||8))-1); }
-const INSTALL_HOW=['INSTALL FOURNAL AS AN APP','',
- 'Computer (Chrome or Edge)',
- '  Click the install icon at the right end of the address bar, or open',
- '  the browser menu and choose Install Fournal (Edge: Apps, then Install).','',
- 'Android (Chrome)',
- '  Open the menu (three dots), then Install app or Add to Home screen.','',
- 'iPhone or iPad (Safari)',
- '  Tap Share, then Add to Home Screen.','',
- 'Once installed, Fournal opens with no connection (log in online once',
- 'first). What you write offline is saved on the device, encrypted, and',
- 'syncs when you are back online. New versions arrive by themselves.',''];
+/* where the browser can't open its own install box, the steps for that browser only */
+const UA=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(UA) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const isFirefox=/Firefox\//.test(UA), isEdge=/Edg\//.test(UA), isAndroid=/Android/.test(UA);
+const isSafari=!isIOS && /Safari\//.test(UA) && !/Chrome\/|Chromium\/|Edg\//.test(UA);
+const installable=()=>!isIOS && !isFirefox && !isSafari;
+function installSteps(){
+  const L=['INSTALL FOURNAL AS AN APP',''];
+  if (isIOS) L.push('In Safari, tap the Share button (the square with an arrow),','then Add to Home Screen, then Add.');
+  else if (isSafari) L.push('In Safari, open the File menu and choose Add to Dock.');
+  else if (isFirefox) L.push('Firefox cannot install sites as apps. Open www.fournal.net in','Chrome or Edge and type INSTALL there.');
+  else if (isAndroid) L.push('Open the browser menu (three dots, top right) and choose','Install app or Add to Home screen.');
+  else if (isEdge) L.push('Open the menu (three dots, top right), then Apps, then','Install Fournal.');
+  else L.push('Open the menu (three dots, top right), then Cast, save and share,','then Install page as app. If it is not there, reload the page','and type INSTALL again.');
+  L.push('','Once installed, Fournal opens with no connection (log in online once','first). What you write offline is saved on the device, encrypted, and','syncs when you are back online. New versions arrive by themselves.','');
+  return L;
+}
 const ABOUT=['ABOUT FOURNAL','',
  'Fournal was born out of necessity. As a graduate student I needed a place for uninterrupted, focused writing: no feeds, no pings, no streaks. Just a quiet page that opens on today and saves by itself.','',
  'It is free and encrypted. Type FAQ for how the privacy works.','',
@@ -1637,8 +1644,14 @@ async function run(v){
   if (c==='INSTALL'||c==='APP'){
     const done=matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     if (done) return show(['Fournal is installed on this device.','','It opens with no connection, and new versions arrive by themselves.']);
-    if (installEvt) { const e=installEvt; installEvt=null; show(['Installing: answer your browser\'s question to finish.']); try { await e.prompt(); const r=await e.userChoice; show([r && r.outcome==='accepted' ? 'Installed. Fournal now has its own icon and opens offline.' : 'Not installed. Type INSTALL again any time.']); } catch(_){} return; }
-    return show(reflow(INSTALL_HOW, screenCols()-1));
+    /* the browser may still be deciding; give it a moment */
+    for (let i=0; !installEvt && i<15 && installable(); i++) await new Promise(r=>setTimeout(r,200));
+    if (installEvt) {
+      const e=installEvt; installEvt=null; show(['Click Install in the box your browser just opened.']);
+      try { await e.prompt(); const r=await e.userChoice; show([r && r.outcome==='accepted' ? 'Installed. Fournal now has its own icon and opens offline.' : 'Not installed. Type INSTALL again any time.']); } catch(_){}
+      return;
+    }
+    return show(reflow(installSteps(), screenCols()-1));
   }
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
