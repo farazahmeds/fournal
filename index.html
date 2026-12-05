@@ -249,7 +249,7 @@ async function openKey(user, pw){
     salt=b64(rand(16)); wrapped=await wrapDek(pw, salt, key); iter=ITER;
     const {error}=await sb.auth.updateUser({data:{fk_salt:salt, fk_wrapped:wrapped, fk_iter:iter, fk_v:1}});
     if (error) throw new Error('Could not set up encryption: '+error.message);
-    DEK=key;
+    DEK=await unwrapDek(pw, salt, wrapped, iter); /* the in-memory copy can never be exported */
   }
   gset('key:'+email, {uid:user.id, salt, wrapped, iter});
   try { localStorage.removeItem('fournal:offline:'+email); } catch(e){}
@@ -260,7 +260,7 @@ async function openLocalKey(pw, m){
   if (m.ks && m.wrapped) { DEK = await unwrapDek(pw, m.ks, m.wrapped, m.iter); return m; }
   const key=await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
   const ks=b64(rand(16)), wrapped=await wrapDek(pw, ks, key);
-  DEK=key; m={...m, ks, wrapped, iter:ITER}; gset('local:meta', m);
+  DEK=await unwrapDek(pw, ks, wrapped, ITER); m={...m, ks, wrapped, iter:ITER}; gset('local:meta', m);
   for (const [k,t,ts] of await localEntries('fournal:local:e:')) await cachePut(k, t, ts);
   return m;
 }
@@ -426,7 +426,7 @@ function syncPending(){
   })().finally(()=>{ syncing=null; }));
 }
 let reconnecting=false;
-async function reconnect(){
+async function reconnect(quiet){
   if (!uid || tryMode || localMode || !sb || reconnecting || (navigator.onLine===false)) return;
   if (online) return syncPending().catch(()=>{});
   reconnecting=true;
@@ -443,11 +443,11 @@ async function reconnect(){
     if (error) return;
     online=true; offPw=null;
     await syncPending();
-    if (cur) status('BACK ONLINE, SAVED '+hm(Date.now()));
+    if (cur) status(quiet ? lastS : 'BACK ONLINE, SAVED '+hm(Date.now()));
   } catch(e){} finally { reconnecting=false; }
 }
-addEventListener('online', reconnect);
-setInterval(reconnect, 60000);
+addEventListener('online', ()=>reconnect());
+setInterval(()=>reconnect(), 60000);
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) reconnect(); });
 
 /* ---------- the installed app, and keeping it current ----------
@@ -473,6 +473,43 @@ if ('serviceWorker' in navigator && (location.protocol==='https:' || location.ho
   addEventListener('load', ()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{}); checkVersion(); });
   setInterval(checkVersion, 30*60000);
   document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) checkVersion(); });
+}
+
+/* ---------- staying unlocked on your own device ----------
+   After a login, the opened key is kept in this browser's IndexedDB as a
+   non-exportable CryptoKey: the page can use it to read and write, but
+   cannot copy it out, and the password itself is never stored. Next time
+   Fournal opens straight onto today. LOCK forgets it (as does REMEMBER OFF),
+   and then the password is needed again. TRY is never remembered. */
+let remembered=false;
+const idb=()=>new Promise((res,rej)=>{ const r=indexedDB.open('fournal',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+async function kv(op, k, v){
+  const db=await idb();
+  return new Promise(res=>{ const t=db.transaction('kv', op==='get'?'readonly':'readwrite'), st=t.objectStore('kv');
+    const q = op==='get' ? st.get(k) : op==='put' ? st.put(v,k) : st.delete(k);
+    t.oncomplete=()=>{ db.close(); res(op==='get'?q.result:true); }; t.onerror=t.onabort=()=>{ db.close(); res(null); }; });
+}
+const rememberOn = () => gget('remember')!==false;
+async function rememberNow(){
+  if (tryMode || !DEK || !rememberOn()) return;
+  try { remembered = !!(await kv('put', 'unlocked', {kind: localMode?'local':'cloud', email, uid, key:DEK})); } catch(e){ remembered=false; }
+}
+async function forget(){ remembered=false; try { await kv('del', 'unlocked'); } catch(e){} }
+/* at start: open straight onto today if this device was left unlocked */
+async function resume(){
+  if (!rememberOn() || !window.indexedDB) return false;
+  let r=null; try { r=await kv('get', 'unlocked'); } catch(e){}
+  if (!r || !r.key) return false;
+  if (r.kind==='local') {
+    const m=gget('local:meta'); if (!m) return false;
+    localMode=true; DEK=r.key; if (COLORS[m.color]) applyColor(m.color);
+  } else {
+    if (!sb || gget('mode')==='local' || !r.uid) return false;
+    localMode=false; email=r.email||''; uid=r.uid; DEK=r.key; online=false;
+  }
+  await unlock();
+  if (!localMode) { await reconnect(true); if (online) { sb.from('settings').select('color').maybeSingle().then(({data})=>{ if (data && COLORS[data.color]) applyColor(data.color); }, ()=>{}); secureExisting().catch(()=>{}); } }
+  return true;
 }
 
 /* ---------- password ---------- */
@@ -511,7 +548,8 @@ function localGreet(){
   if (!m) { line('No journal on this device yet. Choose a password to start one.'); line('Nothing you write here is sent anywhere.'); ask('new1','NEW PASSWORD: '); }
   else ask('pw','PASSWORD: ');
 }
-ready.then(()=>{
+ready.then(async()=>{
+  if (await resume()) return;
   greet();
   /* a lock that loaded a newer version: show the lock message and saver as before */
   let m=null; try { m=sessionStorage.getItem('fournal:relock'); sessionStorage.removeItem('fournal:relock'); } catch(e){}
@@ -608,7 +646,7 @@ async function loggedIn(user, pw){
 /* ---------- editor ---------- */
 let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
-  mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock();
+  mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
   if (tryMode) { openCmd(); show(TRYING); return; }
   if (carry) { const c=carry; carry=null; await mergeEntries(c, 'from trying it out'); await openEntry(today()); }
@@ -618,6 +656,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [9,'stays unlocked on your device', ['Fournal now opens straight onto today on your own device, with no password.','LOCK locks it until the password is typed again. Shared computer? REMEMBER OFF.']],
  [8,'install it as an app (INSTALL)', ['Fournal can be installed on your phone or computer and opens with no','connection. Writing done offline syncs once you are back online. Type INSTALL.']],
  [7,'/underline', ['/underline (or Ctrl+U) underlines what you type next. To stop any style, press','SPACE then BACKSPACE, or ENTER, or type the command again.']],
  [6,'/strike, /italic and /numbers', ['/strike crosses text out and /italic slants it; type the same command again','(or /endstrike) to stop. Ctrl+I and Ctrl+Shift+X work too. /numbers starts a','1. 2. 3. list: ENTER adds the next number, ENTER twice ends it.']],
@@ -677,7 +716,8 @@ function showDay(){
   $('day').textContent = isShort(cur) ? 'SHORT  '+ds+'  '+kTime(cur) : ds + (cur===today() ? '  '+hm(Date.now()) : '');
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
-function status(s){ if (tryMode) s='TRYING: NOT SAVED'; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (tryMode?'':localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
+let lastS='READY';
+function status(s){ if (tryMode) s='TRYING: NOT SAVED'; lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (tryMode?'':localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
@@ -1334,8 +1374,9 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  3. Each time you save, the entry is encrypted with a fresh random",
  "     nonce. What reaches the server looks like enc1:k3J9xQ...",
  "  4. When you log in, your browser unlocks the key with your password",
- "     and decrypts your entries. The unlocked key lives only in memory",
- "     and is gone when you lock, close the tab or log out.",
+ "     and decrypts your entries. The unlocked key stays in this",
+ "     browser, in a form that can't be copied out, until you type LOCK",
+ "     (with REMEMBER OFF, only until you close the tab).",
  "",
  "Does my password leave my computer?",
  "  Once, over HTTPS, to log you in, like any website. The login service",
@@ -1355,6 +1396,12 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "What is kept in this browser?",
  "  A copy of each entry, encrypted the same way, so you can keep writing",
  "  offline. Settings like size, cursor and sound stay here too.",
+ "",
+ "Why doesn't it ask for my password every time?",
+ "  On your own device it stays unlocked until you type LOCK. The opened",
+ "  key is kept in this browser in a form that can be used but not copied",
+ "  out; your password is never stored. LOCK forgets it. On a shared",
+ "  computer, type REMEMBER OFF, or LOCK before you leave.",
  "",
  "Can I install it, and use it offline?",
  "  Yes. Type INSTALL (or /install while writing). In Chrome or Edge, on",
@@ -1466,8 +1513,10 @@ const HELP=['FOURNAL HELP','',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
- '  LOCK             Lock the journal',
- '  AUTOLOCK 10      Lock after 10 quiet minutes (0 = off)',
+ '  LOCK             Lock the journal; the password is needed again',
+ '  REMEMBER OFF     Ask for the password every time (for shared computers)',
+ '  AUTOLOCK 10      After 10 quiet minutes, show the screen saver (or lock,',
+ '                   with REMEMBER OFF). 0 = off',
  '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
  '  STATS            A plot of the days you wrote, and a few numbers',
@@ -1557,7 +1606,7 @@ let lastDir=[];
 async function lock(msg){
   if (mode!=='edit' && mode!=='cmd') return;
   if (tryMode) return endTry(null);
-  clearTimeout(lockT); await flush(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
@@ -1619,13 +1668,19 @@ function saverOn(){
 function saverOff(){ if (!sv) return; cancelAnimationFrame(sv.raf); removeEventListener('resize', sv.size); sv.c.remove(); sv=null; }
 function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && mode==='pw') svIdle=setTimeout(()=>{ if (wasLocked && !boot.hidden && mode==='pw') saverOn(); }, 60000); }
 ['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, e=>{
-  if (sv){ saverOff(); e.preventDefault(); e.stopPropagation(); ki.focus(); }
+  if (sv){ saverOff(); e.preventDefault(); e.stopPropagation(); (mode==='edit' ? ta : ki).focus(); }
   saverArm();
 }, true));
 /* auto-lock: after N quiet minutes (default 10) the journal locks itself */
 let lockT=0;
 const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : 10; };
-function armLock(){ clearTimeout(lockT); if (!tryMode && lockMins() && (mode==='edit'||mode==='cmd')) lockT=setTimeout(()=>lock('Locked after '+lockMins()+' quiet minutes.'), lockMins()*60000); }
+function armLock(){ clearTimeout(lockT); if (!tryMode && lockMins() && (mode==='edit'||mode==='cmd')) lockT=setTimeout(()=>remembered ? idle() : lock('Locked after '+lockMins()+' quiet minutes.'), lockMins()*60000); }
+/* a remembered device that goes quiet: the screen saver covers the page (any key
+   brings it back), and a waiting new version of Fournal loads now */
+async function idle(){
+  if (updateReady) { await flush(); return location.reload(); }
+  saverOn();
+}
 ['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (mode==='edit'||mode==='cmd') armLock(); }, true));
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 let calYM=null;
@@ -1967,6 +2022,15 @@ async function run(v){
     return closeCmd();
   }
   if (c==='LOCK'||c==='EXIT'||c==='QUIT') return lock('Journal locked.');
+  if (c==='REMEMBER'){
+    if (tryMode) return show(['Nothing is remembered while trying it out.']);
+    const w=(a||'').toUpperCase();
+    if (w==='OFF') { gset('remember', false); await forget(); return show(['This device will ask for the password every time Fournal opens,','and the journal locks itself after quiet minutes (AUTOLOCK).','REMEMBER ON turns it back.']); }
+    if (w==='ON') { gset('remember', true); await rememberNow(); }
+    return show(rememberOn()
+      ? ['This device stays unlocked: Fournal opens straight onto today.','LOCK locks it and forgets, until the password is typed again.','On a shared computer, type REMEMBER OFF.']
+      : ['This device asks for the password every time. REMEMBER ON to stay unlocked.']);
+  }
   if (c==='SAVER'||c==='SCREENSAVER'){
     const k=a.toUpperCase();
     if (!SAVERS.includes(k)) return show(['Screen saver: '+saverKind(),'','Usage: SAVER BIRDS, SAVER STARS, SAVER LOGO or SAVER OFF','It shows when the journal locks. Any key brings back the password.']);
