@@ -48,7 +48,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir{color:var(--fg);pointer-events:none;overflow:hidden}
 #mir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
-#mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .tag{color:#000;background:var(--dim)}
+#mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .um{color:transparent;text-shadow:none} #mir .cur.um{color:transparent} #mir .tag{color:#000;background:var(--dim)}
 .chip{color:#000;cursor:pointer}
 #out .n{color:var(--dim)}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
@@ -592,6 +592,7 @@ const chipColor=t=>{ let h=0; for (const ch of t.toLowerCase()) h=(h*31+ch.codeP
 const TAG_RX=/(^|[\s(])(#[\p{L}\p{N}_-]+)/gmu;
 const htm=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──)$|([┌┐└┘├┤┬┴┼─│]+)/gmu;
+/* underline markers (__) would read as stray lines, so they are kept as blank cells */
 function segs(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
   const push=(t,c)=>{ if (t) out.push([t,c]); };
@@ -600,7 +601,7 @@ function segs(v){
     else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : 'mk'); i=m.index+m[10].length; }
     else if (m[1]) { push(v.slice(i,m.index),''); push('**','mk'); push(m[2],'b'); push('**','mk'); i=m.index+m[0].length; }
     else if (m[4]) { push(v.slice(i,m.index),''); push('~~','mk'); push(m[5],'s'); push('~~','mk'); i=m.index+m[0].length; }
-    else if (m[6]) { push(v.slice(i,m.index),''); push('__','mk'); push(m[6],'u'); push('__','mk'); i=m.index+m[0].length; }
+    else if (m[6]) { push(v.slice(i,m.index),''); push('__','um'); push(m[6],'u'); push('__','um'); i=m.index+m[0].length; }
     else if (m[7]!==undefined) { push(v.slice(i,m.index),''); push('*','mk'); push(m[7],'i'); push('*','mk'); i=m.index+m[0].length; }
     else { const st=m.index+m[8].length; push(v.slice(i,st),''); push(m[9],'tag'); i=st+m[9].length; }
   }

@@ -90,7 +90,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 ### While writing
 
 - `**text**` shows as bright text (DOS high intensity). `/bold` or Ctrl+B inserts it, wrapping any selection.
-- `*text*` shows in italics (`/italic` or Ctrl+I) `~~text~~` is struck through (`/strike` or Ctrl+Shift+X) and `__text__` is underlined (`/underline` or Ctrl+U). The same command again, right where the style ends, steps out of it; `/endstrike` also ends a strike. The markers stay in the text as dim characters, so EXPORT and FIND see plain text.
+- `*text*` shows in italics (`/italic` or Ctrl+I) `~~text~~` is struck through (`/strike` or Ctrl+Shift+X) and `__text__` is underlined (`/underline` or Ctrl+U). The same command again, right where the style ends, steps out of it; `/endstrike` also ends a strike. The markers stay in the text (dim, or blank for underline), so EXPORT and FIND see plain text.
 - Labels: `#work` (or `/label work` then Enter, or `\label work`) labels the paragraph it sits in. A line of nothing but labels labels the whole day. Each label shows as a coloured chip, the same colour everywhere, and is stored as plain `#work` text.
 - `/time`, `/date`, `/line` insert the time, the date or a divider.
 - `/table(2,3)` inserts an empty table with 2 rows and 3 columns (`/table 2,3` and `/table 2x3` work too; plain `/table` is 2×2), drawn with DOS box lines. Type in a cell and the table lines itself up; Tab goes to the next cell (and adds a row at the end), Enter adds a row, Enter on an empty last row leaves the table, `/col` adds a column and `/row` a row. It's saved as plain text, so FIND, EXPORT and backups see it as normal text.
