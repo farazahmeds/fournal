@@ -917,7 +917,7 @@ addEventListener('online', ()=>setTimeout(refFill, 1500));
 function citeArgs(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
-  const m=/(^|\s)\/cite[ \t]+(\S[^\n]*?)\s*$/i.exec(v.slice(ls,p)); if (!m) return false;
+  const m=/(^|\s)\/(?:cite|doi)[ \t]+(\S[^\n]*?)\s*$/i.exec(v.slice(ls,p)); if (!m) return false;
   const id=citeId(m[2]);
   if (!id) { status('THAT IS NOT A DOI OR ARXIV LINK'); return true; }
   const a=ls+v.slice(ls, ls+m.index+m[1].length).replace(/\s+$/,'').length, before=v.slice(ls,a).trim();
@@ -943,7 +943,8 @@ const SLASH={
   stopwatch:{help:'start / stop a stopwatch', run:()=>timeCmd('STOPWATCH','')},
   strike:{help:'strike through text (again ends it)', run:()=>wrap('~~')},
   math:{help:'maths between $ signs, e.g. $x^2$ (again ends it)', run:()=>wrap('$')},
-  cite:{help:'/cite and a DOI or arXiv link, then ENTER', run:()=>ins('/cite ')},
+  cite:{help:'/cite DOI, then ENTER (arXiv links too)', run:()=>ins('/cite ')},
+  doi:{help:'/doi DOI, then ENTER (same as /cite)', run:()=>ins('/doi ')},
   timers:{help:'what is running (/timers off)', run:()=>timeCmd('TIMERS','')},
   timeme:{help:'time spent writing today (/timeme off)', run:()=>timeCmd('TIMEME','')},
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
@@ -1801,10 +1802,11 @@ const HELP=['FOURNAL HELP','',
  '                   /endstrike, ends it',
  '  /underline       __Underlined__ text (or Ctrl+U). Again ends it',
  '                   Any style also ends with ENTER, or SPACE then BACKSPACE',
- '  $x^2$            Maths: text between $ signs shows as a formula. Put the',
+ '  $E=mc^2$         Maths: text between $ signs shows as a formula. Put the',
  '                   cursor in it to see the source. /math starts one',
- '  /cite 10.1038/.. A reference line from a DOI or arXiv link: authors, year,',
- '                   title. CITES lists every paper you cited',
+ '  /cite DOI        A reference line from a paper\'s DOI: authors, year, title.',
+ '                   e.g. /cite 10.1038/nature14539 (arXiv links work too;',
+ '                   /doi is the same). CITES lists every paper you cited',
  '  /tag             Start a #tag',
  '  /label work      Label this paragraph #work (a label on its own line labels the day)',
  '  /time  /date     Insert the time or date',
@@ -2064,7 +2066,7 @@ async function run(v){
       if (!r.ks.includes(k)) r.ks.push(k); if (m[1].length>r.t.length) r.t=m[1]; refs.set(id, r);
     }
     const rows=[...refs.values()]; lastDir=rows.map(r=>r.ks[0]);
-    if (!rows.length) return show(reflow([' No citations yet.','',' While writing, type /cite and a DOI or an arXiv link, then ENTER:','','   /cite 10.1038/nature14539','   /cite arxiv.org/abs/1706.03762','',' A dim reference line with authors, year and title goes into your page.'], screenCols()-1));
+    if (!rows.length) return show(reflow([' No citations yet.','',' While writing, type /cite and a DOI (or an arXiv link), then ENTER:','','   /cite 10.1038/nature14539','   /cite arxiv.org/abs/1706.03762','',' A dim reference line with authors, year and title goes into your page.'], screenCols()-1));
     const W=screenCols()-1, nw=String(rows.length).length, L=[' Papers you cited ('+rows.length+')',''];
     const where=k=>(isShort(k)?'short ':'')+kDay(k)+(isShort(k)?' '+kTime(k):'');
     rows.forEach((r,i)=>{
