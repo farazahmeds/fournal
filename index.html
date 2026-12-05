@@ -504,7 +504,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [7,'/underline', ['/underline (or Ctrl+U) underlines what you type next; /underline again ends it.']],
+ [7,'/underline', ['/underline (or Ctrl+U) underlines what you type next. To stop any style, press','SPACE then BACKSPACE, or ENTER, or type the command again.']],
  [6,'/strike, /italic and /numbers', ['/strike crosses text out and /italic slants it; type the same command again','(or /endstrike) to stop. Ctrl+I and Ctrl+Shift+X work too. /numbers starts a','1. 2. 3. list: ENTER adds the next number, ENTER twice ends it.']],
  [5,'undo for everything (Ctrl+Z)', ['Ctrl+Z undoes every change, including CLS, tables, /center, bullets and','labels. Ctrl+Y or Ctrl+Shift+Z redoes. Each entry and short keeps its own','undo history while the tab is open.']],
  [4,'shorts (/short)', ['/short opens a short: the day blurs and only the short shows. /end goes back.','Each short is saved on its own, never into the day. SHORTS lists them;','FIND and labels search them too.']],
@@ -798,6 +798,19 @@ function stepOut(m){
   else ta.setSelectionRange(p+m.length, p+m.length);
   repaint(); return true;
 }
+/* Space then Backspace at the end of a style ends it: the space goes and the
+   cursor steps out ("__done |__" becomes "__done__|"). An empty style just goes. */
+function backOut(){
+  const v=ta.value, p=ta.selectionStart; if (p!==ta.selectionEnd || v[p-1]!==' ') return false;
+  for (const m of ['__','~~','**','*']){
+    if (!v.startsWith(m,p) || (m==='*' && v[p+1]==='*') || !openMark(m)) continue;
+    if (v.slice(p-1-m.length,p-1)===m) { ta.setSelectionRange(p-1-m.length, p+m.length); document.execCommand('delete'); }
+    else { ta.setSelectionRange(p-1, p+m.length); ins(m); }
+    repaint(); return true;
+  }
+  return false;
+}
+let prevKeyDown='';
 function closeMarks(){ let n=0; while (n++<4 && ['__','~~','**','*'].some(stepOut)); }
 function wrap(m){
   if (stepOut(m)) return;
@@ -1119,6 +1132,8 @@ ta.addEventListener('keydown', e => {
   if ((e.ctrlKey||e.metaKey) && !e.altKey && (e.key.toLowerCase()==='z' || (e.key.toLowerCase()==='y' && !e.metaKey))) { e.preventDefault(); histMove(e.key.toLowerCase()==='z' && !e.shiftKey); return; }
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
+  const prevKey=prevKeyDown; prevKeyDown=e.key;
+  if (e.key==='Backspace' && prevKey===' ' && !e.ctrlKey && !e.metaKey && !e.altKey && backOut()) { e.preventDefault(); return; }
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
   if (e.key==='Enter' && !e.shiftKey && (timeArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
@@ -1336,6 +1351,7 @@ const HELP=['FOURNAL HELP','',
  '  /strike          ~~Strike through~~ (or Ctrl+Shift+X). /strike again, or',
  '                   /endstrike, ends it',
  '  /underline       __Underlined__ text (or Ctrl+U). Again ends it',
+ '                   Any style also ends with ENTER, or SPACE then BACKSPACE',
  '  /tag             Start a #tag',
  '  /label work      Label this paragraph #work (a label on its own line labels the day)',
  '  /time  /date     Insert the time or date',
