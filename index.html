@@ -57,6 +57,11 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
 #mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .um{color:transparent;text-shadow:none} #mir .cur.um{color:transparent} #mir .tag{color:#000;background:var(--dim)}
 .chip{color:#000;cursor:pointer}
+/* maths ($x^2$): the source stays in the text, drawn invisibly; the formula is laid over its cells */
+#mir .mx{position:relative}
+#mir .mx>.ms{color:transparent;text-shadow:none}
+#mir .mr{position:absolute;left:0;top:50%;white-space:nowrap;transform:translateY(-50%);transform-origin:0 50%}
+#mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
@@ -657,6 +662,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [11,'maths and /cite', ['Text between $ signs shows as a formula: $E=mc^2$. Put the cursor in it to see','and edit the source; /math starts one. /cite and a DOI or arXiv link adds a dim','reference line with authors, year and title. CITES lists every paper you cited.']],
  [10,'/prompt: ask Claude with your own key', ['/prompt and a question asks Claude, using your own Anthropic API key (add it','with KEY sk-ant-...). Only the words after /prompt are sent, never your','entries. KEEP puts the answer in your entry; ESC drops it.']],
  [9,'stays unlocked on your device', ['Fournal now opens straight onto today on your own device, with no password.','LOCK locks it until the password is typed again; SIGNOUT signs out. AUTOLOCK 15','locks by itself after 15 quiet minutes. Shared computer? REMEMBER OFF.']],
  [8,'install it as an app (INSTALL)', ['Fournal can be installed on your phone or computer and opens with no','connection. Writing done offline syncs once you are back online. Type INSTALL.']],
@@ -696,6 +702,7 @@ async function openEntry(k, pre){
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (isShort(k)) $('behind').scrollTop=1e9;
   if (e && e.push){ dirty=true; flush(); }
+  refFill();
 }
 /* /short: a separate little piece of writing, saved on its own, never into the day */
 async function startShort(){
@@ -749,7 +756,7 @@ const CHIPS=['#6f9fd0','#7fbf86','#d0b060','#d08a8f','#a593d6','#6fc0bf','#d0956
 const chipColor=t=>{ let h=0; for (const ch of t.toLowerCase()) h=(h*31+ch.codePointAt(0))>>>0; return CHIPS[h%CHIPS.length]; };
 const TAG_RX=/(^|[\s(])(#[\p{L}\p{N}_-]+)/gmu;
 const htm=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──)$|([┌┐└┘├┤┬┴┼─│]+)/gmu;
+const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|\[ref\] .*)$|([┌┐└┘├┤┬┴┼─│]+)|(?<![\\$\p{L}\p{N}])\$\$([^$\n]+?)\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])([^$\n]*?[^\s$\\])\$(?![\p{N}$])/gmu;
 /* underline markers (__) would read as stray lines, so they are kept as blank cells */
 function segs(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
@@ -761,6 +768,7 @@ function segs(v){
     else if (m[4]) { push(v.slice(i,m.index),''); push('~~','mk'); push(m[5],'s'); push('~~','mk'); i=m.index+m[0].length; }
     else if (m[6]) { push(v.slice(i,m.index),''); push('__','um'); push(m[6],'u'); push('__','um'); i=m.index+m[0].length; }
     else if (m[7]!==undefined) { push(v.slice(i,m.index),''); push('*','mk'); push(m[7],'i'); push('*','mk'); i=m.index+m[0].length; }
+    else if (m[12]!==undefined || m[13]!==undefined) { push(v.slice(i,m.index),''); push(m[0],'math'); i=m.index+m[0].length; }
     else { const st=m.index+m[8].length; push(v.slice(i,st),''); push(m[9],'tag'); i=st+m[9].length; }
   }
   push(v.slice(i),''); return out;
@@ -784,20 +792,140 @@ function paint(){
     }
     parts=outp;
   }
-  for (const [t,c] of parts){
-    if (/\btag\b/.test(c||'') && (t[0]==='#' || !tagNow)) tagNow=t;
+  const emit=(t,c)=>{
     if (!done && p>=off && p<off+t.length){
       const k=p-off, ch=t[k]; add(t.slice(0,k),c);
       if (ch==='\n') { caret(' ',c); add(t.slice(k),c); } else { caret(ch,c); add(t.slice(k+1),c); }
       done=true;
     } else add(t,c);
     off+=t.length;
+  };
+  for (const [t,c] of parts){
+    if (/\btag\b/.test(c||'') && (t[0]==='#' || !tagNow)) tagNow=t;
+    if (/\bmath\b/.test(c||'')) {
+      /* a formula shows as maths, until the cursor is in it or right beside it */
+      const cc=c.replace(/\s*\bmath\b/,'').trim(), near=!done && p>=off && p<=off+t.length, h=near ? null : mathHtml(t);
+      if (h) { const e=document.createElement('span'), s=document.createElement('span'), r=document.createElement('span');
+        e.className=('mx '+cc).trim(); s.className='ms'; s.textContent=t; r.className='mr'; r.innerHTML=h; e.append(s,r); frag.append(e); off+=t.length; continue; }
+      const d=t.startsWith('$$')?2:1, mk=(cc+' mk').trim();
+      emit(t.slice(0,d),mk); emit(t.slice(d,t.length-d),cc); emit(t.slice(t.length-d),mk); continue;
+    }
+    emit(t,c);
   }
   if (!done) caret(' ','');
-  frag.append('\n'); mir.replaceChildren(frag);
+  frag.append('\n'); mir.replaceChildren(frag); fitMath();
   if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(cleanTop||0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
   mir.scrollTop=ta.scrollTop;
   slashHint();
+}
+
+/* ---------- maths: $E=mc^2$ ----------
+   The text keeps the plain source, so EXPORT, FIND and backups see exactly
+   what you typed. On screen KaTeX (kept on this site, so it works offline)
+   draws the formula over the source's own cells. With the cursor in or
+   right beside it, the source shows, with dim $ signs, to edit. */
+const MATHC=new Map(); let kxLoad=0;
+function loadKatex(){
+  if (kxLoad) return; kxLoad=1;
+  const l=document.createElement('link'); l.rel='stylesheet'; l.href='/vendor/katex/katex.min.css'; l.onload=repaint; document.head.append(l);
+  const s=document.createElement('script'); s.src='/vendor/katex/katex.min.js';
+  s.onload=()=>{ MATHC.clear(); repaint(); };
+  s.onerror=()=>{ s.remove(); setTimeout(()=>{ kxLoad=0; }, 30000); };
+  document.head.append(s);
+}
+function mathHtml(t){
+  if (!window.katex) { loadKatex(); return null; }
+  if (MATHC.has(t)) return MATHC.get(t);
+  const d=t.startsWith('$$'), src=t.slice(d?2:1, d?-2:-1); let h=null;
+  try { h=katex.renderToString((d?'\\displaystyle ':'')+src, {throwOnError:true, output:'html', strict:'ignore', trust:false, maxSize:10, maxExpand:200}); } catch(e){}
+  if (MATHC.size>400) MATHC.clear();
+  MATHC.set(t, h); return h;
+}
+/* shrink a tall or wide formula to sit in its line; one that would get too
+   small, or that wraps onto two lines, shows as its source instead */
+function fitMath(){
+  const ms=mir.querySelectorAll('.mx'); if (!ms.length) return;
+  const lh=parseFloat(getComputedStyle(mir).fontSize)||16;
+  for (const e of ms){
+    const r=e.lastChild, rs=e.getClientRects(), w=r.offsetWidth, h=r.offsetHeight;
+    const s = rs.length===1 && w && h ? Math.min(1, rs[0].width/w, lh*1.45/h) : 0;
+    if (s<.5) { r.remove(); e.firstChild.className=''; continue; }
+    if (s<1) r.style.transform='translateY(-50%) scale('+s.toFixed(3)+')';
+  }
+}
+if (document.fonts) document.fonts.addEventListener('loadingdone', ()=>repaint());
+
+/* ---------- /cite: a reference line from a DOI or arXiv link ----------
+   Only the identifier is sent, from this browser straight to Crossref (most
+   journals) or DataCite (arXiv and data sets), the public catalogues of
+   papers. Nothing goes through Fournal. Offline, the line is kept as just
+   the id and fills itself in when you are back online. */
+const REF_PEND=/^\[ref\] ((?:doi|arXiv):\S+)[ \t]*$/gm;
+const citeBusy=new Set(), citeMiss=new Set();
+function citeId(s){
+  s=String(s||'').trim(); try { s=decodeURIComponent(s); } catch(e){}
+  s=s.replace(/[)\].,;>"']+$/,'');
+  let m=/arxiv(?:\.org\/(?:abs|pdf)\/|:)\s*([a-z-]+(?:\.[a-z]{2})?\/\d{7}|\d{4}\.\d{4,5})/i.exec(s) || /^(\d{4}\.\d{4,5})(?:v\d+)?$/.exec(s);
+  if (m) return 'arXiv:'+m[1];
+  if ((m=/10\.48550\/arxiv\.([^\s?#]+)/i.exec(s))) return 'arXiv:'+m[1].replace(/v\d+$/,'');
+  if ((m=/(10\.\d{4,9}\/[^\s?#]+)/.exec(s))) return 'doi:'+m[1].replace(/\.pdf$/i,'');
+  return null;
+}
+async function citeLookup(id){
+  const ax=id.startsWith('arXiv:'), doi=ax ? '10.48550/arXiv.'+id.slice(6) : id.slice(4), path=doi.split('/').map(encodeURIComponent).join('/');
+  const get=async url=>{ const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(), 12000);
+    try { return await fetch(url, {signal:ctl.signal, headers:{Accept:'application/json'}}); } catch(e){ throw new Error('offline'); } finally { clearTimeout(t); } };
+  let title='', names=[], year='', r;
+  if (!ax) {
+    r=await get('https://api.crossref.org/works/'+path);
+    if (r.ok) { const w=(await r.json()).message||{}; title=(w.title||[])[0]||'';
+      names=(w.author||w.editor||[]).map(a=>a.family||a.name||'').filter(Boolean);
+      const dp=(w.issued||w.published||w.created||{})['date-parts']; year=dp&&dp[0]&&dp[0][0]||''; }
+  }
+  if (!title) {
+    r=await get('https://api.datacite.org/dois/'+path);
+    if (r.ok) { const a=((await r.json()).data||{}).attributes||{}; title=((a.titles||[])[0]||{}).title||'';
+      names=(a.creators||[]).map(c=>c.familyName||String(c.name||'').split(',')[0]).filter(Boolean); year=a.publicationYear||''; }
+  }
+  if (!title) return null;
+  title=title.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().replace(/\.$/,'');
+  const who = names.length>2 ? names[0]+' et al.' : names.join(' & ');
+  return [who, year ? '('+year+')' : '', title+'.', id].filter(Boolean).join(' ');
+}
+/* swap one line for another, keeping the cursor where it was */
+function lineSwap(a, b){
+  const m=new RegExp('^'+esc(a)+'[ \\t]*$','m').exec(ta.value); if (!m) return false;
+  const s=m.index, e=s+m[0].length, d=b.length-(e-s), A=ta.selectionStart, B=ta.selectionEnd, fix=x=> x>=e ? x+d : x>s ? s+b.length : x;
+  if (document.activeElement===ta) { ta.setSelectionRange(s,e); ins(b); }
+  else setText(ta.value.slice(0,s)+b+ta.value.slice(e));
+  ta.setSelectionRange(fix(A),fix(B)); repaint(); return true;
+}
+async function refFill(){
+  if (!cur || !navigator.onLine) return;
+  const k=cur, ids=new Set([...ta.value.matchAll(REF_PEND)].map(m=>m[1]).filter(id=>!citeBusy.has(id) && !citeMiss.has(id)));
+  for (const id of ids){
+    citeBusy.add(id); let line=null, why='';
+    try { line=await citeLookup(id); } catch(e){ why=e.message; }
+    citeBusy.delete(id);
+    if (k!==cur) return;
+    if (line) { lineSwap('[ref] '+id, '[ref] '+line); status('CITED'); }
+    else if (why==='offline') status('OFFLINE: THE REFERENCE FILLS IN WHEN YOU ARE BACK ONLINE');
+    else { citeMiss.add(id); status('NO DETAILS FOUND FOR '+id.toUpperCase()); }
+  }
+}
+addEventListener('online', ()=>setTimeout(refFill, 1500));
+function citeArgs(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
+  const m=/(^|\s)\/cite[ \t]+(\S[^\n]*?)\s*$/i.exec(v.slice(ls,p)); if (!m) return false;
+  const id=citeId(m[2]);
+  if (!id) { status('THAT IS NOT A DOI OR ARXIV LINK'); return true; }
+  const a=ls+v.slice(ls, ls+m.index+m[1].length).replace(/\s+$/,'').length, before=v.slice(ls,a).trim();
+  ta.setSelectionRange(a, p); document.execCommand('delete');
+  const q=ta.selectionStart, nl=ta.value[q]==='\n';
+  ins((before?'\n':'')+'[ref] '+id+(nl?'':'\n')); if (nl) ta.setSelectionRange(q+(before?1:0)+6+id.length+1, q+(before?1:0)+6+id.length+1);
+  status(navigator.onLine ? 'LOOKING UP '+id.toUpperCase()+'...' : 'OFFLINE: THE REFERENCE FILLS IN WHEN YOU ARE BACK ONLINE');
+  refFill(); return true;
 }
 
 /* ---------- slash commands while writing ---------- */
@@ -814,6 +942,8 @@ const SLASH={
   underline:{help:'underline text (again ends it)', run:()=>wrap('__')},
   stopwatch:{help:'start / stop a stopwatch', run:()=>timeCmd('STOPWATCH','')},
   strike:{help:'strike through text (again ends it)', run:()=>wrap('~~')},
+  math:{help:'maths between $ signs, e.g. $x^2$ (again ends it)', run:()=>wrap('$')},
+  cite:{help:'/cite and a DOI or arXiv link, then ENTER', run:()=>ins('/cite ')},
   timers:{help:'what is running (/timers off)', run:()=>timeCmd('TIMERS','')},
   timeme:{help:'time spent writing today (/timeme off)', run:()=>timeCmd('TIMEME','')},
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
@@ -963,7 +1093,7 @@ function stepOut(m){
    cursor steps out ("__done |__" becomes "__done__|"). An empty style just goes. */
 function backOut(){
   const v=ta.value, p=ta.selectionStart; if (p!==ta.selectionEnd || v[p-1]!==' ') return false;
-  for (const m of ['__','~~','**','*']){
+  for (const m of ['__','~~','**','*','$']){
     if (!v.startsWith(m,p) || (m==='*' && v[p+1]==='*') || !openMark(m)) continue;
     if (v.slice(p-1-m.length,p-1)===m) { ta.setSelectionRange(p-1-m.length, p+m.length); document.execCommand('delete'); }
     else { ta.setSelectionRange(p-1, p+m.length); ins(m); }
@@ -972,7 +1102,7 @@ function backOut(){
   return false;
 }
 let prevKeyDown='';
-function closeMarks(){ let n=0; while (n++<4 && ['__','~~','**','*'].some(stepOut)); }
+function closeMarks(){ let n=0; while (n++<4 && ['__','~~','**','*','$'].some(stepOut)); }
 function wrap(m){
   if (stepOut(m)) return;
   const a=ta.selectionStart, b=ta.selectionEnd, sel=ta.value.slice(a,b);
@@ -1397,7 +1527,7 @@ ta.addEventListener('keydown', e => {
   const prevKey=prevKeyDown; prevKeyDown=e.key;
   if (e.key==='Backspace' && prevKey===' ' && !e.ctrlKey && !e.metaKey && !e.altKey && backOut()) { e.preventDefault(); return; }
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
-  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || promptArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || promptArgs() || citeArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
@@ -1551,6 +1681,13 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
   "  in this browser only, encrypted like your entries, and never synced.",
   "  Anthropic bills your key. KEY OFF forgets it.",
   "",
+ "What does /cite send, and to whom?",
+ "  Only the DOI or arXiv number you type after /cite. Your browser asks",
+ "  Crossref or DataCite, the public catalogues of research papers, for",
+ "  its title, authors and year. Nothing else is sent, and nothing goes",
+ "  through Fournal. The reference line it adds is encrypted like the",
+ "  rest of your page.",
+ "",
  "Any ads, trackers or AI training?",
  "  No ads, no tracking cookies, no analytics. Your writing is never used",
  "  for anything, and it couldn't be: it can't be read.",
@@ -1651,6 +1788,7 @@ const HELP=['FOURNAL HELP','',
  '  FAQ              How your privacy works',
  '  ABOUT            Why Fournal exists, and how to get in touch',
  '  INSTALL          Install Fournal as an app; it then opens offline too',
+ '  CITES            Every paper you cited with /cite; OPEN 2 opens where',
  '  KEY sk-ant-...   Add your own Anthropic API key for /prompt (KEY OFF forgets it)',
  '  PROMPT question  Ask Claude; KEEP puts the answer in your entry',
  '  WHATSNEW         Recent additions',
@@ -1663,6 +1801,10 @@ const HELP=['FOURNAL HELP','',
  '                   /endstrike, ends it',
  '  /underline       __Underlined__ text (or Ctrl+U). Again ends it',
  '                   Any style also ends with ENTER, or SPACE then BACKSPACE',
+ '  $x^2$            Maths: text between $ signs shows as a formula. Put the',
+ '                   cursor in it to see the source. /math starts one',
+ '  /cite 10.1038/.. A reference line from a DOI or arXiv link: authors, year,',
+ '                   title. CITES lists every paper you cited',
  '  /tag             Start a #tag',
  '  /label work      Label this paragraph #work (a label on its own line labels the day)',
  '  /time  /date     Insert the time or date',
@@ -1912,6 +2054,25 @@ async function run(v){
     }
     L.push(sep('└','┴','┘'));
     L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now   * = starred', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing.');
+    return show(L);
+  }
+  if (c==='CITES'||c==='REFS'||c==='CITATIONS'||c==='PAPERS'){
+    show(['Reading...']);
+    const refs=new Map();
+    for (const [k,t] of await allItems()) for (const m of t.matchAll(/^\[ref\] (.+?)[ \t]*$/gm)) {
+      const id=((/((?:doi|arXiv):\S+)$/.exec(m[1])||[])[1]||m[1]).toLowerCase(), r=refs.get(id)||{t:m[1], ks:[]};
+      if (!r.ks.includes(k)) r.ks.push(k); if (m[1].length>r.t.length) r.t=m[1]; refs.set(id, r);
+    }
+    const rows=[...refs.values()]; lastDir=rows.map(r=>r.ks[0]);
+    if (!rows.length) return show(reflow([' No citations yet.','',' While writing, type /cite and a DOI or an arXiv link, then ENTER:','','   /cite 10.1038/nature14539','   /cite arxiv.org/abs/1706.03762','',' A dim reference line with authors, year and title goes into your page.'], screenCols()-1));
+    const W=screenCols()-1, nw=String(rows.length).length, L=[' Papers you cited ('+rows.length+')',''];
+    const where=k=>(isShort(k)?'short ':'')+kDay(k)+(isShort(k)?' '+kTime(k):'');
+    rows.forEach((r,i)=>{
+      const hang=' '.repeat(nw+3); let ln=' '+String(i+1).padStart(nw)+'  ';
+      for (const w of r.t.split(' ')) { if (ln.trim() && ln.length+1+w.length>W && ln.length>hang.length) { L.push(ln); ln=hang+w; } else ln+=(/\s$/.test(ln)?'':' ')+w; }
+      L.push(ln, hang+'cited '+r.ks.slice(0,3).map(where).join(', ')+(r.ks.length>3?' and '+(r.ks.length-3)+' more':''), '');
+    });
+    L.push(' Type OPEN and a number to open the page where you last cited it.');
     return show(L);
   }
   if (c==='FIND'||c==='SEARCH'||c==='GREP'){

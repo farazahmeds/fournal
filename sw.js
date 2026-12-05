@@ -7,7 +7,10 @@
    encrypted, in the page's own storage. */
 const CACHE = 'fournal-app';
 const CORE = ['/', '/config.js', '/vendor/supabase.js', '/fonts/WebPlus_IBM_VGA_8x16.woff',
-  '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-180.png'];
+  '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-180.png',
+  /* maths (KaTeX), so formulas still draw offline; rarer fonts are kept once used */
+  '/vendor/katex/katex.min.js', '/vendor/katex/katex.min.css',
+  '/vendor/katex/fonts/KaTeX_Main-Regular.woff2', '/vendor/katex/fonts/KaTeX_Main-Italic.woff2', '/vendor/katex/fonts/KaTeX_Main-Bold.woff2', '/vendor/katex/fonts/KaTeX_Math-Italic.woff2', '/vendor/katex/fonts/KaTeX_AMS-Regular.woff2', '/vendor/katex/fonts/KaTeX_Size1-Regular.woff2', '/vendor/katex/fonts/KaTeX_Size2-Regular.woff2', '/vendor/katex/fonts/KaTeX_Size3-Regular.woff2', '/vendor/katex/fonts/KaTeX_Size4-Regular.woff2'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
