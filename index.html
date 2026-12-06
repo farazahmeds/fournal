@@ -43,9 +43,7 @@ body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',u
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
 #ta,#mir,#out{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
 #ta::-webkit-scrollbar,#mir::-webkit-scrollbar{display:none}
-/* PAGES ON: a dashed rule above the line where a 250-word page starts; PAGE 2/3 under the text */
-#mir .pb{position:relative}
-#mir .pb::before{content:'';position:absolute;left:0;top:-.08em;width:200vw;border-top:1px dashed var(--dim);pointer-events:none}
+/* PAGES ON: just the page you are on, [2], dim at the bottom right */
 #pgn{flex:none;align-self:flex-end;color:var(--dim);margin:.25em 0 .1em;white-space:nowrap}
 html.short #pgn,.page:has(#out:not([hidden]))+#pgn{visibility:hidden}
 /* long screens (FAQ, DIR, STATS...) show a thin DOS-style scroll bar on the right */
@@ -669,7 +667,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [12,'pages (PAGES ON, /page)', ['PAGES ON splits your writing into pages of 250 words, the same on every','device: a dashed line where a page ends, PAGE 2/3 under the text. /page','(or CLS, with pages on) starts a new one. STATS now counts pages too.']],
+ [12,'pages (PAGES ON, /page)', ['PAGES ON splits your writing into pages of 250 words, the same on every','device. A dim [2] at the bottom right says which page you are on. /page','(or CLS, with pages on) starts a new one. STATS now counts pages too.']],
  [11,'maths and /cite', ['Text between $ signs shows as a formula: $E=mc^2$. Put the cursor in it to see','and edit the source; /math starts one. /cite and a DOI or arXiv link adds a dim','reference line with authors, year and title. CITES lists every paper you cited.']],
  [10,'/prompt: ask Claude with your own key', ['/prompt and a question asks Claude, using your own Anthropic API key (add it','with KEY sk-ant-...). Only the words after /prompt are sent, never your','entries. KEEP puts the answer in your entry; ESC drops it.']],
  [9,'stays unlocked on your device', ['Fournal now opens straight onto today on your own device, with no password.','LOCK locks it until the password is typed again; SIGNOUT signs out. AUTOLOCK 15','locks by itself after 15 quiet minutes. Shared computer? REMEMBER OFF.']],
@@ -771,7 +769,7 @@ function segs(v){
   const push=(t,c)=>{ if (t) out.push([t,c]); };
   while ((m=MARK.exec(v))){
     if (m[11]) { push(v.slice(i,m.index),''); push(m[11],'mk'); i=m.index+m[11].length; }
-    else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : 'mk'); i=m.index+m[10].length; }
+    else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : m[10]===PG_LINE ? 'um' : 'mk'); i=m.index+m[10].length; }
     else if (m[1]) { push(v.slice(i,m.index),''); push('**','mk'); push(m[2],'b'); push('**','mk'); i=m.index+m[0].length; }
     else if (m[4]) { push(v.slice(i,m.index),''); push('~~','mk'); push(m[5],'s'); push('~~','mk'); i=m.index+m[0].length; }
     else if (m[6]) { push(v.slice(i,m.index),''); push('__','um'); push(m[6],'u'); push('__','um'); i=m.index+m[0].length; }
@@ -800,7 +798,7 @@ function paint(){
     }
     parts=outp;
   }
-  if (pagesOn) { const pm=pageMap(v); if (pm.auto.length) parts=cutAt(parts, pm.auto); pageCount(pm, p); }
+  if (pagesOn) pageCount(pageMap(v), p);
   const emit=(t,c)=>{
     if (!done && p>=off && p<off+t.length){
       const k=p-off, ch=t[k]; add(t.slice(0,k),c);
@@ -1089,9 +1087,9 @@ function freshScreen(){
 /* ---------- PAGES ----------
    A page is 250 words (a typed manuscript page), counted from the text alone,
    so "3 pages" means the same on a phone and a desktop. /page, PAGE, and CLS
-   with PAGES ON end a page early with a dim ── page ── line kept in the text.
-   PAGES ON draws the breaks and PAGE 2/3 under the text; STATS counts pages
-   either way. */
+   with PAGES ON end a page early with a ── page ── line kept in the text and
+   drawn as blank space. PAGES ON shows [2] at the bottom right for the page
+   you are on; STATS counts pages either way. */
 const PAGE_WORDS=250, PG_LINE='── page ──', PG_RX=/^── page ──$/gm;
 let pagesOn=false;
 function applyPages(on){ pagesOn=!!on; $('pgn').hidden=!pagesOn; try{ localStorage.setItem('fournal:pages', pagesOn?'1':''); }catch(e){} }
@@ -1113,21 +1111,7 @@ function pageMap(v){
 }
 const pagesIn = t => pageMap(t).counts.filter(n=>n>0).length;
 const pageAt = (pm,p) => { let i=0; while (i+1<pm.starts.length && pm.starts[i+1]<=p) i++; return i; };
-function pageCount(pm, p){ const s='PAGE '+(pageAt(pm,p)+1)+'/'+pm.starts.length, e=$('pgn'); if (e.textContent!==s) e.textContent=s; }
-/* split the mirror's pieces so the first letter of each 250-word page can carry the rule */
-function cutAt(parts, at){
-  const res=[]; let o=0, j=0;
-  for (const [t,c] of parts){
-    let s=0;
-    while (j<at.length && at[j]<o+t.length){
-      const k=at[j++]-o; if (k<s || /\bmath\b/.test(c||'')) continue;
-      if (k>s) res.push([t.slice(s,k),c]); res.push([t[k], (c?c+' ':'')+'pb']); s=k+1;
-    }
-    if (s<t.length) res.push([t.slice(s),c]);
-    o+=t.length;
-  }
-  return res;
-}
+function pageCount(pm, p){ const s='['+(pageAt(pm,p)+1)+']', e=$('pgn'); if (e.textContent!==s) e.textContent=s; }
 /* /page: end this page here. At the end of the entry the next page starts on a
    fresh screen, like CLS; an empty page is not ended again. */
 function turnPage(){
@@ -1851,8 +1835,8 @@ const HELP=['FOURNAL HELP','',
  '  BACKUP           Back up to your Google Drive, encrypted (BACKUP ON = daily)',
  '  RESTORE          Bring entries back from your Drive backup',
  '  CLS / CLEAR      Fresh screen; your text stays, scroll up to see it',
- '  PAGES ON         Pages of 250 words: a dashed line where one ends, PAGE 2/3',
- '                   under the text (PAGES OFF). PAGE starts a new one',
+ '  PAGES ON         Pages of 250 words; a dim [2] at the bottom right shows the',
+ '                   page you are on (PAGES OFF). PAGE starts a new one',
  '  CURSOR BLOCK     Block cursor █ (CURSOR LINE for the underscore _)',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
@@ -2332,7 +2316,7 @@ async function run(v){
     else if (v) return show(['Usage: PAGES ON or PAGES OFF']);
     const pm=pageMap(ta.value), n=pm.counts.filter(x=>x>0).length;
     return show(reflow([' Pages are '+(pagesOn?'on':'off')+'.'+(v?'':' PAGES '+(pagesOn?'OFF':'ON')+' switches.'),'',
-      ' A page is '+PAGE_WORDS+' words, like a typed manuscript page, so it is the same size on a phone and a computer.'+(pagesOn?' A dashed line shows where a page ends, and PAGE 2/3 under the text says where you are.':' With PAGES ON a dashed line shows where a page ends, and PAGE 2/3 sits under the text.'),'',
+      ' A page is '+PAGE_WORDS+' words, like a typed manuscript page, so it is the same size on a phone and a computer.'+(pagesOn?' A dim [2] at the bottom right says which page you are on.':' With PAGES ON a dim [2] at the bottom right says which page you are on.'),'',
       ' /page (or PAGE here) starts a new page early, on a fresh screen.'+(pagesOn?' CLS and CLEAR do the same.':' With PAGES ON, CLS and CLEAR do the same.'),'',
       ' STATS counts the pages you write each day and month.','',
       ' This '+(isShort(cur)?'short':'day')+' so far: '+n+' page'+(n===1?'':'s')+'.'], screenCols()-1));
