@@ -42,17 +42,31 @@ body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',u
 .rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
 #ta,#mir,#out{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
-#ta::-webkit-scrollbar,#mir::-webkit-scrollbar{display:none}
+/* the page has the same thin, dim scroll bar as FAQ and HELP. The mirror under
+   the text keeps an identical (invisible) bar, so both wrap at the same column */
+#ta,#mir{overflow-x:hidden;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:var(--dim) #000}
+#mir{scrollbar-color:transparent transparent}
+#ta::-webkit-scrollbar,#mir::-webkit-scrollbar{width:10px;background:transparent}
+#ta::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
+#mir::-webkit-scrollbar-thumb{background:transparent}
+/* PAGES ON: a dashed rule above the line where a 250-word page starts; a
+   ── page ── line (from /page or CLS) runs on to the edge; PAGE 2/3 under the text */
+#mir .pb{position:relative}
+#mir .pb::before{content:'';position:absolute;left:0;top:-.08em;width:200vw;border-top:1px dashed var(--dim);pointer-events:none}
+#mir .pgm{position:relative}
+#mir .pgm::after{content:'────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────';position:absolute;left:100%;top:0;white-space:nowrap;color:var(--dim)}
+#pgn{flex:none;align-self:flex-end;color:var(--dim);margin:.25em 0 .1em;white-space:nowrap}
+html.short #pgn,.page:has(#out:not([hidden]))+#pgn{visibility:hidden}
 /* long screens (FAQ, DIR, STATS...) show a thin DOS-style scroll bar on the right */
 #out,#boot{scrollbar-width:thin;scrollbar-color:var(--dim) #000}
 #out{right:auto;width:calc(100vw - max(14px,2.5vw));padding-right:14px;box-sizing:border-box}
 #out::-webkit-scrollbar,#boot::-webkit-scrollbar{width:10px;background:#000}
 #out::-webkit-scrollbar-thumb,#boot::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
-#ta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
+#ta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;border-radius:0}
 #ta::selection{background:rgba(150,150,150,.45);color:transparent}
 body{text-shadow:0 0 var(--glow) var(--fg)}
 .st{text-shadow:none}
-#mir{color:var(--fg);pointer-events:none;overflow:hidden}
+#mir{color:var(--fg);pointer-events:none}
 #mir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
 #mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .um{color:transparent;text-shadow:none} #mir .cur.um{color:transparent} #mir .tag{color:#000;background:var(--dim)}
@@ -114,6 +128,7 @@ html.short #ta{border-color:transparent}
     <div id="mir" aria-hidden="true"></div>
     <pre id="out" hidden></pre>
   </div>
+  <div id="pgn" aria-live="off" hidden></div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span>C:\FOURNAL&gt;<span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
@@ -663,6 +678,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [12,'pages (PAGES ON, /page)', ['PAGES ON splits your writing into pages of 250 words, the same on every','device: a dashed line where a page ends, PAGE 2/3 under the text. /page','(or CLS, with pages on) starts a new one. STATS now counts pages too.']],
  [11,'maths and /cite', ['Text between $ signs shows as a formula: $E=mc^2$. Put the cursor in it to see','and edit the source; /math starts one. /cite and a DOI or arXiv link adds a dim','reference line with authors, year and title. CITES lists every paper you cited.']],
  [10,'/prompt: ask Claude with your own key', ['/prompt and a question asks Claude, using your own Anthropic API key (add it','with KEY sk-ant-...). Only the words after /prompt are sent, never your','entries. KEEP puts the answer in your entry; ESC drops it.']],
  [9,'stays unlocked on your device', ['Fournal now opens straight onto today on your own device, with no password.','LOCK locks it until the password is typed again; SIGNOUT signs out. AUTOLOCK 15','locks by itself after 15 quiet minutes. Shared computer? REMEMBER OFF.']],
@@ -757,14 +773,14 @@ const CHIPS=['#6f9fd0','#7fbf86','#d0b060','#d08a8f','#a593d6','#6fc0bf','#d0956
 const chipColor=t=>{ let h=0; for (const ch of t.toLowerCase()) h=(h*31+ch.codePointAt(0))>>>0; return CHIPS[h%CHIPS.length]; };
 const TAG_RX=/(^|[\s(])(#[\p{L}\p{N}_-]+)/gmu;
 const htm=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|\[ref\] .*)$|([┌┐└┘├┤┬┴┼─│]+)|(?<![\\$\p{L}\p{N}])\$\$([^$\n]+?)\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])([^$\n]*?[^\s$\\])\$(?![\p{N}$])/gmu;
+const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|── page ──|\[ref\] .*)$|([┌┐└┘├┤┬┴┼─│]+)|(?<![\\$\p{L}\p{N}])\$\$([^$\n]+?)\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])([^$\n]*?[^\s$\\])\$(?![\p{N}$])/gmu;
 /* underline markers (__) would read as stray lines, so they are kept as blank cells */
 function segs(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
   const push=(t,c)=>{ if (t) out.push([t,c]); };
   while ((m=MARK.exec(v))){
     if (m[11]) { push(v.slice(i,m.index),''); push(m[11],'mk'); i=m.index+m[11].length; }
-    else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : 'mk'); i=m.index+m[10].length; }
+    else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : m[10]===PG_LINE ? 'mk pgm' : 'mk'); i=m.index+m[10].length; }
     else if (m[1]) { push(v.slice(i,m.index),''); push('**','mk'); push(m[2],'b'); push('**','mk'); i=m.index+m[0].length; }
     else if (m[4]) { push(v.slice(i,m.index),''); push('~~','mk'); push(m[5],'s'); push('~~','mk'); i=m.index+m[0].length; }
     else if (m[6]) { push(v.slice(i,m.index),''); push('__','um'); push(m[6],'u'); push('__','um'); i=m.index+m[0].length; }
@@ -793,6 +809,7 @@ function paint(){
     }
     parts=outp;
   }
+  if (pagesOn) { const pm=pageMap(v); if (pm.auto.length) parts=cutAt(parts, pm.auto); pageCount(pm, p); }
   const emit=(t,c)=>{
     if (!done && p>=off && p<off+t.length){
       const k=p-off, ch=t[k]; add(t.slice(0,k),c);
@@ -951,8 +968,9 @@ const SLASH={
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
-  cls:{help:'clear the screen (text stays)', run:()=>cls()},
-  clear:{help:'clear the screen (text stays)', run:()=>cls()},
+  cls:{help:'clear the screen (text stays)', run:()=>pagesOn?turnPage():cls()},
+  clear:{help:'clear the screen (text stays)', run:()=>pagesOn?turnPage():cls()},
+  page:{help:'start a new page (fresh screen)', run:()=>turnPage()},
   title:{help:'give this day a title', run:()=>setTitle()},
   short:{help:'start a short: a separate piece, saved on its own', run:()=>startShort()},
   end:{help:'finish the short and go back', run:()=>endShort()},
@@ -1070,9 +1088,65 @@ function cls(){
   ta.focus();
   const v=ta.value, p=ta.selectionEnd;
   if (p===v.length && v.trim()) { const e=v.replace(/\s+$/,'').length; if (v.slice(e)!=='\n\n') { ta.setSelectionRange(e,p); ins('\n\n'); } }
+  freshScreen();
+}
+function freshScreen(){
   document.documentElement.classList.add('clean'); paint();
   const cu=mir.querySelector('.cur'); cleanTop = cu ? cu.offsetTop : 0;
   ta.scrollTop=cleanTop; mir.scrollTop=ta.scrollTop; repaint();
+}
+/* ---------- PAGES ----------
+   A page is 250 words (a typed manuscript page), counted from the text alone,
+   so "3 pages" means the same on a phone and a desktop. /page, PAGE, and CLS
+   with PAGES ON end a page early with a dim ── page ── line kept in the text.
+   PAGES ON draws the breaks and PAGE 2/3 under the text; STATS counts pages
+   either way. */
+const PAGE_WORDS=250, PG_LINE='── page ──', PG_RX=/^── page ──$/gm;
+let pagesOn=false;
+function applyPages(on){ pagesOn=!!on; $('pgn').hidden=!pagesOn; try{ localStorage.setItem('fournal:pages', pagesOn?'1':''); }catch(e){} }
+try{ applyPages(localStorage.getItem('fournal:pages')==='1'); }catch(e){}
+/* starts: where each page begins; auto: the 250-word breaks; counts: words per page.
+   Words are counted as words() does: time stamps and table lines are not words. */
+function pageMap(v){
+  v=String(v||''); const brk=[]; let m; PG_RX.lastIndex=0;
+  while ((m=PG_RX.exec(v))) brk.push(m.index+m[0].length);
+  const mask=v.replace(PG_RX, s=>' '.repeat(s.length)).replace(/^── \d\d:\d\d ──$/gm, s=>' '.repeat(s.length)).replace(/[┌┐└┘├┤┬┴┼─│]/g,' ');
+  const starts=[0], auto=[], counts=[0], W=/\S+/g; let bi=0;
+  while ((m=W.exec(mask))){
+    while (bi<brk.length && brk[bi]<=m.index){ starts.push(brk[bi++]); counts.push(0); }
+    if (counts[counts.length-1]===PAGE_WORDS){ starts.push(m.index); auto.push(m.index); counts.push(0); }
+    counts[counts.length-1]++;
+  }
+  while (bi<brk.length){ starts.push(brk[bi++]); counts.push(0); }
+  return {starts, auto, counts};
+}
+const pagesIn = t => pageMap(t).counts.filter(n=>n>0).length;
+const pageAt = (pm,p) => { let i=0; while (i+1<pm.starts.length && pm.starts[i+1]<=p) i++; return i; };
+function pageCount(pm, p){ const s='PAGE '+(pageAt(pm,p)+1)+'/'+pm.starts.length, e=$('pgn'); if (e.textContent!==s) e.textContent=s; }
+/* split the mirror's pieces so the first letter of each 250-word page can carry the rule */
+function cutAt(parts, at){
+  const res=[]; let o=0, j=0;
+  for (const [t,c] of parts){
+    let s=0;
+    while (j<at.length && at[j]<o+t.length){
+      const k=at[j++]-o; if (k<s || /\bmath\b/.test(c||'')) continue;
+      if (k>s) res.push([t.slice(s,k),c]); res.push([t[k], (c?c+' ':'')+'pb']); s=k+1;
+    }
+    if (s<t.length) res.push([t.slice(s),c]);
+    o+=t.length;
+  }
+  return res;
+}
+/* /page: end this page here. At the end of the entry the next page starts on a
+   fresh screen, like CLS; an empty page is not ended again. */
+function turnPage(){
+  ta.focus();
+  const v=ta.value, p=ta.selectionEnd, pm=pageMap(v), i=pageAt(pm,p);
+  if (!pm.counts[i]) { if (p===v.length) freshScreen(); return; }
+  if (p===v.length) { const e=v.replace(/\s+$/,'').length; ta.setSelectionRange(e,p); ins('\n\n'+PG_LINE+'\n'); freshScreen(); return; }
+  const ls=v.lastIndexOf('\n',p-1)+1;
+  ins((p>ls ? '\n' : '')+PG_LINE+(v[p]==='\n' ? '' : '\n'));
+  repaint();
 }
 function uncls(){ cleanTop=null; document.documentElement.classList.remove('clean'); }
 function ins(t){ document.execCommand('insertText', false, t); }
@@ -1775,7 +1849,7 @@ const HELP=['FOURNAL HELP','',
  '  AUTOLOCK 15      Lock after 15 quiet minutes (AUTOLOCK OFF: only LOCK locks)',
  '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
- '  STATS            A plot of the days you wrote, and a few numbers',
+ '  STATS            A plot of the days you wrote, pages, and a few numbers',
  '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
  '  THEN             What you wrote on this date in past months and years',
  '  STAR / STARS     Star this day / list starred days (UNSTAR removes)',
@@ -1786,6 +1860,8 @@ const HELP=['FOURNAL HELP','',
  '  BACKUP           Back up to your Google Drive, encrypted (BACKUP ON = daily)',
  '  RESTORE          Bring entries back from your Drive backup',
  '  CLS / CLEAR      Fresh screen; your text stays, scroll up to see it',
+ '  PAGES ON         Pages of 250 words: a dashed line where one ends, PAGE 2/3',
+ '                   under the text (PAGES OFF). PAGE starts a new one',
  '  CURSOR BLOCK     Block cursor █ (CURSOR LINE for the underscore _)',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file',
@@ -1815,6 +1891,7 @@ const HELP=['FOURNAL HELP','',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
  '  /cls  /clear     Fresh screen (the text stays above)',
+ '  /page            Start a new page on a fresh screen (with PAGES ON, /cls too)',
  '  /title           Give this day a title (shown in DIR)',
  '  /short           Start a short: the day blurs, only the short shows. It saves',
  '                   on its own, never into the day. /end finishes it',
@@ -2012,7 +2089,8 @@ async function run(v){
     const ns=all.filter(([k])=>isShort(k)).length, ne=all.length-ns;
     return show(['Exported '+ne+' entr'+(ne===1?'y':'ies')+(ns?' and '+ns+' short'+(ns===1?'':'s'):'')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
   }
-  if (c==='CLS'||c==='CLEAR') { closeCmd(); cls(); return; }
+  if (c==='CLS'||c==='CLEAR') { closeCmd(); pagesOn?turnPage():cls(); return; }
+  if (c==='PAGE'||c==='NEWPAGE') { closeCmd(); turnPage(); return; }
   if (c==='SHORT'||c==='NEWSHORT') { closeCmd(); return startShort(); }
   if (c==='END') { closeCmd(); return endShort(); }
   if (c==='SHORTS'){
@@ -2174,6 +2252,21 @@ async function run(v){
       ['Busiest month',mName(best[0])+', '+best[1]+' day'+(best[1]===1?'':'s')],['Most often on',WD[bw]],
       ...(top.length?[['Top tags',top.map(([t,k])=>t+' ('+k+')').join('  ')]]:[])];
     L.push('', ...S.map(([a,b])=>'  '+a.padEnd(17)+b));
+    /* pages: 250 words each (see PAGES), counted from the text, so the same on every
+       device. Shorts count too: they are writing done that day. */
+    const pd=new Map(); for (const [k,t] of await allItems()){ const n=pagesIn(t); if (n) pd.set(kDay(k), (pd.get(kDay(k))||0)+n); }
+    if (pd.size){
+      const pm=new Map(); for (const [d,n] of pd) pm.set(d.slice(0,7), (pm.get(d.slice(0,7))||0)+n);
+      const ptot=[...pd.values()].reduce((a,b)=>a+b,0), pbest=[...pd].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?1:-1))[0];
+      const pg=n=>n+' page'+(n===1?'':'s'), tk=today(), thisM=tk.slice(0,7);
+      const P=[['All together',ptot.toLocaleString('en-GB')+'  ('+PAGE_WORDS+' words to a page)'],['Today',String(pd.get(tk)||0)],['This month',String(pm.get(thisM)||0)],
+        ['Average per day',(ptot/pd.size).toFixed(1).replace(/\.0$/,'')+' pages'],['Most in a day',nice(pbest[0])+', '+pg(pbest[1])]];
+      L.push('', ' Pages', '', ...P.map(([a,b])=>'  '+a.padEnd(17)+b));
+      const k0=Math.max(startM, endM-11, ym([...pd.keys()].sort()[0])), pmax=Math.max(1, ...[...pm.values()]), pbw=Math.max(1, Math.min(30, cols-20));
+      L.push('', ' Pages each month', '');
+      for (let m=k0; m<=endM; m++){ const key=Math.floor(m/12)+'-'+pad(m%12+1), n=pm.get(key)||0;
+        L.push('  '+MN[m%12].slice(0,1)+MN[m%12].slice(1).toLowerCase()+' '+Math.floor(m/12)+' '+(n ? '█'.repeat(Math.max(1,Math.round(n/pmax*pbw)))+' '+n : '·')); }
+    }
     return show(L);
   }
   if (c==='LABEL' && a) return run('FIND #'+a.replace(/^#/,''));
@@ -2242,6 +2335,17 @@ async function run(v){
     return show(['Starred '+cur+'. It shows with * in DIR; STARS lists every starred day.','(The star is a #star tag at the end of the entry, so it stays encrypted.)']);
   }
   if (c==='STARS') return run('FIND #star');
+  if (c==='PAGES'||c==='PAGING'){
+    const v=a.toUpperCase();
+    if (v==='ON'||v==='OFF') { applyPages(v==='ON'); repaint(); }
+    else if (v) return show(['Usage: PAGES ON or PAGES OFF']);
+    const pm=pageMap(ta.value), n=pm.counts.filter(x=>x>0).length;
+    return show(reflow([' Pages are '+(pagesOn?'on':'off')+'.'+(v?'':' PAGES '+(pagesOn?'OFF':'ON')+' switches.'),'',
+      ' A page is '+PAGE_WORDS+' words, like a typed manuscript page, so it is the same size on a phone and a computer.'+(pagesOn?' A dashed line shows where a page ends, and PAGE 2/3 under the text says where you are.':' With PAGES ON a dashed line shows where a page ends, and PAGE 2/3 sits under the text.'),'',
+      ' /page (or PAGE here) starts a new page early, on a fresh screen.'+(pagesOn?' CLS and CLEAR do the same.':' With PAGES ON, CLS and CLEAR do the same.'),'',
+      ' STATS counts the pages you write each day and month.','',
+      ' This '+(isShort(cur)?'short':'day')+' so far: '+n+' page'+(n===1?'':'s')+'.'], screenCols()-1));
+  }
   if (c==='FOCUS'){
     const v=a.toUpperCase(); applyFocus(v==='OFF' ? false : v==='ON' ? true : !focusOn); repaint();
     return show(['Focus mode '+(focusOn?'on: the line you are on stays in the middle and other paragraphs dim.':'off.'),'Type FOCUS again to switch.']);

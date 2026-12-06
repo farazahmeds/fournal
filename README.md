@@ -73,7 +73,8 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `/timers` | What is running; `/timers off` stops everything. Timers survive a reload. A soft chime plays only if `SOUND ON` |
 | `SAVER BIRDS` | Screen saver when the journal locks: `BIRDS` (default), `STARS`, `LOGO` or `OFF`. Slow and dim, never shows your writing; any key brings back the password, and it returns after a quiet minute |
 | `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |
-| `STATS` | A small plot of how many days you wrote each month, plus a few plain numbers (words, longest day, busiest month, top tags). Only when you type it. |
+| `STATS` | A small plot of how many days you wrote each month, plus a few plain numbers (words, longest day, busiest month, top tags) and pages written per day and month. Only when you type it. |
+| `PAGES ON` / `PAGES OFF` | Split your writing into pages of 250 words (a typed manuscript page), the same on every device: a dashed line where a page ends and `PAGE 2/3` under the text. `PAGE` starts a new page early. Off by default. |
 | `SIZE 24` | Font size in pixels; `SIZE +` / `SIZE -` step it, `SIZE AUTO` fits the screen again. Remembered in this browser |
 | `THEN` | What you wrote on this date in past months and years |
 | `STAR` / `STARS` | Star the open day (adds a `#star` tag, so it stays encrypted) / list starred days. `UNSTAR` removes it |
@@ -100,7 +101,8 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 - `/bullet` starts a `•` list. Enter starts the next point; Enter on an empty point ends the list.
 - `/numbers` starts a `1.` list. Enter adds the next number; Enter on an empty item ends the list. Any line starting `1. `, `2. ` ... carries on the same way.
 - `/center` and `/right` move the cursor to the middle or the right of a fresh line, like a typewriter tab; what you type then flows normally from there. `/left` goes back to the start of the line. It's just spaces, so it stays plain text.
-- `/cls` or `/clear` gives you a fresh screen, same as `CLS`; the text stays above.
+- `/cls` or `/clear` gives you a fresh screen, same as `CLS`; the text stays above. With `PAGES ON` it also starts a new page.
+- `/page` starts a new page on a fresh screen (a dim `── page ──` line marks the break).
 - Type `/` and the status bar lists matching commands; Enter (or Tab) runs one.
 
 - `/title` gives the day a title (it adds a `# ` line at the top, or jumps to the one that's there). A line starting with `# ` is a heading; the first one is the day's title in `DIR`.
