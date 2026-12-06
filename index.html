@@ -42,19 +42,10 @@ body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',u
 .rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
 #ta,#mir,#out{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
-/* the page has the same thin, dim scroll bar as FAQ and HELP. The mirror under
-   the text keeps an identical (invisible) bar, so both wrap at the same column */
-#ta,#mir{overflow-x:hidden;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:var(--dim) #000}
-#mir{scrollbar-color:transparent transparent}
-#ta::-webkit-scrollbar,#mir::-webkit-scrollbar{width:10px;background:transparent}
-#ta::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
-#mir::-webkit-scrollbar-thumb{background:transparent}
-/* PAGES ON: a dashed rule above the line where a 250-word page starts; a
-   ── page ── line (from /page or CLS) runs on to the edge; PAGE 2/3 under the text */
+#ta::-webkit-scrollbar,#mir::-webkit-scrollbar{display:none}
+/* PAGES ON: a dashed rule above the line where a 250-word page starts; PAGE 2/3 under the text */
 #mir .pb{position:relative}
 #mir .pb::before{content:'';position:absolute;left:0;top:-.08em;width:200vw;border-top:1px dashed var(--dim);pointer-events:none}
-#mir .pgm{position:relative}
-#mir .pgm::after{content:'────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────';position:absolute;left:100%;top:0;white-space:nowrap;color:var(--dim)}
 #pgn{flex:none;align-self:flex-end;color:var(--dim);margin:.25em 0 .1em;white-space:nowrap}
 html.short #pgn,.page:has(#out:not([hidden]))+#pgn{visibility:hidden}
 /* long screens (FAQ, DIR, STATS...) show a thin DOS-style scroll bar on the right */
@@ -62,11 +53,11 @@ html.short #pgn,.page:has(#out:not([hidden]))+#pgn{visibility:hidden}
 #out{right:auto;width:calc(100vw - max(14px,2.5vw));padding-right:14px;box-sizing:border-box}
 #out::-webkit-scrollbar,#boot::-webkit-scrollbar{width:10px;background:#000}
 #out::-webkit-scrollbar-thumb,#boot::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
-#ta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;border-radius:0}
+#ta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
 #ta::selection{background:rgba(150,150,150,.45);color:transparent}
 body{text-shadow:0 0 var(--glow) var(--fg)}
 .st{text-shadow:none}
-#mir{color:var(--fg);pointer-events:none}
+#mir{color:var(--fg);pointer-events:none;overflow:hidden}
 #mir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
 #mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .um{color:transparent;text-shadow:none} #mir .cur.um{color:transparent} #mir .tag{color:#000;background:var(--dim)}
@@ -780,7 +771,7 @@ function segs(v){
   const push=(t,c)=>{ if (t) out.push([t,c]); };
   while ((m=MARK.exec(v))){
     if (m[11]) { push(v.slice(i,m.index),''); push(m[11],'mk'); i=m.index+m[11].length; }
-    else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : m[10]===PG_LINE ? 'mk pgm' : 'mk'); i=m.index+m[10].length; }
+    else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : 'mk'); i=m.index+m[10].length; }
     else if (m[1]) { push(v.slice(i,m.index),''); push('**','mk'); push(m[2],'b'); push('**','mk'); i=m.index+m[0].length; }
     else if (m[4]) { push(v.slice(i,m.index),''); push('~~','mk'); push(m[5],'s'); push('~~','mk'); i=m.index+m[0].length; }
     else if (m[6]) { push(v.slice(i,m.index),''); push('__','um'); push(m[6],'u'); push('__','um'); i=m.index+m[0].length; }
