@@ -219,21 +219,31 @@ const isNet = e => !e || e.status===0 || /fetch|network|timed? ?out/i.test(Strin
    derived from their password, in their login's metadata. Without the password
    nobody, including whoever runs the database, can read the entries. */
 let DEK=null;
-const ITER=310000, te=new TextEncoder(), td=new TextDecoder();
+const ITER=600000, te=new TextEncoder(), td=new TextDecoder();
 const b64 = u8 => { let s=''; for (let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
 const rand = n => crypto.getRandomValues(new Uint8Array(n));
 async function kek(pw, salt, iter){
   const base=await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2', salt:unb64(salt), iterations:iter||ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['wrapKey','unwrapKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt:unb64(salt), iterations:iter||310000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['wrapKey','unwrapKey']);
 }
 async function wrapDek(pw, salt, key){
-  const iv=rand(12), w=new Uint8Array(await crypto.subtle.wrapKey('raw', key, await kek(pw,salt), {name:'AES-GCM', iv}));
+  const iv=rand(12), w=new Uint8Array(await crypto.subtle.wrapKey('raw', key, await kek(pw,salt,ITER), {name:'AES-GCM', iv}));
   const out=new Uint8Array(12+w.length); out.set(iv); out.set(w,12); return b64(out);
 }
-async function unwrapDek(pw, salt, wrapped, iter){
+async function unwrapDek(pw, salt, wrapped, iter, extractable){
   const d=unb64(wrapped);
-  return crypto.subtle.unwrapKey('raw', d.subarray(12), await kek(pw,salt,iter), {name:'AES-GCM', iv:d.subarray(0,12)}, {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+  return crypto.subtle.unwrapKey('raw', d.subarray(12), await kek(pw,salt,iter), {name:'AES-GCM', iv:d.subarray(0,12)}, {name:'AES-GCM'}, !!extractable, ['encrypt','decrypt']);
+}
+/* a key wrapped with fewer PBKDF2 rounds than ITER (older journals used
+   310,000) is wrapped again with ITER and a fresh salt after a right password,
+   so guessing passwords against a copy of it gets slower. Same DEK, same
+   entries; returns null when nothing needs doing. */
+async function rewrap(pw, salt, wrapped, iter){
+  if ((iter||0)>=ITER) return null;
+  const key=await unwrapDek(pw, salt, wrapped, iter, true);
+  const s2=b64(rand(16));
+  return {salt:s2, wrapped:await wrapDek(pw, s2, key), iter:ITER};
 }
 async function enc(text){
   if (!DEK) return text;
@@ -249,10 +259,14 @@ async function dec(s){
 /* set up or open this person's key at login */
 async function openKey(user, pw){
   const md=(user && user.user_metadata)||{};
-  let salt=md.fk_salt, wrapped=md.fk_wrapped, iter=md.fk_iter||ITER;
+  let salt=md.fk_salt, wrapped=md.fk_wrapped, iter=md.fk_iter||310000;
   if (salt && wrapped) {
     try { DEK = await unwrapDek(pw, salt, wrapped, iter); }
     catch(e){ throw new Error('Your journal key does not match this password (was the password reset?).'); }
+    try {
+      const n=await rewrap(pw, salt, wrapped, iter);
+      if (n) { const {error}=await sb.auth.updateUser({data:{fk_salt:n.salt, fk_wrapped:n.wrapped, fk_iter:n.iter, fk_v:1}}); if (!error) ({salt, wrapped, iter}=n); }
+    } catch(e){}
   } else {
     const key=await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
     salt=b64(rand(16)); wrapped=await wrapDek(pw, salt, key); iter=ITER;
@@ -553,6 +567,24 @@ async function hash(pw,salt){
 }
 const newSalt = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 
+/* ---------- wrong passwords ----------
+   After 5 wrong passwords in a row for one journal, this browser waits before
+   it checks another one: 1 minute, then 5, 15, 30, and 60 from then on. A
+   right password clears it. Kept in localStorage so reloading does not reset
+   it. The wait is shown once as a plain line, never as a countdown. */
+const FAIL_FREE=5, FAIL_WAIT=[1,5,15,30,60];
+const failId = claim => 'fails:'+(claim ? 'off:local' : localMode ? 'off:'+(offEmail||'local') : email);
+const waitLeft = claim => { const f=gget(failId(claim)); return f && f.until>Date.now() ? f.until-Date.now() : 0; };
+const waitMsg = ms => { const m=Math.ceil(ms/60000); return 'Too many wrong tries. Wait '+m+' min.'; };
+function failed(claim){
+  const f=gget(failId(claim))||{n:0}; f.n++;
+  if (f.n>=FAIL_FREE) f.until=Date.now()+FAIL_WAIT[Math.min(f.n-FAIL_FREE, FAIL_WAIT.length-1)]*60000;
+  gset(failId(claim), f);
+  if (f.until>Date.now()) line(waitMsg(f.until-Date.now()),'dim');
+}
+const passed = claim => { try { localStorage.removeItem('fournal:'+failId(claim)); } catch(e){} };
+function waiting(claim){ const ms=waitLeft(claim); if (!ms) return false; line(waitMsg(ms),'dim'); line(); return true; }
+
 /* ---------- boot prompt ---------- */
 let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 function line(s,cls){ const d=document.createElement('div'); d.textContent=s||' '; if (cls) d.className=cls; log.append(d); boot.scrollTop=1e9; }
@@ -638,12 +670,14 @@ async function localStep(v){
   if (mode==='claim'){
     if (!v){ line(); line('New offline journal for '+offEmail+'.'); return ask('new1','NEW PASSWORD: '); }
     const m=oldLocal(); if (!m) return back();
+    if (waiting(1)) return;
     try {
       if (!m.wrapped && await hash(v,m.salt)!==m.h) throw 0;
       uid='local'; const m2=await openLocalKey(v, m);
       gset('offline:'+offEmail, {uid:'local', ks:m2.ks, wrapped:m2.wrapped, iter:m2.iter, created:m2.created, color:m2.color});
       gset('local:meta', {...m2, claimed:offEmail});
-    } catch(e){ uid=null; DEK=null; line('Access denied.'); line(); return; }
+    } catch(e){ uid=null; DEK=null; line('Access denied.'); failed(1); line(); return; }
+    passed(1);
     line('Done. It now opens with this email.');
     return offIn();
   }
@@ -663,10 +697,13 @@ async function localStep(v){
   if (!v) return back();
   const m=offAcct();
   if (!m) return back();
+  if (waiting()) return;
   try {
     if (m.wrapped) DEK=await unwrapDek(v, m.ks, m.wrapped, m.iter);
     else { if (await hash(v,m.salt)!==m.h) throw 0; uid='local'; await openLocalKey(v, m); }
-  } catch(e){ DEK=null; line('Access denied.'); line(); return; }
+  } catch(e){ DEK=null; line('Access denied.'); failed(); line(); return; }
+  passed();
+  try { const n=m.wrapped && await rewrap(v, m.ks, m.wrapped, m.iter); if (n) offSave({...offAcct(), ks:n.salt, wrapped:n.wrapped, iter:n.iter}); } catch(e){}
   return offIn();
 }
 function offIn(){
@@ -697,20 +734,21 @@ async function cloudStep(v){
     return loggedIn(r.data.user, v);
   }
   if (!v){ email=''; signup=false; line(); line('Switch user.'); emailHint(); return ask('email','EMAIL: '); }
+  if (waiting()) return;
   let r; try { r = await sb.auth.signInWithPassword({email, password:v}); } catch(e){ r={error:e}; }
-  if (!r.error) return loggedIn(r.data.user, v);
+  if (!r.error){ passed(); return loggedIn(r.data.user, v); }
   if (isNet(r.error)) {
     const o=gget('key:'+email);
     if (o) {
       try { DEK = await unwrapDek(v, o.salt, o.wrapped, o.iter); }
-      catch(e){ line('Access denied.'); line(); return; }
-      uid=o.uid; online=false; offPw=v; line('No connection. Writing offline; it syncs by itself once you are back online.'); return unlock();
+      catch(e){ line('Access denied.'); failed(); line(); return; }
+      passed(); uid=o.uid; online=false; offPw=v; line('No connection. Writing offline; it syncs by itself once you are back online.'); return unlock();
     }
     line('No connection, and this device has not logged in before.'); line(); return;
   }
   const msg=String(r.error.message||'');
   if (/confirm/i.test(msg)) line('Confirm your email first (check your inbox), then log in.');
-  else if (/invalid login/i.test(msg)) { line('Access denied: wrong password, or no account for '+email+' yet.'); line('To create one: press Enter on an empty password, then type NEW.'); }
+  else if (/invalid login/i.test(msg)) { line('Access denied: wrong password, or no account for '+email+' yet.'); line('To create one: press Enter on an empty password, then type NEW.'); failed(); }
   else line('Access denied: '+msg);
   line();
 }
@@ -736,6 +774,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [14,'a wait after wrong passwords', ['After 5 wrong passwords in a row, Fournal waits a minute before it checks','another, then longer each time (up to an hour). A right password clears it.','Journal keys are now also stretched 600,000 times, up from 310,000.']],
  [13,'/lock while writing', ['Type /lock in your entry and press ENTER to lock the journal straight away.','The /lock itself is never saved. It works just like LOCK.']],
  [12,'offline journals with an email (OFFLINE)', ['Type OFFLINE at the first screen for a journal that never touches the internet:','an email and password that exist on this device only, encrypted. Several people','can keep one each on the same device. TRY is gone; OFFLINE replaces it.']],
  [11,'maths and /cite', ['Text between $ signs shows as a formula: $E=mc^2$. Put the cursor in it to see','and edit the source; /math starts one. /cite and a DOI or arXiv link adds a dim','reference line with authors, year and title. CITES lists every paper you cited.']],
@@ -1107,7 +1146,7 @@ async function backupNow(){
   for (const [k,t] of await allItems()) entries[k]=await enc(t);
   const km = localMode ? offAcct()||{} : gget('key:'+email)||{};
   const data=JSON.stringify({app:'fournal', v:1, made:new Date().toISOString(), mode:localMode?'local':'account',
-    key:{salt:km.ks||km.salt, wrapped:km.wrapped, iter:km.iter||ITER}, entries});
+    key:{salt:km.ks||km.salt, wrapped:km.wrapped, iter:km.iter||310000}, entries});
   let id=await findBackup();
   if (id) await gFetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media', {method:'PATCH', headers:{'Content-Type':'application/json'}, body:data});
   else {
@@ -1684,7 +1723,7 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  1. When you make an account, your browser makes a random 256-bit key.",
  "     This key encrypts and decrypts your entries (AES-256-GCM).",
  "  2. Your password is stretched into a second key (PBKDF2, SHA-256,",
- "     310,000 rounds, with a random salt). That second key locks the",
+ "     600,000 rounds, with a random salt). That second key locks the",
  "     first one. Only the locked copy is stored with your account.",
  "  3. Each time you save, the entry is encrypted with a fresh random",
  "     nonce. What reaches the server looks like enc1:k3J9xQ...",
