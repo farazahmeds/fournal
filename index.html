@@ -87,6 +87,9 @@ html.short #ta,html.short #mir{top:max(.6em,7%);bottom:max(.6em,9%);left:max(0px
 html.short .page{max-width:none!important}
 html.short #mir{background:#000;box-shadow:0 0 0 1ch #000}
 html.short #ta{border-color:transparent}
+/* the faint "/end to close" sits on the short's bottom frame, like a DOS window label */
+#shend{display:none;position:absolute;pointer-events:none;color:var(--dim);background:#000;padding:0 1ch;line-height:1;white-space:nowrap}
+html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:calc(max(0px,(100% - 72ch)/2) + 2ch)}
 #logo{display:flex;justify-content:space-between;gap:calc(var(--fs) * .5);color:var(--fg);width:min(100%,36ch);height:calc(var(--fs) * 2.55);margin:0 0 1.5em}
 #logo svg{height:100%;width:auto;flex:none}
 #bootin{margin:auto;width:min(100%,36ch);padding:1em 0;overflow-wrap:anywhere}
@@ -113,6 +116,7 @@ html.short #ta{border-color:transparent}
     <pre id="behind" aria-hidden="true" hidden></pre>
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
+    <div id="shend" aria-hidden="true">/end to close</div>
     <pre id="out" hidden></pre>
   </div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
@@ -732,6 +736,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [13,'/lock while writing', ['Type /lock in your entry and press ENTER to lock the journal straight away.','The /lock itself is never saved. It works just like LOCK.']],
  [12,'offline journals with an email (OFFLINE)', ['Type OFFLINE at the first screen for a journal that never touches the internet:','an email and password that exist on this device only, encrypted. Several people','can keep one each on the same device. TRY is gone; OFFLINE replaces it.']],
  [11,'maths and /cite', ['Text between $ signs shows as a formula: $E=mc^2$. Put the cursor in it to see','and edit the source; /math starts one. /cite and a DOI or arXiv link adds a dim','reference line with authors, year and title. CITES lists every paper you cited.']],
  [10,'/prompt: ask Claude with your own key', ['/prompt and a question asks Claude, using your own Anthropic API key (add it','with KEY sk-ant-...). Only the words after /prompt are sent, never your','entries. KEEP puts the answer in your entry; ESC drops it.']],
@@ -1023,6 +1028,7 @@ const SLASH={
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
+  lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
   title:{help:'give this day a title', run:()=>setTitle()},
   short:{help:'start a short: a separate piece, saved on its own', run:()=>startShort()},
   end:{help:'finish the short and go back', run:()=>endShort()},
@@ -1885,6 +1891,7 @@ const HELP=['FOURNAL HELP','',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
  '  /cls  /clear     Fresh screen (the text stays above)',
+ '  /lock            Save and lock now (same as LOCK)',
  '  /title           Give this day a title (shown in DIR)',
  '  /short           Start a short: the day blurs, only the short shows. It saves',
  '                   on its own, never into the day. /end finishes it',
