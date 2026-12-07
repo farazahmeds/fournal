@@ -64,7 +64,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
 #out .gap1{display:block;height:.45em}
-#out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm{text-decoration:underline;text-underline-offset:.15em} #out .hd{cursor:default} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
+#out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm{text-decoration:underline;text-underline-offset:.15em} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -786,7 +786,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [18,'folders for shorts and scratch', ['In DIR, [+] new folder at the bottom of SHORTS or SCRATCH makes a folder. Drag a','short or scratch onto it (on a phone, hold it, then tap the folder). Tap a folder','to see rename and remove; removing one keeps its pages. F2 renames too.']],
+ [18,'folders, and new pages right in DIR', ['In DIR, [+] at the bottom of SHORTS or SCRATCH makes a new one right there, and','the folder sign makes a folder. Drag a page onto a folder (on a phone, hold it,','then tap the folder). Double-click opens a page; F2 or rename renames it.']],
  [17,'SCRATCH pages, and DIR in three trees', ['SCRATCH (or /scratch) opens a blank page that belongs to no day: no date, no','clock, a random name unless you give it a # title. It saves like everything else.','DIR now shows three trees side by side: journal, shorts and scratch.']],
  [16,'DIR is now a tree', ['DIR shows your entries as a tree: year, then month, then day, with each day\'s','shorts under it. Click or tap a year or month to open or close it, and a day to','open it; arrow keys and ENTER work too. DIR /N is the old numbered list.']],
  [14,'a wait after wrong passwords', ['After 5 wrong passwords in a row, Fournal waits a minute before it checks','another, then longer each time (up to an hour). A right password clears it.','Journal keys are now also stretched 600,000 times, up from 310,000.']],
@@ -1750,6 +1750,8 @@ function showLabelled(a, rows, rxs){
    Keys: up/down move, ENTER or right opens, left closes or goes up, TAB next tree,
    F2 renames the folder you are on. */
 const treeOpen=new Set(); let tree=null, treeSeen=false;
+/* a small pixel folder, drawn in the text colour */
+const FICON='<svg class="fi" viewBox="0 0 8 7" aria-hidden="true"><path d="M0 1h3v1h5v5H0z M1 0h2v1H1z"/></svg>';
 /* folders: {f:{S:[{id,name}], X:[...]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders) */
 const Folders={
   d:{f:{S:[],X:[]}, in:{}},
@@ -1787,12 +1789,12 @@ function drawTree(){
     return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder(p+y+'-'+m, mon(y,m), xs.map(leaf))); return folder(p+y, y, ms, {n:ms.reduce((a,x)=>a+x.n,0)}); });
   };
   const dayLeaf=([k,t])=>({id:k, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t)]});
-  const shortLeaf=([k,t])=>({id:k, drag:1, parts:[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(t)]});
-  const shortLeafF=([k,t])=>({id:k, drag:1, parts:[[kDate(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+kTime(k)+'  '+mark(k),0], label(t)]});
-  const xLeaf=([k,t])=>({id:k, drag:1, parts:[[mark(k)+Scratch.name(k,t),0]]});
+  const shortLeaf=([k,t])=>({id:k, drag:1, text:t, parts:[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(t)]});
+  const shortLeafF=([k,t])=>({id:k, drag:1, text:t, parts:[[kDate(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+kTime(k)+'  '+mark(k),0], label(t)]});
+  const xLeaf=([k,t])=>({id:k, drag:1, text:t, parts:[[mark(k)+Scratch.name(k,t),0]]});
   const withFolders=(c,list,loose,leafF)=>{
     const fs=Folders.list(c).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(leafF), {fold:{c, id:f.id}}));
-    return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'new', parts:[['[+] new folder',1]]}];
+    return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'page', parts:[['[+] new '+(c==='S'?'short':'scratch'),1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
   };
   const cols=[
     ['JOURNAL', byDate('J', tree.days, dayLeaf)],
@@ -1803,15 +1805,16 @@ function drawTree(){
   const flat=(nodes, pre, up, col, L)=>{
     nodes.forEach((n,i)=>{
       const last=i===nodes.length-1, o=n.f && treeOpen.has(n.id);
-      const parts = n.f ? [[(o?'[-] ':'[+] ')+n.name,0],['  ('+n.n+')',1]] : n.parts;
-      if (n.fold && n.id===tree.sel && !tree.moving) parts.splice(1, 1, ['  ',1],['rename',1,'ren'],[' ',1],['remove',1,'rm']);
+      const parts = n.f ? [[(o?'[-] ':'[+] '),0], ...(n.fold?[[FICON,0,'',1],[' ',0]]:[]), [n.name,0],['  ('+n.n+')',1]] : n.parts.slice();
+      if (n.fold && n.id===tree.sel && !tree.moving) parts.splice(parts.length-1, 1, ['  ',1],['rename',1,'ren'],[' ',1],['remove',1,'rm']);
+      else if (n.drag && n.id===tree.sel && (!touch || tree.moving)) parts.push(['  ',1],['rename',1,'ren']);
       L.push({...n, parts, up, col, g:pre+(last?'└─':'├─')+(n.f?'':' ')});
       if (o) flat(n.kids, pre+(last?'  ':'│ '), n.id, col, L);
     });
     return L;
   };
   const trees=cols.map(([h,nodes],c)=>[h, flat(nodes,'',null,c,[])]);
-  const len=r=>r.g.length+r.parts.reduce((a,x)=>a+x[0].length,0);
+  const len=r=>r.g.length+r.parts.reduce((a,x)=>a+(x[3]?1:x[0].length),0);
   const nat=trees.map(([h,L])=>Math.max(h.length, ...L.map(len)));
   const GAP=4, side=W >= 3*28+2*GAP, wd=nat.slice();
   if (side && nat.reduce((a,b)=>a+b,0)+2*GAP > W){ /* share the width: small trees keep theirs, the rest split what is left */
@@ -1823,7 +1826,7 @@ function drawTree(){
   if (!side) wd.fill(W);
   const cell=(r,w)=>{ /* glyphs, then the label cut to fit with … */
     let room=w-r.g.length, h='';
-    for (const [t,dim,cls] of r.parts){ if (room<=0) break; let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; }
+    for (const [t,dim,cls,raw] of r.parts){ if (room<=0) break; if (raw) { h+=dim?'<span class="n">'+t+'</span>':t; room--; continue; } let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; }
     const i=R.push(r)-1;
     return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-c="'+r.col+'" data-i="'+i+'"'+(r.drag&&!touch?' draggable="true"':'')+'>'+r.g+'<span class="lb">'+h+'</span></span>', n:w-room};
   };
@@ -1834,9 +1837,9 @@ function drawTree(){
     for (let i=0;i<H;i++) lines.push(' '+block.map((b,c)=>{ const x=b[i]||{h:'',n:0}; return c<2 ? x.h+' '.repeat(Math.max(0,wd[c]-x.n+GAP)) : x.h; }).join('').replace(/\s+$/,''));
   } else block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); });
   tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
-  const mv=tree.moving && R.find(r=>r.id===tree.moving);
-  const hint = mv ? [' Moving "'+mv.parts.map(x=>x[0]).join('').replace(/^►\s*/,'').trim()+'": tap a folder in '+cols[mv.col][0]+', or the word '+cols[mv.col][0]+' for no folder. Tap anything else to cancel.']
-    : [' Click or tap a year or month to open or close it, and a page to open it. '+(touch?'Hold a short or scratch to move it into a folder.':'Drag a short or scratch onto a folder; F2 renames one. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree.')+' DIR /N lists the journal numbered.'];
+  const mv=tree.moving && R.find(r=>r.id===tree.moving), plain=r=>r.parts.filter(x=>!x[3]&&!x[2]).map(x=>x[0]).join('');
+  const hint = mv ? [' Moving "'+plain(mv).replace(/^►\s*/,'').trim()+'": tap a folder in '+cols[mv.col][0]+', or the word '+cols[mv.col][0]+' for no folder. Tap rename to rename it, anything else to cancel.']
+    : [' Click or tap a year or month to open or close it, and a page to open it'+(touch?'':' (double-click)')+'. [+] makes a new short or scratch right here. '+(touch?'Hold a short or scratch to move or rename it.':'Drag a short or scratch onto a folder; F2 renames. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree.')+' DIR /N lists the journal numbered.'];
   out.innerHTML='<div class="tree">'+lines.join('\n')+'</div>\n'+htm(reflow(hint, W).join('\n'));
   out.hidden=false;
   const s=out.querySelector('.tr.sel'); if (s) s.scrollIntoView({block:'nearest'});
@@ -1846,6 +1849,7 @@ const colKey=c=>c===1?'S':'X';
 function treeAct(i, how){
   const r=tree.rows[i]; if (!r) return;
   if (r.act==='new'){ const c=colKey(r.col), f=Folders.add(c); treeOpen.add('F'+f.id); tree.sel='F'+f.id; drawTree(); return folderName(c, f.id, ''); }
+  if (r.act==='page') return askName({kind:'page', c:colKey(r.col)}, '', colKey(r.col)==='S'?'NEW SHORT NAME>':'NEW SCRATCH NAME>');
   tree.sel=r.id;
   if (!r.f){ if (how==='open'){ closeCmd(); return openEntry(r.id); } return drawTree(); }
   if (how==='open') treeOpen.has(r.id)?treeOpen.delete(r.id):treeOpen.add(r.id);
@@ -1853,13 +1857,24 @@ function treeAct(i, how){
   drawTree();
 }
 /* naming a folder happens on the command line: FOLDER NAME> */
-function folderName(c, id, v){
-  tree.ren={c, id}; $('cpr').textContent='FOLDER NAME>'; ki.value=v; renderKi(); ki.focus();
-}
-function folderNameDone(ok){
+function askName(what, v, prompt){ tree.ren=what; $('cpr').textContent=prompt; ki.value=v; renderKi(); ki.focus(); }
+const folderName=(c, id, v)=>askName({kind:'folder', c, id}, v, 'FOLDER NAME>');
+/* a page's name is its first "# " line */
+const retitle=(t,name)=>/^# +.*$/m.test(t||'') ? t.replace(/^# +.*$/m, '# '+name) : '# '+name+'\n'+(t||'');
+async function folderNameDone(ok){
   const r=tree.ren; tree.ren=null; $('cpr').textContent='C:\\FOURNAL>';
-  const v=ki.value.trim(); ki.value=''; renderKi();
-  if (ok && v) Folders.rename(r.c, r.id, v);
+  const v=ki.value.trim().replace(/\s+/g,' ').slice(0,80); ki.value=''; renderKi();
+  if (ok && r.kind==='folder' && v) Folders.rename(r.c, r.id, v);
+  if (ok && r.kind==='rename' && v) { const it=[...tree.shorts, ...tree.xs].find(x=>x[0]===r.key); const t=retitle(r.key===cur ? ta.value : it && it[1], v); if (it) it[1]=t; await saveDay(r.key, t); }
+  if (ok && r.kind==='page') { /* made right here in the tree; into the folder you are on, if any */
+    const k = r.c==='S' ? newShortKey() : Scratch.newKey(v);
+    const t='# '+(v || (r.c==='S' ? 'Short '+hm(Date.now()) : Scratch.name(k,'')))+'\n\n';
+    await saveDay(k, t); (r.c==='S' ? tree.shorts : tree.xs).unshift([k,t]);
+    const at=tree.rows.find(x=>x.id===tree.sel), f=at && (at.fold || (tree.rows.find(x=>x.id===at.up)||{}).fold);
+    if (f && f.c===r.c) { Folders.move(k, f.id); treeOpen.add('F'+f.id); }
+    else if (r.c==='S') { treeOpen.add('S'+kDay(k).slice(0,4)); treeOpen.add('S'+kDay(k).slice(0,7)); }
+    tree.sel=k;
+  }
   drawTree();
 }
 function treeKey(e){
@@ -1874,6 +1889,7 @@ function treeKey(e){
   else if (i<0) { if (e.key!=='Enter') return false; go(0); }
   else if (e.key==='Enter') treeAct(i,'open');
   else if (e.key==='F2' && r.fold) folderName(r.fold.c, r.fold.id, r.name);
+  else if (e.key==='F2' && r.drag) askName({kind:'rename', key:r.id}, titleOf(r.text), 'NAME>');
   else if (e.key==='ArrowRight') { if (r.f && !treeOpen.has(r.id)) treeAct(i,'in'); else if (r.f) go(i+1); else return false; }
   else if (e.key==='ArrowLeft') { if (r.f && treeOpen.has(r.id)) { treeOpen.delete(r.id); drawTree(); } else if (r.up) { tree.sel=r.up; drawTree(); } }
   else return false;
@@ -1891,7 +1907,7 @@ function dropTarget(el, k){
 }
 function moveTo(k, fid){ tree.moving=null; Folders.move(k, fid); if (fid) treeOpen.add('F'+fid); tree.sel=k; drawTree(); }
 out.addEventListener('mousedown', e=>{ const t=e.target.closest('.tr'); if (t && !t.draggable) e.preventDefault(); }); /* keep the command line's focus (and no phone keyboard popping up) */
-let lpT=0, lpSwallow=false, lpXY=null;
+let lpT=0, lpSwallow=false, lpXY=null, lastClick={};
 out.addEventListener('pointerdown', e=>{
   const t=e.target.closest('.tr'); if (!t || !treeOn() || e.pointerType==='mouse') return;
   const r=tree.rows[+t.dataset.i]; if (!r || !r.drag) return;
@@ -1905,10 +1921,15 @@ out.addEventListener('click', e=>{
   if (!treeOn()) return;
   if (lpSwallow) { lpSwallow=false; return; }
   if (tree.ren) folderNameDone(true);
-  if (tree.moving) { const f=dropTarget(e.target, tree.moving); if (f!==undefined && (f || e.target.closest('.hd'))) return moveTo(tree.moving, f); tree.moving=null; return drawTree(); }
+  if (tree.moving && !e.target.closest('.ren')) { const f=dropTarget(e.target, tree.moving); if (f!==undefined && (f || e.target.closest('.hd'))) return moveTo(tree.moving, f); tree.moving=null; return drawTree(); }
   const t=e.target.closest('.tr'); if (!t) return;
   const r=tree.rows[+t.dataset.i];
   if (e.target.closest('.ren') && r.fold) return folderName(r.fold.c, r.fold.id, r.name);
+  if (e.target.closest('.ren') && r.drag) { tree.moving=null; drawTree(); return askName({kind:'rename', key:r.id}, titleOf(r.text) || (isScratch(r.id)?Scratch.name(r.id,''):''), 'NAME>'); }
+  if (!r.f && !r.act && !matchMedia('(pointer:coarse)').matches) { /* on a computer: click selects, double-click opens */
+    const two = lastClick.id===r.id && Date.now()-lastClick.t<450; lastClick={id:r.id, t:Date.now()};
+    if (!two) { tree.sel=r.id; return drawTree(); }
+  }
   if (e.target.closest('.rm') && r.fold) { Folders.remove(r.fold.c, r.fold.id); tree.sel=null; return drawTree(); }
   treeAct(+t.dataset.i,'open');
 });
@@ -2113,9 +2134,10 @@ const HELP=['FOURNAL HELP','',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              Three trees: journal, shorts and scratch. Click or tap to',
- '                   open; arrow keys, ENTER and TAB work too. [+] new folder',
- '                   makes a folder for shorts or scratch: drag pages onto it',
- '                   (on a phone, hold one, then tap the folder)',
+ '                   open (double-click on a computer); arrow keys, ENTER and TAB',
+ '                   work too. [+] makes a new short or scratch right there, and',
+ '                   new folder makes a folder: drag pages onto it (on a phone,',
+ '                   hold one, then tap the folder). F2 or rename renames',
  '  DIR /N           The same entries as a numbered list (then OPEN 3)',
  '  SCRATCH          A new blank page with no date: notes, lists, code. It gets a',
  '                   random name (or SCRATCH name). /end goes back; DIR lists them',
