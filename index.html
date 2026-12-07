@@ -71,6 +71,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #msug .on{color:var(--fg)}
 #msug .t{display:block;cursor:default;font-size:.8em;margin-top:.15em}
 #out .md{cursor:pointer}
+#out .mline{display:inline-flex;gap:1ch;vertical-align:top} #out .ml{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;flex:none} #out .mline svg{display:block;flex:none;overflow:visible}
 #out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm{text-decoration:underline;text-underline-offset:.15em} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
@@ -1123,6 +1124,7 @@ const MOOD_OWN=['your own','#aaaaaa',0,[]];
 const moodFam = w => /^[1-5]$/.test(w) ? [MOOD_FAM[0],MOOD_FAM[1],MOOD_OWN,MOOD_FAM[3],MOOD_FAM[5]][5-w] : MOOD_FAM.find(f=>f[3].includes(w)) || MOOD_OWN;
 /* suggestions: a varied mix, one from each kind in turn */
 const MOOD_SUG=(()=>{ const o=[], order=[0,1,3,4,2,5]; for (let i=0;i<8;i++) for (const j of order) if (MOOD_FAM[j][3][i]) o.push(MOOD_FAM[j][3][i]); return o; })();
+const moodScore = w => /^[1-5]$/.test(w) ? +w-3 : ({bright:2,settled:1.5,driven:1,low:-1,tense:-1.5,stormy:-2})[moodFam(w)[0]]||0;
 const MOOD_LINE=/^\[mood\] (.+)$/gm;
 const moodsIn = t => [...new Set([...String(t||'').matchAll(MOOD_LINE)].flatMap(m=>m[1].split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)))];
 const moodClean = s => s.toLowerCase().replace(/[^\p{L}\p{N}' -]/gu,'').trim().replace(/\s+/g,'-').slice(0,24);
@@ -2483,7 +2485,8 @@ async function moodScreen(a){
   if (!inY.length) return show([' No entries in '+y+'.', ...(years.length ? ['', ...reflow([' Years with moods: '+years.join(', ')+'. MOOD '+years[years.length-1]+' shows one.'], cols-1)] : [])]);
   /* the year at a glance: one row a month, one cell a day */
   const cw=Math.max(1, Math.min(3, Math.floor((cols-8)/31))), gridW=5+31*cw, side=cols-gridW-3;
-  L.push(' '+H('MOODS '+y), D(reflow([' '+(my.length ? my.reduce((n,[,o])=>n+o.m.length,0)+' moods on '+my.length+' of the '+inY.filter(([,o])=>o.w>0||o.m.length).length+' days you wrote' : 'No moods noted this year.')], cols-1).join('\n')), '');
+  L.push(' '+H('MOODS '+y), D(reflow([' '+(my.length ? (n=>n+' mood'+(n===1?'':'s'))(my.reduce((n,[,o])=>n+o.m.length,0))+' on '+my.length+' of the '+inY.filter(([,o])=>o.w>0||o.m.length).length+' days you wrote' : 'No moods noted this year.')], cols-1).join('\n')), '');
+  const cellG = cw>=3 ? '██' : cw===2 ? '█' : '■';
   const ruler=new Array(31*cw).fill(' '); let last=-2;
   for (const d of (cw===1?[1,10,20,30]:[1,5,10,15,20,25,30])){ const x=(d-1)*cw, s=String(d); if (x>last+1) { for (let j=0;j<s.length;j++) ruler[x+j]=s[j]; last=x+s.length-1; } }
   L.push(D('     '+ruler.join('').replace(/\s+$/,'')));
@@ -2493,13 +2496,13 @@ async function moodScreen(a){
     for (let d=1; d<=31; d++){
       const k=y+'-'+pad(mo+1)+'-'+pad(d), o=days.get(k), gapc=' '.repeat(cw-1);
       if (d>dim || k>td) { row+=' '.repeat(cw); continue; }
-      if (o && o.fam) { row+='<span data-day="'+o.k+'" class="md" title="'+htm(nice(k)+': '+o.m.join(', '))+'" style="color:'+o.fam[1]+'">■</span>'+gapc; for (const w of o.m) mc.set(w,(mc.get(w)||0)+1); }
+      if (o && o.fam) { row+='<span data-day="'+o.k+'" class="md" title="'+htm(nice(k)+': '+o.m.join(', '))+'" style="color:'+o.fam[1]+'">'+cellG+'</span>'+gapc.slice(cellG.length-1); for (const w of o.m) mc.set(w,(mc.get(w)||0)+1); }
       else if (o && o.w>0) row+='<span data-day="'+o.k+'" class="md n">○</span>'+gapc;
       else row+='<span class="n" style="opacity:.5">·</span>'+gapc;
     }
     let tail='';
     if (side>=10 && mc.size){ const [w,n]=[...mc].sort((p,q)=>q[1]-p[1])[0]; tail='   '+C(w.slice(0,side-4),moodFam(w)[1])+D(' '+n); }
-    L.push(' '+D(MN[mo])+' '+(tail ? row+'  ' : row.replace(/\s+$/,''))+tail);
+    L.push((mo?'\u0001':'')+' '+D(MN[mo])+' '+(tail ? row+'  ' : row.replace(/\s+$/,''))+tail);
   }
   if (endM<0) L.push(D(' (this year has not started yet)'));
   /* key */
@@ -2508,8 +2511,33 @@ async function moodScreen(a){
   const kl=[]; let cur=' ', len=1;
   for (const [h,n] of keyItems){ if (len>1 && len+n+3>cols-1){ kl.push(cur); cur=' '; len=1; } cur+=(len>1?'   ':'')+h; len+=n+(len>1?3:0); }
   kl.push(cur); L.push('', ...kl);
-  if (!my.length) { L.push('', D(' '+(years.length ? 'Years with moods: '+years.join(', ')+'. MOOD '+years[years.length-1]+' shows one.' : ''))); return put(L); }
   const sec=t=>{ L.push('', '', ' '+H(t), ''); };
+  /* the year as one line: each day's moods scored (bright +2 ... stormy -2), averaged,
+     then smoothed; gaps where no mood was noted for a while */
+  if (my.length>=2){
+    const y0=new Date(y,0,1), yEnd = y===now.getFullYear() ? kDate(td) : new Date(y,11,31), span=Math.round((yEnd-y0)/864e5)+1;
+    const pts=my.map(([d,o])=>[Math.round((kDate(d)-y0)/864e5), o.m.reduce((n,w)=>n+moodScore(w),0)/o.m.length]);
+    const lw=8, W=Math.max(16, Math.min(cols-lw-4, 240)), Hh=cols<60?8:10, bwd=Math.max(4, span/45);
+    const val=x=>{ const t=x*(span-1)/Math.max(1,W-1); let sw=0, sv=0; for (const [d,v] of pts){ const z=(d-t)/bwd; if (Math.abs(z)>2.5) continue; const w=Math.exp(-z*z/2); sw+=w; sv+=w*v; } return sw>.05 ? sv/sw : null; };
+    const N=W*3, sv=[...Array(N)].map((_,i)=>val(i/3)), VW=W*10, VH=Hh*20, py=v=>((2-v)/4*(VH-8)+4).toFixed(1), px=i=>(i*VW/(N-1)).toFixed(1);
+    let paths='', seg=[];
+    const endSeg=()=>{ if (seg.length>1) paths+='<polyline points="'+seg.join(' ')+'"/>'; else if (seg.length===1) paths+='<polyline points="'+seg[0]+' '+(parseFloat(seg[0])+3)+','+seg[0].split(',')[1]+'"/>'; seg=[]; };
+    sv.forEach((v,i)=>{ if (v===null) endSeg(); else seg.push(px(i)+','+py(v)); }); endSeg();
+    const dots=pts.map(([d,v])=>'<rect x="'+(d*(VW-1)/Math.max(1,span-1)-2).toFixed(1)+'" y="'+(py(v)-2)+'" width="4" height="4"/>').join('');
+    sec('Lighter or heavier, through the year');
+    const gid='mg'+Date.now();
+    L.push(' <span class="mline"><span class="ml n" style="width:'+(lw-1)+'ch;height:'+Hh+'em"><span>lighter</span><span>even</span><span>heavier</span></span>'
+      +'<svg viewBox="0 0 '+VW+' '+VH+'" preserveAspectRatio="none" style="width:'+W+'ch;height:'+Hh+'em" aria-hidden="true">'
+      +'<defs><linearGradient id="'+gid+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="'+VH+'"><stop offset="0" stop-color="#7fbf98"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#c97474"/></linearGradient></defs>'
+      +'<line x1="0" x2="'+VW+'" y1="'+VH/2+'" y2="'+VH/2+'" stroke="var(--dim)" stroke-dasharray="4 8" vector-effect="non-scaling-stroke"/>'
+      +'<g fill="var(--dim)" opacity=".7">'+dots+'</g>'
+      +'<g fill="none" stroke="url(#'+gid+')" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke">'+paths+'</g></svg></span>');
+    const ax=new Array(W).fill(' '), mx0=y===now.getFullYear()?now.getMonth():11;
+    let lastE=-2; for (let mo=0; mo<=mx0; mo++){ const x=Math.round(Math.round((new Date(y,mo,1)-y0)/864e5)*(W-1)/Math.max(1,span-1)), s=W/(mx0+1)>=4 ? MN[mo] : MN[mo][0]; if (x>lastE+1 && x+s.length<=W){ for (let j=0;j<s.length;j++) ax[x+j]=s[j]; lastE=x+s.length-1; } }
+    L.push(' '+' '.repeat(lw)+D(ax.join('').replace(/\s+$/,'')));
+    L.push('', D(reflow([' Each day\'s moods are scored from bright (top) to stormy (bottom), averaged, and smoothed over about '+Math.round(bwd)+' days. Dots are single days; gaps are stretches with no mood noted.'], cols-1).join('\n')));
+  }
+  if (!my.length) { L.push('', D(' '+(years.length ? 'Years with moods: '+years.join(', ')+'. MOOD '+years[years.length-1]+' shows one.' : ''))); return put(L); }
   const bw=Math.max(8, Math.min(36, cols-34));
   /* most common */
   const cnt=new Map(); for (const [,o] of my) for (const w of o.m) cnt.set(w,(cnt.get(w)||0)+1);
