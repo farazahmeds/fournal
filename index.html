@@ -121,6 +121,21 @@ html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:cal
 #hint .or{margin:.6em 0 .5em}
 #hint b{color:var(--fg);font-weight:normal}
 .gap{height:1em}
+/* /print: only the open page goes to paper (filled in by printFill) */
+#printv{display:none}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#111!important}
+  body>*:not(#printv){display:none!important}
+  #printv{display:block;font:12pt/1.2 'IBM VGA','Courier New',monospace;color:#111;text-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printv table{width:100%;border-collapse:collapse} #printv td{padding:0}
+  #printv .ph{text-align:right;color:#777;padding-bottom:2.4em}
+  #printv.nohead thead{display:none}
+  #printv .pb{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4}
+  #printv .b{color:#000;font-weight:bold} #printv .i{font-style:italic} #printv .mk{color:#888}
+  #printv .s{text-decoration:line-through} #printv .u{text-decoration:underline;text-underline-offset:.15em}
+  #printv .tag{color:#000} #printv .bx{display:inline-block;transform:scaleY(1.2)}
+  @page{margin:16mm 18mm}
+}
 </style>
 </head>
 <body>
@@ -147,6 +162,7 @@ html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:cal
 
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
 
+<div id="printv"></div>
 <script src="config.js"></script>
 <script>
 {
@@ -808,6 +824,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [22,'/print', ['/print opens your browser\'s print window for the page you are on, so you can pick','the printer, paper, margins or Save as PDF there. Only the page prints, in the','VGA font, with its date at the top right (a scratch prints without one).']],
  [21,'/export and /upload for one page', ['/export pdf downloads the page you are on as a PDF in the VGA font (a day shows','its date at the top right; a scratch shows nothing). /export txt gives plain text,','and /export fpage a Fournal page file. /upload puts a .txt or .fpage file\'s text','in at the cursor, in a day, a short or a scratch. EXPORT still saves everything.']],
  [20,'/mood and MOOD', ['/mood and a word (/mood calm, /mood tired hopeful) notes how you feel that day:','a list of moods shows as you type, and any word of your own works. MOOD shows','your year of moods, with a line of lighter and heavier days. STATS now has a grid','of words written each day: the stronger the square, the more you wrote.']],
  [19,'all your settings in CONFIG', ['CONFIG (or /config) opens one page with every setting and its value: colour,','size, width, cursor, focus, sound, screen saver, auto-lock and more. Change a','value and press ESC to save. Your settings now follow you to other devices.']],
@@ -931,12 +948,17 @@ function saveFile(name, data, type){
 }
 const fileSlug = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,50);
 /* what the page is, for file names and the PDF's top line */
+/* the top line a day or short carries on paper (PDF and /print); a scratch has none */
+function pageHead(k, t){
+  t=t||((ls.get('e:'+k)||{}).t)||Date.now();
+  return isScratch(k) ? '' : isShort(k) ? 'SHORT '+longDate(k)+' '+kTime(k) : longDate(k)+' '+hm(t);
+}
 async function pageInfo(c){
   const k=c.key, e=await getEntry(k).catch(()=>null), t=(e&&e.t)||Date.now();
   const kind = isScratch(k) ? 'scratch' : isShort(k) ? 'short' : 'day';
   const base = kind==='scratch' ? (fileSlug(c.name)||'scratch') : kind==='short' ? 'short-'+kDay(k)+'-'+k.slice(12,16) : 'fournal-'+k;
   /* a scratch has no top line; a day shows its date and when it was last written; a short, as on screen */
-  const head = kind==='scratch' ? '' : kind==='short' ? 'SHORT '+longDate(k)+' '+kTime(k) : longDate(k)+' '+hm(t);
+  const head = pageHead(k, t);
   return {kind, base, head, written:new Date(t).toISOString()};
 }
 const zpipe = (u8, s) => new Response(new Blob([u8]).stream().pipeThrough(s)).arrayBuffer().then(b=>new Uint8Array(b));
@@ -1111,7 +1133,26 @@ async function uploadPage(c){
 }
 Scratch
   .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+')', run:exportPage})
-  .use('upload', {all:true, help:'put a .txt or .'+FPAGE+' file in here', run:uploadPage});
+  .use('upload', {all:true, help:'put a .txt or .'+FPAGE+' file in here', run:uploadPage})
+  .use('print', {all:true, help:'print this page (the print window opens)', run:c=>printPage(c.key)});
+/* /print (and Ctrl+P while a page is open): only the page goes to paper, in the
+   VGA font, black on white, with the same top line as the PDF. The browser's
+   own print window opens, so paper, margins, scale or "Save as PDF" are chosen there. */
+function printFill(k){
+  const pv=$('printv'); if (!k || ed.hidden) { pv.innerHTML=''; return false; }
+  const head=pageHead(k);
+  let h='';
+  for (let [t,c] of segs(ta.value.replace(/\s+$/,''))){
+    if (c==='um' || (c==='mk' && /^(\*\*|\*|~~)$/.test(t))) continue;
+    if (c==='mk' && BOXCH.test(t[0])) c='mk bx'; /* box lines stretched to the line height, so tables join up */
+    h += c ? '<span class="'+c+'"'+(/\btag\b/.test(c) ? ' style="background:'+chipColor(t)+'"' : '')+'>'+htm(t)+'</span>' : htm(t);
+  }
+  pv.innerHTML='<table><thead><tr><td class="ph">'+(head ? htm(head) : '')+'</td></tr></thead><tbody><tr><td><div class="pb">'+h+'</div></td></tr></tbody></table>';
+  pv.classList.toggle('nohead', !head);
+  return true;
+}
+async function printPage(k){ await flush(); printFill(k); ta.focus(); setTimeout(()=>window.print(), 50); }
+addEventListener('beforeprint', ()=>printFill(cur));
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
   if (!cur) return;
@@ -2552,6 +2593,7 @@ const HELP=['FOURNAL HELP','',
  '  /export pdf      Download this page as a PDF in the VGA font. /export txt',
  '                   for plain text, /export fpage for a Fournal page file',
  '  /upload          Put the text of a .txt or .fpage file in at the cursor',
+ '  /print           Print this page: your browser\'s print window opens',
  '  /short           Start a short: the day blurs, only the short shows. It saves',
  '                   on its own, never into the day. /end finishes it',
  '  /table(2,3)      Insert an empty table: 2 rows, 3 columns. TAB moves',
