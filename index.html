@@ -94,6 +94,7 @@ html.short #ta{border-color:transparent}
 #log .dim{color:var(--dim)}
 #foot{flex:none;text-align:center;color:var(--dim);padding:.5em 0 0}
 #hint{color:var(--dim);margin-top:.8em;white-space:pre-wrap}
+#hint .or{margin:.6em 0 .5em}
 #hint b{color:var(--fg);font-weight:normal}
 .gap{height:1em}
 </style>
@@ -187,7 +188,8 @@ try{ applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localSt
 /* ---------- storage ----------
    Cloud mode (config.js holds Supabase keys): log in with email + password,
    entries live in Postgres and row-level security lets each person read only
-   their own rows. Local mode (no keys): one password, this browser only.
+   their own rows. Offline mode (OFFLINE at the first screen, or no keys):
+   an email and password that exist only in this browser; nothing is sent.
    Either way every keystroke is cached in this browser first. */
 const CFG = window.FOURNAL_CONFIG || {};
 let sb=null, uid=null, online=false, localMode=false;
@@ -195,9 +197,6 @@ let sb=null, uid=null, online=false, localMode=false;
    only until the connection is back and the login can be made; LOCK forgets it.
    updateReady: a newer version of Fournal is out; it loads at the next lock. */
 let offPw=null, updateReady=false;
-/* TRY: no login at all. Entries live only in this tab's memory (mem) and are
-   gone when it closes, unless the person keeps them with NEW, LOCAL or LOGIN. */
-let tryMode=false, carry=null; const mem=new Map();
 const ready = (async () => {
   if (!CFG.supabaseUrl || !CFG.supabaseKey) return;
   await new Promise((res,rej)=>{ const t=document.createElement('script'); t.src='vendor/supabase.js'; t.onload=res; t.onerror=rej; document.head.append(t); });
@@ -206,7 +205,7 @@ const ready = (async () => {
 const gget = k => { try { return JSON.parse(localStorage.getItem('fournal:'+k)); } catch(e){ return null; } };
 const gset = (k,v) => { try { localStorage.setItem('fournal:'+k, JSON.stringify(v)); } catch(e){} };
 const lk = k => (uid||'local')+':'+k;
-const ls = { get: k => tryMode ? (mem.get(k)||null) : gget(lk(k)), set: (k,v) => tryMode ? mem.set(k,v) : gset(lk(k),v) };
+const ls = { get: k => gget(lk(k)), set: (k,v) => gset(lk(k),v) };
 const isNet = e => !e || e.status===0 || /fetch|network|timed? ?out/i.test(String(e.message||e.name||''));
 
 /* ---------- encryption ----------
@@ -261,7 +260,26 @@ async function openKey(user, pw){
   try { localStorage.removeItem('fournal:offline:'+email); } catch(e){}
 }
 
-/* local mode: same encryption, with the wrapped key kept in this browser */
+/* offline accounts: same encryption, with the wrapped key kept in this browser.
+   Each one is stored as fournal:offline:<email> = {uid, ks, wrapped, iter};
+   its entries live under fournal:<uid>:e:... The email is only a name for the
+   journal on this device: it is never sent or checked anywhere. The password
+   is never stored, not even as a hash: it unlocks the key or it does not.
+   A journal made before offline emails existed (fournal:local:meta, entries
+   under fournal:local:) still opens, and is kept under the first email that
+   unlocks it with its password (uid 'local', so nothing moves). */
+let offEmail=gget('offemail')||'';
+const offAcct = () => offEmail ? gget('offline:'+offEmail) : gget('local:meta');
+const offSave = m => offEmail ? gset('offline:'+offEmail, m) : gset('local:meta', m);
+const oldLocal = () => { const m=gget('local:meta'); return m && !m.claimed && (m.wrapped || m.h) ? m : null; };
+async function newOffline(pw){
+  const key=await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+  const ks=b64(rand(16)), wrapped=await wrapDek(pw, ks, key);
+  const id=[...rand(8)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const m={uid:'off-'+id, ks, wrapped, iter:ITER, created:Date.now()};
+  DEK=await unwrapDek(pw, ks, wrapped, ITER); gset('offline:'+offEmail, m);
+  return m;
+}
 async function openLocalKey(pw, m){
   if (m.ks && m.wrapped) { DEK = await unwrapDek(pw, m.ks, m.wrapped, m.iter); return m; }
   const key=await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
@@ -358,8 +376,7 @@ const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
 const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
 async function allItems(){
   const m=new Map();
-  if (tryMode) { for (const [key,v] of mem) if (key.startsWith('e:') && v.text) m.set(key.slice(2), v.text); }
-  else for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
+  for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
   const localShorts=[...m].filter(([k])=>isShort(k));
   if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } } catch(e){} }
   if (online && shortsDb!==false) { try {
@@ -409,7 +426,7 @@ async function secureExisting(){
 }
 async function saveColor(name){
   if (online) { try { await sb.from('settings').upsert({user_id:uid, color:name, updated_at:new Date().toISOString()}); } catch(e){} }
-  else if (localMode) { const m=gget('local:meta'); if (m) gset('local:meta', {...m, color:name}); }
+  else if (localMode) { const m=offAcct(); if (m) offSave({...m, color:name}); }
 }
 
 /* ---------- offline and back again ----------
@@ -420,7 +437,7 @@ async function saveColor(name){
 let syncing=null;
 function syncPending(){
   return syncing || (syncing=(async()=>{
-    if (!online || !uid || tryMode || localMode) return;
+    if (!online || !uid || localMode) return;
     const pre='fournal:'+lk('e:');
     for (const key of localKeys(pre)){
       const k=key.slice(pre.length), o=gget(key.slice(8));
@@ -433,7 +450,7 @@ function syncPending(){
 }
 let reconnecting=false;
 async function reconnect(quiet){
-  if (!uid || tryMode || localMode || !sb || reconnecting || (navigator.onLine===false)) return;
+  if (!uid || localMode || !sb || reconnecting || (navigator.onLine===false)) return;
   if (online) return syncPending().catch(()=>{});
   reconnecting=true;
   try {
@@ -486,7 +503,7 @@ if ('serviceWorker' in navigator && (location.protocol==='https:' || location.ho
    non-exportable CryptoKey: the page can use it to read and write, but
    cannot copy it out, and the password itself is never stored. Next time
    Fournal opens straight onto today. LOCK forgets it (as does REMEMBER OFF),
-   and then the password is needed again. TRY is never remembered. */
+   and then the password is needed again. */
 let remembered=false;
 const idb=()=>new Promise((res,rej)=>{ const r=indexedDB.open('fournal',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
 async function kv(op, k, v){
@@ -497,8 +514,8 @@ async function kv(op, k, v){
 }
 const rememberOn = () => gget('remember')!==false;
 async function rememberNow(){
-  if (tryMode || !DEK || !rememberOn()) return;
-  try { remembered = !!(await kv('put', 'unlocked', {kind: localMode?'local':'cloud', email, uid, key:DEK})); } catch(e){ remembered=false; }
+  if (!DEK || !rememberOn()) return;
+  try { remembered = !!(await kv('put', 'unlocked', localMode ? {kind:'local', email:offEmail, uid, key:DEK} : {kind:'cloud', email, uid, key:DEK})); } catch(e){ remembered=false; }
   armLock();
 }
 async function forget(){ remembered=false; try { await kv('del', 'unlocked'); } catch(e){} }
@@ -508,10 +525,12 @@ async function resume(){
   let r=null; try { r=await kv('get', 'unlocked'); } catch(e){}
   if (!r || !r.key) return false;
   if (r.kind==='local') {
-    const m=gget('local:meta'); if (!m) return false;
-    localMode=true; DEK=r.key; if (COLORS[m.color]) applyColor(m.color);
+    offEmail=r.email||''; let m=offAcct();
+    if (!m && !r.uid) { offEmail=''; m=gget('local:meta'); } /* remembered before offline emails */
+    if (!m) { offEmail=gget('offemail')||''; return false; }
+    localMode=true; uid=m.uid||null; DEK=r.key; if (COLORS[m.color]) applyColor(m.color);
   } else {
-    if (!sb || gget('mode')==='local' || !r.uid) return false;
+    if (!sb || offMode() || !r.uid) return false;
     localMode=false; email=r.email||''; uid=r.uid; DEK=r.key; online=false;
   }
   await unlock();
@@ -533,27 +552,35 @@ const newSalt = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.t
 /* ---------- boot prompt ---------- */
 let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 function line(s,cls){ const d=document.createElement('div'); d.textContent=s||' '; if (cls) d.className=cls; log.append(d); boot.scrollTop=1e9; }
-function ask(m,label){ if (label!=='EMAIL: ') hint.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email' ? 'text' : 'password'; }
+function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email' ? 'text' : 'password'; }
+const offMode = () => gget('mode')==='local' || gget('mode')==='offline';
 function greet(){
-  localMode = !sb || gget('mode')==='local';
+  localMode = !sb || offMode();
   if (!localMode) {
     if (email) { line('User: '+email); ask('pw','PASSWORD: '); pwHint(); }
     else { emailHint(); ask('email','EMAIL: '); }
   } else localGreet();
 }
 function pwHint(){
-  hint.innerHTML='Press <b>ENTER</b> with no password for\n<b>NEW</b>  <b>LOCAL</b>  <b>TRY</b>  <b>FAQ</b> or another user';
+  hint.innerHTML='Press <b>ENTER</b> with no password for\n<b>NEW</b>  <b>OFFLINE</b>  <b>FAQ</b> or another user';
   hint.hidden=false;
 }
 function emailHint(){
-  hint.innerHTML='<b>NEW</b> account   <b>LOCAL</b> this device only\n<b>TRY</b> it first, no login   <b>FAQ</b> privacy';
+  hint.innerHTML='<div class="or">or type:</div><b>NEW</b> account   <b>FAQ</b> privacy\n<b>OFFLINE</b> stays on this device';
   hint.hidden=false;
 }
 function localGreet(){
-  const m=gget('local:meta'); if (m && COLORS[m.color]) applyColor(m.color);
-  line('Journal storage: this device only'); if (sb) line('(empty password = switch)','dim');
-  if (!m) { line('No journal on this device yet. Choose a password to start one.'); line('Nothing you write here is sent anywhere.'); ask('new1','NEW PASSWORD: '); }
-  else ask('pw','PASSWORD: ');
+  const m=offEmail && gget('offline:'+offEmail);
+  if (m) { if (COLORS[m.color]) applyColor(m.color); line('User: '+offEmail+' (offline)'); ask('pw','PASSWORD: '); offPwHint(); }
+  else { offEmail=''; offEmailHint(); ask('email','OFFLINE EMAIL: '); }
+}
+function offEmailHint(){
+  hint.innerHTML='Nothing leaves this device.\nNew? Type any email to start one.'+(sb?'\n<b>ENTER</b> alone goes back':'');
+  hint.hidden=false;
+}
+function offPwHint(){
+  hint.innerHTML='Press <b>ENTER</b> with no password for\nanother offline user';
+  hint.hidden=false;
 }
 ready.then(async()=>{
   if (await resume()) return;
@@ -582,32 +609,76 @@ async function submit(v){
   finally { busy=false; pl.parentNode.style.visibility=''; }
 }
 
+/* offline: OFFLINE EMAIL, then PASSWORD (or NEW PASSWORD twice for a new
+   journal). An empty answer steps back: password -> email -> first screen. */
 async function localStep(v){
-  const m=gget('local:meta');
-  if (!v && sb && (mode==='pw' || mode==='new1')){ gset('mode',null); localMode=false; line(); emailHint(); return ask('email','EMAIL: '); }
-  if (!m && mode==='pw') mode='new1';
-  if (mode==='new1'){ if (!v) line('Password cannot be empty.'); else { first=v; ask('new2','CONFIRM PASSWORD: '); } }
-  else if (mode==='new2'){
-    if (v!==first){ line('Passwords do not match. Try again.'); line(); ask('new1','NEW PASSWORD: '); return; }
-    const salt=newSalt(); first='';
-    await openLocalKey(v, {salt, h:await hash(v,salt), created:Date.now()});
-    line('There is no password reset. If you forget it, the journal cannot be opened.');
-    return unlock();
-  } else {
-    if (await hash(v,m.salt)!==m.h){ line('Access denied.'); line(); return; }
-    try { await openLocalKey(v, m); } catch(e){ line('Access denied.'); line(); return; }
-    return unlock();
+  const back=()=>{ line(); offEmail=''; offEmailHint(); return ask('email','OFFLINE EMAIL: '); };
+  if (mode==='email'){
+    const t=v.trim();
+    if (!t){ if (!sb) return; gset('mode',null); localMode=false; line(); emailHint(); return ask('email','EMAIL: '); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
+    offEmail=t.toLowerCase();
+    const m=gget('offline:'+offEmail);
+    if (m) { if (COLORS[m.color]) applyColor(m.color); return ask('pw','PASSWORD: '); }
+    if (oldLocal()) {
+      line('This device has an offline journal');
+      line('from before emails. Type its');
+      line('password to keep it under this');
+      line('email, or ENTER for a new one.');
+      return ask('claim','PASSWORD: ');
+    }
+    line('New offline journal for '+offEmail+'.');
+    line('Choose a password, 8+ characters.');
+    return ask('new1','NEW PASSWORD: ');
   }
+  if (mode==='claim'){
+    if (!v){ line(); line('New offline journal for '+offEmail+'.'); return ask('new1','NEW PASSWORD: '); }
+    const m=oldLocal(); if (!m) return back();
+    try {
+      if (!m.wrapped && await hash(v,m.salt)!==m.h) throw 0;
+      uid='local'; const m2=await openLocalKey(v, m);
+      gset('offline:'+offEmail, {uid:'local', ks:m2.ks, wrapped:m2.wrapped, iter:m2.iter, created:m2.created, color:m2.color});
+      gset('local:meta', {...m2, claimed:offEmail});
+    } catch(e){ uid=null; DEK=null; line('Access denied.'); line(); return; }
+    line('Done. It now opens with this email.');
+    return offIn();
+  }
+  if (mode==='new1'){
+    if (!v) return back();
+    if (v.length<8){ line('Use at least 8 characters.'); return; }
+    first=v; return ask('new2','CONFIRM PASSWORD: ');
+  }
+  if (mode==='new2'){
+    if (v!==first){ line('Passwords do not match. Try again.'); line(); return ask('new1','NEW PASSWORD: '); }
+    first=''; await newOffline(v);
+    line('Made. It lives on this device only.');
+    line('No password reset: if you forget it,');
+    line('nobody can open it.');
+    return offIn();
+  }
+  if (!v) return back();
+  const m=offAcct();
+  if (!m) return back();
+  try {
+    if (m.wrapped) DEK=await unwrapDek(v, m.ks, m.wrapped, m.iter);
+    else { if (await hash(v,m.salt)!==m.h) throw 0; uid='local'; await openLocalKey(v, m); }
+  } catch(e){ DEK=null; line('Access denied.'); line(); return; }
+  return offIn();
+}
+function offIn(){
+  const m=offAcct()||{};
+  localMode=true; online=false; uid=m.uid||null; gset('mode','offline');
+  if (offEmail) gset('offemail', offEmail);
+  return unlock();
 }
 
 async function cloudStep(v){
   if (mode==='email'){
     const t=v.trim();
     if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
-    if (t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','local'); line(); return localGreet(); }
+    if (t.toUpperCase()==='OFFLINE'||t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','offline'); offEmail=gget('offemail')||''; line(); return localGreet(); }
     if (t.toUpperCase()==='FAQ'){ bootin.classList.add('wide'); line(); const n0=log.children.length; reflow(FAQ, colsIn(boot)-2).forEach(l=>line(l)); boot.scrollTop+=log.children[n0].getBoundingClientRect().top-boot.getBoundingClientRect().top-8; return; }
     if (t.toUpperCase()==='ABOUT'){ bootin.classList.add('wide'); line(); reflow(ABOUT, Math.min(72, colsIn(boot)-2)).forEach(l=>line(l)); return; }
-    if (t.toUpperCase()==='TRY'||t.toUpperCase()==='GUEST'){ signup=false; return startTry(); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
     email=t.toLowerCase();
     return signup ? ask('new1','NEW PASSWORD: ') : ask('pw','PASSWORD: ');
@@ -655,14 +726,13 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
-  if (tryMode) { openCmd(); show(TRYING, 1); return; }
-  if (carry) { const c=carry; carry=null; await mergeEntries(c, 'from trying it out'); await openEntry(today()); }
   autoBackup();
   if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); }
   else if (gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [12,'offline journals with an email (OFFLINE)', ['Type OFFLINE at the first screen for a journal that never touches the internet:','an email and password that exist on this device only, encrypted. Several people','can keep one each on the same device. TRY is gone; OFFLINE replaces it.']],
  [11,'maths and /cite', ['Text between $ signs shows as a formula: $E=mc^2$. Put the cursor in it to see','and edit the source; /math starts one. /cite and a DOI or arXiv link adds a dim','reference line with authors, year and title. CITES lists every paper you cited.']],
  [10,'/prompt: ask Claude with your own key', ['/prompt and a question asks Claude, using your own Anthropic API key (add it','with KEY sk-ant-...). Only the words after /prompt are sent, never your','entries. KEEP puts the answer in your entry; ESC drops it.']],
  [9,'stays unlocked on your device', ['Fournal now opens straight onto today on your own device, with no password.','LOCK locks it until the password is typed again; SIGNOUT signs out. AUTOLOCK 15','locks by itself after 15 quiet minutes. Shared computer? REMEMBER OFF.']],
@@ -727,7 +797,7 @@ function showDay(){
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
 let lastS='READY';
-function status(s){ if (tryMode) s='TRYING: NOT SAVED'; lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (tryMode?'':localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
+function status(s){ lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
@@ -1029,7 +1099,7 @@ async function backupNow(){
   if (!DEK) throw new Error('Unlock your journal first.');
   const entries={};
   for (const [k,t] of await allItems()) entries[k]=await enc(t);
-  const km = localMode ? gget('local:meta')||{} : gget('key:'+email)||{};
+  const km = localMode ? offAcct()||{} : gget('key:'+email)||{};
   const data=JSON.stringify({app:'fournal', v:1, made:new Date().toISOString(), mode:localMode?'local':'account',
     key:{salt:km.ks||km.salt, wrapped:km.wrapped, iter:km.iter||ITER}, entries});
   let id=await findBackup();
@@ -1158,7 +1228,7 @@ async function aiKeyCmd(a){
   }
   if (!/^sk-ant-[\w-]{20,}$/.test(s)) return show(['That does not look like an Anthropic API key.','','Keys start with sk-ant-. Make one at console.anthropic.com.']);
   ls.set('aikey', DEK ? {c: await enc(s)} : {k: s});
-  return show(reflow([tryMode ? ' Key kept in this tab\'s memory only, while you try Fournal.' : ' Key saved on this device, encrypted. It never reaches Fournal.','',
+  return show(reflow([' Key saved on this device, encrypted. It never reaches Fournal.','',
     ' While writing, type /prompt and your question, then ENTER.',' Or press ESC and type PROMPT and your question.',' KEY OFF forgets the key.'], screenCols()-1));
 }
 /* runs from the command line (PROMPT ...) or from /prompt ... while writing */
@@ -1656,10 +1726,10 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "",
  "What are the ways to use it?",
  "  - Account (NEW): encrypted, synced between your devices.",
- "  - LOCAL: encrypted, on this device only. Nothing is sent to any",
- "    server. No sync, so use EXPORT now and then.",
- "  - TRY: no login. Kept in this tab's memory only; close the tab and",
- "    it is gone, unless you keep it with NEW or LOCAL.",
+ "  - OFFLINE: an email and password that exist on this device only.",
+ "    Encrypted the same way; nothing is sent to any server, and the",
+ "    email is never checked or used. No sync and no password reset,",
+ "    so use EXPORT now and then.",
  "",
  "What about the Google Drive backup?",
  "  It is optional. Fournal can only see the one backup file it made, not",
@@ -1675,7 +1745,7 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  An owner-only USERS command shows counts: how many accounts, how many",
  "  signed up, logged in or wrote something lately. Like any site with",
  "  logins, the owner can see account emails in the login service. Never",
- "  your words. LOCAL and TRY users are not counted at all.",
+ "  your words. OFFLINE users are not counted at all.",
  "",
  "What does /prompt send, and to whom?",
   "  Only the words you type after /prompt (or PROMPT), and only once you",
@@ -1837,41 +1907,9 @@ const HELP=['FOURNAL HELP','',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
  '  Type / and the bottom bar shows the matches. ENTER runs one.','',
  'Everything saves by itself as you type.'];
-const TRYING=['TRYING FOURNAL','',
- 'No login, nothing saved: close this tab and it is gone.',
- 'Write anything. Every command works; F1 lists them.','',
- 'Want to keep it? Press ESC, then type:',
- '  NEW              Make an account and keep what you wrote here',
- '  LOCAL            Keep it on this device only, with a password',
- '  LOGIN            Add it to an account you already have',
- '  LOCK             Leave and throw it away','',
- 'Press ESC to go back to writing.',''];
-function startTry(){
-  tryMode=true; localMode=false; uid=null; online=false; DEK=null; mem.clear();
-  addEventListener('beforeunload', tryWarn);
-  return unlock();
-}
-function tryWarn(e){ if (tryMode && [...mem.values()].some(v=>v.text&&v.text.trim())) { e.preventDefault(); e.returnValue=''; } }
-/* leave TRY: back to the login screen; to = 'NEW' | 'LOCAL' | 'LOGIN' carries the text along */
-async function endTry(to){
-  clearTimeout(tSave); if (cur) mem.set('e:'+cur, {text:ta.value, t:Date.now()});
-  const kept=[...mem].filter(([k,v])=>k.startsWith('e:') && v.text && v.text.trim()).map(([k,v])=>[k.slice(2), v.text]);
-  tryMode=false; mem.clear(); dirty=false; removeEventListener('beforeunload', tryWarn);
-  uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
-  cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ki.type='text';
-  carry = to && kept.length ? kept : null;
-  line(); ki.focus();
-  if (to && kept.length) line('What you wrote will be added once you are in.');
-  if (to==='LOCAL'){ localMode=true; gset('mode','local'); return localGreet(); }
-  if (to==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
-  line(to ? '' : 'Trial closed. Nothing was saved.'); email=''; signup=false;
-  if (!sb){ localMode=true; return localGreet(); }
-  emailHint(); return ask('email','EMAIL: ');
-}
 let lastDir=[];
 async function lock(msg){
   if (mode!=='edit' && mode!=='cmd') return;
-  if (tryMode) return endTry(null);
   clearTimeout(lockT); await flush(); await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
@@ -1881,18 +1919,16 @@ async function lock(msg){
   saverOn(); saverArm();
 }
 /* SIGNOUT: like LOCK, and this device also forgets who you are: next time it
-   asks for the email too. With LOCAL there is no account, so it simply locks. */
+   asks for the email too (OFFLINE: the offline email; the journal stays). */
 async function signOut(){
-  if (tryMode) return endTry(null);
-  const wasLocal=localMode;
-  if (!wasLocal) {
+  if (localMode) gset('offemail', null);
+  else {
     try { localStorage.removeItem('fournal:key:'+email); } catch(e){}
     gset('email', null);
     if (sb) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   }
   await lock('Signed out.');
   saverOff(); clearTimeout(svIdle); wasLocked=false;
-  if (wasLocal) return;
   location.reload(); /* a clean login screen, as on a first visit */
 }
 /* PgUp / PgDn scroll long screens */
@@ -1959,7 +1995,7 @@ const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? 
    Without a choice it is 10 minutes, except on a remembered device, where it is
    off and quiet minutes only bring the screen saver. */
 function armLock(){
-  clearTimeout(lockT); if (tryMode || !(mode==='edit'||mode==='cmd')) return;
+  clearTimeout(lockT); if (!(mode==='edit'||mode==='cmd')) return;
   const m=lockMins();
   if (m) lockT=setTimeout(()=>lock('Locked after '+m+' quiet minutes.'), m*60000);
   else if (remembered) lockT=setTimeout(idle, 10*60000);
@@ -2001,8 +2037,6 @@ async function run(v){
     return show(reflow(installSteps(), screenCols()-1));
   }
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
-  if (tryMode && (c==='NEW'||c==='LOCAL'||c==='LOGIN')) return endTry(c);
-  if (tryMode && (c==='BACKUP'||c==='RESTORE')) return show(['Drive backup needs an account or a LOCAL journal.','Type NEW or LOCAL to keep what you wrote first.']);
   if (c==='EXPORT') {
     const items=(await allItems()).reverse(), all=[...items.filter(([k])=>!isShort(k)), ...items.filter(([k])=>isShort(k))];
     if (!all.length) return show(['Nothing to export yet.']);
@@ -2110,7 +2144,7 @@ async function run(v){
   }
   if (c==='USERS'||c==='OWNER'){
     const bad=()=>show(['Bad command or file name','','Type HELP for the list of commands.']);
-    if (!online || !sb || tryMode) return bad();
+    if (!online || !sb) return bad();
     let r; try { r = await sb.rpc('owner_stats'); } catch(e){ return bad(); }
     if (r.error || !r.data) return bad();
     const d=r.data, row=(a,b)=>'  '+a.padEnd(17)+b;
@@ -2127,7 +2161,7 @@ async function run(v){
       L.push('', ' Sign-ups by month', '');
       for (const [m,n] of s) L.push('  '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m.slice(5,7)-1]+' '+m.slice(0,4)+' '+'█'.repeat(Math.max(1,Math.round(n/mx*bw)))+' '+n);
     }
-    L.push('', ' Only your account can see this.', ' LOCAL and TRY users have no account,', ' so they are not counted.');
+    L.push('', ' Only your account can see this.', ' OFFLINE journals have no account,', ' so they are not counted.');
     return show(L);
   }
   if (c==='STATS'||c==='STAT'){
@@ -2286,7 +2320,7 @@ async function run(v){
       if (!j || j.app!=='fournal' || !j.entries) return show(['That file is not a Fournal backup.']);
       const list=[]; let bad=0;
       for (const [k,c1] of Object.entries(j.entries)) { try { list.push([k, await dec(c1)]); } catch(e){ bad++; } }
-      if (!list.length && bad) return show(['This backup was made with a different journal (another account, LOCAL mode, or another password), so it cannot be opened here.']);
+      if (!list.length && bad) return show(['This backup was made with a different journal (another account, an OFFLINE journal, or another password), so it cannot be opened here.']);
       show(['Restoring '+list.length+' days...']);
       const {added,merged,same}=await mergeEntries(list);
       const dz=n=>n+' day'+(n===1?'':'s');
@@ -2335,7 +2369,6 @@ async function run(v){
   if (c==='LOCK'||c==='EXIT'||c==='QUIT') return lock('Journal locked.');
   if (c==='SIGNOUT'||c==='LOGOUT'||c==='LOGOFF'||c==='SIGNOFF') return signOut();
   if (c==='REMEMBER'){
-    if (tryMode) return show(['Nothing is remembered while trying it out.']);
     const w=(a||'').toUpperCase();
     if (w==='OFF') { gset('remember', false); await forget(); return show(['This device will ask for the password every time Fournal opens,','and the journal locks itself after quiet minutes (AUTOLOCK).','REMEMBER ON turns it back.']); }
     if (w==='ON') { gset('remember', true); await rememberNow(); }
