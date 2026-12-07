@@ -141,8 +141,12 @@ const words = s => (String(s||'').replace(/^── \d\d:\d\d ──$/gm,'').repl
 /* a short's key is s + the moment it was started: s2026-12-04T185512 */
 const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
-const kDay = k => isShort(k) ? k.slice(1,11) : k;
-const kDate = k => { const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
+/* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
+const isScratch = k => typeof k==='string' && k[0]==='x';
+const inShorts = k => isShort(k) || isScratch(k); /* both live in the shorts table */
+const xTime = k => parseInt(k.slice(1).split('-')[0],36)||0;
+const kDay = k => isScratch(k) ? dayKey(new Date(xTime(k))) : isShort(k) ? k.slice(1,11) : k;
+const kDate = k => { if (isScratch(k)) return new Date(xTime(k)); const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
 const kTime = k => isShort(k) ? k.slice(12,14)+':'+k.slice(14,16) : '';
 const newShortKey = () => { const d=new Date(); return 's'+dayKey(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); };
 const longDate = k => kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
@@ -336,9 +340,9 @@ async function getEntry(k){
   let l = await cacheRead(ls.get('e:'+k));
   if (online) {
     try {
-      if (isShort(k) && shortsDb===false) throw 0;
-      const {data,error} = isShort(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
-      if (error && isShort(k) && noTable(error)) shortsDb=false;
+      if (inShorts(k) && shortsDb===false) throw 0;
+      const {data,error} = inShorts(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
+      if (error && inShorts(k) && noTable(error)) shortsDb=false;
       if (error) throw error;
       const o=ls.get('e:'+k)||{};
       if (data) {
@@ -374,7 +378,7 @@ let shortsDb=null;
 const noTable = e => !!e && (e.code==='PGRST205' || e.code==='42P01' || /schema cache|does not exist/i.test(e.message||''));
 async function cloudPut(k,text){
   if (!online) return false;
-  if (isShort(k)) {
+  if (inShorts(k)) {
     if (shortsDb===false) return false;
     const at=new Date();
     const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:kDate(k).toISOString(), updated_at:at.toISOString()});
@@ -393,10 +397,10 @@ function localKeys(prefix){
 }
 const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
 const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
-async function allItems(){
+async function loadItems(){
   const m=new Map();
   for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
-  const localShorts=[...m].filter(([k])=>isShort(k));
+  const localShorts=[...m].filter(([k])=>inShorts(k));
   if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } } catch(e){} }
   if (online && shortsDb!==false) { try {
     const {data,error} = await sb.from('shorts').select('id,body');
@@ -410,6 +414,9 @@ async function allItems(){
   if (cur) m.set(cur, ta.value);
   return [...m].filter(x=>x[1] && x[1].trim()).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
+/* days and shorts; scratches are kept apart (allScratch) */
+const allItems = async () => (await loadItems()).filter(([k])=>!isScratch(k));
+const allScratch = async () => (await loadItems()).filter(([k])=>isScratch(k));
 const allEntries = async () => (await allItems()).filter(([k])=>!isShort(k));
 const allShorts = async () => (await allItems()).filter(([k])=>isShort(k));
 async function list(){
@@ -776,6 +783,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [17,'SCRATCH pages, and DIR in three trees', ['SCRATCH (or /scratch) opens a blank page that belongs to no day: no date, no','clock, a random name unless you give it a # title. It saves like everything else.','DIR now shows three trees side by side: journal, shorts and scratch.']],
  [16,'DIR is now a tree', ['DIR shows your entries as a tree: year, then month, then day, with each day\'s','shorts under it. Click or tap a year or month to open or close it, and a day to','open it; arrow keys and ENTER work too. DIR /N is the old numbered list.']],
  [14,'a wait after wrong passwords', ['After 5 wrong passwords in a row, Fournal waits a minute before it checks','another, then longer each time (up to an hour). A right password clears it.','Journal keys are now also stretched 600,000 times, up from 310,000.']],
  [13,'/lock while writing', ['Type /lock in your entry and press ENTER to lock the journal straight away.','The /lock itself is never saved. It works just like LOCK.']],
@@ -810,13 +818,15 @@ function shortUI(on){
 }
 async function openEntry(k, pre){
   await flush();
+  if (isScratch(cur) && k!==cur && !ta.value.trim()) await dropDoc(cur); /* an untouched scratch leaves nothing behind */
+  if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   if (isShort(k) && cur && !isShort(cur)) { shortBack=cur; $('behind').textContent=ta.value; }
   if (!isShort(k)) shortBack=null;
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls(); shortUI(isShort(k));
   ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist();
   showDay();
-  status(e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
+  status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (isShort(k)) $('behind').scrollTop=1e9;
   if (e && e.push){ dirty=true; flush(); }
@@ -827,17 +837,54 @@ async function startShort(){
   await openEntry(newShortKey(), {text:'', t:0});
   status('NEW SHORT');
 }
+async function dropDoc(k){
+  ls.set('e:'+k, null);
+  if (online && shortsDb && inShorts(k)) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} }
+}
 async function endShort(){
+  if (isScratch(cur)) return Scratch.end();
   if (!isShort(cur)) { status('NOT IN A SHORT: /short STARTS ONE'); return; }
   const k=cur, blank=!ta.value.trim();
   await flush();
-  if (blank) { ls.set('e:'+k, null); if (online && shortsDb) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} } }
+  if (blank) await dropDoc(k);
   await openEntry(shortBack||today());
   status(blank ? 'EMPTY SHORT DISCARDED' : 'SHORT SAVED (SHORTS LISTS THEM)');
 }
+/* ---------- SCRATCH: a blank page that belongs to no day ----------
+   Each SCRATCH (or /scratch) opens a new, empty page: no date, no clock. It gets
+   an interesting name unless its first "# " line gives it a title, and saves like
+   everything else (encrypted, in the shorts table, key x...).
+   Built to grow: anything a scratch can do is a plugin in Scratch.cmds, which
+   works as a /command only inside a scratch. A plugin gets one ctx object:
+     Scratch.use('print', {help:'print this scratch', run:ctx=>window.print()});
+   ctx: key, name, text, setText(t), insert(t), status(msg), show(lines) */
+const Scratch={
+  cmds:{},
+  use(name, p){ this.cmds[name.toLowerCase()]=p; return this; },
+  ADJ:['amber','velvet','quiet','paper','copper','hidden','lucky','silver','wandering','late','brave','misty','tiny','golden','hollow','northern','patient','restless','salt','secret','slow','sunlit','tidal','violet','woolly','crooked','electric','frosty','humming','marble'],
+  NOUN:['comet','lantern','otter','harbour','orchard','sparrow','teapot','compass','meadow','pebble','engine','island','kettle','ladder','lighthouse','moth','notebook','pocket','raven','ribbon','signal','thimble','tram','walnut','whistle','window','badger','cactus','glacier','attic'],
+  newKey(name){
+    const pick=a=>a[Math.floor(Math.random()*a.length)];
+    const slug=(String(name||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40)) || pick(this.ADJ)+'-'+pick(this.NOUN);
+    return 'x'+Date.now().toString(36)+'-'+slug;
+  },
+  /* its title if it has one, else the name it was given */
+  name(k, text){ const t=titleOf(text); if (t) return t; const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
+  async start(name){
+    if (isScratch(cur) && !ta.value.trim() && !name) { status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
+    await openEntry(this.newKey(name), {text:'', t:0});
+  },
+  async end(){ const back=xBack && !isScratch(xBack) ? xBack : today(); await openEntry(back); },
+  ctx(){ return {key:cur, name:this.name(cur, ta.value), text:ta.value, setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
+};
+let xBack=null;
+Scratch
+  .use('new', {help:'a fresh scratch', run:()=>Scratch.start()})
+  .use('copy', {help:'copy this scratch to the clipboard', run:async c=>{ try { await navigator.clipboard.writeText(c.text); c.status('COPIED'); } catch(e){ c.status('COPY WAS BLOCKED BY THE BROWSER'); } }});
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
   if (!cur) return;
+  if (isScratch(cur)) { $('day').textContent=''; return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
   const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
   $('day').textContent = isShort(cur) ? 'SHORT  '+ds+'  '+kTime(cur) : ds + (cur===today() ? '  '+hm(Date.now()) : '');
@@ -858,7 +905,7 @@ async function flush(){
   dirty=false; const k=cur, text=ta.value, sent=Date.now();
   inflight = cloudPut(k,text)
     .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o && (o.t||0)<=sent) cacheFlag(k, {p:0, s:ok}); }
-      if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && isShort(k) ? ' ON THIS DEVICE' : '')); })
+      if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
     .catch(e=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
     .finally(()=>{ inflight=null; });
   await inflight;
@@ -1073,7 +1120,8 @@ const SLASH={
   lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
   title:{help:'give this day a title', run:()=>setTitle()},
   short:{help:'start a short: a separate piece, saved on its own', run:()=>startShort()},
-  end:{help:'finish the short and go back', run:()=>endShort()},
+  end:{help:'finish the short or scratch and go back', run:()=>endShort()},
+  scratch:{help:'a new blank scratch page (no date)', run:()=>Scratch.start()},
   endstrike:{help:'end the strike through', run:()=>unwrap('~~')},
   table:{help:'insert a table, e.g. /table(2,3) = 2 rows, 3 columns', run:()=>tblInsert(2,2)},
   bullet:{help:'start a • list', run:()=>bulletStart()},
@@ -1234,11 +1282,13 @@ function unwrap(m){
   if (openMark(m) && q>=0 && (le<0 || q<le)) { ta.setSelectionRange(q,q); stepOut(m); }
   else status('NOTHING TO END');
 }
+/* inside a scratch, its plugins are /commands too */
+const slashSet = () => isScratch(cur) ? {...SLASH, ...Object.fromEntries(Object.entries(Scratch.cmds).map(([k,p])=>[k,{help:p.help, run:()=>p.run(Scratch.ctx())}]))} : SLASH;
 function slashAt(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return null;
   const m=/(^|\s)\/([a-z]*)$/i.exec(ta.value.slice(Math.max(0,p-20),p));
   if (!m) return null;
-  const w=m[2].toLowerCase(), hits=Object.keys(SLASH).filter(k=>k.startsWith(w));
+  const S=slashSet(), w=m[2].toLowerCase(), hits=Object.keys(S).filter(k=>k.startsWith(w));
   return {start:p-w.length-1, end:p, w, hits};
 }
 let hinting=false, lastStatus='READY';
@@ -1246,7 +1296,7 @@ function slashHint(){
   const h = document.activeElement===ta ? slashAt() : null;
   if (h && h.hits.length){
     hinting=true;
-    sl.textContent = h.hits.map(k=>'/'+k+(h.hits.length<3?' '+SLASH[k].help:'')).join('   ') + '   ENTER=DO IT';
+    const S=slashSet(); sl.textContent = h.hits.map(k=>'/'+k+(h.hits.length<3?' '+S[k].help:'')).join('   ') + '   ENTER=DO IT';
   } else if (hinting){ hinting=false; sl.textContent=lastStatus; }
 }
 /* ---------- /prompt: ask Claude, with your own Anthropic API key ----------
@@ -1598,9 +1648,9 @@ function setAlign(where){
 }
 function runSlash(){
   const h=slashAt(); if (!h || !h.hits.length) return false;
-  const k = SLASH[h.w] ? h.w : h.hits[0];
+  const S=slashSet(), k = S[h.w] ? h.w : h.hits[0];
   slashRun=true; ta.setSelectionRange(h.start, h.end); document.execCommand('delete'); slashRun=false; /* one undo takes back the command and the /word typed for it */
-  SLASH[k].run(); return true;
+  S[k].run(); return true;
 }
 
 let raf=0; const repaint=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(paint); };
@@ -1688,56 +1738,77 @@ function showLabelled(a, rows, rxs){
   L.push(' Type OPEN and a number to open the whole '+(ns&&!nd?'short':nd&&!ns?'day':'day or short')+'.');
   return show(L);
 }
-/* DIR (TREE): every entry as a DOS-style tree, year > month > day, with that day's
-   shorts under it. Click or tap a year or month to open or close it; click a day to
-   open it. Keys: up/down move, ENTER or right opens, left closes or goes up. */
+/* DIR (TREE): three trees side by side, with no rules between them: the journal
+   (year > month > day), shorts (year > month > short) and scratch pages. A phone,
+   or any screen too narrow for three, gets them one under another.
+   Click or tap a year or month to open or close it, and a page to open it.
+   Keys: up/down move, ENTER or right opens, left closes or goes up, TAB next tree. */
 const treeOpen=new Set(); let tree=null, treeSeen=false;
 async function showTree(){
   show(['Reading...']);
-  const days=new Map();
-  for (const [k,t] of await allItems()){ const d=kDay(k), n=days.get(d)||{d, t:null, sh:[]}; if (isShort(k)) n.sh.unshift([k,t]); else n.t=t; days.set(d,n); }
+  const all=await loadItems(), days=[], shorts=[], xs=[];
+  for (const [k,t] of all) (isScratch(k)?xs:isShort(k)?shorts:days).push([k,t]);
   lastDir=[];
-  if (!days.size) return show([' C:\\FOURNAL','',' No entries yet. Just start writing.']);
-  const Y=new Map();
-  for (const n of [...days.values()].sort((a,b)=>a.d<b.d?1:-1)){
-    const y=n.d.slice(0,4), m=n.d.slice(0,7);
-    if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(n);
+  const ym=list=>{ const Y=new Map(); for (const x of list){ const d=kDay(x[0]), y=d.slice(0,4), m=d.slice(0,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); } return Y; };
+  const J=ym(days), S=ym(shorts);
+  if (!treeSeen){ /* first time: this year, and this month (or the newest ones) */
+    treeSeen=true; const c=kDay(isScratch(cur)||!cur?today():cur), y=String(new Date().getFullYear());
+    for (const [p,Y] of [['J',J],['S',S]]){
+      treeOpen.add(p+y); treeOpen.add(p+c.slice(0,4)); treeOpen.add(p+c.slice(0,7)); treeOpen.add(p+today().slice(0,7));
+      if (Y.size && ![...Y.keys()].some(y=>treeOpen.has(p+y))){ const [y1,M]=[...Y][0]; treeOpen.add(p+y1); treeOpen.add(p+[...M.keys()][0]); }
+    }
   }
-  if (!treeSeen){ /* first time: this year, and the month of the open page */
-    treeSeen=true; const c=kDay(cur||today());
-    treeOpen.add(String(new Date().getFullYear())); treeOpen.add(c.slice(0,4)); treeOpen.add(c.slice(0,7));
-    if (![...Y.keys()].some(y=>treeOpen.has(y))){ const [y,M]=[...Y][0]; treeOpen.add(y); treeOpen.add([...M.keys()][0]); }
-  }
-  tree={Y, rows:[], sel:cur}; drawTree();
+  tree={J, S, xs, rows:[], sel:cur}; drawTree();
 }
 function drawTree(){
-  const W=screenCols()-1, R=[], ys=[...tree.Y];
-  const first=t=>{ const l=(t||'').split('\n').map(x=>x.trim()).find(x=>x && !/^──/.test(x) && !/^\[ref\]/.test(x) && !/^\/\w+$/.test(x)); return l||''; };
-  const fit=(pre,txt,dim)=>{ const room=W-pre.length; if (room<2) return ''; if (txt.length>room) txt=txt.slice(0,room-1)+'…'; return dim?'<span class="n">'+htm(txt)+'</span>':htm(txt); };
-  ys.forEach(([y,M],yi)=>{
-    const yl=yi===ys.length-1, p1=yl?'   ':'│  ', ms=[...M], nd=ms.reduce((a,[,ds])=>a+ds.length,0), g=' '+(yl?'└─':'├─'), pre=g+(treeOpen.has(y)?'[-] ':'[+] ')+y;
-    R.push({id:y, up:null, f:1, g, h:pre.slice(g.length)+fit(pre,'  ('+nd+')',1)});
-    if (!treeOpen.has(y)) return;
-    ms.forEach(([m,ds],mi)=>{
-      const ml=mi===ms.length-1, p2=p1+(ml?'   ':'│  ');
-      const g=' '+p1+(ml?'└─':'├─'), pre=g+(treeOpen.has(m)?'[-] ':'[+] ')+new Date(+y,+m.slice(5)-1,1).toLocaleDateString('en-GB',{month:'long'});
-      R.push({id:m, up:y, f:1, g, h:pre.slice(g.length)+fit(pre,'  ('+ds.length+')',1)});
-      if (!treeOpen.has(m)) return;
-      ds.forEach((n,di)=>{
-        const dl=di===ds.length-1, p3=p2+(dl?'   ':'│  ');
-        const g=' '+p2+(dl?'└─ ':'├─ '), pre=g+n.d.slice(8)+' '+kDate(n.d).toLocaleDateString('en-GB',{weekday:'short'})+'  '+(n.d===cur?'► ':'')+(n.t&&STAR_RX.test(n.t)?'* ':'');
-        const ti=titleOf(n.t);
-        R.push({id:n.d, up:m, g, h:pre.slice(g.length)+(n.t ? (ti?fit(pre,ti):fit(pre,first(n.t),1)) : fit(pre,'(no entry, only shorts)',1))});
-        n.sh.forEach(([k,t],si)=>{
-          const g=' '+p3+(si===n.sh.length-1?'└─ ':'├─ '), pre=g+'short '+kTime(k)+'  '+(k===cur?'► ':''), ti=titleOf(t);
-          R.push({id:k, up:n.d, g, h:pre.slice(g.length)+(ti?fit(pre,ti):fit(pre,first(t),1))});
-        });
+  const W=screenCols()-1, cols=[], R=[];
+  const first=t=>(t||'').split('\n').map(x=>x.trim()).find(x=>x && !/^──/.test(x) && !/^\[ref\]/.test(x) && !/^\/\w+$/.test(x))||'';
+  const label=(k,t)=>{ const ti=titleOf(t); return ti ? [ti,0] : [first(t)||'(empty)',1]; };
+  /* one tree: year and month folders, leaves from leaf(item) -> parts [[text,dim],...] */
+  const yearTree=(p,Y,leaf)=>{
+    const L=[], ys=[...Y];
+    ys.forEach(([y,M],yi)=>{
+      const yl=yi===ys.length-1, p1=yl?'  ':'│ ', ms=[...M], n=ms.reduce((a,[,x])=>a+x.length,0), yo=treeOpen.has(p+y);
+      L.push({id:p+y, up:null, f:1, g:yl?'└─':'├─', parts:[[(yo?'[-] ':'[+] ')+y,0],['  ('+n+')',1]]});
+      if (!yo) return;
+      ms.forEach(([m,xs],mi)=>{
+        const ml=mi===ms.length-1, p2=p1+(ml?'  ':'│ '), mo=treeOpen.has(p+m);
+        L.push({id:p+m, up:p+y, f:1, g:p1+(ml?'└─':'├─'), parts:[[(mo?'[-] ':'[+] ')+new Date(+y,+m.slice(5)-1,1).toLocaleDateString('en-GB',{month:'long'}),0],['  ('+xs.length+')',1]]});
+        if (!mo) return;
+        xs.forEach((x,i)=>L.push({id:x[0], up:p+m, g:p2+(i===xs.length-1?'└─ ':'├─ '), parts:leaf(x)}));
       });
     });
-  });
+    return L;
+  };
+  const mark=k=>k===cur?'► ':'';
+  cols.push(['JOURNAL', yearTree('J', tree.J, ([k,t])=>[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(k,t)]), 'nothing yet']);
+  cols.push(['SHORTS', yearTree('S', tree.S, ([k,t])=>[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(k,t)]), 'none yet: /short']);
+  cols.push(['SCRATCH', tree.xs.map(([k,t],i)=>({id:k, up:null, g:i===tree.xs.length-1?'└─ ':'├─ ', parts:[[mark(k)+Scratch.name(k,t),0]]})), 'none yet: SCRATCH']);
+  const len=r=>r.g.length+r.parts.reduce((a,x)=>a+x[0].length,0);
+  const nat=cols.map(([h,L,e])=>Math.max(h.length, (L.length?Math.max(...L.map(len)):e.length+2)));
+  const GAP=4, side=W >= 3*28+2*GAP, wd=nat.slice();
+  if (side && nat.reduce((a,b)=>a+b,0)+2*GAP > W){ /* share the width: small trees keep theirs, the rest split what is left */
+    let room=W-2*GAP, left=[0,1,2];
+    for (let again=true; again;){ again=false; const share=Math.floor(room/left.length);
+      for (const i of left.slice()) if (nat[i]<=share){ wd[i]=nat[i]; room-=nat[i]; left=left.filter(j=>j!==i); again=true; } }
+    for (const i of left) wd[i]=Math.floor(room/left.length);
+  }
+  if (!side) wd.fill(W);
+  const cell=(r,w)=>{ /* glyphs, then the label cut to fit with … */
+    let room=w-r.g.length, h=''; const parts=r.parts.map(x=>x.slice());
+    for (const [t,dim] of parts){ if (room<=0) break; let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; h+=dim?'<span class="n">'+htm(x)+'</span>':htm(x); }
+    const i=R.push(r)-1;
+    return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-i="'+i+'">'+r.g+'<span class="lb">'+h+'</span></span>', n:w-room};
+  };
+  const block=cols.map(([h,L,e],c)=>[{h:h, n:h.length}, ...(L.length ? L.map(r=>{ r.col=c; return cell(r,wd[c]); }) : [{h:'<span class="n">  '+htm(e)+'</span>', n:e.length+2}])]);
+  let lines=[];
+  if (side){
+    const H=Math.max(...block.map(b=>b.length));
+    for (let i=0;i<H;i++) lines.push(' '+block.map((b,c)=>{ const x=b[i]||{h:'',n:0}; return c<2 ? x.h+' '.repeat(Math.max(0,wd[c]-x.n+GAP)) : x.h; }).join('').replace(/\s+$/,''));
+  } else block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); });
   tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
-  const hint=reflow([' Click or tap a year or month to open or close it, and a day to open it. Keys: ↑ ↓ move, ENTER opens, ← closes. DIR /N lists them numbered.'], W);
-  out.innerHTML=' C:\\FOURNAL<div class="tree">'+R.map((r,i)=>'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-i="'+i+'">'+r.g+'<span class="lb">'+r.h+'</span></span>').join('\n')+'</div>\n'+htm(hint.join('\n'));
+  const hint=reflow([' Click or tap a year or month to open or close it, and a page to open it. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree. DIR /N lists the journal numbered.'], W);
+  out.innerHTML='<div class="tree">'+lines.join('\n')+'</div>\n'+htm(hint.join('\n'));
   out.hidden=false;
   const s=out.querySelector('.tr.sel'); if (s) s.scrollIntoView({block:'nearest'});
 }
@@ -1756,6 +1827,7 @@ function treeKey(e){
   else if (e.key==='ArrowUp') go(i<0?0:i-1);
   else if (e.key==='Home') go(0);
   else if (e.key==='End') go(R.length-1);
+  else if (e.key==='Tab') { const c=((i<0?-1:R[i].col)+(e.shiftKey?2:1))%3; let j=R.findIndex(r=>r.col===c); if (j<0) j=R.findIndex(r=>r.col===(c+(e.shiftKey?2:1))%3); if (j>=0) go(j); }
   else if (i<0) { if (e.key!=='Enter') return false; go(0); }
   else if (e.key==='Enter') treeAct(i,'open');
   else if (e.key==='ArrowRight') { if (r.f && !treeOpen.has(r.id)) treeAct(i,'in'); else if (r.f) go(i+1); else return false; }
@@ -1954,9 +2026,11 @@ const HELP=['FOURNAL HELP','',
  'It saves by itself. Press ESC for the command line, F1 for this help.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
- '  DIR              Your entries as a tree: year, month, day (shorts under their day).',
- '                   Click or tap to open; arrow keys and ENTER work too',
+ '  DIR              Three trees: journal, shorts and scratch. Click or tap to',
+ '                   open; arrow keys, ENTER and TAB work too',
  '  DIR /N           The same entries as a numbered list (then OPEN 3)',
+ '  SCRATCH          A new blank page with no date: notes, lists, code. It gets a',
+ '                   random name (or SCRATCH name). /end goes back; DIR lists them',
  '  SHORTS           List your shorts (separate pieces, many a day)',
  '  FIND words       Search everything: titles, text, #tags (or Ctrl+F)',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
@@ -2167,17 +2241,18 @@ async function run(v){
   }
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (c==='EXPORT') {
-    const items=(await allItems()).reverse(), all=[...items.filter(([k])=>!isShort(k)), ...items.filter(([k])=>isShort(k))];
+    const items=(await loadItems()).reverse(), all=[...items.filter(([k])=>!inShorts(k)), ...items.filter(([k])=>isShort(k)), ...items.filter(([k])=>isScratch(k))];
     if (!all.length) return show(['Nothing to export yet.']);
-    const txt=all.map(([k,t])=>'==== '+k+' ('+(isShort(k)?'SHORT, '+longDate(k)+' '+kTime(k):longDate(k))+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
+    const txt=all.map(([k,t])=>'==== '+k+' ('+(isScratch(k)?'SCRATCH "'+Scratch.name(k,t)+'", made '+longDate(k):isShort(k)?'SHORT, '+longDate(k)+' '+kTime(k):longDate(k))+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
     a.download='fournal-'+today()+'.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    const ns=all.filter(([k])=>isShort(k)).length, ne=all.length-ns;
-    return show(['Exported '+ne+' entr'+(ne===1?'y':'ies')+(ns?' and '+ns+' short'+(ns===1?'':'s'):'')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
+    const ns=all.filter(([k])=>isShort(k)).length, nx=all.filter(([k])=>isScratch(k)).length, ne=all.length-ns-nx;
+    return show(['Exported '+ne+' entr'+(ne===1?'y':'ies')+(ns?', '+ns+' short'+(ns===1?'':'s'):'')+(nx?', '+nx+' scratch'+(nx===1?'':'es'):'')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
   }
   if (c==='CLS'||c==='CLEAR') { closeCmd(); cls(); return; }
   if (c==='SHORT'||c==='NEWSHORT') { closeCmd(); return startShort(); }
   if (c==='END') { closeCmd(); return endShort(); }
+  if (c==='SCRATCH'||c==='NEWSCRATCH') { closeCmd(); return Scratch.start(a); }
   if (c==='SHORTS'){
     show(['Reading...']);
     const rows=await allShorts(); let total=0;
