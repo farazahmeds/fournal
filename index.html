@@ -808,6 +808,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [21,'/export and /upload for one page', ['/export pdf downloads the page you are on as a PDF in the VGA font (a day shows','its date at the top right; a scratch shows nothing). /export txt gives plain text,','and /export fpage a Fournal page file. /upload puts a .txt or .fpage file\'s text','in at the cursor, in a day, a short or a scratch. EXPORT still saves everything.']],
  [20,'/mood and MOOD', ['/mood and a word (/mood calm, /mood tired hopeful) notes how you feel that day:','a list of moods shows as you type, and any word of your own works. MOOD shows','your year of moods, with a line of lighter and heavier days. STATS now has a grid','of words written each day: the stronger the square, the more you wrote.']],
  [19,'all your settings in CONFIG', ['CONFIG (or /config) opens one page with every setting and its value: colour,','size, width, cursor, focus, sound, screen saver, auto-lock and more. Change a','value and press ESC to save. Your settings now follow you to other devices.']],
  [18,'folders, and new pages right in DIR', ['In DIR, [+] at the bottom of SHORTS or SCRATCH makes a new one right there, and','the folder sign makes a folder. Drag a page onto a folder (on a phone, hold it,','then tap the folder). Double-click opens a page; F2 or rename renames it.']],
@@ -883,8 +884,10 @@ async function endShort(){
    an interesting name unless its first "# " line gives it a title, and saves like
    everything else (encrypted, in the shorts table, key x...).
    Built to grow: anything a scratch can do is a plugin in Scratch.cmds, which
-   works as a /command only inside a scratch. A plugin gets one ctx object:
+   works as a /command only inside a scratch (all:true makes it work on every page).
+   A plugin gets one ctx object, and with args:true also the words typed after it:
      Scratch.use('print', {help:'print this scratch', run:ctx=>window.print()});
+     Scratch.use('say', {args:true, hint:'/say hello', help:'...', run:(ctx, words)=>ctx.insert(words)});
    ctx: key, name, text, setText(t), insert(t), status(msg), show(lines) */
 const Scratch={
   cmds:{},
@@ -903,12 +906,212 @@ const Scratch={
     await openEntry(this.newKey(name), {text:'', t:0});
   },
   async end(){ const back=xBack && !isScratch(xBack) ? xBack : today(); await openEntry(back); },
-  ctx(){ return {key:cur, name:this.name(cur, ta.value), text:ta.value, setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
+  ctx(){ return {key:cur, name:isScratch(cur) ? this.name(cur, ta.value) : titleOf(ta.value), text:ta.value, setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
 };
 let xBack=null;
 Scratch
   .use('new', {help:'a fresh scratch', run:()=>Scratch.start()})
   .use('copy', {help:'copy this scratch to the clipboard', run:async c=>{ try { await navigator.clipboard.writeText(c.text); c.status('COPIED'); } catch(e){ c.status('COPY WAS BLOCKED BY THE BROWSER'); } }});
+/* ---------- /export and /upload: one page out to a file, or a file into a page ----------
+   Plugins with all:true work on every page (days, shorts, scratch), not just scratch.
+     /export pdf     the page as a PDF, drawn in the VGA font (/export pdf dark: your screen colours)
+     /export txt     the page's plain text
+     /export fpage   Fournal's own page file (below)
+     /upload         a .txt or .fpage file's text goes in at the cursor
+   A .fpage file is plain JSON, versioned, with a type field, so one reader can grow:
+     {"fournal":1, "type":"page", "kind":"day|short|scratch", "key", "name", "title",
+      "written", "exported", "text"}
+   It is NOT encrypted: it is for moving a page to another journal, device or person,
+   which a journal key would stop. A future whole-journal file (.fournal, "type":"journal")
+   would keep every entry encrypted with the password-wrapped key, like BACKUP does. */
+const FPAGE='fpage';
+function saveFile(name, data, type){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(data instanceof Blob ? data : new Blob([data],{type}));
+  a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+}
+const fileSlug = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,50);
+/* what the page is, for file names and the PDF's top line */
+async function pageInfo(c){
+  const k=c.key, e=await getEntry(k).catch(()=>null), t=(e&&e.t)||Date.now();
+  const kind = isScratch(k) ? 'scratch' : isShort(k) ? 'short' : 'day';
+  const base = kind==='scratch' ? (fileSlug(c.name)||'scratch') : kind==='short' ? 'short-'+kDay(k)+'-'+k.slice(12,16) : 'fournal-'+k;
+  /* a scratch has no top line; a day shows its date and when it was last written; a short, as on screen */
+  const head = kind==='scratch' ? '' : kind==='short' ? 'SHORT '+longDate(k)+' '+kTime(k) : longDate(k)+' '+hm(t);
+  return {kind, base, head, written:new Date(t).toISOString()};
+}
+const zpipe = (u8, s) => new Response(new Blob([u8]).stream().pipeThrough(s)).arrayBuffer().then(b=>new Uint8Array(b));
+/* the VGA font as a TrueType file (the site ships it as WOFF 1, which is zlib-packed TrueType) */
+let vgaP=null;
+function vgaFont(){
+  return vgaP || (vgaP=(async()=>{
+    const w=new Uint8Array(await (await fetch('fonts/WebPlus_IBM_VGA_8x16.woff')).arrayBuffer()), dv=new DataView(w.buffer);
+    if (dv.getUint32(0)!==0x774F4646) throw new Error('font');
+    const n=dv.getUint16(12), T=[];
+    for (let i=0;i<n;i++){
+      const o=44+i*20, off=dv.getUint32(o+4), cl=dv.getUint32(o+8), ol=dv.getUint32(o+12);
+      const raw=w.subarray(off, off+cl);
+      T.push({tag:dv.getUint32(o), ck:dv.getUint32(o+16), data: cl<ol ? await zpipe(raw, new DecompressionStream('deflate')) : raw});
+    }
+    let size=12+16*n; for (const t of T) size+=(t.data.length+3)&~3;
+    const f=new Uint8Array(size), fv=new DataView(f.buffer);
+    let es=0; while ((2<<es)<=n) es++;
+    fv.setUint32(0, dv.getUint32(4)); fv.setUint16(4,n); fv.setUint16(6,16<<es); fv.setUint16(8,es); fv.setUint16(10,n*16-(16<<es));
+    let at=12+16*n;
+    T.forEach((t,i)=>{ const o=12+i*16; t.at=at; fv.setUint32(o,t.tag); fv.setUint32(o+4,t.ck); fv.setUint32(o+8,at); fv.setUint32(o+12,t.data.length); f.set(t.data,at); at+=(t.data.length+3)&~3; });
+    /* the character map (format 4): which glyph draws which character */
+    const cm=T.find(t=>t.tag===0x636D6170).at, map=new Map(); /* 'cmap' */
+    for (let i=0, nt=fv.getUint16(cm+2); i<nt; i++){
+      const r=cm+4+i*8, st=cm+fv.getUint32(r+4);
+      if (fv.getUint16(r)!==3 || fv.getUint16(r+2)!==1 || fv.getUint16(st)!==4) continue;
+      const seg=fv.getUint16(st+6)/2, ends=st+14, starts=ends+seg*2+2, deltas=starts+seg*2, ros=deltas+seg*2;
+      for (let s=0;s<seg;s++){
+        const a=fv.getUint16(starts+s*2), b=fv.getUint16(ends+s*2), d=fv.getInt16(deltas+s*2), ro=fv.getUint16(ros+s*2);
+        for (let ch=a; ch<=b && ch!==0xFFFF; ch++){
+          let g;
+          if (ro) { g=fv.getUint16(ros+s*2+ro+(ch-a)*2); if (g) g=(g+d)&0xFFFF; } else g=(ch+d)&0xFFFF;
+          if (g) map.set(ch,g);
+        }
+      }
+    }
+    return {ttf:f, map};
+  })().catch(e=>{ vgaP=null; throw e; }));
+}
+/* a small PDF writer: every line in the VGA font, 80 columns, styles kept
+   (**bold**, *italic*, ~~strike~~, __underline__, #labels), markers left out */
+async function makePdf(text, head, dark){
+  const F=await vgaFont(), enc=new TextEncoder();
+  const letter=/^en-(US|CA)|^es-(MX|US)/.test(navigator.language||'');
+  const PW=letter?612:595.28, PH=letter?792:841.89, COLS=80, FS=12, CW=FS/2, LH=FS*1.2;
+  const MX=(PW-COLS*CW)/2, TOP=PH-56, BOT=52, ROWS=Math.floor((TOP-BOT)/LH)+1;
+  const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const rgb=h=>{ h=h.replace('#',''); if (h.length===3) h=h.replace(/./g,'$&$&'); return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' '); };
+  const C = dark ? {bg:'0 0 0', fg:rgb(css('--fg')||'#aaa'), hi:rgb(css('--hi')||'#fff'), dim:rgb(css('--dim')||'#555'), chipText:'0 0 0'}
+                 : {bg:null, fg:'0.07 0.07 0.07', hi:'0 0 0', dim:'0.55 0.55 0.55', chipText:'0 0 0'};
+  /* the text as styled cells: [char, style] */
+  const cells=[];
+  for (const [t,c] of segs(String(text).replace(/\t/g,'    '))){
+    if (c==='um' || (c==='mk' && /^(\*\*|\*|~~)$/.test(t))) continue;
+    for (const ch of t) cells.push([ch, c]);
+  }
+  /* wrap at 80 columns, at a space where there is one, like the screen does */
+  const rows=[]; let line=[];
+  const flushLine=()=>{ let L=line; if (!L.length) { rows.push([]); return; }
+    while (L.length>COLS){ let b=-1; for (let i=COLS;i>0;i--) if (L[i][0]===' ') { b=i; break; }
+      if (b<=0) { rows.push(L.slice(0,COLS)); L=L.slice(COLS); } else { rows.push(L.slice(0,b)); L=L.slice(b+1); } }
+    rows.push(L); };
+  for (const cell of cells){ if (cell[0]==='\n') { flushLine(); line=[]; } else line.push(cell); }
+  flushLine();
+  while (rows.length>1 && !rows[rows.length-1].length) rows.pop();
+  const gid=ch=>F.map.get(ch.codePointAt(0)) || F.map.get(63) || 0, used=new Map();
+  const hex=s=>{ let h=''; for (const ch of s){ const g=gid(ch); used.set(g, ch); h+=g.toString(16).padStart(4,'0'); } return h; };
+  const f2=x=>(+x).toFixed(2);
+  const body=head ? ROWS-2 : ROWS, pages=[];
+  for (let i=0;i<Math.max(1,rows.length);i+=body) pages.push(rows.slice(i,i+body));
+  const streams=pages.map(pg=>{
+    let s=''; if (C.bg) s+=C.bg+' rg 0 0 '+f2(PW)+' '+f2(PH)+' re f\n';
+    const text1=(x,y,str,col,st)=>{
+      st=st||'';
+      if (/\btag\b/.test(st)) { const tg=str; s+=rgb(chipColor(tg))+' rg '+f2(x)+' '+f2(y-FS*0.25)+' '+f2(tg.length*CW)+' '+f2(FS)+' re f\n'; col=C.chipText; }
+      const bold=/\bb\b/.test(st), it=/\bi\b/.test(st); /* box lines are stretched to the line height, so tables join up */
+      s+='BT /F1 '+FS+' Tf '+col+' rg '+col+' RG '+(bold?'2 Tr 0.45 w ':'0 Tr ')+(it?'1 0 0.2 1 '+f2(x)+' '+f2(y):BOXCH.test(str[0]) ? '1 0 0 1.2 '+f2(x)+' '+f2(y-FS*0.05) : '1 0 0 1 '+f2(x)+' '+f2(y))+' Tm <'+hex(str)+'> Tj ET\n';
+      if (/\bs\b/.test(st)) s+=col+' RG 0.7 w '+f2(x)+' '+f2(y+FS*0.3)+' m '+f2(x+str.length*CW)+' '+f2(y+FS*0.3)+' l S\n';
+      if (/\bu\b/.test(st)) s+=col+' RG 0.7 w '+f2(x)+' '+f2(y-FS*0.17)+' m '+f2(x+str.length*CW)+' '+f2(y-FS*0.17)+' l S\n';
+    };
+    let y=TOP;
+    if (head) { text1(MX+(COLS-[...head].length)*CW, y, head, C.dim); y-=LH*2; }
+    for (const r of pg){
+      let x=MX, i=0;
+      while (i<r.length){ let j=i; while (j<r.length && r[j][1]===r[i][1]) j++;
+        const str=r.slice(i,j).map(c=>c[0]).join(''), st=r[i][1];
+        const col = /\bmk\b/.test(st) ? C.dim : /\bb\b/.test(st) ? C.hi : C.fg;
+        if (str.trim() || /\b[us]\b/.test(st)) text1(x, y, str, col, st);
+        x+=(j-i)*CW; i=j; }
+      y-=LH;
+    }
+    return s;
+  });
+  /* ToUnicode, so copying text out of the PDF gives the real characters */
+  const ents=[...used].sort((a,b)=>a[0]-b[0]).map(([g,ch])=>'<'+g.toString(16).padStart(4,'0')+'> <'+[...ch].map(c=>{ const p=c.codePointAt(0); return p>0xFFFF ? (0xD800+((p-0x10000)>>10)).toString(16)+(0xDC00+((p-0x10000)&0x3FF)).toString(16) : p.toString(16).padStart(4,'0'); }).join('')+'>');
+  let cmap='/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo <</Registry (Adobe) /Ordering (UCS) /Supplement 0>> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n';
+  for (let i=0;i<ents.length;i+=100){ const b=ents.slice(i,i+100); cmap+=b.length+' beginbfchar\n'+b.join('\n')+'\nendbfchar\n'; }
+  cmap+='endcmap CMapName currentdict /CMap defineresource pop end end';
+  /* objects: 1 catalog, 2 pages, 3-7 font, then a page and its content per page */
+  const objs=[], parts=[], off=[];
+  const fontZ=await zpipe(F.ttf, new CompressionStream('deflate'));
+  const pageIds=pages.map((_,i)=>8+i*2);
+  objs[1]='<</Type /Catalog /Pages 2 0 R>>';
+  objs[2]='<</Type /Pages /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] /Count '+pages.length+'>>';
+  objs[3]='<</Type /Font /Subtype /Type0 /BaseFont /IBMVGA8x16 /Encoding /Identity-H /DescendantFonts [4 0 R] /ToUnicode 7 0 R>>';
+  objs[4]='<</Type /Font /Subtype /CIDFontType2 /BaseFont /IBMVGA8x16 /CIDSystemInfo <</Registry (Adobe) /Ordering (Identity) /Supplement 0>> /FontDescriptor 5 0 R /DW 500 /CIDToGIDMap /Identity>>';
+  objs[5]='<</Type /FontDescriptor /FontName /IBMVGA8x16 /Flags 33 /FontBBox [0 -250 500 750] /ItalicAngle 0 /Ascent 750 /Descent -250 /CapHeight 750 /StemV 80 /FontFile2 6 0 R>>';
+  objs[6]=[ '<</Length '+fontZ.length+' /Length1 '+F.ttf.length+' /Filter /FlateDecode>>', fontZ ];
+  objs[7]=[ '<</Length '+enc.encode(cmap).length+'>>', enc.encode(cmap) ];
+  for (let i=0;i<pages.length;i++){
+    const z=await zpipe(enc.encode(streams[i]), new CompressionStream('deflate'));
+    objs[pageIds[i]]='<</Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(PW)+' '+f2(PH)+'] /Resources <</Font <</F1 3 0 R>>>> /Contents '+(pageIds[i]+1)+' 0 R>>';
+    objs[pageIds[i]+1]=[ '<</Length '+z.length+' /Filter /FlateDecode>>', z ];
+  }
+  let len=0; const put=x=>{ const b=typeof x==='string'?enc.encode(x):x; parts.push(b); len+=b.length; };
+  put('%PDF-1.4\n'); put(new Uint8Array([37,226,227,207,211,10]));
+  for (let i=1;i<objs.length;i++){
+    off[i]=len; const o=objs[i];
+    if (Array.isArray(o)) { put(i+' 0 obj\n'+o[0]+'\nstream\n'); put(o[1]); put('\nendstream\nendobj\n'); }
+    else put(i+' 0 obj\n'+o+'\nendobj\n');
+  }
+  const xref=len;
+  put('xref\n0 '+objs.length+'\n0000000000 65535 f \n'+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
+  put('trailer\n<</Size '+objs.length+' /Root 1 0 R /Info <</Producer (Fournal) /Creator (Fournal)>>>>\nstartxref\n'+xref+'\n%%EOF\n');
+  return {blob:new Blob(parts,{type:'application/pdf'}), pages:pages.length};
+}
+const EXPORT_HINT='/export  pdf  txt  '+FPAGE;
+async function exportPage(c, a){
+  const how=(a||'').trim().toLowerCase().replace(/^\./,'');
+  if (!c.text.trim()) return c.status('NOTHING TO EXPORT ON THIS PAGE');
+  const P=await pageInfo(c);
+  if (how==='txt'||how==='text') { saveFile(P.base+'.txt', c.text, 'text/plain'); return c.status('SAVED '+P.base.toUpperCase()+'.TXT'); }
+  if (how===FPAGE||how==='page') {
+    const j={fournal:1, type:'page', kind:P.kind, key:c.key, name:c.name, title:titleOf(c.text)||'', written:P.written, exported:new Date().toISOString(), text:c.text};
+    saveFile(P.base+'.'+FPAGE, JSON.stringify(j,null,1), 'application/json'); return c.status('SAVED '+P.base.toUpperCase()+'.'+FPAGE.toUpperCase());
+  }
+  if (/^pdf( dark)?$|^dark pdf$/.test(how)) {
+    if (typeof CompressionStream==='undefined') return c.show(['This browser cannot make PDFs here. /export txt works, or print the page.']);
+    c.status('MAKING PDF...');
+    try { const r=await makePdf(c.text, P.head, /dark/.test(how)); saveFile(P.base+'.pdf', r.blob); return c.status('SAVED '+P.base.toUpperCase()+'.PDF  ('+r.pages+' PAGE'+(r.pages===1?'':'S')+')'); }
+    catch(e){ return c.show(['Could not make the PDF: '+(e&&e.message||e)]); }
+  }
+  return c.show(reflow([' Download this page as a file:','',
+    '   /export pdf        a PDF in the VGA font, ready to print',
+    '   /export pdf dark   the same in your screen colours',
+    '   /export txt        plain text',
+    '   /export '+FPAGE+'      a Fournal page file: /upload puts it back','',
+    ' EXPORT (after ESC) still downloads your whole journal.'], screenCols()-1));
+}
+function pickFile(accept){
+  return new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept=accept;
+    i.onchange=()=>res(i.files[0]||null); i.addEventListener('cancel', ()=>res(null));
+    addEventListener('focus', ()=>setTimeout(()=>res(i.files[0]||null), 1500), {once:true}); i.click(); });
+}
+async function uploadPage(c){
+  const f=await pickFile('.txt,.'+FPAGE+',.md,text/plain');
+  ta.focus();
+  if (!f) return c.status('NO FILE CHOSEN');
+  if (f.size>5e6) return c.show(['That file is too big for one page (over 5 MB).']);
+  let t=await f.text();
+  if (/^\s*\{/.test(t)) {
+    let j=null; try { j=JSON.parse(t); } catch(e){}
+    if (j && j.fournal && j.type==='page' && typeof j.text==='string') t=j.text;
+    else if (j && j.fournal) return c.show(['That Fournal file holds more than one page. /upload takes a .txt or .'+FPAGE+' file.']);
+  }
+  if (/^\s*==== (\d{4}-\d\d-\d\d|s\d{4}-\d\d-\d\dT\d{6}|x[0-9a-z]+-\S*) \(.*\) ====\n/.test(t)) return c.show(['That looks like a whole-journal EXPORT file.','','Press ESC and type IMPORT to bring it back as days. /upload is for one page.']);
+  t=t.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').replace(/^(?:[ \t]*\n)+/,'').replace(/\s+$/,'');
+  if (!t) return c.status('THAT FILE IS EMPTY');
+  const v=ta.value, p=ta.selectionStart, before=v.slice(0,p);
+  c.insert((before.trim() ? (before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n') : '') + t + (v.slice(p).trim() ? '\n\n' : '\n'));
+  c.status('ADDED '+f.name.toUpperCase()+'  ('+words(t)+' WORDS)');
+}
+Scratch
+  .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+')', run:exportPage})
+  .use('upload', {all:true, help:'put a .txt or .'+FPAGE+' file in here', run:uploadPage});
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
   if (!cur) return;
@@ -1404,7 +1607,21 @@ function unwrap(m){
   else status('NOTHING TO END');
 }
 /* inside a scratch, its plugins are /commands too */
-const slashSet = () => isScratch(cur) ? {...SLASH, ...Object.fromEntries(Object.entries(Scratch.cmds).map(([k,p])=>[k,{help:p.help, run:()=>p.run(Scratch.ctx())}]))} : SLASH;
+const plugsHere = () => Object.entries(Scratch.cmds).filter(([,p])=>p.all || isScratch(cur));
+const slashSet = () => ({...SLASH, ...Object.fromEntries(plugsHere().map(([k,p])=>[k,{help:p.help, run:()=>p.args ? ins('/'+k+' ') : p.run(Scratch.ctx())}]))});
+/* a plugin that takes words (/export pdf) runs on ENTER with them */
+function plugLine(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return null;
+  const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=/(^|\s)\/([a-z]+)[ \t]+([^\n]*)$/i.exec(v.slice(ls,p));
+  const pl=m && plugsHere().find(([k,q])=>q.args && k===m[2].toLowerCase());
+  return pl ? {start:ls+m.index+m[1].length, end:p, p:pl[1], a:m[3]} : null;
+}
+function plugArgs(){
+  const h=plugLine(); if (!h) return false;
+  ta.setSelectionRange(h.start, h.end); document.execCommand('delete');
+  Promise.resolve(h.p.run(Scratch.ctx(), h.a.trim())).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60)));
+  return true;
+}
 function slashAt(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return null;
   const m=/(^|\s)\/([a-z]*)$/i.exec(ta.value.slice(Math.max(0,p-20),p));
@@ -1415,8 +1632,9 @@ function slashAt(){
 let hinting=false, lastStatus='READY';
 function slashHint(){
   if (moodHint()) { hinting=true; sl.textContent= textCols()<50 ? 'ENTER=SAVE MOOD' : '/mood   TAB=PICK   ENTER=SAVE'; return; }
-  const h = document.activeElement===ta ? slashAt() : null;
-  if (h && h.hits.length){
+  const h = document.activeElement===ta ? slashAt() : null, pa = document.activeElement===ta && !(h && h.hits.length) ? plugLine() : null;
+  if (pa && pa.p.hint) { hinting=true; sl.textContent = pa.p.hint+(textCols()<50 ? '' : '   ENTER=DO IT'); }
+  else if (h && h.hits.length){
     hinting=true;
     const S=slashSet(); sl.textContent = h.hits.map(k=>'/'+k+(h.hits.length<3?' '+S[k].help:'')).join('   ') + '   ENTER=DO IT';
   } else if (hinting){ hinting=false; sl.textContent=lastStatus; }
@@ -1819,7 +2037,7 @@ ta.addEventListener('keydown', e => {
   const prevKey=prevKeyDown; prevKeyDown=e.key;
   if (e.key==='Backspace' && prevKey===' ' && !e.ctrlKey && !e.metaKey && !e.altKey && backOut()) { e.preventDefault(); return; }
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
-  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || promptArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || promptArgs() || plugArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
   else if (e.key==='Tab' && !e.shiftKey && moodTab()) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
@@ -2299,7 +2517,7 @@ const HELP=['FOURNAL HELP','',
  '  CLS / CLEAR      Fresh screen; your text stays, scroll up to see it',
  '  CURSOR BLOCK     Block cursor █ (CURSOR LINE for the underscore _)',
  '  TITLE My day     Set the open day\'s title',
- '  EXPORT           Download all entries as a .txt file',
+ '  EXPORT           Download all entries as a .txt file (/export: one page)',
  '  FAQ              How your privacy works',
  '  ABOUT            Why Fournal exists, and how to get in touch',
  '  INSTALL          Install Fournal as an app; it then opens offline too',
@@ -2331,6 +2549,9 @@ const HELP=['FOURNAL HELP','',
  '  /lock            Save and lock now (same as LOCK)',
  '  /config          Your settings page (same as CONFIG)',
  '  /title           Give this day a title (shown in DIR)',
+ '  /export pdf      Download this page as a PDF in the VGA font. /export txt',
+ '                   for plain text, /export fpage for a Fournal page file',
+ '  /upload          Put the text of a .txt or .fpage file in at the cursor',
  '  /short           Start a short: the day blurs, only the short shows. It saves',
  '                   on its own, never into the day. /end finishes it',
  '  /table(2,3)      Insert an empty table: 2 rows, 3 columns. TAB moves',
