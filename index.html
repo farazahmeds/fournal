@@ -75,6 +75,7 @@ html.cfgon #shend,html.cfgon #behind{display:none}
 #mir .mr{position:absolute;left:0;top:50%;white-space:nowrap;transform:translateY(-50%);transform-origin:0 50%}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
+#out .hv{cursor:pointer} #out .va{color:#7fbf86;text-decoration:underline;text-underline-offset:.15em} #out .vd{color:#d08a8f;text-decoration:line-through}
 #out .gap1{display:block;height:.45em}
 /* /mood: a dim list of moods under the line being typed; MOOD's day cells open the day */
 #msug{position:absolute;z-index:3;color:var(--dim);background:#000;line-height:1.45;padding:.15em 0 .25em;white-space:normal;text-shadow:none}
@@ -420,7 +421,7 @@ async function cloudPut(k,text){
   if (inShorts(k)) {
     if (shortsDb===false) return false;
     const at=new Date();
-    const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:kDate(k).toISOString(), updated_at:at.toISOString()});
+    const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:(isMeta(k) ? at : kDate(k)).toISOString(), updated_at:at.toISOString()});
     if (error) { if (noTable(error)) { shortsDb=false; return false; } throw error; }
     shortsDb=true; return at.getTime();
   }
@@ -442,7 +443,7 @@ async function loadItems(){
   const localShorts=[...m].filter(([k])=>inShorts(k));
   if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } } catch(e){} }
   if (online && shortsDb!==false) { try {
-    const {data,error} = await sb.from('shorts').select('id,body');
+    const {data,error} = await sb.from('shorts').select('id,body').not('id','like','v%');
     if (error) { if (noTable(error)) shortsDb=false; }
     else {
       shortsDb=true; const have=new Set();
@@ -511,6 +512,7 @@ function syncPending(){
       const l=await getEntry(k);
       if (l && l.push) { try { const ts=await cloudPut(k, l.text); if (ts) cacheFlag(k, {p:0, s:ts}); } catch(e){ break; } }
     }
+    await Ver.syncPending();
   })().finally(()=>{ syncing=null; }));
 }
 let reconnecting=false;
@@ -826,6 +828,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [24,'HISTORY: earlier versions of every page', ['Every day, short and scratch page now keeps its earlier versions: after a pause','in writing, every 15 minutes while you keep going, before a big cut, and when you','leave the page. HISTORY (or /history while writing) lists them. HISTORY 2 reads','one, HISTORY 2 DIFF shows what changed since, HISTORY 2 RESTORE puts it back.','Restoring keeps the text you had as a version first, so nothing is lost.']],
  [23,'FOURNAL_OUT and FOURNAL_IN: your whole journal in one file', ['FOURNAL_OUT puts everything in one .fournal file: days, shorts, scratch pages,','folders and settings, encrypted with a password you choose for the file (typed','twice). FOURNAL_IN brings it back, here or on another device: missing pages are','added, and where a page differs the newer stays and the other is kept as a copy.','Nothing is deleted, and it asks before it changes anything.']],
  [22,'/print', ['/print opens your browser\'s print window for the page you are on, so you can pick','the printer, paper, margins or Save as PDF there. Only the page prints, in the','VGA font, with its date at the top right (a scratch prints without one).']],
  [21,'/export and /upload for one page', ['/export pdf downloads the page you are on as a PDF in the VGA font (a day shows','its date at the top right; a scratch shows nothing). /export txt gives plain text,','and /export fpage a Fournal page file. /upload puts a .txt or .fpage file\'s text','in at the cursor, in a day, a short or a scratch. EXPORT still saves everything.']],
@@ -866,14 +869,14 @@ function shortUI(on){
   const key=document.querySelector('#escb .key'); if (key) key.textContent = on ? '/END=DONE  ESC=COMMANDS' : 'F1=HELP  ESC=COMMANDS';
 }
 async function openEntry(k, pre){
-  await flush();
+  await flush(); await Ver.snap();
   if (isScratch(cur) && k!==cur && !ta.value.trim()) await dropDoc(cur); /* an untouched scratch leaves nothing behind */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   if (isShort(k) && cur && !isShort(cur)) { shortBack=cur; $('behind').textContent=ta.value; }
   if (!isShort(k)) shortBack=null;
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls(); shortUI(isShort(k));
-  ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist();
+  ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k);
   showDay();
   status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
@@ -887,7 +890,7 @@ async function startShort(){
   status('NEW SHORT');
 }
 async function dropDoc(k){
-  ls.set('e:'+k, null);
+  ls.set('e:'+k, null); await Ver.drop(k);
   if (online && shortsDb && inShorts(k)) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} }
 }
 async function endShort(){
@@ -1170,7 +1173,7 @@ function status(s){ lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' +
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
-  cachePut(cur, ta.value, Date.now(), 'edit');
+  cachePut(cur, ta.value, Date.now(), 'edit'); Ver.input();
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
 });
 async function flush(){
@@ -1649,7 +1652,7 @@ async function everything(){
     if (error) throw new Error('Could not read your journal from the server. Try again.');
     for (const r of data||[]) if (r.body) { try { put(String(r.day), await dec(r.body), Date.parse(r.updated_at)); } catch(e){ bad++; } }
     if (shortsDb!==false) {
-      const {data:d2,error:e2}=await sb.from('shorts').select('id,body,updated_at');
+      const {data:d2,error:e2}=await sb.from('shorts').select('id,body,updated_at').not('id','like','v%');
       if (e2 && noTable(e2)) shortsDb=false;
       else if (e2) throw new Error('Could not read your shorts from the server. Try again.');
       else for (const r of d2||[]) if (r.body) { try { put(r.id, await dec(r.body), Date.parse(r.updated_at)); } catch(e){ bad++; } }
@@ -1819,6 +1822,209 @@ async function bulkWrite(rows){
   }
   return {lost, cloudErr};
 }
+
+/* ---------- HISTORY: earlier versions of every page ----------
+   Each day, short and scratch page keeps earlier versions of itself, so an
+   edit can always be undone, even days later. A version is taken of:
+     - the text as it was when the page was opened, at the first change
+       (unless a version already holds that text),
+     - the text after 2 quiet minutes, and at least every 15 minutes while
+       writing on,
+     - the text just before a big cut (300 or more characters gone at once),
+     - the text when you leave the page, lock, or close or hide Fournal,
+     - the text just before a RESTORE, so restoring never loses anything.
+   Only when it differs from the newest version. Older versions thin out: all
+   from the last 2 hours, then the last of each hour for a day, of each day for
+   30 days, and of each week after that; at most 80 per page (fewer for very
+   long pages, about 1.5 million characters in all).
+   Storage: one record per page, {v:1, list:[{t, text, why}]} newest first,
+   gzip-packed and then encrypted with the journal key (AES-256-GCM), so it
+   is as private as the page. This device keeps it in IndexedDB ('fournal',
+   store kv, key v:<uid>:<page key>). The cloud keeps it as one row of the
+   shorts table with id 'v' + page key and 0 words: no new SQL. Two devices'
+   records merge as a union by time, so they never conflict. Offline journals,
+   and journals without the shorts table, keep versions on this device only.
+   Versions are not part of FOURNAL_OUT, EXPORT or BACKUP: those carry pages. */
+const V_PAUSE=2*60000, V_EVERY=15*60000, V_CUT=300, V_MAX=80, V_CHARS=1.5e6, V_H=3600000, V_D=86400000;
+const isVer = k => typeof k==='string' && k[0]==='v';
+const Ver={
+  mem:new Map(), q:Promise.resolve(), base:null, prev:'', since:false, last:0, timer:0,
+  ik(k){ return 'v:'+(uid||'local')+':'+k; },
+  cloud(){ return !localMode && online && !!sb && !!uid && shortsDb!==false; },
+  run(f){ const p=this.q.then(f, f); this.q=p.catch(()=>{}); return p; },
+  async seal(list){
+    let b=te.encode(JSON.stringify({v:1, list})); const z=typeof CompressionStream==='function';
+    if (z) b=await zpipe(b, new CompressionStream('gzip'));
+    const iv=rand(12), c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv}, DEK, b));
+    const o=new Uint8Array(12+c.length); o.set(iv); o.set(c,12);
+    return 'venc1:'+(z?'g':'n')+':'+b64(o);
+  },
+  async open(s){
+    const m=/^venc1:([gn]):(.+)$/.exec(String(s||'')); if (!m || !DEK) return null;
+    try {
+      const d=unb64(m[2]); let b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:d.subarray(0,12)}, DEK, d.subarray(12)));
+      if (m[1]==='g') b=await zpipe(b, new DecompressionStream('gzip'));
+      const j=JSON.parse(td.decode(b)); return Array.isArray(j.list) ? j.list.filter(v=>v && typeof v.text==='string' && v.t>0) : null;
+    } catch(e){ return null; }
+  },
+  /* newest first; keeps the newest of each time bucket */
+  prune(list){
+    const now=Date.now(), out=[], seen=new Set(); let chars=0;
+    for (const v of [...list].sort((a,b)=>b.t-a.t)){
+      const age=now-v.t, b = age<2*V_H ? 'a'+v.t : age<V_D ? 'h'+Math.floor(v.t/V_H) : age<30*V_D ? 'd'+dayKey(new Date(v.t)) : 'w'+Math.floor(v.t/(7*V_D));
+      if (seen.has(b) || (out.length && out[out.length-1].text===v.text)) continue;
+      seen.add(b); chars+=v.text.length;
+      if (out.length>=V_MAX || (out.length>=5 && chars>V_CHARS)) break;
+      out.push(v);
+    }
+    return out;
+  },
+  merge(a, b){ const m=new Map(); for (const v of [...a, ...b]) m.set(v.t+'|'+v.text.length, v); return this.prune([...m.values()]); },
+  async local(k){
+    if (this.mem.has(k)) return this.mem.get(k);
+    let l=null; try { l=await this.open(await kv('get', this.ik(k))); } catch(e){}
+    l=l||[]; this.mem.set(k, l); return l;
+  },
+  async keep(k, list){ this.mem.set(k, list); try { await kv('put', this.ik(k), await this.seal(list)); } catch(e){} },
+  pend(k, on){ const p=ls.get('vpend')||{}; if (on) p[k]=1; else delete p[k]; ls.set('vpend', p); },
+  /* the cloud's record merged into this device's, and the result sent back if it grew */
+  async sync(k, send){
+    if (!this.cloud()) { if (send && !localMode) this.pend(k, 1); return this.local(k); }
+    let mine=await this.local(k), theirs=[];
+    try {
+      const {data,error}=await sb.from('shorts').select('body').eq('id','v'+k).maybeSingle();
+      if (error) { if (noTable(error)) shortsDb=false; throw error; }
+      theirs=(data && await this.open(data.body)) || [];
+      const all=this.merge(mine, theirs);
+      if (all.length!==mine.length || all.some((v,i)=>v.t!==mine[i].t)) { await this.keep(k, all); mine=all; }
+      if (send || all.length!==theirs.length || all.some((v,i)=>v.t!==theirs[i].t)) {
+        const at=new Date().toISOString();
+        const {error:e2}=await sb.from('shorts').upsert({user_id:uid, id:'v'+k, body:await this.seal(all), words:0, created_at:at, updated_at:at});
+        if (e2) throw e2;
+      }
+      this.pend(k, 0);
+    } catch(e){ if (send && !localMode) this.pend(k, 1); }
+    return mine;
+  },
+  async syncPending(){ for (const k of Object.keys(ls.get('vpend')||{})) { if (!this.cloud()) return; await this.run(()=>this.sync(k, true)); } },
+  /* add a version unless the newest one (or, for the opening text, any) holds this text */
+  add(k, text, why, t, any){
+    return this.run(async()=>{
+      if (!DEK || !k || isMeta(k) || !String(text||'').trim()) return false;
+      const list=await this.local(k);
+      if (any ? list.some(v=>v.text===text) : list[0] && list[0].text===text) return false;
+      await this.keep(k, this.prune([{t:t||Date.now(), text, ...(why?{why}:{})}, ...list]));
+      this.sync(k, true).catch(()=>{});
+      return true;
+    });
+  },
+  opened(k){ clearTimeout(this.timer); this.base={k, text:ta.value, t:lastEdit||Date.now()}; this.prev=ta.value; this.since=false; this.last=Date.now(); },
+  input(){
+    const k=cur, v=ta.value, now=Date.now(); if (!k) return;
+    if (this.base && this.base.k===k) { const b=this.base; this.base=null; this.add(k, b.text, '', b.t, true); }
+    if (this.prev.length-v.length>=V_CUT) this.add(k, this.prev, 'before a big cut', now-1);
+    this.prev=v; this.since=true;
+    clearTimeout(this.timer); this.timer=setTimeout(()=>this.snap(), V_PAUSE);
+    if (now-this.last>=V_EVERY) this.snap();
+  },
+  snap(){ clearTimeout(this.timer); if (!this.since || !cur) return Promise.resolve(false); this.since=false; this.last=Date.now(); return this.add(cur, ta.value); },
+  async drop(k){ this.mem.delete(k); try { await kv('del', this.ik(k)); } catch(e){} if (this.cloud()) { try { await sb.from('shorts').delete().eq('id','v'+k); } catch(e){} } this.pend(k, 0); },
+};
+document.addEventListener('visibilitychange', ()=>{ if (document.hidden) Ver.snap(); });
+addEventListener('pagehide', ()=>Ver.snap());
+
+/* HISTORY lists the open page's versions; HISTORY 3 shows one, HISTORY 3 DIFF
+   what changed between it and now, HISTORY 3 RESTORE puts it back. */
+const vWhen = t => { const d=new Date(t), k=dayKey(d), y=new Date(Date.now()-V_D);
+  return (k===today() ? 'today' : k===dayKey(y) ? 'yesterday' : d.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})}))+' '+hm(t); };
+const vName = k => isScratch(k) ? 'SCRATCH "'+Scratch.name(k, ta.value).toUpperCase()+'"' : isShort(k) ? 'SHORT, '+longDate(k)+' '+kTime(k) : longDate(k);
+const vLink = (cmd, label) => '<span class="hv" data-h="'+cmd+'">[ '+label+' ]</span>';
+let vList=[], vFor=null;
+function vWhere(){
+  return localMode ? 'Versions of this journal stay on this device, encrypted.'
+    : shortsDb===false ? 'Versions stay on this device for now (encrypted): the database needs the shorts table to sync them.'
+    : 'Versions are encrypted like your pages, and sync with your journal.';
+}
+/* a diff of a and b, as [op, token]: '=' same, '-' only in a, '+' only in b */
+function vOps(a, b){
+  const n=a.length, m=b.length; let s=0, e=0;
+  while (s<n && s<m && a[s]===b[s]) s++;
+  while (e<n-s && e<m-s && a[n-1-e]===b[m-1-e]) e++;
+  const A=a.slice(s,n-e), B=b.slice(s,m-e), N=A.length, M=B.length, ops=a.slice(0,s).map(x=>['=',x]);
+  if (N*M>4e6) { A.forEach(x=>ops.push(['-',x])); B.forEach(x=>ops.push(['+',x])); }
+  else {
+    const W=M+1, L=new Uint16Array((N+1)*W);
+    for (let i=N-1;i>=0;i--) for (let j=M-1;j>=0;j--) L[i*W+j] = A[i]===B[j] ? L[(i+1)*W+j+1]+1 : Math.max(L[(i+1)*W+j], L[i*W+j+1]);
+    let i=0, j=0;
+    while (i<N && j<M) { if (A[i]===B[j]) { ops.push(['=',A[i]]); i++; j++; } else if (L[(i+1)*W+j]>=L[i*W+j+1]) ops.push(['-',A[i++]]); else ops.push(['+',B[j++]]); }
+    while (i<N) ops.push(['-',A[i++]]); while (j<M) ops.push(['+',B[j++]]);
+  }
+  a.slice(n-e).forEach(x=>ops.push(['=',x]));
+  return ops;
+}
+/* old -> new: changed paragraphs word by word, unchanged ones folded away */
+function vDiff(older, newer, W){
+  const ops=vOps(older.split('\n'), newer.split('\n')), out=[]; let add=0, del=0;
+  const tok=s=>s.match(/\s+|\S+/g)||[], wd=s=>/\S/.test(s);
+  const word=(op,t)=>{ if (op==='=') return htm(t);
+    if (op==='-') { if (wd(t)) del++; return wd(t) ? '<span class="vd">'+htm(t)+'</span>' : t.includes('\n') ? '<span class="vd">¶</span>'+t.replace(/[^\n]/g,'') : '<span class="vd">'+t+'</span>'; }
+    if (wd(t)) add++; return wd(t) ? '<span class="va">'+htm(t)+'</span>' : t.includes('\n') ? '<span class="va">¶</span>'+t.replace(/[^\n]/g,'') : '<span class="va">'+t+'</span>'; };
+  const cut=s=>s.length>W ? htm(s.slice(0,W-1))+'…' : htm(s);
+  for (let i=0;i<ops.length;){
+    if (ops[i][0]==='=') { let j=i; while (j<ops.length && ops[j][0]==='=') j++;
+      const run=ops.slice(i,j).map(o=>o[1]), first=i===0, last=j===ops.length;
+      const head=first ? [] : run.slice(0,1), tail=last ? [] : run.slice(-1), mid=run.length-head.length-tail.length;
+      if (mid<=1) run.forEach(l=>out.push(htm(l)));
+      else { head.forEach(l=>out.push(cut(l))); out.push('<span class="n">   ··· '+nOf(mid,'unchanged line')+' ···</span>'); tail.forEach(l=>out.push(cut(l))); }
+      i=j; continue; }
+    let j=i; const R=[], A=[]; while (j<ops.length && ops[j][0]!=='=') { (ops[j][0]==='-'?R:A).push(ops[j][1]); j++; }
+    out.push(vOps(tok(R.join('\n')), tok(A.join('\n'))).map(o=>word(o[0],o[1])).join(''));
+    i=j;
+  }
+  return {html:out.join('\n'), add, del};
+}
+async function historyCmd(a){
+  if (!cur) return;
+  if (!DEK) return showW(['Unlock your journal first.']);
+  const t=a.trim().toUpperCase().split(/\s+/).filter(Boolean), n=+(t.find(x=>/^\d+$/.test(x))||NaN), verb=t.find(x=>!/^\d+$/.test(x))||'';
+  if (vFor!==cur || !t.length) { show(['Reading...']); vList=await Ver.run(()=>Ver.sync(cur)); vFor=cur; }
+  const W=screenCols()-1, L=vList, k=cur, head=' HISTORY: '+vName(k);
+  if (!t.length || verb==='LIST') {
+    if (!L.length) return showW([head,'','No earlier versions of this page yet. They are taken as you write: after a','pause, every 15 minutes while you keep going, before a big cut, and when you leave.','',vWhere()]);
+    const wide=W>=60, ww=Math.max(...L.map(v=>vWhen(v.t).length), 9), nw=String(L.length).length;
+    const row=(i, when, w, ch, why)=>' '+String(i).padStart(nw+1)+'  '+when.padEnd(ww)+'  '+String(w).padStart(5)+'  '+String(ch).padStart(6)+(wide && why ? '  '+why : '');
+    const lines=[htm(head),'',htm(row('#','WHEN','WORDS','CHANGE')).replace(/(WHEN|WORDS|CHANGE)/g,'<span class="n">$1</span>')];
+    const wn=words(ta.value), w1=L.map(v=>words(v.text)), sg=d=>d>0 ? '+'+d : d<0 ? '−'+(-d) : '0';
+    lines.push(htm(row(0,'now',wn,sg(wn-w1[0]),'(the page as it is)')));
+    L.forEach((v,i)=>lines.push('<span class="hv" data-h="HISTORY '+(i+1)+'">'+htm(row(i+1, vWhen(v.t), w1[i], i+1<L.length ? sg(w1[i]-w1[i+1]) : '', v.why||''))+'</span>'));
+    const x=Math.min(2, L.length);
+    const foot=reflow(['Click or tap a version, or type HISTORY '+x+' to read it. HISTORY '+x+' DIFF shows what changed since, HISTORY '+x+' RESTORE puts it back (the text now is kept as a version first).','',vWhere()], Math.min(W, 78));
+    out.innerHTML=lines.join('\n')+'\n\n'+htm(foot.join('\n')); out.hidden=false; out.scrollTop=0; return;
+  }
+  if (!(n>=1 && n<=L.length)) return showW([L.length ? 'There is no version '+(t.find(x=>/^\d+$/.test(x))||'')+'. HISTORY lists versions 1 to '+L.length+'.' : 'This page has no earlier versions yet.']);
+  const v=L[n-1], i1=' VERSION '+n+' OF '+L.length+'  ·  '+vWhen(v.t).toUpperCase(), i2=nOf(words(v.text),'WORD','WORDS')+(verb==='DIFF' ? '  →  NOW' : '');
+  const info = i1.length+i2.length+5<=W ? i1+'  ·  '+i2 : i1+'\n '+i2;
+  const links=' '+[verb!=='DIFF' && vLink('HISTORY '+n+' DIFF','DIFF'), verb==='DIFF' && vLink('HISTORY '+n,'READ'), vLink('HISTORY '+n+' RESTORE','RESTORE'), vLink('HISTORY','LIST')].filter(Boolean).join('  ');
+  if (verb==='RESTORE') {
+    if (v.text===ta.value) return showW(['Version '+n+' is the same as the page now: nothing to restore.']);
+    await Ver.add(k, ta.value, 'before restoring '+vWhen(v.t));
+    const was=vWhen(v.t); vFor=null;
+    closeCmd(); setText(v.text); Ver.since=false; clearTimeout(Ver.timer);
+    const p=ta.value.length; ta.setSelectionRange(p,p); ta.scrollTop=1e9; paint();
+    status('RESTORED THE VERSION FROM '+was.toUpperCase()+'. THE TEXT BEFORE IS HISTORY 1'); return;
+  }
+  if (verb==='DIFF') {
+    const d=vDiff(v.text, ta.value, W-1);
+    const sum = !d.add && !d.del && v.text===ta.value ? 'No difference: this version is the same as the page now.'
+      : 'Since then: '+(d.add ? '<span class="va">+'+nOf(d.add,'word')+'</span>' : '+0 words')+', '+(d.del ? '<span class="vd">−'+nOf(d.del,'word')+'</span>' : '−0 words')+'. Added is green, removed is struck through.';
+    out.innerHTML=htm(head)+'\n'+htm(info)+'\n'+links+'\n\n '+sum+'\n\n'+d.html; out.hidden=false; out.scrollTop=0; return;
+  }
+  if (verb && verb!=='READ' && verb!=='SHOW' && verb!=='VIEW') return showW(['HISTORY '+n+' reads it, HISTORY '+n+' DIFF compares it with now, HISTORY '+n+' RESTORE puts it back.']);
+  out.innerHTML=htm(head)+'\n'+htm(info)+'\n'+links+'\n\n'+htm(v.text); out.hidden=false; out.scrollTop=0;
+}
+out.addEventListener('mousedown', e=>{ if (e.target.closest('.hv')) e.preventDefault(); });
+out.addEventListener('click', e=>{ const h=e.target.closest('.hv'); if (h) { e.preventDefault(); run(h.dataset.h); } });
+Scratch.use('history', {all:true, help:'earlier versions of this page', run:()=>{ openCmd(); run('HISTORY'); }});
 
 function setTitle(text){
   ta.focus();
@@ -2664,6 +2870,13 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  both the file and its password could open it with other tools: the",
  "  password is the lock. Pick a long one, and keep it apart from the file.",
  "",
+ "Are old versions of my pages kept (HISTORY)?",
+ "  Yes, so an edit can always be taken back. Each page keeps earlier",
+ "  versions: all from the last two hours, then one an hour for a day, one",
+ "  a day for a month, one a week after that. They are packed and encrypted",
+ "  with your journal key, like the pages, and sync the same way (an",
+ "  OFFLINE journal keeps them on the device). They are not in FOURNAL_OUT.",
+ "",
  "What about the Google Drive backup?",
  "  It is optional. Fournal can only see the one backup file it made, not",
  "  the rest of your Drive. Entries in it stay encrypted with your key.",
@@ -2782,6 +2995,9 @@ const HELP=['FOURNAL HELP','',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N, FIND or SHORTS)',
  '  YESTERDAY        Open yesterday\'s entry',
  '  CONFIG           All your settings on one page: change a value, ESC saves',
+ '  HISTORY          Earlier versions of the page you are on. HISTORY 2 reads',
+ '                   version 2, HISTORY 2 DIFF shows what changed since, and',
+ '                   HISTORY 2 RESTORE puts it back (the text now is kept first)',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
@@ -2844,6 +3060,7 @@ const HELP=['FOURNAL HELP','',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /lock            Save and lock now (same as LOCK)',
  '  /config          Your settings page (same as CONFIG)',
+ '  /history         Earlier versions of this page (same as HISTORY)',
  '  /title           Give this day a title (shown in DIR)',
  '  /export pdf      Download this page as a PDF in the VGA font. /export txt',
  '                   for plain text, /export fpage for a Fournal page file',
@@ -2874,7 +3091,7 @@ let lastDir=[];
 async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); vFor=null; await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
@@ -3367,6 +3584,7 @@ async function runCmd(v){
     return show(reflow(L, screenCols()-1));
   }
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
+  if (c==='HISTORY'||c==='VERSIONS') return historyCmd(a);
   if (c==='CONFIG'||c==='CONFIG.SYS'||c==='SETTINGS'||c==='SETUP') return openConfig();
   if (c==='KEY'||c==='APIKEY') return aiKeyCmd(v.trim().slice(c0.length));
   if (c==='PROMPT'||c==='ASK'||c==='CLAUDE') return aiAsk(v.trim().slice(c0.length));
