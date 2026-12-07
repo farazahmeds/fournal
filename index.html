@@ -76,6 +76,14 @@ html.cfgon #shend,html.cfgon #behind{display:none}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
 #out .gap1{display:block;height:.45em}
+/* /mood: a dim list of moods under the line being typed; MOOD's day cells open the day */
+#msug{position:absolute;z-index:3;color:var(--dim);background:#000;line-height:1.45;padding:.15em 0 .25em;white-space:normal;text-shadow:none}
+#msug span{display:inline-block;margin-right:2.5ch;cursor:pointer;white-space:nowrap}
+#msug i{font-style:normal;opacity:.6}
+#msug .on{color:var(--fg)}
+#msug .t{display:block;cursor:default;font-size:.8em;margin-top:.15em}
+#out .md{cursor:pointer} #out .tl{display:inline-block;height:.9em;vertical-align:-.05em}
+#out .mline{display:inline-flex;gap:1ch;vertical-align:top} #out .ml{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;flex:none} #out .mline svg{display:block;flex:none;overflow:visible}
 #out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm{text-decoration:underline;text-underline-offset:.15em} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
@@ -150,7 +158,7 @@ const pad = n => String(n).padStart(2,'0');
 const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today = () => dayKey(new Date());
 const hm = t => { const d=new Date(t); return pad(d.getHours())+':'+pad(d.getMinutes()); };
-const words = s => (String(s||'').replace(/^── \d\d:\d\d ──$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
+const words = s => (String(s||'').replace(/^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
 /* a short's key is s + the moment it was started: s2026-12-04T185512 */
 const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
@@ -800,6 +808,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [20,'/mood and MOOD', ['/mood and a word (/mood calm, /mood tired hopeful) notes how you feel that day:','a list of moods shows as you type, and any word of your own works. MOOD shows','your year of moods, with a line of lighter and heavier days. STATS now has a grid','of words written each day: the stronger the square, the more you wrote.']],
  [19,'all your settings in CONFIG', ['CONFIG (or /config) opens one page with every setting and its value: colour,','size, width, cursor, focus, sound, screen saver, auto-lock and more. Change a','value and press ESC to save. Your settings now follow you to other devices.']],
  [18,'folders, and new pages right in DIR', ['In DIR, [+] at the bottom of SHORTS or SCRATCH makes a new one right there, and','the folder sign makes a folder. Drag a page onto a folder (on a phone, hold it,','then tap the folder). Double-click opens a page; F2 or rename renames it.']],
  [17,'SCRATCH pages, and DIR in three trees', ['SCRATCH (or /scratch) opens a blank page that belongs to no day: no date, no','clock, a random name unless you give it a # title. It saves like everything else.','DIR now shows three trees side by side: journal, shorts and scratch.']],
@@ -940,7 +949,7 @@ const CHIPS=['#6f9fd0','#7fbf86','#d0b060','#d08a8f','#a593d6','#6fc0bf','#d0956
 const chipColor=t=>{ let h=0; for (const ch of t.toLowerCase()) h=(h*31+ch.codePointAt(0))>>>0; return CHIPS[h%CHIPS.length]; };
 const TAG_RX=/(^|[\s(])(#[\p{L}\p{N}_-]+)/gmu;
 const htm=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|\[ref\] .*)$|([┌┐└┘├┤┬┴┼─│]+)|(?<![\\$\p{L}\p{N}])\$\$([^$\n]+?)\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])([^$\n]*?[^\s$\\])\$(?![\p{N}$])/gmu;
+const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|\[ref\] .*|\[mood\] .*)$|([┌┐└┘├┤┬┴┼─│]+)|(?<![\\$\p{L}\p{N}])\$\$([^$\n]+?)\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])([^$\n]*?[^\s$\\])\$(?![\p{N}$])/gmu;
 /* underline markers (__) would read as stray lines, so they are kept as blank cells */
 function segs(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
@@ -1112,6 +1121,97 @@ function citeArgs(){
   refFill(); return true;
 }
 
+/* ---------- moods: /mood happy ----------
+   A mood is a dim line in the day's own text, "[mood] happy, tired", so it is
+   encrypted, synced, found by FIND and exported exactly like the words around
+   it. Nothing ever asks for one; MOOD shows them only when typed. Words fall
+   into six loose kinds (only for colour and the lighter/heavier split); any
+   other word is a mood of your own and is kept as it is. */
+const MOOD_FAM=[
+ ['bright','#d9bf6a', 1, ['happy','excited','joyful','proud','playful','loved','inspired','amused']],
+ ['settled','#7fbf98', 1, ['calm','content','grateful','relaxed','peaceful','hopeful','rested','safe']],
+ ['driven','#7fa8d8', 1, ['focused','motivated','curious','productive','creative','determined']],
+ ['low','#9b95c4', -1, ['tired','sad','lonely','bored','meh','nostalgic','drained','numb']],
+ ['tense','#cf915f', -1, ['anxious','stressed','overwhelmed','worried','restless','nervous']],
+ ['stormy','#c97474', -1, ['angry','frustrated','irritated','hurt','jealous','ashamed']],
+];
+const MOOD_OWN=['your own','#aaaaaa',0,[]];
+const moodFam = w => /^[1-5]$/.test(w) ? [MOOD_FAM[0],MOOD_FAM[1],MOOD_OWN,MOOD_FAM[3],MOOD_FAM[5]][5-w] : MOOD_FAM.find(f=>f[3].includes(w)) || MOOD_OWN;
+/* suggestions: a varied mix, one from each kind in turn */
+const MOOD_SUG=(()=>{ const o=[], order=[0,1,3,4,2,5]; for (let i=0;i<8;i++) for (const j of order) if (MOOD_FAM[j][3][i]) o.push(MOOD_FAM[j][3][i]); return o; })();
+const moodScore = w => /^[1-5]$/.test(w) ? +w-3 : ({bright:2,settled:1.5,driven:1,low:-1,tense:-1.5,stormy:-2})[moodFam(w)[0]]||0;
+const MOOD_LINE=/^\[mood\] (.+)$/gm;
+const moodsIn = t => [...new Set([...String(t||'').matchAll(MOOD_LINE)].flatMap(m=>m[1].split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)))];
+const moodClean = s => s.toLowerCase().replace(/[^\p{L}\p{N}' -]/gu,'').trim().replace(/\s+/g,'-').slice(0,24);
+/* "calm tired" is two moods; "over the moon" is one of your own; commas always split */
+const moodKnown = w => /^[1-5]$/.test(w) || MOOD_FAM.some(f=>f[3].includes(w)) || !!(myMoods && myMoods.has(w));
+function moodWords(s){
+  s=String(s||'').trim(); if (s.includes(',')) return [...new Set(s.split(',').map(moodClean).filter(Boolean))];
+  const o=[]; let run=[];
+  for (const w of s.split(/\s+/).map(moodClean).filter(Boolean)){ if (moodKnown(w)) { if (run.length) o.push(run.join('-').slice(0,24)); run=[]; o.push(w); } else run.push(w); }
+  if (run.length) o.push(run.join('-').slice(0,24));
+  return [...new Set(o)];
+}
+let myMoods=null, myMoodsBusy=false;
+async function loadMyMoods(){
+  if (myMoods || myMoodsBusy) return; myMoodsBusy=true;
+  const c=new Map(); try { for (const [,t] of await allItems()) for (const w of moodsIn(t)) c.set(w,(c.get(w)||0)+1); } catch(e){}
+  myMoods=c; myMoodsBusy=false; repaint();
+}
+/* "/mood happy" (or "/mood happy, tired") then ENTER: the words become one dim [mood] line */
+function moodArgs(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
+  const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
+  const m=/(^|\s)[\/\\]mood([ \t]+[^\n]*)?$/i.exec(v.slice(ls,p)); if (!m) return false;
+  if (m[2]===undefined) return false; /* "/mood" alone: the slash command adds the space and the list shows */
+  const ws=moodWords(m[2]);
+  if (!ws.length) { status('TYPE A MOOD, e.g. /mood calm, THEN ENTER'); return true; }
+  const a=ls+v.slice(ls, ls+m.index+m[1].length).replace(/\s+$/,'').length, before=v.slice(ls,a).trim();
+  ta.setSelectionRange(a, p); document.execCommand('delete');
+  const q=ta.selectionStart, nl=ta.value[q]==='\n', line='[mood] '+ws.join(', ');
+  ins((before?'\n':'')+line+(nl?'':'\n')); if (nl) { const z=q+(before?1:0)+line.length+1; ta.setSelectionRange(z,z); }
+  if (myMoods) for (const w of ws) myMoods.set(w,(myMoods.get(w)||0)+1);
+  status('MOOD NOTED: '+ws.join(', ').toUpperCase()); repaint(); return true;
+}
+/* while "/mood ..." is being typed: a dim list of moods under the line */
+function moodAt(){
+  if (document.activeElement!==ta || mode!=='edit') return null;
+  const p=ta.selectionStart; if (p!==ta.selectionEnd) return null;
+  const ls=ta.value.lastIndexOf('\n',p-1)+1, m=/(^|\s)[\/\\]mood[ \t]+([^\n]*)$/i.exec(ta.value.slice(ls,p)); if (!m) return null;
+  const part=/[^\s,]*$/.exec(m[2])[0], done=moodWords(m[2].slice(0, m[2].length-part.length)), lp=part.toLowerCase();
+  const own=myMoods ? [...myMoods].sort((x,y)=>y[1]-x[1]).map(x=>x[0]).filter(w=>!/^[1-5]$/.test(w)) : [];
+  const all=[...new Set([...own.slice(0,8), ...MOOD_SUG, ...own.slice(8)])].filter(w=>!done.includes(w));
+  const hits = lp ? [...all.filter(w=>w.startsWith(lp) && w!==lp), ...all.filter(w=>!w.startsWith(lp) && w.includes(lp))] : all;
+  return {p, part, hits};
+}
+const msug=document.createElement('div'); msug.id='msug'; msug.hidden=true; msug.setAttribute('aria-hidden','true');
+document.querySelector('.page').append(msug);
+msug.addEventListener('pointerdown', e=>{ e.preventDefault(); const w=e.target.closest('[data-m]'); if (w) moodPick(w.dataset.m); });
+function moodPick(w){
+  const h=moodAt(); if (!h) return false;
+  ta.setSelectionRange(h.p-h.part.length, h.p); ins(w+' '); repaint(); return true;
+}
+function moodTab(){ const h=moodAt(); return !!(h && h.hits.length && moodPick(h.hits[0])); }
+function moodHint(){
+  const h=moodAt();
+  if (!h) { if (!msug.hidden) msug.hidden=true; return false; }
+  loadMyMoods();
+  const W=textCols(), room=W*(W<50?4:3); let used=0, html='';
+  for (const [i,w] of h.hits.entries()){
+    if (used+w.length+4>room) break; used+=w.length+4;
+    html+='<span data-m="'+htm(w)+'"'+(i===0&&h.part?' class="on"':'')+'><i style="color:'+moodFam(w)[1]+'">■</i> '+htm(w)+'</span>';
+  }
+  msug.innerHTML=(html||'<span class="t">a mood of your own: ENTER keeps it</span>')+'<span class="t">'+(h.hits.length&&h.part?'TAB picks the first  ·  ':'')+'ENTER saves  ·  more than one: /mood calm tired</span>';
+  msug.hidden=false;
+  const cu=mir.querySelector('.cur'); if (!cu) return true;
+  const top=mir.offsetTop+mir.clientTop+cu.offsetTop-mir.scrollTop, cs=getComputedStyle(mir);
+  msug.style.left=(mir.offsetLeft+mir.clientLeft+parseFloat(cs.paddingLeft))+'px';
+  msug.style.width=(mir.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))+'px';
+  const below=top+cu.offsetHeight+2, hh=msug.offsetHeight, ph=msug.parentNode.clientHeight;
+  msug.style.top=(below+hh>ph && top-hh>0 ? top-hh-2 : below)+'px';
+  return true;
+}
+
 /* ---------- slash commands while writing ---------- */
 const SLASH={
   bold:{help:'bold text (again ends it)', run:()=>wrap('**')},
@@ -1127,6 +1227,7 @@ const SLASH={
   stopwatch:{help:'start / stop a stopwatch', run:()=>timeCmd('STOPWATCH','')},
   strike:{help:'strike through text (again ends it)', run:()=>wrap('~~')},
   math:{help:'maths between $ signs, e.g. $x^2$ (again ends it)', run:()=>wrap('$')},
+  mood:{help:'note a mood: /mood calm (several: /mood calm tired)', run:()=>ins('/mood ')},
   cite:{help:'/cite DOI, then ENTER (arXiv links too)', run:()=>ins('/cite ')},
   doi:{help:'/doi DOI, then ENTER (same as /cite)', run:()=>ins('/doi ')},
   timers:{help:'what is running (/timers off)', run:()=>timeCmd('TIMERS','')},
@@ -1313,6 +1414,7 @@ function slashAt(){
 }
 let hinting=false, lastStatus='READY';
 function slashHint(){
+  if (moodHint()) { hinting=true; sl.textContent= textCols()<50 ? 'ENTER=SAVE MOOD' : '/mood   TAB=PICK   ENTER=SAVE'; return; }
   const h = document.activeElement===ta ? slashAt() : null;
   if (h && h.hits.length){
     hinting=true;
@@ -1717,7 +1819,8 @@ ta.addEventListener('keydown', e => {
   const prevKey=prevKeyDown; prevKeyDown=e.key;
   if (e.key==='Backspace' && prevKey===' ' && !e.ctrlKey && !e.metaKey && !e.altKey && backOut()) { e.preventDefault(); return; }
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
-  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || promptArgs() || citeArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || promptArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
+  else if (e.key==='Tab' && !e.shiftKey && moodTab()) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
@@ -2076,6 +2179,12 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
   "  in this browser only, encrypted like your entries, and never synced.",
   "  Anthropic bills your key. KEY OFF forgets it.",
   "",
+ "Where are my moods kept? Can anyone see them?",
+ "  A mood is a dim [mood] line in that day's own text, so it is encrypted",
+ "  in your browser and synced exactly like your words. Fournal never sees",
+ "  it, and MOOD works it all out on your device. Delete the line and the",
+ "  mood is gone. Nothing ever asks you for one.",
+ "",
  "What does /cite send, and to whom?",
  "  Only the DOI or arXiv number you type after /cite. Your browser asks",
  "  Crossref or DataCite, the public catalogues of research papers, for",
@@ -2174,7 +2283,10 @@ const HELP=['FOURNAL HELP','',
  '  AUTOLOCK 15      Lock after 15 quiet minutes (AUTOLOCK OFF: only LOCK locks)',
  '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
- '  STATS            A plot of the days you wrote, and a few numbers',
+ '  STATS            A plot of the days you wrote, a grid of words each day',
+ '                   (stronger = more), and a few numbers. STATS 2025 for that year',
+ '  MOOD             Your year of moods, month by month, and what goes with them',
+ '                   (MOOD 2025 another year, MOOD calm the days you felt calm)',
  '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
  '  THEN             What you wrote on this date in past months and years',
  '  STAR / STARS     Star this day / list starred days (UNSTAR removes)',
@@ -2209,6 +2321,8 @@ const HELP=['FOURNAL HELP','',
  '  /cite DOI        A reference line from a paper\'s DOI: authors, year, title.',
  '                   e.g. /cite 10.1038/nature14539 (arXiv links work too;',
  '                   /doi is the same). CITES lists every paper you cited',
+ '  /mood calm       Note a mood for this day (a list shows as you type; TAB',
+ '                   picks). Several: /mood calm tired. Any word of your own works',
  '  /tag             Start a #tag',
  '  /label work      Label this paragraph #work (a label on its own line labels the day)',
  '  /time  /date     Insert the time or date',
@@ -2340,6 +2454,205 @@ async function idle(){
 }
 ['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (unlockedNow()) armLock(); }, true));
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* ---------- MOOD: a year of moods, and what goes with them ---------- */
+let moodYear=null;
+/* a year as a grid: one row a month, one cell a day. cell(k) returns null (no entry: a dim dot),
+   {k} (written: a dim ring) or {k, color, opacity, title} (a coloured tile). Shared by MOOD and STATS. */
+function yearGrid(y, cols, cell, tail){
+  const now=new Date(), td=today(), MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], D=t=>'<span class="n">'+htm(t)+'</span>';
+  const cw=Math.max(1, Math.min(3, Math.floor((cols-8)/31))), side=cols-(5+31*cw)-3, G = cw>=3 ? '██' : cw===2 ? '█' : '■', L=[];
+  /* wide: a solid two-cell tile (a background, so no seam between two █); narrow: one glyph */
+  const tile=(col, op, attr)=> '<span class="md'+(G.length>1?' tl':'')+'"'+(attr||'')+' style="'+(G.length>1?'background:':'color:')+col+(op!=null?';opacity:'+op:'')+'">'+(G.length>1?'  ':G)+'</span>';
+  const ruler=new Array(31*cw).fill(' '); let last=-2;
+  for (const d of (cw===1?[1,10,20,30]:[1,5,10,15,20,25,30])){ const x=(d-1)*cw, s=String(d); if (x>last+1) { for (let j=0;j<s.length;j++) ruler[x+j]=s[j]; last=x+s.length-1; } }
+  L.push(D('     '+ruler.join('').replace(/\s+$/,'')));
+  const endM = y<now.getFullYear() ? 11 : y>now.getFullYear() ? -1 : now.getMonth();
+  for (let mo=0; mo<=endM; mo++){
+    const dim=new Date(y,mo+1,0).getDate(), gap=' '.repeat(cw-1); let row='';
+    for (let d=1; d<=31; d++){
+      const k=y+'-'+pad(mo+1)+'-'+pad(d);
+      if (d>dim || k>td) { row+=' '.repeat(cw); continue; }
+      const c=cell(k);
+      if (c && c.color) row+=tile(c.color, c.opacity, ' data-day="'+c.k+'"'+(c.title?' title="'+htm(c.title)+'"':''))+gap.slice(G.length-1);
+      else if (c) row+='<span data-day="'+c.k+'" class="md n">○</span>'+gap;
+      else row+='<span class="n" style="opacity:.5">·</span>'+gap;
+    }
+    const t = tail ? tail(mo, side) : '';
+    L.push((mo?'\u0001':'')+' '+D(MN[mo])+' '+(t ? row+'     ' : row.replace(/\s+$/,''))+t);
+  }
+  return {lines:L, endM, G, tile};
+}
+async function moodDays(){
+  const days=new Map();
+  for (const [k,t] of await allItems()){
+    const d=kDay(k), ms=moodsIn(t); let o=days.get(d);
+    if (!o) days.set(d, o={m:[], w:0, tags:new Set(), k});
+    o.w+=words(t); if (ms.length && !o.m.length) o.k=k;
+    for (const w of ms) if (!o.m.includes(w)) o.m.push(w);
+    for (const x of t.matchAll(TAG_RX)) { const g=x[2].toLowerCase(); if (g!=='#star') o.tags.add(g); }
+  }
+  for (const o of days.values()){
+    const fc=new Map(); let pos=0, neg=0;
+    for (const w of o.m){ const f=moodFam(w); fc.set(f,(fc.get(f)||0)+1); if (f[2]>0) pos++; else if (f[2]<0) neg++; }
+    o.fam=o.m.length ? [...fc].sort((a,b)=>b[1]-a[1])[0][0] : null;
+    o.tone = !o.m.length ? null : pos>neg ? 'light' : neg>pos ? 'heavy' : pos ? 'mixed' : 'own';
+  }
+  return days;
+}
+async function moodScreen(a){
+  show(['Reading...']);
+  const days=await moodDays(), cols=screenCols(), now=new Date(), td=today();
+  const C=(t,col)=>'<span style="color:'+col+'">'+htm(t)+'</span>', D=t=>'<span class="n">'+htm(t)+'</span>';
+  const H=s=>'<span class="hi">'+htm(s)+'</span>';
+  const MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const nice=k=>kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'');
+  const mooded=[...days].filter(([,o])=>o.m.length);
+  const put=L=>{ out.innerHTML=L.join('\n').replace(/\n\u0001/g,'<span class="gap1" style="height:.3em"></span>'); out.hidden=false; out.scrollTop=0; };
+  if (!mooded.length) { const r=t=>reflow([t], cols-1); return show([...r(' No moods yet.'),'',...r(' While writing, type /mood and a word, then ENTER:'),'','   /mood calm','','   /mood tired hopeful','',...r(' A dim [mood] line goes into that day, encrypted like the rest. Nothing will ever ask you for one. MOOD shows them when you want.')]); }
+  /* MOOD calm (or a kind: MOOD LOW): the days with it */
+  if (a && !/^(\d{4}|prev|next|-|\+)$/i.test(a)) {
+    const w=moodClean(a), fam=MOOD_FAM.find(f=>f[0]===w);
+    const rows=mooded.filter(([,o])=> fam ? o.m.some(x=>moodFam(x)===fam) : o.m.includes(w)).sort((x,y)=>x[0]<y[0]?1:-1);
+    if (!rows.length) return show([' No days with "'+w+'" yet.','',' MOOD on its own shows every mood you noted.']);
+    lastDir=rows.map(([,o])=>o.k);
+    const nw=String(rows.length).length, col=(fam||moodFam(w))[1];
+    const L=[' '+C('■',col)+' '+H(fam ? w+' days ('+fam[3].slice(0,4).join(', ')+'...)' : w)+D('  '+rows.length+' day'+(rows.length===1?'':'s')),''];
+    for (const [i,[d,o]] of rows.entries()) L.push('<span data-day="'+o.k+'" class="md"> '+D(String(i+1).padStart(nw))+'  '+htm(nice(d).padEnd(16))+'  '+o.m.map(x=>C(x,moodFam(x)[1])).join(D(', '))+'</span>');
+    L.push('', D(reflow([' Click a day, or type OPEN and its number, to open it.'], cols-1).join('\n')));
+    return put(L);
+  }
+  const years=[...new Set(mooded.map(([d])=>+d.slice(0,4)))].sort();
+  let y = /^\d{4}$/.test(a) ? +a : now.getFullYear();
+  if (/^(prev|-)$/i.test(a)) y=(moodYear||now.getFullYear())-1;
+  if (/^(next|\+)$/i.test(a)) y=(moodYear||now.getFullYear())+1;
+  moodYear=y;
+  const inY=[...days].filter(([d])=>d.startsWith(y+'-')), my=inY.filter(([,o])=>o.m.length);
+  const L=[];
+  if (!inY.length) return show([' No entries in '+y+'.', ...(years.length ? ['', ...reflow([' Years with moods: '+years.join(', ')+'. MOOD '+years[years.length-1]+' shows one.'], cols-1)] : [])]);
+  /* the year at a glance: one row a month, one cell a day */
+  L.push(' '+H('MOODS '+y), D(reflow([' '+(my.length ? (n=>n+' mood'+(n===1?'':'s'))(my.reduce((n,[,o])=>n+o.m.length,0))+' on '+my.length+' of the '+inY.filter(([,o])=>o.w>0||o.m.length).length+' days you wrote' : 'No moods noted this year.')], cols-1).join('\n')), '');
+  const yg=yearGrid(y, cols, k=>{ const o=days.get(k); return !o ? null : o.fam ? {k:o.k, color:o.fam[1], title:nice(k)+': '+o.m.join(', ')} : o.w>0 ? {k:o.k} : null; },
+    (mo,side)=>{ const mc=new Map(); for (const [d,o] of my) if (+d.slice(5,7)===mo+1) for (const w of o.m) mc.set(w,(mc.get(w)||0)+1);
+      if (side<10 || !mc.size) return ''; const [w,n]=[...mc].sort((p,q)=>q[1]-p[1])[0]; return C(w.slice(0,side-4),moodFam(w)[1])+D(' '+n); });
+  L.push(...yg.lines); const endM=yg.endM;
+  if (endM<0) L.push(D(' (this year has not started yet)'));
+  /* key */
+  const keyItems=[...MOOD_FAM.map(f=>[C('■',f[1])+' '+htm(f[0])+(cols>=110?D(' '+f[3].slice(0,3).join(' ')):''), f[0].length+2+(cols>=110?f[3].slice(0,3).join(' ').length+1:0)]),
+    [C('■',MOOD_OWN[1])+' your own', 10], [D('○ wrote, no mood'), 16], [D('· no entry'), 10]];
+  const kl=[]; let cur=' ', len=1;
+  for (const [h,n] of keyItems){ if (len>1 && len+n+3>cols-1){ kl.push(cur); cur=' '; len=1; } cur+=(len>1?'   ':'')+h; len+=n+(len>1?3:0); }
+  kl.push(cur); L.push('', ...kl);
+  const sec=t=>{ L.push('', '', ' '+H(t), ''); };
+  /* the year as one line: each day's moods scored (bright +2 ... stormy -2), averaged,
+     then smoothed; gaps where no mood was noted for a while */
+  if (my.length>=2){
+    const y0=new Date(y,0,1), yEnd = y===now.getFullYear() ? kDate(td) : new Date(y,11,31), span=Math.round((yEnd-y0)/864e5)+1;
+    const pts=my.map(([d,o])=>[Math.round((kDate(d)-y0)/864e5), o.m.reduce((n,w)=>n+moodScore(w),0)/o.m.length]);
+    const lw=8, W=Math.max(16, Math.min(cols-lw-4, 240)), Hh=cols<60?8:10, bwd=Math.max(4, span/45);
+    const val=x=>{ const t=x*(span-1)/Math.max(1,W-1); let sw=0, sv=0; for (const [d,v] of pts){ const z=(d-t)/bwd; if (Math.abs(z)>2.5) continue; const w=Math.exp(-z*z/2); sw+=w; sv+=w*v; } return sw>.05 ? sv/sw : null; };
+    const N=W*3, sv=[...Array(N)].map((_,i)=>val(i/3)), VW=W*10, VH=Hh*20, py=v=>((2-v)/4*(VH-8)+4).toFixed(1), px=i=>(i*VW/(N-1)).toFixed(1);
+    let paths='', seg=[];
+    const endSeg=()=>{ if (seg.length>1) paths+='<polyline points="'+seg.join(' ')+'"/>'; else if (seg.length===1) paths+='<polyline points="'+seg[0]+' '+(parseFloat(seg[0])+3)+','+seg[0].split(',')[1]+'"/>'; seg=[]; };
+    sv.forEach((v,i)=>{ if (v===null) endSeg(); else seg.push(px(i)+','+py(v)); }); endSeg();
+    const dots=pts.map(([d,v])=>'<rect x="'+(d*(VW-1)/Math.max(1,span-1)-2).toFixed(1)+'" y="'+(py(v)-2)+'" width="4" height="4"/>').join('');
+    sec('Lighter or heavier, through the year');
+    const gid='mg'+Date.now();
+    L.push(' <span class="mline"><span class="ml n" style="width:'+(lw-1)+'ch;height:'+Hh+'em"><span>lighter</span><span>even</span><span>heavier</span></span>'
+      +'<svg viewBox="0 0 '+VW+' '+VH+'" preserveAspectRatio="none" style="width:'+W+'ch;height:'+Hh+'em" aria-hidden="true">'
+      +'<defs><linearGradient id="'+gid+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="'+VH+'"><stop offset="0" stop-color="#7fbf98"/><stop offset=".5" stop-color="#9a9a9a"/><stop offset="1" stop-color="#c97474"/></linearGradient></defs>'
+      +'<line x1="0" x2="'+VW+'" y1="'+VH/2+'" y2="'+VH/2+'" stroke="var(--dim)" stroke-dasharray="4 8" vector-effect="non-scaling-stroke"/>'
+      +'<g fill="var(--dim)" opacity=".7">'+dots+'</g>'
+      +'<g fill="none" stroke="url(#'+gid+')" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke">'+paths+'</g></svg></span>');
+    const ax=new Array(W).fill(' '), mx0=y===now.getFullYear()?now.getMonth():11;
+    let lastE=-2; for (let mo=0; mo<=mx0; mo++){ const x=Math.round(Math.round((new Date(y,mo,1)-y0)/864e5)*(W-1)/Math.max(1,span-1)), s=W/(mx0+1)>=4 ? MN[mo] : MN[mo][0]; if (x>lastE+1 && x+s.length<=W){ for (let j=0;j<s.length;j++) ax[x+j]=s[j]; lastE=x+s.length-1; } }
+    L.push(' '+' '.repeat(lw)+D(ax.join('').replace(/\s+$/,'')));
+    L.push('', D(reflow([' Each day\'s moods are scored from bright (top) to stormy (bottom), averaged, and smoothed over about '+Math.round(bwd)+' days. Dots are single days; gaps are stretches with no mood noted.'], cols-1).join('\n')));
+  }
+  if (!my.length) { L.push('', D(' '+(years.length ? 'Years with moods: '+years.join(', ')+'. MOOD '+years[years.length-1]+' shows one.' : ''))); return put(L); }
+  const bw=Math.max(8, Math.min(36, cols-34));
+  /* most common */
+  const cnt=new Map(); for (const [,o] of my) for (const w of o.m) cnt.set(w,(cnt.get(w)||0)+1);
+  const topM=[...cnt].sort((p,q)=>q[1]-p[1]||(p[0]<q[0]?-1:1)), mx=topM[0][1], nw=Math.min(14, Math.max(...topM.slice(0,8).map(x=>x[0].length)));
+  sec('Most often');
+  for (const [i,[w,n]] of topM.slice(0,8).entries()) L.push((i?'\u0001':'')+'  '+htm(w.slice(0,nw).padEnd(nw))+' '+C('█'.repeat(Math.max(1,Math.round(n/mx*bw))),moodFam(w)[1])+' '+n+D('  '+Math.round(n/my.length*100)+'% of days'));
+  if (topM.length>8) L.push(D('  and '+(topM.length-8)+' more: '+topM.slice(8,8+Math.max(3,Math.floor(cols/12))).map(x=>x[0]).join(', ')+(topM.length>8+Math.max(3,Math.floor(cols/12))?', ...':'')));
+  /* month to month: each month's kinds of mood as one bar, and which way it moved */
+  const share=os=>{ const l=os.filter(o=>o.tone==='light').length, h=os.filter(o=>o.tone==='heavy').length; return l+h ? l/(l+h) : null; };
+  const fbar=(os,w)=>{ const fc=new Map(); let t=0; for (const o of os) for (const x of o.m){ const f=moodFam(x); fc.set(f,(fc.get(f)||0)+1); t++; }
+    const fs=[...MOOD_FAM,MOOD_OWN].filter(f=>fc.get(f)); let s='', used=0;
+    fs.forEach((f,i)=>{ const n= i===fs.length-1 ? w-used : Math.max(1,Math.round(fc.get(f)/t*w)); const m=Math.max(0,Math.min(n,w-used)); s+=C('█'.repeat(m),f[1]); used+=m; }); return s; };
+  sec('Month by month');
+  let prev=null; const mw=Math.max(8, Math.min(30, cols-30));
+  for (let mo=0; mo<12; mo++){
+    const os=my.filter(([d])=>+d.slice(5,7)===mo+1).map(x=>x[1]); if (!os.length) continue;
+    const mc=new Map(); for (const o of os) for (const w of o.m) mc.set(w,(mc.get(w)||0)+1);
+    const [lead]=[...mc].sort((p,q)=>q[1]-p[1])[0], sh=share(os);
+    let tr=''; if (prev!==null && sh!==null){ const dd=sh-prev; tr = dd>=.15 ? (cols>=56?'  ↑ lighter':' ↑') : dd<=-.15 ? (cols>=56?'  ↓ heavier':' ↓') : (cols>=56?'  → about the same':''); }
+    if (sh!==null) prev=sh;
+    L.push((L[L.length-1]!==''?'\u0001':'')+' '+D(MN[mo])+' '+fbar(os,mw)+'  '+C(lead.slice(0,12),moodFam(lead)[1])+D(tr));
+  }
+  /* weekdays */
+  sec('By day of the week');
+  const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], ww=Math.max(6, Math.min(20, cols-30));
+  for (let i=0;i<7;i++){
+    const os=my.filter(([d])=>(kDate(d).getDay()+6)%7===i).map(x=>x[1]);
+    if (!os.length) { L.push((i?'\u0001':'')+' '+D(WD[i]+' '+'·'.repeat(ww))); continue; }
+    const l=os.filter(o=>o.tone==='light').length, h=os.filter(o=>o.tone==='heavy').length, r=os.length-l-h;
+    const nl=Math.round(l/os.length*ww), nh=Math.round(h/os.length*ww), nr=ww-nl-nh;
+    const mc=new Map(); for (const o of os) for (const w of o.m) mc.set(w,(mc.get(w)||0)+1);
+    const [lead,ln]=[...mc].sort((p,q)=>q[1]-p[1])[0];
+    L.push((i?'\u0001':'')+' '+WD[i]+' '+C('█'.repeat(nl),'#7fbf98')+D('█'.repeat(Math.max(0,nr)))+C('█'.repeat(nh),'#c97474')+'  '+C(lead.slice(0,12),moodFam(lead)[1])+D(' '+ln));
+  }
+  L.push('', ' '+C('█','#7fbf98')+D(' lighter   ')+D('█ mixed   ')+C('█','#c97474')+D(' heavier'));
+  /* writing and mood */
+  sec('Writing and mood');
+  const by=t=>my.filter(([,o])=>o.tone===t).map(x=>x[1]);
+  const avg=os=>os.length ? Math.round(os.reduce((n,o)=>n+o.w,0)/os.length) : 0;
+  const lt=by('light'), hv=by('heavy'), mx2=by('mixed'), P=[];
+  if (lt.length) P.push('On lighter days you wrote '+avg(lt).toLocaleString('en-GB')+' words on average ('+lt.length+' day'+(lt.length===1?'':'s')+').');
+  if (hv.length) P.push('On heavier days, '+avg(hv).toLocaleString('en-GB')+' words ('+hv.length+' day'+(hv.length===1?'':'s')+').');
+  if (mx2.length) P.push('Mixed days, '+avg(mx2).toLocaleString('en-GB')+' words ('+mx2.length+').');
+  if (lt.length>=2 && hv.length>=2){ const q=avg(hv)/Math.max(1,avg(lt)); if (q>=1.2) P.push('You tend to write more when things weigh on you.'); else if (q<=.8) P.push('You tend to write more on the lighter days.'); else P.push('You write about as much either way.'); }
+  /* how soon you came back to write, after each kind of day */
+  const wrote=new Set([...days].filter(([,o])=>o.w>0).map(([d])=>d)), plus=(d,n)=>{ const x=kDate(d); x.setDate(x.getDate()+n); return dayKey(x); };
+  const back=os=>{ let ok=0, n=0; for (const [d] of os){ if (plus(d,2)>td) continue; n++; if (wrote.has(plus(d,1))||wrote.has(plus(d,2))) ok++; } return n>=3 ? Math.round(ok/n*100) : null; };
+  const bl=back(my.filter(([,o])=>o.tone==='light')), bh=back(my.filter(([,o])=>o.tone==='heavy'));
+  if (bl!==null && bh!==null) P.push('Within two days of a lighter day you wrote again '+bl+'% of the time; after a heavier day, '+bh+'%.');
+  /* after a heavier day, the next mood you noted */
+  const seq=[...my].sort((p,q)=>p[0]<q[0]?-1:1); let after=0, lifted=0;
+  for (let i=0;i<seq.length-1;i++) if (seq[i][1].tone==='heavy'){ after++; if (seq[i+1][1].tone==='light') lifted++; }
+  if (after>=2) P.push('After a heavier day, the next mood you noted was lighter '+lifted+' time'+(lifted===1?'':'s')+' out of '+after+'.');
+  L.push(...reflow(P.map(x=>'  '+x), cols-1).map(x=>htm(x)));
+  /* labels */
+  const tg=new Map(); for (const [,o] of my) for (const g of o.tags){ const e=tg.get(g)||{n:0,l:0,h:0,m:new Map()}; e.n++; if (o.tone==='light') e.l++; if (o.tone==='heavy') e.h++; for (const w of o.m) e.m.set(w,(e.m.get(w)||0)+1); tg.set(g,e); }
+  const tops=[...tg].filter(([,e])=>e.n>=2).sort((p,q)=>q[1].n-p[1].n).slice(0,8);
+  if (tops.length){
+    sec('Moods and #labels');
+    const gw=Math.min(16, Math.max(...tops.map(([g])=>g.length)));
+    for (const [g,e] of tops){
+      const ms=[...e.m].sort((p,q)=>q[1]-p[1]).slice(0, cols>=70?3:2).map(([w,n])=>C(w,moodFam(w)[1])+D(' '+n)).join(D(', '));
+      const lean = e.l+e.h>=2 ? (e.l/(e.l+e.h)>=.7 ? '  mostly lighter' : e.h/(e.l+e.h)>=.7 ? '  mostly heavier' : '') : '';
+      L.push('  <span class="chip" data-l="'+htm(g)+'" style="background:'+chipColor(g)+'">'+htm(g.slice(0,gw))+'</span>'+' '.repeat(gw-Math.min(gw,g.length)+2)+ms+(cols>=60?D(lean):''));
+    }
+  }
+  /* pairs */
+  const pr=new Map(); for (const [,o] of my){ const s=[...o.m].sort(); for (let i=0;i<s.length;i++) for (let j=i+1;j<s.length;j++){ const k=s[i]+' + '+s[j]; pr.set(k,(pr.get(k)||0)+1); } }
+  const prs=[...pr].filter(x=>x[1]>=2).sort((p,q)=>q[1]-p[1]).slice(0,4);
+  if (prs.length){ sec('Often together'); for (const [k,n] of prs){ const [x,z]=k.split(' + '); L.push('  '+C(x,moodFam(x)[1])+D(' + ')+C(z,moodFam(z)[1])+D('  '+n+' days')); } }
+  /* lately: the last 30 days next to the 30 before */
+  if (y===now.getFullYear()){
+    const c30=plus(td,-30), c60=plus(td,-60), A=new Map(), B=new Map(); let na=0, nb=0;
+    for (const [d,o] of mooded){ if (d>c30) { na++; for (const w of o.m) A.set(w,(A.get(w)||0)+1); } else if (d>c60) { nb++; for (const w of o.m) B.set(w,(B.get(w)||0)+1); } }
+    if (na>=3 && nb>=3){
+      const ch=[...new Set([...A.keys(),...B.keys()])].map(w=>[w,(A.get(w)||0)-(B.get(w)||0)]).filter(x=>Math.abs(x[1])>=2).sort((p,q)=>Math.abs(q[1])-Math.abs(p[1])).slice(0,4);
+      sec('Lately');
+      L.push(...reflow(['  The last 30 days, next to the 30 before: '+(ch.length ? ch.map(([w,n])=>(n>0?'more ':'less ')+w+' ('+(n>0?'+':'−')+Math.abs(n)+')').join(', ')+'.' : 'much the same.')], cols-1).map(htm));
+    }
+  }
+  L.push('', '', D(reflow([' Click a day to open it. MOOD '+(y-1)+' (or MOOD PREV) for another year; MOOD calm lists your calm days, MOOD LOW a whole kind.'], cols-1).join('\n')));
+  return put(L);
+}
+out.addEventListener('click', e=>{ const d=e.target.closest('[data-day]'); if (!d) return; const k=d.dataset.day; lastDir=[k]; run('OPEN 1'); });
 let calYM=null;
 /* ---------- CONFIG: every setting on one page, like a DOS CONFIG.SYS ----------
    Each setting is a NAME=VALUE line with a dim REM note above it saying what
@@ -2526,6 +2839,7 @@ async function run(v){
 async function runCmd(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
+  if ((c==='FIND'||c==='SEARCH') && /^mood:\S+$/i.test(a)) return moodScreen(a.slice(5));
   if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1), 1);
   if (c==='WHATSNEW'||c==='NEWS'||c==='NEW?') {
     $('toast').classList.remove('on');
@@ -2683,6 +2997,7 @@ async function runCmd(v){
     L.push('', ' Only your account can see this.', ' OFFLINE journals have no account,', ' so they are not counted.');
     return show(L);
   }
+  if (c==='MOOD'||c==='MOODS') return moodScreen(a.trim());
   if (c==='STATS'||c==='STAT'){
     show(['Reading...']);
     const all=(await allEntries()).filter(([,t])=>words(t)>0);
@@ -2726,8 +3041,27 @@ async function runCmd(v){
       ['Longest day',nice(long[0])+', '+long[1].toLocaleString('en-GB')+' words'],['First entry',nice(firstK)],
       ['Busiest month',mName(best[0])+', '+best[1]+' day'+(best[1]===1?'':'s')],['Most often on',WD[bw]],
       ...(top.length?[['Top tags',top.map(([t,k])=>t+' ('+k+')').join('  ')]]:[])];
-    L.push('', ...S.map(([a,b])=>'  '+a.padEnd(17)+b));
-    return show(L);
+    const mc=new Map(); for (const [,t] of await allItems()) for (const w of moodsIn(t)) mc.set(w,(mc.get(w)||0)+1);
+    if (mc.size) S.push(['Moods',[...mc].sort((x,y)=>y[1]-x[1]).slice(0,3).map(([w,k])=>w+' ('+k+')').join('  ')+'  (MOOD for more)']);
+    /* words each day, as a year grid: the stronger the tile, the more you wrote */
+    const yS = /^\d{4}$/.test(a) ? +a : now.getFullYear(), wday=new Map();
+    for (const [k,t] of all) if (k.startsWith(yS+'-')) wday.set(k,(wday.get(k)||0)+words(t));
+    const G=[];
+    if (wday.size){
+      const ws2=[...wday.values()].sort((p,q)=>p-q), q=f=>ws2[Math.floor(f*(ws2.length-1))];
+      let th = ws2.length>=10 ? [q(.2),q(.4),q(.6),q(.8)] : [100,250,500,1000];
+      th=th.map((x,i)=>Math.max(x, i ? 0 : 1)); for (let i=1;i<4;i++) if (th[i]<=th[i-1]) th[i]=th[i-1]+1;
+      const OP=[.3,.47,.64,.82,1], lev=w=>th.filter(x=>w>x).length;
+      const yg=yearGrid(yS, cols, k=>{ const w=wday.get(k); return w ? {k, color:'var(--hi)', opacity:OP[lev(w)], title:nice(k)+': '+w.toLocaleString('en-GB')+' words'} : null; });
+      const tile=i=>yg.tile('var(--hi)', OP[i]).replace('class="md','class="');
+      const rng=['1–'+th[0], (th[0]+1)+'–'+th[1], (th[1]+1)+'–'+th[2], (th[2]+1)+'–'+th[3], (th[3]+1)+'+'];
+      G.push('', '', ' <span class="hi">'+htm('Words each day, '+yS)+'</span>', '', ...yg.lines, '',
+        ' <span class="n">fewer</span> '+[0,1,2,3,4].map(tile).join(' ')+' <span class="n">more</span>',
+        '<span class="n">'+htm(reflow([' '+rng.map((r,i)=>(i?'':'')+r).join(' · ')+' words. Click a day to open it.'+(yS===now.getFullYear()?' STATS '+(yS-1)+' for last year.':'')], cols-1).join('\n'))+'</span>');
+    }
+    const txt=lines=>htm(lines.join('\n')).replace(TAG_RX,(m,a1,t)=>a1+'<span class="chip" style="background:'+chipColor(t)+'">'+t+'</span>');
+    out.innerHTML=txt(L)+(G.length?G.join('\n').replace(/\n\u0001/g,'<span class="gap1" style="height:.3em"></span>'):'')+'\n'+txt(['', ...reflow(S.map(([a,b])=>'  '+a.padEnd(17)+b), cols-1)]);
+    out.hidden=false; out.scrollTop=0; return;
   }
   if (c==='LABEL' && a) return run('FIND #'+a.replace(/^#/,''));
   if (c==='TAGS'||c==='LABELS') return labelCloud();
