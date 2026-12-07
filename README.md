@@ -64,6 +64,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `LABELS` / `TAGS` | List your labels with counts |
 | `TODAY` / `YESTERDAY` | Open that day's entry |
 | `OPEN 12-01` / `OPEN 3` | Open an entry by date or by its number in `DIR /N`/`FIND` |
+| `CONFIG` / `/config` | Every setting on one page, like a DOS `CONFIG.SYS`: `COLOR`, `SIZE`, `WIDTH`, `CURSOR`, `FOCUS`, `SOUND`, `SAVER`, `AUTOLOCK`, plus `REMEMBER` and `BACKUP` for this device. Each has a dim `REM` note with its allowed values; change one and press ESC to save (Ctrl+S saves and stays). Lines it doesn't understand are underlined and skipped. Your settings are kept per journal and, for cloud accounts, in the account, so they follow you to other devices |
 | `COPY` | Copy the entry to the clipboard |
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE`, `CRT` (soft blue-grey with a faint phosphor glow, like an old monitor) (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |

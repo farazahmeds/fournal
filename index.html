@@ -41,18 +41,30 @@ body{color:var(--fg);font:var(--fs)/1 'IBM VGA','Lucida Console','Courier New',u
 .bar>span{overflow:hidden;text-overflow:clip}
 .rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
-#ta,#mir,#out{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
-#ta::-webkit-scrollbar,#mir::-webkit-scrollbar{display:none}
+#ta,#mir,#out,#cta,#cmir{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
+#ta::-webkit-scrollbar,#mir::-webkit-scrollbar,#cmir::-webkit-scrollbar{display:none}
 /* long screens (FAQ, DIR, STATS...) show a thin DOS-style scroll bar on the right */
 #out,#boot{scrollbar-width:thin;scrollbar-color:var(--dim) #000}
 #out{right:auto;width:calc(100vw - max(14px,2.5vw));padding-right:14px;box-sizing:border-box}
 #out::-webkit-scrollbar,#boot::-webkit-scrollbar{width:10px;background:#000}
 #out::-webkit-scrollbar-thumb,#boot::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
-#ta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
-#ta::selection{background:rgba(150,150,150,.45);color:transparent}
+#ta,#cta{background:transparent;color:transparent;text-shadow:none;resize:none;outline:none;caret-color:transparent;overflow-y:auto;border-radius:0}
+#ta::selection,#cta::selection{background:rgba(150,150,150,.45);color:transparent}
 body{text-shadow:0 0 var(--glow) var(--fg)}
 .st{text-shadow:none}
 #mir{color:var(--fg);pointer-events:none;overflow:hidden}
+/* CONFIG: the settings page, laid over the day like a file opened in EDIT */
+#cfg{position:absolute;inset:0;background:#000;z-index:2}
+#cta{scrollbar-width:thin;scrollbar-color:var(--dim) #000}
+#cta::-webkit-scrollbar{width:10px;background:#000} #cta::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
+#cmir{color:var(--fg);pointer-events:none;overflow:hidden;padding-right:10px}
+#cmir .n{color:var(--dim)} #cmir .b{color:var(--hi)}
+#cmir .bad{color:var(--hi);text-decoration:underline wavy;text-decoration-thickness:1px;text-underline-offset:.2em}
+#cmir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
+html.cu-line #cmir .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:inherit}
+html.cu-line #cmir .cur.b,html.cu-line #cmir .cur.bad{background:linear-gradient(to top,var(--hi) 0 .14em,transparent .14em)}
+html.cu-line #cmir .cur.n{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:var(--dim)}
+html.cfgon #shend,html.cfgon #behind{display:none}
 #mir .cur{background:var(--fg);color:#000;animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
 #mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .um{color:transparent;text-shadow:none} #mir .cur.um{color:transparent} #mir .tag{color:#000;background:var(--dim)}
@@ -127,6 +139,7 @@ html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:cal
     <div id="mir" aria-hidden="true"></div>
     <div id="shend" aria-hidden="true">/end to close</div>
     <pre id="out" hidden></pre>
+    <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
   </div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
@@ -527,7 +540,7 @@ async function checkVersion(){
   } catch(e){}
   if (updateReady && !unlockedNow() && !busy && !ki.value) location.reload();
 }
-const unlockedNow = () => mode==='edit' || mode==='cmd';
+const unlockedNow = () => mode==='edit' || mode==='cmd' || mode==='cfg';
 if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) {
   addEventListener('load', ()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{}); checkVersion(); });
   setInterval(checkVersion, 30*60000);
@@ -570,7 +583,7 @@ async function resume(){
     localMode=false; email=r.email||''; uid=r.uid; DEK=r.key; online=false;
   }
   await unlock();
-  if (!localMode) { await reconnect(true); if (online) { sb.from('settings').select('color').maybeSingle().then(({data})=>{ if (data && COLORS[data.color]) applyColor(data.color); }, ()=>{}); secureExisting().catch(()=>{}); } }
+  if (!localMode) { await reconnect(true); if (online) { sb.from('settings').select('color').maybeSingle().then(({data})=>{ if (data && COLORS[data.color]) applyColor(data.color); }, ()=>{}); prefLoad().catch(()=>{}); secureExisting().catch(()=>{}); } }
   return true;
 }
 
@@ -654,7 +667,7 @@ ki.addEventListener('keydown', e => {
 });
 boot.addEventListener('click', ()=>ki.focus());
 document.addEventListener('keydown', e => {
-  if (mode!=='edit' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
+  if (mode!=='edit' && mode!=='cfg' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
 async function submit(v){
@@ -788,13 +801,15 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
+  prefLoad().catch(()=>{});
   autoBackup();
   if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); }
   else if (gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [19,'/mood and MOOD', ['/mood and a word (/mood calm, /mood tired hopeful) notes how you feel that day:','a list of moods shows as you type, and any word of your own works. MOOD shows','your year of moods, with a line of lighter and heavier days. STATS now has a grid','of words written each day: the stronger the square, the more you wrote.']],
+ [20,'/mood and MOOD', ['/mood and a word (/mood calm, /mood tired hopeful) notes how you feel that day:','a list of moods shows as you type, and any word of your own works. MOOD shows','your year of moods, with a line of lighter and heavier days. STATS now has a grid','of words written each day: the stronger the square, the more you wrote.']],
+ [19,'all your settings in CONFIG', ['CONFIG (or /config) opens one page with every setting and its value: colour,','size, width, cursor, focus, sound, screen saver, auto-lock and more. Change a','value and press ESC to save. Your settings now follow you to other devices.']],
  [18,'folders, and new pages right in DIR', ['In DIR, [+] at the bottom of SHORTS or SCRATCH makes a new one right there, and','the folder sign makes a folder. Drag a page onto a folder (on a phone, hold it,','then tap the folder). Double-click opens a page; F2 or rename renames it.']],
  [17,'SCRATCH pages, and DIR in three trees', ['SCRATCH (or /scratch) opens a blank page that belongs to no day: no date, no','clock, a random name unless you give it a # title. It saves like everything else.','DIR now shows three trees side by side: journal, shorts and scratch.']],
  [16,'DIR is now a tree', ['DIR shows your entries as a tree: year, then month, then day, with each day\'s','shorts under it. Click or tap a year or month to open or close it, and a day to','open it; arrow keys and ENTER work too. DIR /N is the old numbered list.']],
@@ -1223,6 +1238,7 @@ const SLASH={
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
+  config:{help:'all your settings on one page', run:()=>openConfig()},
   title:{help:'give this day a title', run:()=>setTitle()},
   short:{help:'start a short: a separate piece, saved on its own', run:()=>startShort()},
   end:{help:'finish the short or scratch and go back', run:()=>endShort()},
@@ -1823,7 +1839,7 @@ function openCmd(){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; re
 function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
-$('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); });
+$('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); else if (mode==='cfg') closeConfig(); });
 $('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') closeCmd(); });
 function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; out.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); const cs=getComputedStyle(out), box=out.getBoundingClientRect().width || (innerWidth-out.getBoundingClientRect().left); /* reserve the right padding and the scroll bar, so text wraps the same whether or not the bar is showing */ return Math.max(20, Math.floor((box-parseFloat(cs.paddingRight||0)-10)/(w||8))); }
 /* FIND #label: just the labelled paragraphs. A label tags the paragraph it sits in;
@@ -2256,6 +2272,7 @@ const HELP=['FOURNAL HELP','',
  '  TODAY            Open today\'s entry',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N, FIND or SHORTS)',
  '  YESTERDAY        Open yesterday\'s entry',
+ '  CONFIG           All your settings on one page: change a value, ESC saves',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
@@ -2312,6 +2329,7 @@ const HELP=['FOURNAL HELP','',
  '  /line            Insert a divider line',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /lock            Save and lock now (same as LOCK)',
+ '  /config          Your settings page (same as CONFIG)',
  '  /title           Give this day a title (shown in DIR)',
  '  /short           Start a short: the day blurs, only the short shows. It saves',
  '                   on its own, never into the day. /end finishes it',
@@ -2336,6 +2354,7 @@ const HELP=['FOURNAL HELP','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
 async function lock(msg){
+  if (mode==='cfg') await closeConfig('quiet');
   if (mode!=='edit' && mode!=='cmd') return;
   clearTimeout(lockT); await flush(); await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
@@ -2412,7 +2431,7 @@ function saverOn(){
 function saverOff(){ if (!sv) return; cancelAnimationFrame(sv.raf); removeEventListener('resize', sv.size); sv.c.remove(); sv=null; }
 function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && mode==='pw') svIdle=setTimeout(()=>{ if (wasLocked && !boot.hidden && mode==='pw') saverOn(); }, 60000); }
 ['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, e=>{
-  if (sv){ saverOff(); e.preventDefault(); e.stopPropagation(); (mode==='edit' ? ta : ki).focus(); }
+  if (sv){ saverOff(); e.preventDefault(); e.stopPropagation(); (mode==='edit' ? ta : mode==='cfg' ? cta : ki).focus(); }
   saverArm();
 }, true));
 /* auto-lock: after N quiet minutes (default 10) the journal locks itself */
@@ -2422,7 +2441,7 @@ const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? 
    Without a choice it is 10 minutes, except on a remembered device, where it is
    off and quiet minutes only bring the screen saver. */
 function armLock(){
-  clearTimeout(lockT); if (!(mode==='edit'||mode==='cmd')) return;
+  clearTimeout(lockT); if (!unlockedNow()) return;
   const m=lockMins();
   if (m) lockT=setTimeout(()=>lock('Locked after '+m+' quiet minutes.'), m*60000);
   else if (remembered) lockT=setTimeout(idle, 10*60000);
@@ -2433,7 +2452,7 @@ async function idle(){
   if (updateReady) { await flush(); return location.reload(); }
   saverOn();
 }
-['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (mode==='edit'||mode==='cmd') armLock(); }, true));
+['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (unlockedNow()) armLock(); }, true));
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* ---------- MOOD: a year of moods, and what goes with them ---------- */
 let moodYear=null;
@@ -2635,7 +2654,189 @@ async function moodScreen(a){
 }
 out.addEventListener('click', e=>{ const d=e.target.closest('[data-day]'); if (!d) return; const k=d.dataset.day; lastDir=[k]; run('OPEN 1'); });
 let calYM=null;
+/* ---------- CONFIG: every setting on one page, like a DOS CONFIG.SYS ----------
+   Each setting is a NAME=VALUE line with a dim REM note above it saying what
+   it may be. Edit in place; ESC saves and closes (Ctrl+S saves and stays).
+   A line Fournal does not understand is marked and skipped, never guessed.
+   The look-and-feel settings belong to the person: they are kept per journal
+   on this device and, for cloud accounts, in the account itself, so they
+   follow you to another device. REMEMBER and BACKUP stay with this device. */
+const onOff = v => v==='ON'||v==='OFF' ? v : null;
+const CFG_ITEMS=[
+ {k:'COLOR', d:'Screen colour', vals:'GREY GREEN BRIGHTGREEN AMBER WHITE CRT',
+  now:()=>{ const c=localStorage.getItem('fournal:color'); return COLORS[c]?c:'GREY'; },
+  ok:v=>COLORS[v]?v:CODES[v]||null, set:v=>{ applyColor(v); saveColor(v); }},
+ {k:'SIZE', d:'Font size', vals:'10 to 64 pixels, or AUTO (16 24 32 are sharpest)',
+  now:()=>localStorage.getItem('fournal:size')||'AUTO',
+  ok:v=>v==='AUTO' ? v : /^\d{2}$/.test(v) && +v>=10 && +v<=64 ? String(+v) : null, set:v=>applySize(v==='AUTO'?0:+v)},
+ {k:'WIDTH', d:'Text width', vals:'30 to 120 characters, or AUTO',
+  now:()=>localStorage.getItem('fournal:width')||'AUTO',
+  ok:v=>v==='AUTO'||v==='FULL' ? 'AUTO' : /^\d{2,3}$/.test(v) && +v>=30 && +v<=120 ? String(+v) : null, set:v=>applyWidth(v==='AUTO'?0:+v)},
+ {k:'CURSOR', d:'Cursor', vals:'LINE (an underscore) or BLOCK',
+  now:()=>localStorage.getItem('fournal:cursor2')==='BLOCK'?'BLOCK':'LINE',
+  ok:v=>v==='LINE'||v==='_'||v==='UNDERSCORE' ? 'LINE' : v==='BLOCK' ? v : null, set:v=>applyCursor(v, true)},
+ {k:'FOCUS', d:'Focus: your line stays mid-screen', vals:'ON or OFF',
+  now:()=>focusOn?'ON':'OFF', ok:onOff, set:v=>applyFocus(v==='ON')},
+ {k:'SOUND', d:'Typewriter clicks', vals:'ON or OFF',
+  now:()=>soundOn?'ON':'OFF', ok:onOff, set:v=>applySound(v==='ON')},
+ {k:'SAVER', d:'Lock screen saver', vals:'BIRDS STARS LOGO or OFF',
+  now:()=>saverKind(), ok:v=>SAVERS.includes(v)?v:null, set:v=>gset('saver', v)},
+ {k:'AUTOLOCK', d:'Lock after quiet minutes', vals:'1 to 999, or OFF',
+  now:()=>lockMins() ? String(lockMins()) : 'OFF',
+  ok:v=>v==='OFF'||v==='0' ? 'OFF' : /^\d{1,3}$/.test(v) ? String(+v) : null, set:v=>{ gset('autolock', v==='OFF'?0:+v); armLock(); }},
+ {k:'REMEMBER', dev:1, d:'Stay unlocked here', vals:'ON, or OFF on a shared computer',
+  now:()=>rememberOn()?'ON':'OFF', ok:onOff, set:async v=>{ gset('remember', v==='ON'); if (v==='ON') await rememberNow(); else await forget(); }},
+ {k:'BACKUP', dev:1, gd:1, d:'Daily Drive backup', vals:'ON or OFF (type BACKUP once first)',
+  now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
+];
+const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
+const PREF_KEYS = ['COLOR','SIZE','WIDTH','CURSOR','FOCUS','SOUND','SAVER','AUTOLOCK'];
+/* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
+function prefSnap(){
+  const p={};
+  for (const it of CFG_ITEMS) if (PREF_KEYS.includes(it.k)) p[it.k]=it.now();
+  if (typeof gget('autolock')!=='number') delete p.AUTOLOCK; /* left to the device's default */
+  if (!localStorage.getItem('fournal:cursor2')) delete p.CURSOR;
+  return p;
+}
+const samePrefs = (a,b) => !!a && !!b && PREF_KEYS.every(k=>a[k]===b[k]);
+function prefApply(p){
+  if (!p) return;
+  for (const it of CFG_ITEMS) if (PREF_KEYS.includes(it.k) && p[it.k]!==undefined) {
+    const v=it.ok(String(p[it.k]).toUpperCase());
+    if (v!==null && v!==it.now()) { try { it.k==='COLOR' ? applyColor(v) : it.set(v); } catch(e){} }
+  }
+  repaint();
+}
+async function prefPush(p){
+  if (localMode || !sb || !online) return false;
+  try { const {error}=await sb.auth.updateUser({data:{fk_prefs:p}}); return !error; } catch(e){ return false; }
+}
+/* after any change: keep it for this journal, and in the account when online */
+async function prefStore(){
+  const old=ls.get('prefs'), p={...prefSnap(), t:Date.now()};
+  if (old && samePrefs(old, p) && !old.pend) return;
+  if (localMode || !sb) return ls.set('prefs', p); /* offline journals keep it on this device only */
+  ls.set('prefs', {...p, pend:true});
+  if (await prefPush(p)) ls.set('prefs', p);
+}
+/* at unlock: this journal's settings come back, the newer of here and the account */
+async function prefLoad(){
+  const here=ls.get('prefs'); prefApply(here);
+  if (localMode || !sb || !online) return;
+  let there=null;
+  try { const {data}=await sb.auth.getUser(); there=data && data.user && data.user.user_metadata && data.user.user_metadata.fk_prefs; } catch(e){ return; }
+  if (there && (!here || (there.t||0) > (here.t||0))) { prefApply(there); ls.set('prefs', there); }
+  else if (here && (here.pend || !there || (here.t||0) > (there.t||0))) { const {pend, ...p}=here; if (await prefPush(p)) ls.set('prefs', p); }
+}
+
+const cfgWrap=$('cfg'), cta=$('cta'), cmir=$('cmir');
+let cfgShown={}, cfgFrom='edit';
+function cfgText(){
+  const who = localMode ? (offEmail ? offEmail+' (offline journal)' : 'this offline journal') : email;
+  const L=['REM CONFIG.SYS'+(who?' for '+who:''),
+    'REM Change a value after the = sign. ESC saves.',''];
+  let dev=false;
+  for (const it of cfgItems()){
+    if (it.dev && !dev){ dev=true; L.push('REM ── this device only ──',''); }
+    L.push('REM '+it.d+': '+it.vals, it.k+'='+it.now(), '');
+  }
+  return L.join('\n');
+}
+/* one line: null = a note or blank; {k, v, bad} otherwise */
+function cfgLine(s){
+  const t=s.replace(/\s;.*$/,'').trim();
+  if (!t || /^(REM\b|;)/i.test(t)) return null;
+  const m=/^([A-Za-z]+)\s*(?:=\s*|\s+)(.*)$/.exec(t) || /^([A-Za-z]+)()$/.exec(t);
+  const it = m && cfgItems().find(x=>x.k===m[1].toUpperCase());
+  if (!it) return {bad:'unknown setting'};
+  const v=it.ok(m[2].trim().toUpperCase());
+  return v===null ? {k:it.k, bad:'use '+it.vals} : {k:it.k, v};
+}
+function cfgPaint(){
+  const v=cta.value, p=cta.selectionEnd, sel=cta.selectionStart!==p || document.activeElement!==cta, frag=document.createDocumentFragment();
+  let off=0, done=sel;
+  const add=(t,c)=>{ if (!t) return; if (!c) return frag.append(t); const e=document.createElement('span'); e.className=c; e.textContent=t; frag.append(e); };
+  const emit=(t,c)=>{
+    if (!done && p>=off && p<off+t.length){
+      const k=p-off, ch=t[k]; add(t.slice(0,k),c);
+      const e=document.createElement('span'); e.className='cur'+(c?' '+c:''); e.textContent = ch==='\n' ? ' ' : ch; frag.append(e);
+      if (ch==='\n') frag.append('\n'); add(t.slice(k+1),c); done=true;
+    } else add(t,c);
+    off+=t.length;
+  };
+  v.split('\n').forEach((ln,i,a)=>{
+    const r=cfgLine(ln), eq=ln.search(/[=\s]/);
+    if (!r) emit(ln,'n');
+    else if (r.bad) emit(ln,'bad');
+    else if (eq>0) { emit(ln.slice(0,eq+1),''); emit(ln.slice(eq+1),'b'); }
+    else emit(ln,'');
+    if (i<a.length-1) emit('\n','');
+  });
+  if (!done){ const e=document.createElement('span'); e.className='cur'; e.textContent=' '; frag.append(e); }
+  frag.append('\n'); cmir.replaceChildren(frag); cmir.scrollTop=cta.scrollTop;
+}
+function cfgStatus(s){ sl.textContent = s || 'CONFIG.SYS'; }
+function openConfig(){
+  cfgFrom = mode==='cmd' ? 'cmd' : 'edit';
+  if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
+  mode='cfg'; document.documentElement.classList.add('cfgon'); cfgWrap.hidden=false;
+  const key=document.querySelector('#escb .key'); if (key) key.textContent='ESC=SAVE AND CLOSE';
+  cta.value=cfgText(); cfgShown={};
+  for (const ln of cta.value.split('\n')){ const r=cfgLine(ln); if (r && !r.bad) cfgShown[r.k]=r.v; }
+  const first=cta.value.indexOf('\n\n')+2, end=cta.value.indexOf('\n', cta.value.indexOf('=', first));
+  cta.focus(); cta.setSelectionRange(end, end); cta.scrollTop=0; cfgStatus(); cfgPaint(); armLock();
+}
+/* apply what changed; returns [changed names, bad lines] */
+async function cfgSave(){
+  const want={}, bad=[];
+  cta.value.split('\n').forEach((ln,i)=>{ const r=cfgLine(ln); if (!r) return; if (r.bad) bad.push([i+1, ln.trim(), r.bad]); else want[r.k]=r.v; });
+  const done=[];
+  for (const it of cfgItems()){
+    const v=want[it.k]; if (v===undefined || v===cfgShown[it.k]) continue;
+    try { await it.set(v); cfgShown[it.k]=v; done.push(it.k+' '+v); } catch(e){ bad.push([0, it.k+'='+v, 'could not be set']); }
+  }
+  if (done.length) { repaint(); prefStore(); }
+  return [done, bad];
+}
+function cfgReport(done, bad){
+  const L=[done.length ? 'Settings saved: '+done.join(', ')+'.' : 'No settings changed.'];
+  if (bad.length){ L.push('', 'Skipped (left as they were):'); for (const [n,t,why] of bad) L.push('  '+(n?'line '+n+': ':'')+t.slice(0,40)+'  ('+why+')'); }
+  L.push('', 'CONFIG opens your settings again.');
+  return L;
+}
+async function closeConfig(how){
+  if (mode!=='cfg') return;
+  const [done, bad] = how==='drop' ? [[],[]] : await cfgSave();
+  mode='edit'; cfgWrap.hidden=true; document.documentElement.classList.remove('cfgon'); cta.value=''; cmir.textContent='';
+  shortUI(isShort(cur)); status(lastS||'READY');
+  if (how==='quiet') return;
+  if (done.length || bad.length || cfgFrom==='cmd') { openCmd(); show(cfgReport(done, bad)); }
+  else { ta.focus(); repaint(); }
+}
+cta.addEventListener('input', cfgPaint);
+cta.addEventListener('scroll', ()=>{ cmir.scrollTop=cta.scrollTop; });
+document.addEventListener('selectionchange', ()=>{ if (mode==='cfg') cfgPaint(); });
+cta.addEventListener('blur', ()=>setTimeout(cfgPaint));
+cta.addEventListener('keydown', async e=>{
+  if (e.key==='Escape'){ e.preventDefault(); return closeConfig(); }
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){
+    e.preventDefault(); const [done, bad]=await cfgSave();
+    cfgStatus((done.length ? 'SAVED: '+done.join(', ') : 'NOTHING CHANGED')+(bad.length ? '  │  '+bad.length+' LINE'+(bad.length>1?'S':'')+' SKIPPED' : ''));
+    return;
+  }
+  if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
+  if (e.key==='F1'){ e.preventDefault(); }
+});
+
+/* a setting changed by its own command (SIZE 24...) is kept for this journal too */
+const PREF_CMDS=['COLOR','COLOUR','SIZE','FONT','WIDTH','CURSOR','FOCUS','SOUND','SAVER','SCREENSAVER','AUTOLOCK'];
 async function run(v){
+  const r=await runCmd(v);
+  if (PREF_CMDS.includes((v.split(/\s+/)[0]||'').toUpperCase()) && unlockedNow()) prefStore().catch(()=>{});
+  return r;
+}
+async function runCmd(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
   if ((c==='FIND'||c==='SEARCH') && /^mood:\S+$/i.test(a)) return moodScreen(a.slice(5));
@@ -2648,6 +2849,7 @@ async function run(v){
     return show(reflow(L, screenCols()-1));
   }
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
+  if (c==='CONFIG'||c==='CONFIG.SYS'||c==='SETTINGS'||c==='SETUP') return openConfig();
   if (c==='KEY'||c==='APIKEY') return aiKeyCmd(v.trim().slice(c0.length));
   if (c==='PROMPT'||c==='ASK'||c==='CLAUDE') return aiAsk(v.trim().slice(c0.length));
   if (c==='KEEP') return aiKeep();
