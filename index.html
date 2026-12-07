@@ -633,7 +633,7 @@ const passed = claim => { try { localStorage.removeItem('fournal:'+failId(claim)
 function waiting(claim){ const ms=waitLeft(claim); if (!ms) return false; line(waitMsg(ms),'dim'); line(); return true; }
 
 /* ---------- boot prompt ---------- */
-let secretQ=null; /* a password asked on the command line (SAVE, LOAD) */
+let secretQ=null; /* a password asked on the command line (FOURNAL_OUT, FOURNAL_IN) */
 let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 function line(s,cls){ const d=document.createElement('div'); d.textContent=s||' '; if (cls) d.className=cls; log.append(d); boot.scrollTop=1e9; }
 function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email' ? 'text' : 'password'; }
@@ -826,7 +826,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [23,'SAVE and LOAD: your whole journal in one file', ['SAVE puts everything in one .fournal file: days, shorts, scratch pages, folders','and settings, encrypted with a password you choose for the file (typed twice).','LOAD brings it back, here or on another device: missing pages are added, and','where a page differs the newer stays and the other is kept as a copy. Nothing','is deleted, and it asks before it changes anything.']],
+ [23,'FOURNAL_OUT and FOURNAL_IN: your whole journal in one file', ['FOURNAL_OUT puts everything in one .fournal file: days, shorts, scratch pages,','folders and settings, encrypted with a password you choose for the file (typed','twice). FOURNAL_IN brings it back, here or on another device: missing pages are','added, and where a page differs the newer stays and the other is kept as a copy.','Nothing is deleted, and it asks before it changes anything.']],
  [22,'/print', ['/print opens your browser\'s print window for the page you are on, so you can pick','the printer, paper, margins or Save as PDF there. Only the page prints, in the','VGA font, with its date at the top right (a scratch prints without one).']],
  [21,'/export and /upload for one page', ['/export pdf downloads the page you are on as a PDF in the VGA font (a day shows','its date at the top right; a scratch shows nothing). /export txt gives plain text,','and /export fpage a Fournal page file. /upload puts a .txt or .fpage file\'s text','in at the cursor, in a day, a short or a scratch. EXPORT still saves everything.']],
  [20,'/mood and MOOD', ['/mood and a word (/mood calm, /mood tired hopeful) notes how you feel that day:','a list of moods shows as you type, and any word of your own works. MOOD shows','your year of moods, with a line of lighter and heavier days. STATS now has a grid','of words written each day: the stronger the square, the more you wrote.']],
@@ -943,7 +943,7 @@ Scratch
       "written", "exported", "text"}
    It is NOT encrypted: it is for moving a page to another journal, device or person,
    which a journal key would stop. The whole-journal file (.fournal, "type":"journal",
-   SAVE and LOAD) is encrypted with a password of its own: see SAVE / LOAD below. */
+   FOURNAL_OUT and FOURNAL_IN) is encrypted with a password of its own: see FOURNAL_OUT / FOURNAL_IN below. */
 const FPAGE='fpage';
 function saveFile(name, data, type){
   const a=document.createElement('a'); a.href=URL.createObjectURL(data instanceof Blob ? data : new Blob([data],{type}));
@@ -1583,12 +1583,12 @@ async function autoBackup(){
   try { await gToken(false); const n=await backupNow(); status('BACKED UP '+n+' DAYS TO DRIVE'); } catch(e){}
 }
 
-/* ---------- SAVE / LOAD: the whole journal in one encrypted .fournal file ----------
-   SAVE asks for a password for the file (typed twice) and downloads
+/* ---------- FOURNAL_OUT / FOURNAL_IN: the whole journal in one encrypted .fournal file ----------
+   FOURNAL_OUT asks for a password for the file (typed twice) and downloads
    fournal-<date>.fournal: every day, short and scratch page with the time each
    was last written, the DIR folders, and the CONFIG settings (moods, #labels,
    stars and titles live in the text, so they come too). Not the API key (KEY).
-   LOAD reads one back into the journal that is open.
+   FOURNAL_IN reads one back into the journal that is open.
    The file is versioned JSON, next to .fpage ("type":"page"):
      {"fournal":1, "type":"journal",
       "enc":{"kdf":"PBKDF2-SHA256", "iter":1000000, "salt", "alg":"AES-256-GCM", "iv", "zip":"gzip"},
@@ -1620,12 +1620,12 @@ async function sealJournal(obj, pw){
 /* what the outside of a file says, before any password: an error line, or the header */
 function fileHead(t){
   let j=null; try { j=JSON.parse(t); } catch(e){}
-  if (!j || typeof j!=='object' || !j.fournal) return {err:'That is not a .'+JFILE+' file. LOAD reads files made by SAVE.'};
+  if (!j || typeof j!=='object' || !j.fournal) return {err:'That is not a .'+JFILE+' file. FOURNAL_IN reads files made by FOURNAL_OUT.'};
   if (j.type==='page') return {err:'That is one page (.'+FPAGE+'). Open a page, then type /upload to put its text in.'};
   const e=j.enc||{};
   if (j.type!=='journal') return {err:'That Fournal file is of a kind this version does not know. Reload Fournal and try again.'};
   if (j.fournal>JFILE_V || e.kdf!=='PBKDF2-SHA256' || e.alg!=='AES-256-GCM' || !(e.zip==='gzip' || !e.zip) || typeof j.data!=='string')
-    return {err:'This file was made by a newer Fournal. Reload Fournal (or reopen the app) and LOAD it again.'};
+    return {err:'This file was made by a newer Fournal. Reload Fournal (or reopen the app) and type FOURNAL_IN again.'};
   if (!(e.iter>=100000 && e.iter<=1e8) || !e.salt || !e.iv) return {err:'This .'+JFILE+' file is damaged.'};
   return {h:j};
 }
@@ -1677,13 +1677,13 @@ const showW = L => show(reflow(L, screenCols()-1));
 
 async function journalSave(){
   if (!DEK) return showW(['Unlock your journal first.']);
-  showW(['SAVE puts your whole journal in one .'+JFILE+' file: days, shorts, scratch pages,','folders and settings, all encrypted with a password for the file.','',
+  showW(['FOURNAL_OUT puts your whole journal in one .'+JFILE+' file: days, shorts,','scratch pages, folders and settings, all encrypted with a password for the file.','',
     'It can be your journal password or a new one. Without it the file cannot','be opened, by anyone, and there is no reset.','','ESC cancels.']);
   const p1=await askSecret('FILE PASSWORD>'); if (p1==null) return;
-  if (p1.length<8) return showW(['Use at least 8 characters. Nothing was saved; type SAVE to try again.']);
+  if (p1.length<8) return showW(['Use at least 8 characters. Nothing was saved; type FOURNAL_OUT to try again.']);
   showW(['Type the same password again, to be sure.','','ESC cancels.']);
   const p2=await askSecret('AGAIN>'); if (p2==null) return;
-  if (p1!==p2) return showW(['The two passwords were different. Nothing was saved; type SAVE to try again.']);
+  if (p1!==p2) return showW(['The two passwords were different. Nothing was saved; type FOURNAL_OUT to try again.']);
   try {
     showW(['Gathering your journal...']);
     const {m, bad, partial}=await everything();
@@ -1698,13 +1698,13 @@ async function journalSave(){
     saveFile(name, blob);
     const c=countKinds(Object.keys(items)), mb=blob.size/1e6;
     return showW(['Saved '+name+' ('+(mb>=1 ? mb.toFixed(1)+' MB' : Math.max(1,Math.round(blob.size/1e3))+' KB')+'): '+kindsLine(c)+(((folders?.f?.S||[]).length+(folders?.f?.X||[]).length) ? ', folders' : '')+' and settings.','',
-      'Everything in it is encrypted with the file password. Keep the file','somewhere safe, and the password somewhere else; LOAD brings it back.',
+      'Everything in it is encrypted with the file password. Keep the file','somewhere safe, and the password somewhere else; FOURNAL_IN brings it back.',
       ...(partial ? ['','You are offline, so only the pages kept on this device are in it.'] : []),
       ...(bad ? ['',nOf(bad,'page')+' could not be read with this journal\'s key and were left out.'] : [])]);
-  } catch(e){ return showW(['SAVE failed: '+(e.message||e)]); }
+  } catch(e){ return showW(['FOURNAL_OUT failed: '+(e.message||e)]); }
 }
 
-/* LOAD merges, never deletes: a page that is not here is added; the same text
+/* FOURNAL_IN merges, never deletes: a page that is not here is added; the same text
    is left alone; where both differ, the newer (by when it was last written)
    stays in place and the other is kept beside it as a copy, so nothing is lost.
    Settings follow the same rule; folders are added to yours. It shows what will
@@ -1713,8 +1713,8 @@ async function journalLoad(){
   if (!DEK) return showW(['Unlock your journal first.']);
   if (fileWait()) return showW([waitMsg(fileWait())]);
   const f=await pickFile('');
-  if (!f) return showW(['No file chosen. LOAD reads a .'+JFILE+' file made by SAVE.']);
-  if (f.size>FILE_MAX) return showW(['That file is too big ('+Math.round(f.size/1e6)+' MB). LOAD takes files up to '+(FILE_MAX/1e6)+' MB.']);
+  if (!f) return showW(['No file chosen. FOURNAL_IN reads a .'+JFILE+' file made by FOURNAL_OUT.']);
+  if (f.size>FILE_MAX) return showW(['That file is too big ('+Math.round(f.size/1e6)+' MB). FOURNAL_IN takes files up to '+(FILE_MAX/1e6)+' MB.']);
   showW(['Reading '+f.name+'...']);
   const {h, err}=fileHead(await f.text());
   if (err) return showW([err]);
@@ -1723,16 +1723,16 @@ async function journalLoad(){
   showW(['Opening...']);
   let p=null;
   try { p=await openJournalFile(h, pw); } catch(e){ return showW(['That file is damaged and cannot be opened.']); }
-  if (!p) { fileFailed(); return showW(['Wrong password for this file (or the file was changed). Type LOAD to try again.', ...(fileWait() ? ['',waitMsg(fileWait())] : [])]); }
+  if (!p) { fileFailed(); return showW(['Wrong password for this file (or the file was changed). Type FOURNAL_IN to try again.', ...(fileWait() ? ['',waitMsg(fileWait())] : [])]); }
   try { localStorage.removeItem('fournal:fails:file'); } catch(e){}
   if (!p || typeof p.items!=='object') return showW(['That file is damaged and cannot be opened.']);
 
   showW(['Comparing with this journal...']);
   let here;
-  try { here=await everything(); } catch(e){ return showW(['LOAD stopped: '+e.message]); }
+  try { here=await everything(); } catch(e){ return showW(['FOURNAL_IN stopped: '+e.message]); }
   const H=here.m, writes=[], copies=[], used=new Set(H.keys());
   let same=0, added=0, newer=0, older=0, unknown=0;
-  /* a version kept as a copy by an earlier LOAD counts as already here, so loading twice adds nothing */
+  /* a version kept as a copy by an earlier FOURNAL_IN counts as already here, so loading twice adds nothing */
   const kept=[...H.values()].map(v=>v.text.replace(/\s+$/,'')).filter(x=>x.startsWith('# Other version of '));
   const keptBefore = t => { t='\n\n'+t.replace(/\s+$/,''); return kept.some(x=>x.endsWith(t)); };
   const shortCopyKey = k => { const d=new Date(); let n=0, key; do { const s=new Date(d.getTime()+1000*n++); key='s'+kDay(k)+'T'+pad(s.getHours())+pad(s.getMinutes())+pad(s.getSeconds()); } while (used.has(key)); used.add(key); return key; };
@@ -1761,7 +1761,7 @@ async function journalLoad(){
   const hp=ls.get('prefs'), fp=p.prefs && typeof p.prefs==='object' ? p.prefs : null;
   const prefsWin = fp && (!hp || (fp.t||0)>(hp.t||0)) && !samePrefs({...prefSnap(), ...fp}, prefSnap());
   const made=p.made ? new Date(p.made) : null;
-  const L=['LOAD '+f.name,
+  const L=['FOURNAL_IN '+f.name,
     'Saved '+(made && !isNaN(made) ? made.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : 'at an unknown time')+(p.from ? ', from '+p.from : '')+'.',
     'It holds '+kindsLine(cin)+(p.folders && p.folders.f ? ', folders' : '')+(fp ? ' and settings' : '')+'.','',
     'Into this journal:',
@@ -1777,7 +1777,7 @@ async function journalLoad(){
   if (!added && !newer && !older && !prefsWin && !g) { L.push('', 'Everything in the file is already here. Nothing to do.'); return showW(L); }
   L.push('', 'Type Y to load it, or N (or ESC) to stop.');
   showW(L);
-  const yes=await askSecret('LOAD? (Y/N)>');
+  const yes=await askSecret('GO AHEAD? (Y/N)>');
   if (!yes || !/^y(es)?$/i.test(yes.trim())) return showW(['Nothing was loaded.']);
 
   showW(['Loading '+nOf(writes.length+copies.length,'page')+'...']);
@@ -1793,7 +1793,7 @@ async function journalLoad(){
   if (all.some(([k])=>k===cur)) { await openEntry(cur); openCmd(); }
   const R=['Loaded. '+nOf(added,'page')+' added'+(newer ? ', '+newer+' replaced by a newer version' : '')+((newer+older) ? ', '+nOf(newer+older,'copy','copies')+' kept as "Other version of ..."' : '')+'.'];
   if (prefsWin) R.push('Settings from the file are in use (CONFIG shows them).');
-  if (lost) R.push('', 'This browser ran out of room: '+nOf(lost,'page')+' could not be kept on this device.'+(localMode||cloudErr ? ' Free some space and LOAD again.' : ' They are safe on the server.'));
+  if (lost) R.push('', 'This browser ran out of room: '+nOf(lost,'page')+' could not be kept on this device.'+(localMode||cloudErr ? ' Free some space and type FOURNAL_IN again.' : ' They are safe on the server.'));
   if (cloudErr) R.push('', 'Some pages could not reach the server yet. They are saved here and will sync by themselves.');
   R.push('', 'DIR shows everything.');
   return showW(R);
@@ -2652,14 +2652,14 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  - OFFLINE: an email and password that exist on this device only.",
  "    Encrypted the same way; nothing is sent to any server, and the",
  "    email is never checked or used. No sync and no password reset,",
- "    so use SAVE now and then: one encrypted file of everything.",
+ "    so type FOURNAL_OUT now and then: one encrypted file of everything.",
  "",
- "What is a .fournal file (SAVE and LOAD)?",
+ "What is a .fournal file (FOURNAL_OUT and FOURNAL_IN)?",
  "  Your whole journal in one file: days, shorts, scratch pages, folders",
  "  and settings (not your API key). All of it, dates and titles too, is",
  "  encrypted with AES-256-GCM, under a key made from a password you pick",
- "  for the file (PBKDF2, SHA-256, 1,000,000 rounds). LOAD opens it in any",
- "  Fournal journal. Without that password nobody can read it, and there",
+ "  for the file (PBKDF2, SHA-256, 1,000,000 rounds). FOURNAL_IN opens it",
+ "  in any Fournal journal. Without that password nobody can read it; there",
  "  is no reset. How Fournal writes the file is no secret, so someone with",
  "  both the file and its password could open it with other tools: the",
  "  password is the lock. Pick a long one, and keep it apart from the file.",
@@ -2802,9 +2802,9 @@ const HELP=['FOURNAL HELP','',
  '  FOCUS            Keep your line in the middle, dim the rest',
  '  WIDTH 60         Narrower text column (WIDTH AUTO for full)',
  '  SOUND ON         Typewriter clicks (SOUND OFF)',
- '  SAVE             Save your whole journal in one .fournal file, encrypted',
+ '  FOURNAL_OUT      Save your whole journal in one .fournal file, encrypted',
  '                   with a password for the file (asked twice; no reset)',
- '  LOAD             Load a .fournal file. Adds what is missing; where a page',
+ '  FOURNAL_IN       Load a .fournal file. Adds what is missing; where a page',
  '                   differs, the newer stays and the other is kept as a copy.',
  '                   Shows what will change and asks first; deletes nothing',
  '  IMPORT           Bring back entries from an EXPORT file',
@@ -3698,8 +3698,8 @@ async function runCmd(v){
       return show(['Restore finished (backup from '+new Date(j.made).toLocaleString('en-GB')+').','',' '+dz(added)+' added',' '+dz(merged)+' had different text here: the backup text was added below a ── imported ── line',' '+dz(same)+' already here, unchanged']);
     } catch(e){ return show(['Restore failed: '+e.message]); }
   }
-  if (c==='SAVE') return journalSave();
-  if (c==='LOAD') return journalLoad();
+  if (c==='FOURNAL_OUT') return journalSave();
+  if (c==='FOURNAL_IN') return journalLoad();
   if (c==='IMPORT'){
     const f=await new Promise(res=>{ const i=document.createElement('input'); i.type='file'; i.accept='.txt,text/plain'; i.onchange=()=>res(i.files[0]||null); addEventListener('focus', ()=>setTimeout(()=>res(i.files[0]||null),800), {once:true}); i.click(); });
     if (!f) return show(['No file chosen. IMPORT reads a file made by EXPORT.']);
