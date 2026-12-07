@@ -57,7 +57,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 
 | Command | What it does |
 |---|---|
-| `DIR` (`TREE`) | Three trees side by side (stacked on a phone): journal (year > month > day), shorts (year > month) and scratch pages. Click/tap or arrow keys + Enter to open and close, Tab for the next tree |
+| `DIR` (`TREE`) | Three trees side by side (stacked on a phone): journal (year > month > day), shorts (year > month) and scratch pages. Click/tap or arrow keys + Enter to open and close, Tab for the next tree. Shorts and scratch can go in folders: `[+] new folder`, drag a page onto a folder (hold, then tap, on a phone), tap a folder for rename/remove (F2 renames). Folders are saved encrypted as one `zfolders` row in the shorts table |
 | `SCRATCH` / `/scratch` | A new blank page with no date: random name unless it has a `# ` title, saves like the rest, `/end` goes back. Scratch-only `/commands` are plugins (`Scratch.use`) |
 | `DIR /N` (`LIST`) | Table of your entries: number, date, day, words and title |
 | `FIND words` / `FIND #label` | Search every entry (titles, text and labels). Every word must appear, in any order. `FIND #work` (or `LABEL work`) shows just the paragraphs labelled `#work`, with their dates. `SEARCH` works too, and **Ctrl+F** opens it |

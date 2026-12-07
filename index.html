@@ -64,7 +64,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
 #out .gap1{display:block;height:.45em}
-#out .tr{cursor:pointer} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
+#out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm{text-decoration:underline;text-underline-offset:.15em} #out .hd{cursor:default} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -121,7 +121,7 @@ html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:cal
     <pre id="out" hidden></pre>
   </div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
-  <div class="bar cl" id="cl" hidden><span>C:\FOURNAL&gt;<span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
+  <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
@@ -143,7 +143,8 @@ const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
 const isScratch = k => typeof k==='string' && k[0]==='x';
-const inShorts = k => isShort(k) || isScratch(k); /* both live in the shorts table */
+const isMeta = k => k==='zfolders'; /* the folder list for DIR, saved like a page */
+const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
 const xTime = k => parseInt(k.slice(1).split('-')[0],36)||0;
 const kDay = k => isScratch(k) ? dayKey(new Date(xTime(k))) : isShort(k) ? k.slice(1,11) : k;
 const kDate = k => { if (isScratch(k)) return new Date(xTime(k)); const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
@@ -365,6 +366,7 @@ async function getEntry(k){
 /* both versions of a day changed: the newer stays, the other is kept as a short
    dated that day, so nothing is lost and nothing is merged by guesswork */
 async function keepCopy(k, text){
+  if (isMeta(k)) return;
   if (!String(text||'').trim()) return;
   const d=new Date(); let n=0, key;
   do { key='s'+kDay(k)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad((d.getSeconds()+n++)%60); } while (ls.get('e:'+key) && n<60);
@@ -412,7 +414,7 @@ async function loadItems(){
     }
   } catch(e){} }
   if (cur) m.set(cur, ta.value);
-  return [...m].filter(x=>x[1] && x[1].trim()).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
+  return [...m].filter(x=>x[1] && x[1].trim() && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
 /* days and shorts; scratches are kept apart (allScratch) */
 const allItems = async () => (await loadItems()).filter(([k])=>!isScratch(k));
@@ -636,6 +638,7 @@ ready.then(async()=>{
 function renderKi(){ if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
+  if (mode==='cmd' && tree && tree.ren && (e.key==='Enter'||e.key==='Escape')) { e.preventDefault(); return folderNameDone(e.key==='Enter'); }
   if (mode==='cmd' && !ki.value && treeOn() && treeKey(e)) return;
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
   else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
@@ -783,6 +786,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [18,'folders for shorts and scratch', ['In DIR, [+] new folder at the bottom of SHORTS or SCRATCH makes a folder. Drag a','short or scratch onto it (on a phone, hold it, then tap the folder). Tap a folder','to see rename and remove; removing one keeps its pages. F2 renames too.']],
  [17,'SCRATCH pages, and DIR in three trees', ['SCRATCH (or /scratch) opens a blank page that belongs to no day: no date, no','clock, a random name unless you give it a # title. It saves like everything else.','DIR now shows three trees side by side: journal, shorts and scratch.']],
  [16,'DIR is now a tree', ['DIR shows your entries as a tree: year, then month, then day, with each day\'s','shorts under it. Click or tap a year or month to open or close it, and a day to','open it; arrow keys and ENTER work too. DIR /N is the old numbered list.']],
  [14,'a wait after wrong passwords', ['After 5 wrong passwords in a row, Fournal waits a minute before it checks','another, then longer each time (up to an hour). A right password clears it.','Journal keys are now also stretched 600,000 times, up from 310,000.']],
@@ -1713,7 +1717,7 @@ ta.addEventListener('keydown', e => {
 
 /* ---------- command line (Esc) ---------- */
 function openCmd(){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
-function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
+function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
 $('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); });
@@ -1739,53 +1743,76 @@ function showLabelled(a, rows, rxs){
   return show(L);
 }
 /* DIR (TREE): three trees side by side, with no rules between them: the journal
-   (year > month > day), shorts (year > month > short) and scratch pages. A phone,
-   or any screen too narrow for three, gets them one under another.
-   Click or tap a year or month to open or close it, and a page to open it.
-   Keys: up/down move, ENTER or right opens, left closes or goes up, TAB next tree. */
+   (year > month > day), shorts and scratch pages. Shorts and scratches can also sit
+   in folders of your own: [+] new folder, then drag one onto a folder (on a phone,
+   hold it, then tap the folder). A phone, or any screen too narrow for three,
+   gets the trees one under another.
+   Keys: up/down move, ENTER or right opens, left closes or goes up, TAB next tree,
+   F2 renames the folder you are on. */
 const treeOpen=new Set(); let tree=null, treeSeen=false;
+/* folders: {f:{S:[{id,name}], X:[...]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders) */
+const Folders={
+  d:{f:{S:[],X:[]}, in:{}},
+  async load(){ let d=null; try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; return this.d; },
+  async save(){ const t=JSON.stringify(this.d); await cachePut('zfolders', t, Date.now(), 'edit'); try { const ts=await cloudPut('zfolders', t); if (ts) cacheFlag('zfolders', {p:0, s:ts}); } catch(e){} },
+  list(c){ return this.d.f[c].slice().sort((a,b)=>a.name.localeCompare(b.name)); },
+  of(k){ const id=this.d.in[k], c=isScratch(k)?'X':'S'; return id && this.d.f[c].some(f=>f.id===id) ? id : null; },
+  add(c){ const have=new Set(this.d.f[c].map(f=>f.name)); let n='New folder', i=2; while (have.has(n)) n='New folder '+i++; const f={id:Date.now().toString(36), name:n}; this.d.f[c].push(f); this.save(); return f; },
+  rename(c,id,name){ const f=this.d.f[c].find(f=>f.id===id); if (f) { f.name=name.slice(0,60); this.save(); } },
+  remove(c,id){ this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) delete this.d.in[k]; this.save(); }, /* pages stay; they go back to their dates */
+  move(k,id){ if (id) this.d.in[k]=id; else delete this.d.in[k]; this.save(); },
+};
 async function showTree(){
   show(['Reading...']);
-  const all=await loadItems(), days=[], shorts=[], xs=[];
+  const [all]=await Promise.all([loadItems(), Folders.load()]), days=[], shorts=[], xs=[];
   for (const [k,t] of all) (isScratch(k)?xs:isShort(k)?shorts:days).push([k,t]);
   lastDir=[];
-  const ym=list=>{ const Y=new Map(); for (const x of list){ const d=kDay(x[0]), y=d.slice(0,4), m=d.slice(0,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); } return Y; };
-  const J=ym(days), S=ym(shorts);
-  if (!treeSeen){ /* first time: this year, and this month (or the newest ones) */
+  if (!treeSeen){ /* first time: this year and this month, and every folder */
     treeSeen=true; const c=kDay(isScratch(cur)||!cur?today():cur), y=String(new Date().getFullYear());
-    for (const [p,Y] of [['J',J],['S',S]]){
-      treeOpen.add(p+y); treeOpen.add(p+c.slice(0,4)); treeOpen.add(p+c.slice(0,7)); treeOpen.add(p+today().slice(0,7));
-      if (Y.size && ![...Y.keys()].some(y=>treeOpen.has(p+y))){ const [y1,M]=[...Y][0]; treeOpen.add(p+y1); treeOpen.add(p+[...M.keys()][0]); }
-    }
+    for (const p of ['J','S']) { treeOpen.add(p+y); treeOpen.add(p+c.slice(0,4)); treeOpen.add(p+c.slice(0,7)); treeOpen.add(p+today().slice(0,7)); }
+    for (const c of ['S','X']) for (const f of Folders.d.f[c]) treeOpen.add('F'+f.id);
   }
-  tree={J, S, xs, rows:[], sel:cur}; drawTree();
+  tree={days, shorts, xs, rows:[], sel:cur, moving:null, ren:null}; drawTree();
 }
 function drawTree(){
-  const W=screenCols()-1, cols=[], R=[];
+  const W=screenCols()-1, R=[], touch=matchMedia('(pointer:coarse)').matches;
   const first=t=>(t||'').split('\n').map(x=>x.trim()).find(x=>x && !/^──/.test(x) && !/^\[ref\]/.test(x) && !/^\/\w+$/.test(x))||'';
-  const label=(k,t)=>{ const ti=titleOf(t); return ti ? [ti,0] : [first(t)||'(empty)',1]; };
-  /* one tree: year and month folders, leaves from leaf(item) -> parts [[text,dim],...] */
-  const yearTree=(p,Y,leaf)=>{
-    const L=[], ys=[...Y];
-    ys.forEach(([y,M],yi)=>{
-      const yl=yi===ys.length-1, p1=yl?'  ':'│ ', ms=[...M], n=ms.reduce((a,[,x])=>a+x.length,0), yo=treeOpen.has(p+y);
-      L.push({id:p+y, up:null, f:1, g:yl?'└─':'├─', parts:[[(yo?'[-] ':'[+] ')+y,0],['  ('+n+')',1]]});
-      if (!yo) return;
-      ms.forEach(([m,xs],mi)=>{
-        const ml=mi===ms.length-1, p2=p1+(ml?'  ':'│ '), mo=treeOpen.has(p+m);
-        L.push({id:p+m, up:p+y, f:1, g:p1+(ml?'└─':'├─'), parts:[[(mo?'[-] ':'[+] ')+new Date(+y,+m.slice(5)-1,1).toLocaleDateString('en-GB',{month:'long'}),0],['  ('+xs.length+')',1]]});
-        if (!mo) return;
-        xs.forEach((x,i)=>L.push({id:x[0], up:p+m, g:p2+(i===xs.length-1?'└─ ':'├─ '), parts:leaf(x)}));
-      });
+  const label=t=>{ const ti=titleOf(t); return ti ? [ti,0] : [first(t)||'(empty)',1]; };
+  const mark=k=>k===cur?'► ':'', mon=(y,m)=>new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long'});
+  const folder=(id,name,kids,extra)=>({id, f:1, kids, name, n:kids.length, ...extra});
+  /* pages grouped into year and month folders, newest first */
+  const byDate=(p,list,leaf)=>{
+    const Y=new Map();
+    for (const x of list){ const d=kDay(x[0]), y=d.slice(0,4), m=d.slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
+    return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder(p+y+'-'+m, mon(y,m), xs.map(leaf))); return folder(p+y, y, ms, {n:ms.reduce((a,x)=>a+x.n,0)}); });
+  };
+  const dayLeaf=([k,t])=>({id:k, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t)]});
+  const shortLeaf=([k,t])=>({id:k, drag:1, parts:[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(t)]});
+  const shortLeafF=([k,t])=>({id:k, drag:1, parts:[[kDate(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+kTime(k)+'  '+mark(k),0], label(t)]});
+  const xLeaf=([k,t])=>({id:k, drag:1, parts:[[mark(k)+Scratch.name(k,t),0]]});
+  const withFolders=(c,list,loose,leafF)=>{
+    const fs=Folders.list(c).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(leafF), {fold:{c, id:f.id}}));
+    return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'new', parts:[['[+] new folder',1]]}];
+  };
+  const cols=[
+    ['JOURNAL', byDate('J', tree.days, dayLeaf)],
+    ['SHORTS', withFolders('S', tree.shorts, l=>byDate('S', l, shortLeaf), shortLeafF)],
+    ['SCRATCH', withFolders('X', tree.xs, l=>l.map(xLeaf), xLeaf)],
+  ];
+  /* nodes -> rows with DOS tree glyphs */
+  const flat=(nodes, pre, up, col, L)=>{
+    nodes.forEach((n,i)=>{
+      const last=i===nodes.length-1, o=n.f && treeOpen.has(n.id);
+      const parts = n.f ? [[(o?'[-] ':'[+] ')+n.name,0],['  ('+n.n+')',1]] : n.parts;
+      if (n.fold && n.id===tree.sel && !tree.moving) parts.splice(1, 1, ['  ',1],['rename',1,'ren'],[' ',1],['remove',1,'rm']);
+      L.push({...n, parts, up, col, g:pre+(last?'└─':'├─')+(n.f?'':' ')});
+      if (o) flat(n.kids, pre+(last?'  ':'│ '), n.id, col, L);
     });
     return L;
   };
-  const mark=k=>k===cur?'► ':'';
-  cols.push(['JOURNAL', yearTree('J', tree.J, ([k,t])=>[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(k,t)]), 'nothing yet']);
-  cols.push(['SHORTS', yearTree('S', tree.S, ([k,t])=>[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(k,t)]), 'none yet: /short']);
-  cols.push(['SCRATCH', tree.xs.map(([k,t],i)=>({id:k, up:null, g:i===tree.xs.length-1?'└─ ':'├─ ', parts:[[mark(k)+Scratch.name(k,t),0]]})), 'none yet: SCRATCH']);
+  const trees=cols.map(([h,nodes],c)=>[h, flat(nodes,'',null,c,[])]);
   const len=r=>r.g.length+r.parts.reduce((a,x)=>a+x[0].length,0);
-  const nat=cols.map(([h,L,e])=>Math.max(h.length, (L.length?Math.max(...L.map(len)):e.length+2)));
+  const nat=trees.map(([h,L])=>Math.max(h.length, ...L.map(len)));
   const GAP=4, side=W >= 3*28+2*GAP, wd=nat.slice();
   if (side && nat.reduce((a,b)=>a+b,0)+2*GAP > W){ /* share the width: small trees keep theirs, the rest split what is left */
     let room=W-2*GAP, left=[0,1,2];
@@ -1795,48 +1822,107 @@ function drawTree(){
   }
   if (!side) wd.fill(W);
   const cell=(r,w)=>{ /* glyphs, then the label cut to fit with … */
-    let room=w-r.g.length, h=''; const parts=r.parts.map(x=>x.slice());
-    for (const [t,dim] of parts){ if (room<=0) break; let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; h+=dim?'<span class="n">'+htm(x)+'</span>':htm(x); }
+    let room=w-r.g.length, h='';
+    for (const [t,dim,cls] of r.parts){ if (room<=0) break; let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; }
     const i=R.push(r)-1;
-    return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-i="'+i+'">'+r.g+'<span class="lb">'+h+'</span></span>', n:w-room};
+    return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-c="'+r.col+'" data-i="'+i+'"'+(r.drag&&!touch?' draggable="true"':'')+'>'+r.g+'<span class="lb">'+h+'</span></span>', n:w-room};
   };
-  const block=cols.map(([h,L,e],c)=>[{h:h, n:h.length}, ...(L.length ? L.map(r=>{ r.col=c; return cell(r,wd[c]); }) : [{h:'<span class="n">  '+htm(e)+'</span>', n:e.length+2}])]);
+  const block=trees.map(([h,L],c)=>[{h:'<span class="hd" data-c="'+c+'">'+h+'</span>', n:h.length}, ...L.map(r=>cell(r,wd[c]))]);
   let lines=[];
   if (side){
     const H=Math.max(...block.map(b=>b.length));
     for (let i=0;i<H;i++) lines.push(' '+block.map((b,c)=>{ const x=b[i]||{h:'',n:0}; return c<2 ? x.h+' '.repeat(Math.max(0,wd[c]-x.n+GAP)) : x.h; }).join('').replace(/\s+$/,''));
   } else block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); });
   tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
-  const hint=reflow([' Click or tap a year or month to open or close it, and a page to open it. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree. DIR /N lists the journal numbered.'], W);
-  out.innerHTML='<div class="tree">'+lines.join('\n')+'</div>\n'+htm(hint.join('\n'));
+  const mv=tree.moving && R.find(r=>r.id===tree.moving);
+  const hint = mv ? [' Moving "'+mv.parts.map(x=>x[0]).join('').replace(/^►\s*/,'').trim()+'": tap a folder in '+cols[mv.col][0]+', or the word '+cols[mv.col][0]+' for no folder. Tap anything else to cancel.']
+    : [' Click or tap a year or month to open or close it, and a page to open it. '+(touch?'Hold a short or scratch to move it into a folder.':'Drag a short or scratch onto a folder; F2 renames one. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree.')+' DIR /N lists the journal numbered.'];
+  out.innerHTML='<div class="tree">'+lines.join('\n')+'</div>\n'+htm(reflow(hint, W).join('\n'));
   out.hidden=false;
   const s=out.querySelector('.tr.sel'); if (s) s.scrollIntoView({block:'nearest'});
 }
 const treeOn=()=>tree && mode==='cmd' && !out.hidden && out.querySelector('.tree');
+const colKey=c=>c===1?'S':'X';
 function treeAct(i, how){
-  const r=tree.rows[i]; if (!r) return; tree.sel=r.id;
+  const r=tree.rows[i]; if (!r) return;
+  if (r.act==='new'){ const c=colKey(r.col), f=Folders.add(c); treeOpen.add('F'+f.id); tree.sel='F'+f.id; drawTree(); return folderName(c, f.id, ''); }
+  tree.sel=r.id;
   if (!r.f){ if (how==='open'){ closeCmd(); return openEntry(r.id); } return drawTree(); }
   if (how==='open') treeOpen.has(r.id)?treeOpen.delete(r.id):treeOpen.add(r.id);
   else if (how==='in') treeOpen.add(r.id);
   drawTree();
 }
+/* naming a folder happens on the command line: FOLDER NAME> */
+function folderName(c, id, v){
+  tree.ren={c, id}; $('cpr').textContent='FOLDER NAME>'; ki.value=v; renderKi(); ki.focus();
+}
+function folderNameDone(ok){
+  const r=tree.ren; tree.ren=null; $('cpr').textContent='C:\\FOURNAL>';
+  const v=ki.value.trim(); ki.value=''; renderKi();
+  if (ok && v) Folders.rename(r.c, r.id, v);
+  drawTree();
+}
 function treeKey(e){
   const R=tree.rows; let i=R.findIndex(r=>r.id===tree.sel), r=R[i];
   const go=j=>{ j=Math.max(0,Math.min(R.length-1,j)); tree.sel=R[j].id; drawTree(); };
-  if (e.key==='ArrowDown') go(i<0?0:i+1);
+  if (tree.moving && e.key==='Escape') { tree.moving=null; drawTree(); }
+  else if (e.key==='ArrowDown') go(i<0?0:i+1);
   else if (e.key==='ArrowUp') go(i<0?0:i-1);
   else if (e.key==='Home') go(0);
   else if (e.key==='End') go(R.length-1);
   else if (e.key==='Tab') { const c=((i<0?-1:R[i].col)+(e.shiftKey?2:1))%3; let j=R.findIndex(r=>r.col===c); if (j<0) j=R.findIndex(r=>r.col===(c+(e.shiftKey?2:1))%3); if (j>=0) go(j); }
   else if (i<0) { if (e.key!=='Enter') return false; go(0); }
   else if (e.key==='Enter') treeAct(i,'open');
+  else if (e.key==='F2' && r.fold) folderName(r.fold.c, r.fold.id, r.name);
   else if (e.key==='ArrowRight') { if (r.f && !treeOpen.has(r.id)) treeAct(i,'in'); else if (r.f) go(i+1); else return false; }
   else if (e.key==='ArrowLeft') { if (r.f && treeOpen.has(r.id)) { treeOpen.delete(r.id); drawTree(); } else if (r.up) { tree.sel=r.up; drawTree(); } }
   else return false;
   e.preventDefault(); return true;
 }
-out.addEventListener('mousedown', e=>{ if (e.target.closest('.tr')) e.preventDefault(); }); /* keep the command line's focus (and no phone keyboard popping up) */
-out.addEventListener('click', e=>{ const r=e.target.closest('.tr'); if (r && treeOn()) treeAct(+r.dataset.i,'open'); });
+/* moving a page: drop it on a folder of its own tree, or on the tree's name for no folder */
+function dropTarget(el, k){
+  if (!el || !k) return undefined;
+  const c=isScratch(k)?2:1, hd=el.closest('.hd');
+  if (hd) return +hd.dataset.c===c ? null : undefined;
+  const t=el.closest('.tr'), r=t && tree.rows[+t.dataset.i];
+  if (r && r.col===c && (r.fold || (r.up && !r.f && tree.rows.find(x=>x.id===r.up && x.fold)))) return (r.fold || tree.rows.find(x=>x.id===r.up).fold).id;
+  if (r && r.col===c && !r.act) return null; /* anywhere else in its own tree outside a folder */
+  return undefined;
+}
+function moveTo(k, fid){ tree.moving=null; Folders.move(k, fid); if (fid) treeOpen.add('F'+fid); tree.sel=k; drawTree(); }
+out.addEventListener('mousedown', e=>{ const t=e.target.closest('.tr'); if (t && !t.draggable) e.preventDefault(); }); /* keep the command line's focus (and no phone keyboard popping up) */
+let lpT=0, lpSwallow=false, lpXY=null;
+out.addEventListener('pointerdown', e=>{
+  const t=e.target.closest('.tr'); if (!t || !treeOn() || e.pointerType==='mouse') return;
+  const r=tree.rows[+t.dataset.i]; if (!r || !r.drag) return;
+  lpXY=[e.clientX,e.clientY]; clearTimeout(lpT);
+  lpT=setTimeout(()=>{ lpSwallow=true; tree.moving=r.id; tree.sel=r.id; if (navigator.vibrate) navigator.vibrate(15); drawTree(); }, 550);
+});
+out.addEventListener('pointermove', e=>{ if (lpXY && Math.hypot(e.clientX-lpXY[0], e.clientY-lpXY[1])>10) { clearTimeout(lpT); lpXY=null; } });
+['pointerup','pointercancel'].forEach(ev=>out.addEventListener(ev, ()=>{ clearTimeout(lpT); lpXY=null; }));
+out.addEventListener('contextmenu', e=>{ if (e.target.closest('.tr') && treeOn()) e.preventDefault(); });
+out.addEventListener('click', e=>{
+  if (!treeOn()) return;
+  if (lpSwallow) { lpSwallow=false; return; }
+  if (tree.ren) folderNameDone(true);
+  if (tree.moving) { const f=dropTarget(e.target, tree.moving); if (f!==undefined && (f || e.target.closest('.hd'))) return moveTo(tree.moving, f); tree.moving=null; return drawTree(); }
+  const t=e.target.closest('.tr'); if (!t) return;
+  const r=tree.rows[+t.dataset.i];
+  if (e.target.closest('.ren') && r.fold) return folderName(r.fold.c, r.fold.id, r.name);
+  if (e.target.closest('.rm') && r.fold) { Folders.remove(r.fold.c, r.fold.id); tree.sel=null; return drawTree(); }
+  treeAct(+t.dataset.i,'open');
+});
+out.addEventListener('dragstart', e=>{ const t=e.target.closest && e.target.closest('.tr'); const r=t && tree && tree.rows[+t.dataset.i]; if (!r || !r.drag) return; tree.drag=r.id; e.dataTransfer.setData('text/plain', r.id); e.dataTransfer.effectAllowed='move'; });
+out.addEventListener('dragover', e=>{
+  if (!tree || !tree.drag) return;
+  const f=dropTarget(e.target, tree.drag); out.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));
+  if (f===undefined) return;
+  e.preventDefault(); e.dataTransfer.dropEffect='move';
+  const el = f ? out.querySelector('.tr[data-i="'+tree.rows.findIndex(r=>r.fold&&r.fold.id===f)+'"]') : e.target.closest('.hd');
+  if (el) el.classList.add('drop');
+});
+out.addEventListener('drop', e=>{ if (!tree || !tree.drag) return; const k=tree.drag, f=dropTarget(e.target, k); tree.drag=null; if (f===undefined) return; e.preventDefault(); moveTo(k, f); ki.focus({preventScroll:true}); });
+out.addEventListener('dragend', ()=>{ if (tree) tree.drag=null; out.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop')); });
 document.addEventListener('keydown', e=>{ if (e.target!==ki && mode==='cmd' && !ki.value && treeOn()) treeKey(e); });
 /* every label as a chip, wrapped like a cloud; busier labels get bigger blocks. Click one to search it. */
 async function labelCloud(head){
@@ -2027,7 +2113,9 @@ const HELP=['FOURNAL HELP','',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              Three trees: journal, shorts and scratch. Click or tap to',
- '                   open; arrow keys, ENTER and TAB work too',
+ '                   open; arrow keys, ENTER and TAB work too. [+] new folder',
+ '                   makes a folder for shorts or scratch: drag pages onto it',
+ '                   (on a phone, hold one, then tap the folder)',
  '  DIR /N           The same entries as a numbered list (then OPEN 3)',
  '  SCRATCH          A new blank page with no date: notes, lists, code. It gets a',
  '                   random name (or SCRATCH name). /end goes back; DIR lists them',
