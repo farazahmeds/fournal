@@ -64,6 +64,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
 #out .gap1{display:block;height:.45em}
+#out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm{text-decoration:underline;text-underline-offset:.15em} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -120,7 +121,7 @@ html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:cal
     <pre id="out" hidden></pre>
   </div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
-  <div class="bar cl" id="cl" hidden><span>C:\FOURNAL&gt;<span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
+  <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
@@ -140,8 +141,13 @@ const words = s => (String(s||'').replace(/^── \d\d:\d\d ──$/gm,'').repl
 /* a short's key is s + the moment it was started: s2026-12-04T185512 */
 const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
-const kDay = k => isShort(k) ? k.slice(1,11) : k;
-const kDate = k => { const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
+/* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
+const isScratch = k => typeof k==='string' && k[0]==='x';
+const isMeta = k => k==='zfolders'; /* the folder list for DIR, saved like a page */
+const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
+const xTime = k => parseInt(k.slice(1).split('-')[0],36)||0;
+const kDay = k => isScratch(k) ? dayKey(new Date(xTime(k))) : isShort(k) ? k.slice(1,11) : k;
+const kDate = k => { if (isScratch(k)) return new Date(xTime(k)); const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
 const kTime = k => isShort(k) ? k.slice(12,14)+':'+k.slice(14,16) : '';
 const newShortKey = () => { const d=new Date(); return 's'+dayKey(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); };
 const longDate = k => kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
@@ -335,9 +341,9 @@ async function getEntry(k){
   let l = await cacheRead(ls.get('e:'+k));
   if (online) {
     try {
-      if (isShort(k) && shortsDb===false) throw 0;
-      const {data,error} = isShort(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
-      if (error && isShort(k) && noTable(error)) shortsDb=false;
+      if (inShorts(k) && shortsDb===false) throw 0;
+      const {data,error} = inShorts(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
+      if (error && inShorts(k) && noTable(error)) shortsDb=false;
       if (error) throw error;
       const o=ls.get('e:'+k)||{};
       if (data) {
@@ -360,6 +366,7 @@ async function getEntry(k){
 /* both versions of a day changed: the newer stays, the other is kept as a short
    dated that day, so nothing is lost and nothing is merged by guesswork */
 async function keepCopy(k, text){
+  if (isMeta(k)) return;
   if (!String(text||'').trim()) return;
   const d=new Date(); let n=0, key;
   do { key='s'+kDay(k)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad((d.getSeconds()+n++)%60); } while (ls.get('e:'+key) && n<60);
@@ -373,7 +380,7 @@ let shortsDb=null;
 const noTable = e => !!e && (e.code==='PGRST205' || e.code==='42P01' || /schema cache|does not exist/i.test(e.message||''));
 async function cloudPut(k,text){
   if (!online) return false;
-  if (isShort(k)) {
+  if (inShorts(k)) {
     if (shortsDb===false) return false;
     const at=new Date();
     const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:kDate(k).toISOString(), updated_at:at.toISOString()});
@@ -392,10 +399,10 @@ function localKeys(prefix){
 }
 const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
 const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
-async function allItems(){
+async function loadItems(){
   const m=new Map();
   for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
-  const localShorts=[...m].filter(([k])=>isShort(k));
+  const localShorts=[...m].filter(([k])=>inShorts(k));
   if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } } catch(e){} }
   if (online && shortsDb!==false) { try {
     const {data,error} = await sb.from('shorts').select('id,body');
@@ -407,8 +414,11 @@ async function allItems(){
     }
   } catch(e){} }
   if (cur) m.set(cur, ta.value);
-  return [...m].filter(x=>x[1] && x[1].trim()).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
+  return [...m].filter(x=>x[1] && x[1].trim() && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
+/* days and shorts; scratches are kept apart (allScratch) */
+const allItems = async () => (await loadItems()).filter(([k])=>!isScratch(k));
+const allScratch = async () => (await loadItems()).filter(([k])=>isScratch(k));
 const allEntries = async () => (await allItems()).filter(([k])=>!isShort(k));
 const allShorts = async () => (await allItems()).filter(([k])=>isShort(k));
 async function list(){
@@ -628,6 +638,8 @@ ready.then(async()=>{
 function renderKi(){ if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
+  if (mode==='cmd' && tree && tree.ren && (e.key==='Enter'||e.key==='Escape')) { e.preventDefault(); return folderNameDone(e.key==='Enter'); }
+  if (mode==='cmd' && !ki.value && treeOn() && treeKey(e)) return;
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
   else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
   else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(reflow(HELP, screenCols()-1), 1); }
@@ -774,6 +786,9 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [18,'folders, and new pages right in DIR', ['In DIR, [+] at the bottom of SHORTS or SCRATCH makes a new one right there, and','the folder sign makes a folder. Drag a page onto a folder (on a phone, hold it,','then tap the folder). Double-click opens a page; F2 or rename renames it.']],
+ [17,'SCRATCH pages, and DIR in three trees', ['SCRATCH (or /scratch) opens a blank page that belongs to no day: no date, no','clock, a random name unless you give it a # title. It saves like everything else.','DIR now shows three trees side by side: journal, shorts and scratch.']],
+ [16,'DIR is now a tree', ['DIR shows your entries as a tree: year, then month, then day, with each day\'s','shorts under it. Click or tap a year or month to open or close it, and a day to','open it; arrow keys and ENTER work too. DIR /N is the old numbered list.']],
  [14,'a wait after wrong passwords', ['After 5 wrong passwords in a row, Fournal waits a minute before it checks','another, then longer each time (up to an hour). A right password clears it.','Journal keys are now also stretched 600,000 times, up from 310,000.']],
  [13,'/lock while writing', ['Type /lock in your entry and press ENTER to lock the journal straight away.','The /lock itself is never saved. It works just like LOCK.']],
  [12,'offline journals with an email (OFFLINE)', ['Type OFFLINE at the first screen for a journal that never touches the internet:','an email and password that exist on this device only, encrypted. Several people','can keep one each on the same device. TRY is gone; OFFLINE replaces it.']],
@@ -807,13 +822,15 @@ function shortUI(on){
 }
 async function openEntry(k, pre){
   await flush();
+  if (isScratch(cur) && k!==cur && !ta.value.trim()) await dropDoc(cur); /* an untouched scratch leaves nothing behind */
+  if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   if (isShort(k) && cur && !isShort(cur)) { shortBack=cur; $('behind').textContent=ta.value; }
   if (!isShort(k)) shortBack=null;
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls(); shortUI(isShort(k));
   ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist();
   showDay();
-  status(e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
+  status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (isShort(k)) $('behind').scrollTop=1e9;
   if (e && e.push){ dirty=true; flush(); }
@@ -824,17 +841,54 @@ async function startShort(){
   await openEntry(newShortKey(), {text:'', t:0});
   status('NEW SHORT');
 }
+async function dropDoc(k){
+  ls.set('e:'+k, null);
+  if (online && shortsDb && inShorts(k)) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} }
+}
 async function endShort(){
+  if (isScratch(cur)) return Scratch.end();
   if (!isShort(cur)) { status('NOT IN A SHORT: /short STARTS ONE'); return; }
   const k=cur, blank=!ta.value.trim();
   await flush();
-  if (blank) { ls.set('e:'+k, null); if (online && shortsDb) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} } }
+  if (blank) await dropDoc(k);
   await openEntry(shortBack||today());
   status(blank ? 'EMPTY SHORT DISCARDED' : 'SHORT SAVED (SHORTS LISTS THEM)');
 }
+/* ---------- SCRATCH: a blank page that belongs to no day ----------
+   Each SCRATCH (or /scratch) opens a new, empty page: no date, no clock. It gets
+   an interesting name unless its first "# " line gives it a title, and saves like
+   everything else (encrypted, in the shorts table, key x...).
+   Built to grow: anything a scratch can do is a plugin in Scratch.cmds, which
+   works as a /command only inside a scratch. A plugin gets one ctx object:
+     Scratch.use('print', {help:'print this scratch', run:ctx=>window.print()});
+   ctx: key, name, text, setText(t), insert(t), status(msg), show(lines) */
+const Scratch={
+  cmds:{},
+  use(name, p){ this.cmds[name.toLowerCase()]=p; return this; },
+  ADJ:['amber','velvet','quiet','paper','copper','hidden','lucky','silver','wandering','late','brave','misty','tiny','golden','hollow','northern','patient','restless','salt','secret','slow','sunlit','tidal','violet','woolly','crooked','electric','frosty','humming','marble'],
+  NOUN:['comet','lantern','otter','harbour','orchard','sparrow','teapot','compass','meadow','pebble','engine','island','kettle','ladder','lighthouse','moth','notebook','pocket','raven','ribbon','signal','thimble','tram','walnut','whistle','window','badger','cactus','glacier','attic'],
+  newKey(name){
+    const pick=a=>a[Math.floor(Math.random()*a.length)];
+    const slug=(String(name||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40)) || pick(this.ADJ)+'-'+pick(this.NOUN);
+    return 'x'+Date.now().toString(36)+'-'+slug;
+  },
+  /* its title if it has one, else the name it was given */
+  name(k, text){ const t=titleOf(text); if (t) return t; const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
+  async start(name){
+    if (isScratch(cur) && !ta.value.trim() && !name) { status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
+    await openEntry(this.newKey(name), {text:'', t:0});
+  },
+  async end(){ const back=xBack && !isScratch(xBack) ? xBack : today(); await openEntry(back); },
+  ctx(){ return {key:cur, name:this.name(cur, ta.value), text:ta.value, setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
+};
+let xBack=null;
+Scratch
+  .use('new', {help:'a fresh scratch', run:()=>Scratch.start()})
+  .use('copy', {help:'copy this scratch to the clipboard', run:async c=>{ try { await navigator.clipboard.writeText(c.text); c.status('COPIED'); } catch(e){ c.status('COPY WAS BLOCKED BY THE BROWSER'); } }});
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
   if (!cur) return;
+  if (isScratch(cur)) { $('day').textContent=''; return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
   const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
   $('day').textContent = isShort(cur) ? 'SHORT  '+ds+'  '+kTime(cur) : ds + (cur===today() ? '  '+hm(Date.now()) : '');
@@ -855,7 +909,7 @@ async function flush(){
   dirty=false; const k=cur, text=ta.value, sent=Date.now();
   inflight = cloudPut(k,text)
     .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o && (o.t||0)<=sent) cacheFlag(k, {p:0, s:ok}); }
-      if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && isShort(k) ? ' ON THIS DEVICE' : '')); })
+      if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
     .catch(e=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
     .finally(()=>{ inflight=null; });
   await inflight;
@@ -1070,7 +1124,8 @@ const SLASH={
   lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
   title:{help:'give this day a title', run:()=>setTitle()},
   short:{help:'start a short: a separate piece, saved on its own', run:()=>startShort()},
-  end:{help:'finish the short and go back', run:()=>endShort()},
+  end:{help:'finish the short or scratch and go back', run:()=>endShort()},
+  scratch:{help:'a new blank scratch page (no date)', run:()=>Scratch.start()},
   endstrike:{help:'end the strike through', run:()=>unwrap('~~')},
   table:{help:'insert a table, e.g. /table(2,3) = 2 rows, 3 columns', run:()=>tblInsert(2,2)},
   bullet:{help:'start a • list', run:()=>bulletStart()},
@@ -1231,11 +1286,13 @@ function unwrap(m){
   if (openMark(m) && q>=0 && (le<0 || q<le)) { ta.setSelectionRange(q,q); stepOut(m); }
   else status('NOTHING TO END');
 }
+/* inside a scratch, its plugins are /commands too */
+const slashSet = () => isScratch(cur) ? {...SLASH, ...Object.fromEntries(Object.entries(Scratch.cmds).map(([k,p])=>[k,{help:p.help, run:()=>p.run(Scratch.ctx())}]))} : SLASH;
 function slashAt(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return null;
   const m=/(^|\s)\/([a-z]*)$/i.exec(ta.value.slice(Math.max(0,p-20),p));
   if (!m) return null;
-  const w=m[2].toLowerCase(), hits=Object.keys(SLASH).filter(k=>k.startsWith(w));
+  const S=slashSet(), w=m[2].toLowerCase(), hits=Object.keys(S).filter(k=>k.startsWith(w));
   return {start:p-w.length-1, end:p, w, hits};
 }
 let hinting=false, lastStatus='READY';
@@ -1243,7 +1300,7 @@ function slashHint(){
   const h = document.activeElement===ta ? slashAt() : null;
   if (h && h.hits.length){
     hinting=true;
-    sl.textContent = h.hits.map(k=>'/'+k+(h.hits.length<3?' '+SLASH[k].help:'')).join('   ') + '   ENTER=DO IT';
+    const S=slashSet(); sl.textContent = h.hits.map(k=>'/'+k+(h.hits.length<3?' '+S[k].help:'')).join('   ') + '   ENTER=DO IT';
   } else if (hinting){ hinting=false; sl.textContent=lastStatus; }
 }
 /* ---------- /prompt: ask Claude, with your own Anthropic API key ----------
@@ -1595,9 +1652,9 @@ function setAlign(where){
 }
 function runSlash(){
   const h=slashAt(); if (!h || !h.hits.length) return false;
-  const k = SLASH[h.w] ? h.w : h.hits[0];
+  const S=slashSet(), k = S[h.w] ? h.w : h.hits[0];
   slashRun=true; ta.setSelectionRange(h.start, h.end); document.execCommand('delete'); slashRun=false; /* one undo takes back the command and the /word typed for it */
-  SLASH[k].run(); return true;
+  S[k].run(); return true;
 }
 
 let raf=0; const repaint=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(paint); };
@@ -1660,7 +1717,7 @@ ta.addEventListener('keydown', e => {
 
 /* ---------- command line (Esc) ---------- */
 function openCmd(){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
-function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
+function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
 $('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); });
@@ -1685,6 +1742,209 @@ function showLabelled(a, rows, rxs){
   L.push(' Type OPEN and a number to open the whole '+(ns&&!nd?'short':nd&&!ns?'day':'day or short')+'.');
   return show(L);
 }
+/* DIR (TREE): three trees side by side, with no rules between them: the journal
+   (year > month > day), shorts and scratch pages. Shorts and scratches can also sit
+   in folders of your own: [+] new folder, then drag one onto a folder (on a phone,
+   hold it, then tap the folder). A phone, or any screen too narrow for three,
+   gets the trees one under another.
+   Keys: up/down move, ENTER or right opens, left closes or goes up, TAB next tree,
+   F2 renames the folder you are on. */
+const treeOpen=new Set(); let tree=null, treeSeen=false;
+/* a small pixel folder, drawn in the text colour */
+const FICON='<svg class="fi" viewBox="0 0 8 7" aria-hidden="true"><path d="M0 1h3v1h5v5H0z M1 0h2v1H1z"/></svg>';
+/* folders: {f:{S:[{id,name}], X:[...]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders) */
+const Folders={
+  d:{f:{S:[],X:[]}, in:{}},
+  async load(){ let d=null; try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; return this.d; },
+  async save(){ const t=JSON.stringify(this.d); await cachePut('zfolders', t, Date.now(), 'edit'); try { const ts=await cloudPut('zfolders', t); if (ts) cacheFlag('zfolders', {p:0, s:ts}); } catch(e){} },
+  list(c){ return this.d.f[c].slice().sort((a,b)=>a.name.localeCompare(b.name)); },
+  of(k){ const id=this.d.in[k], c=isScratch(k)?'X':'S'; return id && this.d.f[c].some(f=>f.id===id) ? id : null; },
+  add(c){ const have=new Set(this.d.f[c].map(f=>f.name)); let n='New folder', i=2; while (have.has(n)) n='New folder '+i++; const f={id:Date.now().toString(36), name:n}; this.d.f[c].push(f); this.save(); return f; },
+  rename(c,id,name){ const f=this.d.f[c].find(f=>f.id===id); if (f) { f.name=name.slice(0,60); this.save(); } },
+  remove(c,id){ this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) delete this.d.in[k]; this.save(); }, /* pages stay; they go back to their dates */
+  move(k,id){ if (id) this.d.in[k]=id; else delete this.d.in[k]; this.save(); },
+};
+async function showTree(){
+  show(['Reading...']);
+  const [all]=await Promise.all([loadItems(), Folders.load()]), days=[], shorts=[], xs=[];
+  for (const [k,t] of all) (isScratch(k)?xs:isShort(k)?shorts:days).push([k,t]);
+  lastDir=[];
+  if (!treeSeen){ /* first time: this year and this month, and every folder */
+    treeSeen=true; const c=kDay(isScratch(cur)||!cur?today():cur), y=String(new Date().getFullYear());
+    for (const p of ['J','S']) { treeOpen.add(p+y); treeOpen.add(p+c.slice(0,4)); treeOpen.add(p+c.slice(0,7)); treeOpen.add(p+today().slice(0,7)); }
+    for (const c of ['S','X']) for (const f of Folders.d.f[c]) treeOpen.add('F'+f.id);
+  }
+  tree={days, shorts, xs, rows:[], sel:cur, moving:null, ren:null}; drawTree();
+}
+function drawTree(){
+  const W=screenCols()-1, R=[], touch=matchMedia('(pointer:coarse)').matches;
+  const first=t=>(t||'').split('\n').map(x=>x.trim()).find(x=>x && !/^──/.test(x) && !/^\[ref\]/.test(x) && !/^\/\w+$/.test(x))||'';
+  const label=t=>{ const ti=titleOf(t); return ti ? [ti,0] : [first(t)||'(empty)',1]; };
+  const mark=k=>k===cur?'► ':'', mon=(y,m)=>new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long'});
+  const folder=(id,name,kids,extra)=>({id, f:1, kids, name, n:kids.length, ...extra});
+  /* pages grouped into year and month folders, newest first */
+  const byDate=(p,list,leaf)=>{
+    const Y=new Map();
+    for (const x of list){ const d=kDay(x[0]), y=d.slice(0,4), m=d.slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
+    return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder(p+y+'-'+m, mon(y,m), xs.map(leaf))); return folder(p+y, y, ms, {n:ms.reduce((a,x)=>a+x.n,0)}); });
+  };
+  const dayLeaf=([k,t])=>({id:k, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t)]});
+  const shortLeaf=([k,t])=>({id:k, drag:1, text:t, parts:[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(t)]});
+  const shortLeafF=([k,t])=>({id:k, drag:1, text:t, parts:[[kDate(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+kTime(k)+'  '+mark(k),0], label(t)]});
+  const xLeaf=([k,t])=>({id:k, drag:1, text:t, parts:[[mark(k)+Scratch.name(k,t),0]]});
+  const withFolders=(c,list,loose,leafF)=>{
+    const fs=Folders.list(c).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(leafF), {fold:{c, id:f.id}}));
+    return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'page', parts:[['[+] new '+(c==='S'?'short':'scratch'),1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
+  };
+  const cols=[
+    ['JOURNAL', byDate('J', tree.days, dayLeaf)],
+    ['SHORTS', withFolders('S', tree.shorts, l=>byDate('S', l, shortLeaf), shortLeafF)],
+    ['SCRATCH', withFolders('X', tree.xs, l=>l.map(xLeaf), xLeaf)],
+  ];
+  /* nodes -> rows with DOS tree glyphs */
+  const flat=(nodes, pre, up, col, L)=>{
+    nodes.forEach((n,i)=>{
+      const last=i===nodes.length-1, o=n.f && treeOpen.has(n.id);
+      const parts = n.f ? [[(o?'[-] ':'[+] '),0], ...(n.fold?[[FICON,0,'',1],[' ',0]]:[]), [n.name,0],['  ('+n.n+')',1]] : n.parts.slice();
+      if (n.fold && n.id===tree.sel && !tree.moving) parts.splice(parts.length-1, 1, ['  ',1],['rename',1,'ren'],[' ',1],['remove',1,'rm']);
+      else if (n.drag && n.id===tree.sel && (!touch || tree.moving)) parts.push(['  ',1],['rename',1,'ren']);
+      L.push({...n, parts, up, col, g:pre+(last?'└─':'├─')+(n.f?'':' ')});
+      if (o) flat(n.kids, pre+(last?'  ':'│ '), n.id, col, L);
+    });
+    return L;
+  };
+  const trees=cols.map(([h,nodes],c)=>[h, flat(nodes,'',null,c,[])]);
+  const len=r=>r.g.length+r.parts.reduce((a,x)=>a+(x[3]?1:x[0].length),0);
+  const nat=trees.map(([h,L])=>Math.max(h.length, ...L.map(len)));
+  const GAP=4, side=W >= 3*28+2*GAP, wd=nat.slice();
+  if (side && nat.reduce((a,b)=>a+b,0)+2*GAP > W){ /* share the width: small trees keep theirs, the rest split what is left */
+    let room=W-2*GAP, left=[0,1,2];
+    for (let again=true; again;){ again=false; const share=Math.floor(room/left.length);
+      for (const i of left.slice()) if (nat[i]<=share){ wd[i]=nat[i]; room-=nat[i]; left=left.filter(j=>j!==i); again=true; } }
+    for (const i of left) wd[i]=Math.floor(room/left.length);
+  }
+  if (!side) wd.fill(W);
+  const cell=(r,w)=>{ /* glyphs, then the label cut to fit with … */
+    let room=w-r.g.length, h='';
+    for (const [t,dim,cls,raw] of r.parts){ if (room<=0) break; if (raw) { h+=dim?'<span class="n">'+t+'</span>':t; room--; continue; } let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; }
+    const i=R.push(r)-1;
+    return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-c="'+r.col+'" data-i="'+i+'"'+(r.drag&&!touch?' draggable="true"':'')+'>'+r.g+'<span class="lb">'+h+'</span></span>', n:w-room};
+  };
+  const block=trees.map(([h,L],c)=>[{h:'<span class="hd" data-c="'+c+'">'+h+'</span>', n:h.length}, ...L.map(r=>cell(r,wd[c]))]);
+  let lines=[];
+  if (side){
+    const H=Math.max(...block.map(b=>b.length));
+    for (let i=0;i<H;i++) lines.push(' '+block.map((b,c)=>{ const x=b[i]||{h:'',n:0}; return c<2 ? x.h+' '.repeat(Math.max(0,wd[c]-x.n+GAP)) : x.h; }).join('').replace(/\s+$/,''));
+  } else block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); });
+  tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
+  const mv=tree.moving && R.find(r=>r.id===tree.moving), plain=r=>r.parts.filter(x=>!x[3]&&!x[2]).map(x=>x[0]).join('');
+  const hint = mv ? [' Moving "'+plain(mv).replace(/^►\s*/,'').trim()+'": tap a folder in '+cols[mv.col][0]+', or the word '+cols[mv.col][0]+' for no folder. Tap rename to rename it, anything else to cancel.']
+    : [' Click or tap a year or month to open or close it, and a page to open it'+(touch?'':' (double-click)')+'. [+] makes a new short or scratch right here. '+(touch?'Hold a short or scratch to move or rename it.':'Drag a short or scratch onto a folder; F2 renames. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree.')+' DIR /N lists the journal numbered.'];
+  out.innerHTML='<div class="tree">'+lines.join('\n')+'</div>\n'+htm(reflow(hint, W).join('\n'));
+  out.hidden=false;
+  const s=out.querySelector('.tr.sel'); if (s) s.scrollIntoView({block:'nearest'});
+}
+const treeOn=()=>tree && mode==='cmd' && !out.hidden && out.querySelector('.tree');
+const colKey=c=>c===1?'S':'X';
+function treeAct(i, how){
+  const r=tree.rows[i]; if (!r) return;
+  if (r.act==='new'){ const c=colKey(r.col), f=Folders.add(c); treeOpen.add('F'+f.id); tree.sel='F'+f.id; drawTree(); return folderName(c, f.id, ''); }
+  if (r.act==='page') return askName({kind:'page', c:colKey(r.col)}, '', colKey(r.col)==='S'?'NEW SHORT NAME>':'NEW SCRATCH NAME>');
+  tree.sel=r.id;
+  if (!r.f){ if (how==='open'){ closeCmd(); return openEntry(r.id); } return drawTree(); }
+  if (how==='open') treeOpen.has(r.id)?treeOpen.delete(r.id):treeOpen.add(r.id);
+  else if (how==='in') treeOpen.add(r.id);
+  drawTree();
+}
+/* naming a folder happens on the command line: FOLDER NAME> */
+function askName(what, v, prompt){ tree.ren=what; $('cpr').textContent=prompt; ki.value=v; renderKi(); ki.focus(); }
+const folderName=(c, id, v)=>askName({kind:'folder', c, id}, v, 'FOLDER NAME>');
+/* a page's name is its first "# " line */
+const retitle=(t,name)=>/^# +.*$/m.test(t||'') ? t.replace(/^# +.*$/m, '# '+name) : '# '+name+'\n'+(t||'');
+async function folderNameDone(ok){
+  const r=tree.ren; tree.ren=null; $('cpr').textContent='C:\\FOURNAL>';
+  const v=ki.value.trim().replace(/\s+/g,' ').slice(0,80); ki.value=''; renderKi();
+  if (ok && r.kind==='folder' && v) Folders.rename(r.c, r.id, v);
+  if (ok && r.kind==='rename' && v) { const it=[...tree.shorts, ...tree.xs].find(x=>x[0]===r.key); const t=retitle(r.key===cur ? ta.value : it && it[1], v); if (it) it[1]=t; await saveDay(r.key, t); }
+  if (ok && r.kind==='page') { /* made right here in the tree; into the folder you are on, if any */
+    const k = r.c==='S' ? newShortKey() : Scratch.newKey(v);
+    const t='# '+(v || (r.c==='S' ? 'Short '+hm(Date.now()) : Scratch.name(k,'')))+'\n\n';
+    await saveDay(k, t); (r.c==='S' ? tree.shorts : tree.xs).unshift([k,t]);
+    const at=tree.rows.find(x=>x.id===tree.sel), f=at && (at.fold || (tree.rows.find(x=>x.id===at.up)||{}).fold);
+    if (f && f.c===r.c) { Folders.move(k, f.id); treeOpen.add('F'+f.id); }
+    else if (r.c==='S') { treeOpen.add('S'+kDay(k).slice(0,4)); treeOpen.add('S'+kDay(k).slice(0,7)); }
+    tree.sel=k;
+  }
+  drawTree();
+}
+function treeKey(e){
+  const R=tree.rows; let i=R.findIndex(r=>r.id===tree.sel), r=R[i];
+  const go=j=>{ j=Math.max(0,Math.min(R.length-1,j)); tree.sel=R[j].id; drawTree(); };
+  if (tree.moving && e.key==='Escape') { tree.moving=null; drawTree(); }
+  else if (e.key==='ArrowDown') go(i<0?0:i+1);
+  else if (e.key==='ArrowUp') go(i<0?0:i-1);
+  else if (e.key==='Home') go(0);
+  else if (e.key==='End') go(R.length-1);
+  else if (e.key==='Tab') { const c=((i<0?-1:R[i].col)+(e.shiftKey?2:1))%3; let j=R.findIndex(r=>r.col===c); if (j<0) j=R.findIndex(r=>r.col===(c+(e.shiftKey?2:1))%3); if (j>=0) go(j); }
+  else if (i<0) { if (e.key!=='Enter') return false; go(0); }
+  else if (e.key==='Enter') treeAct(i,'open');
+  else if (e.key==='F2' && r.fold) folderName(r.fold.c, r.fold.id, r.name);
+  else if (e.key==='F2' && r.drag) askName({kind:'rename', key:r.id}, titleOf(r.text), 'NAME>');
+  else if (e.key==='ArrowRight') { if (r.f && !treeOpen.has(r.id)) treeAct(i,'in'); else if (r.f) go(i+1); else return false; }
+  else if (e.key==='ArrowLeft') { if (r.f && treeOpen.has(r.id)) { treeOpen.delete(r.id); drawTree(); } else if (r.up) { tree.sel=r.up; drawTree(); } }
+  else return false;
+  e.preventDefault(); return true;
+}
+/* moving a page: drop it on a folder of its own tree, or on the tree's name for no folder */
+function dropTarget(el, k){
+  if (!el || !k) return undefined;
+  const c=isScratch(k)?2:1, hd=el.closest('.hd');
+  if (hd) return +hd.dataset.c===c ? null : undefined;
+  const t=el.closest('.tr'), r=t && tree.rows[+t.dataset.i];
+  if (r && r.col===c && (r.fold || (r.up && !r.f && tree.rows.find(x=>x.id===r.up && x.fold)))) return (r.fold || tree.rows.find(x=>x.id===r.up).fold).id;
+  if (r && r.col===c && !r.act) return null; /* anywhere else in its own tree outside a folder */
+  return undefined;
+}
+function moveTo(k, fid){ tree.moving=null; Folders.move(k, fid); if (fid) treeOpen.add('F'+fid); tree.sel=k; drawTree(); }
+out.addEventListener('mousedown', e=>{ const t=e.target.closest('.tr'); if (t && !t.draggable) e.preventDefault(); }); /* keep the command line's focus (and no phone keyboard popping up) */
+let lpT=0, lpSwallow=false, lpXY=null, lastClick={};
+out.addEventListener('pointerdown', e=>{
+  const t=e.target.closest('.tr'); if (!t || !treeOn() || e.pointerType==='mouse') return;
+  const r=tree.rows[+t.dataset.i]; if (!r || !r.drag) return;
+  lpXY=[e.clientX,e.clientY]; clearTimeout(lpT);
+  lpT=setTimeout(()=>{ lpSwallow=true; tree.moving=r.id; tree.sel=r.id; if (navigator.vibrate) navigator.vibrate(15); drawTree(); }, 550);
+});
+out.addEventListener('pointermove', e=>{ if (lpXY && Math.hypot(e.clientX-lpXY[0], e.clientY-lpXY[1])>10) { clearTimeout(lpT); lpXY=null; } });
+['pointerup','pointercancel'].forEach(ev=>out.addEventListener(ev, ()=>{ clearTimeout(lpT); lpXY=null; }));
+out.addEventListener('contextmenu', e=>{ if (e.target.closest('.tr') && treeOn()) e.preventDefault(); });
+out.addEventListener('click', e=>{
+  if (!treeOn()) return;
+  if (lpSwallow) { lpSwallow=false; return; }
+  if (tree.ren) folderNameDone(true);
+  if (tree.moving && !e.target.closest('.ren')) { const f=dropTarget(e.target, tree.moving); if (f!==undefined && (f || e.target.closest('.hd'))) return moveTo(tree.moving, f); tree.moving=null; return drawTree(); }
+  const t=e.target.closest('.tr'); if (!t) return;
+  const r=tree.rows[+t.dataset.i];
+  if (e.target.closest('.ren') && r.fold) return folderName(r.fold.c, r.fold.id, r.name);
+  if (e.target.closest('.ren') && r.drag) { tree.moving=null; drawTree(); return askName({kind:'rename', key:r.id}, titleOf(r.text) || (isScratch(r.id)?Scratch.name(r.id,''):''), 'NAME>'); }
+  if (!r.f && !r.act && !matchMedia('(pointer:coarse)').matches) { /* on a computer: click selects, double-click opens */
+    const two = lastClick.id===r.id && Date.now()-lastClick.t<450; lastClick={id:r.id, t:Date.now()};
+    if (!two) { tree.sel=r.id; return drawTree(); }
+  }
+  if (e.target.closest('.rm') && r.fold) { Folders.remove(r.fold.c, r.fold.id); tree.sel=null; return drawTree(); }
+  treeAct(+t.dataset.i,'open');
+});
+out.addEventListener('dragstart', e=>{ const t=e.target.closest && e.target.closest('.tr'); const r=t && tree && tree.rows[+t.dataset.i]; if (!r || !r.drag) return; tree.drag=r.id; e.dataTransfer.setData('text/plain', r.id); e.dataTransfer.effectAllowed='move'; });
+out.addEventListener('dragover', e=>{
+  if (!tree || !tree.drag) return;
+  const f=dropTarget(e.target, tree.drag); out.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));
+  if (f===undefined) return;
+  e.preventDefault(); e.dataTransfer.dropEffect='move';
+  const el = f ? out.querySelector('.tr[data-i="'+tree.rows.findIndex(r=>r.fold&&r.fold.id===f)+'"]') : e.target.closest('.hd');
+  if (el) el.classList.add('drop');
+});
+out.addEventListener('drop', e=>{ if (!tree || !tree.drag) return; const k=tree.drag, f=dropTarget(e.target, k); tree.drag=null; if (f===undefined) return; e.preventDefault(); moveTo(k, f); ki.focus({preventScroll:true}); });
+out.addEventListener('dragend', ()=>{ if (tree) tree.drag=null; out.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop')); });
+document.addEventListener('keydown', e=>{ if (e.target!==ki && mode==='cmd' && !ki.value && treeOn()) treeKey(e); });
 /* every label as a chip, wrapped like a cloud; busier labels get bigger blocks. Click one to search it. */
 async function labelCloud(head){
   show(['Reading...']);
@@ -1873,12 +2133,19 @@ const HELP=['FOURNAL HELP','',
  'It saves by itself. Press ESC for the command line, F1 for this help.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
- '  DIR              List your entries',
+ '  DIR              Three trees: journal, shorts and scratch. Click or tap to',
+ '                   open (double-click on a computer); arrow keys, ENTER and TAB',
+ '                   work too. [+] makes a new short or scratch right there, and',
+ '                   new folder makes a folder: drag pages onto it (on a phone,',
+ '                   hold one, then tap the folder). F2 or rename renames',
+ '  DIR /N           The same entries as a numbered list (then OPEN 3)',
+ '  SCRATCH          A new blank page with no date: notes, lists, code. It gets a',
+ '                   random name (or SCRATCH name). /end goes back; DIR lists them',
  '  SHORTS           List your shorts (separate pieces, many a day)',
  '  FIND words       Search everything: titles, text, #tags (or Ctrl+F)',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
- '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR, FIND or SHORTS)',
+ '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N, FIND or SHORTS)',
  '  YESTERDAY        Open yesterday\'s entry',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
@@ -2084,17 +2351,18 @@ async function run(v){
   }
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (c==='EXPORT') {
-    const items=(await allItems()).reverse(), all=[...items.filter(([k])=>!isShort(k)), ...items.filter(([k])=>isShort(k))];
+    const items=(await loadItems()).reverse(), all=[...items.filter(([k])=>!inShorts(k)), ...items.filter(([k])=>isShort(k)), ...items.filter(([k])=>isScratch(k))];
     if (!all.length) return show(['Nothing to export yet.']);
-    const txt=all.map(([k,t])=>'==== '+k+' ('+(isShort(k)?'SHORT, '+longDate(k)+' '+kTime(k):longDate(k))+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
+    const txt=all.map(([k,t])=>'==== '+k+' ('+(isScratch(k)?'SCRATCH "'+Scratch.name(k,t)+'", made '+longDate(k):isShort(k)?'SHORT, '+longDate(k)+' '+kTime(k):longDate(k))+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
     a.download='fournal-'+today()+'.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    const ns=all.filter(([k])=>isShort(k)).length, ne=all.length-ns;
-    return show(['Exported '+ne+' entr'+(ne===1?'y':'ies')+(ns?' and '+ns+' short'+(ns===1?'':'s'):'')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
+    const ns=all.filter(([k])=>isShort(k)).length, nx=all.filter(([k])=>isScratch(k)).length, ne=all.length-ns-nx;
+    return show(['Exported '+ne+' entr'+(ne===1?'y':'ies')+(ns?', '+ns+' short'+(ns===1?'':'s'):'')+(nx?', '+nx+' scratch'+(nx===1?'':'es'):'')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
   }
   if (c==='CLS'||c==='CLEAR') { closeCmd(); cls(); return; }
   if (c==='SHORT'||c==='NEWSHORT') { closeCmd(); return startShort(); }
   if (c==='END') { closeCmd(); return endShort(); }
+  if (c==='SCRATCH'||c==='NEWSCRATCH') { closeCmd(); return Scratch.start(a); }
   if (c==='SHORTS'){
     show(['Reading...']);
     const rows=await allShorts(); let total=0;
@@ -2118,7 +2386,10 @@ async function run(v){
     if (online && shortsDb===false) L.push('', ' These are kept in this browser for now (encrypted): the site\'s database', ' needs a small update before shorts can sync between devices.');
     return show(L);
   }
-  if (c==='DIR'||c==='LS'){
+  if (c==='DIR'||c==='LS'||c==='TREE'){
+    if (!/^\/?[NW]$/i.test(a)) return showTree();
+  }
+  if (c==='DIR'||c==='LS'||c==='LIST'){
     show(['Reading...']);
     const rows=await list(); let total=0;
     lastDir=rows.map(x=>x[0]);
@@ -2138,7 +2409,7 @@ async function run(v){
       L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
     }
     L.push(sep('└','┴','┘'));
-    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now   * = starred', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing.');
+    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now   * = starred', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing. DIR shows them as a tree.');
     return show(L);
   }
   if (c==='CITES'||c==='REFS'||c==='CITATIONS'||c==='PAPERS'){
@@ -2397,7 +2668,7 @@ async function run(v){
     else if ((m=/^(\d{1,2})[-\/.](\d{1,2})$/.exec(a))) k=new Date().getFullYear()+'-'+pad(+m[1])+'-'+pad(+m[2]);
     else if (/^yesterday$/i.test(a)) return run('YESTERDAY');
     else if (/^today$/i.test(a)) return run('TODAY');
-    if (!k) return show(['Usage: OPEN 2026-12-01, OPEN 12-01, or OPEN 2 (a number from DIR).','Type DIR to see your entries.']);
+    if (!k) return show(['Usage: OPEN 2026-12-01, OPEN 12-01, or OPEN 2 (a number from DIR /N).','Type DIR to see your entries.']);
     if (!isShort(k) && (isNaN(kDate(k)) || dayKey(kDate(k))!==k)) return show(['Invalid date.']);
     closeCmd(); return openEntry(k);
   }
