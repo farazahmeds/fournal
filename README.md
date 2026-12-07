@@ -6,7 +6,7 @@ A journal that looks and feels like a DOS screen. Open it, type your password, a
 
 *Born out of vacation boredom and access to far too many AI tokens. No productivity was harmed in the making of this journal, mostly because there wasn't any to begin with.*
 
-**Try it at [www.fournal.net](https://www.fournal.net).** On the first screen, type `NEW` to make an account, or `LOCAL` to keep your journal on your device only, with no account at all. Just curious? Type `TRY`: no email, no password, nothing saved. If you like what you wrote, press Esc and type `NEW`, `LOCAL` or `LOGIN` to keep it.
+**Try it at [www.fournal.net](https://www.fournal.net).** On the first screen, type `NEW` to make an account, or `OFFLINE` to keep your journal on your device only: you pick an email and password, and they never leave the device.
 
 ## Why
 
@@ -21,10 +21,10 @@ No. Your entries are encrypted in your own browser (AES-256-GCM) before they are
 When you make an account, your browser creates a random secret key. That key is locked with a second key made from your password (PBKDF2-SHA256, 310,000 rounds, a random salt per person), and only the locked version is stored. When you log in, your browser unlocks the key and uses it to encrypt and decrypt your entries. On your own device it stays unlocked between visits: the opened key is kept in the browser's IndexedDB as a non-exportable key (usable, never readable), and your password is never stored. Typing `LOCK` forgets it, `SIGNOUT` also forgets your email on that device, `AUTOLOCK 15` locks by itself after 15 quiet minutes (`AUTOLOCK OFF`: only when you type LOCK), and `REMEMBER OFF` makes the device ask every time, for shared computers.
 
 **Can I skip the account and the server altogether?**
-Yes. Type `LOCAL` on the first screen. Your journal is encrypted with your password and kept in this browser only. Nothing is sent to any server, and you can confirm it in the Network tab. The catch: it doesn't sync between devices, and clearing the browser's data erases it, so use `EXPORT` now and then to keep a backup.
+Yes. Type `OFFLINE` on the first screen and choose an email and password. They exist only on that device (the email is just a name for your journal, never sent or checked), and the journal is encrypted with your password and kept in this browser only. Several people can each keep one on the same device. Nothing is sent to any server, and you can confirm it in the Network tab. The catch: it doesn't sync between devices, and clearing the browser's data erases it, so use `EXPORT` now and then to keep a backup.
 
 **How does the encryption work?**
-When you make an account, your browser creates a random 256-bit key that encrypts your entries with AES-256-GCM, a fresh random nonce for every save. Your password is stretched with PBKDF2 (SHA-256, 310,000 rounds, random salt) into a second key that locks the first; only that locked copy is stored with your account. On login your browser unlocks it and keeps it as a non-exportable CryptoKey in IndexedDB until you type `LOCK` (with `REMEMBER OFF`, in memory only). LOCAL mode uses the same scheme with the locked key kept in the browser.
+When you make an account, your browser creates a random 256-bit key that encrypts your entries with AES-256-GCM, a fresh random nonce for every save. Your password is stretched with PBKDF2 (SHA-256, 310,000 rounds, random salt) into a second key that locks the first; only that locked copy is stored with your account. On login your browser unlocks it and keeps it as a non-exportable CryptoKey in IndexedDB until you type `LOCK` (with `REMEMBER OFF`, in memory only). OFFLINE mode uses the same scheme with the locked key kept in the browser; the password itself is never stored, not even as a hash.
 
 **What does the site owner see?**
 An owner-only `USERS` command shows counts (accounts, sign-ups, recent logins and writing). Like any site with logins, the owner can see account emails in Supabase. Never your words.
@@ -51,7 +51,7 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 
 ## Use
 
-- First visit: type `NEW` (account, synced) or `LOCAL` (this device only), then choose a password. Or `TRY` to write without logging in; it lives only in that tab until you keep it with `NEW`, `LOCAL` or `LOGIN` (the text is added to the journal you open, below a `── from trying it out ──` line if that day already has text). After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
+- First visit: type `NEW` (account, synced) or `OFFLINE` (this device only, with an email and password that never leave it), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
 - **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
 - **Esc** opens the command line (on a phone, tap `[ ESC ]` at the bottom of the screen):
 
@@ -121,7 +121,7 @@ npx serve .
 Fournal runs in one of two modes, chosen by `config.js`:
 
 - **Cloud mode** (Supabase keys filled in): log in with email and password. Entries live in Supabase Postgres, and row-level security means each account can only read its own rows. The password is checked by Supabase's server. Your email is remembered, so after the first time you only type the password. Press Enter on an empty password to switch user, and type `NEW` at the email prompt to create an account.
-- **Local mode** (type `LOCAL` at the first screen, or automatically when the keys are empty): no account and no server. Entries are encrypted with the same AES-256-GCM scheme, and the wrapped key is kept in the browser. Nothing leaves the device, nothing syncs, and there is no password reset. Back up with `EXPORT`.
+- **Offline mode** (type `OFFLINE` at the first screen, `LOCAL` also works, or automatically when the keys are empty): an email and password that exist only in this browser, no server. A journal made before offline emails opens the first time you type an email and its old password. Entries are encrypted with the same AES-256-GCM scheme, and the wrapped key is kept in the browser. Nothing leaves the device, nothing syncs, and there is no password reset. Back up with `EXPORT`.
 
 ### Encryption (cloud mode)
 
@@ -129,7 +129,7 @@ Entries are encrypted in the browser with AES-256-GCM before they are saved anyw
 
 There is no password recovery: a forgotten password means the entries can't be decrypted. Entries saved before encryption existed are encrypted on the next login.
 
-In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. A LOCAL journal stays separate from any account on the same browser.
+In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. An OFFLINE journal stays separate from any account on the same browser.
 
 ### Setting up Supabase
 
