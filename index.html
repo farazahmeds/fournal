@@ -64,6 +64,7 @@ body{text-shadow:0 0 var(--glow) var(--fg)}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
 #out .gap1{display:block;height:.45em}
+#out .tr{cursor:pointer} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -628,6 +629,7 @@ ready.then(async()=>{
 function renderKi(){ if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', renderKi);
 ki.addEventListener('keydown', e => {
+  if (mode==='cmd' && !ki.value && treeOn() && treeKey(e)) return;
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
   else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
   else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(reflow(HELP, screenCols()-1), 1); }
@@ -774,6 +776,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [16,'DIR is now a tree', ['DIR shows your entries as a tree: year, then month, then day, with each day\'s','shorts under it. Click or tap a year or month to open or close it, and a day to','open it; arrow keys and ENTER work too. DIR /N is the old numbered list.']],
  [14,'a wait after wrong passwords', ['After 5 wrong passwords in a row, Fournal waits a minute before it checks','another, then longer each time (up to an hour). A right password clears it.','Journal keys are now also stretched 600,000 times, up from 310,000.']],
  [13,'/lock while writing', ['Type /lock in your entry and press ENTER to lock the journal straight away.','The /lock itself is never saved. It works just like LOCK.']],
  [12,'offline journals with an email (OFFLINE)', ['Type OFFLINE at the first screen for a journal that never touches the internet:','an email and password that exist on this device only, encrypted. Several people','can keep one each on the same device. TRY is gone; OFFLINE replaces it.']],
@@ -1685,6 +1688,84 @@ function showLabelled(a, rows, rxs){
   L.push(' Type OPEN and a number to open the whole '+(ns&&!nd?'short':nd&&!ns?'day':'day or short')+'.');
   return show(L);
 }
+/* DIR (TREE): every entry as a DOS-style tree, year > month > day, with that day's
+   shorts under it. Click or tap a year or month to open or close it; click a day to
+   open it. Keys: up/down move, ENTER or right opens, left closes or goes up. */
+const treeOpen=new Set(); let tree=null, treeSeen=false;
+async function showTree(){
+  show(['Reading...']);
+  const days=new Map();
+  for (const [k,t] of await allItems()){ const d=kDay(k), n=days.get(d)||{d, t:null, sh:[]}; if (isShort(k)) n.sh.unshift([k,t]); else n.t=t; days.set(d,n); }
+  lastDir=[];
+  if (!days.size) return show([' C:\\FOURNAL','',' No entries yet. Just start writing.']);
+  const Y=new Map();
+  for (const n of [...days.values()].sort((a,b)=>a.d<b.d?1:-1)){
+    const y=n.d.slice(0,4), m=n.d.slice(0,7);
+    if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(n);
+  }
+  if (!treeSeen){ /* first time: this year, and the month of the open page */
+    treeSeen=true; const c=kDay(cur||today());
+    treeOpen.add(String(new Date().getFullYear())); treeOpen.add(c.slice(0,4)); treeOpen.add(c.slice(0,7));
+    if (![...Y.keys()].some(y=>treeOpen.has(y))){ const [y,M]=[...Y][0]; treeOpen.add(y); treeOpen.add([...M.keys()][0]); }
+  }
+  tree={Y, rows:[], sel:cur}; drawTree();
+}
+function drawTree(){
+  const W=screenCols()-1, R=[], ys=[...tree.Y];
+  const first=t=>{ const l=(t||'').split('\n').map(x=>x.trim()).find(x=>x && !/^──/.test(x) && !/^\[ref\]/.test(x) && !/^\/\w+$/.test(x)); return l||''; };
+  const fit=(pre,txt,dim)=>{ const room=W-pre.length; if (room<2) return ''; if (txt.length>room) txt=txt.slice(0,room-1)+'…'; return dim?'<span class="n">'+htm(txt)+'</span>':htm(txt); };
+  ys.forEach(([y,M],yi)=>{
+    const yl=yi===ys.length-1, p1=yl?'   ':'│  ', ms=[...M], nd=ms.reduce((a,[,ds])=>a+ds.length,0), g=' '+(yl?'└─':'├─'), pre=g+(treeOpen.has(y)?'[-] ':'[+] ')+y;
+    R.push({id:y, up:null, f:1, g, h:pre.slice(g.length)+fit(pre,'  ('+nd+')',1)});
+    if (!treeOpen.has(y)) return;
+    ms.forEach(([m,ds],mi)=>{
+      const ml=mi===ms.length-1, p2=p1+(ml?'   ':'│  ');
+      const g=' '+p1+(ml?'└─':'├─'), pre=g+(treeOpen.has(m)?'[-] ':'[+] ')+new Date(+y,+m.slice(5)-1,1).toLocaleDateString('en-GB',{month:'long'});
+      R.push({id:m, up:y, f:1, g, h:pre.slice(g.length)+fit(pre,'  ('+ds.length+')',1)});
+      if (!treeOpen.has(m)) return;
+      ds.forEach((n,di)=>{
+        const dl=di===ds.length-1, p3=p2+(dl?'   ':'│  ');
+        const g=' '+p2+(dl?'└─ ':'├─ '), pre=g+n.d.slice(8)+' '+kDate(n.d).toLocaleDateString('en-GB',{weekday:'short'})+'  '+(n.d===cur?'► ':'')+(n.t&&STAR_RX.test(n.t)?'* ':'');
+        const ti=titleOf(n.t);
+        R.push({id:n.d, up:m, g, h:pre.slice(g.length)+(n.t ? (ti?fit(pre,ti):fit(pre,first(n.t),1)) : fit(pre,'(no entry, only shorts)',1))});
+        n.sh.forEach(([k,t],si)=>{
+          const g=' '+p3+(si===n.sh.length-1?'└─ ':'├─ '), pre=g+'short '+kTime(k)+'  '+(k===cur?'► ':''), ti=titleOf(t);
+          R.push({id:k, up:n.d, g, h:pre.slice(g.length)+(ti?fit(pre,ti):fit(pre,first(t),1))});
+        });
+      });
+    });
+  });
+  tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
+  const hint=reflow([' Click or tap a year or month to open or close it, and a day to open it. Keys: ↑ ↓ move, ENTER opens, ← closes. DIR /N lists them numbered.'], W);
+  out.innerHTML=' C:\\FOURNAL<div class="tree">'+R.map((r,i)=>'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-i="'+i+'">'+r.g+'<span class="lb">'+r.h+'</span></span>').join('\n')+'</div>\n'+htm(hint.join('\n'));
+  out.hidden=false;
+  const s=out.querySelector('.tr.sel'); if (s) s.scrollIntoView({block:'nearest'});
+}
+const treeOn=()=>tree && mode==='cmd' && !out.hidden && out.querySelector('.tree');
+function treeAct(i, how){
+  const r=tree.rows[i]; if (!r) return; tree.sel=r.id;
+  if (!r.f){ if (how==='open'){ closeCmd(); return openEntry(r.id); } return drawTree(); }
+  if (how==='open') treeOpen.has(r.id)?treeOpen.delete(r.id):treeOpen.add(r.id);
+  else if (how==='in') treeOpen.add(r.id);
+  drawTree();
+}
+function treeKey(e){
+  const R=tree.rows; let i=R.findIndex(r=>r.id===tree.sel), r=R[i];
+  const go=j=>{ j=Math.max(0,Math.min(R.length-1,j)); tree.sel=R[j].id; drawTree(); };
+  if (e.key==='ArrowDown') go(i<0?0:i+1);
+  else if (e.key==='ArrowUp') go(i<0?0:i-1);
+  else if (e.key==='Home') go(0);
+  else if (e.key==='End') go(R.length-1);
+  else if (i<0) { if (e.key!=='Enter') return false; go(0); }
+  else if (e.key==='Enter') treeAct(i,'open');
+  else if (e.key==='ArrowRight') { if (r.f && !treeOpen.has(r.id)) treeAct(i,'in'); else if (r.f) go(i+1); else return false; }
+  else if (e.key==='ArrowLeft') { if (r.f && treeOpen.has(r.id)) { treeOpen.delete(r.id); drawTree(); } else if (r.up) { tree.sel=r.up; drawTree(); } }
+  else return false;
+  e.preventDefault(); return true;
+}
+out.addEventListener('mousedown', e=>{ if (e.target.closest('.tr')) e.preventDefault(); }); /* keep the command line's focus (and no phone keyboard popping up) */
+out.addEventListener('click', e=>{ const r=e.target.closest('.tr'); if (r && treeOn()) treeAct(+r.dataset.i,'open'); });
+document.addEventListener('keydown', e=>{ if (e.target!==ki && mode==='cmd' && !ki.value && treeOn()) treeKey(e); });
 /* every label as a chip, wrapped like a cloud; busier labels get bigger blocks. Click one to search it. */
 async function labelCloud(head){
   show(['Reading...']);
@@ -1873,12 +1954,14 @@ const HELP=['FOURNAL HELP','',
  'It saves by itself. Press ESC for the command line, F1 for this help.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
- '  DIR              List your entries',
+ '  DIR              Your entries as a tree: year, month, day (shorts under their day).',
+ '                   Click or tap to open; arrow keys and ENTER work too',
+ '  DIR /N           The same entries as a numbered list (then OPEN 3)',
  '  SHORTS           List your shorts (separate pieces, many a day)',
  '  FIND words       Search everything: titles, text, #tags (or Ctrl+F)',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
- '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR, FIND or SHORTS)',
+ '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N, FIND or SHORTS)',
  '  YESTERDAY        Open yesterday\'s entry',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
@@ -2118,7 +2201,10 @@ async function run(v){
     if (online && shortsDb===false) L.push('', ' These are kept in this browser for now (encrypted): the site\'s database', ' needs a small update before shorts can sync between devices.');
     return show(L);
   }
-  if (c==='DIR'||c==='LS'){
+  if (c==='DIR'||c==='LS'||c==='TREE'){
+    if (!/^\/?[NW]$/i.test(a)) return showTree();
+  }
+  if (c==='DIR'||c==='LS'||c==='LIST'){
     show(['Reading...']);
     const rows=await list(); let total=0;
     lastDir=rows.map(x=>x[0]);
@@ -2138,7 +2224,7 @@ async function run(v){
       L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
     }
     L.push(sep('└','┴','┘'));
-    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now   * = starred', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing.');
+    L.push('', ' '+rows.length+' entr'+(rows.length===1?'y':'ies')+', '+total+' words.  ► = open now   * = starred', ' Type OPEN and a number (OPEN 2) or a date (OPEN 12-01).', ' Give a day a title with /title while writing. DIR shows them as a tree.');
     return show(L);
   }
   if (c==='CITES'||c==='REFS'||c==='CITATIONS'||c==='PAPERS'){
@@ -2397,7 +2483,7 @@ async function run(v){
     else if ((m=/^(\d{1,2})[-\/.](\d{1,2})$/.exec(a))) k=new Date().getFullYear()+'-'+pad(+m[1])+'-'+pad(+m[2]);
     else if (/^yesterday$/i.test(a)) return run('YESTERDAY');
     else if (/^today$/i.test(a)) return run('TODAY');
-    if (!k) return show(['Usage: OPEN 2026-12-01, OPEN 12-01, or OPEN 2 (a number from DIR).','Type DIR to see your entries.']);
+    if (!k) return show(['Usage: OPEN 2026-12-01, OPEN 12-01, or OPEN 2 (a number from DIR /N).','Type DIR to see your entries.']);
     if (!isShort(k) && (isNaN(kDate(k)) || dayKey(kDate(k))!==k)) return show(['Invalid date.']);
     closeCmd(); return openEntry(k);
   }

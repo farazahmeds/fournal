@@ -57,11 +57,12 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 
 | Command | What it does |
 |---|---|
-| `DIR` | Table of your entries: number, date, day, words and title |
+| `DIR` (`TREE`) | Your entries as a tree: year > month > day, shorts under their day. Click/tap or arrow keys + Enter to open and close years and months, and to open a day |
+| `DIR /N` (`LIST`) | Table of your entries: number, date, day, words and title |
 | `FIND words` / `FIND #label` | Search every entry (titles, text and labels). Every word must appear, in any order. `FIND #work` (or `LABEL work`) shows just the paragraphs labelled `#work`, with their dates. `SEARCH` works too, and **Ctrl+F** opens it |
 | `LABELS` / `TAGS` | List your labels with counts |
 | `TODAY` / `YESTERDAY` | Open that day's entry |
-| `OPEN 12-01` / `OPEN 3` | Open an entry by date or by its number in `DIR`/`FIND` |
+| `OPEN 12-01` / `OPEN 3` | Open an entry by date or by its number in `DIR /N`/`FIND` |
 | `COPY` | Copy the entry to the clipboard |
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE`, `CRT` (soft blue-grey with a faint phosphor glow, like an old monitor) (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
