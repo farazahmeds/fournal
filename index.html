@@ -134,7 +134,7 @@ html.histon .page{display:none}
 #msug .t{display:block;cursor:default;font-size:.8em;margin-top:.15em}
 #out .md{cursor:pointer} #out .tl{display:inline-block;height:.9em;vertical-align:-.05em}
 #out .mline{display:inline-flex;gap:1ch;vertical-align:top} #out .ml{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;flex:none} #out .mline svg{display:block;flex:none;overflow:visible}
-#out .tree.cols{display:flex;align-items:flex-start;padding-left:1ch;overflow:hidden} #out .tc{flex:none;white-space:pre} #out .tc+.tc{padding-left:1ch} #out .tb{overflow-y:scroll;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) #000} #out .tb::-webkit-scrollbar{width:10px;background:#000} #out .tb::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000} #out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm,#out .del{text-decoration:underline;text-underline-offset:.15em} #out .yn,#out .delo{cursor:pointer;color:var(--hi)} #out .yn:hover,#out .delo:hover{text-decoration:underline} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
+#out .tree.cols{display:flex;align-items:flex-start;padding-left:1ch;overflow:hidden} #out .tc{flex:none;white-space:pre} #out .tc+.tc{padding-left:1ch} #out .tb{overflow-y:scroll;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) #000} #out .tb::-webkit-scrollbar{width:10px;background:#000} #out .tb::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000} #out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm,#out .del{text-decoration:underline;text-underline-offset:.15em} #out .yn,#out .delo{cursor:pointer;color:var(--hi)} #out .yn:hover,#out .delo:hover{text-decoration:underline} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000} #out .shl{opacity:.8}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -492,7 +492,11 @@ function localKeys(prefix){
   return out;
 }
 const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
-const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() : ''; };
+/* a top line like "#shared test" (a label followed by plain words) is the page's title, not a label */
+const hashLine = t => { t=t||''; const a=t.search(/\S/); if (a<0 || t[a]!=='#') return null; const s=t.lastIndexOf('\n',a)+1; if (s!==a) return null; let b=t.indexOf('\n',a); if (b<0) b=t.length; const l=t.slice(a,b);
+  if (!/^#[\p{L}\p{N}_-]+ +\S/u.test(l) || !l.replace(/(^|[\s(])#[\p{L}\p{N}_-]+/gu,'').trim()) return null; return {a, b, title:l.slice(1).trim()}; };
+const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); if (m) return m[1].trim(); const h=hashLine(t); return h ? h.title : ''; };
+const noTitle = t => { const h=hashLine(t); return h ? t.slice(0,h.a)+t.slice(h.b) : (t||''); };
 async function loadItems(){
   const m=new Map();
   for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
@@ -904,6 +908,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [29,'#titles, and who last edited a shared page', ['A top line like "#shared test" (a label followed by words) is now the page\'s title,','not a label: DIR and SHARED show "shared test". A line of only labels still labels.','In DIR, a page someone changed through its SHARE EDIT link gets a line under it:','when it was last edited, and by whom, in their colour.']],
  [28,'deleting pages, and UNDELETE', ['In DIR, click a page and [x] appears at its left: click it to delete (phone: hold).','/delete or DEL deletes the page you are on. It asks first (Y/N), goes from all your','devices, and UNDELETE brings it back for 30 days. DEL OTHERS clears every','"Other version of ..." copy at once.']],
  [27,'shared links that end by themselves', ['A PUBLIC link now stops working after 7 days. SHARE PUBLIC 30D picks another time','(12H, 2W, 3M or NEVER work too), SHARE FOR 3D changes it later, and LINKEXPIRY','in CONFIG sets the default. SHARE and SHARED show how long each link has left.']],
  [26,'SHARE: a page by link, and writing together', ['SHARE gives the page you are on a link. SHARE PUBLIC: anyone with it can read the','page. SHARE PRIVATE: only people logged in to Fournal. SHARE EDIT: they can write','in it with you at the same time, and HISTORY shows who wrote what. The page stays','encrypted: its key is only in the link. SHARE OFF ends it. SHARED lists them.']],
@@ -1430,6 +1435,11 @@ const htm=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
 const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|\[ref\] .*|\[mood\] .*)$|([┌┐└┘├┤┬┴┼─│]+)|(?<![\\$\p{L}\p{N}])\$\$([^$\n]+?)\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])([^$\n]*?[^\s$\\])\$(?![\p{N}$])/gmu;
 /* underline markers (__) would read as stray lines, so they are kept as blank cells */
 function segs(v){
+  const h=hashLine(v);
+  if (h) return [[v.slice(0,h.a),''],['#','mk'],[v.slice(h.a+1,h.b),'b'],...segs1(v.slice(h.b))].filter(x=>x[0]);
+  return segs1(v);
+}
+function segs1(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
   const push=(t,c)=>{ if (t) out.push([t,c]); };
   while ((m=MARK.exec(v))){
@@ -2612,10 +2622,22 @@ const Share={
   /* the shared copy as stored: text, the page's kind/date/title, and, only when EDIT, who wrote what */
   body(L, text, auth){
     const o={f:1, text, meta:L.meta||{}};
-    if (L.mode==='edit') { o.auth=rle(auth); o.names={...L.names, [this.me()]:shareName()}; }
+    if (L.mode==='edit') { o.auth=rle(auth); o.names={...L.names, [this.me()]:shareName()}; o.last={b:this.me(), t:Date.now()}; if (L.xo || !L.own) o.xo=1; }
     return o;
   },
-  async doc(L, s){ const o=await this.open(L, s); if (!o || typeof o.text!=='string') return null; return {text:o.text, auth:unrle(o.auth, o.text.length), names:o.names||{}, meta:o.meta||{}}; },
+  async doc(L, s){ const o=await this.open(L, s); if (!o || typeof o.text!=='string') return null; return {text:o.text, auth:unrle(o.auth, o.text.length), names:o.names||{}, meta:o.meta||{}, last:o.last||null, xo:!!o.xo}; },
+  /* the owner's DIR shows who last changed a page, once someone else has changed it through the link */
+  noteLast(k, d, names){
+    if (!k || !d || !d.xo || !d.last || !d.last.b) return;
+    const b=String(d.last.b), mine=b===this.me(), o=ls.get('shlast:'+k);
+    if (o && o.t>=d.last.t) return;
+    ls.set('shlast:'+k, {b, t:d.last.t, n:mine ? '' : String((names||d.names||{})[b]||'someone'), me:mine?1:0});
+  },
+  lastLine(k){
+    const o=ls.get('shlast:'+k); if (!o || !o.t) return null;
+    const d=new Date(o.t), today=dayKey(d)===dayKey(new Date());
+    return {text:'edited '+(today?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' ')+hm(o.t)+' by '+(o.me?'you':o.n), color:this.color(o.b)};
+  },
   me(){ try { if (typeof authorId==='function') { const b=authorId(); if (b) return String(b); } } catch(e){} return this.bid || 'me'; },
   color(b){ try { if (typeof authorColor==='function') return authorColor(b); } catch(e){} return chipColor(String(b||'')); },
   metaOf(k, text){ return {kind:isScratch(k)?'scratch':isShort(k)?'short':'day', day:isScratch(k)?'':kDay(k), time:kTime(k), title:isScratch(k) ? Scratch.name(k, text) : titleOf(text)}; },
@@ -2681,6 +2703,7 @@ const Share={
       try {
         const {data:r}=await sb.rpc('share_open', {p_id:s.id}); if (!r || !r.body) continue;
         const L0={id:s.id, key:await this.keyOf(s.raw)}, remote=await this.doc(L0, r.body); if (!remote) continue;
+        this.noteLast(k, remote);
         const b=ls.get('shb:'+s.id); if (b && b.ver===r.ver) continue;
         const e=await getEntry(k), own=(e&&e.text)||'';
         const m=await this.reconcile(s, own, e&&e.t, remote, r);
@@ -2715,7 +2738,7 @@ const Share={
       if (this.L!==L) return;
       if (!r) { this.mine.delete(k); this.L=null; return; }
       const remote=await this.doc(L, r.body) || noAuth('');
-      Object.assign(L.names, remote.names); L.mode=r.mode; s.mode=r.mode;
+      Object.assign(L.names, remote.names); L.mode=r.mode; s.mode=r.mode; L.xo=remote.xo; this.noteLast(k, remote, L.names);
       const m=await this.reconcile(s, ta.value, lastEdit, remote, r);
       if (this.L!==L || cur!==k) return;
       L.base=remote; L.ver=r.ver; L.ready=true;
@@ -2752,7 +2775,7 @@ const Share={
           const {data:r,error}=await sb.rpc('share_save', {p_id:L.id, p_ver:L.ver, p_body:await this.seal(L, this.body(L, text, auth))});
           if (error) throw error;
           if (L!==this.L) return;
-          if (r && r.ok) { L.ver=r.ver; L.base={text, auth}; L.fail=0; this.keepBase(L); this.ping(L); if (!L.own && L.k===cur) status('SAVED '+hm(Date.now())); if (r.mode && r.mode!==L.mode) this.modeIs(L, r.mode); }
+          if (r && r.ok) { L.ver=r.ver; L.base={text, auth}; L.fail=0; if (L.mode==='edit' && !L.own) L.xo=true; if (L.own && L.xo && L.mode==='edit') this.noteLast(L.k, {xo:1, last:{b:this.me(), t:Date.now()}}); this.keepBase(L); this.ping(L); if (!L.own && L.k===cur) status('SAVED '+hm(Date.now())); if (r.mode && r.mode!==L.mode) this.modeIs(L, r.mode); }
           else if (r && r.ver!=null) { await this.absorb(L, r.body, r.ver, r.mode); L.again=true; }
           else if (r && r.err==='gone') return this.gone(L);
           else if (r && r.err==='mode') { this.modeIs(L, r.mode||'private'); break; }
@@ -2766,6 +2789,7 @@ const Share={
   async absorb(L, body, ver, mode){
     const remote=await this.doc(L, body); if (!remote || L!==this.L) return;
     Object.assign(L.names, remote.names); if (!L.own) L.meta=remote.meta||L.meta;
+    if (remote.xo) L.xo=true; if (L.own) this.noteLast(L.k, remote, L.names);
     if (mode && mode!==L.mode) this.modeIs(L, mode);
     const old=L.base;
     if (L.k===cur) {
@@ -2982,7 +3006,7 @@ const Share={
     await flush();
     const ec=dur || (mode==='public' ? expDefault() : 'NEVER'), expires_at=expAt(ec);
     const id=b64u(rand(16)), raw=b64u(rand(32)), k=cur, text=ta.value;
-    const L0={id, key:await this.keyOf(raw), mode, names:{}, meta:this.metaOf(k, text)};
+    const L0={id, key:await this.keyOf(raw), mode, own:true, names:{}, meta:this.metaOf(k, text)};
     const auth=new Array(text.length).fill(this.me());
     const {error}=await sb.from('shares').insert({id, owner:uid, mode, body:await this.seal(L0, this.body(L0, text, auth)), okey:await enc(JSON.stringify({k, raw})), ...(expires_at ? {expires_at} : {})});
     if (error) { if (noTable(error)) { this.db=false; return this.cmd(''); } if (/expires_at/.test(error.message||'')) return this.needSql(); return showW(['Could not share the page: '+(error.message||'error')]); }
@@ -3655,10 +3679,11 @@ function drawTree(){
     for (const x of list){ const d=kDay(x[0]), y=d.slice(0,4), m=d.slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
     return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder(p+y+'-'+m, mon(y,m), xs.map(leaf))); return folder(p+y, y, ms, {n:ms.reduce((a,x)=>a+x.n,0)}); });
   };
-  const dayLeaf=([k,t])=>({id:k, text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t)]});
-  const shortLeaf=([k,t])=>({id:k, drag:1, text:t, parts:[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(t)]});
-  const shortLeafF=([k,t])=>({id:k, drag:1, text:t, parts:[[kDate(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+kTime(k)+'  '+mark(k),0], label(t)]});
-  const xLeaf=([k,t])=>({id:k, drag:1, text:t, parts:[[mark(k)+Scratch.name(k,t),0]]});
+  const sub=k=>{ try { return Share.lastLine(k); } catch(e){ return null; } };
+  const dayLeaf=([k,t])=>({id:k, sub:sub(k), text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t)]});
+  const shortLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(t)]});
+  const shortLeafF=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[kDate(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+kTime(k)+'  '+mark(k),0], label(t)]});
+  const xLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[mark(k)+Scratch.name(k,t),0]]});
   const withFolders=(c,list,loose,leafF)=>{
     const fs=Folders.list(c).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(leafF), {fold:{c, id:f.id}}));
     return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'page', parts:[['[+] new '+(c==='S'?'short':'scratch'),1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
@@ -3677,7 +3702,7 @@ function drawTree(){
       let acts=[], lead=[];
       if (n.fold && n.id===tree.sel && !tree.moving) { parts.pop(); acts=[['  ',1],['rename',1,'ren'],['  ',1],['[x] remove',1,'rm']]; }
       else if (!n.f && !n.act && n.id===tree.sel && (!touch || tree.moving===n.id)) { lead=[['[x]',1,'del'],[' ',0]]; if (n.drag) acts=[['  ',1],['rename',1,'ren']]; }
-      L.push({...n, parts, acts, lead, up, col, g:pre+(last?'└─':'├─')+(n.f?'':' ')});
+      L.push({...n, parts, acts, lead, up, col, g:pre+(last?'└─':'├─')+(n.f?'':' '), g2:pre+(last?'   ':'│  ')});
       if (o) flat(n.kids, pre+(last?'  ':'│ '), n.id, col, L);
     });
     return L;
@@ -3704,13 +3729,15 @@ function drawTree(){
     const put=parts=>{ for (const [t,dim,cls,raw] of parts){ if (room<=0) break; if (raw) { h+=dim?'<span class="n">'+t+'</span>':t; room--; continue; } let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; } };
     put(r.lead||[]); put(r.parts); room+=keep; put(acts);
     const i=R.push(r)-1;
-    return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-c="'+r.col+'" data-i="'+i+'"'+(r.drag&&!touch?' draggable="true"':'')+'>'+r.g+'<span class="lb">'+h+'</span></span>', n:w-room};
+    /* under a page someone else changed through its share link: when, and by whom, in their colour */
+    let s2=''; if (r.sub && !r.f) { const sw=w-r.g2.length; let x=r.sub.text; if (x.length>sw) x=x.slice(0,Math.max(0,sw-1))+'…'; s2='\n'+r.g2+'<span class="shl" style="color:'+r.sub.color+'">'+htm(x)+'</span>'; }
+    return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-c="'+r.col+'" data-i="'+i+'"'+(r.drag&&!touch?' draggable="true"':'')+'>'+r.g+'<span class="lb">'+h+'</span>'+s2+'</span>', n:w-room};
   };
   const block=trees.map(([h,L],c)=>[{h:'<span class="hd" data-c="'+c+'">'+h+'</span>', n:h.length}, ...L.map(r=>cell(r,wd[c]))]);
   /* side by side, each tree scrolls on its own; its scroll bar is the line between the trees */
   let lines=[], treeHtml='';
   if (side) treeHtml='<div class="tree cols">'+block.map((b,c)=>'<div class="tc" style="width:'+(wd[c]+(c<2?GAP-2:2))+'ch">'+b[0].h+'\n<div class="tb">'+b.slice(1).map(x=>x.h).join('\n')+'</div></div>').join('')+'</div>';
-  else { block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); }); treeHtml='<div class="tree">'+lines.join('\n')+'</div>'; }
+  else { block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h.replace(/\n/g,'\n '))); }); treeHtml='<div class="tree">'+lines.join('\n')+'</div>'; }
   tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
   const mv=tree.moving && R.find(r=>r.id===tree.moving), plain=r=>r.parts.filter(x=>!x[3]&&!x[2]).map(x=>x[0]).join('');
   const sr=R.find(r=>r.id===tree.sel), nOther=sr && sr.text && isOther(sr.text) ? [...tree.shorts, ...tree.xs].filter(([,t])=>isOther(t)).length : 0;
@@ -3844,7 +3871,7 @@ document.addEventListener('keydown', e=>{ if (e.target!==ki && mode==='cmd' && !
 async function labelCloud(head){
   show(['Reading...']);
   const n=new Map();
-  for (const [,t] of await allItems()) for (const m of t.matchAll(TAG_RX)) { const g=m[2].toLowerCase(); n.set(g,(n.get(g)||0)+1); }
+  for (const [,t] of await allItems()) for (const m of noTitle(t).matchAll(TAG_RX)) { const g=m[2].toLowerCase(); n.set(g,(n.get(g)||0)+1); }
   const rows=[...n].sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1));
   const top=head ? htm(head.join('\n'))+'\n\n' : '';
   if (!rows.length) { out.innerHTML=top+htm(' No labels yet. Type #work in an entry, or /label work while writing.'); out.hidden=false; return; }
@@ -4188,6 +4215,7 @@ const HELP=['FOURNAL HELP','',
  '                   KEEP adds the answer to your entry, ESC drops it',
  '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
+ '  #my title        A top line of a label and words is the title, too',
  '  After 30 quiet minutes, a ── time ── line marks where you pick up again.',
  '  Type / and the bottom bar shows the matches. ENTER runs one.','',
  'Everything saves by itself as you type.'];
@@ -4329,7 +4357,7 @@ async function moodDays(){
     if (!o) days.set(d, o={m:[], w:0, tags:new Set(), k});
     o.w+=words(t); if (ms.length && !o.m.length) o.k=k;
     for (const w of ms) if (!o.m.includes(w)) o.m.push(w);
-    for (const x of t.matchAll(TAG_RX)) { const g=x[2].toLowerCase(); if (g!=='#star') o.tags.add(g); }
+    for (const x of noTitle(t).matchAll(TAG_RX)) { const g=x[2].toLowerCase(); if (g!=='#star') o.tags.add(g); }
   }
   for (const o of days.values()){
     const fc=new Map(); let pos=0, neg=0;
@@ -4882,7 +4910,7 @@ async function runCmd(v){
     const best=[...byM].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?1:-1))[0];
     const wd=new Array(7).fill(0); for (const [k] of all) wd[(kDate(k).getDay()+6)%7]++;
     const WD=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'], bw=wd.indexOf(Math.max(...wd));
-    const tags=new Map(); for (const [,t] of all) for (const m of t.matchAll(/(?:^|[\s(])(#[\p{L}\p{N}_-]+)/gmu)) { const x=m[1].toLowerCase(); if (x!=='#star') tags.set(x,(tags.get(x)||0)+1); }
+    const tags=new Map(); for (const [,t] of all) for (const m of noTitle(t).matchAll(/(?:^|[\s(])(#[\p{L}\p{N}_-]+)/gmu)) { const x=m[1].toLowerCase(); if (x!=='#star') tags.set(x,(tags.get(x)||0)+1); }
     const top=[...tags].sort((a,b)=>b[1]-a[1]).slice(0,3);
     const nice=k=>kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
     const mName=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
