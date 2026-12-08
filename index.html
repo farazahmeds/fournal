@@ -12,7 +12,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Fournal">
 <link rel="preload" href="fonts/WebPlus_IBM_VGA_8x16.woff" as="font" type="font/woff" crossorigin>
+<script>/* a shared page's link: keep the login screen hidden while the page opens */ if (/^#p\//.test(location.hash)) document.documentElement.classList.add('opening');</script>
 <style>
+html.opening #boot{visibility:hidden}
 /* Px437/WebPlus IBM VGA 8x16 from the Ultimate Oldschool PC Font Pack by VileR (int10h.org), CC BY-SA 4.0 */
 @font-face{font-family:'IBM VGA';src:url(fonts/WebPlus_IBM_VGA_8x16.woff) format('woff');font-display:swap}
 /* VOICE: a quiet machine that exists only for writing
@@ -723,8 +725,10 @@ function offPwHint(){
 }
 ready.then(async()=>{
   Share.parse();
-  if (await resume()) return;
-  if (await Share.guest()) return;
+  try {
+    if (await resume()) return;
+    if (await Share.guest()) return;
+  } finally { document.documentElement.classList.remove('opening'); }
   greet();
   /* a lock that loaded a newer version: show the lock message and saver as before */
   let m=null; try { m=sessionStorage.getItem('fournal:relock'); sessionStorage.removeItem('fournal:relock'); } catch(e){}
