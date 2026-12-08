@@ -76,6 +76,14 @@ html.cfgon #shend,html.cfgon #behind{display:none}
 #mir .mx>.ms{color:transparent;text-shadow:none}
 #mir .mr{position:absolute;left:0;top:50%;white-space:nowrap;transform:translateY(-50%);transform-origin:0 50%}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
+/* pictures: 10 rows tall, big square pixels; the marker's cells stay blank under them */
+#mir .pic>.ps{color:transparent;text-shadow:none}
+.pimg{height:10em;max-width:100%;object-fit:contain;object-position:left top;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:top}
+#mir .pimg,#mir .pnone{position:absolute}
+#mir .pic.sel .pimg{outline:2px solid var(--hi);outline-offset:2px}
+#mir .pic.fd .pimg{opacity:.35}
+.pnone{display:inline-flex;align-items:center;justify-content:center;width:min(100%,16em);border:1px dashed var(--dim);color:var(--dim);font-size:.75em;height:13.334em;vertical-align:top}
+#htext .ha .pimg{outline:3px solid var(--ac);outline-offset:-3px} #htext .hd .pimg{opacity:.35}
 #out .n{color:var(--dim)}
 #mir .rc{position:relative;display:inline-block;width:0;height:1.15em;vertical-align:top}
 #mir .rc::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--rc)}
@@ -184,6 +192,7 @@ html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:cal
   #printv .b{color:#000;font-weight:bold} #printv .i{font-style:italic} #printv .mk{color:#888}
   #printv .s{text-decoration:line-through} #printv .u{text-decoration:underline;text-underline-offset:.15em}
   #printv .tag{color:#000} #printv .bx{display:inline-block;transform:scaleY(1.2)}
+  #printv .pimg{height:12em;break-inside:avoid} #printv .pnone{height:20em;color:#777;border-color:#999}
   @page{margin:16mm 18mm}
 }
 </style>
@@ -226,7 +235,7 @@ const pad = n => String(n).padStart(2,'0');
 const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today = () => dayKey(new Date());
 const hm = t => { const d=new Date(t); return pad(d.getHours())+':'+pad(d.getMinutes()); };
-const words = s => (String(s||'').replace(/^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
+const words = s => (String(s||'').replace(/^\[img [A-Za-z0-9_-]{12}\]$|\u2800/gm,'').replace(/^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
 /* a short's key is s + the moment it was started: s2026-12-04T185512 */
 const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
@@ -508,7 +517,7 @@ async function loadItems(){
     if ((data||[]).length<1000) for (const k of here.keys()) if (!inShorts(k)) goneHere(k, have); /* 1000 = the server's most rows at once */
   } catch(e){} }
   if (online && shortsDb!==false) { try {
-    const {data,error} = await sb.from('shorts').select('id,body').not('id','like','v%');
+    const {data,error} = await sb.from('shorts').select('id,body').not('id','like','v%').not('id','like','i%');
     if (error) { if (noTable(error)) shortsDb=false; }
     else {
       shortsDb=true; const have=new Set();
@@ -580,6 +589,7 @@ function syncPending(){
       if (l && l.push) { try { const ts=await cloudPut(k, l.text); if (ts) cacheFlag(k, {p:0, s:ts}); } catch(e){ break; } }
     }
     await Ver.syncPending();
+    await Img.syncPending();
   })().finally(()=>{ syncing=null; }));
 }
 let reconnecting=false;
@@ -908,6 +918,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [31,'pictures, tiny on purpose', ['Paste a picture with Ctrl+V, drop a picture file on the page, or type /image.','It is shrunk to fit 320x200, like the old VGA screen, and squeezed to 4 KB or less,','then drawn with big square pixels. It is encrypted like your words and goes to your','other devices, shared pages, PDFs, prints, HISTORY and FOURNAL_OUT. BACKSPACE','after a picture selects it; press it again to remove it.']],
  [30,'COLAB: pages you keep writing together', ['SHARE COLAB gives a page a link that never expires. Whoever opens it while logged','in joins: the page sits in their DIR (under "shared with you") and they can change','it. SHARED lists every link you have made: click one to see who joined, REMOVE','someone, or stop sharing. Collaborators leave with [x] in DIR or SHARED n LEAVE.']],
  [29,'#titles, and who last edited a shared page', ['A top line like "#shared test" (a label followed by words) is now the page\'s title,','not a label: DIR and SHARED show "shared test". A line of only labels still labels.','In DIR, a page someone changed through its SHARE EDIT link gets a line under it:','when it was last edited, and by whom, in their colour.']],
  [28,'deleting pages, and UNDELETE', ['In DIR, click a page and [x] appears at its left: click it to delete (phone: hold).','/delete or DEL deletes the page you are on. It asks first (Y/N), goes from all your','devices, and UNDELETE brings it back for 30 days. DEL OTHERS clears every','"Other version of ..." copy at once.']],
@@ -1248,9 +1259,17 @@ async function makePdf(text, head, dark){
   const rgb=h=>{ h=h.replace('#',''); if (h.length===3) h=h.replace(/./g,'$&$&'); return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' '); };
   const C = dark ? {bg:'0 0 0', fg:rgb(css('--fg')||'#aaa'), hi:rgb(css('--hi')||'#fff'), dim:rgb(css('--dim')||'#555'), chipText:'0 0 0'}
                  : {bg:null, fg:'0.07 0.07 0.07', hi:'0 0 0', dim:'0.55 0.55 0.55', chipText:'0 0 0'};
+  /* pictures: each marker line becomes one cell \uE000 (n = which picture), its blank rows stay;
+     the picture is drawn over them as a JPEG, which PDF can hold as it is */
+  const pics=[];
+  text=String(text).replace(PIC_BLOCK, (m, h, fill)=>{ pics.push(h); return '\uE000'+fill; });
+  const picImgs=await Promise.all(pics.map(async h=>{ const d=Img.mem.get(h) || await Img.load(h); if (!d) return null;
+    try { const im=new Image(); im.src=d; await im.decode(); const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+      const cx=cv.getContext('2d'); cx.fillStyle=dark?'#000':'#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
+      const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); return {w:cv.width, h:cv.height, data:new Uint8Array(await b.arrayBuffer())}; } catch(e){ return null; } }));
   /* the text as styled cells: [char, style] */
   const cells=[];
-  for (const [t,c] of segs(String(text).replace(/\t/g,'    '))){
+  for (const [t,c] of segs(text.replace(/\t/g,'    '))){
     if (c==='um' || (c==='mk' && /^(\*\*|\*|~~)$/.test(t))) continue;
     for (const ch of t) cells.push([ch, c]);
   }
@@ -1267,7 +1286,10 @@ async function makePdf(text, head, dark){
   const hex=s=>{ let h=''; for (const ch of s){ const g=gid(ch); used.set(g, ch); h+=g.toString(16).padStart(4,'0'); } return h; };
   const f2=x=>(+x).toFixed(2);
   const body=head ? ROWS-2 : ROWS, pages=[];
-  for (let i=0;i<Math.max(1,rows.length);i+=body) pages.push(rows.slice(i,i+body));
+  { let pg=[]; /* a page break never cuts a picture: it moves to the next page whole */
+    for (const r of rows){ if (pg.length && (pg.length>=body || (r[0] && r[0][0]==='\uE000' && pg.length+PIC_ROWS>body))) { pages.push(pg); pg=[]; } pg.push(r); }
+    pages.push(pg); }
+  let picN=0; const picUse=[];
   const streams=pages.map(pg=>{
     let s=''; if (C.bg) s+=C.bg+' rg 0 0 '+f2(PW)+' '+f2(PH)+' re f\n';
     const text1=(x,y,str,col,st)=>{
@@ -1281,6 +1303,11 @@ async function makePdf(text, head, dark){
     let y=TOP;
     if (head) { text1(MX+(COLS-[...head].length)*CW, y, head, C.dim); y-=LH*2; }
     for (const r of pg){
+      if (r[0] && r[0][0]==='\uE000') { const im=picImgs[picN++]; /* fitted in 10 rows and the page's width */
+        if (im) { const sc=Math.min(PIC_ROWS*LH/im.h, COLS*CW/im.w), w=im.w*sc, h=im.h*sc, n=picUse.push(im)-1;
+          s+='q '+f2(w)+' 0 0 '+f2(h)+' '+f2(MX)+' '+f2(y+FS*0.8-h)+' cm /Im'+n+' Do Q\n'; }
+        y-=LH; continue; }
+      if (r.length===1 && r[0][0]===PIC_FILL) { y-=LH; continue; }
       let x=MX, i=0;
       while (i<r.length){ let j=i; while (j<r.length && r[j][1]===r[i][1]) j++;
         const str=r.slice(i,j).map(c=>c[0]).join(''), st=r[i][1];
@@ -1309,9 +1336,10 @@ async function makePdf(text, head, dark){
   objs[7]=[ '<</Length '+enc.encode(cmap).length+'>>', enc.encode(cmap) ];
   for (let i=0;i<pages.length;i++){
     const z=await zpipe(enc.encode(streams[i]), new CompressionStream('deflate'));
-    objs[pageIds[i]]='<</Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(PW)+' '+f2(PH)+'] /Resources <</Font <</F1 3 0 R>>>> /Contents '+(pageIds[i]+1)+' 0 R>>';
+    objs[pageIds[i]]='<</Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(PW)+' '+f2(PH)+'] /Resources <</Font <</F1 3 0 R>>'+(picUse.length ? ' /XObject <<'+picUse.map((_,n)=>'/Im'+n+' '+(8+pages.length*2+n)+' 0 R').join(' ')+'>>' : '')+'>> /Contents '+(pageIds[i]+1)+' 0 R>>';
     objs[pageIds[i]+1]=[ '<</Length '+z.length+' /Filter /FlateDecode>>', z ];
   }
+  picUse.forEach((im,n)=>{ objs[8+pages.length*2+n]=[ '<</Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Interpolate false /Filter /DCTDecode /Length '+im.data.length+'>>', im.data ]; });
   let len=0; const put=x=>{ const b=typeof x==='string'?enc.encode(x):x; parts.push(b); len+=b.length; };
   put('%PDF-1.4\n'); put(new Uint8Array([37,226,227,207,211,10]));
   for (let i=1;i<objs.length;i++){
@@ -1332,6 +1360,7 @@ async function exportPage(c, a){
   if (how==='txt'||how==='text') { saveFile(P.base+'.txt', c.text, 'text/plain'); return c.status('SAVED '+P.base.toUpperCase()+'.TXT'); }
   if (how===FPAGE||how==='page') {
     const j={fournal:1, type:'page', kind:P.kind, key:c.key, name:c.name, title:titleOf(c.text)||'', written:P.written, exported:new Date().toISOString(), text:c.text};
+    const img=await Img.pack(c.text); if (Object.keys(img).length) j.img=img; /* its pictures, as small data: URLs */
     saveFile(P.base+'.'+FPAGE, JSON.stringify(j,null,1), 'application/json'); return c.status('SAVED '+P.base.toUpperCase()+'.'+FPAGE.toUpperCase());
   }
   if (/^pdf( dark)?$|^dark pdf$/.test(how)) {
@@ -1360,7 +1389,7 @@ async function uploadPage(c){
   let t=await f.text();
   if (/^\s*\{/.test(t)) {
     let j=null; try { j=JSON.parse(t); } catch(e){}
-    if (j && j.fournal && j.type==='page' && typeof j.text==='string') t=j.text;
+    if (j && j.fournal && j.type==='page' && typeof j.text==='string') { t=j.text; if (j.img) await Img.adopt(j.img, true); }
     else if (j && j.fournal) return c.show(['That Fournal file holds more than one page. /upload takes a .txt or .'+FPAGE+' file.']);
   }
   if (/^\s*==== (\d{4}-\d\d-\d\d|s\d{4}-\d\d-\d\dT\d{6}|x[0-9a-z]+-\S*) \(.*\) ====\n/.test(t)) return c.show(['That looks like a whole-journal EXPORT file.','','Press ESC and type IMPORT to bring it back as days. /upload is for one page.']);
@@ -1373,7 +1402,9 @@ async function uploadPage(c){
 Scratch
   .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+')', run:exportPage})
   .use('upload', {all:true, help:'put a .txt or .'+FPAGE+' file in here', run:uploadPage})
-  .use('print', {all:true, help:'print this page (the print window opens)', run:c=>printPage(c.key)});
+  .use('print', {all:true, help:'print this page (the print window opens)', run:c=>printPage(c.key)})
+  .use('image', {all:true, help:'add a picture (or paste one with Ctrl+V, or drop a file)', run:c=>picPick(c)})
+  .use('photo', {all:true, help:'add a picture (same as /image)', run:c=>picPick(c)});
 /* /print (and Ctrl+P while a page is open): only the page goes to paper, in the
    VGA font, black on white, with the same top line as the PDF. The browser's
    own print window opens, so paper, margins, scale or "Save as PDF" are chosen there. */
@@ -1387,7 +1418,7 @@ function printFill(k){
     h += c ? '<span class="'+c+'"'+(/\btag\b/.test(c) ? ' style="background:'+chipColor(t)+'"' : '')+'>'+htm(t)+'</span>' : htm(t);
   }
   pv.innerHTML='<table><thead><tr><td class="ph">'+(head ? htm(head) : '')+'</td></tr></thead><tbody><tr><td><div class="pb">'+h+'</div></td></tr></tbody></table>';
-  pv.classList.toggle('nohead', !head);
+  pv.classList.toggle('nohead', !head); picHtml(pv.querySelector('.pb'));
   return true;
 }
 async function printPage(k){ await flush(); printFill(k); ta.focus(); setTimeout(()=>window.print(), 50); }
@@ -1475,6 +1506,8 @@ function paint(){
     }
     parts=outp;
   }
+  const PB=picBlocks(v); if (PB.length) parts=picSplit(parts, PB);
+  const picN=new Map(), selA=ta.selectionStart, selB=ta.selectionEnd;
   const emit=(t,c)=>{
     if (!done && p>=off && p<off+t.length){
       const k=p-off, ch=t[k]; add(t.slice(0,k),c);
@@ -1483,7 +1516,14 @@ function paint(){
     } else add(t,c);
     off+=t.length;
   };
-  for (const [t,c] of parts){
+  for (const P of parts){
+    const [t,c]=P;
+    if (P.b) { /* a picture: its text kept as blank cells, the picture laid over them */
+      const n=picN.get(P.b.h)||0; picN.set(P.b.h, n+1); if (!done && p>=off && p<off+t.length) done=true;
+      const e=document.createElement('span'), s=document.createElement('span');
+      e.className='pic'+(c?' '+c:'')+(selA<=P.b.s && selB>=P.b.e && selA!==selB ? ' sel' : ''); s.className='ps'; s.textContent=t;
+      e.append(picEl(P.b.h, n), s); frag.append(e); off+=t.length; continue;
+    }
     if (/\btag\b/.test(c||'') && (t[0]==='#' || !tagNow)) tagNow=t;
     if (/\bmath\b/.test(c||'')) {
       /* a formula shows as maths, until the cursor is in it or right beside it */
@@ -1537,6 +1577,265 @@ function fitMath(){
   }
 }
 if (document.fonts) document.fonts.addEventListener('loadingdone', ()=>repaint());
+
+/* ---------- pictures: paste (Ctrl+V), drop a file, or /image ----------
+   A picture is made small on purpose: it is fitted into 320x200 (the VGA
+   graphics screen) and saved as WebP (JPEG where the browser cannot make
+   WebP), its quality lowered step by step until it is at most 4 KB. On screen
+   it is drawn with big square pixels, like an old PC.
+   The text keeps only a short marker line, [img <id>], followed by blank
+   cells (U+2800, one per line) that hold the picture's 10 rows of space, so
+   the text, the cursor and the lines below stay where they are. There is
+   always a line before and after a picture for the cursor. The cursor
+   steps over a picture; BACKSPACE after it (or DELETE before it) selects it,
+   a second press removes it, and Ctrl+Z brings it back.
+   The picture itself (a data: URL) is kept apart from the text, named by its
+   SHA-256 (the id), encrypted with the journal key like everything else:
+   in IndexedDB on this device (key i:<uid>:<id>) and, for accounts, as a row
+   of the shorts table with id 'i'+<id> and 0 words, so no new SQL. Because
+   the text only holds the id, HISTORY, UNDELETE, copy and paste between pages
+   all keep working without copying the picture. A shared page carries its
+   pictures inside its own body (sealed with the page's key), and .fpage and
+   FOURNAL_OUT files carry theirs too. */
+const PIC_ROWS=10, PIC_W=320, PIC_H=200, PIC_MAX=4096, PIC_FILL='⠀';
+const PIC_MARK=/\[img ([A-Za-z0-9_-]{12})\]/, PIC_MARKS=/\[img ([A-Za-z0-9_-]{12})\]/g;
+const PIC_BLOCK=/^\[img ([A-Za-z0-9_-]{12})\]((?:\n⠀)*)$/gm;
+const PIC_DATA=/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/;
+const picText = h => '[img '+h+']'+('\n'+PIC_FILL).repeat(PIC_ROWS-1);
+const picIds = t => [...new Set([...String(t||'').matchAll(PIC_MARKS)].map(m=>m[1]))];
+/* the text without its pictures (for counting words, FIND, the AI) */
+const noPic = t => String(t||'').replace(PIC_BLOCK, '').replace(/⠀/g, '');
+function picBlocks(v){ const B=[]; if (!v.includes('[img ')) return B; PIC_BLOCK.lastIndex=0; let m; while ((m=PIC_BLOCK.exec(v))) B.push({s:m.index, e:m.index+m[0].length, h:m[1]}); return B; }
+/* the picture the cursor (or a selection's end) is inside: s < p <= e */
+const picAt = (v, p) => picBlocks(v).find(b=>p>b.s && p<=b.e) || null;
+/* keep each picture whole: its marker alone on a line with all its rows after
+   it, a line before and after it, and no stray blank cells anywhere else */
+function picFix(v){
+  if (!v.includes('[img ') && !v.includes(PIC_FILL)) return v;
+  const L=v.split('\n'), out=[];
+  for (let i=0;i<L.length;i++){
+    let l=L[i]; const m=PIC_MARK.exec(l);
+    if (m) {
+      const pre=l.slice(0,m.index).replace(/⠀/g,''), post=l.slice(m.index+m[0].length).replace(/⠀/g,'');
+      if (pre || !out.length) out.push(pre);
+      out.push(m[0]); for (let k=1;k<PIC_ROWS;k++) out.push(PIC_FILL);
+      while (i+1<L.length && L[i+1]===PIC_FILL) i++;
+      if (post) { L.splice(i+1, 0, post); }
+      else if (i+1>=L.length || PIC_MARK.test(L[i+1])) out.push(''); /* a free line after it, so the cursor has somewhere to be */
+      continue;
+    }
+    if (l.includes(PIC_FILL)) { l=l.replace(/⠀/g,''); if (!l) continue; }
+    out.push(l);
+  }
+  return out.join('\n');
+}
+const sha12 = async s => b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s)))).slice(0,12);
+const Img={
+  mem:new Map(), tried:new Map(), els:new Map(),
+  ik(h){ return 'i:'+(uid||'local')+':'+h; },
+  cloud(){ return !localMode && online && !!sb && !!uid && shortsDb!==false; },
+  ok(d){ return typeof d==='string' && d.length<PIC_MAX*2 && PIC_DATA.test(d); },
+  /* now, from memory; starts loading it if it is not here yet */
+  get(h){ const d=this.mem.get(h); if (d) return d; if (!this.tried.has(h)) this.load(h).then(x=>{ if (x) repaint(); }); return null; },
+  missing(h){ const t=this.tried.get(h); return t && t.done && !this.mem.has(h); },
+  load(h){
+    if (this.mem.has(h)) return Promise.resolve(this.mem.get(h));
+    const t=this.tried.get(h); if (t && (!t.done || Date.now()-t.at<20000)) return t.p;
+    const o={done:false, at:Date.now()};
+    o.p=(async()=>{
+      let d=null;
+      try { const c=await kv('get', this.ik(h)); if (c) d=await dec(c); } catch(e){}
+      if (!this.ok(d) && this.cloud()) {
+        try { const {data}=await sb.from('shorts').select('body').eq('id','i'+h).maybeSingle(); if (data && data.body) { d=await dec(data.body); if (this.ok(d)) this.keep(h, d); } } catch(e){}
+      }
+      if (this.ok(d)) this.mem.set(h, d); else d=null;
+      o.done=true; o.at=Date.now(); return d;
+    })();
+    this.tried.set(h, o); return o.p;
+  },
+  async keep(h, d){ if (!DEK) return; try { await kv('put', this.ik(h), await enc(d)); } catch(e){} },
+  pend(h, on){ const p=ls.get('ipend')||{}; if (on) p[h]=1; else delete p[h]; ls.set('ipend', p); },
+  async up(h, d){
+    if (localMode || !uid) return;
+    if (!this.cloud()) { this.pend(h, 1); return; }
+    try {
+      const at=new Date().toISOString();
+      const {error}=await sb.from('shorts').upsert({user_id:uid, id:'i'+h, body:await enc(d), words:0, created_at:at, updated_at:at});
+      if (error) { if (noTable(error)) shortsDb=false; throw error; }
+      this.pend(h, 0);
+    } catch(e){ this.pend(h, 1); }
+  },
+  async syncPending(){ for (const h of Object.keys(ls.get('ipend')||{})) { if (!this.cloud()) return; const d=await this.load(h); if (d) await this.up(h, d); else this.pend(h, 0); } },
+  /* a new picture: kept here, and sent to the cloud (later, if offline) */
+  async add(d){
+    const h=await sha12(d); const had=this.mem.has(h);
+    this.mem.set(h, d); this.tried.delete(h);
+    if (!had && DEK) { await this.keep(h, d); this.up(h, d).catch(()=>{}); }
+    return h;
+  },
+  /* pictures that came with a shared page or a file: {id: data}; each is checked against its id */
+  async adopt(map, store){
+    if (!map || typeof map!=='object') return 0; let n=0;
+    for (const [h,d] of Object.entries(map)) {
+      if (!/^[A-Za-z0-9_-]{12}$/.test(h) || !this.ok(d)) continue;
+      if (this.mem.get(h)===d && !store) continue;
+      if (await sha12(d)!==h) continue;
+      const had=this.mem.has(h); this.mem.set(h, d); n++;
+      if (store && DEK && !had) { const old=await kv('get', this.ik(h)).catch(()=>null); if (!old) { await this.keep(h, d); this.up(h, d).catch(()=>{}); } }
+    }
+    if (n) repaint();
+    return n;
+  },
+  /* {id: data} for every picture in these texts (loading any not yet here) */
+  async pack(...texts){
+    const o={}; for (const h of picIds(texts.join('\n'))) { const d=this.mem.get(h) || await this.load(h); if (d) o[h]=d; }
+    return o;
+  },
+  packNow(text){ const o={}; for (const h of picIds(text)) { const d=this.mem.get(h); if (d) o[h]=d; } return Object.keys(o).length ? o : null; },
+  forget(){ this.mem.clear(); this.tried.clear(); this.els.clear(); },
+};
+/* a picture file -> a small data: URL (or null if the browser cannot read it) */
+async function picShrink(file){
+  const url=URL.createObjectURL(file);
+  try {
+    const im=new Image(); im.src=url; await im.decode();
+    const W=im.naturalWidth, H=im.naturalHeight; if (!W || !H) return null;
+    let s=Math.min(1, PIC_W/W, PIC_H/H), best=null;
+    const cv=document.createElement('canvas'), cx=cv.getContext('2d');
+    const blobOf=(type,q)=>new Promise(r=>cv.toBlob(r, type, q));
+    for (let n=0;n<8;n++){
+      cv.width=Math.max(1,Math.round(W*s)); cv.height=Math.max(1,Math.round(H*s));
+      for (const type of ['image/webp','image/jpeg']) {
+        let fine=true;
+        for (const q of [0.5,0.4,0.3,0.22,0.15]) {
+          cx.clearRect(0,0,cv.width,cv.height);
+          if (type==='image/jpeg') { cx.fillStyle='#000'; cx.fillRect(0,0,cv.width,cv.height); }
+          cx.imageSmoothingEnabled=true; cx.imageSmoothingQuality='high'; cx.drawImage(im, 0, 0, cv.width, cv.height);
+          const b=await blobOf(type, q);
+          if (!b || b.type!==type) { fine=false; break; } /* this browser cannot make WebP: JPEG instead */
+          if (!best || b.size<best.size) best=b;
+          if (b.size<=PIC_MAX) return await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); });
+        }
+        if (fine) break;
+      }
+      s*=0.8;
+    }
+    return null;
+  } catch(e){ return null; } finally { URL.revokeObjectURL(url); }
+}
+/* put a picture in at the cursor, on lines of its own */
+async function picInsert(file){
+  if (ta.readOnly || ed.hidden) return false;
+  if (!/^image\//.test(file.type||'') && !/\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)$/i.test(file.name||'')) return false;
+  status('SHRINKING PICTURE...');
+  const d=await picShrink(file);
+  if (!d) { status('THIS BROWSER CANNOT READ THAT PICTURE'); return true; }
+  const h=await Img.add(d);
+  ta.focus();
+  const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd;
+  const pre = a>0 && v[a-1]!=='\n' ? '\n' : a===0 ? '\n' : '';
+  const post = v[b]==='\n' ? '' : '\n';
+  ins(pre+picText(h)+post);
+  const to=a+pre.length+picText(h).length+1; ta.setSelectionRange(to, to);
+  const kb=Math.max(1, Math.round(atob(d.split(',')[1]).length/102.4)/10);
+  status('PICTURE ADDED  ('+kb+' KB)');
+  return true;
+}
+let picLast=0;
+document.addEventListener('selectionchange', ()=>{
+  if (document.activeElement!==ta) return;
+  const a=ta.selectionStart, b=ta.selectionEnd, v=ta.value;
+  if (!v.includes('[img ')) { picLast=b; return; }
+  if (a===b) {
+    const B=picAt(v, a);
+    if (B) { const to = picLast<=B.s ? Math.min(v.length, B.e+1) : Math.max(0, B.s-1); ta.setSelectionRange(to, to); picLast=to; repaint(); return; }
+  } else {
+    const A=picAt(v, a), Z=picAt(v, b); let na=a, nb=b;
+    if (A) na=A.s; if (Z) nb=Math.min(v.length, Z.e+1);
+    if (na!==a || nb!==b) { ta.setSelectionRange(na, nb, ta.selectionDirection); repaint(); }
+  }
+  picLast=ta.selectionEnd;
+});
+/* repairs come first, so undo, saving and sharing see the whole picture */
+ta.addEventListener('input', ()=>{
+  const v=ta.value; if (!v.includes('[img ') && !v.includes(PIC_FILL)) return;
+  const f=picFix(v); if (f===v) return;
+  const p=ta.selectionEnd; let i=0; while (i<v.length && i<f.length && v[i]===f[i]) i++;
+  let j=0; while (j<v.length-i && j<f.length-i && v[v.length-1-j]===f[f.length-1-j]) j++;
+  const np = p<=i ? p : p>=v.length-j ? f.length-(v.length-p) : f.length-j;
+  ta.value=f; ta.setSelectionRange(np, np);
+}, true);
+ta.addEventListener('keydown', e=>{
+  if (ta.readOnly || e.ctrlKey || e.metaKey || e.altKey || (e.key!=='Backspace' && e.key!=='Delete')) return;
+  const v=ta.value, a=ta.selectionStart; if (a!==ta.selectionEnd || !v.includes('[img ')) return;
+  const B=picBlocks(v), hit = e.key==='Backspace' ? B.find(b=>b.e+1===a || (b.e===a && a===v.length)) : B.find(b=>b.s-1===a || b.s===a);
+  if (!hit) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  ta.setSelectionRange(hit.s, Math.min(v.length, hit.e+1)); picLast=hit.s; repaint();
+  status('PICTURE SELECTED: '+e.key.toUpperCase()+' AGAIN REMOVES IT');
+});
+ta.addEventListener('paste', e=>{
+  const fs=[...(e.clipboardData && e.clipboardData.files || [])].filter(f=>/^image\//.test(f.type));
+  if (!fs.length || ta.readOnly || (e.clipboardData.getData('text/plain')||'').trim()) return; /* text copied with a picture of itself (Word, Excel) stays text */
+  e.preventDefault();
+  (async()=>{ for (const f of fs.slice(0,8)) await picInsert(f); })();
+});
+/* a picture file dropped anywhere on the open page goes in at the cursor (never opens in the tab) */
+const picDrop = e => !ed.hidden && mode==='edit' && !ta.readOnly && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+document.addEventListener('dragover', e=>{ if (!picDrop(e)) return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
+document.addEventListener('drop', e=>{
+  if (!picDrop(e)) return;
+  e.preventDefault();
+  const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type));
+  if (!fs.length) return status('ONLY PICTURES CAN BE DROPPED HERE');
+  (async()=>{ for (const f of fs.slice(0,8)) await picInsert(f); })();
+});
+async function picPick(c){
+  const f=await pickFile('image/*');
+  ta.focus();
+  if (!f) return c.status('NO PICTURE CHOSEN');
+  return picInsert(f);
+}
+/* split the mirror's pieces so each picture is one piece, and draw it */
+function picSplit(parts, B){
+  const out=[]; let o=0, bi=0;
+  for (const [t,c] of parts){
+    let i=0;
+    while (i<t.length){
+      const at=o+i; while (bi<B.length && B[bi].e<=at) bi++;
+      const b=B[bi];
+      if (b && at>=b.s) { const end=Math.min(t.length, b.e-o), l=out[out.length-1];
+        if (l && l.b===b) l[0]+=t.slice(i,end); else { const p=[t.slice(i,end), /\bfd\b/.test(c||'') ? 'fd' : '']; p.b=b; out.push(p); }
+        i=end; }
+      else { const end=b ? Math.min(t.length, b.s-o) : t.length; out.push([t.slice(i,end), c]); i=end; }
+    }
+    o+=t.length;
+  }
+  return out;
+}
+function picEl(h, n){
+  const d=Img.get(h);
+  if (!d) { const x=document.createElement('span'); x.className='pnone'; x.textContent=Img.missing(h) ? 'PICTURE NOT FOUND' : 'LOADING PICTURE...'; return x; }
+  let L=Img.els.get(h); if (!L) Img.els.set(h, L=[]);
+  let im=L[n]; if (!im || im.dataset.d!==h) { im=document.createElement('img'); im.className='pimg'; im.alt=''; im.dataset.d=h; im.src=d; L[n]=im; }
+  return im;
+}
+/* pictures in an HTML view of the text (HISTORY, print): each marker becomes the picture */
+function picHtml(el){
+  if (!el || !el.textContent.includes('[img ')) return;
+  const w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes=[]; let n;
+  while ((n=w.nextNode())) if (n.nodeValue.includes('[img ') || n.nodeValue.includes(PIC_FILL)) nodes.push(n);
+  for (const t of nodes){
+    const v=t.nodeValue.replace(/\n?⠀/g,''), f=document.createDocumentFragment(); let i=0, m; PIC_MARKS.lastIndex=0;
+    while ((m=PIC_MARKS.exec(v))){
+      f.append(v.slice(i, m.index)); const d=Img.get(m[1]);
+      if (d) { const im=document.createElement('img'); im.className='pimg'; im.alt='picture'; im.src=d; f.append(im); }
+      else { const x=document.createElement('span'); x.className='pnone'; x.textContent='PICTURE NOT FOUND'; f.append(x); }
+      i=m.index+m[0].length;
+    }
+    f.append(v.slice(i)); t.replaceWith(f);
+  }
+}
 
 /* ---------- /cite: a reference line from a DOI or arXiv link ----------
    Only the identifier is sent, from this browser straight to Crossref (most
@@ -1806,10 +2105,11 @@ async function findBackup(){
 async function backupNow(){
   if (!DEK) throw new Error('Unlock your journal first.');
   const entries={};
-  for (const [k,t] of await allItems()) entries[k]=await enc(t);
+  const all=await allItems(); for (const [k,t] of all) entries[k]=await enc(t);
+  const pics=await Img.pack(...all.map(x=>x[1])), imgs={}; for (const [h,d] of Object.entries(pics)) imgs[h]=await enc(d);
   const km = localMode ? offAcct()||{} : gget('key:'+email)||{};
   const data=JSON.stringify({app:'fournal', v:1, made:new Date().toISOString(), mode:localMode?'local':'account',
-    key:{salt:km.ks||km.salt, wrapped:km.wrapped, iter:km.iter||310000}, entries});
+    key:{salt:km.ks||km.salt, wrapped:km.wrapped, iter:km.iter||310000}, entries, ...(Object.keys(imgs).length ? {imgs} : {})});
   let id=await findBackup();
   if (id) await gFetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media', {method:'PATCH', headers:{'Content-Type':'application/json'}, body:data});
   else {
@@ -1893,7 +2193,7 @@ async function everything(){
     if (error) throw new Error('Could not read your journal from the server. Try again.');
     for (const r of data||[]) if (r.body) { try { put(String(r.day), await dec(r.body), Date.parse(r.updated_at)); } catch(e){ bad++; } }
     if (shortsDb!==false) {
-      const {data:d2,error:e2}=await sb.from('shorts').select('id,body,updated_at').not('id','like','v%');
+      const {data:d2,error:e2}=await sb.from('shorts').select('id,body,updated_at').not('id','like','v%').not('id','like','i%');
       if (e2 && noTable(e2)) shortsDb=false;
       else if (e2) throw new Error('Could not read your shorts from the server. Try again.');
       else for (const r of d2||[]) if (r.body) { try { put(r.id, await dec(r.body), Date.parse(r.updated_at)); } catch(e){ bad++; } }
@@ -1937,7 +2237,8 @@ async function journalSave(){
     const made=new Date();
     const from = localMode ? (offEmail ? offEmail+' (offline journal)' : 'an offline journal') : email;
     showW(['Encrypting...']);
-    const blob=await sealJournal({v:1, made:made.toISOString(), from, items, folders, prefs}, p1);
+    const imgs=await Img.pack(...Object.values(items).map(v=>v.text));
+    const blob=await sealJournal({v:1, made:made.toISOString(), from, items, folders, prefs, ...(Object.keys(imgs).length ? {imgs} : {})}, p1);
     const name='fournal-'+today()+'.'+JFILE;
     saveFile(name, blob);
     const c=countKinds(Object.keys(items)), mb=blob.size/1e6;
@@ -1972,6 +2273,7 @@ async function journalLoad(){
   if (!p || typeof p.items!=='object') return showW(['That file is damaged and cannot be opened.']);
 
   showW(['Comparing with this journal...']);
+  if (p.imgs) await Img.adopt(p.imgs, true); /* pictures only fill in what pages point at; they change no page */
   let here;
   try { here=await everything(); } catch(e){ return showW(['FOURNAL_IN stopped: '+e.message]); }
   const H=here.m, writes=[], copies=[], used=new Set(H.keys());
@@ -2349,7 +2651,7 @@ function hView(scroll){
   const older=all[H.sel+1];
   let html, n=0;
   if (older) [html, n]=vMarks(older.text, e); else html=htm(e.text);
-  htext.innerHTML=html;
+  htext.innerHTML=html; picHtml(htext);
   const left = e.now ? '<b>THE PAGE NOW</b>' : 'VIEWING <b>'+htm(vWhen(e.t).toUpperCase())+'</b>';
   const right = !older ? 'OLDEST VERSION KEPT' : n ? nOf(n,'CHANGE','CHANGES')+(e.now?' SINCE '+hm(older.t):'') : 'NO CHANGES';
   hhead.innerHTML='<span>'+left+'</span><span>'+htm(right)+'</span>';
@@ -2624,11 +2926,11 @@ const Share={
   },
   /* the shared copy as stored: text, the page's kind/date/title, and, only when EDIT, who wrote what */
   body(L, text, auth){
-    const o={f:1, text, meta:L.meta||{}};
+    const o={f:1, text, meta:L.meta||{}}, img=Img.packNow(text); if (img) o.img=img; /* the page's pictures travel with it, under the page's key */
     if (canEdit(L.mode)) { o.auth=rle(auth); o.names={...L.names, [this.me()]:shareName()}; o.last={b:this.me(), t:Date.now()}; if (L.xo || !L.own) o.xo=1; }
     return o;
   },
-  async doc(L, s){ const o=await this.open(L, s); if (!o || typeof o.text!=='string') return null; return {text:o.text, auth:unrle(o.auth, o.text.length), names:o.names||{}, meta:o.meta||{}, last:o.last||null, xo:!!o.xo}; },
+  async doc(L, s){ const o=await this.open(L, s); if (!o || typeof o.text!=='string') return null; if (o.img) await Img.adopt(o.img, !!DEK); return {text:o.text, auth:unrle(o.auth, o.text.length), names:o.names||{}, meta:o.meta||{}, last:o.last||null, xo:!!o.xo}; },
   /* the owner's DIR shows who last changed a page, once someone else has changed it through the link */
   noteLast(k, d, names){
     if (!k || !d || !d.xo || !d.last || !d.last.b) return;
@@ -2777,7 +3079,7 @@ const Share={
           L.want=0;
         }
         if (!L.ro && L.k===cur && (ta.value!==L.base.text || L.force)) {
-          const text=ta.value, auth=L.auth.slice(); L.meta=L.own ? this.metaOf(L.k, text) : L.meta; L.force=false;
+          const text=ta.value, auth=L.auth.slice(); L.meta=L.own ? this.metaOf(L.k, text) : L.meta; L.force=false; await Img.pack(text);
           const {data:r,error}=await sb.rpc('share_save', {p_id:L.id, p_ver:L.ver, p_body:await this.seal(L, this.body(L, text, auth))});
           if (error) throw error;
           if (L!==this.L) return;
@@ -3051,7 +3353,7 @@ const Share={
     const ec=mode==='colab' ? 'NEVER' : dur || (mode==='public' ? expDefault() : 'NEVER'), expires_at=expAt(ec);
     const id=b64u(rand(16)), raw=b64u(rand(32)), k=cur, text=ta.value;
     const L0={id, key:await this.keyOf(raw), mode, own:true, names:{}, meta:this.metaOf(k, text)};
-    const auth=new Array(text.length).fill(this.me());
+    const auth=new Array(text.length).fill(this.me()); await Img.pack(text);
     const {error}=await sb.from('shares').insert({id, owner:uid, mode, body:await this.seal(L0, this.body(L0, text, auth)), okey:await enc(JSON.stringify({k, raw})), ...(expires_at ? {expires_at} : {})});
     if (error) { if (noTable(error)) { this.db=false; return this.cmd(''); } if (/expires_at/.test(error.message||'')) return this.needSql(); return showW(['Could not share the page: '+(error.message||'error')]); }
     ls.set('shb:'+id, {ver:1, c:await enc(JSON.stringify({text, auth:rle(auth)}))});
@@ -4046,13 +4348,19 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  Your email, which days you wrote on and when you last saved them,",
  "  the word count of each day, and your colour setting. For shorts, the",
  "  time each was started and its word count. Everything you write,",
- "  titles, #labels and shorts included, is encrypted.",
+ "  titles, #labels, shorts and pictures included, is encrypted.",
  "  For a page you SHARE: that it is shared, how (PUBLIC, PRIVATE, EDIT)",
  "  and when it last changed, never its words.",
  "",
  "What if I forget my password?",
  "  Your entries cannot be recovered. Nobody has a spare key, and there is",
  "  no reset. That is the price of nobody else being able to read them.",
+ "",
+ "What about pictures?",
+ "  Each one is shrunk to 320x200 and 4 KB at most, then encrypted with",
+ "  your key, the same way as your words, before it is stored or sent.",
+ "  On a shared page it travels inside the page, locked with that page's",
+ "  own key.",
  "",
  "What is kept in this browser?",
  "  A copy of each entry, encrypted the same way, so you can keep writing",
@@ -4322,6 +4630,9 @@ const HELP=['FOURNAL HELP','',
  '  /export pdf      Download this page as a PDF in the VGA font. /export txt',
  '                   for plain text, /export fpage for a Fournal page file',
  '  /upload          Put the text of a .txt or .fpage file in at the cursor',
+ '  /image           Add a picture. Ctrl+V pastes one and a dropped file works too.',
+ '                   It is shrunk to 320x200 and 4 KB at most. BACKSPACE after',
+ '                   it selects it, a second BACKSPACE removes it',
  '  /print           Print this page: your browser\'s print window opens',
  '  /short           Start a short: the day blurs, only the short shows. It saves',
  '                   on its own, never into the day. /end finishes it',
@@ -4350,7 +4661,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
@@ -4955,7 +5266,7 @@ async function runCmd(v){
     show(['Searching...']);
     const terms=a.split(/\s+/).filter(Boolean);
     const rxs=terms.map(w=> w.startsWith('#') ? new RegExp(esc(w)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(w),'i'));
-    const rows=(await allItems()).filter(([,t])=>rxs.every(r=>r.test(t)));
+    const rows=(await allItems()).map(([k,t])=>[k,noPic(t)]).filter(([,t])=>rxs.every(r=>r.test(t)));
     lastDir=rows.map(x=>x[0]);
     if (rows.length && terms.every(w=>/^#[\p{L}\p{N}_-]+$/u.test(w))) return showLabelled(a, rows, rxs);
     if (!rows.length) return show([' Searching for "'+a+'"','',' Nothing found.'+(terms.length>1?' Every word has to appear; try fewer words.':'')]);
@@ -5176,6 +5487,7 @@ async function runCmd(v){
       if (!j || j.app!=='fournal' || !j.entries) return show(['That file is not a Fournal backup.']);
       const list=[]; let bad=0;
       for (const [k,c1] of Object.entries(j.entries)) { try { list.push([k, await dec(c1)]); } catch(e){ bad++; } }
+      if (j.imgs) { const pics={}; for (const [h,c1] of Object.entries(j.imgs)) { try { pics[h]=await dec(c1); } catch(e){} } await Img.adopt(pics, true); }
       if (!list.length && bad) return show(['This backup was made with a different journal (another account, an OFFLINE journal, or another password), so it cannot be opened here.']);
       show(['Restoring '+list.length+' days...']);
       const {added,merged,same}=await mergeEntries(list);
