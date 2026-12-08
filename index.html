@@ -2115,6 +2115,18 @@ function vMarks(older, v){
   }
   return [out.join(''), groups];
 }
+/* everyone whose words a version added (on a shared page, several people can share one snapshot) */
+function vAuthors(e, older){
+  const me={bid:e.bid, by:e.by};
+  if (!older || !e.auth || typeof Share==='undefined' || !Share.whoAt) return [me];
+  const tok=s=>s.match(/\s+|\S+/g)||[], m=new Map(); let pos=0;
+  for (const [op,t] of vOps(tok(older.text), tok(e.text))) {
+    if (op==='-') continue;
+    if (op==='+' && /\S/.test(t)) for (let i=0;i<t.length;i++) { const w=vAuthorAt(e, pos+i); const k=w.bid||authorId(); if (!m.has(k)) m.set(k, {bid:w.bid, by:w.by}); }
+    pos+=t.length;
+  }
+  return m.size ? [...m.values()] : [me];
+}
 const H={on:false, k:null, list:[], sel:0, tab:'all', entries:[], labeling:false, tipT:0};
 const hbox=$('hist'), hview=$('hview'), htext=$('htext'), hlist=$('hlist'), hhead=$('hhead'), hmore=$('hmore'), htip=$('htip');
 /* the rows of the panel: the page now (if it differs from the newest version), then every version */
@@ -2142,7 +2154,7 @@ function hPanel(){
     const what = e.now ? 'Now, not yet a version' : !older ? 'Oldest kept' : (e.why||'Edited');
     let h='<div class="he'+(on?' on':'')+'" data-i="'+i+'" style="--ac:'+vAc(e)+'">'
       +'<div><span class="t">'+hm(e.t)+'</span>  <span class="why">'+htm(what)+'</span></div>'
-      +'<div><span class="sq"></span>'+htm(vWho(e))+'  <span class="w">'+htm(dw)+'</span></div>';
+      +'<div>'+vAuthors(e, older).map(a=>'<span class="sq" style="--ac:'+vAc(a)+'"></span>'+htm(vWho(a))).join(', ')+'  <span class="w">'+htm(dw)+'</span></div>';
     const lbs=liveLb(e); if (lbs.length) h+='<div>'+lbs.map(l=>'<span class="lb" title="'+htm('Label by '+(l.bid && l.bid!==authorId() ? l.by||'someone' : 'You')+' · '+vWhen(l.t))+'">'+htm(l.n)+(on?'<span class="x" data-x="'+htm(l.id)+'">×</span>':'')+'</span>').join('')+'</div>';
     if (on && H.labeling) h+='<div class="lin">LABEL: <input id="hlin" maxlength="60" spellcheck="false" autocomplete="off" enterkeyhint="done"></div>';
     else if (on) h+='<div class="acts"><span data-a="label">[ LABEL ]</span>'+(e.now?'':'<span data-a="restore">[ RESTORE ]</span>')+'</div>';
