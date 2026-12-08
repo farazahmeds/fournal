@@ -134,7 +134,7 @@ html.histon .page{display:none}
 #msug .t{display:block;cursor:default;font-size:.8em;margin-top:.15em}
 #out .md{cursor:pointer} #out .tl{display:inline-block;height:.9em;vertical-align:-.05em}
 #out .mline{display:inline-flex;gap:1ch;vertical-align:top} #out .ml{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;flex:none} #out .mline svg{display:block;flex:none;overflow:visible}
-#out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm{text-decoration:underline;text-underline-offset:.15em} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
+#out .tree.cols{display:flex;align-items:flex-start;padding-left:1ch;overflow:hidden} #out .tc{flex:none;white-space:pre} #out .tc+.tc{padding-left:1ch} #out .tb{overflow-y:scroll;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) #000} #out .tb::-webkit-scrollbar{width:10px;background:#000} #out .tb::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000} #out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm,#out .del{text-decoration:underline;text-underline-offset:.15em} #out .yn,#out .delo{cursor:pointer;color:var(--hi)} #out .yn:hover,#out .delo:hover{text-decoration:underline} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -232,7 +232,7 @@ const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
 const isScratch = k => typeof k==='string' && k[0]==='x';
-const isMeta = k => k==='zfolders' || k==='zshared'; /* the folder list for DIR, and pages shared with you (SHARED), saved like a page */
+const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash'; /* the folder list for DIR, pages shared with you (SHARED) and deleted pages (UNDELETE), saved like a page */
 /* a page someone shared with you, open by its link: p + the share's id (never saved in your journal) */
 const isShared = k => typeof k==='string' && k[0]==='p';
 const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
@@ -451,7 +451,8 @@ async function getEntry(k){
         }
         else if (!l || t >= (l.t||0)) { l = {text:await dec(data.body), t}; cachePut(k, l.text, t, t); }
         else l.push = true;
-      } else if (l && l.text) l.push = true;
+      } else if (l && l.text && !o.p && o.s) { ls.set('e:'+k, null); l=null; } /* it was in the cloud and has gone: deleted on another device */
+      else if (l && l.text) l.push = true;
     } catch(e){}
   }
   return l;
@@ -495,18 +496,24 @@ const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); return m ? m[1].trim() 
 async function loadItems(){
   const m=new Map();
   for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
-  const localShorts=[...m].filter(([k])=>inShorts(k));
-  if (online) { try { const {data} = await sb.from('entries').select('day,body'); for (const r of data||[]) if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } } catch(e){} }
+  const localShorts=[...m].filter(([k])=>inShorts(k)), here=new Map(m);
+  /* a copy that was in the cloud, unchanged here, and is no longer there was deleted on another device */
+  const goneHere=(k, cloud)=>{ if (k===cur || cloud.has(k)) return false; const o=ls.get('e:'+k); if (!o || o.p || !o.s) return false; ls.set('e:'+k, null); m.delete(k); return true; };
+  if (online) { try { const {data,error} = await sb.from('entries').select('day,body'); if (error) throw error; const have=new Set();
+    for (const r of data||[]) { have.add(String(r.day)); if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } }
+    if ((data||[]).length<1000) for (const k of here.keys()) if (!inShorts(k)) goneHere(k, have); /* 1000 = the server's most rows at once */
+  } catch(e){} }
   if (online && shortsDb!==false) { try {
     const {data,error} = await sb.from('shorts').select('id,body').not('id','like','v%');
     if (error) { if (noTable(error)) shortsDb=false; }
     else {
       shortsDb=true; const have=new Set();
       for (const r of data||[]) { have.add(r.id); if (r.body) { try { m.set(r.id, await dec(r.body)); } catch(e){} } }
-      for (const [k,t] of localShorts) if (!have.has(k) && t.trim()) cloudPut(k,t).catch(()=>{}); /* written before the table existed */
+      for (const [k,t] of localShorts) if (!have.has(k) && !((data||[]).length<1000 && goneHere(k, have)) && t.trim()) cloudPut(k,t).catch(()=>{}); /* written before the table existed */
     }
   } catch(e){} }
   if (cur && !isShared(cur)) m.set(cur, ta.value);
+  await Trash.read(); for (const k of [...m.keys()]) if (Trash.pend(k)) m.delete(k); /* deleted while offline, not yet gone from the cloud */
   return [...m].filter(x=>x[1] && x[1].trim() && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
 /* days and shorts; scratches are kept apart (allScratch) */
@@ -559,6 +566,7 @@ let syncing=null;
 function syncPending(){
   return syncing || (syncing=(async()=>{
     if (!online || !uid || localMode) return;
+    await Trash.finish();
     const pre='fournal:'+lk('e:');
     for (const key of localKeys(pre)){
       const k=key.slice(pre.length), o=gget(key.slice(8));
@@ -735,9 +743,16 @@ ready.then(async()=>{
   let m=null; try { m=sessionStorage.getItem('fournal:relock'); sessionStorage.removeItem('fournal:relock'); } catch(e){}
   if (m && mode==='pw') { line(m); line(); wasLocked=true; saverOn(); saverArm(); }
 });
-function renderKi(){ if (mode==='cmd' && secretQ) cv.textContent=' '+'*'.repeat(ki.value.length); else if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
-ki.addEventListener('input', renderKi);
+function renderKi(){ if (mode==='cmd' && secretQ && secretQ.yn) cv.textContent=' '+ki.value; else if (mode==='cmd' && secretQ) cv.textContent=' '+'*'.repeat(ki.value.length); else if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
+ki.addEventListener('input', ()=>{ /* Y/N on a phone keyboard, which names no key */
+  if (mode==='cmd' && secretQ && secretQ.yn) { const c=ki.value.slice(-1).toLowerCase(); ki.value=''; if (c==='y'||c==='n') return secretDone(c==='y' ? 'y' : null); }
+  renderKi();
+});
 ki.addEventListener('keydown', e => {
+  if (mode==='cmd' && secretQ && secretQ.yn && !e.isComposing && e.key!=='Unidentified' && e.key!=='Process') {
+    const c=e.key.toLowerCase(); if (e.ctrlKey||e.metaKey||e.altKey) return; e.preventDefault();
+    if (c==='y') return secretDone('y'); if (c==='n'||c==='escape'||c==='enter') return secretDone(null); return;
+  }
   if (mode==='cmd' && secretQ && (e.key==='Enter'||e.key==='Escape')) { e.preventDefault(); return secretDone(e.key==='Enter' ? ki.value : null); }
   if (mode==='cmd' && tree && tree.ren && (e.key==='Enter'||e.key==='Escape')) { e.preventDefault(); return folderNameDone(e.key==='Enter'); }
   if (mode==='cmd' && !ki.value && treeOn() && treeKey(e)) return;
@@ -889,6 +904,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [28,'deleting pages, and UNDELETE', ['In DIR, click a page and [x] appears at its left: click it to delete (phone: hold).','/delete or DEL deletes the page you are on. It asks first (Y/N), goes from all your','devices, and UNDELETE brings it back for 30 days. DEL OTHERS clears every','"Other version of ..." copy at once.']],
  [27,'shared links that end by themselves', ['A PUBLIC link now stops working after 7 days. SHARE PUBLIC 30D picks another time','(12H, 2W, 3M or NEVER work too), SHARE FOR 3D changes it later, and LINKEXPIRY','in CONFIG sets the default. SHARE and SHARED show how long each link has left.']],
  [26,'SHARE: a page by link, and writing together', ['SHARE gives the page you are on a link. SHARE PUBLIC: anyone with it can read the','page. SHARE PRIVATE: only people logged in to Fournal. SHARE EDIT: they can write','in it with you at the same time, and HISTORY shows who wrote what. The page stays','encrypted: its key is only in the link. SHARE OFF ends it. SHARED lists them.']],
  [25,'HISTORY, redone: versions on the right, changes marked, labels', ['HISTORY now opens the page with its versions in a panel on the right. Pick one','(click, tap or the arrow keys) and the page shows as it was, with what that','version added marked and what it removed struck through; hover or tap a change','for who made it and when. L names a version with a label (labelled versions are','kept for good, and LABELS lists only those), R restores one. NAME in CONFIG puts','your name on your changes.']],
@@ -957,6 +973,151 @@ async function dropDoc(k){
   await Share.dropped(k);
   ls.set('e:'+k, null); await Ver.drop(k);
   if (online && shortsDb && inShorts(k)) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} }
+}
+/* ---------- deleting a page, and UNDELETE ----------
+   [x] delete in DIR (or the Delete key there), /delete while writing, or DEL at the
+   command line. It always asks first, DOS style: ARE YOU SURE (Y/N)?
+   The page leaves this device and the cloud at once, so it goes from your other
+   devices too, and a link it was shared by stops working. Its text waits in the
+   trash (key ztrash, encrypted like a page, synced) for 30 days: UNDELETE lists it
+   and brings it back, history and folder too. After that it is gone for good.
+   Deleted with no connection: it goes from the cloud as soon as you are back. */
+const TRASH_DAYS=30;
+async function cloudDel(k){
+  if (!online || !sb) return false;
+  if (inShorts(k)) { if (shortsDb===false) return true; const {error}=await sb.from('shorts').delete().eq('id',k); if (error && !noTable(error)) throw error; return true; }
+  const {error}=await sb.from('entries').delete().eq('day',k); if (error) throw error; return true;
+}
+const Trash={
+  d:{}, /* key: {at: deleted, text, f: its folder, back: undeleted, p: still in the cloud} */
+  gone(k){ const r=this.d[k]; return !!r && !(r.back>r.at); },
+  pend(k){ return this.gone(k) && !!this.d[k].p; },
+  merge(a, b){ const o={...a}, w=r=>Math.max(r.at||0, r.back||0); for (const k in b) { const x=o[k], y=b[k]; if (y && (!x || w(y)>w(x))) o[k]=y; } return o; },
+  /* this device's copy and the cloud's, put together, so two devices never undo each other */
+  async read(){
+    if (!DEK && !localMode) return this.d;
+    const parse=t=>{ try { const o=JSON.parse(t||''); return o && o.d || {}; } catch(e){ return {}; } };
+    const l=await cacheRead(ls.get('e:ztrash')); let d=this.merge(this.d, parse(l && l.text));
+    if (online && shortsDb!==false) { try { const {data}=await sb.from('shorts').select('body').eq('id','ztrash').maybeSingle(); if (data && data.body) d=this.merge(d, parse(await dec(data.body))); } catch(e){} }
+    const old=Date.now()-TRASH_DAYS*864e5;
+    for (const k in d) if (Math.max(d[k].at||0, d[k].back||0)<old && !d[k].p) { if (this.gone(k) && !ls.get('e:'+k)) Ver.drop(k).catch(()=>{}); delete d[k]; }
+    return this.d=d;
+  },
+  async save(){ await this.read(); const t=JSON.stringify({d:this.d}); await cachePut('ztrash', t, Date.now(), 'edit'); try { const ts=await cloudPut('ztrash', t); if (ts) cacheFlag('ztrash', {p:0, s:ts}); } catch(e){} },
+  list(){ return Object.entries(this.d).filter(([k,r])=>this.gone(k) && r.text).sort((a,b)=>b[1].at-a[1].at); },
+  /* delete pages (keys); the one you are on closes and you land where you came from */
+  async del(keys){
+    await this.read(); await Folders.load();
+    let back=null;
+    for (const k of keys){
+      if (k===cur) { clearTimeout(tSave); if (inflight) await inflight; dirty=false; await Ver.snap(); }
+      const text = k===cur ? ta.value : ((await getEntry(k))||{}).text||'', f=Folders.of(k);
+      await Share.dropped(k);
+      ls.set('e:'+k, null);
+      let ok=false; try { ok=await cloudDel(k); } catch(e){}
+      this.d[k]={at:Date.now(), text, ...(f?{f}:{}), ...(!ok && !localMode ? {p:1} : {})};
+      if (f) delete Folders.d.in[k];
+      if (k===cur) back = isScratch(k) ? (xBack && !isScratch(xBack) ? xBack : today()) : isShort(k) ? (shortBack && shortBack!==k ? shortBack : today()) : today();
+    }
+    await this.save(); await Folders.save();
+    if (back) { ta.value=''; const was=cur; cur=null; await openEntry(back); if (was===back) status('DELETED. UNDELETE BRINGS IT BACK'); }
+  },
+  /* the cloud copies of pages deleted with no connection */
+  async finish(){
+    await this.read(); let n=0;
+    for (const k in this.d) if (this.pend(k)) { try { if (await cloudDel(k)) { delete this.d[k].p; n++; } } catch(e){ break; } }
+    if (n) await this.save();
+  },
+  async restore(k){
+    await this.read(); const r=this.d[k]; if (!r || !this.gone(k)) return false;
+    const have = k===cur ? ta.value : ((await getEntry(k))||{}).text||'';
+    const text = have.trim() && have.trim()!==r.text.trim() ? have.replace(/\s+$/,'')+'\n\n── undeleted ──\n'+r.text : r.text;
+    this.d[k]={at:r.at, back:Date.now(), ...(r.f?{f:r.f}:{})}; await this.save();
+    if (k===cur) setText(text); await saveDay(k, text);
+    if (r.f) { await Folders.load(); if (Folders.d.f[isScratch(k)?'X':'S'].some(x=>x.id===r.f)) Folders.move(k, r.f); }
+    return true;
+  },
+};
+/* a page in words, for the questions and lists */
+function pageWhat(k, t){
+  const ti=titleOf(t);
+  if (isScratch(k)) return 'the scratch page "'+Scratch.name(k, t)+'"';
+  if (isShort(k)) return 'the short '+(ti ? '"'+ti+'" ' : '')+'from '+kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+kTime(k);
+  return 'the day '+longDate(k)+(ti ? ' ("'+ti+'")' : '');
+}
+const isOther = t => /^# Other version of /m.test(t||'');
+/* the command line asks Y or N; one key answers (or tap [Y] / [N]), ESC or ENTER is no */
+function askYN(prompt){
+  return new Promise(res=>{ secretQ={res, yn:true}; $('cpr').textContent=prompt; ki.type='text'; ki.value=''; renderKi(); if (!matchMedia('(pointer:coarse)').matches) ki.focus({preventScroll:true}); });
+}
+const YN='<span class="n yn" data-yn="y">[Y] Yes</span>    <span class="n yn" data-yn="n">[N] No</span>';
+/* ask, under DIR's trees when they are showing, else on its own screen */
+async function confirmYN(lines){
+  const W=screenCols()-1;
+  if (treeOn()) { tree.ask=reflow(lines, W); tree.moving=null; drawTree(); }
+  else { if (mode!=='cmd') openCmd(); out.innerHTML=htm(reflow(lines, W).join('\n'))+'\n\n '+YN; out.hidden=false; out.scrollTop=0; }
+  const a=await askYN('ARE YOU SURE (Y/N)?');
+  if (tree && tree.ask) { tree.ask=null; if (treeOn()) drawTree(); }
+  return !!a;
+}
+async function deletePages(keys, texts){
+  keys=keys.filter(k=>k && !isShared(k) && !isMeta(k));
+  if (!keys.length) return false;
+  if (!Share.loaded && online && !localMode) await Share.loadMine();
+  const shared=keys.filter(k=>Share.mine.has(k)).length, one=keys.length===1;
+  const t0=one ? (keys[0]===cur ? ta.value : texts && texts[0]!=null ? texts[0] : ((await getEntry(keys[0]))||{}).text||'') : '';
+  const L = one ? [' Delete '+pageWhat(keys[0], t0)+'?'+(t0.trim() ? ' It has '+nOf(words(t0),'word')+'.' : ' It is empty.')]
+                : [' Delete '+kindsLine(countKinds(keys))+'?'];
+  L.push('');
+  if (shared) L.push(' '+(one ? 'It is shared: its link' : nOf(shared,'of them is','of them are')+' shared: the link')+' stops working for everyone who has it, even after UNDELETE.');
+  L.push(' It goes from '+(localMode ? 'this device' : 'all your devices')+'. UNDELETE brings '+(one?'it':'them')+' back for '+TRASH_DAYS+' days.');
+  if (!await confirmYN(L)) { status('NOTHING DELETED'); if (!treeOn()) showW(['Nothing was deleted.']); return false; }
+  const inTree=treeOn();
+  await Trash.del(keys);
+  const msg=(one ? 'Deleted.' : 'Deleted '+nOf(keys.length,'page')+'.')+' UNDELETE brings '+(one?'it':'them')+' back for '+TRASH_DAYS+' days.';
+  if (inTree && tree) {
+    const gone=new Set(keys); for (const a of ['days','shorts','xs']) tree[a]=tree[a].filter(([k])=>!gone.has(k));
+    const i=tree.rows.findIndex(r=>gone.has(r.id)), next=tree.rows.slice(i+1).find(r=>!gone.has(r.id) && !r.act && r.col===tree.rows[i].col) || tree.rows.slice(0,i).reverse().find(r=>!gone.has(r.id) && !r.act);
+    tree.sel=next ? next.id : null; tree.note=msg;
+    if (mode!=='cmd') { openCmd(); } drawTree();
+  } else if (mode==='cmd') showW([msg]);
+  else toast(msg, 6);
+  return true;
+}
+async function removeFolder(c, id){
+  const f=Folders.d.f[c].find(x=>x.id===id); if (!f) return;
+  const n=Object.values(Folders.d.in).filter(x=>x===id).length;
+  if (n && !await confirmYN([' Remove the folder "'+f.name+'"?','',' Its '+nOf(n,'page')+' stay'+(n===1?'s':'')+': '+(n===1?'it goes':'they go')+' back under '+(c==='S'?'their dates':'SCRATCH')+'. Nothing is deleted.'])) return;
+  Folders.remove(c, id); tree.sel=null; drawTree();
+}
+async function delCmd(a){
+  const w=a.trim().toUpperCase();
+  if (!DEK && !localMode) return showW(['Unlock your journal first.']);
+  if (/^OTHERS?$/.test(w)) {
+    show(['Reading...']);
+    const rows=(await loadItems()).filter(([,t])=>isOther(t));
+    if (!rows.length) return showW(['There are no "Other version of ..." copies. (Fournal keeps one when a page was changed in two places at once.)']);
+    return deletePages(rows.map(r=>r[0]));
+  }
+  if (/^\d+$/.test(w)) { const k=lastDir[+w-1]; if (!k) return showW(['There is no '+w+' in the last list. DIR /N, SHORTS or FIND number pages; then DEL 3 deletes the third.']); return deletePages([k]); }
+  if (w) return showW(['DEL on its own deletes the page you are on. DEL 3 deletes number 3 of the last list (DIR /N, SHORTS, FIND). DEL OTHERS deletes every "Other version of ..." copy.']);
+  if (!cur) return showW(['Open a page first.']);
+  if (isShared(cur)) return showW(['This page belongs to the person who shared it with you, so it cannot be deleted here.']);
+  return deletePages([cur]);
+}
+async function undeleteCmd(a){
+  if (!DEK && !localMode) return showW(['Unlock your journal first.']);
+  show(['Reading...']); await Trash.read();
+  const rows=Trash.list(), w=a.trim();
+  if (/^\d+$/.test(w)) {
+    const x=rows[+w-1]; if (!x) return showW([rows.length ? 'There is no '+w+'. UNDELETE lists 1 to '+rows.length+'.' : 'Nothing has been deleted in the last '+TRASH_DAYS+' days.']);
+    await Trash.restore(x[0]); closeCmd(); if (x[0]!==cur) await openEntry(x[0]); status('UNDELETED'); return;
+  }
+  if (!rows.length) return showW(['Nothing has been deleted in the last '+TRASH_DAYS+' days.']);
+  const W=screenCols()-1, nw=String(rows.length).length, L=[' Deleted pages (kept '+TRASH_DAYS+' days)',''];
+  rows.forEach(([k,r],i)=>{ const left=Math.max(1, Math.ceil((r.at+TRASH_DAYS*864e5-Date.now())/864e5)); L.push(' '+String(i+1).padStart(nw)+'  '+pageWhat(k, r.text)+', '+nOf(words(r.text),'word')+'. Deleted '+new Date(r.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hm(r.at)+', '+nOf(left,'day')+' left.'); });
+  L.push('', ' Type UNDELETE and a number to bring one back (UNDELETE 1).');
+  return show(reflow(L, W));
 }
 async function endShort(){
   if (isScratch(cur)) return Scratch.end();
@@ -1555,6 +1716,7 @@ const SLASH={
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
+  delete:{help:'delete this page (asks first; UNDELETE brings it back)', run:()=>{ openCmd(); return delCmd(''); }},
   config:{help:'all your settings on one page', run:()=>openConfig()},
   title:{help:'give this day a title', run:()=>setTitle()},
   short:{help:'start a short: a separate piece, saved on its own', run:()=>startShort()},
@@ -3481,6 +3643,7 @@ async function showTree(){
   tree={days, shorts, xs, rows:[], sel:cur, moving:null, ren:null}; drawTree();
 }
 function drawTree(){
+  out.hidden=false; /* measured while hidden, the screen would seem as wide as the window */
   const W=screenCols()-1, R=[], touch=matchMedia('(pointer:coarse)').matches;
   const first=t=>(t||'').split('\n').map(x=>x.trim()).find(x=>x && !/^──/.test(x) && !/^\[ref\]/.test(x) && !/^\/\w+$/.test(x))||'';
   const label=t=>{ const ti=titleOf(t); return ti ? [ti,0] : [first(t)||'(empty)',1]; };
@@ -3492,7 +3655,7 @@ function drawTree(){
     for (const x of list){ const d=kDay(x[0]), y=d.slice(0,4), m=d.slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
     return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder(p+y+'-'+m, mon(y,m), xs.map(leaf))); return folder(p+y, y, ms, {n:ms.reduce((a,x)=>a+x.n,0)}); });
   };
-  const dayLeaf=([k,t])=>({id:k, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t)]});
+  const dayLeaf=([k,t])=>({id:k, text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t)]});
   const shortLeaf=([k,t])=>({id:k, drag:1, text:t, parts:[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(t)]});
   const shortLeafF=([k,t])=>({id:k, drag:1, text:t, parts:[[kDate(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+kTime(k)+'  '+mark(k),0], label(t)]});
   const xLeaf=([k,t])=>({id:k, drag:1, text:t, parts:[[mark(k)+Scratch.name(k,t),0]]});
@@ -3510,15 +3673,17 @@ function drawTree(){
     nodes.forEach((n,i)=>{
       const last=i===nodes.length-1, o=n.f && treeOpen.has(n.id);
       const parts = n.f ? [[(o?'[-] ':'[+] '),0], ...(n.fold?[[FICON,0,'',1],[' ',0]]:[]), [n.name,0],['  ('+n.n+')',1]] : n.parts.slice();
-      if (n.fold && n.id===tree.sel && !tree.moving) parts.splice(parts.length-1, 1, ['  ',1],['rename',1,'ren'],[' ',1],['remove',1,'rm']);
-      else if (n.drag && n.id===tree.sel && (!touch || tree.moving)) parts.push(['  ',1],['rename',1,'ren']);
-      L.push({...n, parts, up, col, g:pre+(last?'└─':'├─')+(n.f?'':' ')});
+      /* the page you are on gets [x] (delete) at its left, and rename at its right; a folder gets rename and remove */
+      let acts=[], lead=[];
+      if (n.fold && n.id===tree.sel && !tree.moving) { parts.pop(); acts=[['  ',1],['rename',1,'ren'],['  ',1],['[x] remove',1,'rm']]; }
+      else if (!n.f && !n.act && n.id===tree.sel && (!touch || tree.moving===n.id)) { lead=[['[x]',1,'del'],[' ',0]]; if (n.drag) acts=[['  ',1],['rename',1,'ren']]; }
+      L.push({...n, parts, acts, lead, up, col, g:pre+(last?'└─':'├─')+(n.f?'':' ')});
       if (o) flat(n.kids, pre+(last?'  ':'│ '), n.id, col, L);
     });
     return L;
   };
   const trees=cols.map(([h,nodes],c)=>[h, flat(nodes,'',null,c,[])]);
-  const len=r=>r.g.length+r.parts.reduce((a,x)=>a+(x[3]?1:x[0].length),0);
+  const plen=p=>p.reduce((a,x)=>a+(x[3]?1:x[0].length),0), len=r=>r.g.length+plen(r.lead||[])+plen(r.parts)+plen(r.acts||[]);
   const nat=trees.map(([h,L])=>Math.max(h.length, ...L.map(len)));
   const GAP=4, side=W >= 3*28+2*GAP, wd=nat.slice();
   if (side && nat.reduce((a,b)=>a+b,0)+2*GAP > W){ /* share the width: small trees keep theirs, the rest split what is left */
@@ -3526,26 +3691,46 @@ function drawTree(){
     for (let again=true; again;){ again=false; const share=Math.floor(room/left.length);
       for (const i of left.slice()) if (nat[i]<=share){ wd[i]=nat[i]; room-=nat[i]; left=left.filter(j=>j!==i); again=true; } }
     for (const i of left) wd[i]=Math.floor(room/left.length);
+    /* the tree with the selected page borrows from the others, so [x] and rename fit beside its name */
+    const sc=trees.findIndex(([,L])=>L.some(r=>r.id===tree.sel && plen(r.acts||[])));
+    if (sc>=0) for (const i of [0,1,2]) { if (i===sc || wd[sc]>=nat[sc]) continue; const give=Math.max(0, Math.min(wd[i]-Math.min(nat[i],28), nat[sc]-wd[sc])); wd[i]-=give; wd[sc]+=give; }
   }
   if (!side) wd.fill(W);
-  const cell=(r,w)=>{ /* glyphs, then the label cut to fit with … */
-    let room=w-r.g.length, h='';
-    for (const [t,dim,cls,raw] of r.parts){ if (room<=0) break; if (raw) { h+=dim?'<span class="n">'+t+'</span>':t; room--; continue; } let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; }
+  const cell=(r,w)=>{ /* glyphs, then the label cut to fit with …, leaving room for the actions when it can */
+    let acts=r.acts||[]; /* tight: the folder's [x] remove becomes [x], and the label gives way to them */
+    if (acts.length && w-r.g.length-plen(acts)<8) acts=acts.map(x=>x[2]==='rm' ? ['[x]',1,'rm'] : x[0]==='  ' ? [' ',1] : x);
+    const an=plen(acts), keep=an && w-r.g.length-plen(r.lead||[])-an>=6 ? an : 0;
+    let room=w-r.g.length-keep, h='';
+    const put=parts=>{ for (const [t,dim,cls,raw] of parts){ if (room<=0) break; if (raw) { h+=dim?'<span class="n">'+t+'</span>':t; room--; continue; } let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; } };
+    put(r.lead||[]); put(r.parts); room+=keep; put(acts);
     const i=R.push(r)-1;
     return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-c="'+r.col+'" data-i="'+i+'"'+(r.drag&&!touch?' draggable="true"':'')+'>'+r.g+'<span class="lb">'+h+'</span></span>', n:w-room};
   };
   const block=trees.map(([h,L],c)=>[{h:'<span class="hd" data-c="'+c+'">'+h+'</span>', n:h.length}, ...L.map(r=>cell(r,wd[c]))]);
-  let lines=[];
-  if (side){
-    const H=Math.max(...block.map(b=>b.length));
-    for (let i=0;i<H;i++) lines.push(' '+block.map((b,c)=>{ const x=b[i]||{h:'',n:0}; return c<2 ? x.h+' '.repeat(Math.max(0,wd[c]-x.n+GAP)) : x.h; }).join('').replace(/\s+$/,''));
-  } else block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); });
+  /* side by side, each tree scrolls on its own; its scroll bar is the line between the trees */
+  let lines=[], treeHtml='';
+  if (side) treeHtml='<div class="tree cols">'+block.map((b,c)=>'<div class="tc" style="width:'+(wd[c]+(c<2?GAP-2:2))+'ch">'+b[0].h+'\n<div class="tb">'+b.slice(1).map(x=>x.h).join('\n')+'</div></div>').join('')+'</div>';
+  else { block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); }); treeHtml='<div class="tree">'+lines.join('\n')+'</div>'; }
   tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
   const mv=tree.moving && R.find(r=>r.id===tree.moving), plain=r=>r.parts.filter(x=>!x[3]&&!x[2]).map(x=>x[0]).join('');
-  const hint = mv ? [' Moving "'+plain(mv).replace(/^►\s*/,'').trim()+'": tap a folder in '+cols[mv.col][0]+', or the word '+cols[mv.col][0]+' for no folder. Tap rename to rename it, anything else to cancel.']
-    : [' Click or tap a year or month to open or close it, and a page to open it'+(touch?'':' (double-click)')+'. [+] makes a new short or scratch right here. '+(touch?'Hold a short or scratch to move or rename it.':'Drag a short or scratch onto a folder; F2 renames. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree.')+' DIR /N lists the journal numbered.'];
-  out.innerHTML='<div class="tree">'+lines.join('\n')+'</div>\n'+htm(reflow(hint, W).join('\n'));
+  const sr=R.find(r=>r.id===tree.sel), nOther=sr && sr.text && isOther(sr.text) ? [...tree.shorts, ...tree.xs].filter(([,t])=>isOther(t)).length : 0;
+  const hint = tree.ask ? tree.ask
+    : mv && mv.col===0 ? [' '+plain(mv).replace(/►\s*/,'').trim()+': tap [x] to delete this day, anything else to cancel.']
+    : mv ? [' Moving "'+plain(mv).replace(/^►\s*/,'').trim()+'": tap a folder in '+cols[mv.col][0]+', or the word '+cols[mv.col][0]+' for no folder. Tap rename to rename it, [x] to delete it, anything else to cancel.']
+    : [' Click or tap a year or month to open or close it, and a page to open it'+(touch?'':' (double-click)')+'. [+] makes a new short or scratch right here. '+(touch?'Hold a page to delete it, or to move or rename a short or scratch.':'Drag a short or scratch onto a folder; F2 renames, DEL deletes. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree.')+' DIR /N lists the journal numbered.'];
+  if (!tree.ask && !mv && tree.note) hint.unshift(' '+tree.note, '');
+  tree.note=null;
+  const extra = tree.ask ? '\n\n '+YN : nOther>1 && !mv ? '\n\n <span class="n delo">[x] delete all '+nOther+' "Other version of ..." copies</span>' : '';
+  const tops=[...out.querySelectorAll('.tb')].map(x=>x.scrollTop);
+  out.innerHTML=treeHtml+'\n'+htm(reflow(hint, W).join('\n'))+extra;
   out.hidden=false;
+  const tbs=[...out.querySelectorAll('.tb')];
+  if (tbs.length) { /* as tall as the tallest tree, but never pushing the words below off the screen */
+    const el=out.querySelector('.tree'), lh=parseFloat(getComputedStyle(out).lineHeight)||20;
+    const below=out.scrollHeight-(el.offsetTop+el.offsetHeight), tall=Math.max(...tbs.map(x=>x.scrollHeight));
+    const h=Math.max(lh*6, Math.min(tall, out.clientHeight-tbs[0].offsetTop-below-lh*1.2));
+    tbs.forEach((x,i)=>{ x.style.height=h+'px'; x.scrollTop=tops[i]||0; });
+  }
   const s=out.querySelector('.tr.sel'); if (s) s.scrollIntoView({block:'nearest'});
 }
 const treeOn=()=>tree && mode==='cmd' && !out.hidden && out.querySelector('.tree');
@@ -3592,6 +3777,8 @@ function treeKey(e){
   else if (e.key==='Tab') { const c=((i<0?-1:R[i].col)+(e.shiftKey?2:1))%3; let j=R.findIndex(r=>r.col===c); if (j<0) j=R.findIndex(r=>r.col===(c+(e.shiftKey?2:1))%3); if (j>=0) go(j); }
   else if (i<0) { if (e.key!=='Enter') return false; go(0); }
   else if (e.key==='Enter') treeAct(i,'open');
+  else if (e.key==='Delete' && r.fold) removeFolder(r.fold.c, r.fold.id);
+  else if (e.key==='Delete' && !r.f && !r.act) deletePages([r.id], r.text!=null ? [r.text] : null);
   else if (e.key==='F2' && r.fold) folderName(r.fold.c, r.fold.id, r.name);
   else if (e.key==='F2' && r.drag) askName({kind:'rename', key:r.id}, titleOf(r.text), 'NAME>');
   else if (e.key==='ArrowRight') { if (r.f && !treeOpen.has(r.id)) treeAct(i,'in'); else if (r.f) go(i+1); else return false; }
@@ -3601,7 +3788,7 @@ function treeKey(e){
 }
 /* moving a page: drop it on a folder of its own tree, or on the tree's name for no folder */
 function dropTarget(el, k){
-  if (!el || !k) return undefined;
+  if (!el || !k || !(isShort(k) || isScratch(k))) return undefined;
   const c=isScratch(k)?2:1, hd=el.closest('.hd');
   if (hd) return +hd.dataset.c===c ? null : undefined;
   const t=el.closest('.tr'), r=t && tree.rows[+t.dataset.i];
@@ -3614,7 +3801,7 @@ out.addEventListener('mousedown', e=>{ const t=e.target.closest('.tr'); if (t &&
 let lpT=0, lpSwallow=false, lpXY=null, lastClick={};
 out.addEventListener('pointerdown', e=>{
   const t=e.target.closest('.tr'); if (!t || !treeOn() || e.pointerType==='mouse') return;
-  const r=tree.rows[+t.dataset.i]; if (!r || !r.drag) return;
+  const r=tree.rows[+t.dataset.i]; if (!r || r.f || r.act) return;
   lpXY=[e.clientX,e.clientY]; clearTimeout(lpT);
   lpT=setTimeout(()=>{ lpSwallow=true; tree.moving=r.id; tree.sel=r.id; if (navigator.vibrate) navigator.vibrate(15); drawTree(); }, 550);
 });
@@ -3622,19 +3809,23 @@ out.addEventListener('pointermove', e=>{ if (lpXY && Math.hypot(e.clientX-lpXY[0
 ['pointerup','pointercancel'].forEach(ev=>out.addEventListener(ev, ()=>{ clearTimeout(lpT); lpXY=null; }));
 out.addEventListener('contextmenu', e=>{ if (e.target.closest('.tr') && treeOn()) e.preventDefault(); });
 out.addEventListener('click', e=>{
+  const yn=e.target.closest('.yn'); if (yn && secretQ && secretQ.yn) return secretDone(yn.dataset.yn==='y' ? 'y' : null);
   if (!treeOn()) return;
   if (lpSwallow) { lpSwallow=false; return; }
+  if (secretQ && secretQ.yn) return; /* answer the question first */
   if (tree.ren) folderNameDone(true);
-  if (tree.moving && !e.target.closest('.ren')) { const f=dropTarget(e.target, tree.moving); if (f!==undefined && (f || e.target.closest('.hd'))) return moveTo(tree.moving, f); tree.moving=null; return drawTree(); }
+  if (e.target.closest('.delo')) return delCmd('OTHERS');
+  if (tree.moving && !e.target.closest('.ren,.del')) { const f=dropTarget(e.target, tree.moving); if (f!==undefined && (f || e.target.closest('.hd'))) return moveTo(tree.moving, f); tree.moving=null; return drawTree(); }
   const t=e.target.closest('.tr'); if (!t) return;
   const r=tree.rows[+t.dataset.i];
+  if (e.target.closest('.del') && !r.f && !r.act && !(lastClick.id===r.id && Date.now()-lastClick.t<450)) { tree.moving=null; return deletePages([r.id], r.text!=null ? [r.text] : null); }
+  if (e.target.closest('.rm') && r.fold) return removeFolder(r.fold.c, r.fold.id);
   if (e.target.closest('.ren') && r.fold) return folderName(r.fold.c, r.fold.id, r.name);
   if (e.target.closest('.ren') && r.drag) { tree.moving=null; drawTree(); return askName({kind:'rename', key:r.id}, titleOf(r.text) || (isScratch(r.id)?Scratch.name(r.id,''):''), 'NAME>'); }
   if (!r.f && !r.act && !matchMedia('(pointer:coarse)').matches) { /* on a computer: click selects, double-click opens */
     const two = lastClick.id===r.id && Date.now()-lastClick.t<450; lastClick={id:r.id, t:Date.now()};
     if (!two) { tree.sel=r.id; return drawTree(); }
   }
-  if (e.target.closest('.rm') && r.fold) { Folders.remove(r.fold.c, r.fold.id); tree.sel=null; return drawTree(); }
   treeAct(+t.dataset.i,'open');
 });
 out.addEventListener('dragstart', e=>{ const t=e.target.closest && e.target.closest('.tr'); const r=t && tree && tree.rows[+t.dataset.i]; if (!r || !r.drag) return; tree.drag=r.id; e.dataTransfer.setData('text/plain', r.id); e.dataTransfer.effectAllowed='move'; });
@@ -3883,7 +4074,8 @@ const HELP=['FOURNAL HELP','',
  '                   open (double-click on a computer); arrow keys, ENTER and TAB',
  '                   work too. [+] makes a new short or scratch right there, and',
  '                   new folder makes a folder: drag pages onto it (on a phone,',
- '                   hold one, then tap the folder). F2 or rename renames',
+ '                   hold one, then tap the folder). F2 or rename renames,',
+ '                   [x] (or the Delete key) deletes; it asks Y/N first',
  '  DIR /N           The same entries as a numbered list (then OPEN 3)',
  '  SCRATCH          A new blank page with no date: notes, lists, code. It gets a',
  '                   random name (or SCRATCH name). /end goes back; DIR lists them',
@@ -3892,6 +4084,10 @@ const HELP=['FOURNAL HELP','',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N, FIND or SHORTS)',
+ '  DEL              Delete the page you are on (or /delete), after Y/N. DEL 3:',
+ '                   number 3 of DIR /N, FIND or SHORTS. DEL OTHERS: every',
+ '                   "Other version of ..." copy at once',
+ '  UNDELETE         Deleted pages, kept 30 days; UNDELETE 1 brings one back',
  '  YESTERDAY        Open yesterday\'s entry',
  '  CONFIG           All your settings on one page: change a value, ESC saves',
  '  HISTORY          Earlier versions of this page, in a panel on the right.',
@@ -3966,6 +4162,7 @@ const HELP=['FOURNAL HELP','',
  '  /line            Insert a divider line',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /lock            Save and lock now (same as LOCK)',
+ '  /delete          Delete this page, after Y/N (UNDELETE brings it back)',
  '  /config          Your settings page (same as CONFIG)',
  '  /history         Earlier versions of this page (same as HISTORY)',
  '  /title           Give this day a title (shown in DIR)',
@@ -4497,6 +4694,8 @@ async function runCmd(v){
   }
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
   if (c==='HISTORY'||c==='VERSIONS') return historyCmd(a);
+  if (c==='DEL'||c==='DELETE'||c==='ERASE'||c==='RM') return delCmd(a);
+  if (c==='UNDELETE'||c==='TRASH'||c==='UNDEL') return undeleteCmd(a);
   if (c==='SHARE') return Share.cmd(a);
   if (c==='SHARED') return Share.list(a);
   if (c==='CONFIG'||c==='CONFIG.SYS'||c==='SETTINGS'||c==='SETUP') return openConfig();
