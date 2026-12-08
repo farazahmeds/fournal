@@ -11,7 +11,8 @@
 --   public  - anyone with the link can read it, no account needed
 --   private - anyone logged in to Fournal with the link can read it
 --   edit    - anyone logged in to Fournal with the link can read and change it
--- Deleting the row (SHARE OFF) makes the link dead for everyone.
+-- Deleting the row (SHARE OFF) makes the link dead for everyone. A link with
+-- expires_at in the past works for nobody but its owner (who can extend it).
 
 create table if not exists public.shares (
   id         text primary key check (id ~ '^[A-Za-z0-9_-]{22,64}$'),
@@ -24,6 +25,8 @@ create table if not exists public.shares (
   updated_at timestamptz not null default now()
 );
 create index if not exists shares_owner on public.shares(owner);
+-- when the link stops working (null: never); added after the first version, so also:
+alter table public.shares add column if not exists expires_at timestamptz;
 
 -- earlier versions of a shared page, each encrypted with the link's key
 create table if not exists public.share_log (
@@ -59,11 +62,12 @@ declare s public.shares;
 begin
   select * into s from public.shares where id = p_id;
   if not found then return null; end if;
+  if s.expires_at is not null and s.expires_at <= now() and s.owner is distinct from auth.uid() then return null; end if;
   if s.mode <> 'public' and auth.uid() is null then
     return jsonb_build_object('mode', s.mode, 'login', true);
   end if;
   return jsonb_build_object('mode', s.mode, 'body', s.body, 'ver', s.ver,
-    'mine', s.owner = auth.uid(), 'at', s.updated_at);
+    'mine', s.owner = auth.uid(), 'at', s.updated_at, 'expires', s.expires_at);
 end $$;
 
 -- save a new text, only on top of the version the writer last saw (p_ver);
@@ -75,7 +79,7 @@ begin
   if me is null then return jsonb_build_object('ok', false, 'err', 'login'); end if;
   if char_length(p_body) > 4000000 then return jsonb_build_object('ok', false, 'err', 'size'); end if;
   select * into s from public.shares where id = p_id for update;
-  if not found then return jsonb_build_object('ok', false, 'err', 'gone'); end if;
+  if not found or (s.owner <> me and s.expires_at is not null and s.expires_at <= now()) then return jsonb_build_object('ok', false, 'err', 'gone'); end if;
   if s.owner <> me and s.mode <> 'edit' then return jsonb_build_object('ok', false, 'err', 'mode', 'mode', s.mode); end if;
   if s.ver <> p_ver then return jsonb_build_object('ok', false, 'ver', s.ver, 'body', s.body, 'mode', s.mode); end if;
   update public.shares set body = p_body, ver = s.ver + 1, updated_at = now() where id = p_id;
@@ -89,7 +93,7 @@ declare s public.shares; me uuid := auth.uid();
 begin
   if me is null or char_length(p_blob) > 4000000 then return false; end if;
   select * into s from public.shares where id = p_id;
-  if not found or (s.owner <> me and s.mode <> 'edit') then return false; end if;
+  if not found or (s.owner <> me and (s.mode <> 'edit' or s.expires_at <= now())) then return false; end if;
   insert into public.share_log(share_id, blob) values (p_id, p_blob);
   -- keep the newest 300
   delete from public.share_log l where l.share_id = p_id and l.n <
@@ -103,7 +107,7 @@ returns jsonb language plpgsql stable security definer set search_path = '' as $
 declare s public.shares; me uuid := auth.uid();
 begin
   select * into s from public.shares where id = p_id;
-  if not found or me is null or (s.owner <> me and s.mode <> 'edit') then return '[]'::jsonb; end if;
+  if not found or me is null or (s.owner <> me and (s.mode <> 'edit' or s.expires_at <= now())) then return '[]'::jsonb; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('n', n, 'blob', blob) order by n)
     from public.share_log where share_id = p_id and n > p_after), '[]'::jsonb);
 end $$;
