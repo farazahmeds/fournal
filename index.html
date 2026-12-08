@@ -75,8 +75,51 @@ html.cfgon #shend,html.cfgon #behind{display:none}
 #mir .mr{position:absolute;left:0;top:50%;white-space:nowrap;transform:translateY(-50%);transform-origin:0 50%}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
-#out .hv{cursor:pointer} #out .va{color:#7fbf86;text-decoration:underline;text-underline-offset:.15em} #out .vd{color:#d08a8f;text-decoration:line-through}
 #out .gap1{display:block;height:.45em}
+/* HISTORY: the page on the left with each change marked, the versions in a panel on the right */
+:root{--pfs:16px} @media (min-width:1500px){:root{--pfs:24px}}
+html.histon .page{display:none}
+#hist{position:relative;flex:1;display:flex;min-height:0;margin:.4em calc(-1 * max(14px,2.5vw)) .3em 0;outline:none}
+#hleft{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+#hhead{flex:none;display:flex;justify-content:space-between;gap:2ch;white-space:nowrap;overflow:hidden;color:var(--dim);padding:0 1ch .6em 0}
+#hhead b{font-weight:normal;color:var(--hi)}
+#hview{flex:1;min-height:0;overflow-y:scroll;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) #000;padding-right:1.5ch;outline:none}
+#hview::-webkit-scrollbar,#hpanel::-webkit-scrollbar{width:10px;background:#000}
+#hview::-webkit-scrollbar-thumb,#hpanel::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000}
+#hview::-webkit-scrollbar-track{background:#000;border-left:1px solid var(--dim);border-right:1px solid var(--dim)}
+#htext{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;padding-bottom:4em}
+#htext .ha{color:var(--ac);background:color-mix(in srgb,var(--ac) 22%,transparent);cursor:default}
+#htext .hd{color:var(--ac);text-decoration:line-through;text-decoration-thickness:1px;opacity:.6;cursor:default}
+#htext .old{color:var(--dim)}
+#hmore{position:absolute;right:3ch;bottom:.8em;background:var(--fg);color:#000;padding:.15em 1ch;cursor:pointer;text-shadow:none;white-space:nowrap}
+#hpanel{flex:none;width:calc(34ch + 30px);font-size:var(--pfs);line-height:1.25;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--dim) #000;padding:0 max(8px,1vw) 2em 1.5ch}
+#htabs{display:flex;gap:1ch;margin-bottom:.9em;position:sticky;top:0;background:#000;padding-bottom:.3em;z-index:1}
+#htabs span{flex:1;text-align:center;cursor:pointer;border:1px solid var(--dim);padding:.15em 0;color:var(--dim)}
+#htabs span.on{background:var(--fg);color:#000;border-color:var(--fg);text-shadow:none}
+#hlist .hday{color:var(--dim);margin:.9em 0 .35em}
+#hlist .hday:first-child{margin-top:0}
+#hlist .he{padding:.35em 1ch .45em;cursor:pointer;border-left:2px solid transparent}
+#hlist .he:hover{border-left-color:var(--dim)}
+#hlist .he.on{background:var(--fg);color:#000;text-shadow:none;border-left-color:var(--fg)}
+#hlist .he .t{color:var(--hi)} #hlist .he.on .t{color:#000}
+#hlist .he .w,#hlist .he .why{color:var(--dim)} #hlist .he.on .w,#hlist .he.on .why{color:#000;opacity:.7}
+#hlist .he .sq{display:inline-block;width:.7em;height:.7em;background:var(--ac);margin-right:.6ch;vertical-align:.02em}
+#hlist .he.on .sq{outline:1px solid #000}
+#hlist .lb{display:inline-block;background:var(--dim);color:var(--hi);padding:0 .6ch;margin:.3em .8ch 0 0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+#hlist .he.on .lb{background:#000;color:var(--fg)}
+#hlist .lb .x{margin-left:.8ch;cursor:pointer;opacity:.7}
+#hlist .acts{margin-top:.45em;white-space:nowrap}
+#hlist .acts span{cursor:pointer;margin-right:1.5ch}
+#hlist .lin{display:flex;margin-top:.4em} #hlist .lin input{flex:1;font:inherit;color:#000;background:transparent;border:0;border-bottom:1px solid #000;outline:none;padding:0;caret-color:#000}
+#hlist .empty{color:var(--dim);white-space:pre-wrap}
+#htip{position:fixed;z-index:50;background:var(--fg);color:#000;padding:.2em 1ch;pointer-events:none;white-space:nowrap;font-size:var(--pfs);text-shadow:none}
+@media (max-width:699px),(max-aspect-ratio:4/5){
+  #hist{flex-direction:column;margin-right:0}
+  #hleft{min-height:0}
+  #hpanel{width:auto;height:42%;flex:none;border-top:4px double var(--dim);padding:0 0 1em;margin-top:.3em}
+  #htabs{padding-top:.6em}
+  #hview{padding-right:1ch}
+}
 /* /mood: a dim list of moods under the line being typed; MOOD's day cells open the day */
 #msug{position:absolute;z-index:3;color:var(--dim);background:#000;line-height:1.45;padding:.15em 0 .25em;white-space:normal;text-shadow:none}
 #msug span{display:inline-block;margin-right:2.5ch;cursor:pointer;white-space:nowrap}
@@ -157,6 +200,8 @@ html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:cal
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
   </div>
+  <div id="hist" tabindex="-1" hidden><div id="hleft"><div id="hhead"></div><div id="hview"><div id="htext"></div></div><div id="hmore" hidden></div></div><div id="hpanel"><div id="htabs"><span data-tab="all">ALL HISTORY</span><span data-tab="labels">LABELS</span></div><div id="hlist"></div></div></div>
+  <div id="htip" hidden></div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
@@ -558,7 +603,7 @@ async function checkVersion(){
   } catch(e){}
   if (updateReady && !unlockedNow() && !busy && !ki.value) location.reload();
 }
-const unlockedNow = () => mode==='edit' || mode==='cmd' || mode==='cfg';
+const unlockedNow = () => mode==='edit' || mode==='cmd' || mode==='cfg' || mode==='hist';
 if ('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')) {
   addEventListener('load', ()=>{ navigator.serviceWorker.register('/sw.js').catch(()=>{}); checkVersion(); });
   setInterval(checkVersion, 30*60000);
@@ -687,7 +732,7 @@ ki.addEventListener('keydown', e => {
 });
 boot.addEventListener('click', ()=>ki.focus());
 document.addEventListener('keydown', e => {
-  if (mode!=='edit' && mode!=='cfg' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
+  if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
 async function submit(v){
@@ -828,6 +873,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [25,'HISTORY, redone: versions on the right, changes marked, labels', ['HISTORY now opens the page with its versions in a panel on the right. Pick one','(click, tap or the arrow keys) and the page shows as it was, with what that','version added marked and what it removed struck through; hover or tap a change','for who made it and when. L names a version with a label (labelled versions are','kept for good, and LABELS lists only those), R restores one. NAME in CONFIG puts','your name on your changes.']],
  [24,'HISTORY: earlier versions of every page', ['Every day, short and scratch page now keeps its earlier versions: after a pause','in writing, every 15 minutes while you keep going, before a big cut, and when you','leave the page. HISTORY (or /history while writing) lists them. HISTORY 2 reads','one, HISTORY 2 DIFF shows what changed since, HISTORY 2 RESTORE puts it back.','Restoring keeps the text you had as a version first, so nothing is lost.']],
  [23,'FOURNAL_OUT and FOURNAL_IN: your whole journal in one file', ['FOURNAL_OUT puts everything in one .fournal file: days, shorts, scratch pages,','folders and settings, encrypted with a password you choose for the file (typed','twice). FOURNAL_IN brings it back, here or on another device: missing pages are','added, and where a page differs the newer stays and the other is kept as a copy.','Nothing is deleted, and it asks before it changes anything.']],
  [22,'/print', ['/print opens your browser\'s print window for the page you are on, so you can pick','the printer, paper, margins or Save as PDF there. Only the page prints, in the','VGA font, with its date at the top right (a scratch prints without one).']],
@@ -1844,7 +1890,27 @@ async function bulkWrite(rows){
    shorts table with id 'v' + page key and 0 words: no new SQL. Two devices'
    records merge as a union by time, so they never conflict. Offline journals,
    and journals without the shorts table, keep versions on this device only.
-   Versions are not part of FOURNAL_OUT, EXPORT or BACKUP: those carry pages. */
+   Versions are not part of FOURNAL_OUT, EXPORT or BACKUP: those carry pages.
+   A version is {t, text, why?, by?, bid?, lb?}: by and bid name who wrote it
+   (display name, and a stable id from authorId(); none = the journal's owner),
+   lb its labels [{id, n, t, bid, by, x?}] (x: removed; the newest t of an id
+   wins when records merge). A version with a label is never thinned away.
+   Ver.extra(k), when set (shared pages), adds versions others made; Ver.all()
+   merges them in for HISTORY without writing them into the page's record. */
+/* who is writing: NAME in CONFIG, or the email; authorId() is the same on every device */
+const hash36 = s => { let h=2166136261; for (const ch of String(s)) { h^=ch.codePointAt(0); h=Math.imul(h,16777619)>>>0; } return h.toString(36); };
+function authorId(){ return 'u'+hash36(uid||'local'); }
+function myName(){ return String(ls.get('name')||'').trim() || (localMode ? offEmail : email) || 'You'; }
+/* each author's steady colour, readable on black (also used for live cursors on shared pages) */
+const AUTHOR_COLORS=['#b39ddb','#7fbf86','#d0b060','#6f9fd0','#d08a8f','#6fc0bf','#d0956a','#a8c070'];
+function authorColor(bid){ return AUTHOR_COLORS[parseInt(hash36('c'+(bid||authorId())),36)%AUTHOR_COLORS.length]; }
+const liveLb = v => (v.lb||[]).filter(l=>!l.x);
+function mergeLb(a, b){
+  if (!a && !b) return undefined;
+  const m=new Map(); for (const l of [...(a||[]), ...(b||[])]) { const o=m.get(l.id); if (!o || (l.t||0)>(o.t||0)) m.set(l.id, l); }
+  return [...m.values()].sort((x,y)=>(x.t||0)-(y.t||0));
+}
+const vSig = list => list.map(v=>v.t+(v.lb ? ':'+v.lb.map(l=>l.id+'.'+l.t+(l.x?'x':'')).join(',') : '')).join('|');
 const V_PAUSE=2*60000, V_EVERY=15*60000, V_CUT=300, V_MAX=80, V_CHARS=1.5e6, V_H=3600000, V_D=86400000;
 const isVer = k => typeof k==='string' && k[0]==='v';
 const Ver={
@@ -1867,19 +1933,38 @@ const Ver={
       const j=JSON.parse(td.decode(b)); return Array.isArray(j.list) ? j.list.filter(v=>v && typeof v.text==='string' && v.t>0) : null;
     } catch(e){ return null; }
   },
-  /* newest first; keeps the newest of each time bucket */
+  /* newest first; keeps the newest of each time bucket, and every labelled version */
   prune(list){
-    const now=Date.now(), out=[], seen=new Set(); let chars=0;
+    const now=Date.now(), out=[], seen=new Set(); let chars=0, n=0;
     for (const v of [...list].sort((a,b)=>b.t-a.t)){
+      if (liveLb(v).length) { out.push(v); continue; }
       const age=now-v.t, b = age<2*V_H ? 'a'+v.t : age<V_D ? 'h'+Math.floor(v.t/V_H) : age<30*V_D ? 'd'+dayKey(new Date(v.t)) : 'w'+Math.floor(v.t/(7*V_D));
       if (seen.has(b) || (out.length && out[out.length-1].text===v.text)) continue;
-      seen.add(b); chars+=v.text.length;
-      if (out.length>=V_MAX || (out.length>=5 && chars>V_CHARS)) break;
-      out.push(v);
+      seen.add(b);
+      if (n>=V_MAX || (n>=5 && chars+v.text.length>V_CHARS)) continue;
+      chars+=v.text.length; n++; out.push(v);
     }
     return out;
   },
-  merge(a, b){ const m=new Map(); for (const v of [...a, ...b]) m.set(v.t+'|'+v.text.length, v); return this.prune([...m.values()]); },
+  merge(a, b){
+    const m=new Map();
+    for (const v of [...a, ...b]) { const key=v.t+'|'+v.text.length, o=m.get(key); m.set(key, o ? {...o, ...v, lb:mergeLb(o.lb, v.lb)} : v); }
+    return this.prune([...m.values()].map(v=>v.lb ? v : (({lb, ...r})=>r)(v)));
+  },
+  extra:null,
+  /* the page's versions for HISTORY: this device's and the cloud's, and others' on a shared page */
+  async all(k){
+    const mine=await this.run(()=>this.sync(k));
+    if (!this.extra) return mine;
+    try { const ex=await this.extra(k); return ex && ex.length ? this.merge(mine, ex) : mine; } catch(e){ return mine; }
+  },
+  /* change the labels of the version taken at time t: f(lb) returns the new list */
+  relabel(k, t, f){
+    return this.run(async()=>{
+      const list=await this.local(k), v=list.find(x=>x.t===t); if (!v) return false;
+      v.lb=f(v.lb||[]); await this.keep(k, this.prune(list)); this.sync(k, true).catch(()=>{}); return true;
+    });
+  },
   async local(k){
     if (this.mem.has(k)) return this.mem.get(k);
     let l=null; try { l=await this.open(await kv('get', this.ik(k))); } catch(e){}
@@ -1896,8 +1981,8 @@ const Ver={
       if (error) { if (noTable(error)) shortsDb=false; throw error; }
       theirs=(data && await this.open(data.body)) || [];
       const all=this.merge(mine, theirs);
-      if (all.length!==mine.length || all.some((v,i)=>v.t!==mine[i].t)) { await this.keep(k, all); mine=all; }
-      if (send || all.length!==theirs.length || all.some((v,i)=>v.t!==theirs[i].t)) {
+      if (vSig(all)!==vSig(mine)) { await this.keep(k, all); mine=all; }
+      if (send || vSig(all)!==vSig(theirs)) {
         const at=new Date().toISOString();
         const {error:e2}=await sb.from('shorts').upsert({user_id:uid, id:'v'+k, body:await this.seal(all), words:0, created_at:at, updated_at:at});
         if (e2) throw e2;
@@ -1908,12 +1993,13 @@ const Ver={
   },
   async syncPending(){ for (const k of Object.keys(ls.get('vpend')||{})) { if (!this.cloud()) return; await this.run(()=>this.sync(k, true)); } },
   /* add a version unless the newest one (or, for the opening text, any) holds this text */
-  add(k, text, why, t, any){
+  add(k, text, why, t, any, by){
     return this.run(async()=>{
       if (!DEK || !k || isMeta(k) || !String(text||'').trim()) return false;
       const list=await this.local(k);
       if (any ? list.some(v=>v.text===text) : list[0] && list[0].text===text) return false;
-      await this.keep(k, this.prune([{t:t||Date.now(), text, ...(why?{why}:{})}, ...list]));
+      const who = by===null ? {} : by || {by:myName(), bid:authorId()};
+      await this.keep(k, this.prune([{t:t||Date.now(), text, ...(why?{why}:{}), ...who}, ...list]));
       this.sync(k, true).catch(()=>{});
       return true;
     });
@@ -1921,7 +2007,7 @@ const Ver={
   opened(k){ clearTimeout(this.timer); this.base={k, text:ta.value, t:lastEdit||Date.now()}; this.prev=ta.value; this.since=false; this.last=Date.now(); },
   input(){
     const k=cur, v=ta.value, now=Date.now(); if (!k) return;
-    if (this.base && this.base.k===k) { const b=this.base; this.base=null; this.add(k, b.text, '', b.t, true); }
+    if (this.base && this.base.k===k) { const b=this.base; this.base=null; this.add(k, b.text, '', b.t, true, null); }
     if (this.prev.length-v.length>=V_CUT) this.add(k, this.prev, 'before a big cut', now-1);
     this.prev=v; this.since=true;
     clearTimeout(this.timer); this.timer=setTimeout(()=>this.snap(), V_PAUSE);
@@ -1933,12 +2019,17 @@ const Ver={
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) Ver.snap(); });
 addEventListener('pagehide', ()=>Ver.snap());
 
-/* HISTORY lists the open page's versions; HISTORY 3 shows one, HISTORY 3 DIFF
-   what changed between it and now, HISTORY 3 RESTORE puts it back. */
-const vWhen = t => { const d=new Date(t), k=dayKey(d), y=new Date(Date.now()-V_D);
-  return (k===today() ? 'today' : k===dayKey(y) ? 'yesterday' : d.toLocaleDateString('en-GB',{day:'numeric',month:'short',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})}))+' '+hm(t); };
+/* HISTORY: the page on the left, its versions in a panel on the right (like a
+   word processor's version history). Click a version (or use the arrow keys):
+   the page shows as it was then, with what that version added marked in its
+   author's colour and what it removed struck through; hover or tap a change
+   to see who and when. L labels a version, R restores it (the text now is kept
+   as a version first), TAB shows only labelled versions, ESC closes.
+   Typed forms still work: HISTORY 3, HISTORY 3 RESTORE, HISTORY 3 LABEL draft,
+   HISTORY LABELS. */
+const vDate = t => new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const vWhen = t => vDate(t)+', '+hm(t);
 const vName = k => isScratch(k) ? 'SCRATCH "'+Scratch.name(k, ta.value).toUpperCase()+'"' : isShort(k) ? 'SHORT, '+longDate(k)+' '+kTime(k) : longDate(k);
-const vLink = (cmd, label) => '<span class="hv" data-h="'+cmd+'">[ '+label+' ]</span>';
 let vList=[], vFor=null;
 function vWhere(){
   return localMode ? 'Versions of this journal stay on this device, encrypted.'
@@ -1962,68 +2053,219 @@ function vOps(a, b){
   a.slice(n-e).forEach(x=>ops.push(['=',x]));
   return ops;
 }
-/* old -> new: changed paragraphs word by word, unchanged ones folded away */
-function vDiff(older, newer, W){
-  const ops=vOps(older.split('\n'), newer.split('\n')), out=[]; let add=0, del=0;
-  const tok=s=>s.match(/\s+|\S+/g)||[], wd=s=>/\S/.test(s);
-  const word=(op,t)=>{ if (op==='=') return htm(t);
-    if (op==='-') { if (wd(t)) del++; return wd(t) ? '<span class="vd">'+htm(t)+'</span>' : t.includes('\n') ? '<span class="vd">¶</span>'+t.replace(/[^\n]/g,'') : '<span class="vd">'+t+'</span>'; }
-    if (wd(t)) add++; return wd(t) ? '<span class="va">'+htm(t)+'</span>' : t.includes('\n') ? '<span class="va">¶</span>'+t.replace(/[^\n]/g,'') : '<span class="va">'+t+'</span>'; };
-  const cut=s=>s.length>W ? htm(s.slice(0,W-1))+'…' : htm(s);
+/* the version's author: You, a name, or an email */
+const vMine = v => !v.bid || v.bid===authorId();
+const vWho = v => vMine(v) ? 'You' : String(v.by||'someone');
+const vAc = v => authorColor(v.bid||authorId());
+/* who wrote character i of version v (live co-editing keeps per-character authors) */
+function vAuthorAt(v, i){
+  if (typeof Share!=='undefined' && Share.whoAt) { try { const r=Share.whoAt(v, i); if (r && r.bid) return r; } catch(e){} }
+  return {bid:v.bid, by:v.by};
+}
+/* older -> newer, the whole newer text with changes marked: [html, number of changes] */
+function vMarks(older, v){
+  const newer=v.text, ops=vOps(older.split('\n'), newer.split('\n')), out=[]; let pos=0, groups=0;
+  const tok=s=>s.match(/\s+|\S+/g)||[];
+  const span=(cls, t, who, first)=>{
+    const vis = /\S/.test(t) ? htm(t) : t.includes('\n') ? '¶'+t.replace(/[^\n]/g,'') : t;
+    return '<span class="'+cls+(first?' g':'')+'" data-b="'+htm(who.bid||'')+'" data-n="'+htm(who.bid && who.bid!==authorId() ? String(who.by||'someone') : 'You')+'" style="--ac:'+authorColor(who.bid||authorId())+'">'+vis+'</span>';
+  };
+  const delWho={bid:v.bid, by:v.by}, NL=newer.split('\n').length; let ni=0;
   for (let i=0;i<ops.length;){
-    if (ops[i][0]==='=') { let j=i; while (j<ops.length && ops[j][0]==='=') j++;
-      const run=ops.slice(i,j).map(o=>o[1]), first=i===0, last=j===ops.length;
-      const head=first ? [] : run.slice(0,1), tail=last ? [] : run.slice(-1), mid=run.length-head.length-tail.length;
-      if (mid<=1) run.forEach(l=>out.push(htm(l)));
-      else { head.forEach(l=>out.push(cut(l))); out.push('<span class="n">   ··· '+nOf(mid,'unchanged line')+' ···</span>'); tail.forEach(l=>out.push(cut(l))); }
-      i=j; continue; }
+    if (ops[i][0]==='=') { const l=ops[i][1]; out.push(htm(l)); pos+=l.length; ni++; if (ni<NL) { out.push('\n'); pos++; } i++; continue; }
     let j=i; const R=[], A=[]; while (j<ops.length && ops[j][0]!=='=') { (ops[j][0]==='-'?R:A).push(ops[j][1]); j++; }
-    out.push(vOps(tok(R.join('\n')), tok(A.join('\n'))).map(o=>word(o[0],o[1])).join(''));
+    groups++; let first=true, html='';
+    /* word by word, then tidied so a reworded phrase reads as "old struck, new marked"
+       rather than alternating words: short same-text between changes joins the change */
+    const raw=vOps(tok(R.join('\n')), tok(A.join('\n'))), seg=[];
+    for (const [op,t] of raw) { const l=seg[seg.length-1]; if (l && l.op===(op==='='?'=':'x')) { if (op==='-') l.d+=t; else if (op==='+') l.a+=t; else l.t+=t; } else seg.push(op==='=' ? {op:'=', t} : {op:'x', d:op==='-'?t:'', a:op==='+'?t:''}); }
+    for (let q=1;q<seg.length-1;q++) if (seg[q].op==='=' && seg[q-1].op==='x' && seg[q+1].op==='x' && (!/\S/.test(seg[q].t) || seg[q].t.length<=3) && !seg[q].t.includes('\n')) {
+      const m={op:'x', d:seg[q-1].d+seg[q].t+seg[q+1].d, a:seg[q-1].a+seg[q].t+seg[q+1].a}; seg.splice(q-1, 3, m); q--; }
+    for (const g of seg){
+      if (g.op==='=') { html+=htm(g.t); pos+=g.t.length; continue; }
+      if (g.d) { html+=span('hd', g.d, delWho, first); first=false; }
+      if (g.a) { const t=g.a; let k=0; /* split an addition where its author changes */
+        while (k<t.length) { const w=vAuthorAt(v, pos+k); let e=k+1; while (e<t.length && (vAuthorAt(v, pos+e).bid||'')===(w.bid||'')) e++;
+          html+=span('ha', t.slice(k,e), w, first); first=false; k=e; }
+        pos+=t.length; }
+    }
+    ni+=A.length;
+    if (A.length) { out.push(html); if (ni<NL) { out.push('\n'); pos++; } }
+    else out.push(ni>=NL && out.length ? '\n'+html : html+(ni<NL ? '\n' : ''));
     i=j;
   }
-  return {html:out.join('\n'), add, del};
+  return [out.join(''), groups];
 }
+const H={on:false, k:null, list:[], sel:0, tab:'all', entries:[], labeling:false, tipT:0};
+const hbox=$('hist'), hview=$('hview'), htext=$('htext'), hlist=$('hlist'), hhead=$('hhead'), hmore=$('hmore'), htip=$('htip');
+/* the rows of the panel: the page now (if it differs from the newest version), then every version */
+function hEntries(){
+  const L=vList, now=ta.value, E=[];
+  if (!L.length || L[0].text!==now) E.push({now:1, t:lastEdit||Date.now(), text:now, bid:authorId(), by:myName()});
+  return E.concat(L);
+}
+function hShown(){ return H.tab==='labels' ? H.entries.filter(e=>!e.now && liveLb(e).length) : H.entries; }
+const sgn = d => d>0 ? '+'+d : d<0 ? '−'+(-d) : '±0';
+function hPanel(){
+  for (const s of $('htabs').children) s.classList.toggle('on', s.dataset.tab===H.tab);
+  const E=hShown(), all=H.entries, sel=all[H.sel], parts=[];
+  if (!E.length) {
+    hlist.innerHTML='<div class="empty">'+htm(H.tab==='labels'
+      ? 'No labelled versions yet.\n\nPick a version and press L (or tap [ LABEL ]) to name it, like "first draft". Labelled versions are kept for good.'
+      : 'No earlier versions of this page yet.\n\nThey are taken as you write: after a pause, every 15 minutes while you keep going, before a big cut, and when you leave.\n\n'+vWhere())+'</div>';
+    return;
+  }
+  let day='';
+  for (const e of E){
+    const i=all.indexOf(e), d=vDate(e.t), older=all[i+1], on=i===H.sel;
+    if (d!==day) { day=d; parts.push('<div class="hday">'+htm(d)+'</div>'); }
+    const dd=older ? words(e.text)-words(older.text) : 0, dw = older ? sgn(dd)+(Math.abs(dd)===1?' word':' words') : nOf(words(e.text),'word');
+    const what = e.now ? 'Now, not yet a version' : !older ? 'Oldest kept' : (e.why||'Edited');
+    let h='<div class="he'+(on?' on':'')+'" data-i="'+i+'" style="--ac:'+vAc(e)+'">'
+      +'<div><span class="t">'+hm(e.t)+'</span>  <span class="why">'+htm(what)+'</span></div>'
+      +'<div><span class="sq"></span>'+htm(vWho(e))+'  <span class="w">'+htm(dw)+'</span></div>';
+    const lbs=liveLb(e); if (lbs.length) h+='<div>'+lbs.map(l=>'<span class="lb" title="'+htm('Label by '+(l.bid && l.bid!==authorId() ? l.by||'someone' : 'You')+' · '+vWhen(l.t))+'">'+htm(l.n)+(on?'<span class="x" data-x="'+htm(l.id)+'">×</span>':'')+'</span>').join('')+'</div>';
+    if (on && H.labeling) h+='<div class="lin">LABEL: <input id="hlin" maxlength="60" spellcheck="false" autocomplete="off" enterkeyhint="done"></div>';
+    else if (on) h+='<div class="acts"><span data-a="label">[ LABEL ]</span>'+(e.now?'':'<span data-a="restore">[ RESTORE ]</span>')+'</div>';
+    parts.push(h+'</div>');
+  }
+  if (H.tab==='all') parts.push('<div class="empty" style="margin-top:1.2em">'+htm(vWhere())+'</div>');
+  hlist.innerHTML=parts.join('');
+  const li=$('hlin'); if (li) { li.focus(); }
+}
+function hView(scroll){
+  const all=H.entries, e=all[H.sel]; if (!e) { htext.innerHTML=''; hhead.innerHTML=''; hmore.hidden=true; return; }
+  const older=all[H.sel+1];
+  let html, n=0;
+  if (older) [html, n]=vMarks(older.text, e); else html=htm(e.text);
+  htext.innerHTML=html;
+  const left = e.now ? '<b>THE PAGE NOW</b>' : 'VIEWING <b>'+htm(vWhen(e.t).toUpperCase())+'</b>';
+  const right = !older ? 'OLDEST VERSION KEPT' : n ? nOf(n,'CHANGE','CHANGES')+(e.now?' SINCE '+hm(older.t):'') : 'NO CHANGES';
+  hhead.innerHTML='<span>'+left+'</span><span>'+htm(right)+'</span>';
+  if (scroll!==false) { const g=htext.querySelector('.g'); hview.scrollTop = g ? Math.max(0, g.offsetTop-hview.offsetTop-hview.clientHeight/3) : 0; }
+  hMore();
+}
+/* "↓ 3 more changes below", like a pager's hint; a click goes to the next one */
+function hMore(){
+  const bottom=hview.scrollTop+hview.clientHeight, base=hview.offsetTop;
+  const below=[...htext.querySelectorAll('.g')].filter(g=>g.offsetTop-base+g.offsetHeight>bottom);
+  hmore.hidden=!below.length; if (below.length) hmore.textContent='↓ '+(below.length===1?'1 more change below':below.length+' more changes below');
+}
+hview.addEventListener('scroll', hMore);
+hmore.addEventListener('click', ()=>{ const bottom=hview.scrollTop+hview.clientHeight, g=[...htext.querySelectorAll('.g')].find(g=>g.offsetTop-hview.offsetTop+g.offsetHeight>bottom); if (g) hview.scrollTop=g.offsetTop-hview.offsetTop-hview.clientHeight/3; hbox.focus(); });
+function hSelect(i, scroll){
+  if (!(i>=0 && i<H.entries.length)) return;
+  H.sel=i; H.labeling=false; hPanel(); hView(scroll);
+  const r=hlist.querySelector('.he.on'); if (r) { const p=$('hpanel'), top=r.offsetTop-p.offsetTop, tabs=$('htabs').offsetHeight; if (top-tabs<p.scrollTop) p.scrollTop=Math.max(0,top-tabs-8); else if (top+r.offsetHeight>p.scrollTop+p.clientHeight) p.scrollTop=top+r.offsetHeight-p.clientHeight+8; }
+}
+function hStatus(){ sl.textContent='HISTORY: '+vName(H.k)+'  │  '+nOf(vList.length,'VERSION','VERSIONS'); }
+async function openHist(sel, tab){
+  if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
+  htext.style.maxWidth=document.querySelector('.page').style.maxWidth||'81ch';
+  mode='hist'; H.on=true; H.k=cur; H.tab=tab||'all'; H.labeling=false;
+  document.documentElement.classList.add('histon'); hbox.hidden=false;
+  const key=document.querySelector('#escb .key'); if (key) key.textContent='↑↓ VERSIONS  L=LABEL  R=RESTORE  ESC=CLOSE';
+  H.entries=hEntries();
+  let i = typeof sel==='number' ? sel : 0;
+  if (H.tab==='labels') { const f=H.entries.findIndex(e=>!e.now && liveLb(e).length); if (f>=0 && typeof sel!=='number') i=f; }
+  hStatus(); hbox.focus(); hSelect(Math.min(i, H.entries.length-1)); armLock();
+}
+function closeHist(){
+  if (mode!=='hist') return;
+  mode='edit'; H.on=false; H.labeling=false; hbox.hidden=true; htip.hidden=true; htext.innerHTML=''; hlist.innerHTML='';
+  document.documentElement.classList.remove('histon');
+  shortUI(isShort(cur)); status(lastS||'READY'); ta.focus(); repaint();
+}
+/* put version e back on the page; the text now is kept as a version first */
+async function hRestore(e){
+  const k=H.k||cur; if (!e || e.now || k!==cur) return;
+  if (e.text===ta.value) { status('THAT VERSION IS THE SAME AS THE PAGE NOW'); return; }
+  await Ver.add(k, ta.value, 'before restoring '+vWhen(e.t));
+  const was=dayKey(new Date(e.t))===today() ? hm(e.t) : vWhen(e.t); vFor=null;
+  if (mode==='hist') closeHist(); else if (mode==='cmd') closeCmd();
+  setText(e.text); Ver.since=false; clearTimeout(Ver.timer);
+  const p=ta.value.length; ta.setSelectionRange(p,p); ta.scrollTop=1e9; paint();
+  status('RESTORED THE VERSION OF '+was.toUpperCase()+'. THE TEXT BEFORE IS IN HISTORY');
+}
+/* label version e (the page now becomes a version first) */
+async function hLabel(e, name){
+  name=String(name||'').replace(/\s+/g,' ').trim().slice(0,60); if (!name || !e) return false;
+  const k=H.k||cur;
+  if (e.now) { await Ver.add(k, ta.value, '', 0, false); const L=await Ver.local(k); e=L[0]; if (!e) return false; }
+  const l={id:hash36(Date.now()+':'+Math.random()), n:name, t:Date.now(), bid:authorId(), by:myName()};
+  return Ver.relabel(k, e.t, lb=>[...lb, l]);
+}
+async function hReload(keepT){
+  vList=await Ver.run(()=>Ver.local(H.k)); vFor=H.k;
+  H.entries=hEntries(); let i=H.entries.findIndex(e=>!e.now && e.t===keepT); if (i<0) i=0;
+  hStatus(); hSelect(i, false);
+}
+$('htabs').addEventListener('click', e=>{ const t=e.target.closest('[data-tab]'); if (!t) return; H.tab=t.dataset.tab; const E=hShown(); if (E.length && !E.includes(H.entries[H.sel])) hSelect(H.entries.indexOf(E[0])); else hPanel(); hbox.focus(); });
+hlist.addEventListener('mousedown', e=>{ if (!e.target.closest('input')) e.preventDefault(); });
+hlist.addEventListener('click', async e=>{
+  const x=e.target.closest('[data-x]'), a=e.target.closest('[data-a]'), r=e.target.closest('.he');
+  if (x) { const en=H.entries[H.sel]; await Ver.relabel(H.k, en.t, lb=>lb.map(l=>l.id===x.dataset.x ? {...l, x:1, t:Date.now()} : l)); return hReload(en.t); }
+  if (a && a.dataset.a==='label') { H.labeling=true; return hPanel(); }
+  if (a && a.dataset.a==='restore') return hRestore(H.entries[H.sel]);
+  if (r && !e.target.closest('.lin')) { hSelect(+r.dataset.i); hbox.focus(); }
+});
+hlist.addEventListener('keydown', async e=>{
+  if (e.target.id!=='hlin') return;
+  e.stopPropagation();
+  if (e.key==='Escape') { e.preventDefault(); H.labeling=false; hPanel(); return hbox.focus(); }
+  if (e.key==='Enter') { e.preventDefault(); const en=H.entries[H.sel], v=e.target.value; H.labeling=false;
+    if (await hLabel(en, v)) { await hReload(en.now ? (await Ver.local(H.k))[0].t : en.t); status('LABELLED "'+v.trim().toUpperCase()+'"'); setTimeout(hStatus, 2500); } else hPanel();
+    hbox.focus(); }
+});
+hbox.addEventListener('keydown', e=>{
+  if (mode!=='hist' || e.target.id==='hlin' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const E=hShown(), at=E.indexOf(H.entries[H.sel]), go=j=>{ if (E[j]) hSelect(H.entries.indexOf(E[j])); };
+  const k=e.key;
+  if (k==='Escape') { e.preventDefault(); return closeHist(); }
+  if (k==='ArrowDown'||k==='j') { e.preventDefault(); return go(Math.min(E.length-1, at+1)); }
+  if (k==='ArrowUp'||k==='k') { e.preventDefault(); return go(Math.max(0, at-1)); }
+  if (k==='Home') { e.preventDefault(); return go(0); }
+  if (k==='End') { e.preventDefault(); return go(E.length-1); }
+  if (k==='PageDown'||k==='PageUp'||k===' ') { e.preventDefault(); hview.scrollBy(0, (k==='PageUp'?-1:1)*hview.clientHeight*.9); return; }
+  if (k==='Tab') { e.preventDefault(); H.tab = H.tab==='all' ? 'labels' : 'all'; const S=hShown(); if (S.length && !S.includes(H.entries[H.sel])) hSelect(H.entries.indexOf(S[0])); else hPanel(); return; }
+  if (k==='l'||k==='L') { e.preventDefault(); if (H.entries[H.sel]) { H.labeling=true; hPanel(); } return; }
+  if (k==='r'||k==='R') { e.preventDefault(); return hRestore(H.entries[H.sel]); }
+  if (k==='n'||k==='N') { e.preventDefault(); return hmore.hidden ? null : hmore.click(); }
+}, true);
+/* hover (or tap) a change: who made it, and when */
+function hTip(s, x, y){
+  const el=s.closest('.ha,.hd'); if (!el) { htip.hidden=true; return; }
+  const e=H.entries[H.sel]; if (!e) return;
+  htip.textContent=(el.classList.contains('ha')?'Added':'Deleted')+' by '+el.dataset.n+' · '+(e.now ? 'not yet a version' : vWhen(e.t));
+  htip.hidden=false;
+  const w=htip.offsetWidth, h=htip.offsetHeight;
+  htip.style.left=Math.max(4, Math.min(innerWidth-w-4, x+12))+'px';
+  htip.style.top=(y+h+28>innerHeight ? y-h-10 : y+20)+'px';
+}
+htext.addEventListener('mousemove', e=>hTip(e.target, e.clientX, e.clientY));
+htext.addEventListener('mouseleave', ()=>{ htip.hidden=true; });
+htext.addEventListener('click', e=>{ if (!e.target.closest('.ha,.hd')) { htip.hidden=true; return; } hTip(e.target, e.clientX, e.clientY); clearTimeout(H.tipT); H.tipT=setTimeout(()=>{ htip.hidden=true; }, 3000); });
+hview.addEventListener('scroll', ()=>{ htip.hidden=true; });
+hbox.addEventListener('pointerdown', e=>{ if (!e.target.closest('input')) setTimeout(()=>{ if (mode==='hist' && document.activeElement!==$('hlin')) hbox.focus({preventScroll:true}); }); });
+
 async function historyCmd(a){
   if (!cur) return;
   if (!DEK) return showW(['Unlock your journal first.']);
-  const t=a.trim().toUpperCase().split(/\s+/).filter(Boolean), n=+(t.find(x=>/^\d+$/.test(x))||NaN), verb=t.find(x=>!/^\d+$/.test(x))||'';
-  if (vFor!==cur || !t.length) { show(['Reading...']); vList=await Ver.run(()=>Ver.sync(cur)); vFor=cur; }
-  const W=screenCols()-1, L=vList, k=cur, head=' HISTORY: '+vName(k);
-  if (!t.length || verb==='LIST') {
-    if (!L.length) return showW([head,'','No earlier versions of this page yet. They are taken as you write: after a','pause, every 15 minutes while you keep going, before a big cut, and when you leave.','',vWhere()]);
-    const wide=W>=60, ww=Math.max(...L.map(v=>vWhen(v.t).length), 9), nw=String(L.length).length;
-    const row=(i, when, w, ch, why)=>' '+String(i).padStart(nw+1)+'  '+when.padEnd(ww)+'  '+String(w).padStart(5)+'  '+String(ch).padStart(6)+(wide && why ? '  '+why : '');
-    const lines=[htm(head),'',htm(row('#','WHEN','WORDS','CHANGE')).replace(/(WHEN|WORDS|CHANGE)/g,'<span class="n">$1</span>')];
-    const wn=words(ta.value), w1=L.map(v=>words(v.text)), sg=d=>d>0 ? '+'+d : d<0 ? '−'+(-d) : '0';
-    lines.push(htm(row(0,'now',wn,sg(wn-w1[0]),'(the page as it is)')));
-    L.forEach((v,i)=>lines.push('<span class="hv" data-h="HISTORY '+(i+1)+'">'+htm(row(i+1, vWhen(v.t), w1[i], i+1<L.length ? sg(w1[i]-w1[i+1]) : '', v.why||''))+'</span>'));
-    const x=Math.min(2, L.length);
-    const foot=reflow(['Click or tap a version, or type HISTORY '+x+' to read it. HISTORY '+x+' DIFF shows what changed since, HISTORY '+x+' RESTORE puts it back (the text now is kept as a version first).','',vWhere()], Math.min(W, 78));
-    out.innerHTML=lines.join('\n')+'\n\n'+htm(foot.join('\n')); out.hidden=false; out.scrollTop=0; return;
+  const raw=a.trim(), t=raw.toUpperCase().split(/\s+/).filter(Boolean), n=+(t[0]&&/^\d+$/.test(t[0]) ? t[0] : NaN), verb=(/^\d+$/.test(t[0]||'') ? t[1] : t[0])||'';
+  show(['Reading...']); vList=await Ver.all(cur); vFor=cur;
+  const L=vList;
+  if (verb==='LABELS'||verb==='LABELLED'||verb==='LABELED') return openHist(undefined, 'labels');
+  if (t.length && !(n>=1 && n<=L.length)) return showW([L.length ? 'There is no version '+(t[0]||'')+'. HISTORY shows versions 1 to '+L.length+' (1 is the newest).' : 'This page has no earlier versions yet.']);
+  const v=L[n-1];
+  if (verb==='RESTORE') return hRestore(v);
+  if (verb==='LABEL') {
+    const name=raw.replace(/^\d+\s+label\s*/i,''); if (!name) return showW(['Name the label: HISTORY '+n+' LABEL first draft']);
+    await hLabel(v, name); vList=await Ver.local(cur); closeCmd(); status('LABELLED VERSION '+n+' "'+name.toUpperCase()+'"'); return;
   }
-  if (!(n>=1 && n<=L.length)) return showW([L.length ? 'There is no version '+(t.find(x=>/^\d+$/.test(x))||'')+'. HISTORY lists versions 1 to '+L.length+'.' : 'This page has no earlier versions yet.']);
-  const v=L[n-1], i1=' VERSION '+n+' OF '+L.length+'  ·  '+vWhen(v.t).toUpperCase(), i2=nOf(words(v.text),'WORD','WORDS')+(verb==='DIFF' ? '  →  NOW' : '');
-  const info = i1.length+i2.length+5<=W ? i1+'  ·  '+i2 : i1+'\n '+i2;
-  const links=' '+[verb!=='DIFF' && vLink('HISTORY '+n+' DIFF','DIFF'), verb==='DIFF' && vLink('HISTORY '+n,'READ'), vLink('HISTORY '+n+' RESTORE','RESTORE'), vLink('HISTORY','LIST')].filter(Boolean).join('  ');
-  if (verb==='RESTORE') {
-    if (v.text===ta.value) return showW(['Version '+n+' is the same as the page now: nothing to restore.']);
-    await Ver.add(k, ta.value, 'before restoring '+vWhen(v.t));
-    const was=vWhen(v.t); vFor=null;
-    closeCmd(); setText(v.text); Ver.since=false; clearTimeout(Ver.timer);
-    const p=ta.value.length; ta.setSelectionRange(p,p); ta.scrollTop=1e9; paint();
-    status('RESTORED THE VERSION FROM '+was.toUpperCase()+'. THE TEXT BEFORE IS HISTORY 1'); return;
-  }
-  if (verb==='DIFF') {
-    const d=vDiff(v.text, ta.value, W-1);
-    const sum = !d.add && !d.del && v.text===ta.value ? 'No difference: this version is the same as the page now.'
-      : 'Since then: '+(d.add ? '<span class="va">+'+nOf(d.add,'word')+'</span>' : '+0 words')+', '+(d.del ? '<span class="vd">−'+nOf(d.del,'word')+'</span>' : '−0 words')+'. Added is green, removed is struck through.';
-    out.innerHTML=htm(head)+'\n'+htm(info)+'\n'+links+'\n\n '+sum+'\n\n'+d.html; out.hidden=false; out.scrollTop=0; return;
-  }
-  if (verb && verb!=='READ' && verb!=='SHOW' && verb!=='VIEW') return showW(['HISTORY '+n+' reads it, HISTORY '+n+' DIFF compares it with now, HISTORY '+n+' RESTORE puts it back.']);
-  out.innerHTML=htm(head)+'\n'+htm(info)+'\n'+links+'\n\n'+htm(v.text); out.hidden=false; out.scrollTop=0;
+  if (verb && !['READ','SHOW','VIEW','DIFF','LIST'].includes(verb)) return showW(['HISTORY opens the list. HISTORY '+(n||2)+' opens a version, HISTORY '+(n||2)+' RESTORE puts it back, HISTORY '+(n||2)+' LABEL name labels it, HISTORY LABELS shows only labelled versions.']);
+  const E=hEntries();
+  openHist(v ? E.indexOf(v) : 0);
 }
-out.addEventListener('mousedown', e=>{ if (e.target.closest('.hv')) e.preventDefault(); });
-out.addEventListener('click', e=>{ const h=e.target.closest('.hv'); if (h) { e.preventDefault(); run(h.dataset.h); } });
 Scratch.use('history', {all:true, help:'earlier versions of this page', run:()=>{ openCmd(); run('HISTORY'); }});
 
 function setTitle(text){
@@ -2544,7 +2786,7 @@ function openCmd(){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; re
 function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
-$('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); else if (mode==='cfg') closeConfig(); });
+$('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); else if (mode==='cfg') closeConfig(); else if (mode==='hist') closeHist(); });
 $('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') closeCmd(); });
 function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; out.append(p); const w=p.getBoundingClientRect().width/20; p.remove(); const cs=getComputedStyle(out), box=out.getBoundingClientRect().width || (innerWidth-out.getBoundingClientRect().left); /* reserve the right padding and the scroll bar, so text wraps the same whether or not the bar is showing */ return Math.max(20, Math.floor((box-parseFloat(cs.paddingRight||0)-10)/(w||8))); }
 /* FIND #label: just the labelled paragraphs. A label tags the paragraph it sits in;
@@ -2876,6 +3118,8 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  a day for a month, one a week after that. They are packed and encrypted",
  "  with your journal key, like the pages, and sync the same way (an",
  "  OFFLINE journal keeps them on the device). They are not in FOURNAL_OUT.",
+ "  HISTORY shows them in a panel on the right: pick one to see what it",
+ "  added and removed. Give one a label (L) to keep it for good.",
  "",
  "What about the Google Drive backup?",
  "  It is optional. Fournal can only see the one backup file it made, not",
@@ -2995,9 +3239,10 @@ const HELP=['FOURNAL HELP','',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N, FIND or SHORTS)',
  '  YESTERDAY        Open yesterday\'s entry',
  '  CONFIG           All your settings on one page: change a value, ESC saves',
- '  HISTORY          Earlier versions of the page you are on. HISTORY 2 reads',
- '                   version 2, HISTORY 2 DIFF shows what changed since, and',
- '                   HISTORY 2 RESTORE puts it back (the text now is kept first)',
+ '  HISTORY          Earlier versions of this page, in a panel on the right.',
+ '                   Pick one to see what it added and removed; L labels it,',
+ '                   R restores it (the text now is kept first), ESC closes',
+ '  NAME Sam         Your name on your changes in HISTORY (else your email)',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
@@ -3090,6 +3335,7 @@ const HELP=['FOURNAL HELP','',
 let lastDir=[];
 async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
+  if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
   clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); vFor=null; await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
@@ -3166,7 +3412,7 @@ function saverOn(){
 function saverOff(){ if (!sv) return; cancelAnimationFrame(sv.raf); removeEventListener('resize', sv.size); sv.c.remove(); sv=null; }
 function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && mode==='pw') svIdle=setTimeout(()=>{ if (wasLocked && !boot.hidden && mode==='pw') saverOn(); }, 60000); }
 ['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, e=>{
-  if (sv){ saverOff(); e.preventDefault(); e.stopPropagation(); (mode==='edit' ? ta : mode==='cfg' ? cta : ki).focus(); }
+  if (sv){ saverOff(); e.preventDefault(); e.stopPropagation(); (mode==='edit' ? ta : mode==='cfg' ? cta : mode==='hist' ? hbox : ki).focus(); }
   saverArm();
 }, true));
 /* auto-lock: after N quiet minutes (default 10) the journal locks itself */
@@ -3419,13 +3665,15 @@ const CFG_ITEMS=[
  {k:'AUTOLOCK', d:'Lock after quiet minutes', vals:'1 to 999, or OFF',
   now:()=>lockMins() ? String(lockMins()) : 'OFF',
   ok:v=>v==='OFF'||v==='0' ? 'OFF' : /^\d{1,3}$/.test(v) ? String(+v) : null, set:v=>{ gset('autolock', v==='OFF'?0:+v); armLock(); }},
+ {k:'NAME', raw:1, d:'Your name on your changes in HISTORY', vals:'any name, or blank for your email',
+  now:()=>String(ls.get('name')||''), ok:v=>{ v=String(v).replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim(); return v.length<=40 ? v : null; }, set:v=>ls.set('name', v)},
  {k:'REMEMBER', dev:1, d:'Stay unlocked here', vals:'ON, or OFF on a shared computer',
   now:()=>rememberOn()?'ON':'OFF', ok:onOff, set:async v=>{ gset('remember', v==='ON'); if (v==='ON') await rememberNow(); else await forget(); }},
  {k:'BACKUP', dev:1, gd:1, d:'Daily Drive backup', vals:'ON or OFF (type BACKUP once first)',
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['COLOR','SIZE','WIDTH','CURSOR','FOCUS','SOUND','SAVER','AUTOLOCK'];
+const PREF_KEYS = ['COLOR','SIZE','WIDTH','CURSOR','FOCUS','SOUND','SAVER','AUTOLOCK','NAME'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -3438,7 +3686,7 @@ const samePrefs = (a,b) => !!a && !!b && PREF_KEYS.every(k=>a[k]===b[k]);
 function prefApply(p){
   if (!p) return;
   for (const it of CFG_ITEMS) if (PREF_KEYS.includes(it.k) && p[it.k]!==undefined) {
-    const v=it.ok(String(p[it.k]).toUpperCase());
+    const v=it.ok(it.raw ? String(p[it.k]) : String(p[it.k]).toUpperCase());
     if (v!==null && v!==it.now()) { try { it.k==='COLOR' ? applyColor(v) : it.set(v); } catch(e){} }
   }
   repaint();
@@ -3485,7 +3733,7 @@ function cfgLine(s){
   const m=/^([A-Za-z]+)\s*(?:=\s*|\s+)(.*)$/.exec(t) || /^([A-Za-z]+)()$/.exec(t);
   const it = m && cfgItems().find(x=>x.k===m[1].toUpperCase());
   if (!it) return {bad:'unknown setting'};
-  const v=it.ok(m[2].trim().toUpperCase());
+  const v=it.ok(it.raw ? m[2].trim() : m[2].trim().toUpperCase());
   return v===null ? {k:it.k, bad:'use '+it.vals} : {k:it.k, v};
 }
 function cfgPaint(){
@@ -3529,7 +3777,7 @@ async function cfgSave(){
   const done=[];
   for (const it of cfgItems()){
     const v=want[it.k]; if (v===undefined || v===cfgShown[it.k]) continue;
-    try { await it.set(v); cfgShown[it.k]=v; done.push(it.k+' '+v); } catch(e){ bad.push([0, it.k+'='+v, 'could not be set']); }
+    try { await it.set(v); cfgShown[it.k]=v; done.push(it.k+' '+(v||(it.raw?'(blank)':v))); } catch(e){ bad.push([0, it.k+'='+v, 'could not be set']); }
   }
   if (done.length) { repaint(); prefStore(); }
   return [done, bad];
@@ -3565,7 +3813,7 @@ cta.addEventListener('keydown', async e=>{
 });
 
 /* a setting changed by its own command (SIZE 24...) is kept for this journal too */
-const PREF_CMDS=['COLOR','COLOUR','SIZE','FONT','WIDTH','CURSOR','FOCUS','SOUND','SAVER','SCREENSAVER','AUTOLOCK'];
+const PREF_CMDS=['NAME','MYNAME','COLOR','COLOUR','SIZE','FONT','WIDTH','CURSOR','FOCUS','SOUND','SAVER','SCREENSAVER','AUTOLOCK'];
 async function run(v){
   const r=await runCmd(v);
   if (PREF_CMDS.includes((v.split(/\s+/)[0]||'').toUpperCase()) && unlockedNow()) prefStore().catch(()=>{});
@@ -3950,6 +4198,12 @@ async function runCmd(v){
     try { await navigator.clipboard.writeText(ta.value); show(['Entry copied to clipboard.']); }
     catch(e){ show(['Copy was blocked by the browser.']); }
     return;
+  }
+  if (c==='NAME'||c==='MYNAME'){
+    const it=CFG_ITEMS.find(x=>x.k==='NAME');
+    if (!a.trim()) return showW([it.now() ? 'Your name: '+it.now()+'. HISTORY shows it on your changes. NAME CLEAR goes back to your email.' : 'No name set, so HISTORY and shared pages show '+(myName()==='You'?'"You"':myName())+'. NAME Sam sets one.']);
+    const v=/^(clear|off|none|-)$/i.test(a.trim()) ? '' : it.ok(a); if (v===null) return showW(['A name of up to 40 characters, please.']);
+    it.set(v); return showW([v ? 'Your name is now '+v+'. HISTORY shows it on your changes, and people you share a page with see it.' : 'Name cleared: your email is shown instead.']);
   }
   if (c==='COLOR'||c==='COLOUR'){
     const n=a.toUpperCase(), name=COLORS[n]?n:CODES[n];
