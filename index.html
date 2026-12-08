@@ -3643,6 +3643,7 @@ async function showTree(){
   tree={days, shorts, xs, rows:[], sel:cur, moving:null, ren:null}; drawTree();
 }
 function drawTree(){
+  out.hidden=false; /* measured while hidden, the screen would seem as wide as the window */
   const W=screenCols()-1, R=[], touch=matchMedia('(pointer:coarse)').matches;
   const first=t=>(t||'').split('\n').map(x=>x.trim()).find(x=>x && !/^──/.test(x) && !/^\[ref\]/.test(x) && !/^\/\w+$/.test(x))||'';
   const label=t=>{ const ti=titleOf(t); return ti ? [ti,0] : [first(t)||'(empty)',1]; };
