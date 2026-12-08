@@ -588,6 +588,7 @@ async function reconnect(quiet){
     if (error) return;
     online=true; offPw=null;
     await syncPending();
+    Share.online().catch(()=>{});
     if (cur) status(quiet ? lastS : 'BACK ONLINE, SAVED '+hm(Date.now()));
   } catch(e){} finally { reconnecting=false; }
 }
@@ -2467,9 +2468,17 @@ const Share={
   /* ---- after unlock: who am I, what do I share, what was shared with me ---- */
   async start(){
     if (uid) { try { const h=new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('fournal-author:'+uid))); this.bid=b64u(h).slice(0,12); } catch(e){} }
-    if (online && !localMode) { await this.loadMine(); if (cur && this.mine.has(cur) && !this.L) await this.opened(cur); this.syncMine().catch(()=>{}); }
+    await this.online();
     await this.loadGot();
     if (this.pending) { const p=this.pending; this.pending=null; await this.openLink(p.id, p.raw); }
+  },
+  /* once the journal is online (at login, or later on a device that opened
+     unlocked and connected after): what you share, and the open page goes live */
+  async online(){
+    if (!online || localMode || !sb || !uid) return;
+    await this.loadMine();
+    if (cur && this.mine.has(cur) && (!this.L || this.L.k!==cur)) await this.opened(cur);
+    this.syncMine().catch(()=>{});
   },
   async loadMine(){
     this.mine=new Map(); if (!online || localMode || !sb) return;
@@ -2790,6 +2799,7 @@ const Share={
     if (!this.loaded) await this.loadMine();
     if (this.db===false) return showW(['Sharing is not switched on yet: the database needs supabase/share.sql run once in Supabase (SQL Editor).']);
     if (!this.loaded) return showW(['Could not reach the shared pages list. Try again in a moment.']);
+    if (this.mine.has(cur) && (!this.L || this.L.k!==cur)) await this.opened(cur);
     const s=this.mine.get(cur), [w1, ...wr]=w.split(/\s+/), dur=wr.length ? expParse(wr.join('').replace(/^FOR/,'')) : null;
     if (!w) return this.screen(s);
     if (wr.length && SHARE_MODES[w1] && !dur) return showW(['SHARE '+w1+' 30D makes a link that works for 30 days (also 12H, 2W, 3M, or NEVER).']);
