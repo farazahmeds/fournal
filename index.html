@@ -79,7 +79,19 @@ html.cfgon #shend,html.cfgon #behind{display:none}
 /* pictures: 10 rows tall, big square pixels; the marker's cells stay blank under them */
 #mir .pic>.ps{color:transparent;text-shadow:none}
 .pimg{height:10em;max-width:100%;object-fit:contain;object-position:left top;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:top}
-#mir .pimg,#mir .pnone{position:absolute}
+/* the blank cells under a picture (U+2800): one text cell wide, or none where a picture with text beside it can't fit (picnarrow) */
+@font-face{font-family:'PicCell';src:url(data:font/woff;base64,d09GRgABAAAAAAIwAAoAAAAAAlwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABXAAAACwAAABgbN9rlGNtYXAAAAGQAAAAKgAAADQADChTZ2x5ZgAAAcQAAAABAAAAAQAAAABoZWFkAAAA9AAAADYAAAA2LZD4nmhoZWEAAAEsAAAAGwAAACQDIgEuaG10eAAAAYgAAAAGAAAABgH0AABsb2NhAAABvAAAAAYAAAAGAAAAAG1heHAAAAFIAAAAEwAAACAAAwACbmFtZQAAAcgAAABPAAAAYEgwh6Vwb3N0AAACGAAAABYAAAAsbWdzzQABAAAAAQAA+z2Kzl8PPPUAAwPoAAAAAOc9W98AAAAA5z1b3wAAAAAAAAAAAAAAAwACAAAAAAAAeJxjYGRgYFb4b8HAwPiFAQIYGVABIwBAwQJTAHicY2BkYGBgYoABBAsKAACXAAYAeJxjYGb8wjiBgZWBhYFYAFVpDwQMDBpAyKzw34IBSDKcQFOpwMAAAPSiBUgB9AAAAAAAAHicY2BgYGJgYGAGYhEgyQimWRgUgDQLEAL5Ggz//0PIG4xgeQYASboFhQAAAAAAAAAAAAAAAAAAeJwliMEJwCAQBEcjSD6pIHWkARsQOxA5RLiXYP85kx3YHRYIPDh2HPHrHW8eOXDhtOcyfvdmdx4tiWqRvrROMoNGQlCj2HaWWWW+OkMLnAB4nGNgYsAPgPKMTKxJOYl52QAG0AIVAAA=) format('woff');unicode-range:U+2800}
+@font-face{font-family:'PicZero';src:url(data:font/woff;base64,d09GRgABAAAAAAIsAAoAAAAAAlwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABWAAAACwAAABgbN9poGNtYXAAAAGMAAAAKgAAADQADChTZ2x5ZgAAAcAAAAABAAAAAQAAAABoZWFkAAAA9AAAADYAAAA2LZD4nmhoZWEAAAEsAAAAFwAAACQDIf86aG10eAAAAYQAAAAGAAAABgAAAABsb2NhAAABuAAAAAYAAAAGAAAAAG1heHAAAAFEAAAAEwAAACAAAwACbmFtZQAAAcQAAABQAAAAYEtKh8hwb3N0AAACFAAAABYAAAAsbWdzzQABAAAAAQAA+PGSWF8PPPUAAwPoAAAAAOc9W98AAAAA5z1b3wAAAAAAAAAAAAAAAwACAAAAAAAAeJxjYGRgYFb4b8GAAIwMqIARACjTAV4AeJxjYGRgYGBigAEECwoAAJcABgB4nGNgZmBgnMDAysDCQCyAqrQHAgYGDSBkVvhvwQAkGU6gqVRgYAAAm6AEUwAAAAAAAAAAeJxjYGBgYmBgYAZiESDJCKZZGBSANAsQAvkaDP//Q8gbjGB5BgBJugWFAAAAAAAAAAAAAAAAAAB4nCWIwQnAIBAERyNIPqkgdaQO8elPREQQhAP7z5nMwu6wgOPBsDH4rzdW3XNg3KnPpfndqt2hl1RlxtrWyEKgU0hUhEnUbSwGGXkBQYQL3HicY2BiwA+A8oxMrEk5iXnZAAbQAhUAAA==) format('woff');unicode-range:U+2800}
+.page,#htext,#printv .pb{font-family:'PicCell','IBM VGA','Lucida Console','Courier New',ui-monospace,monospace}
+html.picnarrow .page,#htext.picnarrow{font-family:'PicZero','IBM VGA','Lucida Console','Courier New',ui-monospace,monospace}
+#htext,#printv .pb{position:relative}
+.pa{position:absolute}
+.pa.pc{left:0;right:0;margin:0 auto;object-position:center top} .pa.pr{right:0;object-position:right top}
+.pa.pwl{left:0;max-width:calc(var(--k) * 1ch)} .pa.pwr{left:calc((80 - var(--k)) * 1ch);max-width:calc(var(--k) * 1ch);object-position:right top}
+.pnone.pwl,.pnone.pwr{width:calc(var(--k) * 1ch / .75)}
+.pchip{background:var(--fg);color:#000;text-shadow:none;padding:0 1ch;cursor:pointer}
+#picview{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#picview img{width:96vw;height:90vh;object-fit:contain;image-rendering:pixelated}
 #mir .pic.sel .pimg{outline:2px solid var(--hi);outline-offset:2px}
 #mir .pic.fd .pimg{opacity:.35}
 .pnone{display:inline-flex;align-items:center;justify-content:center;width:min(100%,16em);border:1px dashed var(--dim);color:var(--dim);font-size:.75em;height:13.334em;vertical-align:top}
@@ -235,7 +247,7 @@ const pad = n => String(n).padStart(2,'0');
 const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today = () => dayKey(new Date());
 const hm = t => { const d=new Date(t); return pad(d.getHours())+':'+pad(d.getMinutes()); };
-const words = s => (String(s||'').replace(/^\[img [A-Za-z0-9_-]{12}\]$|\u2800/gm,'').replace(/^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
+const words = s => (String(s||'').replace(/^\[img [A-Za-z0-9_-]{12}(?: (?:center|right|left)(?: \d{1,2})?)?\]$|\u2800/gm,'').replace(/^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
 /* a short's key is s + the moment it was started: s2026-12-04T185512 */
 const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
@@ -918,6 +930,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [32,'pictures beside your words', ['On the line under a picture, /left or /right moves it to that side and you write','beside it: the text wraps like a word processor. /center puts it in the middle.','On a phone that text reads as plain lines and the picture is a [ PICTURE ] line to tap.']],
  [31,'pictures, tiny on purpose', ['Paste a picture with Ctrl+V, drop a picture file on the page, or type /image.','It is shrunk to fit 320x200, like the old VGA screen, and squeezed to 4 KB or less,','then drawn with big square pixels. It is encrypted like your words and goes to your','other devices, shared pages, PDFs, prints, HISTORY and FOURNAL_OUT. BACKSPACE','after a picture selects it; press it again to remove it.']],
  [30,'COLAB: pages you keep writing together', ['SHARE COLAB gives a page a link that never expires. Whoever opens it while logged','in joins: the page sits in their DIR (under "shared with you") and they can change','it. SHARED lists every link you have made: click one to see who joined, REMOVE','someone, or stop sharing. Collaborators leave with [x] in DIR or SHARED n LEAVE.']],
  [29,'#titles, and who last edited a shared page', ['A top line like "#shared test" (a label followed by words) is now the page\'s title,','not a label: DIR and SHARED show "shared test". A line of only labels still labels.','In DIR, a page someone changed through its SHARE EDIT link gets a line under it:','when it was last edited, and by whom, in their colour.']],
@@ -1262,11 +1275,11 @@ async function makePdf(text, head, dark){
   /* pictures: each marker line becomes one cell \uE000 (n = which picture), its blank rows stay;
      the picture is drawn over them as a JPEG, which PDF can hold as it is */
   const pics=[];
-  text=String(text).replace(PIC_BLOCK, (m, h, fill)=>{ pics.push(h); return '\uE000'+fill; });
-  const picImgs=await Promise.all(pics.map(async h=>{ const d=Img.mem.get(h) || await Img.load(h); if (!d) return null;
+  text=String(text).replace(PIC_BLOCK, (m, h, pos, K, fill)=>{ pics.push({h, ...picLay(pos, K)}); return '\uE000'+fill; });
+  const picImgs=await Promise.all(pics.map(async ({h, pos, wrap, K})=>{ const d=Img.mem.get(h) || await Img.load(h); if (!d) return null;
     try { const im=new Image(); im.src=d; await im.decode(); const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
       const cx=cv.getContext('2d'); cx.fillStyle=dark?'#000':'#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
-      const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); return {w:cv.width, h:cv.height, data:new Uint8Array(await b.arrayBuffer())}; } catch(e){ return null; } }));
+      const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); return {pos, wrap, K, w:cv.width, h:cv.height, data:new Uint8Array(await b.arrayBuffer())}; } catch(e){ return null; } }));
   /* the text as styled cells: [char, style] */
   const cells=[];
   for (const [t,c] of segs(text.replace(/\t/g,'    '))){
@@ -1304,13 +1317,14 @@ async function makePdf(text, head, dark){
     if (head) { text1(MX+(COLS-[...head].length)*CW, y, head, C.dim); y-=LH*2; }
     for (const r of pg){
       if (r[0] && r[0][0]==='\uE000') { const im=picImgs[picN++]; /* fitted in 10 rows and the page's width */
-        if (im) { const sc=Math.min(PIC_ROWS*LH/im.h, COLS*CW/im.w), w=im.w*sc, h=im.h*sc, n=picUse.push(im)-1;
-          s+='q '+f2(w)+' 0 0 '+f2(h)+' '+f2(MX)+' '+f2(y+FS*0.8-h)+' cm /Im'+n+' Do Q\n'; }
+        if (im) { const sc=Math.min(PIC_ROWS*LH/im.h, (im.wrap ? im.K-1 : COLS)*CW/im.w), w=im.w*sc, h=im.h*sc, n=picUse.push(im)-1;
+          const px=MX+(im.pos==='center' ? (COLS*CW-w)/2 : im.pos==='right' ? COLS*CW-w : 0);
+          s+='q '+f2(w)+' 0 0 '+f2(h)+' '+f2(px)+' '+f2(y+FS*0.8-h)+' cm /Im'+n+' Do Q\n'; }
         y-=LH; continue; }
       if (r.length===1 && r[0][0]===PIC_FILL) { y-=LH; continue; }
       let x=MX, i=0;
       while (i<r.length){ let j=i; while (j<r.length && r[j][1]===r[i][1]) j++;
-        const str=r.slice(i,j).map(c=>c[0]).join(''), st=r[i][1];
+        const str=r.slice(i,j).map(c=>c[0]===PIC_FILL ? ' ' : c[0]).join(''), st=r[i][1];
         const col = /\bmk\b/.test(st) ? C.dim : /\bb\b/.test(st) ? C.hi : C.fg;
         if (str.trim() || /\b[us]\b/.test(st)) text1(x, y, str, col, st);
         x+=(j-i)*CW; i=j; }
@@ -1403,8 +1417,8 @@ Scratch
   .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+')', run:exportPage})
   .use('upload', {all:true, help:'put a .txt or .'+FPAGE+' file in here', run:uploadPage})
   .use('print', {all:true, help:'print this page (the print window opens)', run:c=>printPage(c.key)})
-  .use('image', {all:true, help:'add a picture (or paste one with Ctrl+V, or drop a file)', run:c=>picPick(c)})
-  .use('photo', {all:true, help:'add a picture (same as /image)', run:c=>picPick(c)});
+  .use('image', {all:true, opt:true, hint:'/image  center  right  left', help:'add a picture (Ctrl+V or a dropped file too); /image center or right places it', run:(c,a)=>picPick(c,a)})
+  .use('photo', {all:true, opt:true, help:'add a picture (same as /image)', run:(c,a)=>picPick(c,a)});
 /* /print (and Ctrl+P while a page is open): only the page goes to paper, in the
    VGA font, black on white, with the same top line as the PDF. The browser's
    own print window opens, so paper, margins, scale or "Save as PDF" are chosen there. */
@@ -1506,7 +1520,7 @@ function paint(){
     }
     parts=outp;
   }
-  const PB=picBlocks(v); if (PB.length) parts=picSplit(parts, PB);
+  picFit(); const PB=picBlocks(v).map(b=>({...b, end:b.e, e:b.me})); if (PB.length) parts=picSplit(parts, PB);
   const picN=new Map(), selA=ta.selectionStart, selB=ta.selectionEnd;
   const emit=(t,c)=>{
     if (!done && p>=off && p<off+t.length){
@@ -1521,8 +1535,8 @@ function paint(){
     if (P.b) { /* a picture: its text kept as blank cells, the picture laid over them */
       const n=picN.get(P.b.h)||0; picN.set(P.b.h, n+1); if (!done && p>=off && p<off+t.length) done=true;
       const e=document.createElement('span'), s=document.createElement('span');
-      e.className='pic'+(c?' '+c:'')+(selA<=P.b.s && selB>=P.b.e && selA!==selB ? ' sel' : ''); s.className='ps'; s.textContent=t;
-      e.append(picEl(P.b.h, n), s); frag.append(e); off+=t.length; continue;
+      e.className='pic'+(c?' '+c:'')+(selA<=P.b.s && selB>=P.b.end && selA!==selB ? ' sel' : ''); s.className='ps'; s.textContent=t;
+      e.append(picEl(P.b, n), s); frag.append(e); off+=t.length; continue;
     }
     if (/\btag\b/.test(c||'') && (t[0]==='#' || !tagNow)) tagNow=t;
     if (/\bmath\b/.test(c||'')) {
@@ -1597,37 +1611,90 @@ if (document.fonts) document.fonts.addEventListener('loadingdone', ()=>repaint()
    all keep working without copying the picture. A shared page carries its
    pictures inside its own body (sealed with the page's key), and .fpage and
    FOURNAL_OUT files carry theirs too. */
-const PIC_ROWS=10, PIC_W=320, PIC_H=200, PIC_MAX=4096, PIC_FILL='⠀';
-const PIC_MARK=/\[img ([A-Za-z0-9_-]{12})\]/, PIC_MARKS=/\[img ([A-Za-z0-9_-]{12})\]/g;
-const PIC_BLOCK=/^\[img ([A-Za-z0-9_-]{12})\]((?:\n⠀)*)$/gm;
+const PIC_ROWS=10, PIC_W=320, PIC_H=200, PIC_MAX=4096, PIC_FILL='⠀', PIC_COLS=80, PIC_CARET='';
+const PIC_MARK=/\[img ([A-Za-z0-9_-]{12})(?: (center|right|left)(?: (\d{1,2}))?)?\]/, PIC_MARKS=new RegExp(PIC_MARK.source, 'g');
+const PIC_BLOCK=/^\[img ([A-Za-z0-9_-]{12})(?: (center|right|left)(?: (\d{1,2}))?)?\]((?:\n⠀[^\n]*)*)$/gm;
+const PIC_LINE=/^\[img [A-Za-z0-9_-]{12}(?: (?:center|right|left)(?: \d{1,2})?)?\]$/gm;
 const PIC_DATA=/^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/;
-const picText = h => '[img '+h+']'+('\n'+PIC_FILL).repeat(PIC_ROWS-1);
+/* [img <id>] at the left, [img <id> center], [img <id> right]; with text beside it:
+   [img <id> left 33] or [img <id> right 33], 33 = the columns the picture and its gap take */
+const picMark = (h, pos, K) => '[img '+h+(pos ? ' '+pos+(K && pos!=='center' ? ' '+K : '') : '')+']';
+const picText = (h, pos, K) => picMark(h, pos, K)+('\n'+PIC_FILL).repeat(PIC_ROWS-1);
 const picIds = t => [...new Set([...String(t||'').matchAll(PIC_MARKS)].map(m=>m[1]))];
-/* the text without its pictures (for counting words, FIND, the AI) */
-const noPic = t => String(t||'').replace(PIC_BLOCK, '').replace(/⠀/g, '');
-function picBlocks(v){ const B=[]; if (!v.includes('[img ')) return B; PIC_BLOCK.lastIndex=0; let m; while ((m=PIC_BLOCK.exec(v))) B.push({s:m.index, e:m.index+m[0].length, h:m[1]}); return B; }
-/* the picture the cursor (or a selection's end) is inside: s < p <= e */
-const picAt = (v, p) => picBlocks(v).find(b=>p>b.s && p<=b.e) || null;
-/* keep each picture whole: its marker alone on a line with all its rows after
-   it, a line before and after it, and no stray blank cells anywhere else */
-function picFix(v){
-  if (!v.includes('[img ') && !v.includes(PIC_FILL)) return v;
-  const L=v.split('\n'), out=[];
+/* the text without its pictures (for counting words, FIND); text beside a picture stays */
+const noPic = t => String(t||'').replace(PIC_LINE, '').replace(/⠀/g, '');
+/* how a picture sits. wrap: text beside it, in W columns, each row starting with pre blank cells */
+const picLay = (pos, K) => { K=+K||0; const wrap=K>=8 && K<=60 && (pos==='left'||pos==='right');
+  return {pos:pos==='left' && !wrap ? '' : (pos||''), K:wrap?K:0, wrap, pre:!wrap ? 1 : pos==='left' ? K : 1, W:!wrap ? 0 : pos==='left' ? PIC_COLS-K : PIC_COLS-1-K}; };
+function picBlocks(v){
+  const B=[]; if (!v.includes('[img ')) return B; PIC_BLOCK.lastIndex=0; let m;
+  while ((m=PIC_BLOCK.exec(v))) B.push({s:m.index, e:m.index+m[0].length, me:v.indexOf(']', m.index)+1, h:m[1], ...picLay(m[2], m[3])});
+  return B;
+}
+/* where the cursor may be inside a picture: only in the text beside it, [from, to] per row */
+function picSpots(b, v){
+  const S=[]; if (!b.wrap) return S; let p=b.me;
+  while (p<b.e) { const st=p+1, le=v.indexOf('\n', st), en=le<0||le>b.e ? b.e : le; let t=st; while (t<en && v[t]===PIC_FILL) t++; S.push([t, en, st]); p=en; }
+  return S;
+}
+/* the picture the cursor (or a selection's end) is inside, where it may not be */
+const picAt = (v, p) => picBlocks(v).find(b=>p>b.s && p<=b.e && !picSpots(b, v).some(([a,z])=>p>=a && p<=z)) || null;
+/* text beside a picture flows like a word processor's: a row that runs past its
+   width carries its last words to the start of the next row; past the last row,
+   onto a line of its own under the picture */
+function picFlow(rows, W){
+  const R=rows.slice(); while (R.length<PIC_ROWS-1) R.push('');
+  const vis=x=>x.replace(PIC_CARET,'').length; let carry='';
+  for (let r=0;r<R.length;r++){
+    let t=R[r];
+    if (carry) { t = vis(t) ? carry+(/^ /.test(t.replace(PIC_CARET,'')) ? '' : ' ')+t : carry+t; carry=''; }
+    if (vis(t)>W) {
+      let n=0, br=-1, cut=t.length;
+      for (let j=0;j<t.length;j++){ if (t[j]===PIC_CARET) continue; if (n===W) { cut=j; break; } if (t[j]===' ') br=j; n++; }
+      if (t[cut]===' ') br=cut;
+      if (br>0) { R[r]=t.slice(0,br); carry=t.slice(br+1); } else { R[r]=t.slice(0,cut); carry=t.slice(cut); }
+    } else R[r]=t;
+  }
+  return [R, carry];
+}
+/* keep each picture whole: its marker alone on a line, its 9 rows after it (each
+   starting with its blank cells, then any text beside it), a line before and after
+   it, and no stray blank cells anywhere else. caret: the cursor, which moves along.
+   Returns [text, cursor]. */
+function picFix(v, caret){
+  if (!v.includes('[img ') && !v.includes(PIC_FILL)) return [v, caret];
+  const C=caret!=null && caret>=0 && caret<=v.length; if (C) v=v.slice(0,caret)+PIC_CARET+v.slice(caret);
+  const L=v.split('\n'), out=[], strip=x=>x.replace(/⠀/g,''), has=x=>x.replace(PIC_CARET,'').trim() || x.includes(PIC_CARET);
   for (let i=0;i<L.length;i++){
     let l=L[i]; const m=PIC_MARK.exec(l);
     if (m) {
-      const pre=l.slice(0,m.index).replace(/⠀/g,''), post=l.slice(m.index+m[0].length).replace(/⠀/g,'');
-      if (pre || !out.length) out.push(pre);
-      out.push(m[0]); for (let k=1;k<PIC_ROWS;k++) out.push(PIC_FILL);
-      while (i+1<L.length && L[i+1]===PIC_FILL) i++;
-      if (post) { L.splice(i+1, 0, post); }
+      const pre=strip(l.slice(0,m.index)), post=strip(l.slice(m.index+m[0].length));
+      if (pre.replace(PIC_CARET,'')) out.push(pre);
+      else if (!out.length) out.push(pre);
+      else if (pre) out[out.length-1]+=pre; /* just the cursor: it stays at the end of the line above */
+      const lay=picLay(m[2], m[3]);
+      out.push(picMark(m[1], lay.pos, lay.K));
+      let rows=[]; while (i+1<L.length && L[i+1].includes(PIC_FILL) && !PIC_MARK.test(L[i+1])) rows.push(strip(L[++i]));
+      let spill=[];
+      if (lay.wrap) {
+        while (rows.length>PIC_ROWS-1 && !has(rows[rows.length-1])) rows.pop();
+        spill=rows.slice(PIC_ROWS-1);
+        const [R, over]=picFlow(rows.slice(0,PIC_ROWS-1), lay.W); if (over) spill.unshift(over);
+        for (const r of R) out.push(PIC_FILL.repeat(lay.pre)+r);
+      } else {
+        spill=rows.filter(has); for (let k=1;k<PIC_ROWS;k++) out.push(PIC_FILL);
+      }
+      const add=[...spill, ...(post ? [post] : [])];
+      if (add.length) L.splice(i+1, 0, ...add);
       else if (i+1>=L.length || PIC_MARK.test(L[i+1])) out.push(''); /* a free line after it, so the cursor has somewhere to be */
       continue;
     }
-    if (l.includes(PIC_FILL)) { l=l.replace(/⠀/g,''); if (!l) continue; }
+    if (l.includes(PIC_FILL)) { l=strip(l); if (!l) continue; }
     out.push(l);
   }
-  return out.join('\n');
+  let r=out.join('\n'), c=caret;
+  if (C) { c=r.indexOf(PIC_CARET); if (c<0) c=Math.min(caret, r.length); else r=r.slice(0,c)+r.slice(c+1); }
+  return [r, c];
 }
 const sha12 = async s => b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(s)))).slice(0,12);
 const Img={
@@ -1723,6 +1790,12 @@ async function picShrink(file){
     return null;
   } catch(e){ return null; } finally { URL.revokeObjectURL(url); }
 }
+/* the columns a picture takes beside text: 10 rows tall, as wide as its shape, plus a gap */
+async function picK(h){
+  const d=Img.mem.get(h) || await Img.load(h); let w=PIC_W, hh=PIC_H;
+  if (d) { try { const im=new Image(); im.src=d; await im.decode(); w=im.naturalWidth; hh=im.naturalHeight; } catch(e){} }
+  return Math.max(8, Math.min(48, Math.round(PIC_ROWS*2*w/hh)+1));
+}
 /* put a picture in at the cursor, on lines of its own */
 async function picInsert(file){
   if (ta.readOnly || ed.hidden) return false;
@@ -1730,25 +1803,34 @@ async function picInsert(file){
   status('SHRINKING PICTURE...');
   const d=await picShrink(file);
   if (!d) { status('THIS BROWSER CANNOT READ THAT PICTURE'); return true; }
-  const h=await Img.add(d);
+  const h=await Img.add(d), pos=picNextPos, K=pos==='left'||pos==='right' ? await picK(h) : 0;
   ta.focus();
-  const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd;
+  let v=ta.value, a=ta.selectionStart, b=ta.selectionEnd;
+  const inside=picBlocks(v).find(x=>a>x.s && a<=x.e); if (inside) { a=b=Math.min(v.length, inside.e+1); ta.setSelectionRange(a, b); } /* never inside another picture */
   const pre = a>0 && v[a-1]!=='\n' ? '\n' : a===0 ? '\n' : '';
   const post = v[b]==='\n' ? '' : '\n';
-  ins(pre+picText(h)+post);
-  const to=a+pre.length+picText(h).length+1; ta.setSelectionRange(to, to);
+  const pt=picText(h, pos, K);
+  ins(pre+pt+post);
+  const nb=picBlocks(ta.value).find(x=>x.s===a+pre.length);
+  const to = nb && nb.wrap ? picSpots(nb, ta.value)[0][0] : (nb ? nb.e : a+pre.length+pt.length)+1; ta.setSelectionRange(to, to);
   const kb=Math.max(1, Math.round(atob(d.split(',')[1]).length/102.4)/10);
   status('PICTURE ADDED  ('+kb+' KB)');
   return true;
 }
-let picLast=0;
+let picLast=0, picPtr=0;
+ta.addEventListener('pointerdown', ()=>{ picPtr=Date.now(); });
 document.addEventListener('selectionchange', ()=>{
   if (document.activeElement!==ta) return;
   const a=ta.selectionStart, b=ta.selectionEnd, v=ta.value;
   if (!v.includes('[img ')) { picLast=b; return; }
   if (a===b) {
     const B=picAt(v, a);
-    if (B) { const to = picLast<=B.s ? Math.min(v.length, B.e+1) : Math.max(0, B.s-1); ta.setSelectionRange(to, to); picLast=to; repaint(); return; }
+    if (B) {
+      if (B.wrap && picNarrow && a<=B.me && Date.now()-picPtr<700) { picPtr=0; picView(B.h); } /* a phone: the [PICTURE] line was tapped */
+      const S=picSpots(B, v), row=S.find(([t,,st])=>a>=st && a<t);
+      const to = row ? row[0] : picLast<=B.s ? (S.length ? S[0][0] : Math.min(v.length, B.e+1)) : Math.max(0, B.s-1);
+      ta.setSelectionRange(to, to); picLast=to; repaint(); return;
+    }
   } else {
     const A=picAt(v, a), Z=picAt(v, b); let na=a, nb=b;
     if (A) na=A.s; if (Z) nb=Math.min(v.length, Z.e+1);
@@ -1759,18 +1841,24 @@ document.addEventListener('selectionchange', ()=>{
 /* repairs come first, so undo, saving and sharing see the whole picture */
 ta.addEventListener('input', ()=>{
   const v=ta.value; if (!v.includes('[img ') && !v.includes(PIC_FILL)) return;
-  const f=picFix(v); if (f===v) return;
-  const p=ta.selectionEnd; let i=0; while (i<v.length && i<f.length && v[i]===f[i]) i++;
-  let j=0; while (j<v.length-i && j<f.length-i && v[v.length-1-j]===f[f.length-1-j]) j++;
-  const np = p<=i ? p : p>=v.length-j ? f.length-(v.length-p) : f.length-j;
+  const [f, np]=picFix(v, ta.selectionEnd); if (f===v) return;
   ta.value=f; ta.setSelectionRange(np, np);
 }, true);
 ta.addEventListener('keydown', e=>{
-  if (ta.readOnly || e.ctrlKey || e.metaKey || e.altKey || (e.key!=='Backspace' && e.key!=='Delete')) return;
+  if (ta.readOnly || e.ctrlKey || e.metaKey || e.altKey || !['Backspace','Delete','Enter'].includes(e.key)) return;
   const v=ta.value, a=ta.selectionStart; if (a!==ta.selectionEnd || !v.includes('[img ')) return;
-  const B=picBlocks(v), hit = e.key==='Backspace' ? B.find(b=>b.e+1===a || (b.e===a && a===v.length)) : B.find(b=>b.s-1===a || b.s===a);
+  const B=picBlocks(v), stop=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
+  /* in the text beside a picture: ENTER starts a new row there, BACKSPACE at a row's start joins it to the row above */
+  for (const b of B) { if (!b.wrap || a<=b.me || a>b.e) continue;
+    const S=picSpots(b, v), r=S.findIndex(([t,z])=>a>=t && a<=z); if (r<0) continue;
+    if (e.key==='Enter' && !e.shiftKey) { if ((slashAt()||{hits:[]}).hits.length || plugLine()) return; stop(); ins('\n'+PIC_FILL.repeat(b.pre)); return; }
+    if (e.key==='Backspace' && a===S[r][0]) { stop(); if (r>0) { ta.setSelectionRange(S[r-1][1], a); document.execCommand('delete'); } return; }
+    return;
+  }
+  if (e.key==='Enter') return;
+  const hit = e.key==='Backspace' ? B.find(b=>b.e+1===a || (b.e===a && a===v.length)) : B.find(b=>b.s-1===a || b.s===a);
   if (!hit) return;
-  e.preventDefault(); e.stopImmediatePropagation();
+  stop();
   ta.setSelectionRange(hit.s, Math.min(v.length, hit.e+1)); picLast=hit.s; repaint();
   status('PICTURE SELECTED: '+e.key.toUpperCase()+' AGAIN REMOVES IT');
 });
@@ -1790,13 +1878,55 @@ document.addEventListener('drop', e=>{
   if (!fs.length) return status('ONLY PICTURES CAN BE DROPPED HERE');
   (async()=>{ for (const f of fs.slice(0,8)) await picInsert(f); })();
 });
-async function picPick(c){
+/* the picture the cursor is just under (start of the line after it), or the selected one */
+function picHere(){
+  const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd;
+  return picBlocks(v).find(x=>a===b ? a===x.e+1 || (a===x.e && a===v.length) : a===x.s && (b===x.e || b===x.e+1)) || null;
+}
+const PIC_POS={LEFT:'left', CENTER:'center', CENTRE:'center', MIDDLE:'center', RIGHT:'right'};
+const picWhere = w => w==='center' ? 'IN THE MIDDLE' : 'ON THE '+w.toUpperCase()+' WITH TEXT BESIDE IT';
+/* move the picture the cursor is under: left or right (text then goes beside it), or the middle */
+function picPlace(where){
+  if (ta.readOnly) return false;
+  const v=ta.value, a=ta.selectionStart, x=picHere(); if (!x) return false;
+  if (a===ta.selectionEnd) { const le=v.indexOf('\n', a); if (v.slice(a, le<0 ? v.length : le).trim()) return false; } /* text there: /center is for the text */
+  if (x.pos===where && (where==='center' || x.wrap)) { status('PICTURE IS ALREADY '+picWhere(where)); return true; }
+  (async()=>{
+    const K = where==='center' ? 0 : await picK(x.h);
+    const v2=ta.value, y=picBlocks(v2).find(b=>b.s===x.s && b.h===x.h); if (!y) return;
+    ta.focus(); ta.setSelectionRange(y.s, y.me); ins(picMark(x.h, where, K));
+    const z=picBlocks(ta.value).find(b=>b.s===y.s);
+    const to = z && z.wrap ? picSpots(z, ta.value)[0][0] : z ? Math.min(ta.value.length, z.e+1) : y.s; ta.setSelectionRange(to, to); repaint();
+    status('PICTURE '+picWhere(where).replace(/^ON/,'NOW ON').replace(/^IN/,'NOW IN'));
+  })();
+  return true;
+}
+let picNextPos='';
+async function picPick(c, a){
+  const w=PIC_POS[String(a||'').trim().toUpperCase()];
+  if (a && String(a).trim() && !w) return c.status('/IMAGE LEFT, /IMAGE CENTER OR /IMAGE RIGHT');
+  if (w && picPlace(w)) return;
   const f=await pickFile('image/*');
   ta.focus();
   if (!f) return c.status('NO PICTURE CHOSEN');
-  return picInsert(f);
+  picNextPos=w||''; try { return await picInsert(f); } finally { picNextPos=''; }
 }
-/* split the mirror's pieces so each picture is one piece, and draw it */
+/* a picture with text beside it needs 80 columns; narrower (a phone, or a small WIDTH),
+   its blank cells take no room, the text reads as plain lines, and the picture is a
+   [ PICTURE ] line that opens it */
+let picNarrow=false, picKey='';
+function picFit(){
+  const k=ta.clientWidth+'/'+curSize(); if (k===picKey || !ta.clientWidth) return; picKey=k;
+  const n=textCols()<PIC_COLS; if (n!==picNarrow) { picNarrow=n; document.documentElement.classList.toggle('picnarrow', n); }
+}
+function picView(h){
+  const d=Img.mem.get(h); if (!d || $('picview')) return;
+  const o=document.createElement('div'), im=document.createElement('img'); o.id='picview'; im.src=d; im.alt='picture'; o.append(im); document.body.append(o);
+  const close=()=>{ o.remove(); removeEventListener('keydown', kd, true); ta.focus(); };
+  const kd=e=>{ e.preventDefault(); e.stopPropagation(); close(); };
+  o.addEventListener('click', close); addEventListener('keydown', kd, true);
+}
+/* split the mirror's pieces so each picture's marker line is one piece, and draw it */
 function picSplit(parts, B){
   const out=[]; let o=0, bi=0;
   for (const [t,c] of parts){
@@ -1813,25 +1943,30 @@ function picSplit(parts, B){
   }
   return out;
 }
-function picEl(h, n){
-  const d=Img.get(h);
-  if (!d) { const x=document.createElement('span'); x.className='pnone'; x.textContent=Img.missing(h) ? 'PICTURE NOT FOUND' : 'LOADING PICTURE...'; return x; }
-  let L=Img.els.get(h); if (!L) Img.els.set(h, L=[]);
-  let im=L[n]; if (!im || im.dataset.d!==h) { im=document.createElement('img'); im.className='pimg'; im.alt=''; im.dataset.d=h; im.src=d; L[n]=im; }
+const picCls = b => 'pa'+(b.wrap ? (b.pos==='left' ? ' pwl' : ' pwr') : b.pos==='center' ? ' pc' : b.pos==='right' ? ' pr' : '');
+function picEl(b, n){
+  if (b.wrap && picNarrow) { const x=document.createElement('span'); x.className='pchip pa'; x.textContent='[ PICTURE ]'; return x; }
+  const d=Img.get(b.h), cls=picCls(b);
+  if (!d) { const x=document.createElement('span'); x.className='pnone '+cls; x.textContent=Img.missing(b.h) ? 'PICTURE NOT FOUND' : 'LOADING PICTURE...'; if (b.wrap) x.style.setProperty('--k', b.K-1); return x; }
+  let L=Img.els.get(b.h); if (!L) Img.els.set(b.h, L=[]);
+  let im=L[n]; if (!im || im.dataset.d!==b.h) { im=document.createElement('img'); im.alt=''; im.dataset.d=b.h; im.src=d; L[n]=im; }
+  im.className='pimg '+cls; if (b.wrap) im.style.setProperty('--k', b.K-1); else im.style.removeProperty('--k');
   return im;
 }
-/* pictures in an HTML view of the text (HISTORY, print): each marker becomes the picture */
-function picHtml(el){
+/* pictures in an HTML view of the text (HISTORY, print): each marker becomes the picture.
+   narrow: a picture with text beside it shows above that text instead */
+function picHtml(el, narrow){
   if (!el || !el.textContent.includes('[img ')) return;
   const w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes=[]; let n;
-  while ((n=w.nextNode())) if (n.nodeValue.includes('[img ') || n.nodeValue.includes(PIC_FILL)) nodes.push(n);
+  while ((n=w.nextNode())) if (n.nodeValue.includes('[img ')) nodes.push(n);
   for (const t of nodes){
-    const v=t.nodeValue.replace(/\n?⠀/g,''), f=document.createDocumentFragment(); let i=0, m; PIC_MARKS.lastIndex=0;
+    const v=t.nodeValue, f=document.createDocumentFragment(); let i=0, m; PIC_MARKS.lastIndex=0;
     while ((m=PIC_MARKS.exec(v))){
-      f.append(v.slice(i, m.index)); const d=Img.get(m[1]);
-      if (d) { const im=document.createElement('img'); im.className='pimg'; im.alt='picture'; im.src=d; f.append(im); }
-      else { const x=document.createElement('span'); x.className='pnone'; x.textContent='PICTURE NOT FOUND'; f.append(x); }
-      i=m.index+m[0].length;
+      f.append(v.slice(i, m.index));
+      const b={h:m[1], ...picLay(m[2], m[3])}, d=Img.get(b.h), x=document.createElement(d ? 'img' : 'span');
+      if (d) { x.src=d; x.alt='picture'; } else x.textContent='PICTURE NOT FOUND';
+      x.className=(d ? 'pimg ' : 'pnone ')+(narrow && b.wrap ? '' : picCls(b)); if (b.wrap) x.style.setProperty('--k', b.K-1);
+      f.append(x); i=m.index+m[0].length;
     }
     f.append(v.slice(i)); t.replaceWith(f);
   }
@@ -2651,7 +2786,7 @@ function hView(scroll){
   const older=all[H.sel+1];
   let html, n=0;
   if (older) [html, n]=vMarks(older.text, e); else html=htm(e.text);
-  htext.innerHTML=html; picHtml(htext);
+  htext.innerHTML=html; { const nw=colsIn(htext)<PIC_COLS; htext.classList.toggle('picnarrow', nw); picHtml(htext, nw); }
   const left = e.now ? '<b>THE PAGE NOW</b>' : 'VIEWING <b>'+htm(vWhen(e.t).toUpperCase())+'</b>';
   const right = !older ? 'OLDEST VERSION KEPT' : n ? nOf(n,'CHANGE','CHANGES')+(e.now?' SINCE '+hm(older.t):'') : 'NO CHANGES';
   hhead.innerHTML='<span>'+left+'</span><span>'+htm(right)+'</span>';
@@ -3582,7 +3717,7 @@ const slashSet = () => ({...SLASH, ...Object.fromEntries(plugsHere().map(([k,p])
 function plugLine(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return null;
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=/(^|\s)\/([a-z]+)[ \t]+([^\n]*)$/i.exec(v.slice(ls,p));
-  const pl=m && plugsHere().find(([k,q])=>q.args && k===m[2].toLowerCase());
+  const pl=m && plugsHere().find(([k,q])=>(q.args || q.opt) && k===m[2].toLowerCase());
   return pl ? {start:ls+m.index+m[1].length, end:p, p:pl[1], a:m[3]} : null;
 }
 function plugArgs(){
@@ -3948,6 +4083,7 @@ function textCols(){
   return Math.max(10, Math.floor(ta.clientWidth/(w||8)));
 }
 function setAlign(where){
+  if (picPlace(where)) return; /* right under a picture: the picture moves */
   let v=ta.value, p=ta.selectionStart, ls=v.lastIndexOf('\n',p-1)+1;
   if (v.slice(ls,p).trim()){ ins('\n'); v=ta.value; p=ta.selectionStart; ls=p; }
   const W=textCols(), col = where==='center' ? Math.floor(W/2) : where==='right' ? W-Math.max(12, Math.floor(W/4)) : 0;
@@ -4633,6 +4769,11 @@ const HELP=['FOURNAL HELP','',
  '  /image           Add a picture. Ctrl+V pastes one and a dropped file works too.',
  '                   It is shrunk to 320x200 and 4 KB at most. BACKSPACE after',
  '                   it selects it, a second BACKSPACE removes it',
+ '  /left /right     On the line under a picture: the picture moves to that side',
+ '                   and you write beside it; the text wraps like a word processor.',
+ '                   /center puts it in the middle. /image right adds one there.',
+ '                   Text beside a picture needs 80 columns; on a phone it reads',
+ '                   as plain lines and the picture is a [ PICTURE ] line to tap',
  '  /print           Print this page: your browser\'s print window opens',
  '  /short           Start a short: the day blurs, only the short shows. It saves',
  '                   on its own, never into the day. /end finishes it',
