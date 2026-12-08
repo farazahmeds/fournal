@@ -134,7 +134,7 @@ html.histon .page{display:none}
 #msug .t{display:block;cursor:default;font-size:.8em;margin-top:.15em}
 #out .md{cursor:pointer} #out .tl{display:inline-block;height:.9em;vertical-align:-.05em}
 #out .mline{display:inline-flex;gap:1ch;vertical-align:top} #out .ml{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;flex:none} #out .mline svg{display:block;flex:none;overflow:visible}
-#out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm,#out .del{text-decoration:underline;text-underline-offset:.15em} #out .yn,#out .delo{cursor:pointer;color:var(--hi)} #out .yn:hover,#out .delo:hover{text-decoration:underline} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
+#out .tree.cols{display:flex;align-items:flex-start;padding-left:1ch;overflow:hidden} #out .tc{flex:none;white-space:pre} #out .tc+.tc{padding-left:1ch} #out .tb{overflow-y:scroll;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) #000} #out .tb::-webkit-scrollbar{width:10px;background:#000} #out .tb::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid #000} #out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm,#out .del{text-decoration:underline;text-underline-offset:.15em} #out .yn,#out .delo{cursor:pointer;color:var(--hi)} #out .yn:hover,#out .delo:hover{text-decoration:underline} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:#000;text-shadow:none} #out .tr.sel .n{color:#000}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:#000}
 #out{background:#000;overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:#000;padding:0 1ch;margin:0 -1ch}
@@ -3707,11 +3707,10 @@ function drawTree(){
     return {h:'<span class="tr'+(r.id===tree.sel?' sel':'')+'" data-c="'+r.col+'" data-i="'+i+'"'+(r.drag&&!touch?' draggable="true"':'')+'>'+r.g+'<span class="lb">'+h+'</span></span>', n:w-room};
   };
   const block=trees.map(([h,L],c)=>[{h:'<span class="hd" data-c="'+c+'">'+h+'</span>', n:h.length}, ...L.map(r=>cell(r,wd[c]))]);
-  let lines=[];
-  if (side){
-    const H=Math.max(...block.map(b=>b.length));
-    for (let i=0;i<H;i++) lines.push(' '+block.map((b,c)=>{ const x=b[i]||{h:'',n:0}; return c<2 ? x.h+' '.repeat(Math.max(0,wd[c]-x.n+GAP)) : x.h; }).join('').replace(/\s+$/,''));
-  } else block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); });
+  /* side by side, each tree scrolls on its own; its scroll bar is the line between the trees */
+  let lines=[], treeHtml='';
+  if (side) treeHtml='<div class="tree cols">'+block.map((b,c)=>'<div class="tc" style="width:'+(wd[c]+(c<2?GAP-2:2))+'ch">'+b[0].h+'\n<div class="tb">'+b.slice(1).map(x=>x.h).join('\n')+'</div></div>').join('')+'</div>';
+  else { block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h)); }); treeHtml='<div class="tree">'+lines.join('\n')+'</div>'; }
   tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
   const mv=tree.moving && R.find(r=>r.id===tree.moving), plain=r=>r.parts.filter(x=>!x[3]&&!x[2]).map(x=>x[0]).join('');
   const sr=R.find(r=>r.id===tree.sel), nOther=sr && sr.text && isOther(sr.text) ? [...tree.shorts, ...tree.xs].filter(([,t])=>isOther(t)).length : 0;
@@ -3722,8 +3721,16 @@ function drawTree(){
   if (!tree.ask && !mv && tree.note) hint.unshift(' '+tree.note, '');
   tree.note=null;
   const extra = tree.ask ? '\n\n '+YN : nOther>1 && !mv ? '\n\n <span class="n delo">[x] delete all '+nOther+' "Other version of ..." copies</span>' : '';
-  out.innerHTML='<div class="tree">'+lines.join('\n')+'</div>\n'+htm(reflow(hint, W).join('\n'))+extra;
+  const tops=[...out.querySelectorAll('.tb')].map(x=>x.scrollTop);
+  out.innerHTML=treeHtml+'\n'+htm(reflow(hint, W).join('\n'))+extra;
   out.hidden=false;
+  const tbs=[...out.querySelectorAll('.tb')];
+  if (tbs.length) { /* as tall as the tallest tree, but never pushing the words below off the screen */
+    const el=out.querySelector('.tree'), lh=parseFloat(getComputedStyle(out).lineHeight)||20;
+    const below=out.scrollHeight-(el.offsetTop+el.offsetHeight), tall=Math.max(...tbs.map(x=>x.scrollHeight));
+    const h=Math.max(lh*6, Math.min(tall, out.clientHeight-tbs[0].offsetTop-below-lh*1.2));
+    tbs.forEach((x,i)=>{ x.style.height=h+'px'; x.scrollTop=tops[i]||0; });
+  }
   const s=out.querySelector('.tr.sel'); if (s) s.scrollIntoView({block:'nearest'});
 }
 const treeOn=()=>tree && mode==='cmd' && !out.hidden && out.querySelector('.tree');
