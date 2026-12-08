@@ -75,6 +75,10 @@ html.cfgon #shend,html.cfgon #behind{display:none}
 #mir .mr{position:absolute;left:0;top:50%;white-space:nowrap;transform:translateY(-50%);transform-origin:0 50%}
 #mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 #out .n{color:var(--dim)}
+#mir .rc{position:relative}
+#mir .rc::before{content:'';position:absolute;left:-1px;top:-.1em;bottom:-.1em;width:2px;background:var(--rc)}
+#mir .rc.nm::after{content:attr(data-n);position:absolute;left:-1px;bottom:100%;font-size:.7em;line-height:1.2;padding:0 .3em;background:var(--rc);color:#000;white-space:nowrap}
+#out .slink{color:var(--hi)} #out .hv{cursor:pointer}
 #out .gap1{display:block;height:.45em}
 /* HISTORY: the page on the left with each change marked, the versions in a panel on the right */
 :root{--pfs:16px} @media (min-width:1500px){:root{--pfs:24px}}
@@ -226,11 +230,13 @@ const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
 const isScratch = k => typeof k==='string' && k[0]==='x';
-const isMeta = k => k==='zfolders'; /* the folder list for DIR, saved like a page */
+const isMeta = k => k==='zfolders' || k==='zshared'; /* the folder list for DIR, and pages shared with you (SHARED), saved like a page */
+/* a page someone shared with you, open by its link: p + the share's id (never saved in your journal) */
+const isShared = k => typeof k==='string' && k[0]==='p';
 const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
 const xTime = k => parseInt(k.slice(1).split('-')[0],36)||0;
-const kDay = k => isScratch(k) ? dayKey(new Date(xTime(k))) : isShort(k) ? k.slice(1,11) : k;
-const kDate = k => { if (isScratch(k)) return new Date(xTime(k)); const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
+const kDay = k => isScratch(k) ? dayKey(new Date(xTime(k))) : isShared(k) ? dayKey(sharedWhen(k)) : isShort(k) ? k.slice(1,11) : k;
+const kDate = k => { if (isScratch(k)) return new Date(xTime(k)); if (isShared(k)) return sharedWhen(k); const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
 const kTime = k => isShort(k) ? k.slice(12,14)+':'+k.slice(14,16) : '';
 const newShortKey = () => { const d=new Date(); return 's'+dayKey(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); };
 const longDate = k => kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
@@ -403,6 +409,7 @@ async function openLocalKey(pw, m){
    how: undefined keeps the flags, 'edit' marks it changed here, a number = in sync at that cloud time */
 const cacheSeq={};
 async function cachePut(k, text, t, how){
+  if (isShared(k)) return;
   const n=(cacheSeq[k]=(cacheSeq[k]||0)+1), c=DEK ? await enc(text) : null;
   if (n!==cacheSeq[k]) return;
   const o=ls.get('e:'+k)||{}, f = how==='edit' ? {p:1, s:o.s} : typeof how==='number' ? {p:0, s:how} : {p:o.p, s:o.s};
@@ -421,6 +428,7 @@ async function localEntries(prefix){
 }
 
 async function getEntry(k){
+  if (isShared(k)) return null;
   let l = await cacheRead(ls.get('e:'+k));
   if (online) {
     try {
@@ -496,7 +504,7 @@ async function loadItems(){
       for (const [k,t] of localShorts) if (!have.has(k) && t.trim()) cloudPut(k,t).catch(()=>{}); /* written before the table existed */
     }
   } catch(e){} }
-  if (cur) m.set(cur, ta.value);
+  if (cur && !isShared(cur)) m.set(cur, ta.value);
   return [...m].filter(x=>x[1] && x[1].trim() && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
 /* days and shorts; scratches are kept apart (allScratch) */
@@ -714,7 +722,9 @@ function offPwHint(){
   hint.hidden=false;
 }
 ready.then(async()=>{
+  Share.parse();
   if (await resume()) return;
+  if (await Share.guest()) return;
   greet();
   /* a lock that loaded a newer version: show the lock message and saver as before */
   let m=null; try { m=sessionStorage.getItem('fournal:relock'); sessionStorage.removeItem('fournal:relock'); } catch(e){}
@@ -867,12 +877,14 @@ async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
   prefLoad().catch(()=>{});
+  Share.start().catch(()=>{});
   autoBackup();
   if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); }
   else if (gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [26,'SHARE: a page by link, and writing together', ['SHARE gives the page you are on a link. SHARE PUBLIC: anyone with it can read the','page. SHARE PRIVATE: only people logged in to Fournal. SHARE EDIT: they can write','in it with you at the same time, and HISTORY shows who wrote what. The page stays','encrypted: its key is only in the link. SHARE OFF ends it. SHARED lists them.']],
  [25,'HISTORY, redone: versions on the right, changes marked, labels', ['HISTORY now opens the page with its versions in a panel on the right. Pick one','(click, tap or the arrow keys) and the page shows as it was, with what that','version added marked and what it removed struck through; hover or tap a change','for who made it and when. L names a version with a label (labelled versions are','kept for good, and LABELS lists only those), R restores one. NAME in CONFIG puts','your name on your changes.']],
  [24,'HISTORY: earlier versions of every page', ['Every day, short and scratch page now keeps its earlier versions: after a pause','in writing, every 15 minutes while you keep going, before a big cut, and when you','leave the page. HISTORY (or /history while writing) lists them. HISTORY 2 reads','one, HISTORY 2 DIFF shows what changed since, HISTORY 2 RESTORE puts it back.','Restoring keeps the text you had as a version first, so nothing is lost.']],
  [23,'FOURNAL_OUT and FOURNAL_IN: your whole journal in one file', ['FOURNAL_OUT puts everything in one .fournal file: days, shorts, scratch pages,','folders and settings, encrypted with a password you choose for the file (typed','twice). FOURNAL_IN brings it back, here or on another device: missing pages are','added, and where a page differs the newer stays and the other is kept as a copy.','Nothing is deleted, and it asks before it changes anything.']],
@@ -915,16 +927,16 @@ function shortUI(on){
   const key=document.querySelector('#escb .key'); if (key) key.textContent = on ? '/END=DONE  ESC=COMMANDS' : 'F1=HELP  ESC=COMMANDS';
 }
 async function openEntry(k, pre){
-  await flush(); await Ver.snap();
+  await flush(); await Ver.snap(); await Share.leaving(k);
   if (isScratch(cur) && k!==cur && !ta.value.trim()) await dropDoc(cur); /* an untouched scratch leaves nothing behind */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   if (isShort(k) && cur && !isShort(cur)) { shortBack=cur; $('behind').textContent=ta.value; }
   if (!isShort(k)) shortBack=null;
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls(); shortUI(isShort(k));
-  ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k);
+  ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k); Share.opened(k);
   showDay();
-  status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
+  if (!isShared(k)) status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (isShort(k)) $('behind').scrollTop=1e9;
   if (e && e.push){ dirty=true; flush(); }
@@ -936,6 +948,7 @@ async function startShort(){
   status('NEW SHORT');
 }
 async function dropDoc(k){
+  await Share.dropped(k);
   ls.set('e:'+k, null); await Ver.drop(k);
   if (online && shortsDb && inShorts(k)) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} }
 }
@@ -1208,6 +1221,7 @@ addEventListener('beforeprint', ()=>printFill(cur));
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
   if (!cur) return;
+  if (isShared(cur)) { $('day').textContent=Share.L && Share.L.k===cur ? Share.head() : 'SHARED'; return; }
   if (isScratch(cur)) { $('day').textContent=''; return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
   const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
@@ -1215,17 +1229,18 @@ function showDay(){
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
 let lastS='READY';
-function status(s){ lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (localMode?'  │  THIS DEVICE ONLY':online?'':'  │  OFFLINE'); if (!hinting) sl.textContent=lastStatus; }
+function status(s){ lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (localMode?'  │  THIS DEVICE ONLY':online||!uid?'':'  │  OFFLINE') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
-  cachePut(cur, ta.value, Date.now(), 'edit'); Ver.input();
+  cachePut(cur, ta.value, Date.now(), 'edit'); Ver.input(); Share.input();
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
 });
 async function flush(){
   clearTimeout(tSave);
   if (inflight) await inflight;
   if (!dirty || !cur) return;
+  if (isShared(cur)) { dirty=false; if (Share.L && Share.L.k===cur) await Share.sync(Share.L); return; }
   dirty=false; const k=cur, text=ta.value, sent=Date.now();
   inflight = cloudPut(k,text)
     .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o && (o.t||0)<=sent) cacheFlag(k, {p:0, s:ok}); }
@@ -1302,7 +1317,7 @@ function paint(){
     emit(t,c);
   }
   if (!done) caret(' ','');
-  frag.append('\n'); mir.replaceChildren(frag); fitMath();
+  frag.append('\n'); mir.replaceChildren(frag); fitMath(); Share.carets();
   if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(cleanTop||0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
   mir.scrollTop=ta.scrollTop;
   slashHint();
@@ -1974,6 +1989,7 @@ const Ver={
   pend(k, on){ const p=ls.get('vpend')||{}; if (on) p[k]=1; else delete p[k]; ls.set('vpend', p); },
   /* the cloud's record merged into this device's, and the result sent back if it grew */
   async sync(k, send){
+    if (isShared(k)) return [];
     if (!this.cloud()) { if (send && !localMode) this.pend(k, 1); return this.local(k); }
     let mine=await this.local(k), theirs=[];
     try {
@@ -1994,6 +2010,9 @@ const Ver={
   async syncPending(){ for (const k of Object.keys(ls.get('vpend')||{})) { if (!this.cloud()) return; await this.run(()=>this.sync(k, true)); } },
   /* add a version unless the newest one (or, for the opening text, any) holds this text */
   add(k, text, why, t, any, by){
+    t=t||Date.now();
+    if (Share.logs(k) && String(text||'').trim()) Share.logAdd(k, text, why, t);
+    if (isShared(k)) return Promise.resolve(false);
     return this.run(async()=>{
       if (!DEK || !k || isMeta(k) || !String(text||'').trim()) return false;
       const list=await this.local(k);
@@ -2267,6 +2286,559 @@ async function historyCmd(a){
   openHist(v ? E.indexOf(v) : 0);
 }
 Scratch.use('history', {all:true, help:'earlier versions of this page', run:()=>{ openCmd(); run('HISTORY'); }});
+
+/* ---------- SHARE: one page by link, read or written together ----------
+   SHARE on a page gives it a link. A copy of the page is encrypted with a fresh
+   random key (AES-256-GCM) that exists only in the link, after the #:
+     https://www.fournal.net/#p/<id>.<key>
+   Browsers never send the part after # to any server, so the database keeps the
+   shared copy (table shares, supabase/share.sql) but cannot read it. Anyone who
+   has the whole link can. The modes:
+     PUBLIC   anyone with the link reads it, no account needed
+     PRIVATE  anyone logged in to Fournal with the link reads it
+     EDIT     anyone logged in to Fournal with the link reads and changes it
+   SHARE OFF deletes the shared copy, so the link is dead; SHARE NEWLINK swaps in
+   a new link and kills the old one. The page itself stays in its owner's journal
+   as always, and is kept in step with the shared copy while it is open, and at
+   login (only this device remembers the last shared text it saw, encrypted).
+   Writing together: each save names the version it was made on (ver). If
+   someone saved in between, the server sends theirs back instead, the two are
+   merged here (three-way, from the last text both had: nobody's words are
+   dropped) and saved again. A Realtime broadcast tells the others that a new
+   version is there, only its number: the text always comes from the server,
+   which checks the mode, so a reader with the key still cannot write.
+   Every character remembers who typed it (auth, run-length [[n, bid]]) and each
+   writer's name goes with their saves (names {bid: name}), so HISTORY can show
+   each person's words in their colour. A name is CONFIG NAME, else the login
+   email. Names and authors are only in the copy while it is EDIT: readers of a
+   PUBLIC or PRIVATE page get the text and nothing about who wrote it. */
+/* [ LINKS ] in SHARE and SHARED screens run a command when clicked or tapped */
+const vLink = (cmd, label) => '<span class="hv" data-h="'+cmd+'">[ '+label+' ]</span>';
+out.addEventListener('mousedown', e=>{ if (e.target.closest('.hv')) e.preventDefault(); });
+out.addEventListener('click', e=>{ const h=e.target.closest('.hv'); if (h) { e.preventDefault(); run(h.dataset.h); } });
+const b64u = u8 => b64(u8).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u = s => { s=String(s).replace(/-/g,'+').replace(/_/g,'/'); return unb64(s+'==='.slice((s.length+3)%4)); };
+const SHARE_MODES={PUBLIC:'public', PRIVATE:'private', EDIT:'edit'};
+const SHARE_SAYS={public:'anyone with the link can read it, no account needed', private:'anyone logged in to Fournal with the link can read it', edit:'anyone logged in to Fournal with the link can read and change it'};
+const LINK_RX=/^#p\/([A-Za-z0-9_-]{22,64})\.([A-Za-z0-9_-]{43})$/;
+const noFn = e => !!e && (e.code==='PGRST202' || e.code==='42883' || /could not find the function|function .* does not exist/i.test(e.message||''));
+
+/* the edits that turn a into b: [{s, e, bs, be}], a.slice(s,e) became b.slice(bs,be) */
+function textEdits(a, b){
+  const n=a.length, m=b.length; let p=0, q=0;
+  while (p<n && p<m && a[p]===b[p]) p++;
+  while (q<n-p && q<m-p && a[n-1-q]===b[m-1-q]) q++;
+  if (p===n && p===m) return [];
+  const tk=s=>s.match(/\s+|[\p{L}\p{N}_]+|[^]/gu)||[];
+  const A=tk(a.slice(p,n-q)), B=tk(b.slice(p,m-q)), N=A.length, M=B.length;
+  if (!N || !M || N*M>2e6) return [{s:p, e:n-q, bs:p, be:m-q}];
+  const W=M+1, L=new Uint16Array((N+1)*W);
+  for (let i=N-1;i>=0;i--) for (let j=M-1;j>=0;j--) L[i*W+j] = A[i]===B[j] ? L[(i+1)*W+j+1]+1 : Math.max(L[(i+1)*W+j], L[i*W+j+1]);
+  const out=[]; let i=0, j=0, ia=p, ib=p, x=null;
+  const del=()=>{ if (!x) x={s:ia, e:ia, bs:ib, be:ib}; ia+=A[i++].length; x.e=ia; };
+  const add=()=>{ if (!x) x={s:ia, e:ia, bs:ib, be:ib}; ib+=B[j++].length; x.be=ib; };
+  while (i<N && j<M) {
+    if (A[i]===B[j]) { if (x) { out.push(x); x=null; } ia+=A[i++].length; ib+=B[j++].length; }
+    else if (L[(i+1)*W+j]>=L[i*W+j+1]) del(); else add();
+  }
+  while (i<N) del(); while (j<M) add();
+  if (x) out.push(x);
+  return out;
+}
+/* where position p of a lands in b */
+function mapPos(p, ed){ let d=0; for (const x of ed){ if (p<=x.s) break; if (p<x.e) return x.be; d+=(x.be-x.bs)-(x.e-x.s); } return p+d; }
+const noAuth = t => ({text:t, auth:new Array(t.length).fill(null)});
+/* three-way merge: base -> mine and base -> theirs, both kept. A doc is {text, auth},
+   auth holding who typed each character. Where both changed the same words, theirs
+   comes first and only what mine added is put after it (unless theirs has it already). */
+function merge3(base, mine, theirs){
+  const ea=textEdits(base.text, mine.text).map(x=>({...x, w:0})), eb=textEdits(base.text, theirs.text).map(x=>({...x, w:1}));
+  if (!ea.length) return {text:theirs.text, auth:theirs.auth.slice()};
+  if (!eb.length) return {text:mine.text, auth:mine.auth.slice()};
+  const all=[...ea, ...eb].sort((x,y)=>x.s-y.s || y.w-x.w);
+  let text='', at=0; const auth=[];
+  const put=(src, a, b)=>{ text+=src.text.slice(a,b); for (let i=a;i<b;i++) auth.push(src.auth[i]===undefined ? null : src.auth[i]); };
+  const side=(list, src, S, E)=>{ const t0=text.length, a0=auth.length; let pos=S;
+    for (const x of list){ put(base, pos, x.s); put(src, x.bs, x.be); pos=x.e; } put(base, pos, E);
+    const r={t:text.slice(t0), a:auth.slice(a0)}; text=text.slice(0,t0); auth.length=a0; return r; };
+  for (let i=0;i<all.length;){
+    const S=all[i].s; let E=all[i].e, j=i+1;
+    while (j<all.length && (all[j].s<E || all[j].s===S)) { E=Math.max(E, all[j].e); j++; }
+    put(base, at, S);
+    const grp=all.slice(i,j), A=grp.filter(x=>!x.w), B=grp.filter(x=>x.w);
+    if (!A.length || !B.length) { const r=side(A.length?A:B, A.length?mine:theirs, S, E); text+=r.t; auth.push(...r.a); }
+    else {
+      const rb=side(B, theirs, S, E), ra=side(A, mine, S, E);
+      text+=rb.t; auth.push(...rb.a);
+      if (ra.t!==rb.t) for (const x of A) { const t=mine.text.slice(x.bs,x.be); if (t && !rb.t.includes(t)) put(mine, x.bs, x.be); }
+    }
+    at=E; i=j;
+  }
+  put(base, at, base.text.length);
+  return {text, auth};
+}
+/* auth for text, from a doc it was edited from: kept characters keep their
+   author, new ones are who's */
+function authFrom(ref, text, who){
+  const ed=textEdits(ref.text, text), out=[]; let pos=0;
+  for (const x of ed){ for (let i=pos;i<x.s;i++) out.push(ref.auth[i]??null); for (let i=x.bs;i<x.be;i++) out.push(who); pos=x.e; }
+  for (let i=pos;i<ref.text.length;i++) out.push(ref.auth[i]??null);
+  return out;
+}
+const rle = a => { const o=[]; for (const x of a) { const l=o[o.length-1]; if (l && l[1]===(x??0)) l[0]++; else o.push([1, x??0]); } return o; };
+const unrle = (r, n) => { const a=[]; for (const [c,x] of Array.isArray(r)?r:[]) for (let i=0;i<c && a.length<n;i++) a.push(x||null); while (a.length<n) a.push(null); return a; };
+/* the share's page key for kDate and friends: a shared page shows its owner's date */
+function sharedWhen(k){ const L=Share.L && Share.L.k===k ? Share.L : null, d=L && L.meta && L.meta.day; if (d && /^\d{4}-\d\d-\d\d/.test(d)) { const [y,m,dd]=d.slice(0,10).split('-').map(Number); return new Date(y,m-1,dd); } return new Date(); }
+function shareName(){
+  try { if (typeof myName==='function') { const n=myName(); if (n) return String(n); } } catch(e){}
+  const p=prefSnap(); return (p && (p.NAME||p.name)) || email || 'someone';
+}
+const Share={
+  L:null, next:null, pending:null, mine:new Map(), got:[], db:null, bid:'', loaded:false,
+  parse(){ const m=LINK_RX.exec(location.hash||''); if (m) this.pending={id:m[1], raw:m[2]}; return !!m; },
+  link(id, raw){ return location.origin+location.pathname+'#p/'+id+'.'+raw; },
+  async keyOf(raw){ return crypto.subtle.importKey('raw', unb64u(raw), 'AES-GCM', false, ['encrypt','decrypt']); },
+  async seal(L, obj){
+    let b=te.encode(JSON.stringify(obj)); const z=typeof CompressionStream==='function' && b.length>600;
+    if (z) b=await zpipe(b, new CompressionStream('gzip'));
+    const iv=rand(12), c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:te.encode(L.id)}, L.key, b));
+    const o=new Uint8Array(12+c.length); o.set(iv); o.set(c,12); return 'p1'+(z?'g':'n')+':'+b64(o);
+  },
+  async open(L, s){
+    const m=/^p1([gn]):(.+)$/.exec(String(s||'')); if (!m) return null;
+    try {
+      const d=unb64(m[2]); let b=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM', iv:d.subarray(0,12), additionalData:te.encode(L.id)}, L.key, d.subarray(12)));
+      if (m[1]==='g') b=await zpipe(b, new DecompressionStream('gzip'));
+      return JSON.parse(td.decode(b));
+    } catch(e){ return null; }
+  },
+  /* the shared copy as stored: text, the page's kind/date/title, and, only when EDIT, who wrote what */
+  body(L, text, auth){
+    const o={f:1, text, meta:L.meta||{}};
+    if (L.mode==='edit') { o.auth=rle(auth); o.names={...L.names, [this.me()]:shareName()}; }
+    return o;
+  },
+  async doc(L, s){ const o=await this.open(L, s); if (!o || typeof o.text!=='string') return null; return {text:o.text, auth:unrle(o.auth, o.text.length), names:o.names||{}, meta:o.meta||{}}; },
+  me(){ try { if (typeof authorId==='function') { const b=authorId(); if (b) return String(b); } } catch(e){} return this.bid || 'me'; },
+  color(b){ try { if (typeof authorColor==='function') return authorColor(b); } catch(e){} return chipColor(String(b||'')); },
+  metaOf(k, text){ return {kind:isScratch(k)?'scratch':isShort(k)?'short':'day', day:isScratch(k)?'':kDay(k), time:kTime(k), title:isScratch(k) ? Scratch.name(k, text) : titleOf(text)}; },
+  title(L){ const m=(L&&L.meta)||{}; const t=titleOf(L && L.k===cur ? ta.value : '') || m.title;
+    if (m.kind==='scratch') return t || 'Shared page';
+    const d=m.day ? sharedWhen(L.k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase() : '';
+    return (m.kind==='short' ? 'SHORT '+d+(m.time?' '+m.time:'') : d) || t || 'Shared page'; },
+  head(){ const L=this.L; return 'SHARED  '+this.title(L); },
+  tag(){ const L=this.L; if (!L || L.k!==cur) return ''; const who=[...L.people.values()].filter(x=>x.n).map(x=>x.n.split('@')[0].toUpperCase());
+    return '  │  '+(L.ro ? 'SHARED, READ ONLY'+(L.guest?'  │  ESC: LOG IN':'') : 'SHARED'+(L.own?' '+L.mode.toUpperCase():'')+(who.length ? ': WITH '+who.join(', ') : '')); },
+
+  /* ---- after unlock: who am I, what do I share, what was shared with me ---- */
+  async start(){
+    if (uid) { try { const h=new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('fournal-author:'+uid))); this.bid=b64u(h).slice(0,12); } catch(e){} }
+    if (online && !localMode) { await this.loadMine(); if (cur && this.mine.has(cur) && !this.L) await this.opened(cur); this.syncMine().catch(()=>{}); }
+    await this.loadGot();
+    if (this.pending) { const p=this.pending; this.pending=null; await this.openLink(p.id, p.raw); }
+  },
+  async loadMine(){
+    this.mine=new Map(); if (!online || localMode || !sb) return;
+    try {
+      const {data,error}=await sb.from('shares').select('id,mode,okey,ver');
+      if (error) { if (noTable(error)) this.db=false; return; }
+      this.db=true;
+      for (const r of data||[]) { try { const o=JSON.parse(await dec(r.okey)); if (o && o.k && o.raw) this.mine.set(o.k, {id:r.id, raw:o.raw, mode:r.mode}); } catch(e){} }
+      this.loaded=true;
+    } catch(e){}
+  },
+  async loadGot(){ this.got=[]; if (!DEK) return; try { const e=await getEntry('zshared'); const d=e && e.text ? JSON.parse(e.text) : null; if (d && Array.isArray(d.list)) this.got=d.list.filter(x=>x && x.id && x.raw); } catch(e){} },
+  async saveGot(){ if (!DEK) return; const t=JSON.stringify({list:this.got}); await cachePut('zshared', t, Date.now(), 'edit'); try { const ts=await cloudPut('zshared', t); if (ts) cacheFlag('zshared', {p:0, s:ts}); } catch(e){} },
+  async remember(L, title){
+    if (!DEK || L.own) return;
+    const o={id:L.id, raw:L.raw, title:title||this.title(L), mode:L.mode, at:Date.now()};
+    this.got=[o, ...this.got.filter(x=>x.id!==L.id)].slice(0,200); await this.saveGot();
+  },
+  /* this device's last-seen shared text, so changes from both sides merge */
+  async keepBase(L){ if (!L.own) return; try { ls.set('shb:'+L.id, {ver:L.ver, c:await enc(JSON.stringify({text:L.base.text, auth:rle(L.base.auth)}))}); } catch(e){} },
+  async readBase(id){ const o=ls.get('shb:'+id); if (!o || !o.c) return null; try { const j=JSON.parse(await dec(o.c)); return {ver:o.ver, text:j.text, auth:unrle(j.auth, j.text.length)}; } catch(e){ return null; } },
+  /* the owner's page and the shared copy, made one: returns {text, auth} */
+  async reconcile(s, own, ownT, remote, r){
+    const base=await this.readBase(s.id), me=this.me();
+    if (base) {
+      const mine={text:own, auth:authFrom(base, own, me)};
+      return r.ver===base.ver ? mine : merge3(base, mine, remote);
+    }
+    if (own===remote.text) return {text:own, auth:remote.auth};
+    if ((ownT||0) > (Date.parse(r.at)||0)) return {text:own, auth:authFrom(remote, own, me)};
+    return {text:remote.text, auth:remote.auth};
+  },
+  /* at login: shared pages that others may have changed come into the journal */
+  async syncMine(){
+    for (const [k,s] of this.mine){
+      if (s.mode!=='edit' || k===cur || !online) continue;
+      try {
+        const {data:r}=await sb.rpc('share_open', {p_id:s.id}); if (!r || !r.body) continue;
+        const L0={id:s.id, key:await this.keyOf(s.raw)}, remote=await this.doc(L0, r.body); if (!remote) continue;
+        const b=ls.get('shb:'+s.id); if (b && b.ver===r.ver) continue;
+        const e=await getEntry(k), own=(e&&e.text)||'';
+        const m=await this.reconcile(s, own, e&&e.t, remote, r);
+        if (m.text!==own) { await Ver.add(k, own, 'before shared edits'); await saveDay(k, m.text); }
+        if (m.text===remote.text) { ls.set('shb:'+s.id, {ver:r.ver, c:await enc(JSON.stringify({text:remote.text, auth:rle(remote.auth)}))}); }
+      } catch(e){}
+    }
+  },
+
+  /* ---- a page opens or closes ---- */
+  async leaving(k){
+    const L=this.L; if (!L || L.k===k) return;
+    clearTimeout(L.timer); clearTimeout(L.ct);
+    if (!L.ro && L.k===cur && ta.value!==L.base.text) { await this.sync(L); }
+    this.L=null; this.quiet(L); ta.readOnly=false;
+    if (!L.own && LINK_RX.test(location.hash||'')) { try { history.replaceState(null, '', location.pathname+location.search); } catch(e){} }
+  },
+  quiet(L){ clearInterval(L.poll); if (L.ch) { try { sb.removeChannel(L.ch); } catch(e){} L.ch=null; } },
+  async opened(k){
+    if (this.L && this.L.k===k) return;
+    if (isShared(k)) {
+      const L=this.next; this.next=null; if (!L || 'p'+L.id!==k) return;
+      this.L=L; L.k=k; L.prev=ta.value; ta.readOnly=L.ro; this.listen(L); showDay(); status(L.ro ? 'READING' : 'OPENED'); return;
+    }
+    const s=this.mine.get(k); if (!s || !online || localMode) return;
+    let key; try { key=await this.keyOf(s.raw); } catch(e){ return; }
+    const L={id:s.id, raw:s.raw, key, mode:s.mode, own:true, k, ver:0, want:0, ready:false, ro:false, names:{}, people:new Map(), meta:this.metaOf(k, ta.value), prev:ta.value, auth:new Array(ta.value.length).fill(this.me()), base:null};
+    this.L=L;
+    try {
+      const {data:r,error}=await sb.rpc('share_open', {p_id:s.id});
+      if (error) throw error;
+      if (this.L!==L) return;
+      if (!r) { this.mine.delete(k); this.L=null; return; }
+      const remote=await this.doc(L, r.body) || noAuth('');
+      Object.assign(L.names, remote.names); L.mode=r.mode; s.mode=r.mode;
+      const m=await this.reconcile(s, ta.value, lastEdit, remote, r);
+      if (this.L!==L || cur!==k) return;
+      L.base=remote; L.ver=r.ver; L.ready=true;
+      if (m.text!==ta.value) this.apply(L, m, true); else { L.auth=authFrom(m, ta.value, this.me()); L.prev=ta.value; }
+      this.keepBase(L); this.listen(L); status('SAVED');
+      if (ta.value!==remote.text || L.mode==='edit') this.kick(L, 0);
+    } catch(e){ if (this.L===L) { L.ready=false; this.L=null; } }
+  },
+  input(){
+    const L=this.L; if (!L || L.k!==cur) return;
+    if (L.ro) { if (L.base && ta.value!==L.base.text) { ta.value=L.base.text; paint(); } return; }
+    L.auth=authFrom({text:L.prev, auth:L.auth}, ta.value, this.me()); L.prev=ta.value;
+    if (L.ready) this.kick(L, L.mode==='edit' ? 250 : 1500);
+    this.caretSoon();
+  },
+  kick(L, ms){ clearTimeout(L.timer); L.timer=setTimeout(()=>this.sync(L), ms); },
+  /* one loop per page: fetch what others saved, then save ours on top of it */
+  async sync(L){
+    if (L!==this.L || !L.ready || !sb) return;
+    if (L.busy) { L.again=true; return; }
+    L.busy=true;
+    try {
+      for (let n=0;n<10;n++){
+        L.again=false;
+        if (L.want>L.ver) {
+          const {data:r,error}=await sb.rpc('share_open', {p_id:L.id}); if (error) throw error;
+          if (L!==this.L) return;
+          if (!r || r.login) return this.gone(L);
+          if (r.ver>L.ver) await this.absorb(L, r.body, r.ver, r.mode);
+          L.want=0;
+        }
+        if (!L.ro && L.k===cur && (ta.value!==L.base.text || L.force)) {
+          const text=ta.value, auth=L.auth.slice(); L.meta=L.own ? this.metaOf(L.k, text) : L.meta; L.force=false;
+          const {data:r,error}=await sb.rpc('share_save', {p_id:L.id, p_ver:L.ver, p_body:await this.seal(L, this.body(L, text, auth))});
+          if (error) throw error;
+          if (L!==this.L) return;
+          if (r && r.ok) { L.ver=r.ver; L.base={text, auth}; L.fail=0; this.keepBase(L); this.ping(L); if (!L.own && L.k===cur) status('SAVED '+hm(Date.now())); if (r.mode && r.mode!==L.mode) this.modeIs(L, r.mode); }
+          else if (r && r.ver!=null) { await this.absorb(L, r.body, r.ver, r.mode); L.again=true; }
+          else if (r && r.err==='gone') return this.gone(L);
+          else if (r && r.err==='mode') { this.modeIs(L, r.mode||'private'); break; }
+          else break;
+        }
+        if (!L.again) break;
+      }
+    } catch(e){ L.fail=(L.fail||0)+1; if (L===this.L) this.kick(L, Math.min(60000, 3000*L.fail)); }
+    finally { L.busy=false; if (L.again && L===this.L) this.kick(L, 50); }
+  },
+  async absorb(L, body, ver, mode){
+    const remote=await this.doc(L, body); if (!remote || L!==this.L) return;
+    Object.assign(L.names, remote.names); if (!L.own) L.meta=remote.meta||L.meta;
+    if (mode && mode!==L.mode) this.modeIs(L, mode);
+    const old=L.base;
+    if (L.k===cur) {
+      const m=merge3(old, {text:ta.value, auth:L.auth}, remote);
+      L.base=remote; L.ver=ver;
+      if (m.text!==ta.value) this.apply(L, m, false, old.text, remote.text); else { L.auth=m.auth; L.prev=ta.value; }
+    } else { L.base=remote; L.ver=ver; }
+    this.keepBase(L);
+    if (!L.own && L.k===cur) showDay();
+  },
+  /* put merged text in the editor: the caret stays on its words, undo keeps working */
+  apply(L, m, quiet, oldBase, remoteText){
+    const ed=textEdits(ta.value, m.text), a=mapPos(ta.selectionStart, ed), b=mapPos(ta.selectionEnd, ed), top=ta.scrollTop;
+    const h=HIST.get(cur);
+    if (h && oldBase!=null) {
+      const fix=s=>{ const t=merge3(noAuth(oldBase), noAuth(s.v), noAuth(remoteText)).text, e2=textEdits(s.v, t); return {v:t, a:mapPos(s.a,e2), b:mapPos(s.b,e2)}; };
+      try { h.u=h.u.slice(-30).map(fix); h.r=h.r.slice(-30).map(fix); } catch(e){ h.u=[]; h.r=[]; }
+    }
+    ta.value=m.text; L.auth=m.auth; L.prev=m.text; Ver.prev=m.text;
+    if (document.activeElement===ta) ta.setSelectionRange(a, b); ta.scrollTop=top;
+    if (h) h.at=hstate();
+    if (L.own) { cachePut(cur, ta.value, Date.now(), 'edit'); dirty=true; clearTimeout(tSave); tSave=setTimeout(flush, 1200); Ver.since=true; }
+    paint(); if (!quiet) status(L.ro ? 'UPDATED' : 'MERGED');
+  },
+  modeIs(L, mode){
+    L.mode=mode; if (L.own) { const s=this.mine.get(L.k); if (s) s.mode=mode; return; }
+    L.ro = mode!=='edit' || !uid; if (L.k===cur) { ta.readOnly=L.ro; status(L.ro ? 'THE OWNER MADE THIS READ ONLY' : 'YOU CAN EDIT THIS NOW'); }
+  },
+  gone(L){
+    if (L!==this.L) return;
+    this.quiet(L); this.L=null; ta.readOnly=false;
+    if (L.own) { this.mine.delete(L.k); ls.set('shb:'+L.id, null); if (L.k===cur) status('NO LONGER SHARED'); return; }
+    if (L.k===cur) { ta.readOnly=true; status('THE OWNER TURNED THIS LINK OFF'); }
+  },
+
+  /* ---- live: a broadcast says "version n is out"; names and carets go along, encrypted ---- */
+  async listen(L){
+    if (!sb || !sb.channel || L.ch) return;
+    try {
+      const h=new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('fournal-share:'+L.id)));
+      if (L!==this.L) return;
+      const ch=sb.channel('fs-'+b64u(h).slice(0,24), {config:{broadcast:{self:false}, presence:{key:L.ro ? 'r'+b64u(rand(6)) : this.me()}}});
+      L.people=L.people||new Map();
+      ch.on('broadcast', {event:'v'}, ({payload})=>{ const v=payload && +payload.v; if (v>L.ver && L===this.L) { L.want=Math.max(L.want||0, v); this.kick(L, 0); } });
+      ch.on('broadcast', {event:'c'}, async ({payload})=>{
+        if (L.ro || !payload || payload.b===this.me()) return;
+        const o=await this.open(L, payload.c); if (!o || L!==this.L) return;
+        L.people.set(String(payload.b), {n:String(o.n||'').slice(0,60), p:+o.p, t:Date.now()}); if (L.k===cur) { paint(); status(lastS); }
+      });
+      ch.on('presence', {event:'sync'}, ()=>{
+        const here=new Set(Object.keys(ch.presenceState()||{}));
+        for (const b of [...L.people.keys()]) if (!here.has(b)) L.people.delete(b);
+        if (L.k===cur && L===this.L) { paint(); status(lastS); }
+      });
+      ch.on('presence', {event:'join'}, ()=>this.caretSoon(true));
+      ch.subscribe(async st=>{ if (st==='SUBSCRIBED' && !L.ro) { try { await ch.track({at:Date.now()}); } catch(e){} this.caretSoon(true); } });
+      L.ch=ch;
+      /* in case a broadcast is missed: look now and then */
+      L.poll=setInterval(()=>{ if (!document.hidden && L===this.L && !L.busy) { L.want=L.ver+1; this.kick(L, 0); } }, 45000);
+    } catch(e){}
+  },
+  ping(L){ if (L.ch) try { L.ch.send({type:'broadcast', event:'v', payload:{v:L.ver}}); } catch(e){} },
+  caretSoon(now){
+    const L=this.L; if (!L || L.ro || !L.ch || L.mode!=='edit') return;
+    clearTimeout(L.ct); L.ct=setTimeout(async()=>{ if (L!==this.L || L.k!==cur) return;
+      try { L.ch.send({type:'broadcast', event:'c', payload:{b:this.me(), c:await this.seal(L, {n:shareName(), p:ta.selectionEnd})}}); } catch(e){} }, now ? 0 : 300);
+  },
+  /* other writers' carets, drawn into the mirror after paint() */
+  carets(){
+    const L=this.L; if (!L || L.k!==cur || L.ro || !L.people || !L.people.size) return;
+    const v=ta.value, now=Date.now(), ps=[...L.people.entries()].filter(([,x])=>x.p>=0 && x.p<=v.length && now-x.t<300000).map(([b,x])=>({...x, b})).sort((a,b)=>a.p-b.p);
+    if (!ps.length) return;
+    const tw=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT, {acceptNode:n=>n.parentElement && n.parentElement.closest('.mr') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+    const todo=[]; let off=0, i=0, n, last=null;
+    while (i<ps.length && (n=tw.nextNode())) {
+      let len=n.data.length; const pe=n.parentElement;
+      if (pe && pe.classList.contains('cur') && n.data===' ' && (off>=v.length || v[off]==='\n')) len=0;
+      while (i<ps.length && ps[i].p<off+len) { todo.push([n, ps[i].p-off, ps[i]]); i++; }
+      off+=len; if (len) last=n;
+    }
+    while (i<ps.length && last) { todo.push([last, last.data.length, ps[i]]); i++; }
+    for (const [node, at, x] of todo.reverse()) {
+      const s=document.createElement('span'); s.className='rc'+(now-x.t<4000?' nm':''); s.style.setProperty('--rc', this.color(x.b)); s.dataset.n=(x.n||'').split('@')[0];
+      if (at>=node.data.length) node.after(s); else node.parentNode.insertBefore(s, node.splitText(at));
+    }
+  },
+
+  /* ---- history: the shared copy keeps its own versions, written by everyone ---- */
+  logs(k){ const L=this.L; return !!L && L.k===k && !L.ro && L.ready; },
+  async logAdd(k, text, why, t){
+    const L=this.L; if (!this.logs(k) || L.lastLog===text) return; L.lastLog=text;
+    const me=this.me(), auth = text===ta.value ? L.auth : authFrom({text:ta.value, auth:L.auth}, text, me);
+    const v={t, text, ...(why?{why}:{}), ...(L.mode==='edit' ? {by:shareName(), bid:me, auth:rle(auth), names:{...L.names, [me]:shareName()}} : {})};
+    try { await sb.rpc('share_log_add', {p_id:L.id, p_blob:await this.seal(L, v)}); } catch(e){}
+  },
+  async versions(k){
+    const L=this.L; if (!L || L.k!==k || !online || !sb || L.ro) return [];
+    try {
+      const {data,error}=await sb.rpc('share_log_get', {p_id:L.id, p_after:0}); if (error || !Array.isArray(data)) return [];
+      const out=[];
+      for (const r of data) { const v=await this.open(L, r.blob); if (v && typeof v.text==='string' && v.t>0) out.push(v); }
+      return out.sort((a,b)=>b.t-a.t);
+    } catch(e){ return []; }
+  },
+  /* who typed character i of version v: {bid, by} */
+  whoAt(v, i){
+    if (!v) return null;
+    if (v.auth) { let n=0; for (const [c,b] of v.auth) { n+=c; if (i<n) return b ? {bid:b, by:(v.names&&v.names[b]) || (b===v.bid ? v.by : '') || ''} : null; } }
+    return v.bid ? {bid:v.bid, by:v.by||''} : null;
+  },
+
+  /* ---- opening a link ---- */
+  async openLink(id, raw){
+    if (!sb) { show(['Shared pages open in the online Fournal only.']); return 'no'; }
+    let key; try { key=await this.keyOf(raw); } catch(e){ showW(['This link is broken: part of it is missing. Ask for it again.']); return 'no'; }
+    const {data:r,error}=await sb.rpc('share_open', {p_id:id});
+    if (error) { showW([noFn(error) ? 'This Fournal cannot open shared pages yet.' : isNet(error) ? 'No connection: a shared page needs one to open.' : 'Could not open the shared page: '+(error.message||'error')]); return 'no'; }
+    if (!r) { showW(['This shared page was turned off by its owner, or the link is wrong.']); return 'no'; }
+    if (r.login) { if (!uid) return 'login'; showW(['This shared page needs an online Fournal account: an offline journal cannot open it.']); return 'no'; }
+    if (r.mine) { for (const [k,s] of this.mine) if (s.id===id) { closeCmd(); await openEntry(k); return 'ok'; } }
+    const L={id, raw, key, mode:r.mode, own:false, ver:r.ver, want:0, ready:true, names:{}, people:new Map(), ro:r.mode!=='edit' || !uid, guest:!uid};
+    const d=await this.doc(L, r.body);
+    if (!d) { showW(['The link does not open this page: it may be cut short. Ask for it again.']); return 'no'; }
+    L.base=d; L.auth=d.auth.slice(); L.names=d.names; L.meta=d.meta;
+    this.next=L; if (mode==='cmd') closeCmd();
+    await openEntry('p'+id, {text:d.text, t:Date.parse(r.at)||Date.now()});
+    if (!L.guest) this.remember(L);
+    return 'ok';
+  },
+  /* a link opened before logging in: a PUBLIC page shows straight away, read only */
+  async guest(){
+    if (!this.pending || !sb) return false;
+    let r=null; try { ({data:r}=await sb.rpc('share_open', {p_id:this.pending.id})); } catch(e){}
+    if (!r || r.login) { if (r) { line('This shared page needs a login.'); line('Log in, or type NEW for an account,'); line('and it opens.'); } else line('That shared page was turned off, or the link is wrong.'); line(); return false; }
+    mode='edit'; boot.hidden=true; ed.hidden=false; hint.hidden=true;
+    const st=await this.openLink(this.pending.id, this.pending.raw);
+    if (st!=='ok') { ed.hidden=true; boot.hidden=false; return false; }
+    return true;
+  },
+  async guestExit(){
+    const L=this.L, p=L ? {id:L.id, raw:L.raw} : null;
+    await this.leaving(null); this.pending=p; cur=null; ta.value=''; mir.textContent=''; out.hidden=true; cl.hidden=true; st.hidden=false;
+    ed.hidden=true; boot.hidden=false; greet(); line('Log in and the shared page opens again.','dim'); ki.focus();
+  },
+  async dropped(k){
+    const s=this.mine.get(k); if (!s || !online || !sb) return;
+    try { await sb.from('shares').delete().eq('id', s.id); this.mine.delete(k); ls.set('shb:'+s.id, null); } catch(e){}
+    if (this.L && this.L.k===k) { this.quiet(this.L); this.L=null; }
+  },
+  async stop(){ const L=this.L; if (L) { clearTimeout(L.timer); clearTimeout(L.ct); this.quiet(L); } this.L=null; this.next=null; this.mine=new Map(); this.got=[]; this.loaded=false; ta.readOnly=false; },
+
+  /* ---- SHARE and SHARED ---- */
+  noName(){ try { if (typeof myName==='function') return !String(ls.get('name')||'').trim(); } catch(e){} const p=prefSnap(); return !(p && (p.NAME||p.name)); },
+  screen(s, note){
+    const W=Math.min(screenCols()-1, 78), name=isScratch(cur) ? 'SCRATCH "'+Scratch.name(cur, ta.value).toUpperCase()+'"' : isShort(cur) ? 'SHORT, '+longDate(cur)+' '+kTime(cur) : longDate(cur);
+    const L=this.L && this.L.k===cur ? this.L : null, H=(t)=>htm(reflow([' '+t], W).join('\n'));
+    const out1=[htm(' SHARE: '+name), ''];
+    if (note) out1.push(H(note), '');
+    if (!s) {
+      out1.push(' Not shared. Pick who can open it:', '');
+      for (const [w,m] of Object.entries(SHARE_MODES)) out1.push('  '+vLink('SHARE '+w, w.padEnd(7))+'  '+htm(SHARE_SAYS[m]));
+      out1.push('', H('The page is encrypted with a key that is only in its link, so the database cannot read it. Anyone you give the link to can. SHARE OFF stops it at any time.'));
+    } else {
+      const link=this.link(s.id, s.raw);
+      const cut=[]; for (let i=0;i<link.length;i+=W-1) cut.push(' '+link.slice(i,i+W-1));
+      out1.push(H(s.mode.toUpperCase()+': '+SHARE_SAYS[s.mode]+'.'), '', '<span class="slink" data-l="'+htm(link)+'">'+htm(cut.join('\n'))+'</span>', '');
+      const bs=[['SHARE COPY','COPY LINK'], ...Object.keys(SHARE_MODES).filter(w=>SHARE_MODES[w]!==s.mode).map(w=>['SHARE '+w, 'MAKE IT '+w]), ['SHARE NEWLINK','NEW LINK'], ['SHARE OFF','STOP SHARING']];
+      let row=[], len=0; const rows=[];
+      for (const [c,l] of bs) { const n=l.length+6; if (row.length && len+n>W) { rows.push(row); row=[]; len=0; } row.push(vLink(c,l)); len+=n; }
+      if (row.length) rows.push(row); rows.forEach(r=>out1.push(' '+r.join('  ')));
+      const who=L ? [...L.people.values()].map(x=>x.n).filter(Boolean) : [];
+      if (who.length) out1.push('', ' Here now: '+htm(who.join(', ')));
+      out1.push('', H('NEW LINK makes the old link dead, and STOP SHARING deletes the shared copy. Neither can take back what someone already read or copied.'));
+    }
+    if ((!s || s.mode==='edit') && this.noName()) out1.push('', H('People who edit with you will see you as '+(email||'your email')+'. To show a name instead, type NAME and your name.'));
+    out.innerHTML=out1.join('\n'); out.hidden=false; out.scrollTop=0;
+  },
+  async cmd(a){
+    const w=(a||'').trim().toUpperCase();
+    if (!cur) return;
+    if (isShared(cur)) {
+      const L=this.L; if (!L) return showW(['This shared page is closed.']);
+      if (w==='COPY'||w==='LINK') return this.copy(L.id, L.raw);
+      return showW(['SHARED WITH YOU: '+this.title(L), '', (L.ro ? 'You can read this page' : 'You can read and change this page')+(L.guest ? '.' : ', and it stays in SHARED.')+' Its owner decides who can open it, and can turn the link off.', '', 'SHARE COPY copies its link.']);
+    }
+    if (localMode || !sb) return showW(['Sharing needs an online account: an offline journal never leaves this device.']);
+    if (!online) return showW(['Sharing needs a connection. Try again once you are online.']);
+    if (!this.loaded) await this.loadMine();
+    if (this.db===false) return showW(['Sharing is not switched on yet: the database needs supabase/share.sql run once in Supabase (SQL Editor).']);
+    if (!this.loaded) return showW(['Could not reach the shared pages list. Try again in a moment.']);
+    const s=this.mine.get(cur);
+    if (!w) return this.screen(s);
+    if (SHARE_MODES[w]) return s ? this.setMode(s, SHARE_MODES[w]) : this.make(SHARE_MODES[w]);
+    if (!s) return this.screen(null, w==='OFF'||w==='STOP' ? 'This page is not shared.' : null);
+    if (w==='COPY'||w==='LINK') return this.copy(s.id, s.raw, s);
+    if (w==='OFF'||w==='STOP'||w==='NONE') return this.off(s);
+    if (w==='NEWLINK'||w==='NEW'||w==='RENEW') return this.renew(s);
+    return showW(['SHARE PUBLIC, SHARE PRIVATE or SHARE EDIT shares the page; SHARE OFF stops it, SHARE NEWLINK changes its link, SHARE COPY copies it.']);
+  },
+  async copy(id, raw, s){
+    let ok=false; try { await navigator.clipboard.writeText(this.link(id, raw)); ok=true; } catch(e){}
+    if (s) return this.screen(s, ok ? 'Link copied.' : 'The browser blocked copying: select the link below and copy it.');
+    showW([ok ? 'Link copied.' : 'The browser blocked copying. The link is: '+this.link(id, raw)]);
+  },
+  async make(mode){
+    await flush();
+    const id=b64u(rand(16)), raw=b64u(rand(32)), k=cur, text=ta.value;
+    const L0={id, key:await this.keyOf(raw), mode, names:{}, meta:this.metaOf(k, text)};
+    const auth=new Array(text.length).fill(this.me());
+    const {error}=await sb.from('shares').insert({id, owner:uid, mode, body:await this.seal(L0, this.body(L0, text, auth)), okey:await enc(JSON.stringify({k, raw}))});
+    if (error) { if (noTable(error)) { this.db=false; return this.cmd(''); } return showW(['Could not share the page: '+(error.message||'error')]); }
+    ls.set('shb:'+id, {ver:1, c:await enc(JSON.stringify({text, auth:rle(auth)}))});
+    const s={id, raw, mode}; this.mine.set(k, s);
+    await this.leaving('-'); await this.opened(k);
+    if (this.L && this.L.k===k) await this.logAdd(k, text, 'shared', Date.now());
+    let ok=false; try { await navigator.clipboard.writeText(this.link(id, raw)); ok=true; } catch(e){}
+    this.screen(s, 'Shared. '+(ok ? 'The link is copied: paste it to whoever should have it.' : 'Copy the link below and send it to whoever should have it.'));
+  },
+  async setMode(s, mode){
+    if (s.mode===mode) return this.screen(s, 'It is already '+mode.toUpperCase()+'.');
+    const {error}=await sb.from('shares').update({mode}).eq('id', s.id);
+    if (error) return showW(['Could not change it: '+(error.message||'error')]);
+    s.mode=mode; const L=this.L; if (L && L.id===s.id) { L.mode=mode; L.force=true; this.kick(L, 0); this.ping(L); }
+    this.screen(s, 'Now '+mode.toUpperCase()+'. The link stays the same.');
+  },
+  async off(s){
+    const {error}=await sb.from('shares').delete().eq('id', s.id);
+    if (error) return showW(['Could not stop sharing: '+(error.message||'error')]);
+    const L=this.L; if (L && L.id===s.id) { this.ping({ch:L.ch, ver:L.ver+1}); this.quiet(L); this.L=null; }
+    this.mine.delete(cur); ls.set('shb:'+s.id, null);
+    showW(['Stopped sharing. The link is dead now: anyone who opens it sees that it was turned off.', 'This page stays in your journal as it is. What someone already read or copied cannot be taken back.']);
+  },
+  /* a new id and key; the shared copy and its versions move over, encrypted again */
+  async renew(s){
+    await flush();
+    const old={id:s.id, key:await this.keyOf(s.raw)}, id=b64u(rand(16)), raw=b64u(rand(32)), nu={id, key:await this.keyOf(raw)};
+    const {data:r}=await sb.rpc('share_open', {p_id:s.id}); if (!r) { this.mine.delete(cur); return this.screen(null, 'That link was already off.'); }
+    const d=await this.open(old, r.body); if (!d) return showW(['Could not read the shared copy to move it.']);
+    const {error}=await sb.from('shares').insert({id, owner:uid, mode:r.mode, body:await this.seal(nu, d), okey:await enc(JSON.stringify({k:cur, raw}))});
+    if (error) return showW(['Could not make a new link: '+(error.message||'error')]);
+    try { const {data:lg}=await sb.rpc('share_log_get', {p_id:s.id, p_after:0}); const rows=[];
+      for (const x of lg||[]) { const v=await this.open(old, x.blob); if (v) rows.push({share_id:id, blob:await this.seal(nu, v)}); }
+      if (rows.length) await sb.from('share_log').insert(rows); } catch(e){}
+    const L=this.L; if (L && L.id===s.id) { this.ping({ch:L.ch, ver:L.ver+1}); this.quiet(L); this.L=null; }
+    await sb.from('shares').delete().eq('id', s.id);
+    const b=await this.readBase(s.id); ls.set('shb:'+s.id, null);
+    if (b) ls.set('shb:'+id, {ver:1, c:await enc(JSON.stringify({text:b.text, auth:rle(b.auth)}))});
+    const n={id, raw, mode:r.mode}; this.mine.set(cur, n); await this.opened(cur);
+    let ok=false; try { await navigator.clipboard.writeText(this.link(id, raw)); ok=true; } catch(e){}
+    this.screen(n, 'New link made'+(ok?' and copied':'')+'. The old one is dead.');
+  },
+  /* SHARED: what you share and what was shared with you; SHARED 2 opens one */
+  async list(a){
+    if (!this.loaded && online && !localMode) await this.loadMine();
+    const items=[];
+    for (const [k,s] of this.mine) items.push({mine:1, k, s, name:isScratch(k) ? 'Scratch: '+Scratch.name(k, k===cur ? ta.value : '') : isShort(k) ? 'Short, '+kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+kTime(k) : kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})});
+    for (const g of this.got) items.push({g, name:g.title||'Shared page'});
+    const t=(a||'').trim().toUpperCase().split(/\s+/).filter(Boolean), n=+(t[0]||NaN), x=items[n-1];
+    if (t.length) {
+      if (!x) return showW([items.length ? 'SHARED lists 1 to '+items.length+'.' : 'Nothing shared yet.']);
+      if (t[1]==='REMOVE' || t[1]==='FORGET') { if (x.mine) return showW(['That is your page: open it and type SHARE OFF to stop sharing it.']); this.got=this.got.filter(y=>y!==x.g); await this.saveGot(); return this.list(''); }
+      if (x.mine) { closeCmd(); return openEntry(x.k); }
+      const r=await this.openLink(x.g.id, x.g.raw); if (r==='login') showW(['Log in to an online account to open it.']); return;
+    }
+    const W=screenCols()-1, lines=[' SHARED',''];
+    const row=(i, it, tail)=>'<span class="hv" data-h="SHARED '+(i+1)+'">'+htm(' '+String(i+1).padStart(3)+'  '+(it.name.length>W-22 ? it.name.slice(0,W-23)+'…' : it.name).padEnd(Math.min(40, W-20))+'  '+tail)+'</span>';
+    const mine=items.filter(x=>x.mine), got=items.filter(x=>!x.mine);
+    lines.push(' <span class="n">YOU SHARE</span>');
+    if (!mine.length) lines.push('   nothing yet: open a page and type SHARE');
+    items.forEach((it,i)=>{ if (it.mine) lines.push(row(i, it, it.s.mode.toUpperCase())); });
+    lines.push('', ' <span class="n">SHARED WITH YOU</span>');
+    if (!got.length) lines.push('   nothing yet: a link someone sends you opens here');
+    items.forEach((it,i)=>{ if (!it.mine) lines.push(row(i, it, (it.g.mode||'').toUpperCase())); });
+    lines.push('', htm(reflow(['Click or tap one to open it.'+(got.length ? ' SHARED '+(mine.length+1)+' REMOVE takes a page others shared off this list.' : '')], Math.min(W,78)).join('\n')));
+    out.innerHTML=lines.join('\n'); out.hidden=false; out.scrollTop=0;
+  },
+};
+Ver.extra = k => Share.versions(k);
+Scratch.use('share', {all:true, help:'share this page by link', run:()=>{ openCmd(); run('SHARE'); }});
 
 function setTitle(text){
   ta.focus();
@@ -2751,6 +3323,7 @@ function histInput(e){
 }
 document.addEventListener('selectionchange', ()=>{ const h=cur && HIST.get(cur); if (h && !h.task && document.activeElement===ta && h.at.v===ta.value) h.at=hstate(); });
 function histMove(back){
+  if (ta.readOnly) return;
   const h=hist(), from=back?h.u:h.r, to=back?h.r:h.u;
   if (!from.length) { status(back?'NOTHING TO UNDO':'NOTHING TO REDO'); return; }
   to.push(h.at.v===ta.value ? h.at : hstate()); const s0=from.pop();
@@ -2760,6 +3333,7 @@ function histMove(back){
 }
 ta.addEventListener('beforeinput', e=>{ if (e.inputType==='historyUndo'||e.inputType==='historyRedo') { e.preventDefault(); histMove(e.inputType==='historyUndo'); } });
 ta.addEventListener('keydown', e => {
+  if (Share.L && Share.L.guest) { if (e.key==='Escape') { e.preventDefault(); Share.guestExit(); } else if (!(e.ctrlKey||e.metaKey) && !/^(Arrow|Page|Home|End|Shift|Control|Alt|Meta)/.test(e.key)) e.preventDefault(); return; }
   if ((e.ctrlKey||e.metaKey) && !e.altKey && (e.key.toLowerCase()==='z' || (e.key.toLowerCase()==='y' && !e.metaKey))) { e.preventDefault(); histMove(e.key.toLowerCase()==='z' && !e.shiftKey); return; }
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
   else if (e.key==='Enter' || e.key==='Backspace') click(e.key==='Enter');
@@ -2782,7 +3356,7 @@ ta.addEventListener('keydown', e => {
 });
 
 /* ---------- command line (Esc) ---------- */
-function openCmd(){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
+function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
 function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
@@ -3068,6 +3642,8 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  the word count of each day, and your colour setting. For shorts, the",
  "  time each was started and its word count. Everything you write,",
  "  titles, #labels and shorts included, is encrypted.",
+ "  For a page you SHARE: that it is shared, how (PUBLIC, PRIVATE, EDIT)",
+ "  and when it last changed, never its words.",
  "",
  "What if I forget my password?",
  "  Your entries cannot be recovered. Nobody has a spare key, and there is",
@@ -3120,6 +3696,19 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  OFFLINE journal keeps them on the device). They are not in FOURNAL_OUT.",
  "  HISTORY shows them in a panel on the right: pick one to see what it",
  "  added and removed. Give one a label (L) to keep it for good.",
+ "",
+ "What happens when I share a page (SHARE)?",
+ "  A copy of that one page is encrypted with a new random key, and the",
+ "  key is put in the link, after the # sign. Browsers never send that",
+ "  part to any server, so the database stores the copy but cannot read",
+ "  it. Whoever has the whole link can, so send it only to the people it",
+ "  is for. PUBLIC: anyone with the link can read it, no account needed.",
+ "  PRIVATE: they must be logged in to Fournal. EDIT: logged-in people can",
+ "  write in it with you, and see the names of the others writing (your",
+ "  NAME, or else your email). Readers never see who wrote it.",
+ "  SHARE OFF deletes the copy and the link stops working; SHARE NEWLINK",
+ "  gives a new link and kills the old one. Neither can take back what",
+ "  someone already read or copied. Your other pages are never shared.",
  "",
  "What about the Google Drive backup?",
  "  It is optional. Fournal can only see the one backup file it made, not",
@@ -3243,6 +3832,11 @@ const HELP=['FOURNAL HELP','',
  '                   Pick one to see what it added and removed; L labels it,',
  '                   R restores it (the text now is kept first), ESC closes',
  '  NAME Sam         Your name on your changes in HISTORY (else your email)',
+ '  SHARE            Share the page you are on by link: SHARE PUBLIC (anyone can',
+ '                   read it), SHARE PRIVATE (only people logged in to Fournal),',
+ '                   SHARE EDIT (they can write in it with you, live). SHARE OFF',
+ '                   stops it; SHARE NEWLINK swaps the link (or /share)',
+ '  SHARED           Pages you share, and pages others shared with you',
  '  COPY             Copy this entry to the clipboard',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
@@ -3337,7 +3931,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); vFor=null; await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
@@ -3833,6 +4427,8 @@ async function runCmd(v){
   }
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
   if (c==='HISTORY'||c==='VERSIONS') return historyCmd(a);
+  if (c==='SHARE') return Share.cmd(a);
+  if (c==='SHARED') return Share.list(a);
   if (c==='CONFIG'||c==='CONFIG.SYS'||c==='SETTINGS'||c==='SETUP') return openConfig();
   if (c==='KEY'||c==='APIKEY') return aiKeyCmd(v.trim().slice(c0.length));
   if (c==='PROMPT'||c==='ASK'||c==='CLAUDE') return aiAsk(v.trim().slice(c0.length));
