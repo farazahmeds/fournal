@@ -66,7 +66,6 @@ html.lnum #lnum{display:block}
 #lnum div{position:absolute;text-align:right;white-space:pre;color:var(--fg);opacity:.35}
 #lnum div.on{opacity:.8}
 html.lnum #ta,html.lnum #mir{padding-left:var(--lnw,3.5ch)}
-html.lnum.short #ta,html.lnum.short #mir{padding-left:calc(1ch + var(--lnw,3.5ch))}
 /* a scratch page's name, top right: click it to rename the page */
 #day .xk{opacity:.5;margin-right:1.2ch}
 #day .xn{cursor:text;border-bottom:1px dotted transparent}
@@ -87,7 +86,6 @@ html.lnum.short #ta,html.lnum.short #mir{padding-left:calc(1ch + var(--lnw,3.5ch
 html.cu-line #cmir .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:inherit}
 html.cu-line #cmir .cur.b,html.cu-line #cmir .cur.bad{background:linear-gradient(to top,var(--hi) 0 .14em,transparent .14em)}
 html.cu-line #cmir .cur.n{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:var(--dim)}
-html.cfgon #shend,html.cfgon #behind{display:none}
 #mir .cur{background:var(--fg);color:var(--ink);animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
 #mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .um{color:transparent;text-shadow:none} #mir .cur.um{color:transparent} #mir .tag{color:var(--ink);background:var(--dim)}
@@ -193,15 +191,6 @@ html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,v
 #mir .fd{opacity:.35}
 html.focus #ta,html.focus #mir{padding-bottom:60vh}
 html.clean #ta,html.clean #mir{padding-bottom:100vh}
-/* a short: the day's page blurs behind, the short is written in a box on top */
-#behind{position:absolute;inset:0;margin:0;font:inherit;line-height:inherit;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:var(--fg);opacity:.3;filter:blur(2.5px);pointer-events:none;user-select:none}
-html.short #ta,html.short #mir{top:max(.6em,7%);bottom:max(.6em,9%);left:max(0px,calc((100% - 72ch)/2));right:max(0px,calc((100% - 72ch)/2));border:4px double var(--fg);padding-top:.5em;padding-left:1ch;padding-right:1ch;box-sizing:border-box}
-html.short .page{max-width:none!important}
-html.short #mir{background:var(--bg);box-shadow:0 0 0 1ch var(--bg)}
-html.short #ta{border-color:transparent}
-/* the faint "/end to close" sits on the short's bottom frame, like a DOS window label */
-#shend{display:none;position:absolute;pointer-events:none;color:var(--dim);background:var(--bg);padding:0 1ch;line-height:1;white-space:nowrap}
-html.short #shend{display:block;bottom:calc(max(.6em,9%) - .5em + 2px);right:calc(max(0px,(100% - 72ch)/2) + 2ch)}
 #logo{display:flex;justify-content:space-between;gap:calc(var(--fs) * .5);color:var(--fg);width:min(100%,36ch);height:calc(var(--fs) * 2.55);margin:0 0 1.5em}
 #logo svg{height:100%;width:auto;flex:none}
 #bootin{margin:auto;width:min(100%,36ch);padding:1em 0;overflow-wrap:anywhere}
@@ -255,16 +244,6 @@ html.modern #escb .key{color:var(--dim)}
 html.modern .cl{background:#313335;margin:0 calc(-1 * max(14px,2.5vw)) calc(-1 * max(8px,env(safe-area-inset-bottom)));padding:.35em max(14px,2.5vw) max(.35em,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 html.modern #cpr{color:var(--hi);margin-right:.5ch}
 html.modern .rule{border-top:1px solid #323232}
-/* panels: thin borders and soft corners instead of double lines */
-html.modern.short #ta,html.modern.short #mir{border:1px solid var(--line);border-radius:6px;padding-top:.6em}
-html.modern.short #mir{background:#2f3133;box-shadow:0 12px 40px rgba(0,0,0,.45)}
-html.modern.short #ta{border-color:transparent}
-html.modern #shend{background:#2f3133;border-radius:3px}
-/* /end to close is a button too: click or tap it to close the short */
-html.short #shend{pointer-events:auto;cursor:pointer;padding:.15em 1ch;border-radius:3px}
-@media (hover:hover){html.short #shend:hover{background:var(--fg);color:var(--bg)} html.modern.short #shend:hover{background:var(--mhi);color:var(--mhi-ink)}}
-html.short #shend:active{background:var(--fg);color:var(--bg)} html.modern.short #shend:active{background:var(--mhi);color:var(--mhi-ink)}
-html.modern #behind{filter:blur(3px);opacity:.25}
 html.modern #out{background:var(--bg)}
 /* the smaller type makes the page narrower: CONFIG still reaches the right edge, so its scroll bar is not mid-screen */
 html.modern #cfg{right:auto;width:calc(100vw - 2 * max(14px,2.5vw))}
@@ -423,11 +402,11 @@ html.homeon .page{visibility:hidden} html.homeon #day{visibility:hidden}
 @media (hover:hover){#home .hr:hover{background:color-mix(in srgb,var(--mhi) 16%,transparent);color:#f0d2b8} #home .hr:hover .ch,#home .hr:hover .pg,#home .hr:hover .fo{color:var(--mhi)}}
 #home .hr:focus-visible{background:var(--mhi);color:var(--mhi-ink,#1e1f22)} #home .hr:focus-visible *{color:var(--mhi-ink,#1e1f22)!important}
 
-/* three tiles in a row, each with its tree under it */
-#home .hcols{--tw:clamp(220px,30vw,440px);display:grid;grid-template-columns:repeat(3,var(--tw));gap:0 clamp(18px,3vw,56px);justify-content:center;align-items:start}
-#home .hhead{width:calc(3*var(--tw) + 2*clamp(18px,3vw,56px));max-width:100%;margin-left:auto;margin-right:auto;--tw:clamp(220px,30vw,440px)}
+/* two tiles side by side, each with its tree under it */
+#home .hcols{--tw:clamp(260px,38vw,560px);display:grid;grid-template-columns:repeat(2,var(--tw));gap:0 clamp(18px,3.5vw,64px);justify-content:center;align-items:start}
+#home .hhead{width:calc(2*var(--tw) + clamp(18px,3.5vw,64px));max-width:100%;margin-left:auto;margin-right:auto;--tw:clamp(260px,38vw,560px)}
 #home .hcol{min-width:0}
-#home .htile{width:100%;height:clamp(150px,min(28vh,22vw),300px);padding:1.1em 1.2em 1.15em;justify-content:flex-end;gap:.15em}
+#home .htile{width:100%;height:clamp(140px,min(26vh,15vw),260px);padding:1.1em 1.2em 1.15em;justify-content:flex-end;gap:.15em}
 #home .htile .ti{position:absolute;top:.55em;left:.55em}
 #home .htile .tm{margin-top:.5em}
 @media (hover:hover){#home .htile:hover{background:var(--mhi);border-color:var(--mhi);transform:translateY(-3px);box-shadow:0 10px 28px -12px color-mix(in srgb,var(--mhi) 70%,transparent)}}
@@ -438,12 +417,12 @@ html.homeon .page{visibility:hidden} html.homeon #day{visibility:hidden}
 #home .hlab span:last-child{letter-spacing:0;text-transform:none}
 /* the trees grow with their pages; the home screen scrolls as a whole, so nothing hides inside a small box */
 @media (max-width:699px){
-  #home .hcols{--tw:auto;grid-template-columns:repeat(3,1fr);gap:0 10px}
+  #home .hcols{--tw:auto;grid-template-columns:repeat(2,1fr);gap:0 12px}
   #home .hcol{display:contents}
-  #home .htile{grid-row:1;height:auto;aspect-ratio:1;padding:.7em .7em .65em;border-radius:10px}
+  #home .htile{grid-row:1;height:auto;aspect-ratio:1.35;padding:.7em .8em .65em;border-radius:10px}
   #home .htile .ti{font-size:1.5em;top:.45em;left:.45em}
   #home .htile .tt{font-size:1.02em} #home .htile .ta,#home .htile .tk{display:none} #home .htile .tm{font-size:.7em;margin-top:.1em}
-  #home .hcol:nth-child(1) .htile{grid-column:1} #home .hcol:nth-child(2) .htile{grid-column:2} #home .hcol:nth-child(3) .htile{grid-column:3}
+  #home .hcol:nth-child(1) .htile{grid-column:1} #home .hcol:nth-child(2) .htile{grid-column:2}
   #home .hlab,#home .htw{grid-column:1/-1} #home .htree{max-height:none;overflow:visible}
   #home .hhead{width:auto}
 }
@@ -484,11 +463,9 @@ html:not(.modern) #home .hr{border-radius:0}
   <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="day"></span></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
-    <pre id="behind" aria-hidden="true" hidden></pre>
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
     <div id="lnum" aria-hidden="true"><span class="m">0000000000</span></div>
-    <div id="shend" role="button" title="Close this short">/end to close</div>
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
   </div>
@@ -517,7 +494,8 @@ const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())
 const today = () => dayKey(new Date());
 const hm = t => { const d=new Date(t); return pad(d.getHours())+':'+pad(d.getMinutes()); };
 const words = s => (String(s||'').replace(/^\[img [A-Za-z0-9_-]{12}(?: (?:center|right|left)(?: \d{1,2})?)?\]$|\u2800/gm,'').replace(/^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
-/* a short's key is s + the moment it was started: s2026-12-04T185512 */
+/* shorts are gone (they became scratch pages); an old short's key was s + the moment
+   it was started, s2026-12-04T185512, and is only read to turn it into a scratch (migrateShorts) */
 const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
@@ -529,8 +507,6 @@ const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in th
 const xTime = k => parseInt(k.slice(1).split('-')[0],36)||0;
 const kDay = k => isScratch(k) ? dayKey(new Date(xTime(k))) : isShared(k) ? dayKey(sharedWhen(k)) : isShort(k) ? k.slice(1,11) : k;
 const kDate = k => { if (isScratch(k)) return new Date(xTime(k)); if (isShared(k)) return sharedWhen(k); const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
-const kTime = k => isShort(k) ? k.slice(12,14)+':'+k.slice(14,16) : '';
-const newShortKey = () => { const d=new Date(); return 's'+dayKey(d)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds()); };
 const longDate = k => kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
 
 /* ---------- screen colour (COLOR command) ---------- */
@@ -766,19 +742,22 @@ async function getEntry(k){
   }
   return l;
 }
-/* both versions of a day changed: the newer stays, the other is kept as a short
-   dated that day, so nothing is lost and nothing is merged by guesswork */
+/* both versions of a page changed: the newer stays, the other is kept as a scratch
+   page, so nothing is lost and nothing is merged by guesswork */
+const otherTitle = (k, text) => '# Other version of '+(isScratch(k) ? Scratch.name(k, text) : longDate(k));
+const slugOf = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40);
 async function keepCopy(k, text){
   if (isMeta(k)) return;
   if (!String(text||'').trim()) return;
-  const d=new Date(); let n=0, key;
-  do { key='s'+kDay(k)+'T'+pad(d.getHours())+pad(d.getMinutes())+pad((d.getSeconds()+n++)%60); } while (ls.get('e:'+key) && n<60);
-  const body='# Other version of '+(isShort(k)?'a short from ':'')+longDate(k)+'\n\n'+text;
+  const title=otherTitle(k, text), slug=slugOf(title.slice(2)); let n=0, key;
+  do { key='x'+(Date.now()+n++).toString(36)+'-'+slug; } while (ls.get('e:'+key) && n<60);
+  const body=title+'\n\n'+text;
   await cachePut(key, body, Date.now(), 'edit');
   try { const ts=await cloudPut(key, body); if (ts) cacheFlag(key, {p:0, s:ts}); } catch(e){}
-  toast('This '+(isShort(k)?'short':'day')+' was changed in two places. The newer is kept; the other is in SHORTS.', 10);
+  toast('This '+(isScratch(k)?'page':'day')+' was changed in two places. The newer is kept; the other is a scratch page.', 10);
 }
-/* shorts live in their own table; until it exists (supabase/shorts.sql) they stay in this browser, encrypted */
+/* scratch pages (and folders, trash, history, pictures) live in the table called shorts, named
+   after the shorts Fournal once had; until it exists (supabase/shorts.sql) they stay in this browser, encrypted */
 let shortsDb=null;
 const noTable = e => !!e && (e.code==='PGRST205' || e.code==='42P01' || /schema cache|does not exist/i.test(e.message||''));
 async function cloudPut(k,text){
@@ -827,13 +806,56 @@ async function loadItems(){
   } catch(e){} }
   if (cur && !isShared(cur)) m.set(cur, ta.value);
   await Trash.read(); for (const k of [...m.keys()]) if (Trash.pend(k)) m.delete(k); /* deleted while offline, not yet gone from the cloud */
+  if ([...m.keys()].some(isShort)) await migrateShorts(m);
   return [...m].filter(x=>x[1] && x[1].trim() && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
-/* days and shorts; scratches are kept apart (allScratch) */
-const allItems = async () => (await loadItems()).filter(([k])=>!isScratch(k));
+/* every page (days and scratch), the days alone, the scratch pages alone */
+const allItems = async () => (await loadItems()).filter(([k])=>!isShort(k));
 const allScratch = async () => (await loadItems()).filter(([k])=>isScratch(k));
-const allEntries = async () => (await allItems()).filter(([k])=>!isShort(k));
-const allShorts = async () => (await allItems()).filter(([k])=>isShort(k));
+const allEntries = async () => (await allItems()).filter(([k])=>!isScratch(k));
+/* ---------- shorts became scratch pages ----------
+   Fournal used to have shorts (/short): pieces kept apart from the day, key
+   s<date>T<hhmmss>. A scratch page does all a short did, so shorts are gone. Every
+   short left, in the cloud or only on this device (OFFLINE journals too), becomes a
+   scratch page made at the same moment (the key keeps the time), with the same text,
+   history, share link and #labels. Shorts that sat in a folder stay in it (the folder
+   moves to SCRATCH); the rest go in a folder called Shorts. It runs whenever pages
+   are listed, until no short is left, and running it twice changes nothing: the new
+   key comes from the old one, and an existing page under it is never overwritten.
+   Same table and columns as before, so no SQL to run. */
+const shortToKey = (k, t) => 'x'+kDate(k).getTime().toString(36)+'-'+(slugOf(titleOf(t)||firstLine(t))||'short');
+let migQ=Promise.resolve();
+const migrateShorts = m => (migQ=migQ.then(()=>migrateRun(m), ()=>migrateRun(m)));
+async function migrateRun(m){
+  const olds=[...m].filter(([k])=>isShort(k)); if (!olds.length) return;
+  await Folders.load(); const F=Folders.d; let box=null, n=0;
+  const shortsBox=()=>{ if (!box) box=F.f.X.find(f=>f.name==='Shorts') || (F.f.X.push({id:'sh'+Date.now().toString(36), name:'Shorts'}), F.f.X[F.f.X.length-1]); return box.id; };
+  try { if (!Share.loaded && online && !localMode) await Share.loadMine(); } catch(e){}
+  for (const [k,t] of olds){
+    m.delete(k);
+    if (String(t||'').trim()) {
+      const nk=shortToKey(k, t), o=ls.get('e:'+k)||{};
+      if (!m.has(nk) && !ls.get('e:'+nk)) {
+        await cachePut(nk, t, o.t||Date.now(), 'edit');
+        if (online && !localMode) { try { const ts=await cloudPut(nk, t); if (ts) cacheFlag(nk, {p:0, s:ts}); } catch(e){} }
+        n++;
+      }
+      m.set(nk, m.get(nk) || t);
+      const fid=F.in[k]; F.in[nk]=F.in[nk] || (fid && F.f.X.some(f=>f.id===fid) ? fid : shortsBox());
+      try { const v=await Ver.local(k); if (v && v.length) { await Ver.keep(nk, Ver.merge(await Ver.local(nk), v)); await Ver.run(()=>Ver.sync(nk, true)); } } catch(e){}
+      const sl=ls.get('shlast:'+k); if (sl) { ls.set('shlast:'+nk, sl); ls.set('shlast:'+k, null); }
+      const sh=Share.mine && Share.mine.get(k);
+      if (sh && !Share.mine.has(nk)) { try { const {error}=await sb.from('shares').update({okey:await enc(JSON.stringify({k:nk, raw:sh.raw}))}).eq('id', sh.id); if (!error) { Share.mine.set(nk, sh); Share.mine.delete(k); } } catch(e){} }
+      if (Share.mine && Share.mine.has(k)) continue; /* its link still points at the short: try again next time */
+    }
+    delete F.in[k];
+    ls.set('e:'+k, null);
+    try { await cloudDel(k); } catch(e){}
+    try { await Ver.drop(k); } catch(e){}
+  }
+  await Folders.save();
+  if (n) toast((n===1 ? 'Your short is now a scratch page' : 'Your '+n+' shorts are now scratch pages')+', in the Shorts folder under Scratch.', 10);
+}
 async function list(){
   return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t), STAR_RX.test(t)]);
 }
@@ -874,7 +896,7 @@ async function saveColor(name){
    Writing never waits for the network: each change is saved here, encrypted,
    first. When the connection returns, everything changed here is sent up.
    If the cloud copy also changed meanwhile, the newer one wins and the other
-   is kept as a short (see keepCopy). */
+   is kept as a scratch page (see keepCopy). */
 let syncing=null;
 function syncPending(){
   return syncing || (syncing=(async()=>{
@@ -1220,7 +1242,8 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [37,'a home screen', ['After unlocking you now land on a home screen: Today, Short and Scratch tiles,','with your pages under them. Click one, or press 1, 2 or 3. HOME (or /home, or','Fournal > Home) comes back to it. Rather land on today? HOME OFF, or HOME=OFF in CONFIG.']],
+ [38,'shorts are now scratch pages', ['Shorts are gone: a scratch page does everything a short did. Every short you','wrote is now a scratch page, with the same words, date, history and share link,','in a folder called Shorts under Scratch (or in the folder it was already in).','The home screen has two tiles now, Today and Scratch, and DIR two trees.']],
+ [37,'a home screen', ['After unlocking you now land on a home screen: Today and Scratch tiles,','with your pages under them. Click one, or press 1 or 2. HOME (or /home, or','Fournal > Home) comes back to it. Rather land on today? HOME OFF, or HOME=OFF in CONFIG.']],
  [36,'scratch names and line numbers', ['A scratch page shows its name at the top right. It is the first line you write,','until you click it and type your own (clear it to follow the first line again).','View > Line numbers (or LINENUMBERS=ON in CONFIG) numbers lines in the margin.']],
  [35,'find and replace', ['Edit > Find (Ctrl+F) opens a small find and replace box at the top right, in THEME MODERN.','It looks in the open page and colours every match: Aa matches case, [.*] takes a','regular expression, W finds whole words, and the lines button looks only in the selected','text. ENTER steps through, Replace and Replace All change them (Ctrl+Z undoes). FIND','still searches every page.']],
  [34,'a menu bar at the top', ['THEME MODERN now has menus at the top left, like a code editor: Fournal, File, Edit,','Insert, View, Tools and Help. Each item does what its command does, so typing still','works. F10 opens them from the keyboard. Share and collaborate makes links in a','small window; Word count counts this page.']],
@@ -1233,15 +1256,15 @@ const NEWS=[
  [27,'shared links that end by themselves', ['A PUBLIC link now stops working after 7 days. SHARE PUBLIC 30D picks another time','(12H, 2W, 3M or NEVER work too), SHARE FOR 3D changes it later, and LINKEXPIRY','in CONFIG sets the default. SHARE and SHARED show how long each link has left.']],
  [26,'SHARE: a page by link, and writing together', ['SHARE gives the page you are on a link. SHARE PUBLIC: anyone with it can read the','page. SHARE PRIVATE: only people logged in to Fournal. SHARE EDIT: they can write','in it with you at the same time, and HISTORY shows who wrote what. The page stays','encrypted: its key is only in the link. SHARE OFF ends it. SHARED lists them.']],
  [25,'HISTORY, redone: versions on the right, changes marked, labels', ['HISTORY now opens the page with its versions in a panel on the right. Pick one','(click, tap or the arrow keys) and the page shows as it was, with what that','version added marked and what it removed struck through; hover or tap a change','for who made it and when. L names a version with a label (labelled versions are','kept for good, and LABELS lists only those), R restores one. NAME in CONFIG puts','your name on your changes.']],
- [24,'HISTORY: earlier versions of every page', ['Every day, short and scratch page now keeps its earlier versions: after a pause','in writing, every 15 minutes while you keep going, before a big cut, and when you','leave the page. HISTORY (or /history while writing) lists them. HISTORY 2 reads','one, HISTORY 2 DIFF shows what changed since, HISTORY 2 RESTORE puts it back.','Restoring keeps the text you had as a version first, so nothing is lost.']],
- [23,'FOURNAL_OUT and FOURNAL_IN: your whole journal in one file', ['FOURNAL_OUT puts everything in one .fournal file: days, shorts, scratch pages,','folders and settings, encrypted with a password you choose for the file (typed','twice). FOURNAL_IN brings it back, here or on another device: missing pages are','added, and where a page differs the newer stays and the other is kept as a copy.','Nothing is deleted, and it asks before it changes anything.']],
+ [24,'HISTORY: earlier versions of every page', ['Every day and scratch page now keeps its earlier versions: after a pause','in writing, every 15 minutes while you keep going, before a big cut, and when you','leave the page. HISTORY (or /history while writing) lists them. HISTORY 2 reads','one, HISTORY 2 DIFF shows what changed since, HISTORY 2 RESTORE puts it back.','Restoring keeps the text you had as a version first, so nothing is lost.']],
+ [23,'FOURNAL_OUT and FOURNAL_IN: your whole journal in one file', ['FOURNAL_OUT puts everything in one .fournal file: days, scratch pages,','folders and settings, encrypted with a password you choose for the file (typed','twice). FOURNAL_IN brings it back, here or on another device: missing pages are','added, and where a page differs the newer stays and the other is kept as a copy.','Nothing is deleted, and it asks before it changes anything.']],
  [22,'/print', ['/print opens your browser\'s print window for the page you are on, so you can pick','the printer, paper, margins or Save as PDF there. Only the page prints, in the','VGA font, with its date at the top right (a scratch prints without one).']],
- [21,'/export and /upload for one page', ['/export pdf downloads the page you are on as a PDF in the VGA font (a day shows','its date at the top right; a scratch shows nothing). /export txt gives plain text,','and /export fpage a Fournal page file. /upload puts a .txt or .fpage file\'s text','in at the cursor, in a day, a short or a scratch. EXPORT still saves everything.']],
+ [21,'/export and /upload for one page', ['/export pdf downloads the page you are on as a PDF in the VGA font (a day shows','its date at the top right; a scratch shows nothing). /export txt gives plain text,','and /export fpage a Fournal page file. /upload puts a .txt or .fpage file\'s text','in at the cursor, in a day or a scratch. EXPORT still saves everything.']],
  [20,'/mood and MOOD', ['/mood and a word (/mood calm, /mood tired hopeful) notes how you feel that day:','a list of moods shows as you type, and any word of your own works. MOOD shows','your year of moods, with a line of lighter and heavier days. STATS now has a grid','of words written each day: the stronger the square, the more you wrote.']],
  [19,'all your settings in CONFIG', ['CONFIG (or /config) opens one page with every setting and its value: colour,','size, width, cursor, focus, sound, screen saver, auto-lock and more. Change a','value and press ESC to save. Your settings now follow you to other devices.']],
- [18,'folders, and new pages right in DIR', ['In DIR, [+] at the bottom of SHORTS or SCRATCH makes a new one right there, and','the folder sign makes a folder. Drag a page onto a folder (on a phone, hold it,','then tap the folder). Double-click opens a page; F2 or rename renames it.']],
- [17,'SCRATCH pages, and DIR in three trees', ['SCRATCH (or /scratch) opens a blank page that belongs to no day: no date, no','clock, a random name unless you give it a # title. It saves like everything else.','DIR now shows three trees side by side: journal, shorts and scratch.']],
- [16,'DIR is now a tree', ['DIR shows your entries as a tree: year, then month, then day, with each day\'s','shorts under it. Click or tap a year or month to open or close it, and a day to','open it; arrow keys and ENTER work too. DIR /N is the old numbered list.']],
+ [18,'folders, and new pages right in DIR', ['In DIR, [+] at the bottom of SCRATCH makes a new page right there, and','the folder sign makes a folder. Drag a page onto a folder (on a phone, hold it,','then tap the folder). Double-click opens a page; F2 or rename renames it.']],
+ [17,'SCRATCH pages, and DIR in two trees', ['SCRATCH (or /scratch) opens a blank page that belongs to no day: no date, no','clock, a random name unless you give it a # title. It saves like everything else.','DIR now shows the journal and scratch pages side by side.']],
+ [16,'DIR is now a tree', ['DIR shows your entries as a tree: year, then month, then day.','Click or tap a year or month to open or close it, and a day to','open it; arrow keys and ENTER work too. DIR /N is the old numbered list.']],
  [14,'a wait after wrong passwords', ['After 5 wrong passwords in a row, Fournal waits a minute before it checks','another, then longer each time (up to an hour). A right password clears it.','Journal keys are now also stretched 600,000 times, up from 310,000.']],
  [13,'/lock while writing', ['Type /lock in your entry and press ENTER to lock the journal straight away.','The /lock itself is never saved. It works just like LOCK.']],
  [12,'offline journals with an email (OFFLINE)', ['Type OFFLINE at the first screen for a journal that never touches the internet:','an email and password that exist on this device only, encrypted. Several people','can keep one each on the same device. TRY is gone; OFFLINE replaces it.']],
@@ -1251,8 +1274,7 @@ const NEWS=[
  [8,'install it as an app (INSTALL)', ['Fournal can be installed on your phone or computer and opens with no','connection. Writing done offline syncs once you are back online. Type INSTALL.']],
  [7,'/underline', ['/underline (or Ctrl+U) underlines what you type next. To stop any style, press','SPACE then BACKSPACE, or ENTER, or type the command again.']],
  [6,'/strike, /italic and /numbers', ['/strike crosses text out and /italic slants it; type the same command again','(or /endstrike) to stop. Ctrl+I and Ctrl+Shift+X work too. /numbers starts a','1. 2. 3. list: ENTER adds the next number, ENTER twice ends it.']],
- [5,'undo for everything (Ctrl+Z)', ['Ctrl+Z undoes every change, including CLS, tables, /center, bullets and','labels. Ctrl+Y or Ctrl+Shift+Z redoes. Each entry and short keeps its own','undo history while the tab is open.']],
- [4,'shorts (/short)', ['/short opens a short: the day blurs and only the short shows. /end goes back.','Each short is saved on its own, never into the day. SHORTS lists them;','FIND and labels search them too.']],
+ [5,'undo for everything (Ctrl+Z)', ['Ctrl+Z undoes every change, including CLS, tables, /center, bullets and','labels. Ctrl+Y or Ctrl+Shift+Z redoes. Each page keeps its own','undo history while the tab is open.']],
  [3,'quiet timers (/pom, /remindme)', ['/pom (/pomoff), /remindme 10 tea, /stopwatch, /timeme and /timers.','Nothing ticks on screen: a faint note appears only when one goes off.']],
  [2,'#labels (/label work)', ['/label work labels a paragraph #work. FIND #work shows just those','paragraphs; FIND or LABELS on its own shows every label.']],
  [1,'STATS and SAVER BIRDS', ['STATS plots the days you wrote. SAVER BIRDS (or STARS, LOGO) sets the','lock screen. THEN shows this date in earlier months and years. STAR marks a day.']],
@@ -1268,31 +1290,18 @@ function stampIfNeeded(){
   const stamp='── '+hm(Date.now())+' ──\n';
   ins(!v.trim() ? stamp : (v.endsWith('\n\n') ? '' : v.endsWith('\n') ? '\n' : '\n\n') + stamp);
 }
-let shortBack=null;
-function shortUI(on){
-  document.documentElement.classList.toggle('short', on); $('behind').hidden=!on;
-  const key=document.querySelector('#escb .key'); if (key) key.textContent = on ? '/END=DONE  ESC=COMMANDS' : 'F1=HELP  ESC=COMMANDS';
-}
 async function openEntry(k, pre){
   await flush(); await Ver.snap(); await Share.leaving(k);
   if (isScratch(cur) && k!==cur && !ta.value.trim()) await dropDoc(cur); /* an untouched scratch leaves nothing behind */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
-  if (isShort(k) && cur && !isShort(cur)) { shortBack=cur; $('behind').textContent=ta.value; }
-  if (!isShort(k)) shortBack=null;
   const e = pre!==undefined ? pre : await getEntry(k);
-  cur=k; out.hidden=true; uncls(); shortUI(isShort(k));
+  cur=k; out.hidden=true; uncls();
   ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k); Share.opened(k);
   showDay(); if (isScratch(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { showDay(); status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
   if (!isShared(k)) status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
-  if (isShort(k)) $('behind').scrollTop=1e9;
   if (e && e.push){ dirty=true; flush(); }
   refFill();
-}
-/* /short: a separate little piece of writing, saved on its own, never into the day */
-async function startShort(){
-  await openEntry(newShortKey(), {text:'', t:0});
-  status('NEW SHORT');
 }
 async function dropDoc(k){
   await Share.dropped(k);
@@ -1325,6 +1334,7 @@ const Trash={
     const l=await cacheRead(ls.get('e:ztrash')); let d=this.merge(this.d, parse(l && l.text));
     if (online && shortsDb!==false) { try { const {data}=await sb.from('shorts').select('body').eq('id','ztrash').maybeSingle(); if (data && data.body) d=this.merge(d, parse(await dec(data.body))); } catch(e){} }
     const old=Date.now()-TRASH_DAYS*864e5;
+    for (const k in d) if (isShort(k) && !d[k].p) { const nk=shortToKey(k, d[k].text||''); if (!d[nk]) d[nk]=d[k]; delete d[k]; } /* shorts are scratch pages now */
     for (const k in d) if (Math.max(d[k].at||0, d[k].back||0)<old && !d[k].p) { if (this.gone(k) && !ls.get('e:'+k)) Ver.drop(k).catch(()=>{}); delete d[k]; }
     return this.d=d;
   },
@@ -1342,7 +1352,7 @@ const Trash={
       let ok=false; try { ok=await cloudDel(k); } catch(e){}
       this.d[k]={at:Date.now(), text, ...(f?{f}:{}), ...(!ok && !localMode ? {p:1} : {})};
       if (f) delete Folders.d.in[k];
-      if (k===cur) back = isScratch(k) ? (xBack && !isScratch(xBack) ? xBack : today()) : isShort(k) ? (shortBack && shortBack!==k ? shortBack : today()) : today();
+      if (k===cur) back = isScratch(k) ? (xBack && !isScratch(xBack) ? xBack : today()) : today();
     }
     await this.save(); await Folders.save();
     if (back) { ta.value=''; const was=cur; cur=null; await openEntry(back); if (was===back) status('DELETED. UNDELETE BRINGS IT BACK'); }
@@ -1359,7 +1369,7 @@ const Trash={
     const text = have.trim() && have.trim()!==r.text.trim() ? have.replace(/\s+$/,'')+'\n\n── undeleted ──\n'+r.text : r.text;
     this.d[k]={at:r.at, back:Date.now(), ...(r.f?{f:r.f}:{})}; await this.save();
     if (k===cur) setText(text); await saveDay(k, text);
-    if (r.f) { await Folders.load(); if (Folders.d.f[isScratch(k)?'X':'S'].some(x=>x.id===r.f)) Folders.move(k, r.f); }
+    if (r.f) { await Folders.load(); if (Folders.d.f.X.some(x=>x.id===r.f)) Folders.move(k, r.f); }
     return true;
   },
 };
@@ -1367,7 +1377,6 @@ const Trash={
 function pageWhat(k, t){
   const ti=titleOf(t);
   if (isScratch(k)) return 'the scratch page "'+Scratch.name(k, t)+'"';
-  if (isShort(k)) return 'the short '+(ti ? '"'+ti+'" ' : '')+'from '+kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+kTime(k);
   return 'the day '+longDate(k)+(ti ? ' ("'+ti+'")' : '');
 }
 const isOther = t => /^# Other version of /m.test(t||'');
@@ -1402,7 +1411,7 @@ async function deletePages(keys, texts){
   await Trash.del(keys);
   const msg=(one ? 'Deleted.' : 'Deleted '+nOf(keys.length,'page')+'.')+' UNDELETE brings '+(one?'it':'them')+' back for '+TRASH_DAYS+' days.';
   if (inTree && tree) {
-    const gone=new Set(keys); for (const a of ['days','shorts','xs']) tree[a]=tree[a].filter(([k])=>!gone.has(k));
+    const gone=new Set(keys); for (const a of ['days','xs']) tree[a]=tree[a].filter(([k])=>!gone.has(k));
     const i=tree.rows.findIndex(r=>gone.has(r.id)), next=tree.rows.slice(i+1).find(r=>!gone.has(r.id) && !r.act && r.col===tree.rows[i].col) || tree.rows.slice(0,i).reverse().find(r=>!gone.has(r.id) && !r.act);
     tree.sel=next ? next.id : null; tree.note=msg;
     if (mode!=='cmd') { openCmd(); } drawTree();
@@ -1425,8 +1434,8 @@ async function delCmd(a){
     if (!rows.length) return showW(['There are no "Other version of ..." copies. (Fournal keeps one when a page was changed in two places at once.)']);
     return deletePages(rows.map(r=>r[0]));
   }
-  if (/^\d+$/.test(w)) { const k=lastDir[+w-1]; if (!k) return showW(['There is no '+w+' in the last list. DIR /N, SHORTS or FIND number pages; then DEL 3 deletes the third.']); return deletePages([k]); }
-  if (w) return showW(['DEL on its own deletes the page you are on. DEL 3 deletes number 3 of the last list (DIR /N, SHORTS, FIND). DEL OTHERS deletes every "Other version of ..." copy.']);
+  if (/^\d+$/.test(w)) { const k=lastDir[+w-1]; if (!k) return showW(['There is no '+w+' in the last list. DIR /N or FIND number pages; then DEL 3 deletes the third.']); return deletePages([k]); }
+  if (w) return showW(['DEL on its own deletes the page you are on. DEL 3 deletes number 3 of the last list (DIR /N, FIND). DEL OTHERS deletes every "Other version of ..." copy.']);
   if (!cur) return showW(['Open a page first.']);
   if (isShared(cur)) return Share.got.some(x=>'p'+x.id===cur) ? Share.leaveAsk(cur.slice(1)) : showW(['This page belongs to the person who shared it with you, so it cannot be deleted here.']);
   return deletePages([cur]);
@@ -1445,16 +1454,10 @@ async function undeleteCmd(a){
   L.push('', ' Type UNDELETE and a number to bring one back (UNDELETE 1).');
   return show(reflow(L, W));
 }
-$('shend').addEventListener('mousedown', e=>e.preventDefault());
-$('shend').addEventListener('click', ()=>{ if (isShort(cur)) endShort(); });
-async function endShort(){
+/* /end leaves a scratch page for where you came from */
+async function endPage(){
   if (isScratch(cur)) return Scratch.end();
-  if (!isShort(cur)) { status('NOT IN A SHORT: /short STARTS ONE'); return; }
-  const k=cur, blank=!ta.value.trim();
-  await flush();
-  if (blank) await dropDoc(k);
-  await openEntry(shortBack||today());
-  status(blank ? 'EMPTY SHORT DISCARDED' : 'SHORT SAVED (SHORTS LISTS THEM)');
+  status('/END CLOSES A SCRATCH PAGE (SCRATCH STARTS ONE)');
 }
 /* ---------- SCRATCH: a blank page that belongs to no day ----------
    Each SCRATCH (or /scratch) opens a new, empty page: no date, no clock. It gets
@@ -1502,13 +1505,13 @@ Scratch
   .use('new', {help:'a fresh scratch', run:()=>Scratch.start()})
   .use('copy', {help:'copy this scratch to the clipboard', run:async c=>{ try { await navigator.clipboard.writeText(c.text); c.status('COPIED'); } catch(e){ c.status('COPY WAS BLOCKED BY THE BROWSER'); } }});
 /* ---------- /export and /upload: one page out to a file, or a file into a page ----------
-   Plugins with all:true work on every page (days, shorts, scratch), not just scratch.
+   Plugins with all:true work on every page (days and scratch), not just scratch.
      /export pdf     the page as a PDF, drawn in the VGA font (/export pdf dark: your screen colours)
      /export txt     the page's plain text
      /export fpage   Fournal's own page file (below)
      /upload         a .txt or .fpage file's text goes in at the cursor
    A .fpage file is plain JSON, versioned, with a type field, so one reader can grow:
-     {"fournal":1, "type":"page", "kind":"day|short|scratch", "key", "name", "title",
+     {"fournal":1, "type":"page", "kind":"day|scratch", "key", "name", "title",
       "written", "exported", "text"}
    It is NOT encrypted: it is for moving a page to another journal, device or person,
    which a journal key would stop. The whole-journal file (.fournal, "type":"journal",
@@ -1520,16 +1523,16 @@ function saveFile(name, data, type){
 }
 const fileSlug = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,50);
 /* what the page is, for file names and the PDF's top line */
-/* the top line a day or short carries on paper (PDF and /print); a scratch has none */
+/* the top line a day carries on paper (PDF and /print); a scratch has none */
 function pageHead(k, t){
   t=t||((ls.get('e:'+k)||{}).t)||Date.now();
-  return isScratch(k) ? '' : isShort(k) ? 'SHORT '+longDate(k)+' '+kTime(k) : longDate(k)+' '+hm(t);
+  return isScratch(k) ? '' : longDate(k)+' '+hm(t);
 }
 async function pageInfo(c){
   const k=c.key, e=await getEntry(k).catch(()=>null), t=(e&&e.t)||Date.now();
-  const kind = isScratch(k) ? 'scratch' : isShort(k) ? 'short' : 'day';
-  const base = kind==='scratch' ? (fileSlug(c.name)||'scratch') : kind==='short' ? 'short-'+kDay(k)+'-'+k.slice(12,16) : 'fournal-'+k;
-  /* a scratch has no top line; a day shows its date and when it was last written; a short, as on screen */
+  const kind = isScratch(k) ? 'scratch' : 'day';
+  const base = kind==='scratch' ? (fileSlug(c.name)||'scratch') : 'fournal-'+k;
+  /* a scratch has no top line; a day shows its date and when it was last written */
   const head = pageHead(k, t);
   return {kind, base, head, written:new Date(t).toISOString()};
 }
@@ -1753,7 +1756,7 @@ function showDay(){
   if (isScratch(cur)) { xHead(); return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
   const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
-  $('day').textContent = isShort(cur) ? 'SHORT  '+ds+'  '+kTime(cur) : ds + (cur===today() ? '  '+hm(Date.now()) : '');
+  $('day').textContent = ds + (cur===today() ? '  '+hm(Date.now()) : '');
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
 /* a scratch page shows its name top right; click (or tap) it to rename the page */
@@ -2533,12 +2536,11 @@ const SLASH={
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
-  home:{help:'the home screen: today, a short or a scratch, and every page', run:()=>Home.show()},
+  home:{help:'the home screen: today or a scratch page, and every page', run:()=>Home.show()},
   delete:{help:'delete this page (asks first; UNDELETE brings it back)', run:()=>{ openCmd(); return delCmd(''); }},
   config:{help:'all your settings on one page', run:()=>openConfig()},
   title:{help:'give this day a title', run:()=>setTitle()},
-  short:{help:'start a short: a separate piece, saved on its own', run:()=>startShort()},
-  end:{help:'finish the short or scratch and go back', run:()=>endShort()},
+  end:{help:'finish the scratch page and go back', run:()=>endPage()},
   scratch:{help:'a new blank scratch page (no date)', run:()=>Scratch.start()},
   endstrike:{help:'end the strike through', run:()=>unwrap('~~')},
   table:{help:'insert a table, e.g. /table(2,3) = 2 rows, 3 columns', run:()=>tblInsert(2,2)},
@@ -2566,7 +2568,7 @@ async function saveDay(k, text){
 async function mergeEntries(list, label='imported'){
   let added=0, merged=0, same=0;
   for (const [k,raw] of list){
-    const body=String(raw||'').replace(/\s+$/,''); if (!body || !(/^\d{4}-\d\d-\d\d$/.test(k) || SHORT_KEY.test(k))) continue;
+    const body=String(raw||'').replace(/\s+$/,''); if (!body || !pageKind(k)) continue;
     const have=(await getEntry(k)||{}).text||'';
     if (have.trim()===body.trim() || have.includes(body)) { same++; continue; }
     await saveDay(k, have.trim() ? have.replace(/\s+$/,'')+'\n\n── '+label+' ──\n'+body : body);
@@ -2636,7 +2638,7 @@ async function autoBackup(){
 
 /* ---------- FOURNAL_OUT / FOURNAL_IN: the whole journal in one encrypted .fournal file ----------
    FOURNAL_OUT asks for a password for the file (typed twice) and downloads
-   fournal-<date>.fournal: every day, short and scratch page with the time each
+   fournal-<date>.fournal: every day and scratch page with the time each
    was last written, the DIR folders, and the CONFIG settings (moods, #labels,
    stars and titles live in the text, so they come too). Not the API key (KEY).
    FOURNAL_IN reads one back into the journal that is open.
@@ -2702,16 +2704,16 @@ async function everything(){
     if (shortsDb!==false) {
       const {data:d2,error:e2}=await sb.from('shorts').select('id,body,updated_at').not('id','like','v%').not('id','like','i%');
       if (e2 && noTable(e2)) shortsDb=false;
-      else if (e2) throw new Error('Could not read your shorts from the server. Try again.');
+      else if (e2) throw new Error('Could not read your scratch pages from the server. Try again.');
       else for (const r of d2||[]) if (r.body) { try { put(r.id, await dec(r.body), Date.parse(r.updated_at)); } catch(e){ bad++; } }
     }
   }
   return {m, bad, partial: !localMode && !online};
 }
-const pageKind = k => /^\d{4}-\d\d-\d\d$/.test(k) ? 'day' : SHORT_KEY.test(k) ? 'short' : /^x[0-9a-z]+-[\p{L}\p{N}-]*$/u.test(k) ? 'scratch' : '';
+const pageKind = k => /^\d{4}-\d\d-\d\d$/.test(k) ? 'day' : SHORT_KEY.test(k) ? 'scratch' /* an old short: a scratch page once listed */ : /^x[0-9a-z]+-[\p{L}\p{N}-]*$/u.test(k) ? 'scratch' : '';
 const nOf = (n, one, many) => n+' '+(n===1 ? one : (many||one+'s'));
-function countKinds(keys){ const c={day:0, short:0, scratch:0}; for (const k of keys) { const x=pageKind(k); if (x) c[x]++; } return c; }
-const kindsLine = c => [c.day&&nOf(c.day,'day'), c.short&&nOf(c.short,'short'), c.scratch&&nOf(c.scratch,'scratch page')].filter(Boolean).join(', ') || 'no pages';
+function countKinds(keys){ const c={day:0, scratch:0}; for (const k of keys) { const x=pageKind(k); if (x) c[x]++; } return c; }
+const kindsLine = c => [c.day&&nOf(c.day,'day'), c.scratch&&nOf(c.scratch,'scratch page')].filter(Boolean).join(', ') || 'no pages';
 /* the command line asks for a password; ESC (or [ ESC ]) answers null */
 function askSecret(prompt){
   return new Promise(res=>{ secretQ={res}; $('cpr').textContent=prompt; ki.type='password'; ki.value=''; renderKi(); ki.focus(); });
@@ -2728,7 +2730,7 @@ const showW = L => show(reflow(L, screenCols()-1));
 
 async function journalSave(){
   if (!DEK) return showW(['Unlock your journal first.']);
-  showW(['FOURNAL_OUT puts your whole journal in one .'+JFILE+' file: days, shorts,','scratch pages, folders and settings, all encrypted with a password for the file.','',
+  showW(['FOURNAL_OUT puts your whole journal in one .'+JFILE+' file: days,','scratch pages, folders and settings, all encrypted with a password for the file.','',
     'It can be your journal password or a new one. Without it the file cannot','be opened, by anyone, and there is no reset.','','ESC cancels.']);
   const p1=await askSecret('FILE PASSWORD>'); if (p1==null) return;
   if (p1.length<8) return showW(['Use at least 8 characters. Nothing was saved; type FOURNAL_OUT to try again.']);
@@ -2788,11 +2790,14 @@ async function journalLoad(){
   /* a version kept as a copy by an earlier FOURNAL_IN counts as already here, so loading twice adds nothing */
   const kept=[...H.values()].map(v=>v.text.replace(/\s+$/,'')).filter(x=>x.startsWith('# Other version of '));
   const keptBefore = t => { t='\n\n'+t.replace(/\s+$/,''); return kept.some(x=>x.endsWith(t)); };
-  const shortCopyKey = k => { const d=new Date(); let n=0, key; do { const s=new Date(d.getTime()+1000*n++); key='s'+kDay(k)+'T'+pad(s.getHours())+pad(s.getMinutes())+pad(s.getSeconds()); } while (used.has(key)); used.add(key); return key; };
-  const copyOf = (k, text) => {
-    if (isScratch(k)) { const nm=Scratch.name(k, text), slug=Scratch.newKey('other version of '+nm).split('-').slice(1).join('-'); let n=0, key; do key='x'+(Date.now()+n++).toString(36)+'-'+slug; while (used.has(key)); used.add(key); return [key, '# Other version of '+nm+'\n\n'+text]; }
-    return [shortCopyKey(k), '# Other version of '+(isShort(k)?'a short from ':'')+longDate(k)+'\n\n'+text];
-  };
+  const copyOf = (k, text) => { const title=otherTitle(k, text), slug=slugOf(title.slice(2)); let n=0, key; do key='x'+(Date.now()+n++).toString(36)+'-'+slug; while (used.has(key)); used.add(key); return [key, title+'\n\n'+text]; };
+  /* a file made while Fournal had shorts: each comes in as the scratch page it became */
+  for (const k of Object.keys(p.items)) if (SHORT_KEY.test(k)) {
+    const v=p.items[k]; delete p.items[k]; if (!v || typeof v.text!=='string') continue;
+    const nk=shortToKey(k, v.text); if (!p.items[nk]) p.items[nk]=v;
+    if (p.folders && p.folders.in && p.folders.in[k]) { p.folders.in[nk]=p.folders.in[k]; delete p.folders.in[k]; }
+  }
+  if (p.folders && p.folders.f && (p.folders.f.S||[]).length) { p.folders.f.X=[...(p.folders.f.X||[]), ...p.folders.f.S]; p.folders.f.S=[]; }
   for (const [k,v] of Object.entries(p.items)) {
     if (!pageKind(k) || !v || typeof v.text!=='string') { unknown++; continue; }
     const text=v.text, t=+v.t||0; if (!text.trim()) continue;
@@ -2808,7 +2813,7 @@ async function journalLoad(){
   let g=p.folders && p.folders.f && p.folders.in ? p.folders : null;
   if (g) { /* only worth a word if it adds a folder, or puts a page in one */
     const F=await Folders.load();
-    const fNew=['S','X'].some(c=>(g.f[c]||[]).some(x=>x && x.id && !F.f[c].some(y=>y.id===x.id)));
+    const fNew=['X'].some(c=>(g.f[c]||[]).some(x=>x && x.id && !F.f[c].some(y=>y.id===x.id)));
     if (!fNew && !Object.keys(g.in).some(pk=>!F.in[pk])) g=null;
   }
   const hp=ls.get('prefs'), fp=p.prefs && typeof p.prefs==='object' ? p.prefs : null;
@@ -2825,7 +2830,7 @@ async function journalLoad(){
   if (g) L.push('  - Folders: the file\'s are added to yours');
   if (fp) L.push('  - Settings: '+(prefsWin ? 'the file\'s are newer and replace yours' : 'yours stay (they are as new or newer)'));
   if (unknown) L.push('  - '+nOf(unknown,'item')+' of a kind this version does not know will be skipped');
-  if (newer||older) L.push('', 'A copy is a short (a scratch page for a scratch) called "Other version of ...".');
+  if (newer||older) L.push('', 'A copy is a scratch page called "Other version of ...".');
   L.push('', 'Nothing here is deleted.');
   if (!added && !newer && !older && !prefsWin && !g) { L.push('', 'Everything in the file is already here. Nothing to do.'); return showW(L); }
   L.push('', 'Type Y to load it, or N (or ESC) to stop.');
@@ -2838,7 +2843,7 @@ async function journalLoad(){
   const {lost, cloudErr}=await bulkWrite(all);
   if (g) {
     const F=await Folders.load();
-    for (const c of ['S','X']) for (const x of g.f[c]||[]) if (x && x.id && !F.f[c].some(y=>y.id===x.id)) F.f[c].push({id:String(x.id), name:String(x.name||'Folder').slice(0,60)});
+    for (const c of ['X']) for (const x of g.f[c]||[]) if (x && x.id && !F.f[c].some(y=>y.id===x.id)) F.f[c].push({id:String(x.id), name:String(x.name||'Folder').slice(0,60)});
     for (const [pk,fid] of Object.entries(g.in)) if (!F.in[pk] && typeof fid==='string') F.in[pk]=fid;
     await Folders.save();
   }
@@ -2874,7 +2879,7 @@ async function bulkWrite(rows){
 }
 
 /* ---------- HISTORY: earlier versions of every page ----------
-   Each day, short and scratch page keeps earlier versions of itself, so an
+   Each day and scratch page keeps earlier versions of itself, so an
    edit can always be undone, even days later. A version is taken of:
      - the text as it was when the page was opened, at the first change
        (unless a version already holds that text),
@@ -3037,11 +3042,11 @@ addEventListener('pagehide', ()=>Ver.snap());
    HISTORY LABELS. */
 const vDate = t => new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const vWhen = t => vDate(t)+', '+hm(t);
-const vName = k => isScratch(k) ? 'SCRATCH "'+Scratch.name(k, ta.value).toUpperCase()+'"' : isShort(k) ? 'SHORT, '+longDate(k)+' '+kTime(k) : longDate(k);
+const vName = k => isScratch(k) ? 'SCRATCH "'+Scratch.name(k, ta.value).toUpperCase()+'"' : longDate(k);
 let vList=[], vFor=null;
 function vWhere(){
   return localMode ? 'Versions of this journal stay on this device, encrypted.'
-    : shortsDb===false ? 'Versions stay on this device for now (encrypted): the database needs the shorts table to sync them.'
+    : shortsDb===false ? 'Versions stay on this device for now (encrypted): the database needs one more table (supabase/shorts.sql) to sync them.'
     : 'Versions are encrypted like your pages, and sync with your journal.';
 }
 /* a diff of a and b, as [op, token]: '=' same, '-' only in a, '+' only in b */
@@ -3195,7 +3200,7 @@ function closeHist(){
   if (mode!=='hist') return;
   mode='edit'; H.on=false; H.labeling=false; hbox.hidden=true; htip.hidden=true; htext.innerHTML=''; hlist.innerHTML='';
   document.documentElement.classList.remove('histon');
-  shortUI(isShort(cur)); status(lastS||'READY'); ta.focus(); repaint();
+  status(lastS||'READY'); ta.focus(); repaint();
 }
 /* put version e back on the page; the text now is kept as a version first */
 async function hRestore(e){
@@ -3453,11 +3458,11 @@ const Share={
   },
   me(){ try { if (typeof authorId==='function') { const b=authorId(); if (b) return String(b); } } catch(e){} return this.bid || 'me'; },
   color(b){ try { if (typeof authorColor==='function') return authorColor(b); } catch(e){} return chipColor(String(b||'')); },
-  metaOf(k, text){ return {kind:isScratch(k)?'scratch':isShort(k)?'short':'day', day:isScratch(k)?'':kDay(k), time:kTime(k), title:isScratch(k) ? Scratch.name(k, text) : titleOf(text)}; },
+  metaOf(k, text){ return {kind:isScratch(k)?'scratch':'day', day:isScratch(k)?'':kDay(k), time:'', title:isScratch(k) ? Scratch.name(k, text) : titleOf(text)}; },
   title(L){ const m=(L&&L.meta)||{}; const t=titleOf(L && L.k===cur ? ta.value : '') || m.title;
-    if (m.kind==='scratch') return t || 'Shared page';
+    if (m.kind==='scratch' || m.kind==='short') return t || 'Shared page'; /* a short, shared before shorts became scratch pages */
     const d=m.day ? sharedWhen(L.k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase() : '';
-    return (m.kind==='short' ? 'SHORT '+d+(m.time?' '+m.time:'') : d) || t || 'Shared page'; },
+    return d || t || 'Shared page'; },
   head(){ const L=this.L; return 'SHARED  '+this.title(L); },
   tag(){ const L=this.L; if (!L || L.k!==cur) return ''; const who=[...L.people.values()].filter(x=>x.n).map(x=>x.n.split('@')[0].toUpperCase());
     return '  │  '+(L.ro ? 'SHARED, READ ONLY'+(L.guest?'  │  ESC: LOG IN':'') : 'SHARED'+(L.own?' '+L.mode.toUpperCase():'')+(who.length ? ': WITH '+who.join(', ') : '')); },
@@ -3793,7 +3798,7 @@ const Share={
   /* ---- SHARE and SHARED ---- */
   noName(){ try { if (typeof myName==='function') return !String(ls.get('name')||'').trim(); } catch(e){} const p=prefSnap(); return !(p && (p.NAME||p.name)); },
   screen(s, note){
-    const W=Math.min(screenCols()-1, 78), name=isScratch(cur) ? 'SCRATCH "'+Scratch.name(cur, ta.value).toUpperCase()+'"' : isShort(cur) ? 'SHORT, '+longDate(cur)+' '+kTime(cur) : longDate(cur);
+    const W=Math.min(screenCols()-1, 78), name=isScratch(cur) ? 'SCRATCH "'+Scratch.name(cur, ta.value).toUpperCase()+'"' : longDate(cur);
     const L=this.L && this.L.k===cur ? this.L : null, H=(t)=>htm(reflow([' '+t], W).join('\n'));
     const out1=[htm(' SHARE: '+name), ''];
     if (note) out1.push(H(note), '');
@@ -3980,7 +3985,7 @@ const Share={
     if (!this.loaded && online && !localMode) await this.loadMine();
     if (online && !localMode && [...this.mine.values()].some(s=>s.mode==='colab')) await this.loadPeople();
     const items=[];
-    for (const [k,s] of this.mine) items.push({mine:1, k, s, name:isScratch(k) ? 'Scratch: '+Scratch.name(k, k===cur ? ta.value : '') : isShort(k) ? 'Short, '+kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+kTime(k) : kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})});
+    for (const [k,s] of this.mine) items.push({mine:1, k, s, name:isScratch(k) ? 'Scratch: '+Scratch.name(k, k===cur ? ta.value : '') : kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})});
     for (const g of this.got) items.push({g, name:g.title||'Shared page'});
     const t=(a||'').trim().toUpperCase().split(/\s+/).filter(Boolean), n=+(t[0]||NaN), x=items[n-1];
     if (t.length) {
@@ -4480,7 +4485,7 @@ if (document.fonts) document.fonts.ready.then(repaint);
 /* ---------- undo ----------
    Our own history, so Ctrl+Z also undoes what commands do to the text
    (CLS, tables, /center, bullets, labels, STAR...), which the browser's
-   own undo forgets. Typing is grouped into steps; each entry and short
+   own undo forgets. Typing is grouped into steps; each page
    keeps its own history while the tab is open. */
 const HIST=new Map(); let undoing=false, slashRun=false; window.__H=HIST;
 const hstate=()=>({v:ta.value, a:ta.selectionStart, b:ta.selectionEnd});
@@ -4551,35 +4556,38 @@ function showLabelled(a, rows, rxs){
     let hit=paras.filter(x=>rxs.every(r=>r.test(x)));
     if (!hit.length || hit.some(bare)) hit=paras.filter(x=>!bare(x)&&!/^# /.test(x));
     if (!hit.length) hit=paras;
-    const d=(isShort(k)?'SHORT ':'')+kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase().replace(/,/g,'')+(isShort(k)?' '+kTime(k):''), ti=titleOf(t);
+    const x=isScratch(k), d=x ? 'SCRATCH' : kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).toUpperCase().replace(/,/g,''), ti=x ? Scratch.name(k, t) : titleOf(t);
     L.push(' '+String(i+1).padStart(String(rows.length).length)+'  '+d+(ti?'  '+ti:''), ' '+'─'.repeat(Math.min(cols-2, 40)));
     for (const x of hit){ L.push(...x.replace(/^# .*\n?/,'').split('\n').map(l=>'   '+l), ''); n++; }
   });
-  const ns=rows.filter(([k])=>isShort(k)).length, nd=rows.length-ns;
-  L.unshift(' '+a+'   '+n+' passage'+(n===1?'':'s')+' in '+[nd?nd+' day'+(nd===1?'':'s'):'', ns?ns+' short'+(ns===1?'':'s'):''].filter(Boolean).join(' and '), '');
-  L.push(' Type OPEN and a number to open the whole '+(ns&&!nd?'short':nd&&!ns?'day':'day or short')+'.');
+  const ns=rows.filter(([k])=>isScratch(k)).length, nd=rows.length-ns;
+  L.unshift(' '+a+'   '+n+' passage'+(n===1?'':'s')+' in '+[nd?nd+' day'+(nd===1?'':'s'):'', ns?ns+' scratch page'+(ns===1?'':'s'):''].filter(Boolean).join(' and '), '');
+  L.push(' Type OPEN and a number to open the whole '+(ns&&!nd?'page':nd&&!ns?'day':'day or page')+'.');
   return show(L);
 }
-/* DIR (TREE): three trees side by side, with no rules between them: the journal
-   (year > month > day), shorts and scratch pages. Shorts and scratches can also sit
-   in folders of your own: [+] new folder, then drag one onto a folder (on a phone,
-   hold it, then tap the folder). A phone, or any screen too narrow for three,
-   gets the trees one under another.
+/* DIR (TREE): two trees side by side, with no rule between them: the journal
+   (year > month > day) and scratch pages. Scratch pages can also sit in folders
+   of your own: [+] new folder, then drag one onto a folder (on a phone, hold it,
+   then tap the folder). A phone, or any screen too narrow for two, gets the
+   trees one under another.
    Keys: up/down move, ENTER or right opens, left closes or goes up, TAB next tree,
    F2 renames the folder you are on. */
 const treeOpen=new Set(); let tree=null, treeSeen=false;
 /* a small pixel folder, drawn in the text colour */
 const FICON='<svg class="fi" viewBox="0 0 8 7" aria-hidden="true"><path d="M0 1h3v1h5v5H0z M1 0h2v1H1z"/></svg>';
-/* folders: {f:{S:[{id,name}], X:[...]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders) */
+/* folders: {f:{X:[{id,name}]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders).
+   f.S held the folders of shorts; now that shorts are scratch pages, those folders move to X. */
 const Folders={
   d:{f:{S:[],X:[]}, in:{}, names:{}}, ok:false,
-  async load(){ let d=null; try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.ok=uid||true; return this.d; },
+  async load(){ let d=null; try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
+    if ((this.d.f.S||[]).length) { for (const f of this.d.f.S) if (f && f.id && !this.d.f.X.some(x=>x.id===f.id)) this.d.f.X.push(f); this.d.f.S=[]; this.save(); }
+    this.d.f.S=[]; this.ok=uid||true; return this.d; },
   /* scratch pages renamed by hand: {pageKey: name}; without one, a scratch is named by its first line */
   named(k){ return (this.d.names||{})[k]||''; },
   async setName(k,v){ await this.load(); if (v) this.d.names[k]=String(v).slice(0,80); else delete this.d.names[k]; await this.save(); },
   async save(){ const t=JSON.stringify(this.d); await cachePut('zfolders', t, Date.now(), 'edit'); try { const ts=await cloudPut('zfolders', t); if (ts) cacheFlag('zfolders', {p:0, s:ts}); } catch(e){} },
   list(c){ return this.d.f[c].slice().sort((a,b)=>a.name.localeCompare(b.name)); },
-  of(k){ const id=this.d.in[k], c=isScratch(k)?'X':'S'; return id && this.d.f[c].some(f=>f.id===id) ? id : null; },
+  of(k){ const id=this.d.in[k]; return id && this.d.f.X.some(f=>f.id===id) ? id : null; },
   add(c){ const have=new Set(this.d.f[c].map(f=>f.name)); let n='New folder', i=2; while (have.has(n)) n='New folder '+i++; const f={id:Date.now().toString(36), name:n}; this.d.f[c].push(f); this.save(); return f; },
   rename(c,id,name){ const f=this.d.f[c].find(f=>f.id===id); if (f) { f.name=name.slice(0,60); this.save(); } },
   remove(c,id){ this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) delete this.d.in[k]; this.save(); }, /* pages stay; they go back to their dates */
@@ -4587,16 +4595,16 @@ const Folders={
 };
 async function showTree(){
   show(['Reading...']);
-  const [all]=await Promise.all([loadItems(), Folders.load(), Share.checkGot()]), days=[], shorts=[], xs=[];
-  for (const [k,t] of all) (isScratch(k)?xs:isShort(k)?shorts:days).push([k,t]);
+  const [all]=await Promise.all([loadItems(), Folders.load(), Share.checkGot()]), days=[], xs=[];
+  for (const [k,t] of all) (isScratch(k)?xs:days).push([k,t]);
   lastDir=[];
   if (!treeSeen){ /* first time: this year and this month, and every folder */
     treeSeen=true; const c=kDay(isScratch(cur)||!cur?today():cur), y=String(new Date().getFullYear());
-    for (const p of ['J','S']) { treeOpen.add(p+y); treeOpen.add(p+c.slice(0,4)); treeOpen.add(p+c.slice(0,7)); treeOpen.add(p+today().slice(0,7)); }
-    for (const c of ['S','X']) for (const f of Folders.d.f[c]) treeOpen.add('F'+f.id);
-    for (const c of ['J','S','X']) treeOpen.add('G'+c);
+    for (const p of ['J']) { treeOpen.add(p+y); treeOpen.add(p+c.slice(0,4)); treeOpen.add(p+c.slice(0,7)); treeOpen.add(p+today().slice(0,7)); }
+    for (const f of Folders.d.f.X) treeOpen.add('F'+f.id);
+    for (const c of ['J','X']) treeOpen.add('G'+c);
   }
-  tree={days, shorts, xs, rows:[], sel:cur, moving:null, ren:null}; drawTree();
+  tree={days, xs, rows:[], sel:cur, moving:null, ren:null}; drawTree();
 }
 function drawTree(){
   out.hidden=false; /* measured while hidden, the screen would seem as wide as the window */
@@ -4613,22 +4621,19 @@ function drawTree(){
   };
   const sub=k=>{ try { return Share.lastLine(k); } catch(e){ return null; } };
   const dayLeaf=([k,t])=>({id:k, sub:sub(k), text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t)]});
-  const shortLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[k.slice(9,11)+' '+kTime(k)+'  '+mark(k),0], label(t)]});
-  const shortLeafF=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[kDate(k).toLocaleDateString('en-GB',{day:'2-digit',month:'short'})+' '+kTime(k)+'  '+mark(k),0], label(t)]});
   const xLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[mark(k)+Scratch.name(k,t),0]]});
   const withFolders=(c,list,loose,leafF)=>{
     const fs=Folders.list(c).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(leafF), {fold:{c, id:f.id}}));
-    return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'page', parts:[['[+] new '+(c==='S'?'short':'scratch'),1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
+    return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'page', parts:[['[+] new scratch',1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
   };
   /* COLAB pages others shared with you sit in a folder at the top of the tree of their kind */
-  const gotOf=kind=>{ let g=[]; try { g=(Share.got||[]).filter(x=>x.mode==='colab' && ((x.meta&&x.meta.kind)||'scratch')===kind); } catch(e){} return g; };
-  const gotLeaf=g=>{ const m=g.meta||{}, k='p'+g.id, d=m.day && /^\d{4}-\d\d-\d\d/.test(m.day) ? new Date(+m.day.slice(0,4), +m.day.slice(5,7)-1, +m.day.slice(8,10)).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+(m.kind==='short' && m.time ? ' '+m.time : '')+'  ' : '';
+  const gotOf=kind=>{ let g=[]; try { g=(Share.got||[]).filter(x=>x.mode==='colab' && ({short:'scratch'}[(x.meta&&x.meta.kind)||'scratch']||(x.meta&&x.meta.kind)||'scratch')===kind); } catch(e){} return g; };
+  const gotLeaf=g=>{ const m=g.meta||{}, k='p'+g.id, d=m.day && /^\d{4}-\d\d-\d\d/.test(m.day) ? new Date(+m.day.slice(0,4), +m.day.slice(5,7)-1, +m.day.slice(8,10)).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+'  ' : '';
     const ti=m.kind && m.kind!=='scratch' ? (m.title||'') : (m.title||g.title||'');
     return {id:k, text:null, sub:sub(k), parts:[[d+mark(k),0], ti ? [ti,0] : [d ? '' : '(shared page)',1]]}; };
   const gotDir=(c,kind)=>{ const g=gotOf(kind); return g.length ? [folder('G'+c, 'shared with you', g.map(gotLeaf))] : []; };
   const cols=[
     ['JOURNAL', [...gotDir('J','day'), ...byDate('J', tree.days, dayLeaf)]],
-    ['SHORTS', [...gotDir('S','short'), ...withFolders('S', tree.shorts, l=>byDate('S', l, shortLeaf), shortLeafF)]],
     ['SCRATCH', [...gotDir('X','scratch'), ...withFolders('X', tree.xs, l=>l.map(xLeaf), xLeaf)]],
   ];
   /* nodes -> rows with DOS tree glyphs */
@@ -4648,15 +4653,15 @@ function drawTree(){
   const trees=cols.map(([h,nodes],c)=>[h, flat(nodes,'',null,c,[])]);
   const plen=p=>p.reduce((a,x)=>a+(x[3]?1:x[0].length),0), len=r=>r.g.length+plen(r.lead||[])+plen(r.parts)+plen(r.acts||[]);
   const nat=trees.map(([h,L])=>Math.max(h.length, ...L.map(len)));
-  const GAP=4, side=W >= 3*28+2*GAP, wd=nat.slice();
-  if (side && nat.reduce((a,b)=>a+b,0)+2*GAP > W){ /* share the width: small trees keep theirs, the rest split what is left */
-    let room=W-2*GAP, left=[0,1,2];
+  const NC=trees.length, GAP=4, side=W >= NC*28+(NC-1)*GAP, wd=nat.slice();
+  if (side && nat.reduce((a,b)=>a+b,0)+(NC-1)*GAP > W){ /* share the width: small trees keep theirs, the rest split what is left */
+    let room=W-(NC-1)*GAP, left=nat.map((_,i)=>i);
     for (let again=true; again;){ again=false; const share=Math.floor(room/left.length);
       for (const i of left.slice()) if (nat[i]<=share){ wd[i]=nat[i]; room-=nat[i]; left=left.filter(j=>j!==i); again=true; } }
     for (const i of left) wd[i]=Math.floor(room/left.length);
     /* the tree with the selected page borrows from the others, so [x] and rename fit beside its name */
     const sc=trees.findIndex(([,L])=>L.some(r=>r.id===tree.sel && plen(r.acts||[])));
-    if (sc>=0) for (const i of [0,1,2]) { if (i===sc || wd[sc]>=nat[sc]) continue; const give=Math.max(0, Math.min(wd[i]-Math.min(nat[i],28), nat[sc]-wd[sc])); wd[i]-=give; wd[sc]+=give; }
+    if (sc>=0) for (const i of nat.keys()) { if (i===sc || wd[sc]>=nat[sc]) continue; const give=Math.max(0, Math.min(wd[i]-Math.min(nat[i],28), nat[sc]-wd[sc])); wd[i]-=give; wd[sc]+=give; }
   }
   if (!side) wd.fill(W);
   const cell=(r,w)=>{ /* glyphs, then the label cut to fit with …, leaving room for the actions when it can */
@@ -4674,15 +4679,15 @@ function drawTree(){
   const block=trees.map(([h,L],c)=>[{h:'<span class="hd" data-c="'+c+'">'+h+'</span>', n:h.length}, ...L.map(r=>cell(r,wd[c]))]);
   /* side by side, each tree scrolls on its own; its scroll bar is the line between the trees */
   let lines=[], treeHtml='';
-  if (side) treeHtml='<div class="tree cols">'+block.map((b,c)=>'<div class="tc" style="width:'+(wd[c]+(c<2?GAP-2:2))+'ch">'+b[0].h+'\n<div class="tb">'+b.slice(1).map(x=>x.h).join('\n')+'</div></div>').join('')+'</div>';
+  if (side) treeHtml='<div class="tree cols">'+block.map((b,c)=>'<div class="tc" style="width:'+(wd[c]+(c<NC-1?GAP-2:2))+'ch">'+b[0].h+'\n<div class="tb">'+b.slice(1).map(x=>x.h).join('\n')+'</div></div>').join('')+'</div>';
   else { block.forEach((b,c)=>{ if (c) lines.push(''); lines.push(...b.map(x=>' '+x.h.replace(/\n/g,'\n '))); }); treeHtml='<div class="tree">'+lines.join('\n')+'</div>'; }
   tree.rows=R; if (!R.some(r=>r.id===tree.sel)) tree.sel=null;
   const mv=tree.moving && R.find(r=>r.id===tree.moving), plain=r=>r.parts.filter(x=>!x[3]&&!x[2]).map(x=>x[0]).join('');
-  const sr=R.find(r=>r.id===tree.sel), nOther=sr && sr.text && isOther(sr.text) ? [...tree.shorts, ...tree.xs].filter(([,t])=>isOther(t)).length : 0;
+  const sr=R.find(r=>r.id===tree.sel), nOther=sr && sr.text && isOther(sr.text) ? [...tree.days, ...tree.xs].filter(([,t])=>isOther(t)).length : 0;
   const hint = tree.ask ? tree.ask
     : mv && mv.col===0 ? [' '+plain(mv).replace(/►\s*/,'').trim()+': tap [x] to delete this day, anything else to cancel.']
     : mv ? [' Moving "'+plain(mv).replace(/^►\s*/,'').trim()+'": tap a folder in '+cols[mv.col][0]+', or the word '+cols[mv.col][0]+' for no folder. Tap rename to rename it, [x] to delete it, anything else to cancel.']
-    : [' Click or tap a year or month to open or close it, and a page to open it'+(touch?'':' (double-click)')+'. [+] makes a new short or scratch right here. '+(touch?'Hold a page to delete it, or to move or rename a short or scratch.':'Drag a short or scratch onto a folder; F2 renames, DEL deletes. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree.')+' DIR /N lists the journal numbered.'];
+    : [' Click or tap a year or month to open or close it, and a page to open it'+(touch?'':' (double-click)')+'. [+] makes a new scratch page right here. '+(touch?'Hold a page to delete it, or to move or rename a scratch page.':'Drag a scratch page onto a folder; F2 renames, DEL deletes. Keys: ↑ ↓ move, ENTER opens, ← closes, TAB next tree.')+' DIR /N lists the journal numbered.'];
   if (!tree.ask && !mv && tree.note) hint.unshift(' '+tree.note, '');
   tree.note=null;
   const extra = tree.ask ? '\n\n '+YN : nOther>1 && !mv ? '\n\n <span class="n delo">[x] delete all '+nOther+' "Other version of ..." copies</span>' : '';
@@ -4699,11 +4704,11 @@ function drawTree(){
   const s=out.querySelector('.tr.sel'); if (s) s.scrollIntoView({block:'nearest'});
 }
 const treeOn=()=>tree && mode==='cmd' && !out.hidden && out.querySelector('.tree');
-const colKey=c=>c===1?'S':'X';
+const colKey=c=>'X';
 function treeAct(i, how){
   const r=tree.rows[i]; if (!r) return;
   if (r.act==='new'){ const c=colKey(r.col), f=Folders.add(c); treeOpen.add('F'+f.id); tree.sel='F'+f.id; drawTree(); return folderName(c, f.id, ''); }
-  if (r.act==='page') return askName({kind:'page', c:colKey(r.col)}, '', colKey(r.col)==='S'?'NEW SHORT NAME>':'NEW SCRATCH NAME>');
+  if (r.act==='page') return askName({kind:'page', c:colKey(r.col)}, '', 'NEW SCRATCH NAME>');
   tree.sel=r.id;
   if (!r.f){ if (how==='open'){ if (isShared(r.id)) return Share.openGot(r.id.slice(1)); closeCmd(); return openEntry(r.id); } return drawTree(); }
   if (how==='open') treeOpen.has(r.id)?treeOpen.delete(r.id):treeOpen.add(r.id);
@@ -4720,14 +4725,13 @@ async function folderNameDone(ok){
   const v=ki.value.trim().replace(/\s+/g,' ').slice(0,80); ki.value=''; renderKi();
   if (ok && r.kind==='folder' && v) Folders.rename(r.c, r.id, v);
   if (ok && r.kind==='rename' && v && isScratch(r.key)) { await Folders.setName(r.key, v); if (r.key===cur) showDay(); }
-  else if (ok && r.kind==='rename' && v) { const it=[...tree.shorts, ...tree.xs].find(x=>x[0]===r.key); const t=retitle(r.key===cur ? ta.value : it && it[1], v); if (it) it[1]=t; await saveDay(r.key, t); }
+  else if (ok && r.kind==='rename' && v) { const it=tree.xs.find(x=>x[0]===r.key); const t=retitle(r.key===cur ? ta.value : it && it[1], v); if (it) it[1]=t; await saveDay(r.key, t); }
   if (ok && r.kind==='page') { /* made right here in the tree; into the folder you are on, if any */
-    const k = r.c==='S' ? newShortKey() : Scratch.newKey(v);
-    const t='# '+(v || (r.c==='S' ? 'Short '+hm(Date.now()) : Scratch.name(k,'')))+'\n\n';
-    await saveDay(k, t); (r.c==='S' ? tree.shorts : tree.xs).unshift([k,t]);
+    const k = Scratch.newKey(v);
+    const t='# '+(v || Scratch.name(k,''))+'\n\n';
+    await saveDay(k, t); tree.xs.unshift([k,t]);
     const at=tree.rows.find(x=>x.id===tree.sel), f=at && (at.fold || (tree.rows.find(x=>x.id===at.up)||{}).fold);
     if (f && f.c===r.c) { Folders.move(k, f.id); treeOpen.add('F'+f.id); }
-    else if (r.c==='S') { treeOpen.add('S'+kDay(k).slice(0,4)); treeOpen.add('S'+kDay(k).slice(0,7)); }
     tree.sel=k;
   }
   drawTree();
@@ -4740,7 +4744,7 @@ function treeKey(e){
   else if (e.key==='ArrowUp') go(i<0?0:i-1);
   else if (e.key==='Home') go(0);
   else if (e.key==='End') go(R.length-1);
-  else if (e.key==='Tab') { const c=((i<0?-1:R[i].col)+(e.shiftKey?2:1))%3; let j=R.findIndex(r=>r.col===c); if (j<0) j=R.findIndex(r=>r.col===(c+(e.shiftKey?2:1))%3); if (j>=0) go(j); }
+  else if (e.key==='Tab') { const c=((i<0?-1:R[i].col)+1)%2; let j=R.findIndex(r=>r.col===c); if (j<0) j=R.findIndex(r=>r.col===(c+1)%2); if (j>=0) go(j); }
   else if (i<0) { if (e.key!=='Enter') return false; go(0); }
   else if (e.key==='Enter') treeAct(i,'open');
   else if (e.key==='Delete' && r.fold) removeFolder(r.fold.c, r.fold.id);
@@ -4754,8 +4758,8 @@ function treeKey(e){
 }
 /* moving a page: drop it on a folder of its own tree, or on the tree's name for no folder */
 function dropTarget(el, k){
-  if (!el || !k || !(isShort(k) || isScratch(k))) return undefined;
-  const c=isScratch(k)?2:1, hd=el.closest('.hd');
+  if (!el || !k || !isScratch(k)) return undefined;
+  const c=1, hd=el.closest('.hd');
   if (hd) return +hd.dataset.c===c ? null : undefined;
   const t=el.closest('.tr'), r=t && tree.rows[+t.dataset.i];
   if (r && r.col===c && (r.fold || (r.up && !r.f && tree.rows.find(x=>x.id===r.up && x.fold)))) return (r.fold || tree.rows.find(x=>x.id===r.up).fold).id;
@@ -4860,9 +4864,9 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "",
  "What is not encrypted?",
  "  Your email, which days you wrote on and when you last saved them,",
- "  the word count of each day, and your colour setting. For shorts, the",
- "  time each was started and its word count. Everything you write,",
- "  titles, #labels, shorts and pictures included, is encrypted.",
+ "  the word count of each day, and your colour setting. For scratch pages,",
+ "  the time each was made and its word count. Everything you write,",
+ "  titles, #labels, scratch pages and pictures included, is encrypted.",
  "  For a page you SHARE: that it is shared, how (PUBLIC, PRIVATE, EDIT)",
  "  and when it last changed, never its words.",
  "",
@@ -4895,8 +4899,8 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  It then opens without a connection (log in online once first). What",
  "  you write offline is saved on the device, encrypted, and syncs when",
  "  you are back online. If a day was also changed on another device, the",
- "  newer version is kept and the other is saved as a short. New versions",
- "  of Fournal arrive by themselves.",
+ "  newer version is kept and the other is saved as a scratch page. New",
+ "  versions of Fournal arrive by themselves.",
  "",
  "What are the ways to use it?",
  "  - Account (NEW): encrypted, synced between your devices.",
@@ -4906,7 +4910,7 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "    so type FOURNAL_OUT now and then: one encrypted file of everything.",
  "",
  "What is a .fournal file (FOURNAL_OUT and FOURNAL_IN)?",
- "  Your whole journal in one file: days, shorts, scratch pages, folders",
+ "  Your whole journal in one file: days, scratch pages, folders",
  "  and settings (not your API key). All of it, dates and titles too, is",
  "  encrypted with AES-256-GCM, under a key made from a password you pick",
  "  for the file (PBKDF2, SHA-256, 1,000,000 rounds). FOURNAL_IN opens it",
@@ -5038,29 +5042,28 @@ const ABOUT=['ABOUT FOURNAL','',
  'It is free and encrypted. Type FAQ for how the privacy works.','',
  'Questions, ideas or bugs: hello@fournal.net',''];
 const HELP=['FOURNAL HELP','',
- 'You come in on the home screen (HOME); pick Today, Short or Scratch, or a page.',
+ 'You come in on the home screen (HOME); pick Today or Scratch, or a page.',
  'It saves by itself. Press ESC for the command line, F1 for this help.',
  'In THEME MODERN the menus at the top left (or F10) do the same as the commands.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
- '  HOME             The home screen: Today, Short and Scratch tiles and your pages.',
+ '  HOME             The home screen: Today and Scratch tiles and your pages.',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
- '  DIR              Three trees: journal, shorts and scratch. Click or tap to',
+ '  DIR              Two trees: journal and scratch. Click or tap to',
  '                   open (double-click on a computer); arrow keys, ENTER and TAB',
- '                   work too. [+] makes a new short or scratch right there, and',
+ '                   work too. [+] makes a new scratch page right there, and',
  '                   new folder makes a folder: drag pages onto it (on a phone,',
  '                   hold one, then tap the folder). F2 or rename renames,',
  '                   [x] (or the Delete key) deletes; it asks Y/N first',
  '  DIR /N           The same entries as a numbered list (then OPEN 3)',
  '  SCRATCH          A new blank page with no date: notes, lists, code. It gets a',
  '                   random name (or SCRATCH name). /end goes back; DIR lists them',
- '  SHORTS           List your shorts (separate pieces, many a day)',
  '  FIND words       Search everything: titles, text, #tags (Ctrl+F in DOS)',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
- '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N, FIND or SHORTS)',
+ '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N or FIND)',
  '  DEL              Delete the page you are on (or /delete), after Y/N. DEL 3:',
- '                   number 3 of DIR /N, FIND or SHORTS. DEL OTHERS: every',
+ '                   number 3 of DIR /N or FIND. DEL OTHERS: every',
  '                   "Other version of ..." copy at once',
  '  UNDELETE         Deleted pages, kept 30 days; UNDELETE 1 brings one back',
  '  YESTERDAY        Open yesterday\'s entry',
@@ -5158,8 +5161,6 @@ const HELP=['FOURNAL HELP','',
  '                   Text beside a picture needs 80 columns; on a phone it reads',
  '                   as plain lines and the picture is a [ PICTURE ] line to tap',
  '  /print           Print this page: your browser\'s print window opens',
- '  /short           Start a short: the day blurs, only the short shows. It saves',
- '                   on its own, never into the day. /end finishes it',
  '  /table(2,3)      Insert an empty table: 2 rows, 3 columns. TAB moves',
  '                   between cells; /row and /col add more',
  '  /bullet          Start a • list (ENTER continues, ENTER twice ends it)',
@@ -5186,7 +5187,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); shortUI(false); shortBack=null; ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
@@ -5651,7 +5652,7 @@ async function closeConfig(how){
   if (mode!=='cfg') return;
   const [done, bad] = how==='drop' ? [[],[]] : await cfgSave();
   mode='edit'; cfgWrap.hidden=true; document.documentElement.classList.remove('cfgon'); cta.value=''; cmir.textContent='';
-  shortUI(isShort(cur)); status(lastS||'READY');
+  status(lastS||'READY');
   if (how==='quiet') return;
   if (done.length || bad.length || cfgFrom==='cmd') { openCmd(); show(cfgReport(done, bad)); }
   else { ta.focus(); repaint(); }
@@ -5714,41 +5715,18 @@ async function runCmd(v){
   }
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (c==='EXPORT') {
-    const items=(await loadItems()).reverse(), all=[...items.filter(([k])=>!inShorts(k)), ...items.filter(([k])=>isShort(k)), ...items.filter(([k])=>isScratch(k))];
+    const items=(await loadItems()).reverse(), all=[...items.filter(([k])=>!inShorts(k)), ...items.filter(([k])=>isScratch(k))];
     if (!all.length) return show(['Nothing to export yet.']);
-    const txt=all.map(([k,t])=>'==== '+k+' ('+(isScratch(k)?'SCRATCH "'+Scratch.name(k,t)+'", made '+longDate(k):isShort(k)?'SHORT, '+longDate(k)+' '+kTime(k):longDate(k))+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
+    const txt=all.map(([k,t])=>'==== '+k+' ('+(isScratch(k)?'SCRATCH "'+Scratch.name(k,t)+'", made '+longDate(k):longDate(k))+') ====\n\n'+t.replace(/\s+$/,'')+'\n').join('\n');
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
     a.download='fournal-'+today()+'.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    const ns=all.filter(([k])=>isShort(k)).length, nx=all.filter(([k])=>isScratch(k)).length, ne=all.length-ns-nx;
-    return show(['Exported '+ne+' entr'+(ne===1?'y':'ies')+(ns?', '+ns+' short'+(ns===1?'':'s'):'')+(nx?', '+nx+' scratch'+(nx===1?'':'es'):'')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
+    const nx=all.filter(([k])=>isScratch(k)).length, ne=all.length-nx;
+    return show(['Exported '+ne+' entr'+(ne===1?'y':'ies')+(nx?', '+nx+' scratch'+(nx===1?'':'es'):'')+' to fournal-'+today()+'.txt','','This file is NOT encrypted. Keep it somewhere safe.']);
   }
   if (c==='CLS'||c==='CLEAR') { closeCmd(); cls(); return; }
-  if (c==='SHORT'||c==='NEWSHORT') { closeCmd(); return startShort(); }
-  if (c==='END') { closeCmd(); return endShort(); }
+  if (c==='SHORT'||c==='NEWSHORT'||c==='SHORTS') return showW(['Shorts are gone: a scratch page does everything a short did. Your shorts are','scratch pages now, in the Shorts folder. SCRATCH starts a new page; DIR lists them.']);
+  if (c==='END') { closeCmd(); return endPage(); }
   if (c==='SCRATCH'||c==='NEWSCRATCH') { closeCmd(); return Scratch.start(a); }
-  if (c==='SHORTS'){
-    show(['Reading...']);
-    const rows=await allShorts(); let total=0;
-    lastDir=rows.map(x=>x[0]);
-    if (!rows.length) return show([' No shorts yet.','',' While writing, type /short to start one: the day blurs and only the short shows.',' /end finishes it. Each short is saved on its own, never into the day.']);
-    const cols=screenCols(), wide=cols>=60, nw=String(rows.length).length+1;
-    const yr=String(new Date().getFullYear()), sh=!wide && rows.every(r=>kDay(r[0]).startsWith(yr)), dw=wide?10:sh?5:8;
-    const fmt=k=>{ const d=kDay(k); return wide?d : sh?d.slice(5) : d.slice(2); };
-    const C0=[[' #'.padStart(nw),nw,'r'],['DATE',dw],['TIME',5],['WORDS',wide?6:5,'r']];
-    const tw=Math.max(8, Math.min(50, cols-1-(2+C0.reduce((n,c)=>n+c[1]+3,0)+3)));
-    const C=[...C0,[wide?'TITLE / FIRST LINE':'TEXT',tw]];
-    const sep=(l,m,r)=>' '+l+C.map(c=>'─'.repeat(c[1]+2)).join(m)+r;
-    const cell=(x,c)=>{ x=String(x); if (x.length>c[1]) x=x.slice(0,c[1]-1)+'…'; return ' '+(c[2]==='r'?x.padStart(c[1]):x.padEnd(c[1]))+' '; };
-    const L=[' Shorts','',sep('┌','┬','┐'),' │'+C.map(c=>cell(c[0],c)).join('│')+'│',sep('├','┼','┤')];
-    rows.forEach(([k,t],i)=>{
-      const w=words(t); total+=w;
-      const first=titleOf(t) || (t.split('\n').find(x=>x.trim())||'').trim();
-      L.push(' │'+C.map((c,j)=>cell([i+1,fmt(k),kTime(k),w,(k===cur?'► ':'')+first][j],c)).join('│')+'│');
-    });
-    L.push(sep('└','┴','┘'), '', ' '+rows.length+' short'+(rows.length===1?'':'s')+', '+total+' words.  Type OPEN and a number to open one.', ' /short starts a new one, /end finishes it, /title gives it a title.');
-    if (online && shortsDb===false) L.push('', ' These are kept in this browser for now (encrypted): the site\'s database', ' needs a small update before shorts can sync between devices.');
-    return show(L);
-  }
   if (c==='DIR'||c==='LS'||c==='TREE'){
     if (!/^\/?[NW]$/i.test(a)) return showTree();
   }
@@ -5785,7 +5763,7 @@ async function runCmd(v){
     const rows=[...refs.values()]; lastDir=rows.map(r=>r.ks[0]);
     if (!rows.length) return show(reflow([' No citations yet.','',' While writing, type /cite and a DOI (or an arXiv link), then ENTER:','','   /cite 10.1038/nature14539','   /cite arxiv.org/abs/1706.03762','',' A dim reference line with authors, year and title goes into your page.'], screenCols()-1));
     const W=screenCols()-1, nw=String(rows.length).length, L=[' Papers you cited ('+rows.length+')',''];
-    const where=k=>(isShort(k)?'short ':'')+kDay(k)+(isShort(k)?' '+kTime(k):'');
+    const where=k=>isScratch(k) ? 'scratch "'+Scratch.name(k, '')+'"' : kDay(k);
     rows.forEach((r,i)=>{
       const hang=' '.repeat(nw+3); let ln=' '+String(i+1).padStart(nw)+'  ';
       for (const w of r.t.split(' ')) { if (ln.trim() && ln.length+1+w.length>W && ln.length>hang.length) { L.push(ln); ln=hang+w; } else ln+=(/\s$/.test(ln)?'':' ')+w; }
@@ -5804,8 +5782,8 @@ async function runCmd(v){
     if (rows.length && terms.every(w=>/^#[\p{L}\p{N}_-]+$/u.test(w))) return showLabelled(a, rows, rxs);
     if (!rows.length) return show([' Searching for "'+a+'"','',' Nothing found.'+(terms.length>1?' Every word has to appear; try fewer words.':'')]);
     const cols=screenCols(), wide=cols>=60, nw=String(rows.length).length+1;
-    const yr=String(new Date().getFullYear()), short=!wide && rows.every(r=>kDay(r[0]).startsWith(yr)), anyS=rows.some(r=>isShort(r[0])), dw=(wide?10:short?5:8)+(anyS?2:0);
-    const fmt0=k=> wide?k : short?k.slice(5) : k.slice(2), fmt=k=>fmt0(kDay(k))+(isShort(k)?' S':'');
+    const yr=String(new Date().getFullYear()), short=!wide && rows.every(r=>kDay(r[0]).startsWith(yr)), anyS=rows.some(r=>isScratch(r[0])), dw=(wide?10:short?5:8)+(anyS?2:0);
+    const fmt0=k=> wide?k : short?k.slice(5) : k.slice(2), fmt=k=>fmt0(kDay(k))+(isScratch(k)?' S':'');
     const C0=[[' #'.padStart(nw),nw,'r'],['DATE',dw]], rest=cols-1-(2+C0.reduce((n,c)=>n+c[1]+3,0));
     const tw=wide?Math.min(24,Math.floor(rest*0.35)):0, sw=Math.max(10, rest-(wide?tw+3:0)-3);
     const C=[...C0,...(wide?[['TITLE',tw]]:[]),['FOUND',sw]];
@@ -5816,10 +5794,10 @@ async function runCmd(v){
       const lines=t.split('\n'), ln=lines.find(x=>!/^# /.test(x) && rxs.some(r=>r.test(x))) || lines.find(x=>rxs.some(r=>r.test(x))) || '';
       const at=Math.max(0, ln.search(rxs.find(r=>r.test(ln))||/$^/) - Math.floor(sw/3));
       const snip=((at?'…':'')+ln.slice(at).trim()).replace(/^# +/,'');
-      const vals=[i+1,fmt(k),...(wide?[titleOf(t)]:[]),snip];
+      const vals=[i+1,fmt(k),...(wide?[isScratch(k) ? Scratch.name(k, t) : titleOf(t)]:[]),snip];
       L.push(' │'+C.map((c,j)=>cell(vals[j],c)).join('│')+'│');
     });
-    L.push(sep('└','┴','┘'), '', ' '+rows.length+' found'+(anyS?' (S = a short)':'')+'. Type OPEN and a number to open one.');
+    L.push(sep('└','┴','┘'), '', ' '+rows.length+' found'+(anyS?' (S = a scratch page)':'')+'. Type OPEN and a number to open one.');
     return show(L);
   }
   if (c==='USERS'||c==='OWNER'){
@@ -6059,7 +6037,7 @@ async function runCmd(v){
     else if (/^yesterday$/i.test(a)) return run('YESTERDAY');
     else if (/^today$/i.test(a)) return run('TODAY');
     if (!k) return show(['Usage: OPEN 2026-12-01, OPEN 12-01, or OPEN 2 (a number from DIR /N).','Type DIR to see your entries.']);
-    if (!isShort(k) && (isNaN(kDate(k)) || dayKey(kDate(k))!==k)) return show(['Invalid date.']);
+    if (!isScratch(k) && (isNaN(kDate(k)) || dayKey(kDate(k))!==k)) return show(['Invalid date.']);
     closeCmd(); return openEntry(k);
   }
   if (c==='COPY'){
@@ -6141,7 +6119,6 @@ const Menu=(()=>{
       {t:'Sign out', act:()=>{ leave(); signOut(); }}]},
     {t:'File', items:[
       {t:'New scratch page', act:write(()=>Scratch.start())},
-      {t:'New short', act:write(()=>startShort())},
       '-',
       {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
       {t:'Open…', k:'DIR', act:cmd('DIR')},
@@ -6205,7 +6182,6 @@ const Menu=(()=>{
       {t:'All pages', k:'DIR', act:cmd('DIR')},
       {t:'Calendar', k:'CAL', act:cmd('CAL')},
       {t:'Labels', k:'LABELS', act:cmd('LABELS')},
-      {t:'Shorts', k:'SHORTS', act:cmd('SHORTS')},
       {t:'History of this page', k:'HISTORY', act:cmd('HISTORY')},
       '-',
       {t:'Focus mode', on:()=>focusOn, act:quiet(()=>applyFocus(!focusOn), ()=>'FOCUS '+(focusOn?'ON':'OFF'))},
@@ -6539,7 +6515,7 @@ async function sharePop(){
 function shareDraw(s, note){
   const v=ta.value, day=kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   const b=hEl('div'), nt=hEl('div','snote', note||''); nt.hidden=!note;
-  b.append(hEl('div','dim', isScratch(cur) ? 'Scratch: '+Scratch.name(cur, v) : isShort(cur) ? 'A short, '+day : day), nt);
+  b.append(hEl('div','dim', isScratch(cur) ? 'Scratch: '+Scratch.name(cur, v) : day), nt);
   const act=f=>async()=>{ nt.hidden=false; nt.textContent='Working…'; const r=await shareRun(f); shareDraw(r.ok ? r.s : Share.mine.get(cur)||null, r.ok ? r.note : r.msg); };
   const chip=(t, f, cls)=>{ const c=hEl('span','sc'+(cls?' '+cls:''), t); c.setAttribute('role','button'); c.onclick=f; return c; };
   const row=(...cs)=>{ const d=hEl('div','srow'); d.append(...cs); return d; };
@@ -6576,7 +6552,7 @@ async function wordCount(){
   const v=ta.value, plain=v.replace(/^\[img [^\]\n]*\]$|⠀|/gm,''), n=words(v);
   const sel=ta.selectionStart!==ta.selectionEnd ? words(v.slice(ta.selectionStart, ta.selectionEnd)) : null;
   const paras=plain.split(/\n\s*\n/).filter(x=>x.trim()).length, chars=[...plain.replace(/\n/g,'')].length, nospace=[...plain.replace(/\s/g,'')].length;
-  const day=kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}), name=isScratch(cur) ? Scratch.name(cur, v) : isShort(cur) ? 'A short, '+day : day;
+  const day=kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}), name=isScratch(cur) ? Scratch.name(cur, v) : day;
   const t=hEl('table'), row=(a, b, sep)=>{ const r=hEl('tr', sep?'sep':null); r.append(hEl('td',null,a), hEl('td','v',b)); t.append(r); return r; };
   const fmt=x=>x.toLocaleString('en-GB');
   row('Words', fmt(n)); if (sel!==null) row('Selected', fmt(sel)+' words');
@@ -6592,7 +6568,7 @@ async function wordCount(){
 }
 
 /* ---------- HOME: the screen after unlocking ----------
-   Three tiles (today's page, a new short, a new scratch page) and the pages of each
+   Two tiles (today's page, a new scratch page) and the pages of each
    kind as trees under them, so you choose what to do instead of landing on today.
    HOME, /home or
    Fournal > Home comes back here; CONFIG HOME=OFF opens straight onto today.
@@ -6604,7 +6580,6 @@ const Home=(()=>{
   const open=new Set();
   const I={
     J:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.2h2.5"/></svg>',
-    S:'<svg viewBox="0 0 24 24"><path d="M13.2 3 5.5 13.4h5.6L10 21l8.5-10.6h-5.7z"/></svg>',
     X:'<svg viewBox="0 0 24 24"><path d="M4 20h4.2L19.4 8.8a2 2 0 0 0 0-2.8l-1.4-1.4a2 2 0 0 0-2.8 0L4 15.8z"/><path d="M13.5 6.3l4.2 4.2"/></svg>',
     R:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     F:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
@@ -6623,11 +6598,11 @@ const Home=(()=>{
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
   async function load(){
-    const [all]=await Promise.all([loadItems(), Folders.load()]), D=[], S=[], X=[];
-    for (const [k,t] of all){ if (isMeta(k) || isShared(k)) continue; if (isScratch(k)) { if (String(t||'').trim()) X.push([k,t]); } else if (isShort(k)) { if (String(t||'').trim()) S.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
+    const [all]=await Promise.all([loadItems(), Folders.load()]), D=[], X=[];
+    for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (String(t||'').trim()) X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
     if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
-    D.sort((a,b)=>a[0]<b[0]?1:-1); S.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xTime(b[0])-xTime(a[0]));
-    return {D, S, X};
+    D.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xTime(b[0])-xTime(a[0]));
+    return {D, X};
   }
   /* ---- trees ---- */
   const folder=(id, name, kids, n)=>({id, name, kids, n:n!==undefined?n:kids.length});
@@ -6635,41 +6610,37 @@ const Home=(()=>{
     if (!data) return null;
     if (c==='J'){ const Y=new Map(); for (const x of data.D){ const y=x[0].slice(0,4), m=x[0].slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
       return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder('J'+y+'-'+m, mon(y,m), xs.map(x=>({k:x[0], t:x[1]})))); return folder('J'+y, y, ms, ms.reduce((a,f)=>a+f.n,0)); }); }
-    const list=c==='S'?data.S:data.X, fc=c, fs=Folders.list(fc).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(x=>({k:x[0], t:x[1]})))), loose=list.filter(([k])=>!Folders.of(k));
-    if (c==='X') return [...fs.map(f=>({...f, fold:1})), ...loose.map(x=>({k:x[0], t:x[1]}))];
-    const M=new Map(); for (const x of loose){ const d=kDay(x[0]).slice(0,7); if (!M.has(d)) M.set(d,[]); M.get(d).push(x); }
-    return [...fs.map(f=>({...f, fold:1})), ...[...M].map(([ym,xs])=>folder('S'+ym, mon(ym.slice(0,4),ym.slice(5,7))+' '+ym.slice(0,4), xs.map(x=>({k:x[0], t:x[1]}))))];
+    const list=data.X, fs=Folders.list('X').map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(x=>({k:x[0], t:x[1]})))), loose=list.filter(([k])=>!Folders.of(k));
+    return [...fs.map(f=>({...f, fold:1})), ...loose.map(x=>({k:x[0], t:x[1]}))];
   }
   function leaf(n, flat){
     const k=n.k, t=n.k===cur ? ta.value : n.t, d=kDate(k); let dt='', nm='', right='';
     if (isScratch(k)) { nm=Scratch.name(k, t); right=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }
-    else if (isShort(k)) { nm=label(t); dt=(flat ? d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' ' : d.toLocaleDateString('en-GB',{day:'2-digit'})+' ')+kTime(k); }
     else { nm=label(t); dt=flat ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : d.toLocaleDateString('en-GB',{weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
-    const ic=isScratch(k)?I.P:isShort(k)?I.S:I.J;
+    const ic=isScratch(k)?I.P:I.J;
     return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+I.P+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(right?'<span class="wd">'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
     return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
   }
   /* every tree ends with a row that starts a new page of its kind, so even an empty one has something to click */
-  const ADD={J:'open today', S:'new short', X:'new scratch page'};
+  const ADD={J:'open today', X:'new scratch page'};
   function treeOf(c){ const ns=nodes(c); if (!ns) return '<div class="hnone">Reading…</div>'; return '<div class="htree">'+tree(ns)+'<button class="hr add" data-a="'+c+'"><span class="pg">'+I.N+'</span><span class="nm">'+ADD[c]+'</span></button></div>'; }
   /* ---- tiles ---- */
   function tiles(){
-    const n=c=>data ? (c==='S'?data.S:data.X).length : null, tw=words(cur===today()?ta.value:'');
+    const n=c=>data ? data.X.length : null, tw=words(cur===today()?ta.value:'');
     const td=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
     const T=[
       ['J','Today','Write today’s page', cur===today() ? (tw ? tw+' words so far' : 'a blank page') : td],
-      ['S','Short','Start a short, on its own', n('S')===null ? '' : n('S') ? n('S')+' short'+(n('S')===1?'':'s') : 'none yet'],
       ['X','Scratch','A blank page, no date', n('X')===null ? '' : n('X') ? n('X')+' page'+(n('X')===1?'':'s') : 'none yet'],
     ];
     return T.map(([c,tt,a,m],i)=>'<button class="htile'+''+'" data-t="'+c+'" aria-label="'+E(tt+'. '+a)+'"><span class="ti">'+I[c]+'</span><span class="tx"><span class="tt">'+tt+'</span><span class="ta">'+a+'</span><span class="tm">'+E(m||' ')+'</span></span><span class="tk"><kbd>'+(i+1)+'</kbd></span></button>');
   }
   const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span></div>';
-  const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
+  const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
   function draw(){
     const tl=tiles();
-    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','S','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Shorts','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:c==='S'?data.S:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div></section>').join('')+'</div>'+foot()+'</div>';
+    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div></section>').join('')+'</div>'+foot()+'</div>';
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
@@ -6680,19 +6651,18 @@ const Home=(()=>{
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
     on=true; const g=++gen; data=null;
-    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('S'+m); for (const c of ['S','X']) for (const f of Folders.d.f[c]||[]) open.add('F'+f.id); }
+    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
     root.classList.add('homeon'); el.hidden=false; place(); ta.blur(); draw(); status('HOME');
     el.focus({preventScroll:true});
-    try { data=await load(); } catch(e){ data={D:[],S:[],X:[]}; }
+    try { data=await load(); } catch(e){ data={D:[],X:[]}; }
     if (!on || g!==gen) return;
-    for (const c of ['S','X']) for (const f of Folders.d.f[c]||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
+    for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
     const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t; draw(); if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
   function hide(){ if (!on) return; on=false; gen++; el.hidden=true; root.classList.remove('homeon'); }
   async function tile(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
-    if (c==='S') { if (isShort(cur)) await openEntry(shortBack||today()); return startShort(); }
     return Scratch.start();
   }
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
@@ -6702,7 +6672,7 @@ const Home=(()=>{
     const p=e.target.closest('[data-k]'); if (p) return page(p.dataset.k);
     const n=e.target.closest('[data-a]'); if (n) return tile(n.dataset.a);
   });
-  /* keys: 1 2 3 pick a tile, arrows move, ESC or any letter goes to the command line */
+  /* keys: 1 2 pick a tile, arrows move, ESC or any letter goes to the command line */
   const focusables=()=>[...el.querySelectorAll('.htile,.hr')].filter(x=>x.offsetParent);
   function move(d, cross){
     const a=document.activeElement, F=focusables(); if (!F.length) return;
@@ -6717,7 +6687,7 @@ const Home=(()=>{
     const a=document.activeElement;
     if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); return openCmd(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[123]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); return tile('JSX'[+e.key-1]); }
+    if (/^[12]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); return tile('JX'[+e.key-1]); }
     const isT=a && a.classList && a.classList.contains('htile');
     if (e.key==='ArrowDown'||e.key==='ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); return move(e.key==='ArrowDown'?1:-1, false); }
     if (e.key==='ArrowLeft'||e.key==='ArrowRight') {
