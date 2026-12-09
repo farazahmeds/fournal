@@ -1,4 +1,5 @@
--- Fournal shorts: separate short pieces of writing, many a day.
+-- Fournal's second table: scratch pages, DIR folders, the trash, page history and pictures.
+-- (It is called shorts after the short pieces Fournal once had; they are scratch pages now.)
 -- Paste into Supabase > SQL Editor and click Run (safe to run more than once).
 -- Bodies arrive already encrypted by the browser (enc1:...), like entries.
 

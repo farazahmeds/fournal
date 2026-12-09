@@ -35,7 +35,7 @@ create policy "own settings" on public.settings
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
 
--- Shorts: separate short pieces of writing (also in shorts.sql).
+-- Scratch pages, folders, trash, history, pictures (also in shorts.sql; named after the old shorts).
 create table if not exists public.shorts (
   user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
   id         text not null,
