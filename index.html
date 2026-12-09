@@ -632,6 +632,17 @@ try{ applyLnum(localStorage.getItem('fournal:lnum')==='1'); applyFocus(localStor
    an email and password that exist only in this browser; nothing is sent.
    Either way every keystroke is cached in this browser first. */
 const CFG = window.FOURNAL_CONFIG || {};
+/* the link in Supabase's "confirm your email" mail comes back here with
+   #access_token=...&type=signup (or #error=...). The account is confirmed by
+   then; Fournal still needs the password to open the journal key, so it only
+   says so, puts the email in, and drops the tokens from the address bar. */
+const confirmBack = (() => {
+  const h=location.hash.slice(1); if (!/(^|&)(access_token|error_description|error_code)=/.test(h)) return null;
+  const q=new URLSearchParams(h); let mail='';
+  try { const t=q.get('access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); mail=String(JSON.parse(decodeURIComponent(escape(atob(t)))).email||'').toLowerCase(); } catch(e){}
+  try { history.replaceState(null, '', location.pathname+location.search); } catch(e){}
+  return {ok:!q.get('error') && !q.get('error_code') && !!q.get('access_token'), type:q.get('type')||'', mail, why:q.get('error_code')||''};
+})();
 let sb=null, uid=null, online=false, localMode=false;
 /* offPw: after an offline login, the password is held in memory (never stored)
    only until the connection is back and the login can be made; LOCK forgets it.
@@ -1108,6 +1119,11 @@ function line(s,cls){ const d=document.createElement('div'); d.textContent=s||'Â
 function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email'||m==='nick' ? 'text' : 'password'; }
 const offMode = () => gget('mode')==='local' || gget('mode')==='offline';
 function greet(){
+  if (confirmBack && sb) {
+    const c=confirmBack; if (c.ok && c.mail) { email=c.mail; gset('mode', null); }
+    if (c.ok && c.type!=='recovery') { line(c.type==='signup' ? 'Email confirmed. Welcome!' : 'Email confirmed.'); line('Type your password to open your journal.'); line(); }
+    else if (!c.ok) { line(c.why==='otp_expired' ? 'That link has expired or was already used.' : 'That link did not work.'); line('If you confirmed before, just log in. Otherwise type NEW to sign up again.'); line(); }
+  }
   localMode = !sb || offMode();
   if (!localMode) {
     if (email) { line('User: '+email); ask('pw','PASSWORD: '); pwHint(); }
@@ -1268,10 +1284,10 @@ async function cloudStep(v){
   if (mode==='new2'){
     if (v!==first){ line('Passwords do not match.'); return ask('new1','NEW PASSWORD: '); }
     first=''; signup=false;
-    let r; try { r = await sb.auth.signUp({email, password:v}); } catch(e){ r={error:e}; }
+    let r; try { r = await sb.auth.signUp({email, password:v, options:{emailRedirectTo:location.origin+'/', data:newName ? {fk_callme:newName} : {}}}); } catch(e){ r={error:e}; }
     if (r.error){ newName=''; line('Could not create the account: '+(r.error.message||'network error')); line(); return ask('email','EMAIL: '); }
     keepCallMe();
-    if (!r.data.session){ gset('email',email); line('Account created. Open the confirmation email, then log in here.'); line(); return ask('pw','PASSWORD: '); }
+    if (!r.data.session){ gset('email',email); line('Account created. Open the confirmation email we sent; its link brings you back here to log in.'); line(); return ask('pw','PASSWORD: '); }
     return loggedIn(r.data.user, v);
   }
   if (!v){ email=''; signup=false; line(); line('Switch user.'); emailHint(); return ask('email','EMAIL: '); }
@@ -1298,6 +1314,11 @@ async function loggedIn(user, pw){
   try { await openKey(user, pw); }
   catch(e){ line(e.message); line(); try { await sb.auth.signOut({scope:'local'}); } catch(_){} return; }
   uid=user.id; online=true; gset('email', email);
+  /* the signup name rides along in the account only until the first login (the
+     confirmation link may be opened on another device); then it is sealed in
+     the settings like the rest, and the plain copy is removed */
+  const cm=user.user_metadata && user.user_metadata.fk_callme;
+  if (cm) { if (!gget(callKey())) gset(callKey(), String(cm)); sb.auth.updateUser({data:{fk_callme:null}}).catch(()=>{}); }
   sb.from('settings').select('color').maybeSingle().then(({data})=>{ if (data && COLORS[data.color]) applyColor(data.color); }, ()=>{});
   await unlock();
   secureExisting().catch(()=>{});
@@ -1316,8 +1337,10 @@ async function unlock(){
   Share.start().catch(()=>{});
   autoBackup();
   const welcome=!gget('welcomed:'+(uid||'local'));
-  if (!welcome && !/^#p\//.test(location.hash) && Home.enabled()) await Home.show();
-  if (welcome) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); }
+  /* first sign-in lands on the home screen too (it explains itself; F1 and Help have the rest) */
+  const home=!/^#p\//.test(location.hash) && Home.enabled();
+  if (home) await Home.show();
+  if (welcome) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); if (!home) { openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); } }
   else if (gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
