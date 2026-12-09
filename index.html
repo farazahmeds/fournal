@@ -44,6 +44,8 @@ body{color:var(--fg);font:var(--fs)/var(--lh) var(--font);overflow:hidden;-webki
 .bar>span{overflow:hidden;text-overflow:clip}
 .rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
+/* THEME MODERN: the text uses the whole window, edge margin to edge margin (WIDTH n still narrows it) */
+html.modern .page{max-width:none}
 #ta,#mir,#out,#cta,#cmir{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
 #ta::-webkit-scrollbar,#mir::-webkit-scrollbar,#cmir::-webkit-scrollbar{display:none}
 /* long screens (FAQ, DIR, STATS...) show a thin DOS-style scroll bar on the right */
@@ -56,6 +58,24 @@ body{color:var(--fg);font:var(--fs)/var(--lh) var(--font);overflow:hidden;-webki
 body{text-shadow:0 0 var(--glow) var(--fg)}
 .st{text-shadow:none}
 #mir{color:var(--fg);pointer-events:none;overflow:hidden}
+/* line numbers in the left margin (CONFIG LINENUMBERS=ON or View > Line numbers; off unless asked for) */
+#lnum{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
+html.lnum #lnum{display:block}
+.page:has(#out:not([hidden])) #lnum,.page:has(#cfg:not([hidden])) #lnum{display:none!important}
+#lnum .m{position:absolute;visibility:hidden;white-space:pre}
+#lnum div{position:absolute;text-align:right;white-space:pre;color:var(--fg);opacity:.35}
+#lnum div.on{opacity:.8}
+html.lnum #ta,html.lnum #mir{padding-left:var(--lnw,3.5ch)}
+html.lnum.short #ta,html.lnum.short #mir{padding-left:calc(1ch + var(--lnw,3.5ch))}
+/* a scratch page's name, top right: click it to rename the page */
+#day .xk{opacity:.5;margin-right:1.2ch}
+#day .xn{cursor:text;border-bottom:1px dotted transparent}
+#day .xn>span:first-child{display:inline-block;vertical-align:bottom;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){#day .xn>span:first-child{max-width:45vw}}
+#day .xp{display:inline-block;margin-left:.6ch;opacity:.45;font-size:.9em}
+@media (hover:hover){#day .xn:hover{border-bottom-color:currentColor} #day .xn:hover .xp{opacity:1}}
+#day .xn:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
+#day input.xi{font:inherit;line-height:inherit;color:inherit;background:var(--bg);border:0;border-radius:0;padding:0 .5ch;margin:0;outline:none;box-shadow:inset 0 -2px 0 currentColor;max-width:60vw;box-sizing:content-box}
 /* CONFIG: the settings page, laid over the day like a file opened in EDIT */
 #cfg{position:absolute;inset:0;background:var(--bg);z-index:2}
 #cta{scrollbar-width:thin;scrollbar-color:var(--dim) var(--bg)}
@@ -223,6 +243,12 @@ html.modern #mir .i{color:#9876aa}
 /* header: a quiet tab line */
 html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em;border-bottom:1px solid #323232}
 html.modern #day{color:var(--num)}
+html.modern #day .xk{color:var(--dim);opacity:1}
+@media (hover:hover){html.modern #day .xn:hover{color:var(--mhi);border-bottom-color:var(--mhi)}}
+html.modern #day input.xi{color:var(--num);background:#313335;border-radius:3px 3px 0 0;box-shadow:inset 0 -2px 0 var(--mhi)}
+html.modern #day input.xi::selection{background:rgba(33,66,131,.85);color:#ddd}
+html.modern #lnum div{color:#606366;opacity:1}
+html.modern #lnum div.on{color:#a4a3a3}
 /* status bar and command line: an IDE status strip, not an inverted DOS line */
 html.modern .st{background:var(--panel);color:#bbbbbb;margin:0 calc(-1 * max(14px,2.5vw)) calc(-1 * max(8px,env(safe-area-inset-bottom)));padding:.3em max(14px,2.5vw) max(.3em,env(safe-area-inset-bottom));border-top:1px solid #323232;font-size:.85em}
 html.modern #escb .key{color:var(--dim)}
@@ -234,6 +260,10 @@ html.modern.short #ta,html.modern.short #mir{border:1px solid var(--line);border
 html.modern.short #mir{background:#2f3133;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 html.modern.short #ta{border-color:transparent}
 html.modern #shend{background:#2f3133;border-radius:3px}
+/* /end to close is a button too: click or tap it to close the short */
+html.short #shend{pointer-events:auto;cursor:pointer;padding:.15em 1ch;border-radius:3px}
+@media (hover:hover){html.short #shend:hover{background:var(--fg);color:var(--bg)} html.modern.short #shend:hover{background:var(--mhi);color:var(--mhi-ink)}}
+html.short #shend:active{background:var(--fg);color:var(--bg)} html.modern.short #shend:active{background:var(--mhi);color:var(--mhi-ink)}
 html.modern #behind{filter:blur(3px);opacity:.25}
 html.modern #out{background:var(--bg)}
 /* the smaller type makes the page narrower: CONFIG still reaches the right edge, so its scroll bar is not mid-screen */
@@ -384,7 +414,8 @@ html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--m
     <pre id="behind" aria-hidden="true" hidden></pre>
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
-    <div id="shend" aria-hidden="true">/end to close</div>
+    <div id="lnum" aria-hidden="true"><span class="m">0000000000</span></div>
+    <div id="shend" role="button" title="Close this short">/end to close</div>
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
   </div>
@@ -469,6 +500,8 @@ try{ const w=+localStorage.getItem('fournal:width'); if (w) applyWidth(w); }catc
 function applyWidth(n){ const pg=document.querySelector('.page'); if (pg) pg.style.maxWidth = n ? n+'ch' : ''; try{ n ? localStorage.setItem('fournal:width', n) : localStorage.removeItem('fournal:width'); }catch(e){} }
 let focusOn=false, soundOn=false;
 function applyFocus(on){ focusOn=!!on; document.documentElement.classList.toggle('focus', focusOn); try{ localStorage.setItem('fournal:focus', focusOn?'1':''); }catch(e){} }
+let lnumOn=false;
+function applyLnum(on){ lnumOn=!!on; document.documentElement.classList.toggle('lnum', lnumOn); try{ localStorage.setItem('fournal:lnum', lnumOn?'1':''); }catch(e){} }
 function applySound(on){ soundOn=!!on; try{ localStorage.setItem('fournal:sound', soundOn?'1':''); }catch(e){} }
 let actx=null;
 function click(big){
@@ -486,7 +519,7 @@ function click(big){
    (the old fournal:cursor key was written for everyone, so it is ignored) */
 function applyCursor(n, keep){ document.documentElement.classList.toggle('cu-line', n!=='BLOCK'); if (keep) try{ localStorage.setItem('fournal:cursor2', n==='BLOCK'?'BLOCK':'LINE'); }catch(e){} }
 try{ applyCursor(localStorage.getItem('fournal:cursor2')||'LINE'); }catch(e){ applyCursor('LINE'); }
-try{ applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localStorage.getItem('fournal:sound')==='1'); }catch(e){}
+try{ applyLnum(localStorage.getItem('fournal:lnum')==='1'); applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localStorage.getItem('fournal:sound')==='1'); }catch(e){}
 
 /* ---------- storage ----------
    Cloud mode (config.js holds Supabase keys): log in with email + password,
@@ -1111,6 +1144,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [36,'scratch names and line numbers', ['A scratch page shows its name at the top right. It is the first line you write,','until you click it and type your own (clear it to follow the first line again).','View > Line numbers (or LINENUMBERS=ON in CONFIG) numbers lines in the margin.']],
  [35,'find and replace', ['Edit > Find (Ctrl+F) opens a small find and replace box at the top right, in THEME MODERN.','It looks in the open page and colours every match: Aa matches case, [.*] takes a','regular expression, W finds whole words, and the lines button looks only in the selected','text. ENTER steps through, Replace and Replace All change them (Ctrl+Z undoes). FIND','still searches every page.']],
  [34,'a menu bar at the top', ['THEME MODERN now has menus at the top left, like a code editor: Fournal, File, Edit,','Insert, View, Tools and Help. Each item does what its command does, so typing still','works. F10 opens them from the keyboard. Share and collaborate makes links in a','small window; Word count counts this page.']],
  [33,'a new look (THEME DOS for the old one)', ['Fournal now opens in a calm code-editor look: dark charcoal, smooth JetBrains','Mono type, bold in orange, #labels in green, thin panels instead of DOS blocks.','Miss the text screen? THEME DOS brings it back (also in CONFIG; it follows you).']],
@@ -1171,7 +1205,7 @@ async function openEntry(k, pre){
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls(); shortUI(isShort(k));
   ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k); Share.opened(k);
-  showDay();
+  showDay(); if (isScratch(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { showDay(); status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
   if (!isShared(k)) status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (isShort(k)) $('behind').scrollTop=1e9;
@@ -1334,6 +1368,8 @@ async function undeleteCmd(a){
   L.push('', ' Type UNDELETE and a number to bring one back (UNDELETE 1).');
   return show(reflow(L, W));
 }
+$('shend').addEventListener('mousedown', e=>e.preventDefault());
+$('shend').addEventListener('click', ()=>{ if (isShort(cur)) endShort(); });
 async function endShort(){
   if (isScratch(cur)) return Scratch.end();
   if (!isShort(cur)) { status('NOT IN A SHORT: /short STARTS ONE'); return; }
@@ -1353,6 +1389,16 @@ async function endShort(){
      Scratch.use('print', {help:'print this scratch', run:ctx=>window.print()});
      Scratch.use('say', {args:true, hint:'/say hello', help:'...', run:(ctx, words)=>ctx.insert(words)});
    ctx: key, name, text, setText(t), insert(t), status(msg), show(lines) */
+/* the first line with words on it, without its markers, cut to a short title */
+const firstLine=t=>{
+  for (const x of String(t||'').split('\n',400)){
+    let s=x.trim();
+    if (!s || /^──/.test(s) || /^\[(ref|img|mood)\b/.test(s) || /^\/\w+$/.test(s) || /^[⠀\s┌┐└┘├┤┬┴┼─│]+$/.test(s) || /^(#[\p{L}\p{N}_-]+\s*)+$/u.test(s)) continue;
+    s=s.replace(/⠀/g,'').replace(/[│┃]/g,' ').replace(/\*\*|~~|__/g,'').replace(/(^|\s)\*(\S)/g,'$1$2').replace(/(\S)\*(?=\s|$)/g,'$1').replace(/^#+\s*/,'').replace(/\s+/g,' ').trim();
+    if (s) return s.length>60 ? s.slice(0,60).replace(/\s+\S*$/,'')+'…' : s;
+  }
+  return '';
+};
 const Scratch={
   cmds:{},
   use(name, p){ this.cmds[name.toLowerCase()]=p; return this; },
@@ -1364,7 +1410,9 @@ const Scratch={
     return 'x'+Date.now().toString(36)+'-'+slug;
   },
   /* its title if it has one, else the name it was given */
-  name(k, text){ const t=titleOf(text); if (t) return t; const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
+  name(k, text){ return Folders.named(k) || this.auto(k, text); },
+  /* without a name given by hand: a "# title" line, else the first line written, else the name it was made with */
+  auto(k, text){ const t=titleOf(text) || firstLine(text); if (t) return t; const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
   async start(name){
     if (isScratch(cur) && !ta.value.trim() && !name) { status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
     await openEntry(this.newKey(name), {text:'', t:0});
@@ -1625,12 +1673,43 @@ addEventListener('beforeprint', ()=>printFill(cur));
 function showDay(){
   if (!cur) return;
   if (isShared(cur)) { $('day').textContent=Share.L && Share.L.k===cur ? Share.head() : 'SHARED'; return; }
-  if (isScratch(cur)) { $('day').textContent=''; return; }
+  if (isScratch(cur)) { xHead(); return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
   const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
   $('day').textContent = isShort(cur) ? 'SHORT  '+ds+'  '+kTime(cur) : ds + (cur===today() ? '  '+hm(Date.now()) : '');
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
+/* a scratch page shows its name top right; click (or tap) it to rename the page */
+function xHead(){
+  const d=$('day'); if (d.querySelector('input.xi')) return;
+  const nm=Scratch.name(cur, ta.value), b=d.querySelector('.xn');
+  if (b && b.dataset.k===cur) { if (b.firstChild.textContent!==nm) b.firstChild.textContent=nm; return; }
+  d.innerHTML='<span class="xk">scratch</span><span class="xn" role="button" tabindex="0" title="This scratch page\'s name. Click to rename it."><span></span><span class="xp" aria-hidden="true">✎</span></span>';
+  const n=d.querySelector('.xn'); n.dataset.k=cur; n.firstChild.textContent=nm;
+  n.addEventListener('mousedown', e=>e.preventDefault());
+  n.addEventListener('click', xRename);
+  n.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); xRename(); } });
+}
+function xRename(){
+  const d=$('day'), k=cur; if (!isScratch(k) || d.querySelector('input.xi')) return;
+  if (mode==='cmd') closeCmd(); if (mode!=='edit') return;
+  const was=Scratch.name(k, ta.value), i=document.createElement('input');
+  i.className='xi'; i.value=Folders.named(k) || was; i.maxLength=80; i.spellcheck=false; i.setAttribute('aria-label','Scratch page name');
+  i.placeholder=Scratch.auto(k, ta.value); const fit=()=>{ i.style.width=Math.max(12, Math.min(60, Math.max(i.value.length, i.value ? 0 : i.placeholder.length)+1))+'ch'; }; fit();
+  const lab=document.createElement('span'); lab.className='xk'; lab.textContent='name'; d.replaceChildren(lab, i); i.focus(); i.select();
+  let done=false;
+  const end=async ok=>{ if (done) return; done=true;
+    const v=i.value.trim().replace(/\s+/g,' ').slice(0,80);
+    if (ok && k===cur) {
+      if (!v || v===Scratch.auto(k, ta.value)) { if (Folders.named(k)) { await Folders.setName(k, ''); status('SCRATCH NAME FOLLOWS ITS FIRST LINE'); } }
+      else if (v!==was || !Folders.named(k)) { await Folders.setName(k, v); status('SCRATCH NAMED: '+v.toUpperCase()); }
+    }
+    i.remove(); showDay(); if (k===cur && mode==='edit') ta.focus();
+  };
+  i.addEventListener('input', fit);
+  i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') { e.preventDefault(); end(true); } else if (e.key==='Escape') { e.preventDefault(); end(false); } });
+  i.addEventListener('blur', ()=>end(true));
+}
 let lastS='READY';
 function status(s){ lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (localMode?'  │  THIS DEVICE ONLY':online||!uid?'':'  │  OFFLINE') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', e => {
@@ -1638,6 +1717,7 @@ ta.addEventListener('input', e => {
   lastEdit=Date.now();
   cachePut(cur, ta.value, Date.now(), 'edit'); Ver.input(); Share.input();
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
+  if (isScratch(cur)) showDay(); /* its name follows its first line */
 });
 async function flush(){
   clearTimeout(tSave);
@@ -1740,7 +1820,34 @@ function paint(){
   if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(cleanTop||0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
   if (findShow) findShow();
   mir.scrollTop=ta.scrollTop;
+  drawLnum();
   slashHint();
+}
+/* line numbers: one per line you typed (a long line that wraps keeps one number),
+   drawn in the left margin beside where each line starts in the mirror */
+function drawLnum(){
+  const g=$('lnum'); if (!lnumOn || ed.hidden || !out.hidden) return;
+  const v=ta.value, n=(v.match(/\n/g)||[]).length+1, pg=g.parentNode;
+  const lnw=String(n).length+1.2+'ch'; /* numbers start at the margin, in line with the menu */ if (pg.style.getPropertyValue('--lnw')!==lnw) pg.style.setProperty('--lnw', lnw);
+  const P=pg.getBoundingClientRect(), M=mir.getBoundingClientRect(), cs=getComputedStyle(mir);
+  const padL=parseFloat(cs.paddingLeft)||0, padT=parseFloat(cs.paddingTop)||0, bl=parseFloat(cs.borderLeftWidth)||0, bt=parseFloat(cs.borderTopWidth)||0, bb=parseFloat(cs.borderBottomWidth)||0;
+  const ch=g.firstChild.getBoundingClientRect().width/10 || 8, lh=parseFloat(cs.lineHeight) || parseFloat(cs.fontSize)*1.3;
+  const tops=[M.top+bt+padT-mir.scrollTop], w=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT), r=document.createRange();
+  let node;
+  while (tops.length<n && (node=w.nextNode())){
+    if (node.parentNode.closest('.mr')) continue; /* drawn maths: its source text is counted instead */
+    const s=node.data; let i=-1;
+    while (tops.length<n && (i=s.indexOf('\n',i+1))>=0){
+      r.setStart(node,i); r.setEnd(node,i+1); const rs=r.getClientRects(), q=rs[rs.length-1]||r.getBoundingClientRect();
+      tops.push(q.top-(lh-q.height)/2+lh);
+    }
+  }
+  const at=(v.slice(0,ta.selectionEnd).match(/\n/g)||[]).length, top=M.top+bt, bottom=M.bottom-bb;
+  const left=M.left-P.left+bl+padL-(parseFloat(lnw)*ch), wd=(parseFloat(lnw)-1)*ch;
+  let h='';
+  tops.forEach((y,i)=>{ if (y+lh<=top || y>=bottom-2) return;
+    h+='<div'+(i===at?' class="on"':'')+' style="top:'+(y-P.top).toFixed(1)+'px;left:'+left.toFixed(1)+'px;width:'+wd.toFixed(1)+'px;line-height:'+lh+'px">'+(i+1)+'</div>'; });
+  g.innerHTML='<span class="m">0000000000</span>'+h;
 }
 
 /* ---------- maths: $E=mc^2$ ----------
@@ -2997,7 +3104,7 @@ function hStatus(){ sl.textContent='HISTORY: '+vName(H.k)+'  │  '+nOf(vList.le
 async function openHist(sel, tab){
   if (findOff) findOff();
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
-  htext.style.maxWidth=document.querySelector('.page').style.maxWidth||'81ch';
+  htext.style.maxWidth=document.querySelector('.page').style.maxWidth||(isModern()?'none':'81ch');
   mode='hist'; H.on=true; H.k=cur; H.tab=tab||'all'; H.labeling=false;
   document.documentElement.classList.add('histon'); hbox.hidden=false;
   const key=document.querySelector('#escb .key'); if (key) key.textContent='↑↓ VERSIONS  L=LABEL  R=RESTORE  ESC=CLOSE';
@@ -4387,8 +4494,11 @@ const treeOpen=new Set(); let tree=null, treeSeen=false;
 const FICON='<svg class="fi" viewBox="0 0 8 7" aria-hidden="true"><path d="M0 1h3v1h5v5H0z M1 0h2v1H1z"/></svg>';
 /* folders: {f:{S:[{id,name}], X:[...]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders) */
 const Folders={
-  d:{f:{S:[],X:[]}, in:{}},
-  async load(){ let d=null; try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; return this.d; },
+  d:{f:{S:[],X:[]}, in:{}, names:{}}, ok:false,
+  async load(){ let d=null; try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.ok=uid||true; return this.d; },
+  /* scratch pages renamed by hand: {pageKey: name}; without one, a scratch is named by its first line */
+  named(k){ return (this.d.names||{})[k]||''; },
+  async setName(k,v){ await this.load(); if (v) this.d.names[k]=String(v).slice(0,80); else delete this.d.names[k]; await this.save(); },
   async save(){ const t=JSON.stringify(this.d); await cachePut('zfolders', t, Date.now(), 'edit'); try { const ts=await cloudPut('zfolders', t); if (ts) cacheFlag('zfolders', {p:0, s:ts}); } catch(e){} },
   list(c){ return this.d.f[c].slice().sort((a,b)=>a.name.localeCompare(b.name)); },
   of(k){ const id=this.d.in[k], c=isScratch(k)?'X':'S'; return id && this.d.f[c].some(f=>f.id===id) ? id : null; },
@@ -4531,7 +4641,8 @@ async function folderNameDone(ok){
   const r=tree.ren; tree.ren=null; $('cpr').textContent='C:\\FOURNAL>';
   const v=ki.value.trim().replace(/\s+/g,' ').slice(0,80); ki.value=''; renderKi();
   if (ok && r.kind==='folder' && v) Folders.rename(r.c, r.id, v);
-  if (ok && r.kind==='rename' && v) { const it=[...tree.shorts, ...tree.xs].find(x=>x[0]===r.key); const t=retitle(r.key===cur ? ta.value : it && it[1], v); if (it) it[1]=t; await saveDay(r.key, t); }
+  if (ok && r.kind==='rename' && v && isScratch(r.key)) { await Folders.setName(r.key, v); if (r.key===cur) showDay(); }
+  else if (ok && r.kind==='rename' && v) { const it=[...tree.shorts, ...tree.xs].find(x=>x[0]===r.key); const t=retitle(r.key===cur ? ta.value : it && it[1], v); if (it) it[1]=t; await saveDay(r.key, t); }
   if (ok && r.kind==='page') { /* made right here in the tree; into the folder you are on, if any */
     const k = r.c==='S' ? newShortKey() : Scratch.newKey(v);
     const t='# '+(v || (r.c==='S' ? 'Short '+hm(Date.now()) : Scratch.name(k,'')))+'\n\n';
@@ -4557,7 +4668,7 @@ function treeKey(e){
   else if (e.key==='Delete' && r.fold) removeFolder(r.fold.c, r.fold.id);
   else if (e.key==='Delete' && !r.f && !r.act) deletePages([r.id], r.text!=null ? [r.text] : null);
   else if (e.key==='F2' && r.fold) folderName(r.fold.c, r.fold.id, r.name);
-  else if (e.key==='F2' && r.drag) askName({kind:'rename', key:r.id}, titleOf(r.text), 'NAME>');
+  else if (e.key==='F2' && r.drag) askName({kind:'rename', key:r.id}, isScratch(r.id) ? Scratch.name(r.id, r.text) : titleOf(r.text), 'NAME>');
   else if (e.key==='ArrowRight') { if (r.f && !treeOpen.has(r.id)) treeAct(i,'in'); else if (r.f) go(i+1); else return false; }
   else if (e.key==='ArrowLeft') { if (r.f && treeOpen.has(r.id)) { treeOpen.delete(r.id); drawTree(); } else if (r.up) { tree.sel=r.up; drawTree(); } }
   else return false;
@@ -4598,7 +4709,7 @@ out.addEventListener('click', e=>{
   if (e.target.closest('.del') && !r.f && !r.act && !(lastClick.id===r.id && Date.now()-lastClick.t<450)) { tree.moving=null; return deletePages([r.id], r.text!=null ? [r.text] : null); }
   if (e.target.closest('.rm') && r.fold) return removeFolder(r.fold.c, r.fold.id);
   if (e.target.closest('.ren') && r.fold) return folderName(r.fold.c, r.fold.id, r.name);
-  if (e.target.closest('.ren') && r.drag) { tree.moving=null; drawTree(); return askName({kind:'rename', key:r.id}, titleOf(r.text) || (isScratch(r.id)?Scratch.name(r.id,''):''), 'NAME>'); }
+  if (e.target.closest('.ren') && r.drag) { tree.moving=null; drawTree(); return askName({kind:'rename', key:r.id}, isScratch(r.id) ? Scratch.name(r.id, r.text) : titleOf(r.text), 'NAME>'); }
   if (!r.f && !r.act && !matchMedia('(pointer:coarse)').matches) { /* on a computer: click selects, double-click opens */
     const two = lastClick.id===r.id && Date.now()-lastClick.t<450; lastClick={id:r.id, t:Date.now()};
     if (!two) { tree.sel=r.id; return drawTree(); }
@@ -5318,6 +5429,8 @@ const CFG_ITEMS=[
   ok:v=>v==='LINE'||v==='_'||v==='UNDERSCORE' ? 'LINE' : v==='BLOCK' ? v : null, set:v=>applyCursor(v, true)},
  {k:'FOCUS', d:'Focus: your line stays mid-screen', vals:'ON or OFF',
   now:()=>focusOn?'ON':'OFF', ok:onOff, set:v=>applyFocus(v==='ON')},
+ {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
+  now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
  {k:'SOUND', d:'Typewriter clicks', vals:'ON or OFF',
   now:()=>soundOn?'ON':'OFF', ok:onOff, set:v=>applySound(v==='ON')},
  {k:'SAVER', d:'Lock screen saver', vals:'BIRDS STARS LOGO or OFF',
@@ -5335,7 +5448,7 @@ const CFG_ITEMS=[
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
+const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -6007,6 +6120,7 @@ const Menu=(()=>{
       {t:'History of this page', k:'HISTORY', act:cmd('HISTORY')},
       '-',
       {t:'Focus mode', on:()=>focusOn, act:quiet(()=>applyFocus(!focusOn), ()=>'FOCUS '+(focusOn?'ON':'OFF'))},
+      {t:'Line numbers', on:()=>lnumOn, act:quiet(()=>applyLnum(!lnumOn), ()=>'LINE NUMBERS '+(lnumOn?'ON':'OFF'))},
       {t:'Typewriter sound', on:()=>soundOn, act:quiet(()=>{ applySound(!soundOn); if (soundOn) click(true); }, ()=>'SOUND '+(soundOn?'ON':'OFF'))},
       {t:'Text size', sub:[
         {t:'Bigger', act:size(1)},
