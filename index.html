@@ -377,6 +377,17 @@ html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--m
 #shb,#shp{display:none}
 html.modern #who[hidden]+#day{margin-left:auto}
 /* the L box: left of the date or the scratch name; a line through it when the page is locked */
+/* the star, left of the L box: click to star the page (Starred on the left strip lists them) */
+#stb[hidden]{display:none}
+#stb{display:inline-flex;align-items:center;flex:none;margin-left:auto;margin-right:.2ch;color:inherit;opacity:.55;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#who:not([hidden])+#stb{margin-left:0}
+#stb:not([hidden])+#lkb{margin-left:0}
+#stb svg{width:1.05em;height:1.05em;display:block;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}
+#stb.on{opacity:1} #stb.on svg{fill:currentColor}
+#stb:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
+html.modern #stb{color:var(--dim);opacity:1;padding:.18em;border-radius:4px}
+html.modern #stb.on{color:#d0b060}
+@media (hover:hover){#stb:hover{opacity:1} html.modern #stb:hover{color:#e2e2e2;background:#3e4245} html.modern #stb.on:hover{color:#e0c070}}
 #lkb[hidden]{display:none}
 #lkb{display:inline-flex;align-items:center;flex:none;margin-left:auto;margin-right:.2ch;color:inherit;opacity:.55;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #who:not([hidden])+#lkb{margin-left:0}
@@ -443,12 +454,99 @@ html.modern #shp .gear svg{width:1.1em;height:1.1em}
 html.modern #shp .gear.on{color:#fff}
 @media (hover:hover){html.modern #shp .gear:hover{background:#4b4f52;color:#fff}}
 html.modern #shp .busy{opacity:.55;pointer-events:none}
+/* SCRATCH SIDE STRIP AND TABS (Side module, MODERN only, on scratch pages): a thin strip down
+   the left edge with "Scratch" (folder tree) and "Starred" written sideways; either opens a
+   panel that pushes the text right (over it on a phone), its width dragged at its right edge.
+   Tabs across the top for the scratch pages you have open. Quiet greys, no orange here:
+   tabs are lighter, the one you are on is as dark as the page it joins. */
+#xtabs,#xside{display:none}
+html.xon:not(.homeon):not(.histon) #xside{display:flex}
+html.xon:not(.homeon):not(.histon) #xtabs{display:flex}
+html.xon:not(.homeon):not(.histon) .top{margin-bottom:0}
+html.xon:not(.homeon):not(.histon) .page{width:auto;margin-left:var(--xml,0px)}
+html.xon:not(.homeon):not(.histon) #out{width:calc(100vw - max(14px,2.5vw) - var(--xml,0px))}
+html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) - var(--xml,0px))}
+#xside{position:absolute;left:0;top:var(--xt,3em);bottom:var(--xb,2em);z-index:30;font-family:var(--font);-webkit-tap-highlight-color:transparent}
+#xside button,#xtabs button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer}
+#xside svg,#xtabs svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#xstrip{width:var(--xs,28px);flex:none;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:.35em 0;background:#2e3032;border-right:1px solid #393c3f}
+#xstrip button{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;gap:.6em;width:calc(var(--xs,28px) - 6px);box-sizing:border-box;padding:.8em 0;border-radius:5px;font-size:.78em;letter-spacing:.03em;color:#9da1a4;user-select:none;-webkit-user-select:none}
+#xstrip button svg{transform:rotate(180deg);width:1.2em;height:1.2em}
+#xstrip button.on{background:#45494c;color:#ececec}
+@media (hover:hover){#xstrip button:not(.on):hover{background:#393c3f;color:#d6d8da}}
+#xstrip button:focus-visible{outline:1px solid #8c8f91;outline-offset:-1px}
+#xstrip .star.on svg{color:#d0b060}
+#xpanel{position:relative;width:var(--xpw,260px);flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:#303234;border-right:1px solid #393c3f}
+#xpanel[hidden]{display:none}
+#xpin{flex:1;display:flex;flex-direction:column;min-height:0}
+#xside .xph{display:flex;align-items:center;justify-content:space-between;gap:1ch;padding:.3em .5ch .3em 1.1ch;font-size:.8em;color:#a9adb0;border-bottom:1px solid #393c3f;flex:none;white-space:nowrap}
+#xside .xpt{font-weight:600;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+#xside .xpa{display:flex;gap:.2ch;flex:none}
+#xside .xpa button{display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:4px;color:#8c8f91}
+#xside .xpa svg{width:1.15em;height:1.15em}
+@media (hover:hover){#xside .xpa button:hover{background:#3e4245;color:#d6d8da}}
+#xside .xpb{flex:1;overflow:auto;padding:.35em .5ch .9em;font-size:.84em;line-height:1.25;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#xside .xr{display:flex;align-items:center;gap:.6ch;width:100%;box-sizing:border-box;padding:.24em .6ch;border-radius:5px;white-space:nowrap;overflow:hidden;color:#c4c7c9;text-align:left;outline:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#xside .xr .ic{color:#7d8184}
+#xside .xr .fo{color:#a3acb5}
+#xside .xr .ch{font-size:.8em;color:#7d8184;transition:transform .15s}
+#xside .xf.open>.xr .ch{transform:rotate(90deg)}
+#xside .xr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#xside .xr .ct{flex:none;padding:0 .8ch;border-radius:99px;background:#3c3f42;color:#8c8f91;font-size:.8em}
+#xside .xr .dt{flex:none;color:#6f7376;font-size:.82em}
+#xside .xr .mk{flex:none;display:inline-flex;color:#8c8f91}
+#xside .xr .mk.s{color:#d0b060}
+#xside .xr.xc{background:#45494c;color:#f0f0f0}
+#xside .xr.xc .ic{color:#b9bcbf}
+@media (hover:hover){#xside .xr:not(.xc):hover{background:#393c3f;color:#e2e2e2}}
+#xside .xr:focus-visible{box-shadow:inset 0 0 0 1px #8c8f91}
+#xside .xr.add{color:#7d8184;margin-top:.15em}
+#xside .xk{margin-left:1.05em;padding-left:.3em;border-left:1px solid #3c3f42}
+#xside .xf:not(.open)>.xk{display:none}
+#xside .xnone{padding:.35em .6ch;color:#6f7376;font-size:.92em;white-space:normal}
+#xside .xr.held{background:#45494c}
+#xside .xr.dragging{opacity:.4}
+#xside .xr.dropin{background:#4a4f53;box-shadow:inset 0 0 0 1px #9da1a4}
+#xside .xin{flex:1;min-width:0;font:inherit;color:#e8e8e8;background:#2b2b2b;border:1px solid #6d7174;border-radius:4px;padding:0 .5ch;outline:none}
+.xghost{position:fixed;z-index:70;pointer-events:none;opacity:.92;display:flex;align-items:center;gap:.6ch;box-sizing:border-box;padding:.24em .8ch;white-space:nowrap;overflow:hidden;background:#45494c;color:#ececec;border-radius:5px;box-shadow:0 6px 18px rgba(0,0,0,.4);font:.84em/1.25 var(--font)}
+.xghost svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.xghost .nm{overflow:hidden;text-overflow:ellipsis}
+.xghost .mk,.xghost .dt{display:none}
+.xdl{position:fixed;z-index:70;height:2px;background:#9da1a4;border-radius:1px;pointer-events:none;display:none}
+html.xdrag,html.xdrag *{cursor:grabbing!important}
+html.xsize,html.xsize *{cursor:col-resize!important;user-select:none!important}
+#xgrip{position:absolute;top:0;bottom:0;right:-4px;width:7px;cursor:col-resize;z-index:2;touch-action:none}
+#xgrip:hover,html.xsize #xgrip{background:linear-gradient(to right,transparent 3px,#6d7174 3px 5px,transparent 5px)}
+/* the tabs */
+#xtabs{align-items:flex-end;margin:0 calc(-1 * max(14px,2.5vw)) .5em var(--xtl,0px);background:#2e3032;border-bottom:1px solid #393c3f;font-size:.8em;font-family:var(--font);flex:none;min-width:0;user-select:none;-webkit-user-select:none}
+#xtabs .xtl{position:relative;display:flex;align-items:flex-end;gap:2px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:.35em .6ch 0}
+#xtabs .xtl::-webkit-scrollbar{display:none}
+#xtabs .xt{position:relative;display:flex;align-items:center;gap:.4ch;flex:none;min-width:7ch;max-width:26ch;box-sizing:border-box;padding:.36em .45ch .36em 1.2ch;margin-bottom:-1px;border:1px solid transparent;border-bottom:0;border-radius:7px 7px 0 0;background:#3a3d40;color:#a3a7aa;cursor:pointer;white-space:nowrap}
+#xtabs .xt .xtn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+#xtabs .xt .xti{display:inline-flex;color:#8c8f91;margin-right:.2ch}
+#xtabs .xt .xti.s{color:#d0b060}
+#xtabs .xt .xtx{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:4px;color:#8c8f91;visibility:hidden;flex:none}
+#xtabs .xt .xtx svg{width:.8em;height:.8em;stroke-width:2}
+#xtabs .xt.act{background:var(--bg);color:#ececec;border-color:#393c3f;box-shadow:inset 0 2px 0 #8c8f91;padding-bottom:calc(.36em + 1px)}
+#xtabs .xt.act .xtx,#xtabs .xt:hover .xtx,#xtabs .xt:focus-visible .xtx{visibility:visible}
+@media (hover:hover){#xtabs .xt:not(.act):hover{background:#424548;color:#d6d8da} #xtabs .xtx:hover{background:#505457;color:#f0f0f0}}
+#xtabs .xt:focus-visible{outline:1px solid #8c8f91;outline-offset:-2px}
+#xtabs .xtm{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:center;width:2em;height:1.8em;margin:0 .5ch;border-radius:4px;color:#8c8f91}
+#xtabs:not(.ovf) .xtm{display:none}
+@media (hover:hover){#xtabs .xtm:hover{background:#3e4245;color:#e2e2e2}}
+@media (max-width:699px){
+  #xstrip button{font-size:.72em;padding:.7em 0}
+  #xpanel{position:absolute;left:var(--xs,22px);top:0;bottom:0;width:min(82vw,var(--xpw,300px));z-index:31;box-shadow:8px 0 22px rgba(0,0,0,.45)}
+  #xgrip{display:none}
+  #xtabs .xt{max-width:18ch;min-width:5ch}
+  #xtabs .xt:not(.act) .xtx{display:none}
+}
 /* HOME: the screen after unlocking (Home module): three tiles side by side, each
    with its tree of pages under it.
    Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
 #home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
 #home[hidden]{display:none} #home:focus{outline:none}
-html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who,html.homeon #lkb,html.homeon #shb,html.homeon #shp{display:none!important}
+html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who,html.homeon #stb,html.homeon #lkb,html.homeon #shb,html.homeon #shp{display:none!important}
 /* the greeting at the top right of the home screen; the name in the accent */
 #hi{display:none} html.homeon #hi{display:inline;margin-left:auto;min-width:0;text-overflow:ellipsis}
 html.modern.homeon #hi{color:#a9adb0} #hi b{font-weight:normal;color:var(--num,var(--hi))}
@@ -585,8 +683,10 @@ html:not(.modern) #home .hr{border-radius:0}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="hi"></span></div>
+  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="hi"></span></div>
   <div id="shp" role="dialog" aria-label="Share" tabindex="-1" hidden></div>
+  <div id="xtabs" role="tablist" aria-label="Open scratch pages"></div>
+  <div id="xside"><div id="xstrip" role="toolbar" aria-orientation="vertical" aria-label="Side panels"></div><div id="xpanel" hidden><div id="xpin"></div><div id="xgrip" role="separator" aria-orientation="vertical" aria-label="Panel width" tabindex="-1"></div></div></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
@@ -658,6 +758,7 @@ function applyTheme(t, keep){
   applyColor(c);
   const m=document.querySelector('meta[name=theme-color]'); if (m) m.content = t==='MODERN' ? '#2b2b2b' : '#000000';
   if (typeof picKey!=='undefined') { picKey=''; try{ picFit(); repaint(); }catch(e){} }
+  try{ Side.sync(); }catch(e){}
 }
 const themeNow=()=>{ try{ return localStorage.getItem('fournal:theme')==='DOS'?'DOS':'MODERN'; }catch(e){ return 'MODERN'; } }; /* MODERN unless DOS was chosen */
 function applyColor(n){
@@ -994,7 +1095,7 @@ async function migrateRun(m){
   if (n) toast((n===1 ? 'Your short is now a scratch page' : 'Your '+n+' shorts are now scratch pages')+', in the Shorts folder under Scratch.', 10);
 }
 async function list(){
-  return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t), STAR_RX.test(t)]);
+  return (await allEntries()).map(([k,t])=>[k, words(t), titleOf(t), Stars.has(k,t)]);
 }
 /* first login with encryption: lock up anything still stored as plain text,
    and move entries written before logins existed (local mode) into the account */
@@ -1179,7 +1280,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -1421,6 +1522,7 @@ const Locks={
     if (k===cur) { lockK=null; lockApply(); }
     await Folders.save();
     Share.lockPush(k).catch(()=>{});
+    try { Side.changed(); } catch(e){}
   },
 };
 /* the open page is locked: by you, or (a page shared with you) by its owner */
@@ -1481,6 +1583,58 @@ async function lockToggle(k, on){
   b.addEventListener('click', async()=>{ if (b.classList.contains('ro')) return lockSay(); if (mode==='hist' || mode==='cfg') return; if (mode==='cmd') closeCmd(); await lockToggle(cur); if (mode==='edit') ta.focus(); });
   b.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); b.click(); } });
 }
+/* ---------- starred pages ----------
+   The star left of the L box (or STAR, File > Star page, a right-click) stars the page;
+   Starred, at the bottom of the strip on the left of a scratch page, lists them, and so does
+   STARS. Stars ride with the folders (zfolders: star {pageKey: time}), encrypted, so they
+   follow you to your devices and never touch the text, which is why a locked page can be
+   starred too. Days starred the old way, with a #star tag in the text, still count. */
+const Stars={
+  has(k, t){
+    if (!k || isShared(k) || isMeta(k)) return false;
+    try { if (Folders.d.star && Folders.d.star[k]) return true; } catch(e){}
+    if (isScratch(k)) return false;
+    const tx = t!=null ? t : k===cur ? ta.value : null;
+    return tx!=null && STAR_RX.test(tx);
+  },
+  at(k){ try { return (Folders.d.star||{})[k]||0; } catch(e){ return 0; } },
+  async set(k, on){
+    if (k===cur) await flush();
+    await Folders.load(); const d=Folders.d; d.star=d.star||{};
+    if (on) d.star[k]=Date.now(); else delete d.star[k];
+    if (!Object.keys(d.star).length) delete d.star;
+    await Folders.save();
+    /* a day starred the old way: take its #star tag out too (not on a locked page) */
+    if (!on && !isScratch(k) && !Locks.has(k)) {
+      const t = k===cur ? ta.value : ((await getEntry(k).catch(()=>null))||{}).text||'';
+      if (STAR_RX.test(t)) { const v=t.replace(/[ \t]*(^|\s)#star(?![\p{L}\p{N}_-])/giu,'$1').replace(/\n+$/,'\n').replace(/^\n$/,''); if (k===cur) { setText(v); await flush(); } else await saveDay(k, v); }
+    }
+    starBtn(); try { Side.changed(); } catch(e){}
+  },
+};
+const STAR_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.7l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.5l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>';
+function starBtn(){
+  const b=$('stb'); if (!b) return;
+  const k=cur; if (!k || isShared(k)) { b.hidden=true; return; }
+  b.hidden=false; const on=Stars.has(k), st=on?'1':'0';
+  if (b.dataset.st===st) return; b.dataset.st=st;
+  if (!b.firstChild) b.innerHTML=STAR_SVG;
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  const t = on ? 'Starred. Click to take the star off.' : 'Star this page: Starred, on the left of a scratch page, lists them.';
+  b.title=t; b.setAttribute('aria-label', t);
+}
+async function starToggle(k, on){
+  k=k||cur; if (!k || isShared(k)) return;
+  if (on==null) on=!Stars.has(k);
+  await Stars.set(k, on);
+  status(on ? 'STARRED' : 'STAR REMOVED');
+  try { if (Home.on) Home.redraw(); else if (treeOn()) await showTree(); } catch(e){}
+}
+{ const b=$('stb');
+  b.addEventListener('mousedown', e=>e.preventDefault());
+  b.addEventListener('click', async()=>{ if (mode==='hist' || mode==='cfg') return; if (mode==='cmd') closeCmd(); await starToggle(cur); if (mode==='edit') ta.focus(); });
+  b.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); b.click(); } });
+}
 /* anything that slips past the read-only editor is put back */
 ta.addEventListener('input', e=>{
   if (lockK!==cur || lockTx==null || ta.value===lockTx) return;
@@ -1519,6 +1673,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [44,'scratch side panel, tabs and stars', ['On a scratch page, a thin strip runs down the left edge. Scratch opens your','scratch folders as a tree beside the text (drag its edge to size it; click Scratch','again to fold it away): click a page to open it, drag pages into folders, and','right-click to rename, move, star, lock or delete. Starred, at the bottom, lists the','pages you starred with the star left of the L box. Tabs across the top keep the','scratch pages you have open: x closes one, right-click closes others or the rest.']],
  [43,'locked pages', ['Click the L box at the top, left of the date or the scratch name, to lock the page:','a line goes through it, and nothing can be typed, pasted, restored, renamed or','deleted until you click it again. Links that let people edit the page show it','read only (view links still work). Also LOCKDOC and UNLOCKDOC, /lockdoc, File >','Lock page, or right-click a page on the home screen or in DIR.']],
  [42,'a Share button', ['MODERN has a Share button at the top right, next to the date or the scratch name.','A closed lock means only you can open the page; an open lock means it is shared.','Click it for a small panel: who can open it, the link and how long it works,','the people on a Collaborate page, and settings. Typing SHARE still works.']],
  [41,'a name, and a hello', ['A new account now starts with "What should we call you?", then the email and','password. That name greets you at the top right of the home screen (a different','hello each time, some by the time of day), and it is the name on your changes in','HISTORY and on pages you write with others. Already have a journal? The home','screen asks once; NAME or CONFIG changes it any time. It syncs sealed with your key.']],
@@ -2042,7 +2197,8 @@ async function printPage(k){ await flush(); printFill(k); ta.focus(); setTimeout
 addEventListener('beforeprint', ()=>printFill(cur));
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
-  if (!cur) return; try { shareBtn(); lockBtn(); } catch(e){}
+  if (!cur) return; try { shareBtn(); lockBtn(); starBtn(); } catch(e){}
+  try { Side.sync(); } catch(e){}
   if (isShared(cur)) { $('day').textContent=Share.L && Share.L.k===cur ? Share.head() : 'SHARED'; return; }
   if (isScratch(cur)) { xHead(); return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
@@ -4966,8 +5122,8 @@ function drawTree(){
   };
   const sub=k=>{ try { return Share.lastLine(k); } catch(e){ return null; } };
   const lkm=k=>Locks.has(k) ? [['  [L]',1]] : [];
-  const dayLeaf=([k,t])=>({id:k, sub:sub(k), text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(STAR_RX.test(t)?'* ':''),0], label(t), ...lkm(k)]});
-  const xLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[mark(k)+Scratch.name(k,t),0], ...lkm(k)]});
+  const dayLeaf=([k,t])=>({id:k, sub:sub(k), text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(Stars.has(k,t)?'* ':''),0], label(t), ...lkm(k)]});
+  const xLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[mark(k)+(Stars.has(k,t)?'* ':'')+Scratch.name(k,t),0], ...lkm(k)]});
   const withFolders=(c,list,loose,leafF)=>{
     const fs=Folders.list(c).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(leafF), {fold:{c, id:f.id}}));
     return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'page', parts:[['[+] new scratch',1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
@@ -5455,7 +5611,7 @@ const HELP=['FOURNAL HELP','',
  '                   (MOOD 2025 another year, MOOD calm the days you felt calm)',
  '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
  '  THEN             What you wrote on this date in past months and years',
- '  STAR / STARS     Star this day / list starred days (UNSTAR removes)',
+ '  STAR / STARS     Star this page / list starred pages (UNSTAR removes)',
  '  FOCUS            Keep your line in the middle, dim the rest',
  '  WIDTH 60         Narrower text column (WIDTH AUTO for full)',
  '  SOUND ON         Typewriter clicks (SOUND OFF)',
@@ -6043,7 +6199,7 @@ async function run(v){
 async function runCmd(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
-  if ((c==='STAR'||c==='UNSTAR'||c==='KEEP') && lockedHere()) return showW(['This page is locked, so it stays as it is. UNLOCKDOC (or the L box at the top) unlocks it.']);
+  if (c==='KEEP' && lockedHere()) return showW(['This page is locked, so it stays as it is. UNLOCKDOC (or the L box at the top) unlocks it.']);
   if ((c==='FIND'||c==='SEARCH') && /^mood:\S+$/i.test(a)) return moodScreen(a.slice(5));
   if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1), 1);
   if (c==='WHATSNEW'||c==='NEWS'||c==='NEW?') {
@@ -6314,12 +6470,24 @@ async function runCmd(v){
     return show(L);
   }
   if (c==='STAR'||c==='UNSTAR'){
-    const v0=ta.value, has=STAR_RX.test(v0);
-    if (c==='UNSTAR' || has) { if (!has) return show(['This day is not starred.']); setText(v0.replace(/[ \t]*(^|\s)#star(?![\p{L}\p{N}_-])/giu,'$1').replace(/\n+$/,'\n').replace(/^\n$/,'')); await flush(); return show(['Star removed from '+cur+'.']); }
-    setText(v0.replace(/\s*$/,'') + (v0.trim() ? '\n\n' : '') + '#star'); await flush();
-    return show(['Starred '+cur+'. It shows with * in DIR; STARS lists every starred day.','(The star is a #star tag at the end of the entry, so it stays encrypted.)']);
+    if (!cur || isShared(cur)) return show(['Open one of your pages first.']);
+    const has=Stars.has(cur), what=pageWhat(cur, ta.value);
+    if (c==='UNSTAR' && !has) return show([cap(what)+' is not starred.']);
+    if (c==='STAR' && has) return show([cap(what)+' is already starred. UNSTAR takes the star off.']);
+    await Stars.set(cur, c==='STAR');
+    return show(c==='STAR' ? ['Starred '+what+'.', '', 'STARS lists every starred page, and so does Starred at the bottom of the strip', 'on the left of a scratch page. The star at the top (left of the L box) takes it off.'] : ['Star taken off '+what+'.']);
   }
-  if (c==='STARS') return run('FIND #star');
+  if (c==='STARS'||c==='STARRED'){
+    show(['Reading...']);
+    const [all]=await Promise.all([loadItems(), Folders.load()]);
+    const rows=all.filter(([k,t])=>Stars.has(k,t)).sort((a,b)=>(Stars.at(b[0])-Stars.at(a[0])) || (kDate(a[0])<kDate(b[0])?1:-1));
+    lastDir=rows.map(x=>x[0]);
+    if (!rows.length) return show([' Starred pages','',' None yet. STAR (or the star at the top, left of the L box) stars the page you are on.']);
+    const L=[' Starred pages',''];
+    rows.forEach(([k,t],i)=>L.push(String(i+1).padStart(3)+'  '+(isScratch(k) ? 'scratch     '+Scratch.name(k,t) : k+'  '+(titleOf(t)||firstLine(t)||'')).slice(0, screenCols()-6)));
+    L.push('', ' Type OPEN and a number to open one. UNSTAR there takes its star off.');
+    return show(L);
+  }
   if (c==='FOCUS'){
     const v=a.toUpperCase(); applyFocus(v==='OFF' ? false : v==='ON' ? true : !focusOn); repaint();
     return show(['Focus mode '+(focusOn?'on: the line you are on stays in the middle and other paragraphs dim.':'off.'),'Type FOCUS again to switch.']);
@@ -6498,6 +6666,7 @@ const Menu=(()=>{
       {t:'Print…', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
       {t:'Share and collaborate…', doc:1, act:()=>sharePop()},
       {t:'Lock page', doc:1, k:'LOCKDOC', on:()=>Locks.has(cur), act:()=>{ leave(); if (!isShared(cur)) lockToggle(cur); }},
+      {t:'Star page', doc:1, k:'STAR', on:()=>Stars.has(cur), act:()=>{ leave(); if (!isShared(cur)) starToggle(cur); }},
       '-',
       {t:'Whole journal', sub:[
         {t:'Save a journal file…', act:cmd('FOURNAL_OUT')},
@@ -6546,6 +6715,8 @@ const Menu=(()=>{
       {t:'Calendar', k:'CAL', act:cmd('CAL')},
       {t:'Labels', k:'LABELS', act:cmd('LABELS')},
       {t:'History of this page', doc:1, k:'HISTORY', act:cmd('HISTORY')},
+      {t:'Starred pages', k:'STARS', act:()=>{ leave(); if (Side.on) { Side.setView('star'); ta.focus(); } else { openCmd(); return run('STARS'); } }},
+      {t:'Scratch side panel', doc:1, on:()=>Side.view==='tree', act:()=>{ leave(); if (Side.on) Side.setView(Side.view==='tree' ? '' : 'tree'); else toast('The side panel is on scratch pages. File > New scratch page, or open one from home.', 6); ta.focus(); }},
       '-',
       {t:'Focus mode', on:()=>focusOn, act:quiet(()=>applyFocus(!focusOn), ()=>'FOCUS '+(focusOn?'ON':'OFF'))},
       {t:'Line numbers', on:()=>lnumOn, act:quiet(()=>applyLnum(!lnumOn), ()=>'LINE NUMBERS '+(lnumOn?'ON':'OFF'))},
@@ -6672,7 +6843,7 @@ const Menu=(()=>{
     const t=bar.parentNode, w=t.clientWidth; if (!w || (w===lastW && !force)) return; lastW=w; if (!force) close();
     const was=narrow; narrow=false; if (was) draw();
     /* on the home screen the greeting stands where the date was */
-    narrow = bar.scrollWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('hi').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    narrow = bar.scrollWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
   }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
   return {fit, close, items:M};
@@ -7283,7 +7454,7 @@ const Home=(()=>{
     for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
     const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
-  function hide(){ if (!on) return; on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} }
+  function hide(){ if (!on) return; on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} }
   async function tile(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
@@ -7403,9 +7574,9 @@ const Home=(()=>{
     toast('Deleted. UNDELETE brings it back for '+TRASH_DAYS+' days.', 6);
     if (was && !on) return show(); return refresh(false);
   }
-  async function delFolder(id, dir){
+  async function delFolder(id, dir, xs){
     const f=Folders.d.f.X.find(x=>x.id===id); if (!f) return;
-    const list=dir ? (tree && tree.xs)||[] : (data && data.X)||[], ks=list.map(x=>x[0]).filter(k=>Folders.of(k)===id);
+    const list=xs || (dir ? (tree && tree.xs)||[] : (data && data.X)||[]), ks=list.map(x=>x[0]).filter(k=>Folders.of(k)===id);
     let how=true;
     if (ks.length) {
       how=await askPop('Delete folder', [['Delete the folder "'+f.name+'"?'], ['It has '+nOf(ks.length,'page')+'. What should happen to '+(ks.length===1?'it':'them')+'?'],
@@ -7571,9 +7742,380 @@ const Home=(()=>{
   /* unlock: wait(true) before the settings arrive, then ready() once they have */
   const wait=()=>{ prefsIn=false; asking=false; typed=''; };
   const ready=()=>{ prefsIn=true; hello(); };
-  return {show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false)};
+  return {show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false), delPage, delFolder, duplicate};
 })();
 function homeOff(){ try { Home.hide(); } catch(e){} }
+/* ---------- the scratch side strip, its panels, and the tabs (MODERN, on scratch pages) ----------
+   Down the left edge, written sideways: "Scratch" (top) opens the folder tree of your scratch
+   pages, "Starred" (bottom) the pages you starred. The panel pushes the text right (on a
+   phone it lies over it), its right edge drags to any width, and the same strip button, or
+   the dash at its top, folds it away. In the tree: click opens, drag moves into folders and
+   up and down (the order home uses), right-click (hold on a phone) renames, moves, stars,
+   locks or deletes, F2 and Delete work on the row you are on.
+   Across the top, a tab for each scratch page you have open: click to switch, the x (or a
+   middle click) closes, right-click for close others / to the right / all. Long names are
+   cut short with ... and shown whole on hover. The tabs, the panel and its width are kept
+   per journal on this device (ls xtabs, xpanel, xpw, xshut). */
+const Side=(()=>{
+  const root=document.documentElement, side=$('xside'), strip=$('xstrip'), panel=$('xpanel'), pin=$('xpin'), grip=$('xgrip'), bar=$('xtabs');
+  const IC={
+    F:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+    S:'<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg>',
+    s:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6L12 17l-5.35 2.85 1-6L3.3 9.6l6-.9z"/></svg>',
+    P:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4M9.5 12.5h5M9.5 16h5"/></svg>',
+    J:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    C:'<svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg>',
+    N:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M12.25 10.5v7M8.75 14h7"/></svg>',
+    NF:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 10.5v6M9 13.5h6"/></svg>',
+    H:'<svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg>',
+    X:'<svg viewBox="0 0 16 16"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>',
+    D:'<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>',
+    L:'<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2.2" stroke-width="1.3"/><path d="M6 4.6v6.8h4.4" stroke-width="1.5"/></svg>',
+  };
+  strip.innerHTML='<button class="tree" data-p="tree" aria-pressed="false" title="Scratch pages and folders">'+IC.F+'<span>Scratch</span></button><button class="star" data-p="star" aria-pressed="false" title="Starred pages">'+IC.S+'<span>Starred</span></button>';
+  const E=s=>htm(String(s)).replace(/"/g,'&quot;');
+  const wide=()=>innerWidth>=700;
+  const clampW=w=>Math.round(Math.max(170, Math.min(w, Math.min(640, innerWidth*.55))));
+  let on=false, who=null, view='', pw=260, tabs=[], shut=new Set(), items=null, loading=false, lastCur=null, closedCur=null, tabsAt=null, lastTabs='', lastPanel='';
+  /* this journal's settings, read once it is open */
+  function state(){
+    const u=uid||'local'; if (who===u) return; who=u;
+    view=ls.get('xpanel')||''; pw=+ls.get('xpw')||260; tabs=(ls.get('xtabs')||[]).filter(k=>isScratch(k)); shut=new Set(ls.get('xshut')||[]); items=null; lastTabs=''; lastPanel='';
+  }
+  const saveTabs=()=>ls.set('xtabs', tabs.slice(0,60));
+  const live=k=>k===cur || (!!ls.get('e:'+k) && !Trash.gone(k));
+  const nameOf=(k,t)=>isScratch(k) ? Scratch.name(k, t) : longDate(k);
+  /* ---- where things sit: the strip below the menu bar, above the status line; the text after the panel ---- */
+  function layout(){
+    if (!on) return;
+    const ed=$('ed'), er=ed.getBoundingClientRect(), top=document.querySelector('#ed .bar.top'), st=$('st'), b=st.hidden ? $('cl') : st;
+    const pad=parseFloat(getComputedStyle(ed).paddingLeft)||14, S=wide() ? 28 : 22, P=view && wide() ? clampW(pw) : 0, L=S+P;
+    const set=(n,v)=>{ if (root.style.getPropertyValue(n)!==v) root.style.setProperty(n, v); };
+    set('--xs', S+'px'); set('--xpw', (wide() ? clampW(pw) : 300)+'px');
+    set('--xtl', (L-pad)+'px'); set('--xml', (Math.max(pad, L+14)-pad)+'px');
+    side.style.top=Math.round(top.getBoundingClientRect().bottom-er.top)+'px';
+    side.style.bottom=Math.round(er.bottom-b.getBoundingClientRect().top)+'px';
+  }
+  function relayout(){ layout(); try { repaint(); } catch(e){} }
+  /* ---- on or off: called whenever the page shown changes ---- */
+  function sync(){
+    const want=isModern() && !!cur && isScratch(cur) && !isShared(cur) && !$('ed').hidden;
+    if (want!==on) { on=want; root.classList.toggle('xon', on); if (!on) { Ctx.close(); return; } }
+    if (!on) return;
+    state();
+    if (closedCur && closedCur!==cur) closedCur=null;
+    if (!Home.on && cur!==closedCur && !tabs.includes(cur)) { const i=tabs.indexOf(lastCur); if (i>=0) tabs.splice(i+1, 0, cur); else tabs.push(cur); saveTabs(); }
+    if (cur!==lastCur) lastCur=cur;
+    drawStrip(); drawTabs(); drawPanel(); layout();
+  }
+  /* the pages (days and scratch) as last read, with the one you are on as it is now */
+  function all(){
+    const m=new Map((items||[]).filter(([k])=>!isShared(k) && !isMeta(k) && !isShort(k) && !Trash.gone(k)));
+    if (cur && !isShared(cur)) m.set(cur, ta.value);
+    return [...m];
+  }
+  const scratchList=()=>all().filter(([k,t])=>isScratch(k) && (String(t||'').trim() || k===cur));
+  async function reload(){
+    if (loading) return; loading=true;
+    try { const [a]=await Promise.all([loadItems(), Folders.load()]); items=a; } catch(e){ items=items||[]; }
+    loading=false; if (on) { drawTabs(); drawPanel(); }
+  }
+  /* ---- the strip ---- */
+  function drawStrip(){
+    for (const b of strip.querySelectorAll('button')) { const o=b.dataset.p===view; b.classList.toggle('on', o); b.setAttribute('aria-pressed', String(o)); }
+    panel.hidden=!view;
+  }
+  function setView(v){
+    view=v; ls.set('xpanel', v); if (v) reload();
+    drawStrip(); lastPanel=''; drawPanel(); relayout();
+  }
+  strip.addEventListener('mousedown', e=>e.preventDefault()); /* the cursor stays in the page */
+  strip.addEventListener('click', e=>{ const b=e.target.closest('[data-p]'); if (b) setView(view===b.dataset.p ? '' : b.dataset.p); });
+  /* ---- the panel ---- */
+  const mk=(k,t)=>(Stars.has(k,t) ? '<span class="mk s" title="Starred">'+IC.s+'</span>' : '')+(Locks.has(k) ? '<span class="mk" title="Locked">'+IC.L+'</span>' : '');
+  function pageRow(k, t, star){
+    const nm=nameOf(k,t), day=!isScratch(k);
+    let label=nm, dt='';
+    if (day) { const ti=titleOf(t)||firstLine(t); const d=kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,''); if (ti) { label=ti; dt=d; } else label=d; }
+    return '<button class="xr pg'+(k===cur?' xc':'')+'" data-k="'+E(k)+'" title="'+E(label+(dt?' ('+dt+')':''))+'"><span class="ic">'+(day?IC.J:IC.P)+'</span><span class="nm">'+E(label)+'</span>'+(dt?'<span class="dt">'+E(dt)+'</span>':'')+(star ? (Locks.has(k) ? '<span class="mk">'+IC.L+'</span>' : '') : mk(k,t))+'</button>';
+  }
+  const head=(title, btns)=>'<div class="xph"><span class="xpt">'+title+'</span><span class="xpa">'+btns+'<button data-x="hide" title="Hide this panel" aria-label="Hide this panel">'+IC.H+'</button></span></div>';
+  function treeHtml(){
+    const X=scratchList(), list=xOrder(X), fs=Folders.list('X');
+    const fold=f=>{ const kids=list.filter(([k])=>Folders.of(k)===f.id), o=!shut.has(f.id);
+      return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(f.name)+'"><span class="ch">'+IC.C+'</span><span class="fo">'+IC.F+'</span><span class="nm">'+E(f.name)+'</span><span class="ct">'+kids.length+'</span></button><div class="xk">'+(kids.length ? kids.map(([k,t])=>pageRow(k,t)).join('') : '<div class="xnone">empty</div>')+'</div></div>'; };
+    const loose=list.filter(([k])=>!Folders.of(k));
+    return head('Scratch', '<button data-x="page" title="New scratch page" aria-label="New scratch page">'+IC.N+'</button><button data-x="folder" title="New folder" aria-label="New folder">'+IC.NF+'</button>')
+      +'<div class="xpb" data-v="tree">'+(items===null && !X.length ? '<div class="xnone">Reading…</div>' : fs.map(fold).join('')+loose.map(([k,t])=>pageRow(k,t)).join('')+(X.length||fs.length ? '' : '<div class="xnone">No scratch pages yet.</div>'))+'</div>';
+  }
+  function starHtml(){
+    const rows=all().filter(([k,t])=>Stars.has(k,t)).sort((a,b)=>(Stars.at(b[0])-Stars.at(a[0])) || (kDate(a[0])<kDate(b[0])?1:-1));
+    return head('Starred', '')+'<div class="xpb" data-v="star">'+(rows.length ? rows.map(([k,t])=>pageRow(k,t,1)).join('') : items===null ? '<div class="xnone">Reading…</div>' : '<div class="xnone">No starred pages yet. The star at the top, left of the L box, stars the page you are on.</div>')+'</div>';
+  }
+  function drawPanel(){
+    if (!on || !view) return;
+    if (items===null) reload();
+    if (pin.querySelector('input.xin') || dg) return; /* renaming or dragging: leave it */
+    const h=view==='star' ? starHtml() : treeHtml(); if (h===lastPanel) return; lastPanel=h;
+    const ob=pin.querySelector('.xpb'), sc=ob ? ob.scrollTop : 0, fk=document.activeElement && pin.contains(document.activeElement) ? document.activeElement.dataset : null;
+    pin.innerHTML=h; const nb=pin.querySelector('.xpb'); if (nb) nb.scrollTop=sc;
+    if (fk) { const r=fk.k ? pin.querySelector('[data-k="'+CSS.escape(fk.k)+'"]') : fk.f ? pin.querySelector('[data-f="'+CSS.escape(fk.f)+'"]') : null; if (r) r.focus({preventScroll:true}); }
+  }
+  const redraw=()=>{ lastPanel=''; drawPanel(); lastTabs=''; drawTabs(); };
+  /* leave the command line, HISTORY or CONFIG, then open page k (or just go back into it) */
+  async function go(k, pre){
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    homeOff();
+    if (k===cur) { closedCur=null; sync(); ta.focus(); return; }
+    await openEntry(k, pre);
+  }
+  function openRow(k){ if (!wide()) setView(''); go(k); }
+  pin.addEventListener('mousedown', e=>{ if (e.target.closest('.xph button')) e.preventDefault(); });
+  pin.addEventListener('click', e=>{
+    if (eat) { eat=false; return; }
+    const x=e.target.closest('[data-x]');
+    if (x) { const a=x.dataset.x; if (a==='hide') return setView(''); if (a==='page') { if (!wide()) setView(''); return Scratch.start(); } if (a==='folder') return newFolder(); return; }
+    const f=e.target.closest('[data-f]'); if (f) return toggleFolder(f.dataset.f);
+    const p=e.target.closest('[data-k]'); if (p && !e.target.closest('input')) return openRow(p.dataset.k);
+  });
+  function toggleFolder(id, open){
+    if (open==null) open=shut.has(id);
+    if (open) shut.delete(id); else shut.add(id);
+    ls.set('xshut', [...shut]); lastPanel=''; drawPanel();
+  }
+  /* rename right in the row: ENTER keeps, ESC leaves it as it was */
+  function inlineName(row, val, save, blankOk){
+    if (!row) return;
+    const nm=row.querySelector('.nm'), i=document.createElement('input'); i.className='xin'; i.value=val; i.maxLength=80; i.spellcheck=false; i.setAttribute('aria-label','New name');
+    nm.replaceWith(i); row.querySelectorAll('.ct,.mk,.dt').forEach(x=>x.remove()); i.focus(); i.select();
+    let fin=false;
+    const end=async ok=>{ if (fin) return; fin=true; const v=i.value.trim().replace(/\s+/g,' ');
+      if (ok && v!==val && (v || blankOk)) { try { await save(v); } catch(e){} }
+      i.remove(); lastPanel=''; drawPanel(); drawTabs();
+      const sel=row.dataset.k ? '[data-k="'+CSS.escape(row.dataset.k)+'"]' : '[data-f="'+CSS.escape(row.dataset.f)+'"]', n=pin.querySelector(sel); if (n) n.focus({preventScroll:true}); };
+    i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') { e.preventDefault(); end(true); } else if (e.key==='Escape') { e.preventDefault(); end(false); } });
+    i.addEventListener('click', e=>e.stopPropagation());
+    i.addEventListener('blur', ()=>end(true));
+  }
+  const rowK=k=>pin.querySelector('[data-k="'+CSS.escape(k)+'"]'), rowF=id=>pin.querySelector('[data-f="'+CSS.escape(id)+'"]');
+  function renamePage(k){
+    if (Locks.has(k)) { toast('This page is locked, so its name stays. Unlock it first.', 6); return; }
+    if (view!=='tree') setView('tree');
+    const t=k===cur ? ta.value : '';
+    inlineName(rowK(k), Scratch.name(k,t), async v=>{ await Folders.setName(k, v); if (k===cur) showDay(); }, true);
+  }
+  function renameFolder(id){ const f=Folders.d.f.X.find(x=>x.id===id); if (f) inlineName(rowF(id), f.name, v=>Folders.rename('X', id, v)); }
+  async function newFolder(k){
+    if (view!=='tree') setView('tree');
+    await Folders.load(); const f=Folders.add('X'); if (k) Folders.move(k, f.id);
+    shut.delete(f.id); lastPanel=''; drawPanel(); renameFolder(f.id);
+  }
+  function moveTo(k, id){
+    Folders.move(k, id); if (id) shut.delete(id); lastPanel=''; drawPanel();
+    status(id ? 'MOVED TO '+(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase() : 'MOVED OUT OF ITS FOLDER');
+  }
+  const textOf=async k=>k===cur ? ta.value : ((all().find(x=>x[0]===k)||[])[1]) ?? (((await getEntry(k).catch(()=>null))||{}).text||'');
+  async function items4(o){
+    if (o.fid) return [
+      {t:'New page here', act:()=>{ const k=Scratch.newKey(); Folders.move(k, o.fid); shut.delete(o.fid); return go(k, {text:'', t:0}); }},
+      {t:'Rename…', k:'F2', act:()=>renameFolder(o.fid)},
+      '-',
+      {t:'Delete folder…', k:'Del', dng:1, act:async()=>{ await Home.delFolder(o.fid, false, scratchList()); items=null; reload(); }}];
+    const k=o.k, t=await textOf(k), x=isScratch(k), lk=Locks.has(k), st=Stars.has(k,t), has=!!String(t||'').trim();
+    const I=[{t:'Open', k:'Enter', act:()=>go(k)}];
+    if (x) { const fs=Folders.list('X'), inF=Folders.of(k);
+      I.push({t:'Rename…', k:'F2', dis:lk, act:()=>renamePage(k)},
+        {t:'Move to folder', sub:[...fs.map(f=>({t:f.name, on:()=>inF===f.id, dis:inF===f.id, act:()=>moveTo(k, f.id)})), ...(fs.length?['-']:[]),
+          {t:'No folder', on:()=>!inF, dis:!inF, act:()=>moveTo(k, null)}, {t:'New folder…', act:()=>newFolder(k)}]},
+        {t:'Duplicate', dis:!has, act:async()=>{ await Home.duplicate(k, t, false); items=null; reload(); }}); }
+    I.push('-',
+      {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
+      {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)});
+    if (x || has) I.push('-', {t:x ? 'Delete page…' : 'Delete entry…', k:'Del', dng:1, dis:lk, act:async()=>{ await Home.delPage(k, t, false); items=null; reload(); }});
+    return I;
+  }
+  async function rowMenu(o, x, y, keys){
+    const its=await items4(o), t=o.k ? await textOf(o.k) : '';
+    const title=matchMedia('(pointer:coarse)').matches ? (o.fid ? (Folders.d.f.X.find(f=>f.id===o.fid)||{name:''}).name : nameOf(o.k, t)) : '';
+    return Ctx.open(its, x, y, title, keys);
+  }
+  const oOf=r=>r.dataset.k ? {k:r.dataset.k} : {fid:r.dataset.f};
+  const rowAt=e=>{ const r=e.target.closest && e.target.closest('.xpb [data-k],.xpb [data-f]'); return r && !e.target.closest('input') ? r : null; };
+  /* keys in the panel: arrows move, left/right fold, F2 renames, Delete deletes, ESC back to the page */
+  pin.addEventListener('keydown', e=>{
+    const a=document.activeElement, r=a && a.matches && a.matches('.xr') ? a : null; if (!r) return;
+    const R=[...pin.querySelectorAll('.xpb .xr')].filter(x=>x.offsetParent), i=R.indexOf(r);
+    const stop=()=>{ e.preventDefault(); e.stopPropagation(); };
+    if (e.key==='ArrowDown'||e.key==='ArrowUp') { stop(); const n=R[i+(e.key==='ArrowDown'?1:-1)]; if (n) n.focus(); return; }
+    if (e.key==='ArrowRight'||e.key==='ArrowLeft') { stop(); const op=e.key==='ArrowRight';
+      if (r.dataset.f && op===shut.has(r.dataset.f)) return toggleFolder(r.dataset.f, op);
+      if (!op) { const up=r.closest('.xk'); if (up) up.previousElementSibling.focus(); } return; }
+    if (e.key==='Escape') { stop(); ta.focus(); return; }
+    if (e.key==='F2') { stop(); if (r.dataset.f) renameFolder(r.dataset.f); else if (isScratch(r.dataset.k)) renamePage(r.dataset.k); return; }
+    if (e.key==='Delete') { stop(); items4(oOf(r)).then(I=>{ const d=I.find(x=>x && x.k==='Del'); if (d && !d.dis) d.act(); }); return; }
+    if (e.key==='ContextMenu') { stop(); const b=r.getBoundingClientRect(); rowMenu(oOf(r), b.left+24, b.bottom, true); return; }
+    if (e.key==='Enter'||e.key===' ') e.stopPropagation();
+  });
+  pin.addEventListener('contextmenu', e=>{ const r=rowAt(e); if (!r) return; e.preventDefault(); if (pt!=='mouse' || dg) return; rowMenu(oOf(r), e.clientX, e.clientY); });
+  /* ---- dragging scratch pages in the tree (a mouse at once, a finger after holding still) ---- */
+  let pt='mouse', armed=null, dg=null, lp=0, lpAt=null, eat=false;
+  const canDrag=r=>!!(r && r.dataset.k && isScratch(r.dataset.k) && r.closest('.xpb[data-v="tree"]'));
+  pin.addEventListener('pointerdown', e=>{
+    pt=e.pointerType||'mouse'; eat=false; if (dg) return;
+    const r=rowAt(e); if (!r) return;
+    if (pt==='mouse') { if (e.button===0 && canDrag(r)) armed={r, x:e.clientX, y:e.clientY}; return; }
+    lpAt=[e.clientX, e.clientY]; clearTimeout(lp);
+    lp=setTimeout(()=>{ lpAt=null; eat=true; if (navigator.vibrate) navigator.vibrate(12); r.classList.add('held');
+      if (canDrag(r)) armed={r, x:e.clientX, y:e.clientY, touch:1};
+      else rowMenu(oOf(r), e.clientX, e.clientY).then(()=>r.classList.remove('held')); }, 500);
+  });
+  addEventListener('pointermove', e=>{
+    if (!on) return;
+    if (dg) { dg.x=e.clientX; dg.y=e.clientY; return dragShow(); }
+    if (lpAt && Math.hypot(e.clientX-lpAt[0], e.clientY-lpAt[1])>10) { clearTimeout(lp); lpAt=null; }
+    if (armed && Math.hypot(e.clientX-armed.x, e.clientY-armed.y)>5) dragStart(e);
+  }, true);
+  addEventListener('pointerup', e=>{
+    clearTimeout(lp); lpAt=null;
+    if (dg) return dragEnd(true);
+    const a=armed; armed=null;
+    if (a && a.touch) rowMenu(oOf(a.r), e.clientX, e.clientY).then(()=>a.r.classList.remove('held'));
+  }, true);
+  addEventListener('pointercancel', ()=>{ clearTimeout(lp); lpAt=null; if (dg) dragEnd(false); if (armed && armed.touch) armed.r.classList.remove('held'); armed=null; }, true);
+  pin.addEventListener('touchmove', e=>{ if ((armed && armed.touch) || dg) e.preventDefault(); }, {passive:false});
+  function dragStart(e){
+    const r=armed.r, b=r.getBoundingClientRect(), touch=!!armed.touch; armed=null; eat=true;
+    const g=r.cloneNode(true); g.className='xr xghost'; g.removeAttribute('data-k'); g.style.width=Math.min(b.width, 260)+'px';
+    const line=document.createElement('div'); line.className='xdl'; document.body.append(g, line);
+    dg={k:r.dataset.k, r, g, line, touch, x:e.clientX, y:e.clientY, drop:null, tick:setInterval(autoScroll, 16)};
+    r.classList.add('dragging'); r.classList.remove('held'); root.classList.add('xdrag'); dragShow();
+  }
+  const body=()=>pin.querySelector('.xpb');
+  function hit(x, y){
+    const pb=body(), h=document.elementFromPoint(x, y); if (!pb || !h || !pb.contains(h)) return null;
+    const f=h.closest('[data-f]'); if (f) return {fid:f.dataset.f, row:f};
+    const p=h.closest('[data-k]');
+    if (p) { if (p.dataset.k===dg.k) return {same:1}; const b=p.getBoundingClientRect(); return {k:p.dataset.k, row:p, after:y>b.top+b.height/2}; }
+    const hf=h.closest('.xf'); if (hf) { const fr=hf.querySelector(':scope>[data-f]'); return {fid:fr.dataset.f, row:fr}; }
+    return {end:1};
+  }
+  function lineAt(r, bottom){ const b=r.getBoundingClientRect(), l=dg.line.style; l.display='block'; l.left=(b.left+4)+'px'; l.width=Math.max(20, b.width-8)+'px'; l.top=((bottom ? b.bottom : b.top)-1)+'px'; }
+  function dragShow(){
+    const d=dg; if (!d) return;
+    const gw=d.g.offsetWidth, gh=d.g.offsetHeight; d.g.style.left=Math.max(4, Math.min(d.x+14, innerWidth-gw-4))+'px'; d.g.style.top=(d.touch ? d.y-gh-28 : d.y+14)+'px';
+    const p=hit(d.x, d.y); d.drop=p;
+    pin.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
+    if (!p || p.same) return;
+    if (p.fid) return p.row.classList.add('dropin');
+    if (p.k) return lineAt(p.row, p.after);
+    const loose=[...body().querySelectorAll(':scope>.xr[data-k]')].filter(x=>x!==d.r);
+    if (loose.length) lineAt(loose[loose.length-1], true);
+  }
+  function autoScroll(){
+    const pb=body(); if (!dg || !pb) return; const b=pb.getBoundingClientRect(), m=36, s=pb.scrollTop;
+    if (dg.y<b.top+m) pb.scrollTop-=Math.ceil((b.top+m-dg.y)/4); else if (dg.y>b.bottom-m) pb.scrollTop+=Math.ceil((dg.y-b.bottom+m)/4);
+    if (pb.scrollTop!==s) dragShow();
+  }
+  function dragEnd(ok){
+    const d=dg; dg=null; clearInterval(d.tick); d.g.remove(); d.line.remove(); d.r.classList.remove('dragging'); root.classList.remove('xdrag');
+    pin.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin'));
+    if (ok && d.drop && !d.drop.same) putPage(d.k, d.drop); else { lastPanel=''; drawPanel(); }
+  }
+  /* page k before or after a page (into that page's folder), into a folder (at its top), or loose at the end */
+  function putPage(k, d){
+    const rows=[...body().querySelectorAll('.xr[data-k]')];
+    const fOf=r=>{ const hf=r.parentNode.closest('.xf'); return hf ? hf.querySelector(':scope>[data-f]').dataset.f : null; };
+    const F=new Map(rows.map(r=>[r.dataset.k, fOf(r)])), seq=rows.map(r=>r.dataset.k).filter(x=>x!==k);
+    let fid=null, at=seq.length;
+    if (d.k) { fid=F.get(d.k); at=seq.indexOf(d.k)+(d.after?1:0); }
+    else if (d.fid) { fid=d.fid; const i=seq.findIndex(x=>F.get(x)===fid); at=i<0 ? 0 : i; }
+    seq.splice(at, 0, k);
+    const was=F.get(k)||null; Folders.d.order=seq; Folders.move(k, fid);
+    if (fid) shut.delete(fid);
+    lastPanel=''; drawPanel();
+    const fn=id=>(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase();
+    status(fid!==was ? (fid ? 'MOVED TO '+fn(fid) : 'MOVED OUT OF '+fn(was)) : 'MOVED');
+  }
+  /* ---- the panel's width: drag its right edge; a double click puts it back ---- */
+  grip.addEventListener('pointerdown', e=>{
+    if (e.button!==0) return; e.preventDefault(); grip.setPointerCapture(e.pointerId); root.classList.add('xsize');
+    const x0=e.clientX, w0=clampW(pw);
+    const mv=ev=>{ pw=clampW(w0+ev.clientX-x0); layout(); };
+    const up=()=>{ grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); root.classList.remove('xsize'); ls.set('xpw', pw); relayout(); };
+    grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  });
+  grip.addEventListener('dblclick', ()=>{ pw=260; ls.set('xpw', pw); relayout(); });
+  /* ---- tabs ---- */
+  function drawTabs(){
+    if (!on) return;
+    const kept=tabs.filter(live); if (kept.length!==tabs.length) { tabs=kept; saveTabs(); }
+    const T=tabs.map(k=>{ const t=k===cur ? ta.value : '', nm=Scratch.name(k, t), a=k===cur, st=Stars.has(k), lk=Locks.has(k);
+      return '<div class="xt'+(a?' act':'')+'" role="tab" tabindex="'+(a?0:-1)+'" aria-selected="'+a+'" data-k="'+E(k)+'" title="'+E(nm)+'">'+(st ? '<span class="xti s">'+IC.s+'</span>' : lk ? '<span class="xti">'+IC.L+'</span>' : '')+'<span class="xtn">'+E(nm)+'</span><button class="xtx" tabindex="-1" aria-label="Close '+E(nm)+'" title="Close">'+IC.X+'</button></div>'; }).join('');
+    const h='<div class="xtl">'+T+'</div><button class="xtm" title="All open tabs" aria-label="All open tabs">'+IC.D+'</button>';
+    if (h!==lastTabs) { const ol=bar.querySelector('.xtl'), sl=ol ? ol.scrollLeft : 0; lastTabs=h; bar.innerHTML=h; bar.querySelector('.xtl').scrollLeft=sl; }
+    const tl=bar.querySelector('.xtl'); bar.classList.toggle('ovf', tl.scrollWidth>tl.clientWidth+1);
+    if (tabsAt!==cur) { tabsAt=cur; const a=tl.querySelector('.xt.act'); if (a) { const l=a.offsetLeft, r=l+a.offsetWidth; if (l<tl.scrollLeft) tl.scrollLeft=l-8; else if (r>tl.scrollLeft+tl.clientWidth) tl.scrollLeft=r-tl.clientWidth+8; } }
+  }
+  /* close some tabs; if the page you are on is one, the next tab opens (right, else left), or home with none left */
+  async function closeTabs(ks, keep){
+    const was=tabs.slice(), out=new Set(ks); tabs=tabs.filter(k=>!out.has(k)); saveTabs();
+    if (!out.has(cur)) { lastTabs=''; drawTabs(); if (keep && keep!==cur) await go(keep); return; }
+    let next=keep && !out.has(keep) ? keep : null;
+    if (!next) { const i=was.indexOf(cur); next=was.slice(i+1).find(k=>!out.has(k)) || was.slice(0, i).reverse().find(k=>!out.has(k)) || null; }
+    if (next) return go(next);
+    closedCur=cur; lastTabs=''; drawTabs();
+    if (Home.enabled()) return Home.show();
+    return Scratch.end();
+  }
+  function tabMenu(k, x, y, keys){
+    const i=tabs.indexOf(k), right=tabs.slice(i+1), others=tabs.filter(x=>x!==k), st=Stars.has(k);
+    return Ctx.open([
+      {t:'Close', act:()=>closeTabs([k])},
+      {t:'Close other tabs', dis:!others.length, act:()=>closeTabs(others, k)},
+      {t:'Close tabs to the right', dis:!right.length, act:()=>closeTabs(right, right.includes(cur) ? k : null)},
+      {t:'Close all tabs', act:()=>closeTabs(tabs.slice())},
+      '-',
+      {t:'Rename…', dis:Locks.has(k), act:async()=>{ if (k!==cur) await go(k); xRename(); }},
+      {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
+      {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f && shut.has(f)) toggleFolder(f, true); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}],
+      x, y, matchMedia('(pointer:coarse)').matches ? Scratch.name(k, k===cur ? ta.value : '') : '', keys);
+  }
+  bar.addEventListener('mousedown', e=>{ if (e.button===1) e.preventDefault(); if (e.target.closest('.xtx,.xtm')) e.preventDefault(); });
+  bar.addEventListener('click', e=>{
+    if (tEat) { tEat=false; return; }
+    if (e.target.closest('.xtm')) { const b=e.target.closest('.xtm').getBoundingClientRect(); return Ctx.open(tabs.map(k=>({t:Scratch.name(k, k===cur ? ta.value : ''), on:()=>k===cur, act:()=>go(k)})), b.right-220, b.bottom+2); }
+    const t=e.target.closest('.xt'); if (!t) return;
+    if (e.target.closest('.xtx')) return closeTabs([t.dataset.k]);
+    go(t.dataset.k);
+  });
+  bar.addEventListener('auxclick', e=>{ const t=e.target.closest('.xt'); if (t && e.button===1) { e.preventDefault(); closeTabs([t.dataset.k]); } });
+  bar.addEventListener('dblclick', e=>{ const t=e.target.closest('.xt'); if (t && t.dataset.k===cur && !e.target.closest('.xtx')) xRename(); });
+  bar.addEventListener('contextmenu', e=>{ const t=e.target.closest('.xt'); e.preventDefault(); if (t && tPt==='mouse') tabMenu(t.dataset.k, e.clientX, e.clientY); });
+  bar.addEventListener('wheel', e=>{ const tl=e.target.closest('.xtl'); if (tl && Math.abs(e.deltaY)>Math.abs(e.deltaX)) { e.preventDefault(); tl.scrollLeft+=e.deltaY; } }, {passive:false});
+  bar.addEventListener('keydown', e=>{
+    const t=e.target.closest('.xt'); if (!t) return;
+    if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.stopPropagation(); go(t.dataset.k); }
+    else if (e.key==='Delete') { e.preventDefault(); e.stopPropagation(); closeTabs([t.dataset.k]); }
+    else if (e.key==='ArrowLeft'||e.key==='ArrowRight') { e.preventDefault(); e.stopPropagation(); const n=e.key==='ArrowLeft' ? t.previousElementSibling : t.nextElementSibling; if (n) n.focus(); }
+    else if (e.key==='ContextMenu') { e.preventDefault(); e.stopPropagation(); const b=t.getBoundingClientRect(); tabMenu(t.dataset.k, b.left, b.bottom, true); }
+    else if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); ta.focus(); }
+  });
+  /* a finger held on a tab opens its menu */
+  let tPt='mouse', tLp=0, tAt=null, tEat=false;
+  bar.addEventListener('pointerdown', e=>{ tPt=e.pointerType||'mouse'; tEat=false; if (tPt==='mouse') return; const t=e.target.closest('.xt'); if (!t) return; tAt=[e.clientX, e.clientY]; clearTimeout(tLp);
+    tLp=setTimeout(()=>{ tAt=null; tEat=true; if (navigator.vibrate) navigator.vibrate(12); tabMenu(t.dataset.k, e.clientX, e.clientY); }, 500); });
+  bar.addEventListener('pointermove', e=>{ if (tAt && Math.hypot(e.clientX-tAt[0], e.clientY-tAt[1])>10) { clearTimeout(tLp); tAt=null; } });
+  bar.addEventListener('pointerup', ()=>{ clearTimeout(tLp); tAt=null; });
+  bar.addEventListener('pointercancel', ()=>{ clearTimeout(tLp); tAt=null; });
+  addEventListener('resize', ()=>{ if (on) { layout(); lastTabs=''; drawTabs(); } });
+  /* a page renamed, starred, locked, moved or deleted somewhere else */
+  function changed(){ if (!on) return; redraw(); }
+  /* the open page's text changed (names never come from the text, so only a blank page filling in matters) */
+  ta.addEventListener('input', ()=>{ if (on && view==='tree' && !rowK(cur) && ta.value.trim()) { lastPanel=''; drawPanel(); } });
+  /* back on a page whose tab was closed (picked again on home): it gets its tab back */
+  ta.addEventListener('focus', ()=>{ if (on && closedCur && closedCur===cur && !Home.on) { closedCur=null; sync(); } });
+  return {sync, changed, reload:()=>{ items=null; if (on) reload(); }, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
+})();
 
 ki.focus();
 }
