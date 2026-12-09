@@ -382,8 +382,8 @@ html.modern #popf{display:flex;justify-content:flex-end;gap:1ch;padding:0 1.6ch 
 html.modern #popf span{padding:.2em 1.6ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0}
 html.modern #popf span.def{background:#365880;border-color:#365880;color:#fff}
 html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
-/* HOME: the screen after unlocking (Home module): tiles down the left and one page
-   browser on the right (Faraz picked this over tiles in a row with a tree under each).
+/* HOME: the screen after unlocking (Home module): three tiles side by side, each
+   with its tree of pages under it.
    Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
 #home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
 #home[hidden]{display:none} #home:focus{outline:none}
@@ -411,9 +411,6 @@ html.homeon .page{visibility:hidden} html.homeon #day{visibility:hidden}
 #home .hr .fo{color:#a9b7c6}
 #home .hr .pg{color:#6d7174;font-size:.92em}
 #home .hr .nm{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-#home .hr .sn{display:none}
-#home .hlist .hr .nm{flex:0 1 auto;max-width:55%} #home .hlist .hr .sn{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#6d7174;padding-left:1ch}
-@media (max-width:699px){#home .hlist .hr .sn{display:none} #home .hlist .hr .nm{flex:1;max-width:none}}
 #home .hr .nm.e{color:#6d7174;font-style:italic}
 #home .hr .dt{color:#7b8a99;font-variant-numeric:tabular-nums;flex:none}
 #home .hr .ct{flex:none;margin-left:auto;padding:0 .8ch;border-radius:99px;background:#3c3f41;color:#8c8f91;font-size:.8em}
@@ -422,56 +419,42 @@ html.homeon .page{visibility:hidden} html.homeon #day{visibility:hidden}
 #home .hk{margin-left:1.05em;padding-left:.35em;border-left:1px solid #3e4245}
 #home .hf:not(.open)>.hk{display:none}
 #home .hnone{padding:.4em .7ch;color:#6d7174;font-size:.9em}
-#home .hr.add{color:#7b7f82}
+#home .hr.add{color:#7b7f82;margin-top:.15em} #home .hr.add .pg{color:#7b7f82}
 @media (hover:hover){#home .hr:hover{background:color-mix(in srgb,var(--mhi) 16%,transparent);color:#f0d2b8} #home .hr:hover .ch,#home .hr:hover .pg,#home .hr:hover .fo{color:var(--mhi)}}
 #home .hr:focus-visible{background:var(--mhi);color:var(--mhi-ink,#1e1f22)} #home .hr:focus-visible *{color:var(--mhi-ink,#1e1f22)!important}
 
-/* tiles down the left, one browser on the right */
-#home .hmain{flex:1;min-height:0;display:grid;grid-template-columns:var(--ts) minmax(0,1fr);gap:clamp(16px,2.4vw,40px);--ts:clamp(120px,calc((100vh - 13em)/3),200px);max-width:1500px;width:100%;margin:0 auto}
-#home .hhead{max-width:1500px;width:100%;margin-left:auto;margin-right:auto}
-#home .hrail{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px)}
-#home .htile{width:var(--ts);height:var(--ts);align-items:center;justify-content:center;text-align:center;gap:.25em;padding:.6em;background:transparent;border:1.5px solid #4b4f52}
-#home .htile .ti{margin-bottom:.25em;transition:color .14s,transform .2s}
-#home .htile .ta{display:none}
-#home .htile.cur{background:#313335;border-color:#5e6366}
-@media (hover:hover){#home .htile:hover{border-color:var(--mhi);background:color-mix(in srgb,var(--mhi) 12%,transparent);box-shadow:0 0 0 1px var(--mhi) inset} #home .htile:hover .ti,#home .htile:hover .tt{color:var(--mhi)} #home .htile:hover .ti{transform:translateY(-2px)}}
-#home .htile:focus-visible{border-color:var(--mhi);box-shadow:0 0 0 1px var(--mhi) inset} #home .htile:focus-visible .ti,#home .htile:focus-visible .tt{color:var(--mhi)}
-#home .hpanel{min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid #45494a;border-radius:12px;background:#2f3133;overflow:hidden}
-#home .hbar{display:flex;align-items:center;gap:1ch;padding:.55em .8ch .55em 1.2ch;border-bottom:1px solid #3e4245;background:#313335;flex-wrap:wrap}
-#home .htabs{display:flex;gap:.3ch;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
-#home .htab{padding:.25em 1.3ch;border-radius:6px;color:#8c8f91;font-size:.9em;white-space:nowrap}
-#home .htab .ct{margin-left:.7ch;color:#6d7174;font-size:.85em}
-#home .htab.on{background:#3c3f41;color:#e2e2e2;box-shadow:inset 0 -2px 0 var(--mhi)}
-@media (hover:hover){#home .htab:not(.on):hover{color:var(--mhi)}}
-#home .hq{display:flex;align-items:center;gap:.6ch;padding:.2em 1ch;border:1px solid #4b4f52;border-radius:6px;background:#2b2b2b;color:#7b7f82;width:min(24ch,100%)}
-#home .hq:focus-within{border-color:var(--mhi)}
-#home .hq input{font:inherit;font-size:.9em;color:#d0d0d0;background:none;border:0;outline:none;min-width:0;flex:1;padding:.1em 0}
-#home .hlist{flex:1;min-height:0;overflow:auto;padding:.6em .8ch 1em;scrollbar-width:thin;scrollbar-color:#4b4f52 transparent}
-#home .hlist .htree{font-size:.95em}
-#home .hlist .hr{padding:.36em 1ch}
-#home .hgrp{margin:.9em 1ch .3em;color:#6d7174;font-size:.72em;letter-spacing:.14em;text-transform:uppercase}
-#home .hgrp:first-child{margin-top:.2em}
-#home .hr .ki{flex:none;width:1.6em;display:flex;justify-content:center;color:#6d7174}
+/* three tiles in a row, each with its tree under it */
+#home .hcols{--tw:clamp(220px,30vw,440px);display:grid;grid-template-columns:repeat(3,var(--tw));gap:0 clamp(18px,3vw,56px);justify-content:center;align-items:start}
+#home .hhead{width:calc(3*var(--tw) + 2*clamp(18px,3vw,56px));max-width:100%;margin-left:auto;margin-right:auto;--tw:clamp(220px,30vw,440px)}
+#home .hcol{min-width:0}
+#home .htile{width:100%;height:clamp(150px,min(28vh,22vw),300px);padding:1.1em 1.2em 1.15em;justify-content:flex-end;gap:.15em}
+#home .htile .ti{position:absolute;top:.55em;left:.55em}
+#home .htile .tm{margin-top:.5em}
+@media (hover:hover){#home .htile:hover{background:var(--mhi);border-color:var(--mhi);transform:translateY(-3px);box-shadow:0 10px 28px -12px color-mix(in srgb,var(--mhi) 70%,transparent)}}
+#home .htile:focus-visible,#home .htile.kb{background:var(--mhi);border-color:var(--mhi)}
+@media (hover:hover){#home .htile:hover *{color:var(--mhi-ink,#1e1f22)!important;border-color:var(--mhi-ink,#1e1f22)}}
+#home .htile:focus-visible *,#home .htile.kb *{color:var(--mhi-ink,#1e1f22)!important;border-color:var(--mhi-ink,#1e1f22)}
+#home .hlab{display:flex;justify-content:space-between;align-items:baseline;margin:1.3em .7ch .45em;color:#7b7f82;font-size:.74em;letter-spacing:.14em;text-transform:uppercase}
+#home .hlab span:last-child{letter-spacing:0;text-transform:none}
+/* the trees grow with their pages; the home screen scrolls as a whole, so nothing hides inside a small box */
 @media (max-width:699px){
-  #home .hmain{grid-template-columns:1fr;grid-template-rows:auto minmax(18em,1fr);gap:12px}
-  #home .hrail{gap:8px}
-  #home .htile{width:100%;height:auto;flex-direction:row;justify-content:flex-start;text-align:left;gap:1.4ch;padding:.75em 1.1em;border-radius:10px}
-  #home .htile .ti{font-size:1.6em;margin:0}
-  #home .htile .tx{display:flex;flex-direction:column;min-width:0}
-  #home .htile .tk{position:static;margin-left:auto;font-size:1em;color:#6d7174;border:0}
-  #home .htile .tk kbd{display:none} #home .htile .tk::after{content:'›';font-size:1.4em}
-  #home .hq{width:100%}
+  #home .hcols{--tw:auto;grid-template-columns:repeat(3,1fr);gap:0 10px}
+  #home .hcol{display:contents}
+  #home .htile{grid-row:1;height:auto;aspect-ratio:1;padding:.7em .7em .65em;border-radius:10px}
+  #home .htile .ti{font-size:1.5em;top:.45em;left:.45em}
+  #home .htile .tt{font-size:1.02em} #home .htile .ta,#home .htile .tk{display:none} #home .htile .tm{font-size:.7em;margin-top:.1em}
+  #home .hcol:nth-child(1) .htile{grid-column:1} #home .hcol:nth-child(2) .htile{grid-column:2} #home .hcol:nth-child(3) .htile{grid-column:3}
+  #home .hlab,#home .htw{grid-column:1/-1} #home .htree{max-height:none;overflow:visible}
+  #home .hhead{width:auto}
 }
+
 /* THEME DOS: the same screens, in text-mode clothes */
 html:not(.modern) #home .htile{border-radius:0;background:transparent;border:2px double var(--fg)}
 html:not(.modern) #home .htile *{color:var(--fg)!important}
 html:not(.modern) #home .htile:hover,html:not(.modern) #home .htile:focus-visible{background:var(--fg)!important;transform:none;box-shadow:none}
 html:not(.modern) #home .htile:hover *,html:not(.modern) #home .htile:focus-visible *{color:var(--bg)!important}
-html:not(.modern) #home .hr,html:not(.modern) #home .hpanel,html:not(.modern) #home .htab,html:not(.modern) #home .hq{border-radius:0}
-html:not(.modern) #home .hpanel{background:transparent;border-color:var(--dim)}
+html:not(.modern) #home .hr{border-radius:0}
 #home .htile .tx{display:flex;flex-direction:column;gap:.12em;min-width:0}
-#home .htile .tx{align-items:center}
-@media (max-width:699px){#home .htile .tx{align-items:flex-start}}
 /* /print: only the open page goes to paper (filled in by printFill) */
 #printv{display:none}
 @media print{
@@ -6610,15 +6593,14 @@ async function wordCount(){
 
 /* ---------- HOME: the screen after unlocking ----------
    Three tiles (today's page, a new short, a new scratch page) and the pages of each
-   kind, so you choose what to do instead of landing on today: tiles down the left,
-   one page browser (Recent, Journal, Shorts, Scratch, with a filter) on the right.
+   kind as trees under them, so you choose what to do instead of landing on today.
    HOME, /home or
    Fournal > Home comes back here; CONFIG HOME=OFF opens straight onto today.
    Typing still works: ESC or any letter goes to the command line. Renaming,
    moving and deleting pages stay in DIR. */
 const Home=(()=>{
   const el=$('home'), root=document.documentElement;
-  let on=false, data=null, tab=null, q='', seen=false, gen=0;
+  let on=false, data=null, seen=false, gen=0;
   const open=new Set();
   const I={
     J:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.2h2.5"/></svg>',
@@ -6635,8 +6617,6 @@ const Home=(()=>{
   const E=s=>htm(String(s)).replace(/"/g,'&quot;');
   const when=k=>{ const o=ls.get('e:'+k); return (o&&o.t) || +kDate(k); };
   const label=t=>titleOf(t) || firstLine(t) || '';
-  /* the words after the name, for the wide browser in look B */
-  const sn=(t,nm)=>{ let x=String(t||'').replace(/^\[img [^\]\n]*\]$|\u2800|^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/^#+ */,'').replace(/\s+/g,' ').trim(); if (nm && x.startsWith(nm.replace(/\s+/g,' '))) x=x.slice(nm.replace(/\s+/g,' ').length).trim(); return x.slice(0,160); };
   const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k);
   const mon=(y,m)=>new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long'});
   /* where #home sits: between the menu bar and the status line */
@@ -6666,13 +6646,14 @@ const Home=(()=>{
     else if (isShort(k)) { nm=label(t); dt=(flat ? d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' ' : d.toLocaleDateString('en-GB',{day:'2-digit'})+' ')+kTime(k); }
     else { nm=label(t); dt=flat ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : d.toLocaleDateString('en-GB',{weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
     const ic=isScratch(k)?I.P:isShort(k)?I.S:I.J;
-    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+I.P+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(sn(t,nm)?'<span class="sn">'+E(sn(t,nm))+'</span>':'')+(right?'<span class="wd">'+E(right)+'</span>':'')+'</button>';
+    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+I.P+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(right?'<span class="wd">'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
     return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
   }
-  const EMPTY={J:'Nothing written yet.', S:'No shorts yet. The tile starts one.', X:'No scratch pages yet.'};
-  function treeOf(c){ const ns=nodes(c); if (!ns) return '<div class="hnone">Reading…</div>'; return ns.length ? '<div class="htree">'+tree(ns)+'</div>' : '<div class="hnone">'+EMPTY[c]+'</div>'; }
+  /* every tree ends with a row that starts a new page of its kind, so even an empty one has something to click */
+  const ADD={J:'open today', S:'new short', X:'new scratch page'};
+  function treeOf(c){ const ns=nodes(c); if (!ns) return '<div class="hnone">Reading…</div>'; return '<div class="htree">'+tree(ns)+'<button class="hr add" data-a="'+c+'"><span class="pg">'+I.N+'</span><span class="nm">'+ADD[c]+'</span></button></div>'; }
   /* ---- tiles ---- */
   function tiles(){
     const n=c=>data ? (c==='S'?data.S:data.X).length : null, tw=words(cur===today()?ta.value:'');
@@ -6682,37 +6663,23 @@ const Home=(()=>{
       ['S','Short','Start a short, on its own', n('S')===null ? '' : n('S') ? n('S')+' short'+(n('S')===1?'':'s') : 'none yet'],
       ['X','Scratch','A blank page, no date', n('X')===null ? '' : n('X') ? n('X')+' page'+(n('X')===1?'':'s') : 'none yet'],
     ];
-    return T.map(([c,tt,a,m],i)=>'<button class="htile'+(tab===c?' cur':'')+'" data-t="'+c+'" aria-label="'+E(tt+'. '+a)+'"><span class="ti">'+I[c]+'</span><span class="tx"><span class="tt">'+tt+'</span><span class="ta">'+a+'</span><span class="tm">'+E(m||' ')+'</span></span><span class="tk"><kbd>'+(i+1)+'</kbd></span></button>');
+    return T.map(([c,tt,a,m],i)=>'<button class="htile'+''+'" data-t="'+c+'" aria-label="'+E(tt+'. '+a)+'"><span class="ti">'+I[c]+'</span><span class="tx"><span class="tt">'+tt+'</span><span class="ta">'+a+'</span><span class="tm">'+E(m||' ')+'</span></span><span class="tk"><kbd>'+(i+1)+'</kbd></span></button>');
   }
   const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span></div>';
   const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
-  function recent(){
-    if (!data) return '<div class="hnone">Reading…</div>';
-    const all=[...data.D, ...data.S, ...data.X].filter(([k,t])=>String(k===cur?ta.value:t||'').trim()).map(([k,t])=>({k,t,w:when(k)})).sort((a,b)=>b.w-a.w).slice(0,14);
-    if (!all.length) return '<div class="hnone">Nothing written yet. Pick a tile to start.</div>';
-    const day=x=>{ const d=new Date(x.w), t0=new Date(); t0.setHours(0,0,0,0); return d>=t0 ? 'Today' : d>=t0-864e5 ? 'Yesterday' : d>=t0-6*864e5 ? 'This week' : 'Earlier'; };
-    let h='', g=''; for (const x of all){ const gg=day(x); if (gg!==g){ g=gg; h+='<div class="hgrp">'+g+'</div>'; } h+=leaf(x, 1); }
-    return '<div class="htree">'+h+'</div>';
-  }
-  function found(){
-    const s=q.toLowerCase(), all=data ? [...data.D, ...data.S, ...data.X] : [];
-    const hit=all.filter(([k,t])=>{ const x=k===cur?ta.value:t||''; return x.toLowerCase().includes(s) || (isScratch(k) && Scratch.name(k,x).toLowerCase().includes(s)); }).slice(0,60);
-    return hit.length ? '<div class="htree">'+hit.map(([k,t])=>leaf({k,t},1)).join('')+'</div>' : '<div class="hnone">No page has “'+E(q)+'”. FIND looks inside labels too.</div>';
-  }
-  function panel(){ return q ? found() : tab==='R' ? recent() : treeOf(tab); }
   function draw(){
-    const tl=tiles(), cnt=c=>data?(c==='J'?data.D:c==='S'?data.S:data.X).length:'';
-    el.innerHTML='<div class="hwrap">'+head()+'<div class="hmain"><aside class="hrail">'+tl.join('')+'</aside><section class="hpanel"><div class="hbar"><div class="htabs" role="tablist">'+[['R','Recent'],['J','Journal'],['S','Shorts'],['X','Scratch']].map(([c,n])=>'<button class="htab'+(tab===c&&!q?' on':'')+'" data-tab="'+c+'" role="tab">'+n+(c!=='R'&&data?'<span class="ct">'+cnt(c)+'</span>':'')+'</button>').join('')+'</div><label class="hq">'+I.Q+'<input id="hqi" placeholder="Filter pages" spellcheck="false" autocomplete="off" value="'+E(q)+'"></label></div><div class="hlist">'+panel()+'</div></section></div>'+foot()+'</div>';
+    const tl=tiles();
+    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','S','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Shorts','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:c==='S'?data.S:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div></section>').join('')+'</div>'+foot()+'</div>';
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
-    const l=el.querySelector('.hlist'); if (l) { l.innerHTML=panel(); } el.querySelectorAll('.htab').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab && !q)); el.querySelectorAll('.htile').forEach(b=>b.classList.toggle('cur', b.dataset.t===tab));
+    el.querySelectorAll('.htw').forEach(w=>{ const tr=w.querySelector('.htree'), s=tr?tr.scrollTop:0; w.innerHTML=treeOf(w.dataset.c); const n=w.querySelector('.htree'); if (n) n.scrollTop=s; });
   }
   async function show(){
     if (!ed || ed.hidden) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
-    on=true; const g=++gen; data=null; q=''; if (!tab) tab='R';
+    on=true; const g=++gen; data=null;
     if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('S'+m); for (const c of ['S','X']) for (const f of Folders.d.f[c]||[]) open.add('F'+f.id); }
     root.classList.add('homeon'); el.hidden=false; place(); ta.blur(); draw(); status('HOME');
     el.focus({preventScroll:true});
@@ -6733,36 +6700,30 @@ const Home=(()=>{
     const t=e.target.closest('.htile'); if (t) return tile(t.dataset.t);
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.parentNode; w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
     const p=e.target.closest('[data-k]'); if (p) return page(p.dataset.k);
-    const b=e.target.closest('[data-tab]'); if (b) { tab=b.dataset.tab; q=''; const i=$('hqi'); if (i) i.value=''; redrawLists(); }
+    const n=e.target.closest('[data-a]'); if (n) return tile(n.dataset.a);
   });
-  /* look B: pointing at a tile shows its pages on the right */
-  el.addEventListener('pointerover', e=>{ if (q || matchMedia('(pointer:coarse)').matches) return; const t=e.target.closest('.htile'); if (t && tab!==t.dataset.t) { tab=t.dataset.t; redrawLists(); } });
-  el.addEventListener('focusin', e=>{ if (q) return; const t=e.target.closest('.htile'); if (t && tab!==t.dataset.t) { tab=t.dataset.t; redrawLists(); } });
-  el.addEventListener('input', e=>{ if (e.target.id==='hqi') { q=e.target.value.trim(); redrawLists(); } });
   /* keys: 1 2 3 pick a tile, arrows move, ESC or any letter goes to the command line */
-  const focusables=()=>[...el.querySelectorAll('.htile,.hr,.htab,#hqi')].filter(x=>x.offsetParent);
+  const focusables=()=>[...el.querySelectorAll('.htile,.hr')].filter(x=>x.offsetParent);
   function move(d, cross){
     const a=document.activeElement, F=focusables(); if (!F.length) return;
     if (!el.contains(a)) return F[0].focus();
     if (a.classList.contains('htile') && cross) { const T=[...el.querySelectorAll('.htile')], i=T.indexOf(a); return (T[i+d]||a).focus(); }
-    /* within a column (look A) or the browser (look B) */
-    const box=a.closest('.hlist,.hrail') || el, pool=F.filter(x=>box.contains(x));
-    const i=pool.indexOf(a); const n=pool[i+d]; if (n) n.focus();
+    /* within a column: its tile, then its tree */
+    const box=a.closest('.hcol') || el, pool=F.filter(x=>box.contains(x));
+    const i=pool.indexOf(a); const n=pool[i+d]; if (n) n.focus(); else if (d<0) { const t=a.closest('.hcol') && a.closest('.hcol').querySelector('.htile'); if (t) t.focus(); }
   }
   addEventListener('keydown', e=>{
     if (!on || $('pop').classList.contains('on') || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
-    const a=document.activeElement, inQ=a && a.id==='hqi';
-    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (inQ && q) { a.value=''; q=''; redrawLists(); return; } hide(); return openCmd(); }
-    if (inQ) { if (e.key==='Enter') { e.preventDefault(); const p=el.querySelector('.hlist [data-k]'); if (p) page(p.dataset.k); } else if (e.key==='ArrowDown') { e.preventDefault(); const p=el.querySelector('.hlist .hr'); if (p) p.focus(); } return; }
+    const a=document.activeElement;
+    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); return openCmd(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[123]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); return tile('JSX'[+e.key-1]); }
     const isT=a && a.classList && a.classList.contains('htile');
-    if (e.key==='ArrowDown'||e.key==='ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); return move(e.key==='ArrowDown'?1:-1, isT); }
+    if (e.key==='ArrowDown'||e.key==='ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); return move(e.key==='ArrowDown'?1:-1, false); }
     if (e.key==='ArrowLeft'||e.key==='ArrowRight') {
       e.preventDefault(); e.stopImmediatePropagation(); const r=e.key==='ArrowRight';
-      if (isT && r) { const p=el.querySelector('.hlist .hr'); if (p) p.focus(); return; }
+      if (isT) return move(r?1:-1, true);
       const f=a && a.dataset && a.dataset.f; if (f && r!==open.has(f)) return a.click();
-      if (!r && a && a.closest && a.closest('.hlist')) { const t=el.querySelector('.htile[data-t="'+tab+'"]')||el.querySelector('.htile'); if (t) t.focus(); return; }
       if (!r && a && a.closest) { const up=a.closest('.hk'); const fb=up && up.previousElementSibling; if (fb) fb.focus(); }
       return;
     }
