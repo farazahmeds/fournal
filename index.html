@@ -6220,10 +6220,10 @@ const Find=(()=>{
     const top=el.offsetTop, h=ta.clientHeight;
     if (top<ta.scrollTop+h*.15 || top>ta.scrollTop+h*.75) { ta.scrollTop=Math.max(0, top-h*.35); mir.scrollTop=ta.scrollTop; }
   }
-  /* where the box would cover the text (a phone), the text moves down below it */
+  /* on a phone the box would cover the first lines, so the text moves down below it; on wider screens it floats over the text */
   function place(){
     const b=document.querySelector('#ed .bar.top'); box.style.top=Math.round((b ? b.getBoundingClientRect().bottom : 0)+6)+'px';
-    const r=box.getBoundingClientRect(), pg=document.querySelector('.page').getBoundingClientRect(), pad=on && r.left<pg.right-8 ? Math.max(0, Math.round(r.bottom-pg.top+8))+'px' : '';
+    const r=box.getBoundingClientRect(), pg=document.querySelector('.page').getBoundingClientRect(), pad=on && innerWidth<700 && r.left<pg.right-8 ? Math.max(0, Math.round(r.bottom-pg.top+8))+'px' : '';
     if (ta.style.paddingTop!==pad) { ta.style.paddingTop=mir.style.paddingTop=pad; repaint(); }
   }
   function open(rep){
