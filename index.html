@@ -1337,8 +1337,10 @@ async function unlock(){
   Share.start().catch(()=>{});
   autoBackup();
   const welcome=!gget('welcomed:'+(uid||'local'));
-  if (!welcome && !/^#p\//.test(location.hash) && Home.enabled()) await Home.show();
-  if (welcome) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); }
+  /* first sign-in lands on the home screen too (it explains itself; F1 and Help have the rest) */
+  const home=!/^#p\//.test(location.hash) && Home.enabled();
+  if (home) await Home.show();
+  if (welcome) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); if (!home) { openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); } }
   else if (gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
