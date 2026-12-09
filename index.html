@@ -6878,19 +6878,22 @@ const Home=(()=>{
   };
   let hiPick='', asking=false, typed='', prefsIn=false;
   const nameNow=()=>cleanName(ls.get('name')).slice(0,40);
+  /* one hello that stays: the same on every return to home (and across reloads)
+     until the time of day turns or four hours have passed */
   function pickHello(){
     const d=new Date(), h=d.getHours(), w=d.getDay();
     const part = h>=5&&h<12 ? 'morning' : h>=12&&h<17 ? 'afternoon' : h>=17&&h<22 ? 'evening' : 'night';
+    const was=gget('hello');
+    if (was && was.t && was.part===part && Date.now()-(was.at||0) < 4*3600e3) return was.t;
     const pool=Math.random()<.55 ? [...HELLO[part], ...(w===5&&h>=12 ? HELLO.fri : (w===0||w===6)&&part!=='night' ? HELLO.wkend : [])] : HELLO.any;
-    let last=''; try { last=sessionStorage.getItem('fournal:hello')||''; } catch(e){}
-    const P=pool.filter(t=>t!==last), t=P[Math.floor(Math.random()*P.length)]||pool[0];
-    try { sessionStorage.setItem('fournal:hello', t); } catch(e){}
+    const P=pool.filter(t=>!was || t!==was.t), t=P[Math.floor(Math.random()*P.length)]||pool[0];
+    gset('hello', {t, part, at:Date.now()});
     return t;
   }
   /* "Howdy, <b>Sam</b>"; with no name yet just "Howdy" */
   function hello(fresh){
     const hi=$('hi'); if (!hi) return;
-    if (fresh || !hiPick) hiPick=pickHello();
+    if (fresh || !hiPick) hiPick=pickHello(); /* fresh = on each return home; pickHello keeps the same one */
     const n=nameNow(), [a, b]=hiPick.split('{n}');
     hi.innerHTML = n ? E(a)+'<b>'+E(n)+'</b>'+E(b) : E(a.replace(/[, ]+$/,'')+(b.trim()==='?' ? '?' : ''));
     hi.title=n ? '' : 'NAME sets what Fournal calls you';
