@@ -382,6 +382,96 @@ html.modern #popf{display:flex;justify-content:flex-end;gap:1ch;padding:0 1.6ch 
 html.modern #popf span{padding:.2em 1.6ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0}
 html.modern #popf span.def{background:#365880;border-color:#365880;color:#fff}
 html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
+/* HOME: the screen after unlocking (Home module): tiles down the left and one page
+   browser on the right (Faraz picked this over tiles in a row with a tree under each).
+   Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
+#home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
+#home[hidden]{display:none} #home:focus{outline:none}
+html.homeon .page{visibility:hidden} html.homeon #day{visibility:hidden}
+#home button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
+#home svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#home .hwrap{box-sizing:border-box;min-height:100%;padding:clamp(.8em,3vh,2.4em) max(14px,2.5vw) 1.2em;display:flex;flex-direction:column}
+#home .hhead{display:flex;align-items:baseline;justify-content:space-between;gap:2ch;margin:0 0 1.1em;color:#8c8f91;font-size:.86em}
+#home .hhead b{font-weight:normal;color:var(--num,var(--hi))}
+#home .hfoot{margin-top:auto;padding-top:1.2em;color:#6d7174;font-size:.78em;text-align:center}
+#home kbd{font:inherit;padding:0 .5ch;border:1px solid #55595c;border-bottom-width:2px;border-radius:4px;color:#a9adb0}
+/* tiles */
+#home .htile{position:relative;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid #4b4f52;border-radius:12px;background:#313335;transition:background .14s,border-color .14s,color .14s,transform .14s,box-shadow .14s;outline:none;overflow:hidden}
+#home .htile .ti{font-size:2.1em;color:var(--num,var(--hi))}
+#home .htile .tt{font-size:1.32em;font-weight:600;color:#e2e2e2;letter-spacing:-.01em}
+#home .htile .ta{color:#a9adb0;font-size:.86em}
+#home .htile .tm{color:#7b7f82;font-size:.78em}
+#home .htile .tk{position:absolute;top:.8em;right:.9em;font-size:.72em}
+#home .htile:active{transform:scale(.985)}
+/* the trees: chevrons, folder and page icons, guide lines, a count pill */
+#home .htree{font-size:.9em;line-height:1.25}
+#home .hr{display:flex;align-items:center;gap:.7ch;width:100%;box-sizing:border-box;padding:.28em .7ch;border-radius:6px;white-space:nowrap;overflow:hidden;outline:none;color:#c9cbcd}
+#home .hr .ch{font-size:.8em;color:#7b7f82;transition:transform .15s}
+#home .hf.open>.hr .ch{transform:rotate(90deg)}
+#home .hr .fo{color:#a9b7c6}
+#home .hr .pg{color:#6d7174;font-size:.92em}
+#home .hr .nm{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+#home .hr .sn{display:none}
+#home .hlist .hr .nm{flex:0 1 auto;max-width:55%} #home .hlist .hr .sn{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#6d7174;padding-left:1ch}
+@media (max-width:699px){#home .hlist .hr .sn{display:none} #home .hlist .hr .nm{flex:1;max-width:none}}
+#home .hr .nm.e{color:#6d7174;font-style:italic}
+#home .hr .dt{color:#7b8a99;font-variant-numeric:tabular-nums;flex:none}
+#home .hr .ct{flex:none;margin-left:auto;padding:0 .8ch;border-radius:99px;background:#3c3f41;color:#8c8f91;font-size:.8em}
+#home .hr .wd{flex:none;margin-left:auto;color:#6d7174;font-size:.8em}
+#home .hr.now .nm{color:#e2e2e2} #home .hr.now .dt{color:var(--mhi)}
+#home .hk{margin-left:1.05em;padding-left:.35em;border-left:1px solid #3e4245}
+#home .hf:not(.open)>.hk{display:none}
+#home .hnone{padding:.4em .7ch;color:#6d7174;font-size:.9em}
+#home .hr.add{color:#7b7f82}
+@media (hover:hover){#home .hr:hover{background:color-mix(in srgb,var(--mhi) 16%,transparent);color:#f0d2b8} #home .hr:hover .ch,#home .hr:hover .pg,#home .hr:hover .fo{color:var(--mhi)}}
+#home .hr:focus-visible{background:var(--mhi);color:var(--mhi-ink,#1e1f22)} #home .hr:focus-visible *{color:var(--mhi-ink,#1e1f22)!important}
+
+/* tiles down the left, one browser on the right */
+#home .hmain{flex:1;min-height:0;display:grid;grid-template-columns:var(--ts) minmax(0,1fr);gap:clamp(16px,2.4vw,40px);--ts:clamp(120px,calc((100vh - 13em)/3),200px);max-width:1500px;width:100%;margin:0 auto}
+#home .hhead{max-width:1500px;width:100%;margin-left:auto;margin-right:auto}
+#home .hrail{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,18px)}
+#home .htile{width:var(--ts);height:var(--ts);align-items:center;justify-content:center;text-align:center;gap:.25em;padding:.6em;background:transparent;border:1.5px solid #4b4f52}
+#home .htile .ti{margin-bottom:.25em;transition:color .14s,transform .2s}
+#home .htile .ta{display:none}
+#home .htile.cur{background:#313335;border-color:#5e6366}
+@media (hover:hover){#home .htile:hover{border-color:var(--mhi);background:color-mix(in srgb,var(--mhi) 12%,transparent);box-shadow:0 0 0 1px var(--mhi) inset} #home .htile:hover .ti,#home .htile:hover .tt{color:var(--mhi)} #home .htile:hover .ti{transform:translateY(-2px)}}
+#home .htile:focus-visible{border-color:var(--mhi);box-shadow:0 0 0 1px var(--mhi) inset} #home .htile:focus-visible .ti,#home .htile:focus-visible .tt{color:var(--mhi)}
+#home .hpanel{min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid #45494a;border-radius:12px;background:#2f3133;overflow:hidden}
+#home .hbar{display:flex;align-items:center;gap:1ch;padding:.55em .8ch .55em 1.2ch;border-bottom:1px solid #3e4245;background:#313335;flex-wrap:wrap}
+#home .htabs{display:flex;gap:.3ch;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+#home .htab{padding:.25em 1.3ch;border-radius:6px;color:#8c8f91;font-size:.9em;white-space:nowrap}
+#home .htab .ct{margin-left:.7ch;color:#6d7174;font-size:.85em}
+#home .htab.on{background:#3c3f41;color:#e2e2e2;box-shadow:inset 0 -2px 0 var(--mhi)}
+@media (hover:hover){#home .htab:not(.on):hover{color:var(--mhi)}}
+#home .hq{display:flex;align-items:center;gap:.6ch;padding:.2em 1ch;border:1px solid #4b4f52;border-radius:6px;background:#2b2b2b;color:#7b7f82;width:min(24ch,100%)}
+#home .hq:focus-within{border-color:var(--mhi)}
+#home .hq input{font:inherit;font-size:.9em;color:#d0d0d0;background:none;border:0;outline:none;min-width:0;flex:1;padding:.1em 0}
+#home .hlist{flex:1;min-height:0;overflow:auto;padding:.6em .8ch 1em;scrollbar-width:thin;scrollbar-color:#4b4f52 transparent}
+#home .hlist .htree{font-size:.95em}
+#home .hlist .hr{padding:.36em 1ch}
+#home .hgrp{margin:.9em 1ch .3em;color:#6d7174;font-size:.72em;letter-spacing:.14em;text-transform:uppercase}
+#home .hgrp:first-child{margin-top:.2em}
+#home .hr .ki{flex:none;width:1.6em;display:flex;justify-content:center;color:#6d7174}
+@media (max-width:699px){
+  #home .hmain{grid-template-columns:1fr;grid-template-rows:auto minmax(18em,1fr);gap:12px}
+  #home .hrail{gap:8px}
+  #home .htile{width:100%;height:auto;flex-direction:row;justify-content:flex-start;text-align:left;gap:1.4ch;padding:.75em 1.1em;border-radius:10px}
+  #home .htile .ti{font-size:1.6em;margin:0}
+  #home .htile .tx{display:flex;flex-direction:column;min-width:0}
+  #home .htile .tk{position:static;margin-left:auto;font-size:1em;color:#6d7174;border:0}
+  #home .htile .tk kbd{display:none} #home .htile .tk::after{content:'›';font-size:1.4em}
+  #home .hq{width:100%}
+}
+/* THEME DOS: the same screens, in text-mode clothes */
+html:not(.modern) #home .htile{border-radius:0;background:transparent;border:2px double var(--fg)}
+html:not(.modern) #home .htile *{color:var(--fg)!important}
+html:not(.modern) #home .htile:hover,html:not(.modern) #home .htile:focus-visible{background:var(--fg)!important;transform:none;box-shadow:none}
+html:not(.modern) #home .htile:hover *,html:not(.modern) #home .htile:focus-visible *{color:var(--bg)!important}
+html:not(.modern) #home .hr,html:not(.modern) #home .hpanel,html:not(.modern) #home .htab,html:not(.modern) #home .hq{border-radius:0}
+html:not(.modern) #home .hpanel{background:transparent;border-color:var(--dim)}
+#home .htile .tx{display:flex;flex-direction:column;gap:.12em;min-width:0}
+#home .htile .tx{align-items:center}
+@media (max-width:699px){#home .htile .tx{align-items:flex-start}}
 /* /print: only the open page goes to paper (filled in by printFill) */
 #printv{display:none}
 @media print{
@@ -421,6 +511,7 @@ html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--m
   </div>
   <div id="hist" tabindex="-1" hidden><div id="hleft"><div id="hhead"></div><div id="hview"><div id="htext"></div></div><div id="hmore" hidden></div></div><div id="hpanel"><div id="htabs"><span data-tab="all">ALL HISTORY</span><span data-tab="labels">LABELS</span></div><div id="hlist"></div></div></div>
   <div id="htip" hidden></div>
+  <div id="home" tabindex="-1" hidden></div>
   <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Find in all pages (FIND)" aria-label="Find in all pages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
@@ -1139,11 +1230,14 @@ async function unlock(){
   prefLoad().catch(()=>{});
   Share.start().catch(()=>{});
   autoBackup();
-  if (!gget('welcomed:'+(uid||'local'))) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); }
+  const welcome=!gget('welcomed:'+(uid||'local'));
+  if (!welcome && !/^#p\//.test(location.hash) && Home.enabled()) await Home.show();
+  if (welcome) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); }
   else if (gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [37,'a home screen', ['After unlocking you now land on a home screen: Today, Short and Scratch tiles,','with your pages under them. Click one, or press 1, 2 or 3. HOME (or /home, or','Fournal > Home) comes back to it. Rather land on today? HOME OFF, or HOME=OFF in CONFIG.']],
  [36,'scratch names and line numbers', ['A scratch page shows its name at the top right. It is the first line you write,','until you click it and type your own (clear it to follow the first line again).','View > Line numbers (or LINENUMBERS=ON in CONFIG) numbers lines in the margin.']],
  [35,'find and replace', ['Edit > Find (Ctrl+F) opens a small find and replace box at the top right, in THEME MODERN.','It looks in the open page and colours every match: Aa matches case, [.*] takes a','regular expression, W finds whole words, and the lines button looks only in the selected','text. ENTER steps through, Replace and Replace All change them (Ctrl+Z undoes). FIND','still searches every page.']],
  [34,'a menu bar at the top', ['THEME MODERN now has menus at the top left, like a code editor: Fournal, File, Edit,','Insert, View, Tools and Help. Each item does what its command does, so typing still','works. F10 opens them from the keyboard. Share and collaborate makes links in a','small window; Word count counts this page.']],
@@ -2456,6 +2550,7 @@ const SLASH={
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
+  home:{help:'the home screen: today, a short or a scratch, and every page', run:()=>Home.show()},
   delete:{help:'delete this page (asks first; UNDELETE brings it back)', run:()=>{ openCmd(); return delCmd(''); }},
   config:{help:'all your settings on one page', run:()=>openConfig()},
   title:{help:'give this day a title', run:()=>setTitle()},
@@ -3102,7 +3197,7 @@ function hSelect(i, scroll){
 }
 function hStatus(){ sl.textContent='HISTORY: '+vName(H.k)+'  │  '+nOf(vList.length,'VERSION','VERSIONS'); }
 async function openHist(sel, tab){
-  if (findOff) findOff();
+  if (findOff) findOff(); homeOff();
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
   htext.style.maxWidth=document.querySelector('.page').style.maxWidth||(isModern()?'none':'81ch');
   mode='hist'; H.on=true; H.k=cur; H.tab=tab||'all'; H.labeling=false;
@@ -4456,7 +4551,7 @@ ta.addEventListener('keydown', e => {
 });
 
 /* ---------- command line (Esc) ---------- */
-function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); if (findOff) findOff(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
+function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); if (findOff) findOff(); homeOff(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
 function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
@@ -4960,11 +5055,13 @@ const ABOUT=['ABOUT FOURNAL','',
  'It is free and encrypted. Type FAQ for how the privacy works.','',
  'Questions, ideas or bugs: hello@fournal.net',''];
 const HELP=['FOURNAL HELP','',
- 'Every time you come in, you land on today\'s page, ready to type.',
+ 'You come in on the home screen (HOME); pick Today, Short or Scratch, or a page.',
  'It saves by itself. Press ESC for the command line, F1 for this help.',
  'In THEME MODERN the menus at the top left (or F10) do the same as the commands.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
+ '  HOME             The home screen: Today, Short and Scratch tiles and your pages.',
+ '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
  '  DIR              Three trees: journal, shorts and scratch. Click or tap to',
  '                   open (double-click on a computer); arrow keys, ENTER and TAB',
  '                   work too. [+] makes a new short or scratch right there, and',
@@ -5102,7 +5199,7 @@ const HELP=['FOURNAL HELP','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
 async function lock(msg){
-  if (findOff) findOff();
+  if (findOff) findOff(); homeOff();
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
@@ -5429,6 +5526,8 @@ const CFG_ITEMS=[
   ok:v=>v==='LINE'||v==='_'||v==='UNDERSCORE' ? 'LINE' : v==='BLOCK' ? v : null, set:v=>applyCursor(v, true)},
  {k:'FOCUS', d:'Focus: your line stays mid-screen', vals:'ON or OFF',
   now:()=>focusOn?'ON':'OFF', ok:onOff, set:v=>applyFocus(v==='ON')},
+ {k:'HOME', d:'Home screen after unlocking (OFF: straight to today)', vals:'ON or OFF',
+  now:()=>ls.get('home')==='OFF'?'OFF':'ON', ok:onOff, set:v=>ls.set('home', v)},
  {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
   now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
  {k:'SOUND', d:'Typewriter clicks', vals:'ON or OFF',
@@ -5448,7 +5547,7 @@ const CFG_ITEMS=[
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
+const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -5537,7 +5636,7 @@ function cfgPaint(){
 }
 function cfgStatus(s){ sl.textContent = s || 'CONFIG.SYS'; }
 function openConfig(){
-  if (findOff) findOff();
+  if (findOff) findOff(); homeOff();
   cfgFrom = mode==='cmd' ? 'cmd' : 'edit';
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
   mode='cfg'; document.documentElement.classList.add('cfgon'); cfgWrap.hidden=false;
@@ -5834,6 +5933,10 @@ async function runCmd(v){
     const t=v.trim().slice(c0.length).trim();
     closeCmd(); setTitle(t||null); return;
   }
+  if (c==='HOME'){
+    if (a==='ON'||a==='OFF') { ls.set('home', a); prefStore().catch(()=>{}); return show([' HOME '+a+': '+(a==='ON' ? 'after unlocking you land on the home screen.' : 'after unlocking you land on today\'s page. HOME still opens it.')]); }
+    closeCmd(); return Home.show();
+  }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
   if (c==='CAL'||c==='CALENDAR'){
@@ -6041,6 +6144,8 @@ const Menu=(()=>{
   const size=d=>quiet(()=>{ const now=curSize(); applySize(d==='auto' ? 0 : d>0 ? SIZES.find(x=>x>now)||SIZES[SIZES.length-1] : [...SIZES].reverse().find(x=>x<now)||SIZES[0]); }, ()=>'TEXT SIZE '+curSize()+'PX');
   const M=[
     {t:'Fournal', items:[
+      {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
+      '-',
       {t:'About Fournal', act:()=>about()},
       {t:"What's new", act:cmd('NEWS')},
       '-',
@@ -6055,6 +6160,7 @@ const Menu=(()=>{
       {t:'New scratch page', act:write(()=>Scratch.start())},
       {t:'New short', act:write(()=>startShort())},
       '-',
+      {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
       {t:'Open…', k:'DIR', act:cmd('DIR')},
       {t:'Today', act:cmd('TODAY')},
       {t:'Yesterday', act:cmd('YESTERDAY')},
@@ -6501,6 +6607,173 @@ async function wordCount(){
     all.lastChild.textContent=fmt(W)+' words, '+P+(P===1?' page':' pages');
   } catch(e){ all.lastChild.textContent='not available'; }
 }
+
+/* ---------- HOME: the screen after unlocking ----------
+   Three tiles (today's page, a new short, a new scratch page) and the pages of each
+   kind, so you choose what to do instead of landing on today: tiles down the left,
+   one page browser (Recent, Journal, Shorts, Scratch, with a filter) on the right.
+   HOME, /home or
+   Fournal > Home comes back here; CONFIG HOME=OFF opens straight onto today.
+   Typing still works: ESC or any letter goes to the command line. Renaming,
+   moving and deleting pages stay in DIR. */
+const Home=(()=>{
+  const el=$('home'), root=document.documentElement;
+  let on=false, data=null, tab=null, q='', seen=false, gen=0;
+  const open=new Set();
+  const I={
+    J:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14.2h2.5"/></svg>',
+    S:'<svg viewBox="0 0 24 24"><path d="M13.2 3 5.5 13.4h5.6L10 21l8.5-10.6h-5.7z"/></svg>',
+    X:'<svg viewBox="0 0 24 24"><path d="M4 20h4.2L19.4 8.8a2 2 0 0 0 0-2.8l-1.4-1.4a2 2 0 0 0-2.8 0L4 15.8z"/><path d="M13.5 6.3l4.2 4.2"/></svg>',
+    R:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    F:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+    P:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4M9.5 12.5h5M9.5 16h5"/></svg>',
+    C:'<svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg>',
+    Q:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
+    N:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  };
+  const enabled=()=>ls.get('home')!=='OFF';
+  const E=s=>htm(String(s)).replace(/"/g,'&quot;');
+  const when=k=>{ const o=ls.get('e:'+k); return (o&&o.t) || +kDate(k); };
+  const label=t=>titleOf(t) || firstLine(t) || '';
+  /* the words after the name, for the wide browser in look B */
+  const sn=(t,nm)=>{ let x=String(t||'').replace(/^\[img [^\]\n]*\]$|\u2800|^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/^#+ */,'').replace(/\s+/g,' ').trim(); if (nm && x.startsWith(nm.replace(/\s+/g,' '))) x=x.slice(nm.replace(/\s+/g,' ').length).trim(); return x.slice(0,160); };
+  const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k);
+  const mon=(y,m)=>new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long'});
+  /* where #home sits: between the menu bar and the status line */
+  function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
+  async function load(){
+    const [all]=await Promise.all([loadItems(), Folders.load()]), D=[], S=[], X=[];
+    for (const [k,t] of all){ if (isMeta(k) || isShared(k)) continue; if (isScratch(k)) { if (String(t||'').trim()) X.push([k,t]); } else if (isShort(k)) { if (String(t||'').trim()) S.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
+    if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
+    D.sort((a,b)=>a[0]<b[0]?1:-1); S.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xTime(b[0])-xTime(a[0]));
+    return {D, S, X};
+  }
+  /* ---- trees ---- */
+  const folder=(id, name, kids, n)=>({id, name, kids, n:n!==undefined?n:kids.length});
+  function nodes(c){
+    if (!data) return null;
+    if (c==='J'){ const Y=new Map(); for (const x of data.D){ const y=x[0].slice(0,4), m=x[0].slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
+      return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder('J'+y+'-'+m, mon(y,m), xs.map(x=>({k:x[0], t:x[1]})))); return folder('J'+y, y, ms, ms.reduce((a,f)=>a+f.n,0)); }); }
+    const list=c==='S'?data.S:data.X, fc=c, fs=Folders.list(fc).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(x=>({k:x[0], t:x[1]})))), loose=list.filter(([k])=>!Folders.of(k));
+    if (c==='X') return [...fs.map(f=>({...f, fold:1})), ...loose.map(x=>({k:x[0], t:x[1]}))];
+    const M=new Map(); for (const x of loose){ const d=kDay(x[0]).slice(0,7); if (!M.has(d)) M.set(d,[]); M.get(d).push(x); }
+    return [...fs.map(f=>({...f, fold:1})), ...[...M].map(([ym,xs])=>folder('S'+ym, mon(ym.slice(0,4),ym.slice(5,7))+' '+ym.slice(0,4), xs.map(x=>({k:x[0], t:x[1]}))))];
+  }
+  function leaf(n, flat){
+    const k=n.k, t=n.k===cur ? ta.value : n.t, d=kDate(k); let dt='', nm='', right='';
+    if (isScratch(k)) { nm=Scratch.name(k, t); right=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }
+    else if (isShort(k)) { nm=label(t); dt=(flat ? d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' ' : d.toLocaleDateString('en-GB',{day:'2-digit'})+' ')+kTime(k); }
+    else { nm=label(t); dt=flat ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : d.toLocaleDateString('en-GB',{weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
+    const ic=isScratch(k)?I.P:isShort(k)?I.S:I.J;
+    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+I.P+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(sn(t,nm)?'<span class="sn">'+E(sn(t,nm))+'</span>':'')+(right?'<span class="wd">'+E(right)+'</span>':'')+'</button>';
+  }
+  function tree(ns){
+    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
+  }
+  const EMPTY={J:'Nothing written yet.', S:'No shorts yet. The tile starts one.', X:'No scratch pages yet.'};
+  function treeOf(c){ const ns=nodes(c); if (!ns) return '<div class="hnone">Reading…</div>'; return ns.length ? '<div class="htree">'+tree(ns)+'</div>' : '<div class="hnone">'+EMPTY[c]+'</div>'; }
+  /* ---- tiles ---- */
+  function tiles(){
+    const n=c=>data ? (c==='S'?data.S:data.X).length : null, tw=words(cur===today()?ta.value:'');
+    const td=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    const T=[
+      ['J','Today','Write today’s page', cur===today() ? (tw ? tw+' words so far' : 'a blank page') : td],
+      ['S','Short','Start a short, on its own', n('S')===null ? '' : n('S') ? n('S')+' short'+(n('S')===1?'':'s') : 'none yet'],
+      ['X','Scratch','A blank page, no date', n('X')===null ? '' : n('X') ? n('X')+' page'+(n('X')===1?'':'s') : 'none yet'],
+    ];
+    return T.map(([c,tt,a,m],i)=>'<button class="htile'+(tab===c?' cur':'')+'" data-t="'+c+'" aria-label="'+E(tt+'. '+a)+'"><span class="ti">'+I[c]+'</span><span class="tx"><span class="tt">'+tt+'</span><span class="ta">'+a+'</span><span class="tm">'+E(m||' ')+'</span></span><span class="tk"><kbd>'+(i+1)+'</kbd></span></button>');
+  }
+  const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span></div>';
+  const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
+  function recent(){
+    if (!data) return '<div class="hnone">Reading…</div>';
+    const all=[...data.D, ...data.S, ...data.X].filter(([k,t])=>String(k===cur?ta.value:t||'').trim()).map(([k,t])=>({k,t,w:when(k)})).sort((a,b)=>b.w-a.w).slice(0,14);
+    if (!all.length) return '<div class="hnone">Nothing written yet. Pick a tile to start.</div>';
+    const day=x=>{ const d=new Date(x.w), t0=new Date(); t0.setHours(0,0,0,0); return d>=t0 ? 'Today' : d>=t0-864e5 ? 'Yesterday' : d>=t0-6*864e5 ? 'This week' : 'Earlier'; };
+    let h='', g=''; for (const x of all){ const gg=day(x); if (gg!==g){ g=gg; h+='<div class="hgrp">'+g+'</div>'; } h+=leaf(x, 1); }
+    return '<div class="htree">'+h+'</div>';
+  }
+  function found(){
+    const s=q.toLowerCase(), all=data ? [...data.D, ...data.S, ...data.X] : [];
+    const hit=all.filter(([k,t])=>{ const x=k===cur?ta.value:t||''; return x.toLowerCase().includes(s) || (isScratch(k) && Scratch.name(k,x).toLowerCase().includes(s)); }).slice(0,60);
+    return hit.length ? '<div class="htree">'+hit.map(([k,t])=>leaf({k,t},1)).join('')+'</div>' : '<div class="hnone">No page has “'+E(q)+'”. FIND looks inside labels too.</div>';
+  }
+  function panel(){ return q ? found() : tab==='R' ? recent() : treeOf(tab); }
+  function draw(){
+    const tl=tiles(), cnt=c=>data?(c==='J'?data.D:c==='S'?data.S:data.X).length:'';
+    el.innerHTML='<div class="hwrap">'+head()+'<div class="hmain"><aside class="hrail">'+tl.join('')+'</aside><section class="hpanel"><div class="hbar"><div class="htabs" role="tablist">'+[['R','Recent'],['J','Journal'],['S','Shorts'],['X','Scratch']].map(([c,n])=>'<button class="htab'+(tab===c&&!q?' on':'')+'" data-tab="'+c+'" role="tab">'+n+(c!=='R'&&data?'<span class="ct">'+cnt(c)+'</span>':'')+'</button>').join('')+'</div><label class="hq">'+I.Q+'<input id="hqi" placeholder="Filter pages" spellcheck="false" autocomplete="off" value="'+E(q)+'"></label></div><div class="hlist">'+panel()+'</div></section></div>'+foot()+'</div>';
+  }
+  /* redraw only the lists, keeping focus and scroll */
+  function redrawLists(){
+    const l=el.querySelector('.hlist'); if (l) { l.innerHTML=panel(); } el.querySelectorAll('.htab').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab && !q)); el.querySelectorAll('.htile').forEach(b=>b.classList.toggle('cur', b.dataset.t===tab));
+  }
+  async function show(){
+    if (!ed || ed.hidden) return;
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    try { await flush(); } catch(e){}
+    on=true; const g=++gen; data=null; q=''; if (!tab) tab='R';
+    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('S'+m); for (const c of ['S','X']) for (const f of Folders.d.f[c]||[]) open.add('F'+f.id); }
+    root.classList.add('homeon'); el.hidden=false; place(); ta.blur(); draw(); status('HOME');
+    el.focus({preventScroll:true});
+    try { data=await load(); } catch(e){ data={D:[],S:[],X:[]}; }
+    if (!on || g!==gen) return;
+    for (const c of ['S','X']) for (const f of Folders.d.f[c]||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
+    const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t; draw(); if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
+  }
+  function hide(){ if (!on) return; on=false; gen++; el.hidden=true; root.classList.remove('homeon'); }
+  async function tile(c){
+    hide();
+    if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
+    if (c==='S') { if (isShort(cur)) await openEntry(shortBack||today()); return startShort(); }
+    return Scratch.start();
+  }
+  async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
+  el.addEventListener('click', e=>{
+    const t=e.target.closest('.htile'); if (t) return tile(t.dataset.t);
+    const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.parentNode; w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
+    const p=e.target.closest('[data-k]'); if (p) return page(p.dataset.k);
+    const b=e.target.closest('[data-tab]'); if (b) { tab=b.dataset.tab; q=''; const i=$('hqi'); if (i) i.value=''; redrawLists(); }
+  });
+  /* look B: pointing at a tile shows its pages on the right */
+  el.addEventListener('pointerover', e=>{ if (q || matchMedia('(pointer:coarse)').matches) return; const t=e.target.closest('.htile'); if (t && tab!==t.dataset.t) { tab=t.dataset.t; redrawLists(); } });
+  el.addEventListener('focusin', e=>{ if (q) return; const t=e.target.closest('.htile'); if (t && tab!==t.dataset.t) { tab=t.dataset.t; redrawLists(); } });
+  el.addEventListener('input', e=>{ if (e.target.id==='hqi') { q=e.target.value.trim(); redrawLists(); } });
+  /* keys: 1 2 3 pick a tile, arrows move, ESC or any letter goes to the command line */
+  const focusables=()=>[...el.querySelectorAll('.htile,.hr,.htab,#hqi')].filter(x=>x.offsetParent);
+  function move(d, cross){
+    const a=document.activeElement, F=focusables(); if (!F.length) return;
+    if (!el.contains(a)) return F[0].focus();
+    if (a.classList.contains('htile') && cross) { const T=[...el.querySelectorAll('.htile')], i=T.indexOf(a); return (T[i+d]||a).focus(); }
+    /* within a column (look A) or the browser (look B) */
+    const box=a.closest('.hlist,.hrail') || el, pool=F.filter(x=>box.contains(x));
+    const i=pool.indexOf(a); const n=pool[i+d]; if (n) n.focus();
+  }
+  addEventListener('keydown', e=>{
+    if (!on || $('pop').classList.contains('on') || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
+    const a=document.activeElement, inQ=a && a.id==='hqi';
+    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (inQ && q) { a.value=''; q=''; redrawLists(); return; } hide(); return openCmd(); }
+    if (inQ) { if (e.key==='Enter') { e.preventDefault(); const p=el.querySelector('.hlist [data-k]'); if (p) page(p.dataset.k); } else if (e.key==='ArrowDown') { e.preventDefault(); const p=el.querySelector('.hlist .hr'); if (p) p.focus(); } return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[123]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); return tile('JSX'[+e.key-1]); }
+    const isT=a && a.classList && a.classList.contains('htile');
+    if (e.key==='ArrowDown'||e.key==='ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); return move(e.key==='ArrowDown'?1:-1, isT); }
+    if (e.key==='ArrowLeft'||e.key==='ArrowRight') {
+      e.preventDefault(); e.stopImmediatePropagation(); const r=e.key==='ArrowRight';
+      if (isT && r) { const p=el.querySelector('.hlist .hr'); if (p) p.focus(); return; }
+      const f=a && a.dataset && a.dataset.f; if (f && r!==open.has(f)) return a.click();
+      if (!r && a && a.closest && a.closest('.hlist')) { const t=el.querySelector('.htile[data-t="'+tab+'"]')||el.querySelector('.htile'); if (t) t.focus(); return; }
+      if (!r && a && a.closest) { const up=a.closest('.hk'); const fb=up && up.previousElementSibling; if (fb) fb.focus(); }
+      return;
+    }
+    if (e.key==='Enter'||e.key===' ') { if (a && el.contains(a) && a.tagName==='BUTTON') return; e.preventDefault(); return tile('J'); }
+    if (e.key.length===1 && e.key!==' ') { e.preventDefault(); e.stopImmediatePropagation(); hide(); openCmd(); ki.value=e.key; renderKi(); }
+  }, true);
+  addEventListener('resize', ()=>{ if (on) place(); });
+  ta.addEventListener('focus', ()=>{ if (on) hide(); });
+  return {show, hide, get on(){ return on; }, enabled};
+})();
+function homeOff(){ try { Home.hide(); } catch(e){} }
 
 ki.focus();
 }
