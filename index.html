@@ -1600,7 +1600,8 @@ const Scratch={
   /* without a name given by hand: the name it was made with. What you write on the page never renames it (Faraz's call) */
   auto(k, text){ const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
   async start(name){
-    if (isScratch(cur) && !ta.value.trim() && !name) { status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
+    homeOff();
+    if (isScratch(cur) && !ta.value.trim() && !name) { ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
     await openEntry(this.newKey(name), {text:'', t:0});
   },
   async end(){ const back=xBack && !isScratch(xBack) ? xBack : today(); await openEntry(back); },
@@ -6239,7 +6240,7 @@ const Menu=(()=>{
   const leave=()=>{ if (mode==='hist') closeHist(); else if (mode==='cfg') closeConfig(); else if (mode==='cmd') closeCmd(); };
   const cmd=v=>()=>{ leave(); openCmd(); return run(v); };
   const ask=(v, msg)=>()=>{ leave(); openCmd(); ki.value=v; renderKi(); if (msg) show(msg); };
-  const write=f=>()=>{ leave(); ta.focus(); return f(); };
+  const write=f=>()=>{ leave(); homeOff(); ta.focus(); return f(); }; /* off the home screen first: a hidden page cannot take the cursor */
   const plug=(name, a)=>write(()=>{ const p=Scratch.cmds[name]; if (p) return Promise.resolve(p.run(Scratch.ctx(), a||'')).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60))); });
   const quiet=(f, say)=>()=>{ leave(); f(); repaint(); status(say()); prefStore().catch(()=>{}); ta.focus(); };
   const size=d=>quiet(()=>{ const now=curSize(); applySize(d==='auto' ? 0 : d>0 ? SIZES.find(x=>x>now)||SIZES[SIZES.length-1] : [...SIZES].reverse().find(x=>x<now)||SIZES[0]); }, ()=>'TEXT SIZE '+curSize()+'PX');
@@ -6831,6 +6832,7 @@ const Home=(()=>{
     const [all]=await Promise.all([loadItems(), Folders.load()]), D=[], X=[];
     for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (String(t||'').trim()) X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
     if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
+    if (isScratch(cur) && !X.some(([k])=>k===cur)) X.push([cur, ta.value]); /* the blank scratch you are on, like today's blank page */
     D.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xTime(b[0])-xTime(a[0]));
     return {D, X};
   }
@@ -6873,7 +6875,7 @@ const Home=(()=>{
     morning:['Good morning, {n}','Morning, {n}','Rise and shine, {n}','Top of the morning, {n}'],
     afternoon:['Good afternoon, {n}','Afternoon, {n}','Hope the day is kind, {n}'],
     evening:['Good evening, {n}','Evening, {n}','Winding down, {n}?'],
-    night:['Still up, {n}?','Burning the midnight oil, {n}?','Hello, night owl {n}','Late one, {n}?'],
+    night:['Still up, {n}?','Burning the midnight oil, {n}?','Hello, night owl, {n}','Late one, {n}?'],
     fri:['Happy Friday, {n}'], wkend:['Happy weekend, {n}','Easy weekend, {n}?'],
   };
   let hiPick='', asking=false, typed='', prefsIn=false;
