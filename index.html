@@ -458,6 +458,16 @@ html.modern #popf span{white-space:nowrap}
 #home .hr{-webkit-touch-callout:none}
 #home .hr.held{background:color-mix(in srgb,var(--mhi) 22%,transparent)}
 #home .hin{flex:1;min-width:0;font:inherit;color:#e2e2e2;background:#313335;border:0;border-radius:3px 3px 0 0;padding:0 .4ch;box-shadow:inset 0 -2px 0 var(--mhi);outline:none}
+#home .hr{user-select:none;-webkit-user-select:none}
+#home .hr.dragging{opacity:.35}
+#home .hr.dropin{background:color-mix(in srgb,var(--mhi,var(--fg)) 22%,transparent);box-shadow:inset 0 0 0 1.5px var(--mhi,var(--fg))}
+#home .hghost{position:fixed;z-index:130;pointer-events:none;margin:0;background:#3c3f41;border:1px solid var(--mhi,var(--fg));box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:.9;font-size:.85em}
+#home .hdl{position:fixed;z-index:129;display:none;height:2px;background:var(--mhi,var(--fg));border-radius:2px;pointer-events:none}
+#home .hdl::before{content:'';position:absolute;left:-5px;top:-3px;width:6px;height:6px;border:1.5px solid var(--mhi,var(--fg));border-radius:50%;background:var(--bg)}
+html.hdrag,html.hdrag *{cursor:grabbing!important}
+html.hdrag #home .hr:not(.dropin):hover{background:transparent;color:#c9cbcd} html.hdrag #home .hr:hover *{color:inherit}
+#home .hr.landed{animation:hland .8s ease-out}
+@keyframes hland{from{background:color-mix(in srgb,var(--mhi,var(--fg)) 45%,transparent)}}
 /* THEME DOS: the same screens, in text-mode clothes */
 html:not(.modern) #home .htile{border-radius:0;background:transparent;border:2px double var(--fg)}
 html:not(.modern) #home .htile *{color:var(--fg)!important}
@@ -1273,7 +1283,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [40,'right-click menu on pages and folders', ['Right-click a page or a scratch folder on the home screen or in DIR (hold it on','a phone) for Open, Rename, Move to folder, Duplicate, Export, Print, Share,','History and Delete. Deleting a folder asks whether its pages stay or go too.','The Scratch tree on the home screen has a new folder row at its end.']],
+ [40,'right-click menu, and drag scratch pages', ['Right-click a page or a scratch folder on the home screen or in DIR (hold it on','a phone) for Open, Rename, Move to folder, Duplicate, Export, Print, Share,','History and Delete. Deleting a folder asks whether its pages stay or go too.','On the home screen, drag a scratch page onto a folder, out of one, or up and','down; the order stays (on a phone, hold it, then move). Alt+arrows move it too.','The Scratch tree also has a new folder row at its end.']],
  [39,'who is on a shared page', ['On a page you edit together, the people on it right now show as letters at the','top right, one colour each (the same as their cursor). Hover or tap one for the','name: NAME in CONFIG, else the part of the email before the @. Page-only menu','items (Share, Word count, Insert...) now show only while a page is open.']],
  [38,'shorts are now scratch pages', ['Shorts are gone: a scratch page does everything a short did. Every short you','wrote is now a scratch page, with the same words, date, history and share link,','in a folder called Shorts under Scratch (or in the folder it was already in).','The home screen has two tiles now, Today and Scratch, and DIR two trees.']],
  [37,'a home screen', ['After unlocking you now land on a home screen: Today and Scratch tiles,','with your pages under them. Click one, or press 1 or 2. HOME (or /home, or','Fournal > Home) comes back to it. Rather land on today? HOME OFF, or HOME=OFF in CONFIG.']],
@@ -4625,6 +4635,11 @@ const treeOpen=new Set(); let tree=null, treeSeen=false;
 const FICON='<svg class="fi" viewBox="0 0 8 7" aria-hidden="true"><path d="M0 1h3v1h5v5H0z M1 0h2v1H1z"/></svg>';
 /* folders: {f:{X:[{id,name}]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders).
    f.S held the folders of shorts; now that shorts are scratch pages, those folders move to X. */
+/* scratch pages in the order they were dragged into (Folders.d.order); pages never placed come first, newest first */
+function xOrder(list){
+  const o=new Map((Folders.d.order||[]).map((k,i)=>[k,i])), at=k=>o.has(k) ? o.get(k) : -1;
+  return list.slice().sort((a,b)=>{ const i=at(a[0]), j=at(b[0]); return i<0 && j<0 ? xTime(b[0])-xTime(a[0]) : i<0 ? -1 : j<0 ? 1 : i-j; });
+}
 const Folders={
   d:{f:{S:[],X:[]}, in:{}, names:{}}, ok:false,
   async load(){ let d=null; try { await this.busy; } catch(e){} try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
@@ -4684,7 +4699,7 @@ function drawTree(){
   const gotDir=(c,kind)=>{ const g=gotOf(kind); return g.length ? [folder('G'+c, 'shared with you', g.map(gotLeaf))] : []; };
   const cols=[
     ['JOURNAL', [...gotDir('J','day'), ...byDate('J', tree.days, dayLeaf)]],
-    ['SCRATCH', [...gotDir('X','scratch'), ...withFolders('X', tree.xs, l=>l.map(xLeaf), xLeaf)]],
+    ['SCRATCH', [...gotDir('X','scratch'), ...withFolders('X', xOrder(tree.xs), l=>l.map(xLeaf), xLeaf)]],
   ];
   /* nodes -> rows with DOS tree glyphs */
   const flat=(nodes, pre, up, col, L)=>{
@@ -6756,7 +6771,7 @@ const Home=(()=>{
     if (!data) return null;
     if (c==='J'){ const Y=new Map(); for (const x of data.D){ const y=x[0].slice(0,4), m=x[0].slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
       return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder('J'+y+'-'+m, mon(y,m), xs.map(x=>({k:x[0], t:x[1]})))); return folder('J'+y, y, ms, ms.reduce((a,f)=>a+f.n,0)); }); }
-    const list=data.X, fs=Folders.list('X').map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(x=>({k:x[0], t:x[1]})))), loose=list.filter(([k])=>!Folders.of(k));
+    const list=xOrder(data.X), fs=Folders.list('X').map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(x=>({k:x[0], t:x[1]})))), loose=list.filter(([k])=>!Folders.of(k));
     return [...fs.map(f=>({...f, fold:1})), ...loose.map(x=>({k:x[0], t:x[1]}))];
   }
   function leaf(n, flat){
@@ -6832,6 +6847,8 @@ const Home=(()=>{
     if (!on || $('pop').classList.contains('on') || Ctx.on() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
     const a=document.activeElement;
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
+    if (dg) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Escape') dragEnd(false); return; }
+    if (e.altKey && (e.key==='ArrowUp'||e.key==='ArrowDown') && canDrag(a)) { e.preventDefault(); e.stopImmediatePropagation(); return nudge(a, e.key==='ArrowDown'); }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && rowKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); return openCmd(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -6973,20 +6990,104 @@ const Home=(()=>{
   /* which row: a page (data-k) or a scratch folder (data-f="F...") */
   const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-f^="F"]'); return r && el.contains(r) ? r : null; };
   const oOf=r=>r.dataset.k ? {k:r.dataset.k} : {fid:r.dataset.f.slice(1)};
-  let lp=0, lpAt=null, lpEat=false;
+  /* ---- holding and dragging. Right-click (or hold a row on a phone and let go) opens the menu.
+     Scratch pages also drag: into or out of a folder, or up and down, and that order is kept
+     (Folders.d.order). A mouse drags at once; a finger holds still a moment, then moves. ---- */
+  let lp=0, lpAt=null, lpEat=false, pt='mouse', armed=null, dg=null;
+  const canDrag=r=>!!(r && r.dataset.k && isScratch(r.dataset.k) && r.closest('.htw[data-c="X"]'));
   el.addEventListener('contextmenu', e=>{
     const r=target(e); if (!r) return; e.preventDefault();
-    if (lpEat) return; /* the long press already opened it */
-    if (lpAt) { clearTimeout(lp); lpAt=null; lpEat=true; } /* the phone said long press first */
+    if (pt!=='mouse' || lpEat || dg) return; /* a finger: the hold below opens it */
     r.focus({preventScroll:true}); menu(oOf(r), e.clientX, e.clientY, false);
   });
   el.addEventListener('pointerdown', e=>{
-    lpEat=false; if (e.pointerType==='mouse') return; const r=target(e); if (!r) return;
+    lpEat=false; pt=e.pointerType||'mouse'; if (dg) return;
+    const r=target(e); if (!r || e.target.closest('input')) return;
+    if (pt==='mouse') { if (e.button===0 && canDrag(r)) armed={r, x:e.clientX, y:e.clientY}; return; }
     lpAt=[e.clientX, e.clientY]; clearTimeout(lp);
-    lp=setTimeout(()=>{ lpEat=true; lpAt=null; if (navigator.vibrate) navigator.vibrate(12); r.classList.add('held'); menu(oOf(r), e.clientX, e.clientY, false).then(()=>r.classList.remove('held')); }, 500);
+    lp=setTimeout(()=>{ lpAt=null; lpEat=true; if (navigator.vibrate) navigator.vibrate(12); r.classList.add('held');
+      if (canDrag(r)) armed={r, x:e.clientX, y:e.clientY, touch:1};
+      else menu(oOf(r), e.clientX, e.clientY, false).then(()=>r.classList.remove('held')); }, 500);
   });
-  el.addEventListener('pointermove', e=>{ if (lpAt && Math.hypot(e.clientX-lpAt[0], e.clientY-lpAt[1])>10) { clearTimeout(lp); lpAt=null; } });
-  ['pointerup','pointercancel'].forEach(ev=>el.addEventListener(ev, ()=>{ clearTimeout(lp); lpAt=null; }));
+  addEventListener('pointermove', e=>{
+    if (!on) return;
+    if (dg) { dg.x=e.clientX; dg.y=e.clientY; return dragShow(); }
+    if (lpAt && Math.hypot(e.clientX-lpAt[0], e.clientY-lpAt[1])>10) { clearTimeout(lp); lpAt=null; }
+    if (armed && Math.hypot(e.clientX-armed.x, e.clientY-armed.y)>5) dragStart(e);
+  }, true);
+  addEventListener('pointerup', e=>{
+    clearTimeout(lp); lpAt=null;
+    if (dg) return dragEnd(true);
+    const a=armed; armed=null;
+    if (a && a.touch) menu(oOf(a.r), e.clientX, e.clientY, false).then(()=>a.r.classList.remove('held')); /* held, let go without moving: the menu */
+  }, true);
+  addEventListener('pointercancel', ()=>{ clearTimeout(lp); lpAt=null; if (dg) dragEnd(false); if (armed && armed.touch) armed.r.classList.remove('held'); armed=null; }, true);
+  el.addEventListener('touchmove', e=>{ if ((armed && armed.touch) || dg) e.preventDefault(); }, {passive:false}); /* the finger drags, the screen stays */
+  function dragStart(e){
+    const r=armed.r, b=r.getBoundingClientRect(), touch=!!armed.touch; armed=null; lpEat=true;
+    const g=r.cloneNode(true); g.classList.remove('held','dragging'); g.classList.add('hghost'); g.removeAttribute('data-k'); g.style.width=Math.min(b.width, 300)+'px';
+    const line=hEl('div','hdl'); el.append(g, line);
+    dg={k:r.dataset.k, r, g, line, touch, x:e.clientX, y:e.clientY, drop:null, tick:setInterval(autoScroll, 16)};
+    r.classList.add('dragging'); r.classList.remove('held'); root.classList.add('hdrag');
+    dragShow();
+  }
+  const twX=()=>el.querySelector('.htw[data-c="X"]');
+  /* where a page would land under the pointer */
+  function hit(x, y){
+    const tw=twX(), h=document.elementFromPoint(x, y); if (!tw || !h || !el.contains(h)) return null;
+    const lab=h.closest('.hlab'); if (lab && lab.nextElementSibling===tw) return {top:1};
+    if (!tw.contains(h)) { const b=tw.getBoundingClientRect(); return x>=b.left && x<=b.right && y>b.top ? {end:1} : null; }
+    const f=h.closest('[data-f^="F"]'); if (f) return {fid:f.dataset.f.slice(1), row:f};
+    const p=h.closest('[data-k]');
+    if (p) { if (p.dataset.k===dg.k) return {same:1}; const b=p.getBoundingClientRect(); return {k:p.dataset.k, row:p, after:y>b.top+b.height/2}; }
+    const none=h.closest('.hnone'), hf=none && none.closest('.hf'); if (hf) { const fr=hf.querySelector(':scope>[data-f]'); return {fid:fr.dataset.f.slice(1), row:fr}; }
+    return {end:1};
+  }
+  function lineAt(r, bottom){ const b=r.getBoundingClientRect(), l=dg.line.style; l.display='block'; l.left=(b.left+4)+'px'; l.width=Math.max(20, b.width-8)+'px'; l.top=((bottom ? b.bottom : b.top)-1)+'px'; }
+  function dragShow(){
+    const d=dg; if (!d) return;
+    const gw=d.g.offsetWidth, gh=d.g.offsetHeight; d.g.style.left=Math.max(4, Math.min(d.x+14, innerWidth-gw-4))+'px'; d.g.style.top=(d.touch ? d.y-gh-28 : d.y+14)+'px'; /* beside the pointer (above a finger), so the drop line stays in sight */
+    const p=hit(d.x, d.y); d.drop=p;
+    el.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
+    if (!p || p.same) return;
+    if (p.fid) return p.row.classList.add('dropin');
+    if (p.k) return lineAt(p.row, p.after);
+    const tw=twX(), loose=[...tw.querySelectorAll('.htree>.hr[data-k]')].filter(x=>x!==d.r), add=tw.querySelector('.hr.add');
+    if (p.top) return loose.length ? lineAt(loose[0], false) : add && lineAt(add, false);
+    if (loose.length) lineAt(loose[loose.length-1], true); else if (add) lineAt(add, false);
+  }
+  function autoScroll(){
+    if (!dg) return; const b=el.getBoundingClientRect(), m=48, s=el.scrollTop;
+    if (dg.y<b.top+m) el.scrollTop-=Math.ceil((b.top+m-dg.y)/4); else if (dg.y>b.bottom-m) el.scrollTop+=Math.ceil((dg.y-b.bottom+m)/4);
+    if (el.scrollTop!==s) dragShow();
+  }
+  function dragEnd(ok){
+    const d=dg; dg=null; clearInterval(d.tick); d.g.remove(); d.line.remove(); d.r.classList.remove('dragging'); root.classList.remove('hdrag');
+    el.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin'));
+    if (ok && d.drop && !d.drop.same) putPage(d.k, d.drop);
+  }
+  /* put page k where d says: before or after a page (and in that page's folder), into a folder (at its top), or loose */
+  function putPage(k, d){
+    const rows=[...twX().querySelectorAll('.hr[data-k]')];
+    const fOf=r=>{ const hf=r.parentNode.closest('.hf'); return hf ? hf.querySelector(':scope>[data-f]').dataset.f.slice(1) : null; };
+    const F=new Map(rows.map(r=>[r.dataset.k, fOf(r)])), seq=rows.map(r=>r.dataset.k).filter(x=>x!==k);
+    let fid=null, at=seq.length;
+    if (d.k) { fid=F.get(d.k); at=seq.indexOf(d.k)+(d.after?1:0); }
+    else if (d.fid) { fid=d.fid; const i=seq.findIndex(x=>F.get(x)===fid); at=i<0 ? 0 : i; }
+    else if (d.top) { const i=seq.findIndex(x=>!F.get(x)); at=i<0 ? seq.length : i; }
+    seq.splice(at, 0, k);
+    const was=F.get(k)||null; Folders.d.order=seq; Folders.move(k, fid); /* move saves the order too */
+    if (fid) { open.add('F'+fid); open.delete('-F'+fid); }
+    draw();
+    const b=el.querySelector(kSel(k)); if (b) { b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest'}); b.classList.add('landed'); setTimeout(()=>b.classList.remove('landed'), 800); }
+    const fn=id=>(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase();
+    status(fid!==was ? (fid ? 'MOVED TO '+fn(fid) : 'MOVED OUT OF '+fn(was)) : 'MOVED');
+  }
+  /* Alt+↑ / Alt+↓ moves the page you are on up or down, keyboard-only */
+  function nudge(r, down){
+    const sib=[...r.parentNode.children].filter(x=>x.matches('.hr[data-k]')), i=sib.indexOf(r), n=sib[i+(down?1:-1)];
+    if (n) putPage(r.dataset.k, {k:n.dataset.k, after:down});
+  }
   /* after a long press, the tap that ends it opens nothing */
   el.addEventListener('click', e=>{ if (lpEat) { lpEat=false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   /* the menu key, F2 and Delete on a row picked with the arrows */
