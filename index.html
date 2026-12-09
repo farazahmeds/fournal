@@ -240,8 +240,10 @@ html.modern #out{background:var(--bg)}
 html.modern #cfg{right:auto;width:calc(100vw - 2 * max(14px,2.5vw))}
 html.modern #out .n{color:var(--num)}
 html.modern #out .slink,html.modern #out .yn,html.modern #out .delo{color:var(--fn)}
-html.modern #out .tr.sel .lb,html.modern .pchip,html.modern #hmore{background:#214283;color:#ffffff;border-radius:3px}
-html.modern #out .tr.sel .n{color:#ffffff}
+html.modern .pchip,html.modern #hmore{background:#214283;color:#ffffff;border-radius:3px}
+html.modern #out .tr.sel .lb{background:var(--mhi);color:var(--mhi-ink);border-radius:3px}
+html.modern #out .tr.sel .lb *,html.modern #out .tr.sel .n{color:var(--mhi-ink)}
+@media (hover:hover){html.modern #out .tr:not(.sel):hover .lb{background:color-mix(in srgb,var(--mhi) 30%,transparent);border-radius:3px}}
 html.modern #cmir .n{color:var(--dim);font-style:italic} html.modern #cmir .b{color:var(--hi)}
 html.modern #cmir .bad{color:#ff6b68}
 html.modern #hint b{color:var(--hi)}
@@ -258,6 +260,73 @@ html.modern #toast.on{opacity:.75}
 html.modern #out::-webkit-scrollbar-thumb,html.modern #boot::-webkit-scrollbar-thumb,html.modern #cta::-webkit-scrollbar-thumb,html.modern #hview::-webkit-scrollbar-thumb,html.modern #hpanel::-webkit-scrollbar-thumb,html.modern #out .tb::-webkit-scrollbar-thumb{background:#5a5d5f;border-radius:6px}
 html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
 @media (max-width:699px),(max-aspect-ratio:4/5){html.modern #hpanel{border-top:1px solid #323232;border-left:0}}
+/* the menu bar (THEME MODERN only): Fournal File Edit Insert View Tools Help at the
+   top left, like a code editor. Every item does what a typed command does.
+   --mhi is the hover colour (orange, Faraz's pick), also DIR's selected page. */
+#mbar,#pop{display:none}
+html.modern{--mhi:#cc7832;--mhi-ink:#1e1f22}
+html.modern .top{justify-content:space-between;align-items:center;overflow:visible;position:relative;z-index:60}
+html.modern #mbar{display:flex;align-items:center;gap:.1ch;margin-left:-.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html.modern #mbar .mt{position:relative;padding:.08em .7ch;border-radius:4px;cursor:default}
+html.modern #mbar .mt.open,html.modern #mbar .mt.kb{background:var(--mhi);color:var(--mhi-ink)}
+html.modern #mbar.idle .mt:hover{background:#4b4f52;color:#ffffff}
+html.modern #mbar .mt.open:hover{background:var(--mhi);color:var(--mhi-ink)}
+html.modern .mn{display:none;position:absolute;left:0;top:calc(100% + 3px);min-width:24ch;padding:.3em .3em;background:var(--panel);border:1px solid #555a5e;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#bbbbbb;z-index:61;white-space:nowrap;text-align:left}
+html.modern .mt.open>.mn,html.modern .mi.open>.mn{display:block}
+html.modern .mi{position:relative;display:flex;align-items:center;gap:3ch;padding:.18em .9ch .18em 2.4ch;border-radius:4px;cursor:default}
+html.modern .mi .ml{flex:1}
+html.modern .mi .mk{color:#8c8c8c;font-size:.92em}
+html.modern .mi .ma{color:#8c8c8c;margin-right:-.3ch}
+html.modern .mi .mc{position:absolute;left:.7ch;color:var(--num)}
+html.modern .mi.hot{background:var(--mhi);color:var(--mhi-ink)}
+html.modern .mi.hot .mk,html.modern .mi.hot .ma,html.modern .mi.hot .mc{color:var(--mhi-ink)}
+html.modern .mi.off{color:#6f737a}
+html.modern .mi.off.hot{background:#45494a;color:#8c8c8c}
+html.modern .ms{height:1px;background:#4b4f52;margin:.3em .6ch}
+html.modern .mi>.mn{left:calc(100% + .3em);top:-.35em}
+html.modern .mi>.mn.flip{left:auto;right:calc(100% + .3em)}
+/* narrow screens: one menu button, submenus open in place */
+html.modern #mbar.narrow .mt{padding:.08em .9ch}
+html.modern #mbar.narrow .mn{min-width:min(30ch,calc(100vw - 2 * max(14px,2.5vw)))}
+html.modern #mbar.narrow .mi>.mn{position:static;display:none;box-shadow:none;border:0;border-left:1px solid #555a5e;border-radius:0;margin:.2em 0 .2em 2.4ch;padding:.1em 0 .1em .3em;background:transparent;min-width:0}
+html.modern #mbar.narrow .mi.open>.mn{display:block}
+html.modern #mbar.narrow .mi{flex-wrap:wrap;row-gap:0;padding-top:.35em;padding-bottom:.35em}
+html.modern #mbar.narrow .mi>.mn{flex-basis:100%}
+html.modern #mbar.narrow .mi.open{background:transparent;color:inherit}
+html.modern #mbar.narrow .mi.open>.ma{transform:rotate(90deg)}
+/* small windows from the menu: About, Word count */
+html.modern #pop{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.35);align-items:center;justify-content:center;padding:1em}
+html.modern #pop.on{display:flex}
+html.modern #popw{background:var(--panel);border:1px solid #555a5e;border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#bbbbbb;width:min(100%,46ch);max-height:100%;overflow:auto;outline:none}
+html.modern #poph{display:flex;justify-content:space-between;align-items:center;padding:.45em 1.2ch .4em 1.6ch;border-bottom:1px solid #323232;color:#d0d0d0;font-size:.9em}
+html.modern #popx{color:#8c8c8c;padding:0 .6ch;border-radius:4px;cursor:default}
+html.modern #popx:hover{background:#4b4f52;color:#fff}
+html.modern #popb{padding:1em 2.2ch 1.1em}
+html.modern #popb .pl{width:16ch;height:calc(var(--fs) * 1.15);display:flex;justify-content:space-between;color:var(--num);margin:.2em 0 .9em}
+html.modern #popb .pl svg{height:100%;width:auto}
+html.modern #popb .dim{color:#8c8c8c}
+html.modern #popb table{border-collapse:collapse;width:100%}
+html.modern #popb td{padding:.12em 0}
+html.modern #popb td.v{text-align:right;color:var(--num)}
+html.modern #popb tr.sep td{border-top:1px solid #4b4f52;padding-top:.45em}
+html.modern #popb .snote{margin:.6em 0 0;padding:.35em 1ch;border-left:2px solid var(--mhi);background:#313335;color:#d0d0d0}
+html.modern #popb .sh{margin:.9em 0 .4em;color:#d0d0d0}
+html.modern #popb .sh2{margin:.8em 0 .3em;color:#8c8c8c;font-size:.92em}
+html.modern #popb .so{padding:.45em 1.2ch;margin:0 -1.2ch;border-radius:5px;cursor:default}
+html.modern #popb .so .st1{color:#d0d0d0}
+html.modern #popb .so:hover{background:var(--mhi)} html.modern #popb .so:hover *{color:var(--mhi-ink)}
+html.modern #popb .sfine{margin-top:.9em;font-size:.88em}
+html.modern #popb .srow{display:flex;flex-wrap:wrap;gap:.6ch;align-items:center}
+html.modern #popb .sc{padding:.15em 1.2ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0;white-space:nowrap}
+html.modern #popb .sc.def{background:#4b4f52}
+html.modern #popb .sc.warn{color:#ff8a80;border-color:#7a4a46}
+html.modern #popb .sc:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
+html.modern #popb .slk{flex:1 1 20ch;min-width:0;font:inherit;font-size:.85em;color:var(--num);background:#2b2b2b;border:1px solid #555a5e;border-radius:4px;padding:.25em .8ch;outline:none}
+html.modern #popw.wide{width:min(100%,62ch)}
+html.modern #popf{display:flex;justify-content:flex-end;gap:1ch;padding:0 1.6ch 1em}
+html.modern #popf span{padding:.2em 1.6ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0}
+html.modern #popf span.def{background:#365880;border-color:#365880;color:#fff}
+html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
 /* /print: only the open page goes to paper (filled in by printFill) */
 #printv{display:none}
 @media print{
@@ -284,7 +353,7 @@ html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><span id="day"></span></div>
+  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="day"></span></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
     <pre id="behind" aria-hidden="true" hidden></pre>
@@ -299,6 +368,8 @@ html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
+
+<div id="pop" aria-hidden="true"><div id="popw" role="dialog" tabindex="-1"><div id="poph"><span id="popt"></span><span id="popx" role="button" aria-label="Close">✕</span></div><div id="popb"></div><div id="popf"></div></div></div>
 
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
 
@@ -1014,6 +1085,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [34,'a menu bar at the top', ['THEME MODERN now has menus at the top left, like a code editor: Fournal, File, Edit,','Insert, View, Tools and Help. Each item does what its command does, so typing still','works. F10 opens them from the keyboard. Share and collaborate makes links in a','small window; Word count counts this page.']],
  [33,'a new look (THEME DOS for the old one)', ['Fournal now opens in a calm code-editor look: dark charcoal, smooth JetBrains','Mono type, bold in orange, #labels in green, thin panels instead of DOS blocks.','Miss the text screen? THEME DOS brings it back (also in CONFIG; it follows you).']],
  [32,'pictures beside your words', ['On the line under a picture, /left or /right moves it to that side and you write','beside it: the text wraps like a word processor. /center puts it in the middle.','On a phone that text reads as plain lines and the picture is a [ PICTURE ] line to tap.']],
  [31,'pictures, tiny on purpose', ['Paste a picture with Ctrl+V, drop a picture file on the page, or type /image.','It is shrunk to fit 320x200, like the old VGA screen, and squeezed to 4 KB or less,','then drawn with big square pixels. It is encrypted like your words and goes to your','other devices, shared pages, PDFs, prints, HISTORY and FOURNAL_OUT. BACKSPACE','after a picture selects it; press it again to remove it.']],
@@ -4747,6 +4819,7 @@ const ABOUT=['ABOUT FOURNAL','',
 const HELP=['FOURNAL HELP','',
  'Every time you come in, you land on today\'s page, ready to type.',
  'It saves by itself. Press ESC for the command line, F1 for this help.',
+ 'In THEME MODERN the menus at the top left (or F10) do the same as the commands.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  DIR              Three trees: journal, shorts and scratch. Click or tap to',
@@ -5801,6 +5874,318 @@ async function runCmd(v){
     return show([n ? 'Fournal will lock after '+n+' minutes without typing. The password is then needed again.' : 'Auto-lock is off. Fournal only locks when you type LOCK.']);
   }
   show(['Bad command or file name','','Type HELP for the list of commands.']);
+}
+
+/* ---------- the menu bar (THEME MODERN) ----------
+   Fournal File Edit Insert View Tools Help, top left, like a code editor.
+   Every item does what its typed command does, so nothing new to learn and the
+   commands stay the way in. Mouse: click a menu, slide along. Keyboard: F10
+   opens it, arrows move, ENTER picks, ESC closes. On a narrow screen there is
+   one menu button and submenus open in place. */
+const Menu=(()=>{
+  const bar=$('mbar'), mac=/Mac|iPhone|iPad/.test(navigator.platform||''), K=s=>mac ? s.replace(/Ctrl\+/g,'⌘').replace(/Shift\+/g,'⇧') : s;
+  /* leave HISTORY, CONFIG or the command line first, then do it like typing */
+  const leave=()=>{ if (mode==='hist') closeHist(); else if (mode==='cfg') closeConfig(); else if (mode==='cmd') closeCmd(); };
+  const cmd=v=>()=>{ leave(); openCmd(); return run(v); };
+  const ask=(v, msg)=>()=>{ leave(); openCmd(); ki.value=v; renderKi(); if (msg) show(msg); };
+  const write=f=>()=>{ leave(); ta.focus(); return f(); };
+  const plug=(name, a)=>write(()=>{ const p=Scratch.cmds[name]; if (p) return Promise.resolve(p.run(Scratch.ctx(), a||'')).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60))); });
+  const quiet=(f, say)=>()=>{ leave(); f(); repaint(); status(say()); prefStore().catch(()=>{}); ta.focus(); };
+  const size=d=>quiet(()=>{ const now=curSize(); applySize(d==='auto' ? 0 : d>0 ? SIZES.find(x=>x>now)||SIZES[SIZES.length-1] : [...SIZES].reverse().find(x=>x<now)||SIZES[0]); }, ()=>'TEXT SIZE '+curSize()+'PX');
+  const M=[
+    {t:'Fournal', items:[
+      {t:'About Fournal', act:()=>about()},
+      {t:"What's new", act:cmd('NEWS')},
+      '-',
+      {t:'Settings…', act:cmd('CONFIG')},
+      {t:'Your name…', act:ask('NAME ', ['Type your name and press ENTER. HISTORY and shared pages show it on your changes.'])},
+      {t:'Screen saver', sub:['BIRDS','STARS','LOGO','OFF'].map(s=>({t:s[0]+s.slice(1).toLowerCase(), on:()=>saverKind()===s, act:cmd('SAVER '+s)}))},
+      {t:'Install as an app', act:cmd('INSTALL')},
+      '-',
+      {t:'Lock', act:()=>{ leave(); lock('Journal locked.'); }},
+      {t:'Sign out', act:()=>{ leave(); signOut(); }}]},
+    {t:'File', items:[
+      {t:'New scratch page', act:write(()=>Scratch.start())},
+      {t:'New short', act:write(()=>startShort())},
+      '-',
+      {t:'Open…', k:'DIR', act:cmd('DIR')},
+      {t:'Today', act:cmd('TODAY')},
+      {t:'Yesterday', act:cmd('YESTERDAY')},
+      {t:'On this day', act:cmd('THEN')},
+      '-',
+      {t:'Save now', k:K('Ctrl+S'), act:write(()=>{ dirty=true; flush(); status('SAVED'); })},
+      {t:'Export page', sub:[
+        {t:'PDF', act:plug('export','pdf')},
+        {t:'PDF, dark', act:plug('export','pdf dark')},
+        {t:'Plain text (.txt)', act:plug('export','txt')},
+        {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)}]},
+      {t:'Upload into page…', act:plug('upload')},
+      {t:'Print…', k:K('Ctrl+P'), act:write(()=>printPage(cur))},
+      {t:'Share and collaborate…', act:()=>sharePop()},
+      '-',
+      {t:'Whole journal', sub:[
+        {t:'Save a journal file…', act:cmd('FOURNAL_OUT')},
+        {t:'Load a journal file…', act:cmd('FOURNAL_IN')},
+        {t:'Export all as text', act:cmd('EXPORT')},
+        {t:'Back up to Google Drive', act:cmd('BACKUP')}]},
+      '-',
+      {t:'Delete page…', act:cmd('DEL')},
+      {t:'Deleted pages', act:cmd('UNDELETE')}]},
+    {t:'Edit', items:[
+      {t:'Undo', k:K('Ctrl+Z'), act:write(()=>histMove(true))},
+      {t:'Redo', k:K('Ctrl+Y'), act:write(()=>histMove(false))},
+      '-',
+      {t:'Find…', k:K('Ctrl+F'), act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
+      {t:'Copy page', act:cmd('COPY')},
+      '-',
+      {t:'Format', sub:[
+        {t:'Bold', k:K('Ctrl+B'), act:write(()=>wrap('**'))},
+        {t:'Italic', k:K('Ctrl+I'), act:write(()=>wrap('*'))},
+        {t:'Underline', k:K('Ctrl+U'), act:write(()=>wrap('__'))},
+        {t:'Strike through', k:K('Ctrl+Shift+X'), act:write(()=>wrap('~~'))},
+        {t:'Maths', k:'/math', act:write(()=>SLASH.math.run())}]},
+      {t:'Cursor to', sub:[
+        {t:'Middle', k:'/center', act:write(()=>SLASH.center.run())},
+        {t:'Right', k:'/right', act:write(()=>SLASH.right.run())},
+        {t:'Start', k:'/left', act:write(()=>SLASH.left.run())}]},
+      {t:'Title for this page', act:write(()=>setTitle())},
+      {t:'Clear the screen', k:'CLS', act:cmd('CLS')}]},
+    {t:'Insert', items:[
+      {t:'Picture…', k:'/image', act:plug('image')},
+      {t:'Table', k:'/table', act:write(()=>tblInsert(2,2))},
+      {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
+      {t:'Numbered list', k:'/numbers', act:write(()=>numberStart())},
+      {t:'Divider line', k:'/line', act:write(()=>SLASH.line.run())},
+      '-',
+      {t:'Date', k:'/date', act:write(()=>SLASH.date.run())},
+      {t:'Time', k:'/time', act:write(()=>SLASH.time.run())},
+      '-',
+      {t:'Label', k:'#', act:write(()=>ins('#'))},
+      {t:'Mood…', k:'/mood', act:write(()=>ins('/mood '))},
+      {t:'Citation…', k:'/cite', act:write(()=>ins('/cite '))}]},
+    {t:'View', items:[
+      {t:'All pages', k:'DIR', act:cmd('DIR')},
+      {t:'Calendar', k:'CAL', act:cmd('CAL')},
+      {t:'Labels', k:'LABELS', act:cmd('LABELS')},
+      {t:'Shorts', k:'SHORTS', act:cmd('SHORTS')},
+      {t:'History of this page', k:'HISTORY', act:cmd('HISTORY')},
+      '-',
+      {t:'Focus mode', on:()=>focusOn, act:quiet(()=>applyFocus(!focusOn), ()=>'FOCUS '+(focusOn?'ON':'OFF'))},
+      {t:'Typewriter sound', on:()=>soundOn, act:quiet(()=>{ applySound(!soundOn); if (soundOn) click(true); }, ()=>'SOUND '+(soundOn?'ON':'OFF'))},
+      {t:'Text size', sub:[
+        {t:'Bigger', act:size(1)},
+        {t:'Smaller', act:size(-1)},
+        {t:'Automatic', on:()=>!localStorage.getItem('fournal:size'), act:size('auto')}]},
+      {t:'Theme', sub:[
+        {t:'Modern', on:()=>isModern(), act:cmd('THEME MODERN')},
+        {t:'DOS (no menu bar)', on:()=>!isModern(), act:cmd('THEME DOS')}]}]},
+    {t:'Tools', items:[
+      {t:'Word count', act:()=>wordCount()},
+      {t:'Stats', k:'STATS', act:cmd('STATS')},
+      {t:'Moods', k:'MOOD', act:cmd('MOOD')},
+      '-',
+      {t:'Timers', sub:[
+        {t:'Pomodoro 25/5', k:'/pom', act:write(()=>timeCmd('POM',''))},
+        {t:'Stop the pomodoro', act:write(()=>timeCmd('POMOFF',''))},
+        {t:'Stopwatch', k:'/stopwatch', act:write(()=>SLASH.stopwatch.run())},
+        {t:'Time spent writing', k:'/timeme', act:write(()=>SLASH.timeme.run())},
+        {t:'What is running', k:'/timers', act:write(()=>SLASH.timers.run())}]},
+      '-',
+      {t:'Share and collaborate…', act:()=>sharePop()},
+      {t:'Shared links', k:'SHARED', act:cmd('SHARED')},
+      '-',
+      {t:'Ask Claude…', k:'/prompt', act:ask('PROMPT ', ['Type your question and press ENTER. (KEY sk-ant-... first, once: your own Anthropic key.)'])}]},
+    {t:'Help', items:[
+      {t:'Help', k:'F1', act:cmd('HELP')},
+      {t:'Questions (FAQ)', act:cmd('FAQ')},
+      {t:"What's new", act:cmd('NEWS')},
+      {t:'All commands', k:'ESC', act:()=>{ leave(); openCmd(); }},
+      '-',
+      {t:'About Fournal', act:()=>about()}]}];
+
+  let open=-1, path=[], narrow=false, kb=false;   /* open top menu; hot item index at each depth */
+  const el=(tag, cls, txt)=>{ const e=document.createElement(tag); if (cls) e.className=cls; if (txt!=null) e.textContent=txt; return e; };
+  function list(items, depth){
+    const mn=el('div','mn'); mn.setAttribute('role','menu');
+    items.forEach((it,i)=>{
+      if (it==='-') return mn.append(el('div','ms'));
+      const r=el('div','mi'); r.setAttribute('role','menuitem'); r._it=it; r._i=i; r._d=depth;
+      if (it.on) r.append(el('span','mc', it.on() ? '✓' : ''));
+      r.append(el('span','ml', it.t));
+      if (it.k) r.append(el('span','mk', it.k));
+      if (it.sub) { r.append(el('span','ma','›')); r.append(list(it.sub, depth+1)); }
+      mn.append(r);
+    });
+    return mn;
+  }
+  function top(){ return narrow ? [{t:'☰  Menu', items:M.map(m=>({t:m.t, sub:m.items}))}] : M; }
+  function draw(){
+    bar.innerHTML=''; bar.classList.toggle('narrow', narrow); bar.classList.toggle('idle', open<0);
+    top().forEach((m,i)=>{
+      const b=el('span','mt'+(i===open?' open':''), m.t); b.setAttribute('role','menuitem'); b._top=i;
+      if (i===open) { b.append(list(m.items, 0)); }
+      bar.append(b);
+    });
+    hot();
+  }
+  /* mark the hot path and open its submenus */
+  function hot(){
+    const t=bar.children[open]; if (!t) return;
+    let mn=t.querySelector(':scope>.mn');
+    for (let d=0; mn; d++){
+      let next=null;
+      for (const r of mn.children){ if (!r._it) continue; const on=path[d]===r._i; r.classList.toggle('hot', on && !(narrow && r._it.sub)); r.classList.toggle('open', on && !!r._it.sub && path.length>d+1);
+        if (on && r._it.sub && path.length>d+1) next=r.querySelector(':scope>.mn'); }
+      if (next && !narrow) { next.classList.remove('flip'); if (next.getBoundingClientRect().right>innerWidth-4) next.classList.add('flip'); }
+      mn=next;
+    }
+    const h=[...bar.querySelectorAll('.mi.hot')].pop(); if (h && kb) h.scrollIntoView({block:'nearest'});
+  }
+  function itemsAt(d){ let it=top()[open].items; for (let i=0;i<d;i++) it=it[path[i]].sub; return it; }
+  function show_(i, keys){ open=i; kb=!!keys; path=keys ? [firstOf(top()[i].items, -1, 1)] : []; draw(); }
+  function close(){ if (open<0) return; open=-1; path=[]; kb=false; draw(); }
+  const firstOf=(items, from, step)=>{ for (let j=1;j<=items.length;j++){ const k=((from+step*j)%items.length+items.length)%items.length; if (items[k]!=='-') return k; } return 0; };
+  function pick(it){ close(); if (it && it.act) Promise.resolve(it.act()).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60))); }
+
+  bar.addEventListener('pointerdown', e=>{
+    e.preventDefault(); /* the page keeps its cursor */
+    if (!unlockedNow()) return;
+    const r=e.target.closest('.mi'), b=e.target.closest('.mt');
+    if (r) {
+      const it=r._it, d=r._d; path=path.slice(0,d); path[d]=r._i;
+      if (it.sub) { if (r.classList.contains('open') && e.pointerType!=='mouse') path=path.slice(0,d+1); else path.push(-1); kb=false; return hot(); }
+      return; /* picked on pointerup, so a slide from the title works too */
+    }
+    if (b) { if (open===b._top) close(); else show_(b._top, false); }
+  });
+  bar.addEventListener('pointerup', e=>{ const r=e.target.closest('.mi'); if (r && !r._it.sub && open>=0) pick(r._it); });
+  bar.addEventListener('pointerover', e=>{
+    if (e.pointerType!=='mouse' || open<0) return;
+    const r=e.target.closest('.mi'), b=e.target.closest('.mt');
+    if (r) { const d=r._d; kb=false; path=path.slice(0,d); path[d]=r._i; if (r._it.sub && !narrow) path.push(-1); return hot(); }
+    if (b && b._top!==open && !e.target.closest('.mn')) show_(b._top, false);
+  });
+  addEventListener('pointerdown', e=>{ if (open>=0 && !bar.contains(e.target)) close(); }, true);
+  addEventListener('blur', close);
+  /* the keyboard, while a menu is open (F10 opens one) */
+  addEventListener('keydown', e=>{
+    if (e.key==='F10' && isModern() && !$('ed').hidden && unlockedNow() && !Pop.on()) { e.preventDefault(); e.stopPropagation(); return open>=0 ? close() : show_(0, true); }
+    if (open<0) return;
+    e.preventDefault(); e.stopPropagation(); kb=true;
+    let d=path.length-1; if (path[d]===-1) { path.pop(); d--; }
+    const items=itemsAt(Math.max(d,0)), it=d>=0 ? items[path[d]] : null;
+    if (e.key==='Escape') { if (d>0) { path.pop(); return hot(); } return close(); }
+    if (e.key==='ArrowDown'||e.key==='ArrowUp') { if (d<0) { path=[firstOf(items,-1,1)]; return hot(); } path[d]=firstOf(items, path[d], e.key==='ArrowDown'?1:-1); path=path.slice(0,d+1); return hot(); }
+    if (e.key==='ArrowRight' && it && it.sub) { path.push(firstOf(it.sub,-1,1)); return hot(); }
+    if (e.key==='ArrowLeft' && d>0) { path.pop(); return hot(); }
+    if (e.key==='ArrowRight'||e.key==='ArrowLeft') { const n=top().length; return show_((open+(e.key==='ArrowRight'?1:-1)+n)%n, true); }
+    if (e.key==='Enter'||e.key===' ') { if (it && it.sub) { path.push(firstOf(it.sub,-1,1)); return hot(); } return pick(it); }
+  }, true);
+  let lastW=0;
+  function fit(){
+    const t=bar.parentNode, w=t.clientWidth; if (!w || w===lastW) return; lastW=w; close();
+    const was=narrow; narrow=false; if (was) draw();
+    narrow = bar.scrollWidth+$('day').scrollWidth+24 > w; if (narrow!==was || was) draw();
+  }
+  draw(); new ResizeObserver(fit).observe(bar.parentNode);
+  return {fit, close, items:M};
+})();
+
+/* a small window over the page (About, Word count): ESC, ENTER or a click outside closes it */
+const Pop=(()=>{
+  const box=$('pop'), w=$('popw'); let back=null, keys=null;
+  function open(title, body, buttons){
+    if (!box.classList.contains('on')) back=document.activeElement; w.classList.remove('wide'); $('popt').textContent=title; $('popb').innerHTML=''; $('popb').append(body);
+    const f=$('popf'); f.innerHTML='';
+    (buttons||[{t:'OK', def:true}]).forEach(b=>{ const s=document.createElement('span'); s.textContent=b.t; s.setAttribute('role','button'); if (b.def) s.className='def'; s.onclick=()=>{ close(); if (b.act) b.act(); }; f.append(s); });
+    keys=buttons; box.classList.add('on'); box.setAttribute('aria-hidden','false'); w.focus();
+  }
+  function close(){ if (!box.classList.contains('on')) return; box.classList.remove('on'); box.setAttribute('aria-hidden','true'); (back && document.contains(back) ? back : ta).focus(); }
+  box.addEventListener('pointerdown', e=>{ if (e.target===box) { e.preventDefault(); close(); } });
+  $('popx').addEventListener('click', close);
+  addEventListener('keydown', e=>{ if (!box.classList.contains('on')) return; if (e.key==='Escape'||e.key==='Enter') { e.preventDefault(); e.stopPropagation(); close(); } else if (!e.ctrlKey && !e.metaKey && e.key!=='Tab') { e.preventDefault(); e.stopPropagation(); } }, true);
+  return {open, close, on:()=>box.classList.contains('on')};
+})();
+const hEl=(tag, cls, txt)=>{ const e=document.createElement(tag); if (cls) e.className=cls; if (txt!=null) e.textContent=txt; return e; };
+const fVersion=()=>'1.'+NEWS_V;
+function about(){
+  const b=hEl('div'), lg=hEl('div','pl'); lg.innerHTML=$('logo').innerHTML; b.append(lg);
+  b.append(hEl('div',null,'Version '+fVersion()), hEl('div','dim','A journal, nothing else.'), hEl('div','gap'),
+    hEl('div',null,'Free and encrypted: your words are locked with your password before they leave this device.'), hEl('div','gap'),
+    hEl('div','dim','Questions, ideas or bugs: hello@fournal.net'), hEl('div','dim','(C) 2026 Fournal'));
+  Pop.open('About Fournal', b, [{t:"What's new", act:()=>{ openCmd(); run('NEWS'); }}, {t:'OK', def:true}]);
+}
+/* Share and collaborate (menu): SHARE as a small window. Every button runs the same
+   Share code as the typed SHARE command; its answer shows as a note at the top. */
+const SHARE_NAMES={public:'Public', private:'Private', edit:'Edit together', colab:'Collaborate'};
+async function shareRun(f){
+  const orig=Share.screen; let got=null;
+  Share.screen=function(s, note){ got={s, note}; };
+  if (mode==='edit') { out.innerHTML=''; out.hidden=true; }
+  try { await f(); } catch(e){ got=got||{s:Share.mine.get(cur)||null, note:String(e&&e.message||e)}; } finally { Share.screen=orig; }
+  const msg = mode==='edit' && !out.hidden ? out.textContent.replace(/\s+/g,' ').trim() : '';
+  if (mode==='edit') { out.hidden=true; out.innerHTML=''; }
+  return got ? {ok:true, s:got.s, note:got.note||msg} : {ok:false, msg};
+}
+async function sharePop(){
+  if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+  const r=await shareRun(()=>Share.cmd(''));
+  if (!r.ok) return Pop.open('Share and collaborate', hEl('div',null, r.msg||'Sharing is not available on this page.'));
+  shareDraw(r.s, r.note);
+}
+function shareDraw(s, note){
+  const v=ta.value, day=kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const b=hEl('div'), nt=hEl('div','snote', note||''); nt.hidden=!note;
+  b.append(hEl('div','dim', isScratch(cur) ? 'Scratch: '+Scratch.name(cur, v) : isShort(cur) ? 'A short, '+day : day), nt);
+  const act=f=>async()=>{ nt.hidden=false; nt.textContent='Working…'; const r=await shareRun(f); shareDraw(r.ok ? r.s : Share.mine.get(cur)||null, r.ok ? r.note : r.msg); };
+  const chip=(t, f, cls)=>{ const c=hEl('span','sc'+(cls?' '+cls:''), t); c.setAttribute('role','button'); c.onclick=f; return c; };
+  const row=(...cs)=>{ const d=hEl('div','srow'); d.append(...cs); return d; };
+  if (!s) {
+    b.append(hEl('div','sh','Who can open it?'));
+    for (const m of Object.values(SHARE_MODES)) {
+      const o=hEl('div','so'); o.setAttribute('role','button');
+      o.append(hEl('div','st1', SHARE_NAMES[m]), hEl('div','dim', m==='public' && expDefault()!=='NEVER' ? 'Anyone with the link can read it, for '+expWords(expDefault())+'.' : SHARE_SAYS[m].replace(/^./, c=>c.toUpperCase())+'.'));
+      o.onclick=act(()=>Share.make(m, null)); b.append(o);
+    }
+    b.append(hEl('div','dim sfine','The page is encrypted with a key that is only in its link, so the database cannot read it. Anyone you give the link to can. You can stop it at any time.'));
+    Pop.open('Share and collaborate', b, [{t:'Close', def:true}]); return $('popw').classList.add('wide');
+  }
+  b.append(hEl('div','sh', SHARE_NAMES[s.mode]+': '+SHARE_SAYS[s.mode]+'.'));
+  const inp=hEl('input','slk'); inp.readOnly=true; inp.value=Share.link(s.id, s.raw); inp.onfocus=()=>inp.select();
+  b.append(row(inp, chip('Copy link', act(()=>Share.copy(s.id, s.raw, s)), 'def')));
+  b.append(hEl('div','sh2','Change to'), row(...Object.values(SHARE_MODES).filter(m=>m!==s.mode).map(m=>chip(SHARE_NAMES[m], act(()=>Share.setMode(s, m, null))))));
+  if (s.mode==='colab') {
+    const n=Share.inCount(s.id);
+    b.append(hEl('div','sh2','People'), row(hEl('span','dim', n ? nOf(n,'person','people')+' joined. ' : 'Nobody has joined yet. '), chip('See and remove…', ()=>{ Pop.close(); openCmd(); run('SHARE'); })));
+  } else {
+    const ex=s.exp, gone=ex && ex<=Date.now();
+    b.append(hEl('div','sh2', gone ? 'Expired on '+expWhen(ex)+': give it more time' : ex ? 'Link works for '+expLeft(ex)+' more, until '+expWhen(ex) : 'Link works until you stop sharing'),
+      row(...[['1D','1 day'],['7D','7 days'],['30D','30 days'],['NEVER','Never']].map(([c,l])=>chip(l, act(()=>Share.setFor(s, c)))) ));
+  }
+  const stop=chip('Stop sharing', null, 'warn');
+  stop.onclick=()=>{ if (stop.dataset.sure) return act(()=>Share.off(s))(); stop.dataset.sure=1; stop.textContent='Click again to stop'; };
+  b.append(hEl('div','sh2',''), row(chip('New link', act(()=>Share.renew(s))), stop));
+  b.append(hEl('div','dim sfine','New link makes the old one dead'+(s.mode==='colab' ? ' and takes everyone off the page' : '')+'; Stop sharing deletes the shared copy. Neither can take back what someone already read.'));
+  Pop.open('Share and collaborate', b, [{t:'Done', def:true}]); $('popw').classList.add('wide');
+}
+async function wordCount(){
+  if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+  const v=ta.value, plain=v.replace(/^\[img [^\]\n]*\]$|⠀|/gm,''), n=words(v);
+  const sel=ta.selectionStart!==ta.selectionEnd ? words(v.slice(ta.selectionStart, ta.selectionEnd)) : null;
+  const paras=plain.split(/\n\s*\n/).filter(x=>x.trim()).length, chars=[...plain.replace(/\n/g,'')].length, nospace=[...plain.replace(/\s/g,'')].length;
+  const day=kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}), name=isScratch(cur) ? Scratch.name(cur, v) : isShort(cur) ? 'A short, '+day : day;
+  const t=hEl('table'), row=(a, b, sep)=>{ const r=hEl('tr', sep?'sep':null); r.append(hEl('td',null,a), hEl('td','v',b)); t.append(r); return r; };
+  const fmt=x=>x.toLocaleString('en-GB');
+  row('Words', fmt(n)); if (sel!==null) row('Selected', fmt(sel)+' words');
+  row('Characters', fmt(chars)); row('Without spaces', fmt(nospace)); row('Paragraphs', fmt(paras));
+  row('Reading time', n ? Math.max(1, Math.round(n/230))+' min' : '0 min');
+  const all=row('Whole journal', 'counting…', true);
+  const b=hEl('div'); b.append(hEl('div','dim',name.replace(/^./, c=>c.toUpperCase())), hEl('div','gap'), t);
+  Pop.open('Word count', b);
+  try {
+    const items=await loadItems(); let W=0, P=0; for (const [k,x] of items){ const c=words(k===cur ? v : x); if (c) { W+=c; P++; } }
+    all.lastChild.textContent=fmt(W)+' words, '+P+(P===1?' page':' pages');
+  } catch(e){ all.lastChild.textContent='not available'; }
 }
 
 ki.focus();
