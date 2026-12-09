@@ -1106,10 +1106,14 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
    kept as 'callme:<email>' until the new journal opens, then becomes NAME */
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
+/* command words are never a name ("home" typed at the name question was taken as one) */
+const NOT_NAMES=new Set('ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
   const n=cleanName(v); if (!n) return null;
   if (n.length>40){ line('Up to 40 characters, please.'); return false; }
+  if (cmdName(n)){ line(n.toUpperCase()+' is a command, not a name.'); line('What should we call you? (ENTER alone goes back)','dim'); return false; }
   newName=n; line('Nice to meet you, '+n+'.'); line(); return true;
 }
 const callKey = () => 'callme:'+(localMode ? 'off:'+offEmail : email);
@@ -1331,8 +1335,11 @@ async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
   /* a name given at signup becomes NAME now that the journal is open */
-  Home.wait(); const nn=takeCallMe(); if (nn) ls.set('name', nn);
-  const prefs=(nn ? prefStore().catch(()=>{}) : Promise.resolve()).then(()=>prefLoad()).catch(()=>{});
+  Home.wait(); const nn=takeCallMe(); if (nn && !cmdName(nn)) ls.set('name', nn);
+  /* a command word saved as the name earlier ("home"): drop it, and ask once more */
+  const badName=!nn && cmdName(ls.get('name')||'');
+  if (badName) { ls.set('name', ''); ls.set('nameasked', null); const pp=ls.get('prefs'); if (pp && pp.NAME) ls.set('prefs', {...pp, NAME:'', t:Date.now()}); }
+  const prefs=(nn||badName ? prefStore().catch(()=>{}) : Promise.resolve()).then(()=>prefLoad()).catch(()=>{});
   prefs.then(()=>Home.ready());
   Share.start().catch(()=>{});
   autoBackup();
@@ -5658,7 +5665,7 @@ const CFG_ITEMS=[
   now:()=>lockMins() ? String(lockMins()) : 'OFF',
   ok:v=>v==='OFF'||v==='0' ? 'OFF' : /^\d{1,3}$/.test(v) ? String(+v) : null, set:v=>{ gset('autolock', v==='OFF'?0:+v); armLock(); }},
  {k:'NAME', raw:1, d:'What we call you (home greeting, HISTORY, people you write with)', vals:'any name, or blank for your email',
-  now:()=>String(ls.get('name')||''), ok:v=>{ v=String(v).replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim(); return v.length<=40 ? v : null; }, set:v=>ls.set('name', v)},
+  now:()=>String(ls.get('name')||''), ok:v=>{ v=cleanName(v); return v.length<=40 && !cmdName(v) ? v : null; }, set:v=>ls.set('name', v)},
  {k:'LINKEXPIRY', d:'PUBLIC share links work for', vals:'12H 1D 7D 2W 30D 3M ..., or NEVER',
   now:()=>expDefault(), ok:expParse, set:v=>ls.set('pubexp', v)},
  {k:'REMEMBER', dev:1, d:'Stay unlocked here', vals:'ON, or OFF on a shared computer',
@@ -6189,7 +6196,7 @@ async function runCmd(v){
   if (c==='NAME'||c==='MYNAME'){
     const it=CFG_ITEMS.find(x=>x.k==='NAME');
     if (!a.trim()) return showW([it.now() ? 'Your name: '+it.now()+'. HISTORY shows it on your changes. NAME CLEAR goes back to your email.' : 'No name set, so HISTORY and shared pages show '+(myName()==='You'?'"You"':myName())+'. NAME Sam sets one.']);
-    const v=/^(clear|off|none|-)$/i.test(a.trim()) ? '' : it.ok(a); if (v===null) return showW(['A name of up to 40 characters, please.']);
+    const v=/^(clear|off|none|-)$/i.test(a.trim()) ? '' : it.ok(a); if (v===null) return showW([cmdName(a) ? a.trim().toUpperCase()+' is a command, so it cannot be a name.' : 'A name of up to 40 characters, please.']);
     it.set(v); return showW([v ? 'Hello, '+v+'. The home screen greets you by it, HISTORY shows it on your changes, and people you write with see it.' : 'Name cleared: your email is shown instead.']);
   }
   if (c==='COLOR'||c==='COLOUR'){
@@ -6252,7 +6259,6 @@ const Menu=(()=>{
       {t:"What's new", act:cmd('NEWS')},
       '-',
       {t:'Settings…', act:cmd('CONFIG')},
-      {t:'Your name…', act:ask('NAME ', ['Type your name and press ENTER. HISTORY and shared pages show it on your changes.'])},
       {t:'Screen saver', sub:['BIRDS','STARS','LOGO','OFF'].map(s=>({t:s[0]+s.slice(1).toLowerCase(), on:()=>saverKind()===s, act:cmd('SAVER '+s)}))},
       {t:'Install as an app', act:cmd('INSTALL')},
       '-',
@@ -6912,7 +6918,7 @@ const Home=(()=>{
     const i=$('callme');
     if (ok) {
       const it=CFG_ITEMS.find(x=>x.k==='NAME'), v=it && it.ok(i ? i.value : '');
-      if (!v) { if (i) i.focus(); return; }
+      if (!v) { if (i) i.focus(); if (i && cmdName(i.value)) status(cleanName(i.value).toUpperCase()+' IS A COMMAND, NOT A NAME'); return; }
       it.set(v); prefStore().catch(()=>{}); status('HELLO, '+v.toUpperCase());
     }
     asking=false; typed=''; drawHead(); hello(); el.focus({preventScroll:true});
