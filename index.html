@@ -1244,7 +1244,7 @@ async function unlock(){
 const NEWS=[
  [38,'shorts are now scratch pages', ['Shorts are gone: a scratch page does everything a short did. Every short you','wrote is now a scratch page, with the same words, date, history and share link,','in a folder called Shorts under Scratch (or in the folder it was already in).','The home screen has two tiles now, Today and Scratch, and DIR two trees.']],
  [37,'a home screen', ['After unlocking you now land on a home screen: Today and Scratch tiles,','with your pages under them. Click one, or press 1 or 2. HOME (or /home, or','Fournal > Home) comes back to it. Rather land on today? HOME OFF, or HOME=OFF in CONFIG.']],
- [36,'scratch names and line numbers', ['A scratch page shows its name at the top right. It is the first line you write,','until you click it and type your own (clear it to follow the first line again).','View > Line numbers (or LINENUMBERS=ON in CONFIG) numbers lines in the margin.']],
+ [36,'scratch names and line numbers', ['A scratch page shows its name at the top right. Click it and type to rename the','page; clear it to go back to the name it was made with.','View > Line numbers (or LINENUMBERS=ON in CONFIG) numbers lines in the margin.']],
  [35,'find and replace', ['Edit > Find (Ctrl+F) opens a small find and replace box at the top right, in THEME MODERN.','It looks in the open page and colours every match: Aa matches case, [.*] takes a','regular expression, W finds whole words, and the lines button looks only in the selected','text. ENTER steps through, Replace and Replace All change them (Ctrl+Z undoes). FIND','still searches every page.']],
  [34,'a menu bar at the top', ['THEME MODERN now has menus at the top left, like a code editor: Fournal, File, Edit,','Insert, View, Tools and Help. Each item does what its command does, so typing still','works. F10 opens them from the keyboard. Share and collaborate makes links in a','small window; Word count counts this page.']],
  [33,'a new look (THEME DOS for the old one)', ['Fournal now opens in a calm code-editor look: dark charcoal, smooth JetBrains','Mono type, bold in orange, #labels in green, thin panels instead of DOS blocks.','Miss the text screen? THEME DOS brings it back (also in CONFIG; it follows you).']],
@@ -1292,7 +1292,7 @@ function stampIfNeeded(){
 }
 async function openEntry(k, pre){
   await flush(); await Ver.snap(); await Share.leaving(k);
-  if (isScratch(cur) && k!==cur && !ta.value.trim()) await dropDoc(cur); /* an untouched scratch leaves nothing behind */
+  if (isScratch(cur) && k!==cur && !ta.value.trim() && !Folders.named(cur)) await dropDoc(cur); /* an untouched scratch leaves nothing behind */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls();
@@ -1491,8 +1491,8 @@ const Scratch={
   },
   /* its title if it has one, else the name it was given */
   name(k, text){ return Folders.named(k) || this.auto(k, text); },
-  /* without a name given by hand: a "# title" line, else the first line written, else the name it was made with */
-  auto(k, text){ const t=titleOf(text) || firstLine(text); if (t) return t; const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
+  /* without a name given by hand: the name it was made with. What you write on the page never renames it (Faraz's call) */
+  auto(k, text){ const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
   async start(name){
     if (isScratch(cur) && !ta.value.trim() && !name) { status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
     await openEntry(this.newKey(name), {text:'', t:0});
@@ -1781,7 +1781,7 @@ function xRename(){
   const end=async ok=>{ if (done) return; done=true;
     const v=i.value.trim().replace(/\s+/g,' ').slice(0,80);
     if (ok && k===cur) {
-      if (!v || v===Scratch.auto(k, ta.value)) { if (Folders.named(k)) { await Folders.setName(k, ''); status('SCRATCH NAME FOLLOWS ITS FIRST LINE'); } }
+      if (!v || v===Scratch.auto(k, ta.value)) { if (Folders.named(k)) { await Folders.setName(k, ''); status('SCRATCH NAME: '+Scratch.auto(k, ta.value).toUpperCase()); } }
       else if (v!==was || !Folders.named(k)) { await Folders.setName(k, v); status('SCRATCH NAMED: '+v.toUpperCase()); }
     }
     i.remove(); showDay(); if (k===cur && mode==='edit') ta.focus();
@@ -1797,7 +1797,6 @@ ta.addEventListener('input', e => {
   lastEdit=Date.now();
   cachePut(cur, ta.value, Date.now(), 'edit'); Ver.input(); Share.input();
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
-  if (isScratch(cur)) showDay(); /* its name follows its first line */
 });
 async function flush(){
   clearTimeout(tSave);
@@ -4582,7 +4581,7 @@ const Folders={
   async load(){ let d=null; try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
     if ((this.d.f.S||[]).length) { for (const f of this.d.f.S) if (f && f.id && !this.d.f.X.some(x=>x.id===f.id)) this.d.f.X.push(f); this.d.f.S=[]; this.save(); }
     this.d.f.S=[]; this.ok=uid||true; return this.d; },
-  /* scratch pages renamed by hand: {pageKey: name}; without one, a scratch is named by its first line */
+  /* scratch pages renamed by hand: {pageKey: name}; without one, the name it was made with (in its key) */
   named(k){ return (this.d.names||{})[k]||''; },
   async setName(k,v){ await this.load(); if (v) this.d.names[k]=String(v).slice(0,80); else delete this.d.names[k]; await this.save(); },
   async save(){ const t=JSON.stringify(this.d); await cachePut('zfolders', t, Date.now(), 'edit'); try { const ts=await cloudPut('zfolders', t); if (ts) cacheFlag('zfolders', {p:0, s:ts}); } catch(e){} },
@@ -4728,7 +4727,7 @@ async function folderNameDone(ok){
   else if (ok && r.kind==='rename' && v) { const it=tree.xs.find(x=>x[0]===r.key); const t=retitle(r.key===cur ? ta.value : it && it[1], v); if (it) it[1]=t; await saveDay(r.key, t); }
   if (ok && r.kind==='page') { /* made right here in the tree; into the folder you are on, if any */
     const k = Scratch.newKey(v);
-    const t='# '+(v || Scratch.name(k,''))+'\n\n';
+    const t='# '+(v || Scratch.name(k,''))+'\n\n'; if (v) await Folders.setName(k, v); /* a blank page would not be listed, so it starts with its name as a heading */
     await saveDay(k, t); tree.xs.unshift([k,t]);
     const at=tree.rows.find(x=>x.id===tree.sel), f=at && (at.fold || (tree.rows.find(x=>x.id===at.up)||{}).fold);
     if (f && f.c===r.c) { Folders.move(k, f.id); treeOpen.add('F'+f.id); }
