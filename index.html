@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fournal</title>
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#2b2b2b">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Fournal">
-<link rel="preload" href="fonts/WebPlus_IBM_VGA_8x16.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/JetBrainsMonoNL-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the look (THEME) before anything is drawn: MODERN unless DOS was chosen */ try{ if (localStorage.getItem('fournal:theme')!=='DOS') document.documentElement.classList.add('modern'); }catch(e){ document.documentElement.classList.add('modern'); }</script>
 <script>/* a shared page's link: keep the login screen hidden while the page opens */ if (/^#p\//.test(location.hash)) document.documentElement.classList.add('opening');</script>
 <style>
 html.opening #boot{visibility:hidden}
@@ -354,7 +355,7 @@ function applyTheme(t, keep){
   const m=document.querySelector('meta[name=theme-color]'); if (m) m.content = t==='MODERN' ? '#2b2b2b' : '#000000';
   if (typeof picKey!=='undefined') { picKey=''; try{ picFit(); repaint(); }catch(e){} }
 }
-const themeNow=()=>{ try{ return localStorage.getItem('fournal:theme')==='MODERN'?'MODERN':'DOS'; }catch(e){ return 'DOS'; } };
+const themeNow=()=>{ try{ return localStorage.getItem('fournal:theme')==='DOS'?'DOS':'MODERN'; }catch(e){ return 'MODERN'; } }; /* MODERN unless DOS was chosen */
 function applyColor(n){
   const c=isModern() ? MODERN : COLORS[n]||COLORS.GREY, st=document.documentElement.style;
   st.setProperty('--fg',c.fg); st.setProperty('--hi',c.hi); st.setProperty('--dim',c.dim); st.setProperty('--glow',c.glow);
@@ -1013,7 +1014,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [33,'THEME MODERN: a calm editor look', ['Type THEME MODERN for a code-editor look: dark charcoal, smooth JetBrains Mono','type, bold in orange, #labels in green, thin panels instead of DOS blocks.','THEME DOS brings the text screen back. It is in CONFIG too, and follows you.']],
+ [33,'a new look (THEME DOS for the old one)', ['Fournal now opens in a calm code-editor look: dark charcoal, smooth JetBrains','Mono type, bold in orange, #labels in green, thin panels instead of DOS blocks.','Miss the text screen? THEME DOS brings it back (also in CONFIG; it follows you).']],
  [32,'pictures beside your words', ['On the line under a picture, /left or /right moves it to that side and you write','beside it: the text wraps like a word processor. /center puts it in the middle.','On a phone that text reads as plain lines and the picture is a [ PICTURE ] line to tap.']],
  [31,'pictures, tiny on purpose', ['Paste a picture with Ctrl+V, drop a picture file on the page, or type /image.','It is shrunk to fit 320x200, like the old VGA screen, and squeezed to 4 KB or less,','then drawn with big square pixels. It is encrypted like your words and goes to your','other devices, shared pages, PDFs, prints, HISTORY and FOURNAL_OUT. BACKSPACE','after a picture selects it; press it again to remove it.']],
  [30,'COLAB: pages you keep writing together', ['SHARE COLAB gives a page a link that never expires. Whoever opens it while logged','in joins: the page sits in their DIR (under "shared with you") and they can change','it. SHARED lists every link you have made: click one to see who joined, REMOVE','someone, or stop sharing. Collaborators leave with [x] in DIR or SHARED n LEAVE.']],
@@ -4783,8 +4784,8 @@ const HELP=['FOURNAL HELP','',
  '  SHARED           Pages you share (click one: its people, remove, stop),',
  '                   and pages others shared with you (SHARED 3 LEAVE)',
  '  COPY             Copy this entry to the clipboard',
- '  THEME MODERN     A calm code-editor look: charcoal, smooth type, soft colours',
- '                   (THEME DOS brings back the text screen)',
+ '  THEME DOS        The old text screen (THEME MODERN, the default, brings back',
+ '                   the calm code-editor look)',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
@@ -5195,7 +5196,7 @@ let calYM=null;
    follow you to another device. REMEMBER and BACKUP stay with this device. */
 const onOff = v => v==='ON'||v==='OFF' ? v : null;
 const CFG_ITEMS=[
- {k:'THEME', d:'Look', vals:'DOS (the text screen) or MODERN (a calm code-editor look)',
+ {k:'THEME', d:'Look', vals:'MODERN (a calm code-editor look) or DOS (the text screen)',
   now:themeNow, ok:v=>THEMES.includes(v)?v:v==='CLASSIC'||v==='RETRO'?'DOS':v==='EDITOR'||v==='SLEEK'?'MODERN':null, set:v=>applyTheme(v, true)},
  {k:'COLOR', d:'Screen colour in THEME DOS', vals:'GREY GREEN BRIGHTGREEN AMBER WHITE CRT',
   now:()=>{ const c=localStorage.getItem('fournal:color'); return COLORS[c]?c:'GREY'; },
