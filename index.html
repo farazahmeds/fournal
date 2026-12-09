@@ -377,7 +377,20 @@ html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--m
    Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
 #home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
 #home[hidden]{display:none} #home:focus{outline:none}
-html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who{visibility:hidden}
+html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who{display:none}
+/* the greeting at the top right of the home screen; the name in the accent */
+#hi{display:none} html.homeon #hi{display:inline;margin-left:auto;min-width:0;text-overflow:ellipsis}
+html.modern.homeon #hi{color:#a9adb0} #hi b{font-weight:normal;color:var(--num,var(--hi))}
+/* asked once, on the home screen, when a journal has no name yet */
+#home .hhead{flex-wrap:wrap;row-gap:.6em}
+#home .hask{display:flex;align-items:center;flex-wrap:wrap;gap:.5em 1ch;color:#a9adb0}
+#home .hask input{font:inherit;color:#e2e2e2;background:#2b2d30;border:1px solid #55595c;border-radius:5px;padding:.15em .7ch;width:16ch;outline:none}
+#home .hask input:focus{border-color:var(--mhi)}
+#home .hask button{padding:.12em 1ch;border-radius:5px;color:#a9adb0}
+#home .hask button.ok{background:var(--mhi);color:var(--mhi-ink,#1e1f22)}
+@media (hover:hover){#home .hask button:not(.ok):hover{color:#f0d2b8}}
+html.homeon #mbar{flex-shrink:0}
+@media (max-width:699px){#home .hask{width:100%} #home .hask label{flex-basis:100%} #home .hask input{flex:1;min-width:8ch;width:auto}}
 #home button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
 #home svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #home .hwrap{box-sizing:border-box;min-height:100%;padding:clamp(.8em,3vh,2.4em) max(14px,2.5vw) 1.2em;display:flex;flex-direction:column}
@@ -501,7 +514,7 @@ html:not(.modern) #home .hr{border-radius:0}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="day"></span></div>
+  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="day"></span><span id="hi"></span></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
@@ -1078,8 +1091,21 @@ function waiting(claim){ const ms=waitLeft(claim); if (!ms) return false; line(w
 /* ---------- boot prompt ---------- */
 let secretQ=null; /* a password asked on the command line (FOURNAL_OUT, FOURNAL_IN) */
 let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
+/* the name asked first when making an account ("What should we call you?"); it is
+   kept as 'callme:<email>' until the new journal opens, then becomes NAME */
+let newName='';
+const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
+function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
+function gotCallMe(v){
+  const n=cleanName(v); if (!n) return null;
+  if (n.length>40){ line('Up to 40 characters, please.'); return false; }
+  newName=n; line('Nice to meet you, '+n+'.'); line(); return true;
+}
+const callKey = () => 'callme:'+(localMode ? 'off:'+offEmail : email);
+function keepCallMe(){ if (newName) gset(callKey(), newName); newName=''; }
+function takeCallMe(){ const k=callKey(), v=gget(k); if (v!=null) { try { localStorage.removeItem('fournal:'+k); } catch(e){} } return typeof v==='string' ? cleanName(v).slice(0,40) : ''; }
 function line(s,cls){ const d=document.createElement('div'); d.textContent=s||' '; if (cls) d.className=cls; log.append(d); boot.scrollTop=1e9; }
-function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email' ? 'text' : 'password'; }
+function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email'||m==='nick' ? 'text' : 'password'; }
 const offMode = () => gget('mode')==='local' || gget('mode')==='offline';
 function greet(){
   localMode = !sb || offMode();
@@ -1120,7 +1146,7 @@ ready.then(async()=>{
   let m=null; try { m=sessionStorage.getItem('fournal:relock'); sessionStorage.removeItem('fournal:relock'); } catch(e){}
   if (m && mode==='pw') { line(m); line(); wasLocked=true; saverOn(); saverArm(); }
 });
-function renderKi(){ if (mode==='cmd' && secretQ && secretQ.yn) cv.textContent=' '+ki.value; else if (mode==='cmd' && secretQ) cv.textContent=' '+'*'.repeat(ki.value.length); else if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email' ? ki.value : '*'.repeat(ki.value.length); }
+function renderKi(){ if (mode==='cmd' && secretQ && secretQ.yn) cv.textContent=' '+ki.value; else if (mode==='cmd' && secretQ) cv.textContent=' '+'*'.repeat(ki.value.length); else if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email'||mode==='nick' ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', ()=>{ /* Y/N on a phone keyboard, which names no key */
   if (mode==='cmd' && secretQ && secretQ.yn) { const c=ki.value.slice(-1).toLowerCase(); ki.value=''; if (c==='y'||c==='n') return secretDone(c==='y' ? 'y' : null); }
   renderKi();
@@ -1145,7 +1171,7 @@ document.addEventListener('keydown', e => {
 async function submit(v){
   if (mode==='cmd') return run(v.trim());
   if (busy) return; busy=true;
-  line(pl.textContent + (mode==='email' ? v : '*'.repeat(v.length))); pl.parentNode.style.visibility='hidden';
+  line(pl.textContent + (mode==='email'||mode==='nick' ? v : '*'.repeat(v.length))); pl.parentNode.style.visibility='hidden';
   try { await ready; await (localMode ? localStep(v) : cloudStep(v)); }
   finally { busy=false; pl.parentNode.style.visibility=''; }
 }
@@ -1169,11 +1195,15 @@ async function localStep(v){
       return ask('claim','PASSWORD: ');
     }
     line('New offline journal for '+offEmail+'.');
+    return askCallMe();
+  }
+  if (mode==='nick'){
+    const r=gotCallMe(v); if (r===false) return; if (r===null) return back();
     line('Choose a password, 8+ characters.');
     return ask('new1','NEW PASSWORD: ');
   }
   if (mode==='claim'){
-    if (!v){ line(); line('New offline journal for '+offEmail+'.'); return ask('new1','NEW PASSWORD: '); }
+    if (!v){ line(); line('New offline journal for '+offEmail+'.'); return askCallMe(); }
     const m=oldLocal(); if (!m) return back();
     if (waiting(1)) return;
     try {
@@ -1193,7 +1223,7 @@ async function localStep(v){
   }
   if (mode==='new2'){
     if (v!==first){ line('Passwords do not match. Try again.'); line(); return ask('new1','NEW PASSWORD: '); }
-    first=''; await newOffline(v);
+    first=''; await newOffline(v); keepCallMe();
     line('Made. It lives on this device only.');
     line('No password reset: if you forget it,');
     line('nobody can open it.');
@@ -1221,7 +1251,7 @@ function offIn(){
 async function cloudStep(v){
   if (mode==='email'){
     const t=v.trim();
-    if (t.toUpperCase()==='NEW'){ signup=true; return ask('email','NEW ACCOUNT EMAIL: '); }
+    if (t.toUpperCase()==='NEW'){ signup=true; newName=''; line(); return askCallMe(); }
     if (t.toUpperCase()==='OFFLINE'||t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','offline'); offEmail=gget('offemail')||''; line(); return localGreet(); }
     if (t.toUpperCase()==='FAQ'){ bootin.classList.add('wide'); line(); const n0=log.children.length; reflow(FAQ, colsIn(boot)-2).forEach(l=>line(l)); boot.scrollTop+=log.children[n0].getBoundingClientRect().top-boot.getBoundingClientRect().top-8; return; }
     if (t.toUpperCase()==='ABOUT'){ bootin.classList.add('wide'); line(); reflow(ABOUT, Math.min(72, colsIn(boot)-2)).forEach(l=>line(l)); return; }
@@ -1229,12 +1259,18 @@ async function cloudStep(v){
     email=t.toLowerCase();
     return signup ? ask('new1','NEW PASSWORD: ') : ask('pw','PASSWORD: ');
   }
+  if (mode==='nick'){
+    const r=gotCallMe(v); if (r===false) return;
+    if (r===null){ signup=false; line(); emailHint(); return ask('email','EMAIL: '); }
+    return ask('email','NEW ACCOUNT EMAIL: ');
+  }
   if (mode==='new1'){ if (v.length<8){ line('Use at least 8 characters.'); return; } first=v; return ask('new2','CONFIRM PASSWORD: '); }
   if (mode==='new2'){
     if (v!==first){ line('Passwords do not match.'); return ask('new1','NEW PASSWORD: '); }
     first=''; signup=false;
     let r; try { r = await sb.auth.signUp({email, password:v}); } catch(e){ r={error:e}; }
-    if (r.error){ line('Could not create the account: '+(r.error.message||'network error')); line(); return ask('email','EMAIL: '); }
+    if (r.error){ newName=''; line('Could not create the account: '+(r.error.message||'network error')); line(); return ask('email','EMAIL: '); }
+    keepCallMe();
     if (!r.data.session){ gset('email',email); line('Account created. Open the confirmation email, then log in here.'); line(); return ask('pw','PASSWORD: '); }
     return loggedIn(r.data.user, v);
   }
@@ -1273,7 +1309,10 @@ let cur=null, dirty=false, tSave=0, inflight=null;
 async function unlock(){
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
-  prefLoad().catch(()=>{});
+  /* a name given at signup becomes NAME now that the journal is open */
+  Home.wait(); const nn=takeCallMe(); if (nn) ls.set('name', nn);
+  const prefs=(nn ? prefStore().catch(()=>{}) : Promise.resolve()).then(()=>prefLoad()).catch(()=>{});
+  prefs.then(()=>Home.ready());
   Share.start().catch(()=>{});
   autoBackup();
   const welcome=!gget('welcomed:'+(uid||'local'));
@@ -1283,6 +1322,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [41,'a name, and a hello', ['A new account now starts with "What should we call you?", then the email and','password. That name greets you at the top right of the home screen (a different','hello each time, some by the time of day), and it is the name on your changes in','HISTORY and on pages you write with others. Already have a journal? The home','screen asks once; NAME or CONFIG changes it any time. It syncs sealed with your key.']],
  [40,'right-click menu, and drag scratch pages', ['Right-click a page or a scratch folder on the home screen or in DIR (hold it on','a phone) for Open, Rename, Move to folder, Duplicate, Export, Print, Share,','History and Delete. Deleting a folder asks whether its pages stay or go too.','On the home screen, drag a scratch page onto a folder, out of one, or up and','down; the order stays (on a phone, hold it, then move). Alt+arrows move it too.','The Scratch tree also has a new folder row at its end.']],
  [39,'who is on a shared page', ['On a page you edit together, the people on it right now show as letters at the','top right, one colour each (the same as their cursor). Hover or tap one for the','name: NAME in CONFIG, else the part of the email before the @. Page-only menu','items (Share, Word count, Insert...) now show only while a page is open.']],
  [38,'shorts are now scratch pages', ['Shorts are gone: a scratch page does everything a short did. Every short you','wrote is now a scratch page, with the same words, date, history and share link,','in a folder called Shorts under Scratch (or in the folder it was already in).','The home screen has two tiles now, Today and Scratch, and DIR two trees.']],
@@ -5143,7 +5183,7 @@ const HELP=['FOURNAL HELP','',
  '  HISTORY          Earlier versions of this page, in a panel on the right.',
  '                   Pick one to see what it added and removed; L labels it,',
  '                   R restores it (the text now is kept first), ESC closes',
- '  NAME Sam         Your name on your changes in HISTORY (else your email)',
+ '  NAME Sam         What Fournal calls you: home hello, HISTORY, shared pages',
  '  SHARE            Share the page you are on by link: SHARE PUBLIC (anyone can',
  '                   read it), SHARE PRIVATE (only people logged in to Fournal),',
  '                   SHARE EDIT (they can write in it with you, live). SHARE OFF',
@@ -5593,7 +5633,7 @@ const CFG_ITEMS=[
  {k:'AUTOLOCK', d:'Lock after quiet minutes', vals:'1 to 999, or OFF',
   now:()=>lockMins() ? String(lockMins()) : 'OFF',
   ok:v=>v==='OFF'||v==='0' ? 'OFF' : /^\d{1,3}$/.test(v) ? String(+v) : null, set:v=>{ gset('autolock', v==='OFF'?0:+v); armLock(); }},
- {k:'NAME', raw:1, d:'Your name on your changes in HISTORY', vals:'any name, or blank for your email',
+ {k:'NAME', raw:1, d:'What we call you (home greeting, HISTORY, people you write with)', vals:'any name, or blank for your email',
   now:()=>String(ls.get('name')||''), ok:v=>{ v=String(v).replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim(); return v.length<=40 ? v : null; }, set:v=>ls.set('name', v)},
  {k:'LINKEXPIRY', d:'PUBLIC share links work for', vals:'12H 1D 7D 2W 30D 3M ..., or NEVER',
   now:()=>expDefault(), ok:expParse, set:v=>ls.set('pubexp', v)},
@@ -5624,7 +5664,10 @@ function prefApply(p){
 }
 async function prefPush(p){
   if (localMode || !sb || !online) return false;
-  try { const {error}=await sb.auth.updateUser({data:{fk_prefs:p}}); return !error; } catch(e){ return false; }
+  try {
+    const q={...p}; if (q.NAME && DEK) q.NAME=await enc(q.NAME); /* the name is sealed with the journal key, like the pages */
+    const {error}=await sb.auth.updateUser({data:{fk_prefs:q}}); return !error;
+  } catch(e){ return false; }
 }
 /* after any change: keep it for this journal, and in the account when online */
 async function prefStore(){
@@ -5640,8 +5683,10 @@ async function prefLoad(){
   if (localMode || !sb || !online) return;
   let there=null;
   try { const {data}=await sb.auth.getUser(); there=data && data.user && data.user.user_metadata && data.user.user_metadata.fk_prefs; } catch(e){ return; }
-  if (there && (!here || (there.t||0) > (here.t||0))) { prefApply(there); ls.set('prefs', there); }
-  else if (here && (here.pend || !there || (here.t||0) > (there.t||0))) { const {pend, ...p}=here; if (await prefPush(p)) ls.set('prefs', p); }
+  const plain = !!(there && there.NAME && !/^enc1:/.test(String(there.NAME)));
+  if (there && !plain && there.NAME) { there={...there}; try { there.NAME=await dec(there.NAME); } catch(e){ delete there.NAME; } }
+  if (there && (!here || (there.t||0) > (here.t||0))) { prefApply(there); ls.set('prefs', there); if (plain) prefPush(there).catch(()=>{}); /* an older plain name gets sealed */ }
+  else if (here && (plain || here.pend || !there || (here.t||0) > (there.t||0))) { const {pend, ...p}=here; if (await prefPush(p)) ls.set('prefs', p); }
 }
 
 const cfgWrap=$('cfg'), cta=$('cta'), cmir=$('cmir');
@@ -6121,7 +6166,7 @@ async function runCmd(v){
     const it=CFG_ITEMS.find(x=>x.k==='NAME');
     if (!a.trim()) return showW([it.now() ? 'Your name: '+it.now()+'. HISTORY shows it on your changes. NAME CLEAR goes back to your email.' : 'No name set, so HISTORY and shared pages show '+(myName()==='You'?'"You"':myName())+'. NAME Sam sets one.']);
     const v=/^(clear|off|none|-)$/i.test(a.trim()) ? '' : it.ok(a); if (v===null) return showW(['A name of up to 40 characters, please.']);
-    it.set(v); return showW([v ? 'Your name is now '+v+'. HISTORY shows it on your changes, and people you share a page with see it.' : 'Name cleared: your email is shown instead.']);
+    it.set(v); return showW([v ? 'Hello, '+v+'. The home screen greets you by it, HISTORY shows it on your changes, and people you write with see it.' : 'Name cleared: your email is shown instead.']);
   }
   if (c==='COLOR'||c==='COLOUR'){
     const n=a.toUpperCase(), name=COLORS[n]?n:CODES[n];
@@ -6377,10 +6422,11 @@ const Menu=(()=>{
     if (e.key==='Enter'||e.key===' ') { if (it && it.sub) { path.push(firstOf(it.sub,-1,1)); return hot(); } return pick(it); }
   }, true);
   let lastW=0;
-  function fit(){
-    const t=bar.parentNode, w=t.clientWidth; if (!w || w===lastW) return; lastW=w; close();
+  function fit(force){
+    const t=bar.parentNode, w=t.clientWidth; if (!w || (w===lastW && !force)) return; lastW=w; if (!force) close();
     const was=narrow; narrow=false; if (was) draw();
-    narrow = bar.scrollWidth+$('day').scrollWidth+$('who').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    /* on the home screen the greeting stands where the date was */
+    narrow = bar.scrollWidth+$('day').scrollWidth+$('hi').scrollWidth+$('who').scrollWidth+24 > w; if (narrow!==was || was) draw();
   }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
   return {fit, close, items:M};
@@ -6797,7 +6843,58 @@ const Home=(()=>{
     ];
     return T.map(([c,tt,a,m],i)=>'<button class="htile'+''+'" data-t="'+c+'" aria-label="'+E(tt+'. '+a)+'"><span class="ti">'+I[c]+'</span><span class="tx"><span class="tt">'+tt+'</span><span class="ta">'+a+'</span><span class="tm">'+E(m||' ')+'</span></span><span class="tk"><kbd>'+(i+1)+'</kbd></span></button>');
   }
-  const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span></div>';
+  const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'</div>';
+  /* ---- the greeting at the top right: a different one each visit, some by the time of day ---- */
+  const HELLO={
+    any:['Hey, {n}','Hi, {n}','Hello, {n}','Howdy, {n}','Hiya, {n}','Hey there, {n}','Welcome back, {n}','Good to see you, {n}','Nice to see you, {n}','Ahoy, {n}','Oh hi, {n}','Greetings, {n}'],
+    morning:['Good morning, {n}','Morning, {n}','Rise and shine, {n}','Top of the morning, {n}'],
+    afternoon:['Good afternoon, {n}','Afternoon, {n}','Hope the day is kind, {n}'],
+    evening:['Good evening, {n}','Evening, {n}','Winding down, {n}?'],
+    night:['Still up, {n}?','Burning the midnight oil, {n}?','Hello, night owl {n}','Late one, {n}?'],
+    fri:['Happy Friday, {n}'], wkend:['Happy weekend, {n}','Easy weekend, {n}?'],
+  };
+  let hiPick='', asking=false, typed='', prefsIn=false;
+  const nameNow=()=>cleanName(ls.get('name')).slice(0,40);
+  function pickHello(){
+    const d=new Date(), h=d.getHours(), w=d.getDay();
+    const part = h>=5&&h<12 ? 'morning' : h>=12&&h<17 ? 'afternoon' : h>=17&&h<22 ? 'evening' : 'night';
+    const pool=Math.random()<.55 ? [...HELLO[part], ...(w===5&&h>=12 ? HELLO.fri : (w===0||w===6)&&part!=='night' ? HELLO.wkend : [])] : HELLO.any;
+    let last=''; try { last=sessionStorage.getItem('fournal:hello')||''; } catch(e){}
+    const P=pool.filter(t=>t!==last), t=P[Math.floor(Math.random()*P.length)]||pool[0];
+    try { sessionStorage.setItem('fournal:hello', t); } catch(e){}
+    return t;
+  }
+  /* "Howdy, <b>Sam</b>"; with no name yet just "Howdy" */
+  function hello(fresh){
+    const hi=$('hi'); if (!hi) return;
+    if (fresh || !hiPick) hiPick=pickHello();
+    const n=nameNow(), [a, b]=hiPick.split('{n}');
+    hi.innerHTML = n ? E(a)+'<b>'+E(n)+'</b>'+E(b) : E(a.replace(/[, ]+$/,'')+(b.trim()==='?' ? '?' : ''));
+    hi.title=n ? '' : 'NAME sets what Fournal calls you';
+    try { Menu.fit(true); } catch(e){}
+    /* once per journal: no name yet, so ask (gently, here only; NAME or CONFIG later) */
+    if (on && prefsIn && !n && !asking && !ls.get('nameasked')) { asking=true; ls.set('nameasked', Date.now()); drawHead(); }
+  }
+  function drawHead(){
+    const h=el.querySelector('.hhead'); if (!h) return;
+    const f=document.activeElement && document.activeElement.id==='callme';
+    h.outerHTML=head(); const i=$('callme'); if (i && f) i.focus();
+  }
+  function callMe(ok){
+    const i=$('callme');
+    if (ok) {
+      const it=CFG_ITEMS.find(x=>x.k==='NAME'), v=it && it.ok(i ? i.value : '');
+      if (!v) { if (i) i.focus(); return; }
+      it.set(v); prefStore().catch(()=>{}); status('HELLO, '+v.toUpperCase());
+    }
+    asking=false; typed=''; drawHead(); hello(); el.focus({preventScroll:true});
+  }
+  el.addEventListener('input', e=>{ if (e.target.id==='callme') typed=e.target.value; });
+  el.addEventListener('keydown', e=>{
+    if (e.target.id!=='callme') return;
+    if (e.key==='Enter') { e.preventDefault(); callMe(true); }
+    else if (e.key==='Escape') { e.preventDefault(); callMe(false); }
+  });
   const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
   function draw(){
     const tl=tiles();
@@ -6813,14 +6910,14 @@ const Home=(()=>{
     try { await flush(); } catch(e){}
     on=true; const g=++gen; data=null;
     if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
-    root.classList.add('homeon'); el.hidden=false; place(); ta.blur(); draw(); status('HOME');
+    root.classList.add('homeon'); el.hidden=false; hello(true); place(); ta.blur(); draw(); status('HOME');
     el.focus({preventScroll:true});
     try { data=await load(); } catch(e){ data={D:[],X:[]}; }
     if (!on || g!==gen) return;
     for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
-    const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t; draw(); if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
+    const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
-  function hide(){ if (!on) return; on=false; gen++; el.hidden=true; root.classList.remove('homeon'); }
+  function hide(){ if (!on) return; on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} }
   async function tile(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
@@ -6828,6 +6925,7 @@ const Home=(()=>{
   }
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
   el.addEventListener('click', e=>{
+    const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
     const t=e.target.closest('.htile'); if (t) return tile(t.dataset.t);
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.parentNode; w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
     const p=e.target.closest('[data-k]'); if (p) return page(p.dataset.k);
@@ -6847,6 +6945,7 @@ const Home=(()=>{
     if (!on || $('pop').classList.contains('on') || Ctx.on() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
     const a=document.activeElement;
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
+    if (a && a.id==='callme') return; /* typing a name */
     if (dg) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Escape') dragEnd(false); return; }
     if (e.altKey && (e.key==='ArrowUp'||e.key==='ArrowDown') && canDrag(a)) { e.preventDefault(); e.stopImmediatePropagation(); return nudge(a, e.key==='ArrowDown'); }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && rowKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -7101,7 +7200,10 @@ const Home=(()=>{
   }
   addEventListener('resize', ()=>{ if (on) place(); });
   ta.addEventListener('focus', ()=>{ if (on) hide(); });
-  return {show, hide, get on(){ return on; }, enabled, menu};
+  /* unlock: wait(true) before the settings arrive, then ready() once they have */
+  const wait=()=>{ prefsIn=false; asking=false; typed=''; };
+  const ready=()=>{ prefsIn=true; hello(); };
+  return {show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready};
 })();
 function homeOff(){ try { Home.hide(); } catch(e){} }
 
