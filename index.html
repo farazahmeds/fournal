@@ -240,8 +240,10 @@ html.modern #out{background:var(--bg)}
 html.modern #cfg{right:auto;width:calc(100vw - 2 * max(14px,2.5vw))}
 html.modern #out .n{color:var(--num)}
 html.modern #out .slink,html.modern #out .yn,html.modern #out .delo{color:var(--fn)}
-html.modern #out .tr.sel .lb,html.modern .pchip,html.modern #hmore{background:#214283;color:#ffffff;border-radius:3px}
-html.modern #out .tr.sel .n{color:#ffffff}
+html.modern .pchip,html.modern #hmore{background:#214283;color:#ffffff;border-radius:3px}
+html.modern #out .tr.sel .lb{background:var(--mhi);color:var(--mhi-ink);border-radius:3px}
+html.modern #out .tr.sel .lb *,html.modern #out .tr.sel .n{color:var(--mhi-ink)}
+@media (hover:hover){html.modern #out .tr:not(.sel):hover .lb{background:color-mix(in srgb,var(--mhi) 30%,transparent);border-radius:3px}}
 html.modern #cmir .n{color:var(--dim);font-style:italic} html.modern #cmir .b{color:var(--hi)}
 html.modern #cmir .bad{color:#ff6b68}
 html.modern #hint b{color:var(--hi)}
@@ -260,10 +262,9 @@ html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
 @media (max-width:699px),(max-aspect-ratio:4/5){html.modern #hpanel{border-top:1px solid #323232;border-left:0}}
 /* the menu bar (THEME MODERN only): Fournal File Edit Insert View Tools Help at the
    top left, like a code editor. Every item does what a typed command does.
-   --mhi is the hover colour: blue by default; ?menu=orange previews orange. */
+   --mhi is the hover colour (orange, Faraz's pick), also DIR's selected page. */
 #mbar,#pop{display:none}
-html.modern{--mhi:#2f65ca;--mhi-ink:#ffffff}
-html.modern.mh-orange{--mhi:#cc7832;--mhi-ink:#1e1f22}
+html.modern{--mhi:#cc7832;--mhi-ink:#1e1f22}
 html.modern .top{justify-content:space-between;align-items:center;overflow:visible;position:relative;z-index:60}
 html.modern #mbar{display:flex;align-items:center;gap:.1ch;margin-left:-.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 html.modern #mbar .mt{position:relative;padding:.08em .7ch;border-radius:4px;cursor:default}
@@ -308,6 +309,20 @@ html.modern #popb table{border-collapse:collapse;width:100%}
 html.modern #popb td{padding:.12em 0}
 html.modern #popb td.v{text-align:right;color:var(--num)}
 html.modern #popb tr.sep td{border-top:1px solid #4b4f52;padding-top:.45em}
+html.modern #popb .snote{margin:.6em 0 0;padding:.35em 1ch;border-left:2px solid var(--mhi);background:#313335;color:#d0d0d0}
+html.modern #popb .sh{margin:.9em 0 .4em;color:#d0d0d0}
+html.modern #popb .sh2{margin:.8em 0 .3em;color:#8c8c8c;font-size:.92em}
+html.modern #popb .so{padding:.45em 1.2ch;margin:0 -1.2ch;border-radius:5px;cursor:default}
+html.modern #popb .so .st1{color:#d0d0d0}
+html.modern #popb .so:hover{background:var(--mhi)} html.modern #popb .so:hover *{color:var(--mhi-ink)}
+html.modern #popb .sfine{margin-top:.9em;font-size:.88em}
+html.modern #popb .srow{display:flex;flex-wrap:wrap;gap:.6ch;align-items:center}
+html.modern #popb .sc{padding:.15em 1.2ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0;white-space:nowrap}
+html.modern #popb .sc.def{background:#4b4f52}
+html.modern #popb .sc.warn{color:#ff8a80;border-color:#7a4a46}
+html.modern #popb .sc:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
+html.modern #popb .slk{flex:1 1 20ch;min-width:0;font:inherit;font-size:.85em;color:var(--num);background:#2b2b2b;border:1px solid #555a5e;border-radius:4px;padding:.25em .8ch;outline:none}
+html.modern #popw.wide{width:min(100%,62ch)}
 html.modern #popf{display:flex;justify-content:flex-end;gap:1ch;padding:0 1.6ch 1em}
 html.modern #popf span{padding:.2em 1.6ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0}
 html.modern #popf span.def{background:#365880;border-color:#365880;color:#fff}
@@ -1070,7 +1085,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [34,'a menu bar at the top', ['THEME MODERN now has menus at the top left, like a code editor: Fournal, File, Edit,','Insert, View, Tools and Help. Each item does what its command does, so typing still','works. F10 opens the menus from the keyboard. Tools, Word count counts this page.']],
+ [34,'a menu bar at the top', ['THEME MODERN now has menus at the top left, like a code editor: Fournal, File, Edit,','Insert, View, Tools and Help. Each item does what its command does, so typing still','works. F10 opens them from the keyboard. Share and collaborate makes links in a','small window; Word count counts this page.']],
  [33,'a new look (THEME DOS for the old one)', ['Fournal now opens in a calm code-editor look: dark charcoal, smooth JetBrains','Mono type, bold in orange, #labels in green, thin panels instead of DOS blocks.','Miss the text screen? THEME DOS brings it back (also in CONFIG; it follows you).']],
  [32,'pictures beside your words', ['On the line under a picture, /left or /right moves it to that side and you write','beside it: the text wraps like a word processor. /center puts it in the middle.','On a phone that text reads as plain lines and the picture is a [ PICTURE ] line to tap.']],
  [31,'pictures, tiny on purpose', ['Paste a picture with Ctrl+V, drop a picture file on the page, or type /image.','It is shrunk to fit 320x200, like the old VGA screen, and squeezed to 4 KB or less,','then drawn with big square pixels. It is encrypted like your words and goes to your','other devices, shared pages, PDFs, prints, HISTORY and FOURNAL_OUT. BACKSPACE','after a picture selects it; press it again to remove it.']],
@@ -5867,8 +5882,6 @@ async function runCmd(v){
    commands stay the way in. Mouse: click a menu, slide along. Keyboard: F10
    opens it, arrows move, ENTER picks, ESC closes. On a narrow screen there is
    one menu button and submenus open in place. */
-/* the hover colour: blue; a preview link with ?menu=orange (or ?menu=blue) picks it on that device */
-try{ const q=new URLSearchParams(location.search).get('menu'); if (/^(orange|blue)$/i.test(q||'')) localStorage.setItem('fournal:menuhover', q.toLowerCase()); if (localStorage.getItem('fournal:menuhover')==='orange') document.documentElement.classList.add('mh-orange'); }catch(e){}
 const Menu=(()=>{
   const bar=$('mbar'), mac=/Mac|iPhone|iPad/.test(navigator.platform||''), K=s=>mac ? s.replace(/Ctrl\+/g,'⌘').replace(/Shift\+/g,'⇧') : s;
   /* leave HISTORY, CONFIG or the command line first, then do it like typing */
@@ -5908,6 +5921,7 @@ const Menu=(()=>{
         {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)}]},
       {t:'Upload into page…', act:plug('upload')},
       {t:'Print…', k:K('Ctrl+P'), act:write(()=>printPage(cur))},
+      {t:'Share and collaborate…', act:()=>sharePop()},
       '-',
       {t:'Whole journal', sub:[
         {t:'Save a journal file…', act:cmd('FOURNAL_OUT')},
@@ -5977,7 +5991,7 @@ const Menu=(()=>{
         {t:'Time spent writing', k:'/timeme', act:write(()=>SLASH.timeme.run())},
         {t:'What is running', k:'/timers', act:write(()=>SLASH.timers.run())}]},
       '-',
-      {t:'Share this page…', k:'SHARE', act:cmd('SHARE')},
+      {t:'Share and collaborate…', act:()=>sharePop()},
       {t:'Shared links', k:'SHARED', act:cmd('SHARED')},
       '-',
       {t:'Ask Claude…', k:'/prompt', act:ask('PROMPT ', ['Type your question and press ENTER. (KEY sk-ant-... first, once: your own Anthropic key.)'])}]},
@@ -6081,7 +6095,7 @@ const Menu=(()=>{
 const Pop=(()=>{
   const box=$('pop'), w=$('popw'); let back=null, keys=null;
   function open(title, body, buttons){
-    back=document.activeElement; $('popt').textContent=title; $('popb').innerHTML=''; $('popb').append(body);
+    if (!box.classList.contains('on')) back=document.activeElement; w.classList.remove('wide'); $('popt').textContent=title; $('popb').innerHTML=''; $('popb').append(body);
     const f=$('popf'); f.innerHTML='';
     (buttons||[{t:'OK', def:true}]).forEach(b=>{ const s=document.createElement('span'); s.textContent=b.t; s.setAttribute('role','button'); if (b.def) s.className='def'; s.onclick=()=>{ close(); if (b.act) b.act(); }; f.append(s); });
     keys=buttons; box.classList.add('on'); box.setAttribute('aria-hidden','false'); w.focus();
@@ -6100,6 +6114,59 @@ function about(){
     hEl('div',null,'Free and encrypted: your words are locked with your password before they leave this device.'), hEl('div','gap'),
     hEl('div','dim','Questions, ideas or bugs: hello@fournal.net'), hEl('div','dim','(C) 2026 Fournal'));
   Pop.open('About Fournal', b, [{t:"What's new", act:()=>{ openCmd(); run('NEWS'); }}, {t:'OK', def:true}]);
+}
+/* Share and collaborate (menu): SHARE as a small window. Every button runs the same
+   Share code as the typed SHARE command; its answer shows as a note at the top. */
+const SHARE_NAMES={public:'Public', private:'Private', edit:'Edit together', colab:'Collaborate'};
+async function shareRun(f){
+  const orig=Share.screen; let got=null;
+  Share.screen=function(s, note){ got={s, note}; };
+  if (mode==='edit') { out.innerHTML=''; out.hidden=true; }
+  try { await f(); } catch(e){ got=got||{s:Share.mine.get(cur)||null, note:String(e&&e.message||e)}; } finally { Share.screen=orig; }
+  const msg = mode==='edit' && !out.hidden ? out.textContent.replace(/\s+/g,' ').trim() : '';
+  if (mode==='edit') { out.hidden=true; out.innerHTML=''; }
+  return got ? {ok:true, s:got.s, note:got.note||msg} : {ok:false, msg};
+}
+async function sharePop(){
+  if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+  const r=await shareRun(()=>Share.cmd(''));
+  if (!r.ok) return Pop.open('Share and collaborate', hEl('div',null, r.msg||'Sharing is not available on this page.'));
+  shareDraw(r.s, r.note);
+}
+function shareDraw(s, note){
+  const v=ta.value, day=kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const b=hEl('div'), nt=hEl('div','snote', note||''); nt.hidden=!note;
+  b.append(hEl('div','dim', isScratch(cur) ? 'Scratch: '+Scratch.name(cur, v) : isShort(cur) ? 'A short, '+day : day), nt);
+  const act=f=>async()=>{ nt.hidden=false; nt.textContent='Working…'; const r=await shareRun(f); shareDraw(r.ok ? r.s : Share.mine.get(cur)||null, r.ok ? r.note : r.msg); };
+  const chip=(t, f, cls)=>{ const c=hEl('span','sc'+(cls?' '+cls:''), t); c.setAttribute('role','button'); c.onclick=f; return c; };
+  const row=(...cs)=>{ const d=hEl('div','srow'); d.append(...cs); return d; };
+  if (!s) {
+    b.append(hEl('div','sh','Who can open it?'));
+    for (const m of Object.values(SHARE_MODES)) {
+      const o=hEl('div','so'); o.setAttribute('role','button');
+      o.append(hEl('div','st1', SHARE_NAMES[m]), hEl('div','dim', m==='public' && expDefault()!=='NEVER' ? 'Anyone with the link can read it, for '+expWords(expDefault())+'.' : SHARE_SAYS[m].replace(/^./, c=>c.toUpperCase())+'.'));
+      o.onclick=act(()=>Share.make(m, null)); b.append(o);
+    }
+    b.append(hEl('div','dim sfine','The page is encrypted with a key that is only in its link, so the database cannot read it. Anyone you give the link to can. You can stop it at any time.'));
+    Pop.open('Share and collaborate', b, [{t:'Close', def:true}]); return $('popw').classList.add('wide');
+  }
+  b.append(hEl('div','sh', SHARE_NAMES[s.mode]+': '+SHARE_SAYS[s.mode]+'.'));
+  const inp=hEl('input','slk'); inp.readOnly=true; inp.value=Share.link(s.id, s.raw); inp.onfocus=()=>inp.select();
+  b.append(row(inp, chip('Copy link', act(()=>Share.copy(s.id, s.raw, s)), 'def')));
+  b.append(hEl('div','sh2','Change to'), row(...Object.values(SHARE_MODES).filter(m=>m!==s.mode).map(m=>chip(SHARE_NAMES[m], act(()=>Share.setMode(s, m, null))))));
+  if (s.mode==='colab') {
+    const n=Share.inCount(s.id);
+    b.append(hEl('div','sh2','People'), row(hEl('span','dim', n ? nOf(n,'person','people')+' joined. ' : 'Nobody has joined yet. '), chip('See and remove…', ()=>{ Pop.close(); openCmd(); run('SHARE'); })));
+  } else {
+    const ex=s.exp, gone=ex && ex<=Date.now();
+    b.append(hEl('div','sh2', gone ? 'Expired on '+expWhen(ex)+': give it more time' : ex ? 'Link works for '+expLeft(ex)+' more, until '+expWhen(ex) : 'Link works until you stop sharing'),
+      row(...[['1D','1 day'],['7D','7 days'],['30D','30 days'],['NEVER','Never']].map(([c,l])=>chip(l, act(()=>Share.setFor(s, c)))) ));
+  }
+  const stop=chip('Stop sharing', null, 'warn');
+  stop.onclick=()=>{ if (stop.dataset.sure) return act(()=>Share.off(s))(); stop.dataset.sure=1; stop.textContent='Click again to stop'; };
+  b.append(hEl('div','sh2',''), row(chip('New link', act(()=>Share.renew(s))), stop));
+  b.append(hEl('div','dim sfine','New link makes the old one dead'+(s.mode==='colab' ? ' and takes everyone off the page' : '')+'; Stop sharing deletes the shared copy. Neither can take back what someone already read.'));
+  Pop.open('Share and collaborate', b, [{t:'Done', def:true}]); $('popw').classList.add('wide');
 }
 async function wordCount(){
   if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
