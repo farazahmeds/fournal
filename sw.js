@@ -7,6 +7,7 @@
    encrypted, in the page's own storage. */
 const CACHE = 'fournal-app';
 const CORE = ['/', '/config.js', '/vendor/supabase.js', '/fonts/WebPlus_IBM_VGA_8x16.woff',
+  '/fonts/JetBrainsMonoNL-Regular.woff2', '/fonts/JetBrainsMonoNL-Italic.woff2',
   '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-180.png',
   /* maths (KaTeX), so formulas still draw offline; rarer fonts are kept once used */
   '/vendor/katex/katex.min.js', '/vendor/katex/katex.min.css',
