@@ -66,6 +66,16 @@ html.lnum #lnum{display:block}
 #lnum div{position:absolute;text-align:right;white-space:pre;color:var(--fg);opacity:.35}
 #lnum div.on{opacity:.8}
 html.lnum #ta,html.lnum #mir{padding-left:var(--lnw,3.5ch)}
+/* who else is on this shared page now: one letter each, overlapping, top bar left of the date */
+#who{display:inline-flex;align-items:center;margin-left:auto;margin-right:1.6ch;flex:none;overflow:visible}
+#who[hidden]{display:none}
+#who .av{position:relative;display:inline-flex;align-items:center;justify-content:center;width:1.75em;height:1.75em;margin-left:-.35em;border-radius:2px;background:var(--av);color:#1b1b1b;font-size:.78em;font-weight:700;line-height:1;box-shadow:0 0 0 2px var(--bg);cursor:default;user-select:none;-webkit-user-select:none}
+#who .av:first-child{margin-left:0}
+#who .av.more{background:#4b4f52;color:#ddd;font-weight:400}
+html.modern #who .av{border-radius:50%}
+html.modern #who .av::after{content:attr(data-n);position:absolute;top:calc(100% + 8px);right:-.4em;padding:.3em .8ch;border-radius:4px;background:#3c3f41;border:1px solid #555a5e;color:#ddd;font-weight:400;font-size:1.1em;white-space:pre;opacity:0;pointer-events:none;transition:opacity .12s;z-index:70;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+@media (hover:hover){html.modern #who .av:hover{z-index:2} html.modern #who .av:hover::after{opacity:1}}
+html.modern #who .av.tip::after{opacity:1}
 /* a scratch page's name, top right: click it to rename the page */
 #day .xk{opacity:.5;margin-right:1.2ch}
 #day .xn{cursor:text;border-bottom:1px dotted transparent}
@@ -288,6 +298,7 @@ html.modern .mi .mk{color:#8c8c8c;font-size:.92em}
 html.modern .mi .ma{color:#8c8c8c;margin-right:-.3ch}
 html.modern .mi .mc{position:absolute;left:.7ch;color:var(--num)}
 html.modern .mi.hot{background:var(--mhi);color:var(--mhi-ink)}
+html.modern .mi.dis,html.modern .mi.dis.hot{background:transparent;color:var(--dim);font-style:italic;cursor:default}
 html.modern .mi.hot .mk,html.modern .mi.hot .ma,html.modern .mi.hot .mc{color:var(--mhi-ink)}
 html.modern .mi.off{color:#6f737a}
 html.modern .mi.off.hot{background:#45494a;color:#8c8c8c}
@@ -366,7 +377,7 @@ html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--m
    Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
 #home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
 #home[hidden]{display:none} #home:focus{outline:none}
-html.homeon .page{visibility:hidden} html.homeon #day{visibility:hidden}
+html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who{visibility:hidden}
 #home button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
 #home svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #home .hwrap{box-sizing:border-box;min-height:100%;padding:clamp(.8em,3vh,2.4em) max(14px,2.5vw) 1.2em;display:flex;flex-direction:column}
@@ -460,7 +471,7 @@ html:not(.modern) #home .hr{border-radius:0}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="day"></span></div>
+  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="day"></span></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
@@ -1242,6 +1253,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [39,'who is on a shared page', ['On a page you edit together, the people on it right now show as letters at the','top right, one colour each (the same as their cursor). Hover or tap one for the','name: NAME in CONFIG, else the part of the email before the @. Page-only menu','items (Share, Word count, Insert...) now show only while a page is open.']],
  [38,'shorts are now scratch pages', ['Shorts are gone: a scratch page does everything a short did. Every short you','wrote is now a scratch page, with the same words, date, history and share link,','in a folder called Shorts under Scratch (or in the folder it was already in).','The home screen has two tiles now, Today and Scratch, and DIR two trees.']],
  [37,'a home screen', ['After unlocking you now land on a home screen: Today and Scratch tiles,','with your pages under them. Click one, or press 1 or 2. HOME (or /home, or','Fournal > Home) comes back to it. Rather land on today? HOME OFF, or HOME=OFF in CONFIG.']],
  [36,'scratch names and line numbers', ['A scratch page shows its name at the top right. Click it and type to rename the','page; clear it to go back to the name it was made with.','View > Line numbers (or LINENUMBERS=ON in CONFIG) numbers lines in the margin.']],
@@ -1895,7 +1907,7 @@ function paint(){
     emit(t,c);
   }
   if (!done) caret(' ','');
-  frag.append('\n'); mir.replaceChildren(frag); fitMath(); Share.carets();
+  frag.append('\n'); mir.replaceChildren(frag); fitMath(); Share.carets(); Share.faces();
   if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(cleanTop||0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
   if (findShow) findShow();
   mir.scrollTop=ta.scrollTop;
@@ -3640,7 +3652,7 @@ const Share={
   },
   gone(L, why){
     if (L!==this.L) return;
-    this.quiet(L); this.L=null; ta.readOnly=false;
+    this.quiet(L); this.L=null; ta.readOnly=false; this.faces();
     if (L.own) { this.mine.delete(L.k); ls.set('shb:'+L.id, null); if (L.k===cur) status('NO LONGER SHARED'); return; }
     if (L.k===cur) { ta.readOnly=true; status(why==='out' ? 'THE OWNER REMOVED YOU FROM THIS PAGE' : 'THIS LINK WAS TURNED OFF OR EXPIRED'); }
     if (L.mode==='colab' || why==='out') this.forget(L.id);
@@ -3696,6 +3708,22 @@ const Share={
       const s=document.createElement('span'); s.className='rc'+(now-x.t<4000?' nm':''); s.style.setProperty('--rc', this.color(x.b)); s.dataset.n=(x.n||'').split('@')[0];
       if (at>=node.data.length) node.after(s); else node.parentNode.insertBefore(s, node.splitText(at));
     }
+  },
+
+  /* the people on this page right now (not you), as letters in the top bar: NAME from
+     their CONFIG, else their email's first letter; the tip shows the name (an email only
+     up to the @, as the cursors do). Read-only links send no names, so nobody shows. */
+  faces(){
+    const w=$('who'); if (!w) return;
+    const L=this.L, ps = L && L.k===cur && !L.ro && L.people ? [...L.people.entries()].map(([b,x])=>({b, n:String(x.n||'').split('@')[0].trim()})).sort((a,b)=>a.b<b.b?-1:1) : [];
+    const key=ps.map(x=>x.b+'\u0001'+x.n).join('\u0002'); if (key===w._k) return; w._k=key;
+    w.replaceChildren(); w.hidden=!ps.length; if (!ps.length) return;
+    const MAX=4, dos=!isModern(), face=(txt, tip, c, cls)=>{ const e=document.createElement('span'); e.className='av'+(cls?' '+cls:''); e.textContent=txt; e.dataset.n=tip; if (c) e.style.setProperty('--av', c); if (dos) e.title=tip; e.setAttribute('aria-label', tip); w.append(e); };
+    const sh = ps.length>MAX ? ps.slice(0, MAX-1) : ps;
+    for (const x of sh) face(((Array.from(x.n)[0])||'?').toUpperCase(), x.n||'Someone', this.color(x.b));
+    if (sh.length<ps.length) face('+'+(ps.length-sh.length), ps.slice(sh.length).map(x=>x.n||'Someone').join('\n'), '', 'more');
+    if (!w._tap) { w._tap=1; w.addEventListener('click', e=>{ const a=e.target.closest('.av'); if (!a) return; const was=a.classList.contains('tip'); w.querySelectorAll('.tip').forEach(x=>x.classList.remove('tip')); if (!was) { a.classList.add('tip'); clearTimeout(w._tt); w._tt=setTimeout(()=>a.classList.remove('tip'), 2500); } }); }
+    w.setAttribute('aria-label', ps.length===1 ? '1 other person here' : ps.length+' other people here');
   },
 
   /* ---- history: the shared copy keeps its own versions, written by everyone ---- */
@@ -6125,15 +6153,15 @@ const Menu=(()=>{
       {t:'Yesterday', act:cmd('YESTERDAY')},
       {t:'On this day', act:cmd('THEN')},
       '-',
-      {t:'Save now', k:K('Ctrl+S'), act:write(()=>{ dirty=true; flush(); status('SAVED'); })},
-      {t:'Export page', sub:[
+      {t:'Save now', doc:1, k:K('Ctrl+S'), act:write(()=>{ dirty=true; flush(); status('SAVED'); })},
+      {t:'Export page', doc:1, sub:[
         {t:'PDF', act:plug('export','pdf')},
         {t:'PDF, dark', act:plug('export','pdf dark')},
         {t:'Plain text (.txt)', act:plug('export','txt')},
         {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)}]},
-      {t:'Upload into page…', act:plug('upload')},
-      {t:'Print…', k:K('Ctrl+P'), act:write(()=>printPage(cur))},
-      {t:'Share and collaborate…', act:()=>sharePop()},
+      {t:'Upload into page…', doc:1, act:plug('upload')},
+      {t:'Print…', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
+      {t:'Share and collaborate…', doc:1, act:()=>sharePop()},
       '-',
       {t:'Whole journal', sub:[
         {t:'Save a journal file…', act:cmd('FOURNAL_OUT')},
@@ -6141,30 +6169,30 @@ const Menu=(()=>{
         {t:'Export all as text', act:cmd('EXPORT')},
         {t:'Back up to Google Drive', act:cmd('BACKUP')}]},
       '-',
-      {t:'Delete page…', act:cmd('DEL')},
+      {t:'Delete page…', doc:1, act:cmd('DEL')},
       {t:'Deleted pages', act:cmd('UNDELETE')}]},
     {t:'Edit', items:[
-      {t:'Undo', k:K('Ctrl+Z'), act:write(()=>histMove(true))},
-      {t:'Redo', k:K('Ctrl+Y'), act:write(()=>histMove(false))},
+      {t:'Undo', doc:1, k:K('Ctrl+Z'), act:write(()=>histMove(true))},
+      {t:'Redo', doc:1, k:K('Ctrl+Y'), act:write(()=>histMove(false))},
       '-',
-      {t:'Find…', k:K('Ctrl+F'), act:()=>{ leave(); Find.open(false); }},
-      {t:'Replace…', k:K('Ctrl+H'), act:()=>{ leave(); Find.open(true); }},
+      {t:'Find…', doc:1, k:K('Ctrl+F'), act:()=>{ leave(); Find.open(false); }},
+      {t:'Replace…', doc:1, k:K('Ctrl+H'), act:()=>{ leave(); Find.open(true); }},
       {t:'Find in all pages…', k:'FIND', act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
-      {t:'Copy page', act:cmd('COPY')},
+      {t:'Copy page', doc:1, act:cmd('COPY')},
       '-',
-      {t:'Format', sub:[
+      {t:'Format', doc:1, sub:[
         {t:'Bold', k:K('Ctrl+B'), act:write(()=>wrap('**'))},
         {t:'Italic', k:K('Ctrl+I'), act:write(()=>wrap('*'))},
         {t:'Underline', k:K('Ctrl+U'), act:write(()=>wrap('__'))},
         {t:'Strike through', k:K('Ctrl+Shift+X'), act:write(()=>wrap('~~'))},
         {t:'Maths', k:'/math', act:write(()=>SLASH.math.run())}]},
-      {t:'Cursor to', sub:[
+      {t:'Cursor to', doc:1, sub:[
         {t:'Middle', k:'/center', act:write(()=>SLASH.center.run())},
         {t:'Right', k:'/right', act:write(()=>SLASH.right.run())},
         {t:'Start', k:'/left', act:write(()=>SLASH.left.run())}]},
-      {t:'Title for this page', act:write(()=>setTitle())},
-      {t:'Clear the screen', k:'CLS', act:cmd('CLS')}]},
-    {t:'Insert', items:[
+      {t:'Title for this page', doc:1, act:write(()=>setTitle())},
+      {t:'Clear the screen', doc:1, k:'CLS', act:cmd('CLS')}]},
+    {t:'Insert', doc:1, items:[
       {t:'Picture…', k:'/image', act:plug('image')},
       {t:'Table', k:'/table', act:write(()=>tblInsert(2,2))},
       {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
@@ -6181,7 +6209,7 @@ const Menu=(()=>{
       {t:'All pages', k:'DIR', act:cmd('DIR')},
       {t:'Calendar', k:'CAL', act:cmd('CAL')},
       {t:'Labels', k:'LABELS', act:cmd('LABELS')},
-      {t:'History of this page', k:'HISTORY', act:cmd('HISTORY')},
+      {t:'History of this page', doc:1, k:'HISTORY', act:cmd('HISTORY')},
       '-',
       {t:'Focus mode', on:()=>focusOn, act:quiet(()=>applyFocus(!focusOn), ()=>'FOCUS '+(focusOn?'ON':'OFF'))},
       {t:'Line numbers', on:()=>lnumOn, act:quiet(()=>applyLnum(!lnumOn), ()=>'LINE NUMBERS '+(lnumOn?'ON':'OFF'))},
@@ -6194,7 +6222,7 @@ const Menu=(()=>{
         {t:'Modern', on:()=>isModern(), act:cmd('THEME MODERN')},
         {t:'DOS (no menu bar)', on:()=>!isModern(), act:cmd('THEME DOS')}]}]},
     {t:'Tools', items:[
-      {t:'Word count', act:()=>wordCount()},
+      {t:'Word count', doc:1, act:()=>wordCount()},
       {t:'Stats', k:'STATS', act:cmd('STATS')},
       {t:'Moods', k:'MOOD', act:cmd('MOOD')},
       '-',
@@ -6205,7 +6233,7 @@ const Menu=(()=>{
         {t:'Time spent writing', k:'/timeme', act:write(()=>SLASH.timeme.run())},
         {t:'What is running', k:'/timers', act:write(()=>SLASH.timers.run())}]},
       '-',
-      {t:'Share and collaborate…', act:()=>sharePop()},
+      {t:'Share and collaborate…', doc:1, act:()=>sharePop()},
       {t:'Shared links', k:'SHARED', act:cmd('SHARED')},
       '-',
       {t:'Ask Claude…', k:'/prompt', act:ask('PROMPT ', ['Type your question and press ENTER. (KEY sk-ant-... first, once: your own Anthropic key.)'])}]},
@@ -6223,7 +6251,7 @@ const Menu=(()=>{
     const mn=el('div','mn'); mn.setAttribute('role','menu');
     items.forEach((it,i)=>{
       if (it==='-') return mn.append(el('div','ms'));
-      const r=el('div','mi'); r.setAttribute('role','menuitem'); r._it=it; r._i=i; r._d=depth;
+      const r=el('div','mi'+(it.dis?' dis':'')); r.setAttribute('role','menuitem'); if (it.dis) r.setAttribute('aria-disabled','true'); r._it=it; r._i=i; r._d=depth;
       if (it.on) r.append(el('span','mc', it.on() ? '✓' : ''));
       r.append(el('span','ml', it.t));
       if (it.k) r.append(el('span','mk', it.k));
@@ -6232,7 +6260,15 @@ const Menu=(()=>{
     });
     return mn;
   }
-  function top(){ return narrow ? [{t:'☰  Menu', items:M.map(m=>({t:m.t, sub:m.items}))}] : M; }
+  /* items that act on the open page (doc:1) stay out of the menus while the home screen shows */
+  const inDoc=()=>!document.documentElement.classList.contains('homeon');
+  function vis(items){
+    const o=[]; for (const it of items) { if (it!=='-' && it.doc && !inDoc()) continue; if (it==='-' && (!o.length || o[o.length-1]==='-')) continue; o.push(it); }
+    while (o[o.length-1]==='-') o.pop(); return o;
+  }
+  const NOPAGE={t:'Open a page to use these', dis:1};
+  function shown(){ return M.map(m=>{ const items=m.doc && !inDoc() ? [NOPAGE] : vis(m.items); return items===m.items ? m : {...m, items}; }); }
+  function top(){ const V=shown(); return narrow ? [{t:'☰  Menu', items:V.map(m=>({t:m.t, sub:m.items}))}] : V; }
   function draw(){
     bar.innerHTML=''; bar.classList.toggle('narrow', narrow); bar.classList.toggle('idle', open<0);
     top().forEach((m,i)=>{
@@ -6259,7 +6295,7 @@ const Menu=(()=>{
   function show_(i, keys){ open=i; kb=!!keys; path=keys ? [firstOf(top()[i].items, -1, 1)] : []; draw(); }
   function close(){ if (open<0) return; open=-1; path=[]; kb=false; draw(); }
   const firstOf=(items, from, step)=>{ for (let j=1;j<=items.length;j++){ const k=((from+step*j)%items.length+items.length)%items.length; if (items[k]!=='-') return k; } return 0; };
-  function pick(it){ close(); if (it && it.act) Promise.resolve(it.act()).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60))); }
+  function pick(it){ if (it && it.dis) return; close(); if (it && it.act) Promise.resolve(it.act()).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60))); }
 
   bar.addEventListener('pointerdown', e=>{
     e.preventDefault(); /* the page keeps its cursor */
@@ -6299,7 +6335,7 @@ const Menu=(()=>{
   function fit(){
     const t=bar.parentNode, w=t.clientWidth; if (!w || w===lastW) return; lastW=w; close();
     const was=narrow; narrow=false; if (was) draw();
-    narrow = bar.scrollWidth+$('day').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    narrow = bar.scrollWidth+$('day').scrollWidth+$('who').scrollWidth+24 > w; if (narrow!==was || was) draw();
   }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
   return {fit, close, items:M};
