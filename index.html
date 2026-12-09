@@ -1828,7 +1828,7 @@ function paint(){
 function drawLnum(){
   const g=$('lnum'); if (!lnumOn || ed.hidden || !out.hidden) return;
   const v=ta.value, n=(v.match(/\n/g)||[]).length+1, pg=g.parentNode;
-  const lnw=Math.max(2, String(n).length)+1.5+'ch'; if (pg.style.getPropertyValue('--lnw')!==lnw) pg.style.setProperty('--lnw', lnw);
+  const lnw=String(n).length+1.2+'ch'; /* numbers start at the margin, in line with the menu */ if (pg.style.getPropertyValue('--lnw')!==lnw) pg.style.setProperty('--lnw', lnw);
   const P=pg.getBoundingClientRect(), M=mir.getBoundingClientRect(), cs=getComputedStyle(mir);
   const padL=parseFloat(cs.paddingLeft)||0, padT=parseFloat(cs.paddingTop)||0, bl=parseFloat(cs.borderLeftWidth)||0, bt=parseFloat(cs.borderTopWidth)||0, bb=parseFloat(cs.borderBottomWidth)||0;
   const ch=g.firstChild.getBoundingClientRect().width/10 || 8, lh=parseFloat(cs.lineHeight) || parseFloat(cs.fontSize)*1.3;
