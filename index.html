@@ -44,6 +44,8 @@ body{color:var(--fg);font:var(--fs)/var(--lh) var(--font);overflow:hidden;-webki
 .bar>span{overflow:hidden;text-overflow:clip}
 .rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
+/* THEME MODERN: the text uses the whole window, edge margin to edge margin (WIDTH n still narrows it) */
+html.modern .page{max-width:none}
 #ta,#mir,#out,#cta,#cmir{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
 #ta::-webkit-scrollbar,#mir::-webkit-scrollbar,#cmir::-webkit-scrollbar{display:none}
 /* long screens (FAQ, DIR, STATS...) show a thin DOS-style scroll bar on the right */
@@ -258,6 +260,10 @@ html.modern.short #ta,html.modern.short #mir{border:1px solid var(--line);border
 html.modern.short #mir{background:#2f3133;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 html.modern.short #ta{border-color:transparent}
 html.modern #shend{background:#2f3133;border-radius:3px}
+/* /end to close is a button too: click or tap it to close the short */
+html.short #shend{pointer-events:auto;cursor:pointer;padding:.15em 1ch;border-radius:3px}
+@media (hover:hover){html.short #shend:hover{background:var(--fg);color:var(--bg)} html.modern.short #shend:hover{background:var(--mhi);color:var(--mhi-ink)}}
+html.short #shend:active{background:var(--fg);color:var(--bg)} html.modern.short #shend:active{background:var(--mhi);color:var(--mhi-ink)}
 html.modern #behind{filter:blur(3px);opacity:.25}
 html.modern #out{background:var(--bg)}
 /* the smaller type makes the page narrower: CONFIG still reaches the right edge, so its scroll bar is not mid-screen */
@@ -409,7 +415,7 @@ html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--m
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
     <div id="lnum" aria-hidden="true"><span class="m">0000000000</span></div>
-    <div id="shend" aria-hidden="true">/end to close</div>
+    <div id="shend" role="button" title="Close this short">/end to close</div>
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
   </div>
@@ -1362,6 +1368,8 @@ async function undeleteCmd(a){
   L.push('', ' Type UNDELETE and a number to bring one back (UNDELETE 1).');
   return show(reflow(L, W));
 }
+$('shend').addEventListener('mousedown', e=>e.preventDefault());
+$('shend').addEventListener('click', ()=>{ if (isShort(cur)) endShort(); });
 async function endShort(){
   if (isScratch(cur)) return Scratch.end();
   if (!isShort(cur)) { status('NOT IN A SHORT: /short STARTS ONE'); return; }
@@ -3096,7 +3104,7 @@ function hStatus(){ sl.textContent='HISTORY: '+vName(H.k)+'  │  '+nOf(vList.le
 async function openHist(sel, tab){
   if (findOff) findOff();
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
-  htext.style.maxWidth=document.querySelector('.page').style.maxWidth||'81ch';
+  htext.style.maxWidth=document.querySelector('.page').style.maxWidth||(isModern()?'none':'81ch');
   mode='hist'; H.on=true; H.k=cur; H.tab=tab||'all'; H.labeling=false;
   document.documentElement.classList.add('histon'); hbox.hidden=false;
   const key=document.querySelector('#escb .key'); if (key) key.textContent='↑↓ VERSIONS  L=LABEL  R=RESTORE  ESC=CLOSE';
