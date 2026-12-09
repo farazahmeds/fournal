@@ -294,6 +294,31 @@ html.modern #mbar.narrow .mi{flex-wrap:wrap;row-gap:0;padding-top:.35em;padding-
 html.modern #mbar.narrow .mi>.mn{flex-basis:100%}
 html.modern #mbar.narrow .mi.open{background:transparent;color:inherit}
 html.modern #mbar.narrow .mi.open>.ma{transform:rotate(90deg)}
+/* find and replace (Edit > Find, Ctrl+F, Ctrl+H): a small box at the top right, over the page */
+#fr{display:none}
+html.modern #fr.on{display:block;position:fixed;z-index:70;right:max(14px,2.5vw);width:min(44ch,calc(100vw - 2 * max(14px,2.5vw)));box-sizing:border-box;padding:.55em 1ch .6em;background:var(--panel);border:1px solid #555a5e;border-radius:8px;box-shadow:0 12px 36px rgba(0,0,0,.5);color:#bbbbbb;font-size:.82em;line-height:1.25}
+html.modern #fr .fr1,html.modern #fr .fr2,html.modern #fr .fr4{display:flex;align-items:center;gap:.6ch}
+html.modern #fr .fr2{margin:.35em 0 .45em}
+html.modern #fr .fr4{margin-top:.45em}
+html.modern #fr .fbox{flex:1;min-width:0;display:flex;align-items:center;gap:.25ch;background:#2b2b2b;border:1px solid #5e6265;border-radius:6px;padding:.15em .3ch .15em .8ch}
+html.modern #fr .fbox:focus-within{border-color:var(--mhi);box-shadow:0 0 0 2px color-mix(in srgb,var(--mhi) 28%,transparent)}
+html.modern #fr .fbox.bad{border-color:#bc3f3c}
+html.modern #fr input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#d4d4d4;font:inherit;padding:.25em 0}
+html.modern #fr input::placeholder{color:#7a7e82}
+html.modern #fr .fb{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:1.9em;padding:0 .4ch;border-radius:5px;color:#a9b7c6;cursor:default;user-select:none;-webkit-user-select:none;border:1px solid transparent;box-sizing:border-box;white-space:nowrap}
+html.modern #fr .fb svg{width:1.15em;height:1.15em}
+html.modern #fr .ft{font-weight:bold;font-size:.95em}
+html.modern #fr .fb.on{background:color-mix(in srgb,var(--mhi) 22%,transparent);border-color:var(--mhi);color:#e8bf9a}
+html.modern #fr .fb.off{opacity:.38;pointer-events:none}
+@media (hover:hover){html.modern #fr .fb:hover{background:var(--mhi);color:var(--mhi-ink);border-color:var(--mhi)}}
+html.modern #fr .fb:active{background:var(--mhi);color:var(--mhi-ink)}
+html.modern #fr .fn{color:#8c8c8c;margin:0 .6ch;white-space:nowrap;flex:1}
+html.modern #fr .fn.none{color:#d08a8f}
+html.modern #fr .fx{color:#8c8c8c;font-size:1.1em}
+html.modern #fr .fw{padding:0 1.4ch;font-weight:bold;color:#d0d0d0;border-color:#5e6265;background:#45494a}
+html.modern #mir .fs{background:color-mix(in srgb,#a9b7c6 9%,transparent)}
+html.modern #mir .fm{background:color-mix(in srgb,var(--mhi) 30%,transparent)!important;border-radius:2px}
+html.modern #mir .fc{background:var(--mhi)!important;color:var(--mhi-ink)!important;border-radius:2px}
 /* small windows from the menu: About, Word count */
 html.modern #pop{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.35);align-items:center;justify-content:center;padding:1em}
 html.modern #pop.on{display:flex}
@@ -365,6 +390,7 @@ html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--m
   </div>
   <div id="hist" tabindex="-1" hidden><div id="hleft"><div id="hhead"></div><div id="hview"><div id="htext"></div></div><div id="hmore" hidden></div></div><div id="hpanel"><div id="htabs"><span data-tab="all">ALL HISTORY</span><span data-tab="labels">LABELS</span></div><div id="hlist"></div></div></div>
   <div id="htip" hidden></div>
+  <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Find in all pages (FIND)" aria-label="Find in all pages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
@@ -1085,6 +1111,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [35,'find and replace', ['Edit > Find (Ctrl+F) opens a small find and replace box at the top right, in THEME MODERN.','It looks in the open page and colours every match: Aa matches case, [.*] takes a','regular expression, W finds whole words, and the lines button looks only in the selected','text. ENTER steps through, Replace and Replace All change them (Ctrl+Z undoes). FIND','still searches every page.']],
  [34,'a menu bar at the top', ['THEME MODERN now has menus at the top left, like a code editor: Fournal, File, Edit,','Insert, View, Tools and Help. Each item does what its command does, so typing still','works. F10 opens them from the keyboard. Share and collaborate makes links in a','small window; Word count counts this page.']],
  [33,'a new look (THEME DOS for the old one)', ['Fournal now opens in a calm code-editor look: dark charcoal, smooth JetBrains','Mono type, bold in orange, #labels in green, thin panels instead of DOS blocks.','Miss the text screen? THEME DOS brings it back (also in CONFIG; it follows you).']],
  [32,'pictures beside your words', ['On the line under a picture, /left or /right moves it to that side and you write','beside it: the text wraps like a word processor. /center puts it in the middle.','On a phone that text reads as plain lines and the picture is a [ PICTURE ] line to tap.']],
@@ -1658,6 +1685,7 @@ function segs1(v){
   }
   push(v.slice(i),''); return out;
 }
+let findHook=null, findShow=null, findOff=null; /* set by Find (find and replace box) */
 function paint(){
   if (ed.hidden) return;
   const v=ta.value, p=ta.selectionEnd, frag=document.createDocumentFragment();
@@ -1677,6 +1705,7 @@ function paint(){
     }
     parts=outp;
   }
+  if (findHook) parts=findHook(parts, v);
   picFit(); const PB=picBlocks(v).map(b=>({...b, end:b.e, e:b.me})); if (PB.length) parts=picSplit(parts, PB);
   const picN=new Map(), selA=ta.selectionStart, selB=ta.selectionEnd;
   const emit=(t,c)=>{
@@ -1709,6 +1738,7 @@ function paint(){
   if (!done) caret(' ','');
   frag.append('\n'); mir.replaceChildren(frag); fitMath(); Share.carets();
   if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(cleanTop||0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
+  if (findShow) findShow();
   mir.scrollTop=ta.scrollTop;
   slashHint();
 }
@@ -2965,6 +2995,7 @@ function hSelect(i, scroll){
 }
 function hStatus(){ sl.textContent='HISTORY: '+vName(H.k)+'  │  '+nOf(vList.length,'VERSION','VERSIONS'); }
 async function openHist(sel, tab){
+  if (findOff) findOff();
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
   htext.style.maxWidth=document.querySelector('.page').style.maxWidth||'81ch';
   mode='hist'; H.on=true; H.k=cur; H.tab=tab||'all'; H.labeling=false;
@@ -4312,12 +4343,13 @@ ta.addEventListener('keydown', e => {
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='u'){ e.preventDefault(); wrap('__'); }
   else if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='x'){ e.preventDefault(); wrap('~~'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
+  else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && isModern() && (e.key.toLowerCase()==='f' || e.key.toLowerCase()==='h')){ e.preventDefault(); Find.open(e.key.toLowerCase()==='h'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){ e.preventDefault(); openCmd(); ki.value='FIND '; renderKi(); show(['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.']); }
   else if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
 });
 
 /* ---------- command line (Esc) ---------- */
-function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
+function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); if (findOff) findOff(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
 function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
@@ -4832,7 +4864,7 @@ const HELP=['FOURNAL HELP','',
  '  SCRATCH          A new blank page with no date: notes, lists, code. It gets a',
  '                   random name (or SCRATCH name). /end goes back; DIR lists them',
  '  SHORTS           List your shorts (separate pieces, many a day)',
- '  FIND words       Search everything: titles, text, #tags (or Ctrl+F)',
+ '  FIND words       Search everything: titles, text, #tags (Ctrl+F in DOS)',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N, FIND or SHORTS)',
@@ -4959,6 +4991,7 @@ const HELP=['FOURNAL HELP','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
 async function lock(msg){
+  if (findOff) findOff();
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
@@ -5391,6 +5424,7 @@ function cfgPaint(){
 }
 function cfgStatus(s){ sl.textContent = s || 'CONFIG.SYS'; }
 function openConfig(){
+  if (findOff) findOff();
   cfgFrom = mode==='cmd' ? 'cmd' : 'edit';
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
   mode='cfg'; document.documentElement.classList.add('cfgon'); cfgWrap.hidden=false;
@@ -5566,7 +5600,7 @@ async function runCmd(v){
     return show(L);
   }
   if (c==='FIND'||c==='SEARCH'||c==='GREP'){
-    if (!a) return labelCloud([' Usage: FIND word   FIND two words   FIND #label',' Searches every entry: titles, text and labels. Ctrl+F also opens it.']);
+    if (!a) return labelCloud([' Usage: FIND word   FIND two words   FIND #label',' Searches every entry: titles, text and labels. In THEME DOS Ctrl+F opens it too.']);
     show(['Searching...']);
     const terms=a.split(/\s+/).filter(Boolean);
     const rxs=terms.map(w=> w.startsWith('#') ? new RegExp(esc(w)+'(?![\\p{L}\\p{N}_-])','iu') : new RegExp(esc(w),'i'));
@@ -5935,7 +5969,9 @@ const Menu=(()=>{
       {t:'Undo', k:K('Ctrl+Z'), act:write(()=>histMove(true))},
       {t:'Redo', k:K('Ctrl+Y'), act:write(()=>histMove(false))},
       '-',
-      {t:'Find…', k:K('Ctrl+F'), act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
+      {t:'Find…', k:K('Ctrl+F'), act:()=>{ leave(); Find.open(false); }},
+      {t:'Replace…', k:K('Ctrl+H'), act:()=>{ leave(); Find.open(true); }},
+      {t:'Find in all pages…', k:'FIND', act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
       {t:'Copy page', act:cmd('COPY')},
       '-',
       {t:'Format', sub:[
@@ -6105,6 +6141,170 @@ const Pop=(()=>{
   $('popx').addEventListener('click', close);
   addEventListener('keydown', e=>{ if (!box.classList.contains('on')) return; if (e.key==='Escape'||e.key==='Enter') { e.preventDefault(); e.stopPropagation(); close(); } else if (!e.ctrlKey && !e.metaKey && e.key!=='Tab') { e.preventDefault(); e.stopPropagation(); } }, true);
   return {open, close, on:()=>box.classList.contains('on')};
+})();
+/* Find and replace (Edit > Find, Ctrl+F; Edit > Replace, Ctrl+H): a small box at the
+   top right, like a code editor's. It looks only in the open page; the arrow
+   button with the magnifier runs FIND over every page. Matches are coloured in
+   the page (the one you are on in orange). Aa = match case, [.*] = regular
+   expression ($1 works in the replacement), W = whole words, the lines button =
+   only inside the text that was selected. ENTER / SHIFT+ENTER step, ESC closes
+   and leaves the text selected. Replacing is one step for Ctrl+Z. Text inside a
+   picture's space is never matched. MODERN only; the typed FIND is unchanged. */
+const Find=(()=>{
+  const box=$('fr'), qi=$('fri'), ri=$('frr'), cnt=$('frc'), qb=$('frq');
+  const opt={c:false, r:false, w:false, s:false};
+  let on=false, hits=[], ix=-1, lastV=null, lastKey='', scope=null, bad=false, want=false, anchor=0;
+  const btn=o=>box.querySelector('[data-o="'+o+'"]');
+  function rx(){
+    const q=qi.value; if (!q) return null;
+    let src=opt.r ? q : q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    if (opt.w) src='(?<![\\p{L}\\p{N}_])(?:'+src+')(?![\\p{L}\\p{N}_])';
+    try { return new RegExp(src, 'gmu'+(opt.c?'':'i')); } catch(e){ try { return opt.r ? new RegExp(src, 'gm'+(opt.c?'':'i')) : null; } catch(e2){ return false; } }
+  }
+  /* every match in the page, without the pictures' own space */
+  function scan(){
+    const v=ta.value, r=rx(); lastV=v; lastKey=key(); bad=r===false; hits=[];
+    if (scope) { scope.a=Math.min(scope.a, v.length); scope.b=Math.min(scope.b, v.length); }
+    if (r) {
+      const B=picBlocks(v), A=scope?scope.a:0, Z=scope?scope.b:v.length; let m, n=0;
+      r.lastIndex=A;
+      while ((m=r.exec(v)) && n<5000) {
+        if (!m[0]) { r.lastIndex=m.index+1; if (r.lastIndex>v.length) break; continue; }
+        const a=m.index, b=a+m[0].length; if (b>Z) break;
+        if (!m[0].includes(PIC_FILL) && !B.some(x=>a<x.me && b>x.s)) { hits.push({a, b, m:[...m], g:m.groups}); n++; }
+      }
+    }
+    if (ix>=hits.length) ix=hits.length-1;
+    count();
+  }
+  const key=()=>[qi.value, opt.c, opt.r, opt.w, scope&&scope.a, scope&&scope.b].join('\u0001');
+  function count(){
+    qb.classList.toggle('bad', bad);
+    cnt.classList.toggle('none', !!qi.value && !hits.length);
+    cnt.textContent = !qi.value ? '' : bad ? 'Not a valid pattern' : !hits.length ? 'No results' : (ix<0 ? '' : (ix+1)+' of ')+hits.length+(ix<0 ? hits.length===1 ? ' match' : ' matches' : '');
+    const ro=ta.readOnly||!hits.length; ['fr1','frall'].forEach(i=>$(i).classList.toggle('off', ro));
+    ['frp','frn'].forEach(i=>$(i).classList.toggle('off', !hits.length));
+  }
+  /* the first match at or after p */
+  const from=p=>{ const i=hits.findIndex(h=>h.a>=p); return i<0 ? 0 : i; };
+  function go(step){
+    if (!hits.length) return;
+    ix = ix<0 ? (step>0 ? from(ta.selectionStart) : (from(ta.selectionStart)-1+hits.length)%hits.length) : (ix+step+hits.length)%hits.length;
+    want=true; count(); repaint();
+  }
+  /* split the page's coloured parts where the matches start and end */
+  function mark(parts, v){
+    if (!on) return parts;
+    if (v!==lastV || key()!==lastKey) { const was=ix>=0 && hits[ix] ? hits[ix].a : anchor; scan(); ix = hits.length ? from(was) : -1; count(); }
+    const R=[]; if (scope && scope.b>scope.a) R.push([scope.a, scope.b, 'fs']);
+    hits.forEach((h,i)=>R.push([h.a, h.b, i===ix ? 'fm fc' : 'fm']));
+    if (!R.length) return parts;
+    const out=[]; let o=0;
+    for (const [t,c] of parts){
+      const e=o+t.length;
+      if (/\bmath\b/.test(c||'')) { const hit=hits.some(h=>h.a<e && h.b>o); out.push([t, hit ? c+' fm' : c]); o=e; continue; }
+      const cuts=new Set([0, t.length]); for (const [a,b] of R){ if (a>o && a<e) cuts.add(a-o); if (b>o && b<e) cuts.add(b-o); }
+      const pts=[...cuts].sort((x,y)=>x-y);
+      for (let i=0;i<pts.length-1;i++){
+        const s0=o+pts[i], add=R.filter(([a,b])=>s0>=a && s0<b).map(x=>x[2]).join(' ');
+        out.push([t.slice(pts[i],pts[i+1]), [c, add].filter(Boolean).join(' ')]);
+      }
+      o=e;
+    }
+    return out;
+  }
+  /* keep the orange match on screen */
+  function reveal(){
+    if (!want) return; want=false;
+    const el=mir.querySelector('.fc'); if (!el) return;
+    const top=el.offsetTop, h=ta.clientHeight;
+    if (top<ta.scrollTop+h*.15 || top>ta.scrollTop+h*.75) { ta.scrollTop=Math.max(0, top-h*.35); mir.scrollTop=ta.scrollTop; }
+  }
+  /* on a phone the box would cover the first lines, so the text moves down below it; on wider screens it floats over the text */
+  function place(){
+    const b=document.querySelector('#ed .bar.top'); box.style.top=Math.round((b ? b.getBoundingClientRect().bottom : 0)+6)+'px';
+    const r=box.getBoundingClientRect(), pg=document.querySelector('.page').getBoundingClientRect(), pad=on && innerWidth<700 && r.left<pg.right-8 ? Math.max(0, Math.round(r.bottom-pg.top+8))+'px' : '';
+    if (ta.style.paddingTop!==pad) { ta.style.paddingTop=mir.style.paddingTop=pad; repaint(); }
+  }
+  function open(rep){
+    if (!isModern() || ed.hidden || !unlockedNow()) { if (!ed.hidden) { openCmd(); ki.value='FIND '; renderKi(); } return; }
+    if (mode==='hist') closeHist(); else if (mode==='cmd') closeCmd();
+    if (mode!=='edit') return;
+    const a=ta.selectionStart, b=ta.selectionEnd, sel=ta.value.slice(a,b);
+    if (document.activeElement===ta || !on) {
+      if (sel && !sel.includes('\n') && sel.length<200) { qi.value=opt.r ? sel.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') : sel; ix=-1; }
+      if (opt.s) scope = b>a ? {a, b} : null, opt.s=!!scope, btn('s').classList.toggle('on', opt.s);
+    }
+    anchor=Math.min(a, b); on=true; box.classList.add('on'); place(); lastV=null; want=true; repaint();
+    const f=rep ? ri : qi; f.focus(); f.select();
+  }
+  function close(back){
+    if (!on) return; on=false; box.classList.remove('on'); want=false; place();
+    const h=hits[ix]; hits=[]; lastV=null;
+    if (back) { ta.focus(); if (h) ta.setSelectionRange(h.a, h.b); }
+    repaint();
+  }
+  /* change the text the way undo understands (like a command does) */
+  function put(v, a, b){ ta.value=v; ta.setSelectionRange(a, b); ta.dispatchEvent(new Event('input')); }
+  function expand(h){
+    const t=ri.value; if (!opt.r) return t;
+    return t.replace(/\$(\$|&|\d{1,2}|<[^>]*>)/g, (all, k)=>k==='$' ? '$' : k==='&' ? h.m[0] : k[0]==='<' ? (h.g && h.g[k.slice(1,-1)]) ?? '' : h.m[+k] ?? all);
+  }
+  function replaceOne(){
+    if (ta.readOnly || !hits.length) return;
+    if (ix<0) return go(1);
+    const h=hits[ix], r=expand(h), v=ta.value, d=r.length-(h.b-h.a);
+    if (scope) scope.b+=d;
+    put(v.slice(0,h.a)+r+v.slice(h.b), h.a+r.length, h.a+r.length);
+    scan(); ix = hits.length ? from(h.a+r.length) : -1; if (ix>=0 && hits[ix].a<h.a+r.length && hits.length===1) ix=0;
+    want=true; count(); repaint(); status('REPLACED 1');
+  }
+  function replaceAll(){
+    if (ta.readOnly || !hits.length) return;
+    const v=ta.value, n=hits.length; let o='', p=0;
+    for (const h of hits){ o+=v.slice(p, h.a)+expand(h); p=h.b; }
+    o+=v.slice(p); if (scope) scope.b+=o.length-v.length;
+    put(o, ta.selectionStart, ta.selectionStart); anchor=ta.selectionStart; ix=-1; lastV=null; repaint();
+    status('REPLACED '+n);
+  }
+  function toggle(o){
+    if (o==='s') {
+      if (!opt.s) { const a=ta.selectionStart, b=ta.selectionEnd; if (b<=a) { cnt.textContent='Select some text first'; return; } scope={a,b}; }
+      else scope=null;
+    }
+    opt[o]=!opt[o]; btn(o).classList.toggle('on', opt[o]); if (ix>=0 && hits[ix]) anchor=hits[ix].a; ix=-1; lastV=null; want=true; repaint();
+  }
+  qi.addEventListener('input', ()=>{ if (ix>=0 && hits[ix]) anchor=hits[ix].a; ix=-1; lastV=null; want=true; repaint(); });
+  box.addEventListener('keydown', e=>{
+    e.stopPropagation();
+    const k=e.key;
+    if (k==='Escape') { e.preventDefault(); return close(true); }
+    if (e.altKey && !e.ctrlKey && /^Key[CRWL]$/.test(e.code)) { e.preventDefault(); return toggle({KeyC:'c',KeyR:'r',KeyW:'w',KeyL:'s'}[e.code]); }
+    if ((e.ctrlKey||e.metaKey) && (k.toLowerCase()==='f' || k.toLowerCase()==='h')) { e.preventDefault(); const f=k.toLowerCase()==='h' ? ri : qi; f.focus(); f.select(); return; }
+    if ((e.ctrlKey||e.metaKey) && k.toLowerCase()==='z' && e.target!==qi && e.target!==ri) { e.preventDefault(); histMove(!e.shiftKey); return; }
+    if (k==='F3') { e.preventDefault(); return go(e.shiftKey?-1:1); }
+    if (k==='Enter') {
+      e.preventDefault();
+      if (e.target===ri) { if ((e.ctrlKey||e.metaKey) && e.altKey) return replaceAll(); return replaceOne(); }
+      return go(e.shiftKey?-1:1);
+    }
+  });
+  box.addEventListener('pointerdown', e=>{ const b=e.target.closest('.fb'); if (b) e.preventDefault(); });
+  box.addEventListener('click', e=>{
+    const b=e.target.closest('.fb'); if (!b) return;
+    if (b.dataset.o) toggle(b.dataset.o);
+    else if (b.id==='frx') close(true);
+    else if (b.id==='frp') go(-1);
+    else if (b.id==='frn') go(1);
+    else if (b.id==='fr1') replaceOne();
+    else if (b.id==='frall') replaceAll();
+    else if (b.id==='fra') { const q=qi.value.trim(); close(false); openCmd(); if (q) run('FIND '+q); else { ki.value='FIND '; renderKi(); } }
+  });
+  /* ESC in the page closes the box first */
+  ta.addEventListener('keydown', e=>{ if (on && e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(true); } else if (on && e.key==='F3') { e.preventDefault(); e.stopImmediatePropagation(); go(e.shiftKey?-1:1); } }, true);
+  addEventListener('resize', ()=>{ if (on) place(); });
+  findHook=mark; findShow=reveal; findOff=()=>close(false);
+  return {open, close, on:()=>on};
 })();
 const hEl=(tag, cls, txt)=>{ const e=document.createElement(tag); if (cls) e.className=cls; if (txt!=null) e.textContent=txt; return e; };
 const fVersion=()=>'1.'+NEWS_V;
