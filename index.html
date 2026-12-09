@@ -372,12 +372,69 @@ html.modern #popf{display:flex;justify-content:flex-end;gap:1ch;padding:0 1.6ch 
 html.modern #popf span{padding:.2em 1.6ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0}
 html.modern #popf span.def{background:#365880;border-color:#365880;color:#fff}
 html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
+/* Share button top right (next to the scratch name or the date) and its small panel
+   (SharePanel). Closed lock = only you can open the page; open lock = it is shared. */
+#shb,#shp{display:none}
+html.modern #who[hidden]+#day{margin-left:auto}
+html.modern #shb:not([hidden]){display:inline-flex;align-items:center;gap:.6ch;margin-left:2.4ch;padding:.12em 1.1ch .12em .9ch;border:1px solid #4b4f52;border-radius:5px;font-size:.86em;line-height:1.45;color:#a9adb0;cursor:default;flex:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html.modern #shb svg{width:1.1em;height:1.1em;flex:none}
+html.modern #shb.shared{color:#9fc3e0;border-color:#3f5f7a;background:rgba(104,151,187,.12)}
+html.modern #shb.open{background:#4b4f52;border-color:#5e6366;color:#fff}
+@media (hover:hover){html.modern #shb:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}}
+html.modern #shb:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
+@media (max-width:600px){html.modern #shb:not([hidden]){margin-left:1.4ch;padding:.12em .6ch} html.modern #shb .sbt{display:none}}
+html.modern #shp:not([hidden]){display:block;position:fixed;z-index:75;width:min(48ch,calc(100vw - 2 * max(14px,2.5vw)));box-sizing:border-box;max-height:calc(100vh - var(--spt,3em) - 12px);overflow:auto;background:var(--panel);border:1px solid #555a5e;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.55);color:#bbbbbb;font-size:.82em;line-height:1.35;outline:none;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+html.modern #shp .sp{padding:.75em 1.6ch}
+html.modern #shp .sp+.sp{border-top:1px solid #3a3d3f}
+html.modern #shp .shd{display:flex;gap:1.4ch;align-items:flex-start}
+html.modern #shp .shi{flex:none;display:flex;align-items:center;justify-content:center;width:2.3em;height:2.3em;border-radius:6px;background:#45494a;color:#c8c8c8}
+html.modern #shp .shi svg{width:1.2em;height:1.2em}
+html.modern #shp .shd.on .shi{background:rgba(104,151,187,.22);color:#9fc3e0}
+html.modern #shp .sht{color:#e0e0e0;margin-top:.1em}
+html.modern #shp .dim{color:#8c8c8c}
+html.modern #shp .sml{font-size:.92em}
+html.modern #shp .snote{margin-top:.6em;padding:.35em 1ch;border-left:2px solid var(--mhi);background:#313335;color:#d0d0d0}
+html.modern #shp .slab{color:#8c8c8c;font-size:.9em;margin:0 0 .35em}
+html.modern #shp .sp>.slab:not(:first-child){margin-top:.8em}
+html.modern #shp .so{display:grid;grid-template-columns:auto 14ch 1fr;column-gap:1.3ch;align-items:center;padding:.34em 1ch;margin:0 -1ch;border-radius:5px;cursor:default}
+html.modern #shp .so .rd{grid-row:1;width:.8em;height:.8em;border-radius:50%;border:1.5px solid #6f737a;box-sizing:border-box}
+html.modern #shp .so .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){html.modern #shp .so{grid-template-columns:auto 1fr} html.modern #shp .so .ds{grid-column:2}}
+html.modern #shp .so.on .rd{border-color:#9fc3e0;background:radial-gradient(circle,#9fc3e0 0 32%,transparent 38%)}
+html.modern #shp .so .on1{color:#d6d6d6;white-space:nowrap}
+html.modern #shp .so.on .on1{color:#fff}
+html.modern #shp .so .ds{color:#8c8c8c;font-size:.92em;min-width:0}
+html.modern #shp .so.sure .on1,html.modern #shp .so.sure .ds{color:#ff8a80}
+@media (hover:hover){html.modern #shp .so:hover{background:var(--mhi)} html.modern #shp .so:hover *{color:var(--mhi-ink)!important} html.modern #shp .so:hover .rd{border-color:var(--mhi-ink)}}
+html.modern #shp .row{display:flex;gap:.8ch;align-items:center;flex-wrap:wrap}
+html.modern #shp .row+.row,html.modern #shp .row+.slab,html.modern #shp .lst+.slab{margin-top:.7em}
+html.modern #shp .slk{flex:1 1 16ch;min-width:0;font:inherit;font-size:.92em;color:var(--num);background:#2b2b2b;border:1px solid #555a5e;border-radius:4px;padding:.28em .8ch;outline:none;text-overflow:ellipsis}
+html.modern #shp .bt{padding:.22em 1.3ch;border:1px solid #5e6366;border-radius:4px;color:#d0d0d0;cursor:default;white-space:nowrap;user-select:none;-webkit-user-select:none}
+html.modern #shp .bt.pri{background:#365880;border-color:#365880;color:#fff}
+html.modern #shp .bt.warn{color:#ff8a80;border-color:#7a4a46}
+html.modern #shp .bt.sm{padding:.05em 1ch;font-size:.92em}
+@media (hover:hover){html.modern #shp .bt:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}}
+html.modern #shp .seg{display:inline-flex;border:1px solid #5e6366;border-radius:4px;overflow:hidden}
+html.modern #shp .seg span{padding:.18em 1.1ch;cursor:default;color:#c8c8c8;white-space:nowrap}
+html.modern #shp .seg span+span{border-left:1px solid #4b4f52}
+html.modern #shp .seg span.on{background:#4b4f52;color:#fff}
+@media (hover:hover){html.modern #shp .seg span:hover{background:var(--mhi);color:var(--mhi-ink)}}
+html.modern #shp .lst .pr{display:flex;align-items:center;gap:1.2ch;padding:.22em 0}
+html.modern #shp .lst .av{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--av,#6f737a);color:#1b1b1b;font-weight:700;font-size:.85em}
+html.modern #shp .lst .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d6d6d6}
+html.modern #shp .lst .out .pn{color:#7a7e82;text-decoration:line-through}
+html.modern #shp .sft{display:flex;align-items:center;justify-content:space-between;gap:1ch;padding:.5em 1.2ch}
+html.modern #shp .gear{display:inline-flex;align-items:center;gap:.7ch;padding:.18em .8ch;border-radius:4px;color:#a9adb0;cursor:default;user-select:none;-webkit-user-select:none}
+html.modern #shp .gear svg{width:1.1em;height:1.1em}
+html.modern #shp .gear.on{color:#fff}
+@media (hover:hover){html.modern #shp .gear:hover{background:#4b4f52;color:#fff}}
+html.modern #shp .busy{opacity:.55;pointer-events:none}
 /* HOME: the screen after unlocking (Home module): three tiles side by side, each
    with its tree of pages under it.
    Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
 #home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
 #home[hidden]{display:none} #home:focus{outline:none}
-html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who{display:none}
+html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who,html.homeon #shb,html.homeon #shp{display:none!important}
 /* the greeting at the top right of the home screen; the name in the accent */
 #hi{display:none} html.homeon #hi{display:inline;margin-left:auto;min-width:0;text-overflow:ellipsis}
 html.modern.homeon #hi{color:#a9adb0} #hi b{font-weight:normal;color:var(--num,var(--hi))}
@@ -514,7 +571,8 @@ html:not(.modern) #home .hr{border-radius:0}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="day"></span><span id="hi"></span></div>
+  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="hi"></span></div>
+  <div id="shp" role="dialog" aria-label="Share" tabindex="-1" hidden></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
@@ -1352,6 +1410,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [42,'a Share button', ['MODERN has a Share button at the top right, next to the date or the scratch name.','A closed lock means only you can open the page; an open lock means it is shared.','Click it for a small panel: who can open it, the link and how long it works,','the people on a Collaborate page, and settings. Typing SHARE still works.']],
  [41,'a name, and a hello', ['A new account now starts with "What should we call you?", then the email and','password. That name greets you at the top right of the home screen (a different','hello each time, some by the time of day), and it is the name on your changes in','HISTORY and on pages you write with others. Already have a journal? The home','screen asks once; NAME or CONFIG changes it any time. It syncs sealed with your key.']],
  [40,'right-click menu, and drag scratch pages', ['Right-click a page or a scratch folder on the home screen or in DIR (hold it on','a phone) for Open, Rename, Move to folder, Duplicate, Export, Print, Share,','History and Delete. Deleting a folder asks whether its pages stay or go too.','On the home screen, drag a scratch page onto a folder, out of one, or up and','down; the order stays (on a phone, hold it, then move). Alt+arrows move it too.','The Scratch tree also has a new folder row at its end.']],
  [39,'who is on a shared page', ['On a page you edit together, the people on it right now show as letters at the','top right, one colour each (the same as their cursor). Hover or tap one for the','name: NAME in CONFIG, else the part of the email before the @. Page-only menu','items (Share, Word count, Insert...) now show only while a page is open.']],
@@ -1865,7 +1924,7 @@ async function printPage(k){ await flush(); printFill(k); ta.focus(); setTimeout
 addEventListener('beforeprint', ()=>printFill(cur));
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
-  if (!cur) return;
+  if (!cur) return; try { shareBtn(); } catch(e){}
   if (isShared(cur)) { $('day').textContent=Share.L && Share.L.k===cur ? Share.head() : 'SHARED'; return; }
   if (isScratch(cur)) { xHead(); return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
@@ -3605,6 +3664,7 @@ const Share={
       for (const r of data||[]) { try { const o=JSON.parse(await dec(r.okey)); if (o && o.k && o.raw) this.mine.set(o.k, {id:r.id, raw:o.raw, mode:r.mode, exp:r.expires_at ? Date.parse(r.expires_at) : 0}); } catch(e){} }
       this.loaded=true;
     } catch(e){}
+    try { shareBtn(); } catch(e){}
   },
   async loadGot(){ this.got=[]; if (!DEK) return; try { const e=await getEntry('zshared'); const d=e && e.text ? JSON.parse(e.text) : null; if (d && Array.isArray(d.list)) this.got=d.list.filter(x=>x && x.id && x.raw); } catch(e){} },
   async saveGot(){ if (!DEK) return; const t=JSON.stringify({list:this.got}); await cachePut('zshared', t, Date.now(), 'edit'); try { const ts=await cloudPut('zshared', t); if (ts) cacheFlag('zshared', {p:0, s:ts}); } catch(e){} },
@@ -3956,7 +4016,7 @@ const Share={
       out1.push('', H('NEW LINK makes the old link dead'+(s.mode==='colab' ? ' and takes everyone off the page (they join again with the new link)' : '')+', and STOP SHARING deletes the shared copy. Neither can take back what someone already read or copied.'));
     }
     if ((!s || canEdit(s.mode)) && this.noName()) out1.push('', H('People who edit with you will see you as '+(email||'your email')+'. To show a name instead, type NAME and your name.'));
-    out.innerHTML=out1.join('\n'); out.hidden=false; out.scrollTop=0;
+    out.innerHTML=out1.join('\n'); out.hidden=false; out.scrollTop=0; shareBtn();
   },
   async cmd(a){
     const w=(a||'').trim().toUpperCase();
@@ -4074,7 +4134,7 @@ const Share={
     const {error}=await sb.from('shares').delete().eq('id', s.id);
     if (error) return showW(['Could not stop sharing: '+(error.message||'error')]);
     const L=this.L; if (L && L.id===s.id) { this.ping({ch:L.ch, ver:L.ver+1}); this.quiet(L); this.L=null; }
-    this.mine.delete(k); ls.set('shb:'+s.id, null); this.people.delete(s.id);
+    this.mine.delete(k); ls.set('shb:'+s.id, null); this.people.delete(s.id); shareBtn();
     showW(['Stopped sharing. The link is dead now: anyone who opens it sees that it was turned off.', 'This page stays in your journal as it is. What someone already read or copied cannot be taken back.']);
   },
   /* a new id and key; the shared copy and its versions move over, encrypted again */
@@ -6456,7 +6516,7 @@ const Menu=(()=>{
     const t=bar.parentNode, w=t.clientWidth; if (!w || (w===lastW && !force)) return; lastW=w; if (!force) close();
     const was=narrow; narrow=false; if (was) draw();
     /* on the home screen the greeting stands where the date was */
-    narrow = bar.scrollWidth+$('day').scrollWidth+$('hi').scrollWidth+$('who').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    narrow = bar.scrollWidth+$('day').scrollWidth+$('hi').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
   }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
   return {fit, close, items:M};
@@ -6650,9 +6710,12 @@ function about(){
     hEl('div','dim','Questions, ideas or bugs: hello@fournal.net'), hEl('div','dim','(C) 2026 Fournal'));
   Pop.open('About Fournal', b, [{t:"What's new", act:()=>{ openCmd(); run('NEWS'); }}, {t:'OK', def:true}]);
 }
-/* Share and collaborate (menu): SHARE as a small window. Every button runs the same
-   Share code as the typed SHARE command; its answer shows as a note at the top. */
+/* Share (top bar button, Tools > Share and collaborate, right-click > Share): a small
+   panel under the Share button. Every choice runs the same Share code as the typed
+   SHARE command; its answer shows as a note at the top of the panel. */
 const SHARE_NAMES={public:'Public', private:'Private', edit:'Edit together', colab:'Collaborate'};
+const SHARE_TINY={public:'anyone with the link reads', private:'Fournal users read', edit:'Fournal users edit', colab:'people join and edit'};
+const SHARE_SHORT={public:'anyone with the link can read it, no account needed', private:'Fournal users with the link can read it', edit:'Fournal users with the link can read and change it', colab:'people who open the link join and can change it, until you remove them'};
 async function shareRun(f){
   const orig=Share.screen; let got=null;
   Share.screen=function(s, note){ got={s, note}; };
@@ -6660,49 +6723,159 @@ async function shareRun(f){
   try { await f(); } catch(e){ got=got||{s:Share.mine.get(cur)||null, note:String(e&&e.message||e)}; } finally { Share.screen=orig; }
   const msg = mode==='edit' && !out.hidden ? out.textContent.replace(/\s+/g,' ').trim() : '';
   if (mode==='edit') { out.hidden=true; out.innerHTML=''; }
+  shareBtn();
   return got ? {ok:true, s:got.s, note:got.note||msg} : {ok:false, msg};
 }
-async function sharePop(){
-  if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-  const r=await shareRun(()=>Share.cmd(''));
-  if (!r.ok) return Pop.open('Share and collaborate', hEl('div',null, r.msg||'Sharing is not available on this page.'));
-  shareDraw(r.s, r.note);
+const LOCK_SVG=open=>'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7.2" width="10" height="6.8" rx="1.6"/><path d="'+(open ? 'M5.4 7.2V4.9a2.6 2.6 0 0 1 5.1-.7' : 'M5.4 7.2V5a2.6 2.6 0 0 1 5.2 0v2.2')+'"/><circle cx="8" cy="10.6" r=".9" fill="currentColor" stroke="none"/></svg>';
+const GEAR_SVG='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3"/></svg>';
+/* is the open page shared right now (by you, with a link that still works, or with you)? */
+function shareState(){
+  if (!cur) return {on:false};
+  if (isShared(cur)) return {on:true, got:true};
+  const s=Share.mine.get(cur); if (!s) return {on:false};
+  return {on:!(s.exp && s.exp<=Date.now() && s.mode!=='colab'), s};
 }
-function shareDraw(s, note){
-  const v=ta.value, day=kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const b=hEl('div'), nt=hEl('div','snote', note||''); nt.hidden=!note;
-  b.append(hEl('div','dim', isScratch(cur) ? 'Scratch: '+Scratch.name(cur, v) : day), nt);
-  const act=f=>async()=>{ nt.hidden=false; nt.textContent='Working…'; const r=await shareRun(f); shareDraw(r.ok ? r.s : Share.mine.get(cur)||null, r.ok ? r.note : r.msg); };
-  const chip=(t, f, cls)=>{ const c=hEl('span','sc'+(cls?' '+cls:''), t); c.setAttribute('role','button'); c.onclick=f; return c; };
-  const row=(...cs)=>{ const d=hEl('div','srow'); d.append(...cs); return d; };
-  if (!s) {
-    b.append(hEl('div','sh','Who can open it?'));
-    for (const m of Object.values(SHARE_MODES)) {
-      const o=hEl('div','so'); o.setAttribute('role','button');
-      o.append(hEl('div','st1', SHARE_NAMES[m]), hEl('div','dim', m==='public' && expDefault()!=='NEVER' ? 'Anyone with the link can read it, for '+expWords(expDefault())+'.' : SHARE_SAYS[m].replace(/^./, c=>c.toUpperCase())+'.'));
-      o.onclick=act(()=>Share.make(m, null)); b.append(o);
+function shareBtn(){
+  const b=$('shb'); if (!b) return;
+  const show=!!cur && unlockedNow() && (isShared(cur) || (!localMode && !!sb) || Share.mine.has(cur));
+  if (b.hidden===show) b.hidden=!show; if (!show || SharePanel.page()!==cur) SharePanel.close(); if (!show) return;
+  const st=shareState(), key=(st.on?1:0)+(st.got?'g':'')+(st.s?st.s.mode:'');
+  if (b._k===key) return; b._k=key;
+  b.classList.toggle('shared', st.on);
+  b.innerHTML=LOCK_SVG(st.on)+'<span class="sbt">'+(st.on ? 'Shared' : 'Share')+'</span>';
+  const tip = st.got ? 'Shared with you' : st.on ? 'Shared: '+SHARE_SHORT[st.s.mode] : st.s ? 'Its link expired: only you can open this page' : 'Only you can open this page';
+  b.title=tip; b.setAttribute('aria-label', 'Share. '+tip);
+}
+const SharePanel=(()=>{
+  const p=$('shp'), b=$('shb'); let on=false, busy=false, setOpen=false, sure=false, k=null;
+  const el=(tag, cls, txt)=>hEl(tag, cls, txt);
+  const btn=(t, f, cls)=>{ const x=el('span','bt'+(cls?' '+cls:''), t); x.setAttribute('role','button'); x.tabIndex=0; x.onclick=f; return x; };
+  function place(){
+    if (!on) return;
+    const r=b.hidden ? null : b.getBoundingClientRect(), top=document.querySelector('#ed .bar.top'), y=Math.round((r && r.height ? r.bottom : top ? top.getBoundingClientRect().bottom : 40)+6);
+    const m=Math.max(14, innerWidth*.025), w=p.offsetWidth;
+    let x = r && r.width ? r.right-w : innerWidth-m-w; x=Math.max(m, Math.min(x, innerWidth-m-w));
+    p.style.top=y+'px'; p.style.left=Math.round(x)+'px'; p.style.setProperty('--spt', y+'px');
+  }
+  async function open(){
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    if (!cur || mode!=='edit') return;
+    if (!isModern()) { openCmd(); return run('SHARE'); }
+    k=cur; on=true; sure=false; p.hidden=false; b.classList.add('open'); b.setAttribute('aria-expanded','true');
+    p.replaceChildren(el('div','sp dim','Looking…')); place();
+    if (isShared(cur)) { draw(null, ''); p.focus(); return; }
+    const r=await shareRun(()=>Share.cmd(''));
+    if (!on || k!==cur) return;
+    if (!r.ok) draw(null, r.msg||'Sharing is not available on this page.', true); else draw(r.s, r.note);
+    p.focus();
+  }
+  function close(back){
+    if (!on) return; on=false; p.hidden=true; b.classList.remove('open'); b.setAttribute('aria-expanded','false');
+    if (back && mode==='edit') ta.focus();
+  }
+  /* run one Share action, then draw again with what it said */
+  const act=f=>async()=>{
+    if (busy) return; busy=true; sure=false; p.classList.add('busy'); note('Working…');
+    let r; try { r=await shareRun(f); } finally { busy=false; p.classList.remove('busy'); }
+    if (!on) return; draw(r.ok ? r.s : Share.mine.get(cur)||null, r.ok ? r.note : r.msg);
+  };
+  function note(t){ let n=p.querySelector('.snote'); if (!n) { const h=p.querySelector('.sp'); if (!h) return; n=el('div','snote'); h.append(n); } n.textContent=t; }
+  function head(st, s, sub){
+    const h=el('div','sp'), d=el('div','shd'+(st.on?' on':'')), i=el('div','shi'), t=el('div');
+    i.innerHTML=LOCK_SVG(st.on); d.append(i, t);
+    const name=()=>isScratch(cur) ? Scratch.name(cur, ta.value) : kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+    t.append(el('div','sht', st.got ? 'Shared with you' : st.on ? 'Shared: '+SHARE_NAMES[s.mode] : s ? 'Link expired' : 'Only you'),
+      el('div','dim sml', sub || (st.got ? (Share.L && Share.L.ro ? 'You can read this page.' : 'You can read and change this page.')+' Its owner decides who can open it.' : st.on ? SHARE_SHORT[s.mode].replace(/^./, c=>c.toUpperCase())+'.' : s ? 'Nobody can open its link. Give it more time below, or stop sharing.' : 'Nobody else can open "'+name()+'".')));
+    h.append(d); return h;
+  }
+  function draw(s, msg, dead){
+    const st=shareState(), parts=[];
+    const h=head(st, s, dead ? 'Sharing works on pages of an online journal.' : ''); parts.push(h);
+    if (msg) { const n=el('div','snote', msg); h.append(n); }
+    if (dead) { p.replaceChildren(...parts); return place(); }
+    if (st.got) {
+      const L=Share.L && Share.L.k===cur ? Share.L : null;
+      if (L) { const sec=el('div','sp'), r=el('div','row'), inp=el('input','slk'); inp.readOnly=true; inp.value=Share.link(L.id, L.raw); inp.onfocus=()=>inp.select(); r.append(inp, btn('Copy link', act(()=>Share.copy(L.id, L.raw)), 'pri')); sec.append(el('div','slab','Link'), r); parts.push(sec); }
+      p.replaceChildren(...parts); return place();
     }
-    b.append(hEl('div','dim sfine','The page is encrypted with a key that is only in its link, so the database cannot read it. Anyone you give the link to can. You can stop it at any time.'));
-    Pop.open('Share and collaborate', b, [{t:'Close', def:true}]); return $('popw').classList.add('wide');
+    /* who can open it: Only you, or one of the four ways */
+    const ms=el('div','sp'); ms.append(el('div','slab','Who can open it'));
+    const opt=(m, name, desc)=>{
+      const cur1 = m ? !!s && s.mode===m : !s, o=el('div','so'+(cur1?' on':'')); o.setAttribute('role','radio'); o.setAttribute('aria-checked', String(cur1)); o.tabIndex=0;
+      o.append(el('span','rd'), el('span','on1', name), el('span','ds', desc)); o.title=m ? SHARE_SHORT[m].replace(/^./, c=>c.toUpperCase())+'.' : 'Only you can open it.';
+      o.onclick = cur1 ? null : !m ? ()=>{ if (!sure) { sure=true; o.classList.add('sure'); o.querySelector('.on1').textContent='Stop sharing?'; o.querySelector('.ds').textContent='click again to stop'; return; } act(()=>Share.off(s))(); }
+        : s ? act(()=>Share.setMode(s, m, null)) : act(()=>Share.make(m, null));
+      ms.append(o);
+    };
+    opt(null, 'Only you', 'not shared');
+    for (const m of Object.values(SHARE_MODES)) opt(m, SHARE_NAMES[m], SHARE_TINY[m]+(m==='public' && !s && expDefault()!=='NEVER' ? ', '+expWords(expDefault()) : ''));
+    parts.push(ms);
+    if (s) {
+      const ls1=el('div','sp'), r=el('div','row'), inp=el('input','slk');
+      inp.readOnly=true; inp.value=Share.link(s.id, s.raw); inp.onfocus=()=>inp.select(); inp.setAttribute('aria-label','Link');
+      r.append(inp, btn('Copy link', act(()=>Share.copy(s.id, s.raw, s)), 'pri'));
+      ls1.append(el('div','slab','Link'), r);
+      if (s.mode!=='colab') {
+        const ex=s.exp, gone=ex && ex<=Date.now(), sg=el('span','seg'), cd=!ex ? 'NEVER' : null;
+        for (const [c,l] of [['1D','1 day'],['7D','7 days'],['30D','30 days'],['NEVER','Never']]) { const x=el('span', c===cd?'on':'', l); x.setAttribute('role','button'); x.onclick=act(()=>Share.setFor(s, c)); sg.append(x); }
+        ls1.append(el('div','slab', gone ? 'Expired '+expWhen(ex)+'. Works for' : ex ? 'Works '+expLeft(ex)+' more, until '+expWhen(ex) : 'Works until you stop sharing'), el('div','row')); ls1.lastChild.append(sg);
+      }
+      parts.push(ls1);
+      if (s.mode==='colab') parts.push(people(s));
+      const L=Share.L && Share.L.k===cur ? Share.L : null, here=L ? [...L.people.values()].map(x=>String(x.n||'').split('@')[0]).filter(Boolean) : [];
+      if (here.length && s.mode!=='colab') { const hs=el('div','sp'); hs.append(el('div','slab','Here now'), el('div',null, here.join(', '))); parts.push(hs); }
+    }
+    /* settings: collapsed under the gear */
+    const ft=el('div','sp sft'), g=el('span','gear'+(setOpen?' on':''));
+    g.innerHTML=GEAR_SVG+'<span>Settings</span><span class="dim">'+(setOpen?'▾':'▸')+'</span>'; g.setAttribute('role','button'); g.tabIndex=0; g.setAttribute('aria-expanded', String(setOpen));
+    g.onclick=()=>{ setOpen=!setOpen; draw(s, p.querySelector('.snote') ? p.querySelector('.snote').textContent : ''); };
+    ft.append(g, s ? el('span','dim sml', s.mode==='colab' ? nOf(Share.inCount(s.id),'person','people')+' joined' : '') : el('span','dim sml','Encrypted with the link\'s key'));
+    parts.push(ft);
+    if (setOpen) parts.push(settings(s));
+    p.replaceChildren(...parts); place();
   }
-  b.append(hEl('div','sh', SHARE_NAMES[s.mode]+': '+SHARE_SAYS[s.mode]+'.'));
-  const inp=hEl('input','slk'); inp.readOnly=true; inp.value=Share.link(s.id, s.raw); inp.onfocus=()=>inp.select();
-  b.append(row(inp, chip('Copy link', act(()=>Share.copy(s.id, s.raw, s)), 'def')));
-  b.append(hEl('div','sh2','Change to'), row(...Object.values(SHARE_MODES).filter(m=>m!==s.mode).map(m=>chip(SHARE_NAMES[m], act(()=>Share.setMode(s, m, null))))));
-  if (s.mode==='colab') {
-    const n=Share.inCount(s.id);
-    b.append(hEl('div','sh2','People'), row(hEl('span','dim', n ? nOf(n,'person','people')+' joined. ' : 'Nobody has joined yet. '), chip('See and remove…', ()=>{ Pop.close(); openCmd(); run('SHARE'); })));
-  } else {
-    const ex=s.exp, gone=ex && ex<=Date.now();
-    b.append(hEl('div','sh2', gone ? 'Expired on '+expWhen(ex)+': give it more time' : ex ? 'Link works for '+expLeft(ex)+' more, until '+expWhen(ex) : 'Link works until you stop sharing'),
-      row(...[['1D','1 day'],['7D','7 days'],['30D','30 days'],['NEVER','Never']].map(([c,l])=>chip(l, act(()=>Share.setFor(s, c)))) ));
+  function people(s){
+    const sec=el('div','sp'), ps=Share.people.get(s.id)||[], d=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    sec.append(el('div','slab','People'));
+    if (Share.noPeople) { sec.append(el('div','dim sml','To see and remove people, run the newest supabase/share.sql once more in Supabase.')); return sec; }
+    if (!ps.length) { sec.append(el('div','dim sml','Nobody has joined yet. Whoever opens the link while logged in joins, and the page shows in their DIR.')); return sec; }
+    const l=el('div','lst');
+    ps.forEach((x,i)=>{
+      const nm=String(x.name||'someone').split('@')[0], r=el('div','pr'+(x.state==='out'?' out':'')), a=el('span','av', (Array.from(nm)[0]||'?').toUpperCase());
+      if (x.b) a.style.setProperty('--av', Share.color(x.b));
+      r.append(a, el('span','pn', nm), el('span','dim sml', x.state==='out' ? 'removed' : 'joined '+d(x.joined)),
+        x.state==='out' ? btn('Let back', act(()=>Share.person(s, 'BACK', i+1, n=>Share.screen(s, n))), 'sm') : btn('Remove', act(()=>Share.person(s, 'REMOVE', i+1, n=>Share.screen(s, n))), 'sm warn'));
+      l.append(r);
+    });
+    sec.append(l); return sec;
   }
-  const stop=chip('Stop sharing', null, 'warn');
-  stop.onclick=()=>{ if (stop.dataset.sure) return act(()=>Share.off(s))(); stop.dataset.sure=1; stop.textContent='Click again to stop'; };
-  b.append(hEl('div','sh2',''), row(chip('New link', act(()=>Share.renew(s))), stop));
-  b.append(hEl('div','dim sfine','New link makes the old one dead'+(s.mode==='colab' ? ' and takes everyone off the page' : '')+'; Stop sharing deletes the shared copy. Neither can take back what someone already read.'));
-  Pop.open('Share and collaborate', b, [{t:'Done', def:true}]); $('popw').classList.add('wide');
-}
+  function settings(s){
+    const sec=el('div','sp'), sg=el('span','seg'), cd=expDefault();
+    for (const [c,l] of [['1D','1 day'],['7D','7 days'],['30D','30 days'],['NEVER','Never']]) { const x=el('span', c===cd?'on':'', l); x.setAttribute('role','button'); x.onclick=()=>{ ls.set('pubexp', c); prefStore().catch(()=>{}); draw(s, 'New public links now work for '+expWords(c)+'.'); }; sg.append(x); }
+    sec.append(el('div','slab','New public links work for'), el('div','row')); sec.lastChild.append(sg);
+    if (s) {
+      sec.append(el('div','slab','Link'), el('div','row'));
+      sec.lastChild.append(btn('New link', act(()=>Share.renew(s))), el('span','dim sml','the old link stops working'+(s.mode==='colab' ? ' and everyone leaves' : '')));
+    }
+    const nm=String(ls.get('name')||'').trim();
+    sec.append(el('div','slab','Your name'), el('div','dim sml', nm ? 'People who edit with you see you as '+nm+'. Type NAME to change it.' : 'People who edit with you see your email. Type NAME and a name to show that instead.'));
+    sec.append(el('div','slab','Privacy'), el('div','dim sml','The page is encrypted with a key that is only in its link, so the database cannot read it. Anyone you give the link to can. Stopping or a new link cannot take back what someone already read.'));
+    return sec;
+  }
+  b.addEventListener('mousedown', e=>e.preventDefault());
+  b.addEventListener('click', ()=>on ? close(true) : open());
+  b.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); on ? close(true) : open(); } });
+  p.addEventListener('keydown', e=>{
+    e.stopPropagation();
+    if (e.key==='Escape') { e.preventDefault(); return close(true); }
+    if ((e.key==='Enter'||e.key===' ') && e.target.getAttribute('role') && e.target.onclick) { e.preventDefault(); e.target.click(); }
+  });
+  addEventListener('keydown', e=>{ if (on && e.key==='Escape' && !Pop.on()) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
+  document.addEventListener('pointerdown', e=>{ if (on && !p.contains(e.target) && !b.contains(e.target)) close(false); }, true);
+  addEventListener('resize', place);
+  return {open, close, on:()=>on, page:()=>on ? k : cur};
+})();
+async function sharePop(){ return SharePanel.open(); }
 async function wordCount(){
   if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
   const v=ta.value, plain=v.replace(/^\[img [^\]\n]*\]$|⠀|/gm,''), n=words(v);
