@@ -858,7 +858,7 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #bdw #bctitle:focus{background:var(--bg);border-color:var(--num,var(--hi))}
 #bdw .cx{margin-left:auto;display:flex;padding:.3em;border-radius:5px;color:#8c8f91;cursor:pointer}
 @media (hover:hover){#bdw .cx:hover,#bpp .cx:hover{background:#4b4f52;color:#fff}}
-#bdw .blink,#brd .blink{color:#9fc3e0;text-decoration:underline;text-decoration-color:rgba(159,195,224,.35);text-underline-offset:2px}
+#bdw .blink,#brd .blink,#bpp .blink{color:#9fc3e0;text-decoration:underline;text-decoration-color:rgba(159,195,224,.35);text-underline-offset:2px}
 #bdw b.warn{color:#d0b060;font-weight:normal} #bdw b.ok{color:#7fbf86;font-weight:normal}
 #bdw .bcwb{display:grid;grid-template-columns:minmax(0,1fr) 22ch;gap:0 2.4ch;padding:.4em 2.2ch 1.4em}
 #bdw .bcwm{min-width:0}
@@ -1043,6 +1043,29 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #bdw .bir .bpf{margin:0}
 #bpp textarea.mono{display:block;width:100%;box-sizing:border-box;margin-top:.5em;font-family:var(--font);font-size:.92em;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.4em 1ch;outline:none;resize:vertical;white-space:pre;tab-size:4}
 #bpp:has(textarea.mono){width:min(calc(100vw - 12px),70ch)}
+#bpp.wide{width:min(calc(100vw - 12px),48ch)}
+#bpp .bpms{max-height:min(46vh,26em);overflow-y:auto;display:flex;flex-direction:column;gap:.55em;margin:-.1em -.4ch .6em;padding:0 .4ch;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#bpp .bpm{display:flex;gap:1ch;align-items:flex-start}
+#bpp .bpm>div{flex:1;min-width:0}
+#bpp .bcmh{display:flex;align-items:baseline;gap:1ch}
+#bpp .bcmh b{color:#e6e6e6}
+#bpp .bcmb{margin-top:.15em;padding:.3em 1ch;background:rgba(255,255,255,.05);border-radius:7px;white-space:pre-wrap;word-break:break-word;color:#d6d8da}
+#bpp .bpm.mine .bcmb{background:rgba(104,151,187,.14)}
+#bpp .men{color:#9fc3e0;font-weight:normal}
+#bpp .men.me{background:rgba(201,162,39,.25);color:#f0d68a;border-radius:3px;padding:0 .3ch}
+#bpp .bpmq{font-size:.85em;color:#9a9da0;border-left:2px solid #55595c;padding-left:.8ch;margin-top:.15em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;gap:.6ch;align-items:center}
+#bpp .bpma{display:flex;flex-wrap:wrap;gap:.2em 1.4ch;margin-top:.25em;font-size:.88em}
+#bpp .bpma .blink{display:inline-flex;align-items:center;gap:.5ch}
+#bpp .bnone{padding:.2em 0 .4em}
+#bpp .bcmbox{position:relative}
+#bpp #bpmt{display:block;width:100%;box-sizing:border-box;font:inherit;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.35em 1ch;outline:none;resize:vertical;min-height:3em}
+#bpp #bpmt:focus{border-color:var(--num,var(--hi))}
+#bpp .bmen{position:absolute;left:0;bottom:100%;z-index:3;min-width:22ch;margin-bottom:3px;background:var(--panel,#1e1f22);border:1px solid #555a5e;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:.3em}
+#bpp .bmen .dim{padding:.3em .8ch}
+#bpp .bmi{display:flex!important;align-items:center;gap:1ch;width:100%;padding:.3em .8ch!important;border-radius:5px!important}
+#bpp .bmi.on{background:rgba(104,151,187,.25)!important;color:#fff}
+#bpp .bafb{display:flex;align-items:center;gap:1ch;margin-top:.5em}
+@media (pointer:coarse){#bpp .bkh{display:none}}
 #bview{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;background:rgba(10,11,12,.92);font-family:var(--font);color:#ddd;outline:none}
 #bview[hidden]{display:none}
 #bview .bvh{display:flex;align-items:center;gap:1.2ch;padding:.6em 2ch;font-size:.9em;border-bottom:1px solid #333}
@@ -10069,7 +10092,7 @@ const Boards=(()=>{
     }
     bd.c.since=last; kv('put', ck(bd.id), bd.c).catch(()=>{});
     if (Date.now()-(bd.pplAt||0)>120000 && bd.people) people(bd).then(()=>{ if (B===bd) faces(); }).catch(()=>{});
-    if (got && B===bd) { const m=meta(); if (m.name) { bd.info.name=m.name; bd.info.color=m.color||bd.info.color; listSave(); } draw(); if (card) drawCard(); }
+    if (got && B===bd) { const m=meta(); if (m.name) { bd.info.name=m.name; bd.info.color=m.color||bd.info.color; listSave(); } draw(); if (card) drawCard(); msgPopDraw(); }
     return got>0;
   }
   async function people(bd){
@@ -10444,7 +10467,7 @@ const Boards=(()=>{
   /* ---- small pop-overs: labels, people, dates, points, cover, checklist name ---- */
   const PP=document.createElement('div'); PP.id='bpp'; PP.hidden=true; document.body.append(PP);
   let ppKind=null;
-  function closePop(){ PP.hidden=true; PP.innerHTML=''; ppKind=null; }
+  function closePop(){ if (ppKind==='pmsg' && mcard) { const t=$('bpmt'); if (t) mDraft[mcard]=t.value; } PP.hidden=true; PP.innerHTML=''; ppKind=null; mcard=null; PP.classList.remove('wide'); }
   function popAt(anchor, title, html, kind){
     ppKind=kind; PP.innerHTML='<div class="bpph"><b>'+E(title)+'</b><span class="cx" data-pa="close" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="bppb">'+html+'</div>'; PP.hidden=false;
     const r=anchor ? anchor.getBoundingClientRect() : {left:innerWidth/2-150, bottom:innerHeight/3, top:innerHeight/3};
@@ -10895,7 +10918,7 @@ const Boards=(()=>{
     if (act==='lbtxt' && can()) { e.stopPropagation(); return edit('meta', o=>{ o.lbText=!o.lbText||undefined; }); }
     const q=e.target.closest('[data-q]'), qc=q && q.closest('[data-c]');
     if (q && qc) { e.stopPropagation(); const id=qc.dataset.c, cc=B.items.get(id), r=q.getBoundingClientRect(); if (!cc) return;
-      if (q.dataset.q==='msg') { openCard(id); const t=$('bccmt'); if (t) { t.scrollIntoView({block:'center'}); if (!coarse()) t.focus({preventScroll:true}); } else { const m=W.querySelector('.bmsg'); if (m) m.scrollIntoView({block:'start'}); } return; }
+      if (q.dataset.q==='msg') return msgPop(id, q);
       if (!can()) return;
       if (q.dataset.q==='prio') return Ctx.open(PRIO.map(([t],i)=>({t, on:()=>((B.items.get(id)||{}).prio||0)===i, act:()=>edit(id, o=>{ o.prio=i||undefined; })})), r.left, r.bottom+4, coarse()?'Priority':'');
       if (q.dataset.q==='ppl') { if (B.info.cloud && cloud() && Date.now()-(B.pplAt||0)>15000) await people(B).catch(()=>{});
@@ -10924,8 +10947,8 @@ const Boards=(()=>{
     const a=document.activeElement, typing=a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
     if (e.key==='Escape') {
       if (VW && !VW.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return viewClose(); }
-      if (!PP.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return closePop(); }
       if (menOpen()) { e.preventDefault(); e.stopImmediatePropagation(); return menHide(); }
+      if (!PP.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return closePop(); }
       if (!O.hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (card) closeCard(); else closeSheet(); return; }
       if (!on || typing) return;
       if (Inbox.busy && Inbox.busy()) return;
@@ -11053,13 +11076,23 @@ const Boards=(()=>{
     men={t, at:t.selectionStart-m[2].length-1, len:m[2].length+1, P, i:Math.min(men && men.i||0, P.length-1)};
     box.hidden=false; box.innerHTML=P.map(([u,p],i)=>'<button class="bmi'+(i===men.i?' on':'')+'" data-mi="'+i+'" tabindex="-1">'+av(u,'sm')+'<span>'+E(p.n)+(u===me()?' <span class="dim">(you)</span>':'')+'</span></button>').join('');
   }
-  function menHide(){ men=null; const b=W.querySelector('.bmen'); if (b) { b.hidden=true; b.innerHTML=''; } }
-  const menOpen=()=>{ const b=W.querySelector('.bmen'); return !!b && !b.hidden; };
+  function menHide(){ men=null; document.querySelectorAll('#bdw .bmen,#bpp .bmen').forEach(b=>{ b.hidden=true; b.innerHTML=''; }); }
+  const menOpen=()=>[...document.querySelectorAll('#bdw .bmen,#bpp .bmen')].some(b=>!b.hidden);
   function menPick(i){
     if (!men) return; const [,p]=men.P[i], t=men.t, w='@'+p.n.split(/[\s@]/)[0]+' ';
     t.value=t.value.slice(0, men.at)+w+t.value.slice(men.at+men.len); const k=men.at+w.length; t.focus(); t.setSelectionRange(k, k); menHide();
   }
   W.addEventListener('pointerdown', e=>{ const b=e.target.closest('[data-mi]'); if (b) { e.preventDefault(); menPick(+b.dataset.mi); } });
+  PP.addEventListener('pointerdown', e=>{ const b=e.target.closest('[data-mi]'); if (b) { e.preventDefault(); menPick(+b.dataset.mi); } });
+  PP.addEventListener('input', e=>{ if (e.target.id==='bpmt') { if (mcard) mDraft[mcard]=e.target.value; menShow(e.target); } });
+  PP.addEventListener('keydown', e=>{
+    const t=e.target; if (t.id!=='bpmt') return;
+    if (men) {
+      if (e.key==='ArrowDown' || e.key==='ArrowUp') { e.preventDefault(); e.stopPropagation(); men.i=(men.i+(e.key==='ArrowDown'?1:-1)+men.P.length)%men.P.length; return menShow(t); }
+      if ((e.key==='Enter' && !e.ctrlKey && !e.metaKey) || e.key==='Tab') { e.preventDefault(); e.stopPropagation(); return menPick(men.i); }
+    }
+    if (e.key==='Enter' && (e.ctrlKey||e.metaKey)) { e.preventDefault(); e.stopPropagation(); menHide(); return sendComment(true); }
+  }, true);
   function pickFiles(dest){ FI._dest=dest; FI.click(); }
   let attBusy=0;
   async function addFiles(fs, dest){
@@ -11083,9 +11116,10 @@ const Boards=(()=>{
     if (dest==='stage') { stage.push(x); drawCard(); const c2=$('bccmt'); if (c2) c2.focus(); }
     else { await saveAtt(card, x); draw(); drawCard(); }
   }
-  async function sendComment(){
-    const t=$('bccmt'); if (!t || !card) return; const v2=t.value.trim(); if (!v2 && !stage.length) return; t.value=''; cmtDraft='';
-    const id='m'+uid8(), st=stage, rp=replyTo && B.items.get(replyTo) ? replyTo : undefined; stage=[]; replyTo=null;
+  async function sendComment(pop){
+    const card=pop ? mcard : window_card(); /* the small messages pop-over, or the card window */
+    const t=$(pop ? 'bpmt' : 'bccmt'); if (!t || !card) return; const v2=t.value.trim(); if (!v2 && (pop || !stage.length)) return; t.value=''; if (!pop) cmtDraft=''; else mDraft[card]='';
+    const id='m'+uid8(), st=pop ? [] : stage, rp=!pop && replyTo && B.items.get(replyTo) ? replyTo : undefined; if (!pop) { stage=[]; replyTo=null; }
     for (const x of st) await saveAtt(card, x, id);
     await put(id, {c:card, text:v2.slice(0,4000), by:me(), at:Date.now(), r:rp}, true);
 
@@ -11095,13 +11129,37 @@ const Boards=(()=>{
     if (ru && ru!==me() && !ment.includes(ru)) ment.push(ru); /* a reply tells whoever wrote the message */
     if (ment.length) ev('mention', card, ment, {n:ment.map(pName).join(', '), text:v2.slice(0,600)});
     ev('comment', card, [...(c.mem||[]), c.by].filter(u=>u && !ment.includes(u)), {text:v2.slice(0,600)||(st.length?'attached '+st.map(x=>x.a.n).join(', ').slice(0,200):'')});
-    draw(); drawCard(); const bx=W.querySelector('.bcms'); if (bx && bx.lastElementChild) bx.lastElementChild.scrollIntoView({block:'nearest'});
+    draw(); if (pop) { msgPopDraw(); const t2=$('bpmt'); if (t2) t2.focus(); return; }
+    drawCard(); const bx=W.querySelector('.bcms'); if (bx && bx.lastElementChild) bx.lastElementChild.scrollIntoView({block:'nearest'});
+  }
+  const window_card=()=>card;
+  /* ---- a card's messages in a small pop-over by its speech bubble: the thread on top, a box to write at the bottom ---- */
+  let mcard=null; const mDraft={};
+  function msgPop(cid, anchor){
+    const c=B.items.get(cid); if (!c) return; closePop(); mcard=cid; PP.classList.add('wide');
+    popAt(anchor, c.title||'Messages', '<div class="bpms"></div>'+(can() ? '<div class="bcmbox"><textarea id="bpmt" rows="2" maxlength="4000" placeholder="Write a message. @name tells someone." autocomplete="off"></textarea><div class="bmen" hidden></div></div><div class="bafb"><button class="bbt pri" data-pa="msend">Send</button><span class="dim bkh">Ctrl+Enter</span><span class="bsp"></span><button class="blink" data-pa="mopen">Open the card</button></div>' : '<div class="bafb"><span class="bsp"></span><button class="blink" data-pa="mopen">Open the card</button></div>'), 'pmsg');
+    msgPopDraw(true);
+  }
+  function msgPopDraw(first){
+    if (ppKind!=='pmsg' || !mcard || !B.items.get(mcard)) return; const box=PP.querySelector('.bpms'); if (!box) return;
+    const cms=comments(mcard), mineN=[myName(), (myName()||'').split(/[\s@]/)[0]].filter(Boolean).map(s2=>'@'+s2.toLowerCase());
+    box.innerHTML=cms.length ? cms.map(x=>{ const am=atts(mcard, x.id), rp=x.r && B.items.get(x.r);
+      return '<div class="bpm'+(x.by===me()?' mine':'')+'">'+av(x.by,'sm')+'<div><div class="bcmh"><b>'+E(pName(x.by))+'</b><span class="dim" title="'+E(dLong(x.at)+' '+hm(x.at))+'">'+E(ago(x.at))+'</span></div>'
+        +(rp?'<div class="bpmq">'+SV.reply+E(pName(rp.by))+': '+E(String(rp.text||'').slice(0,60))+'</div>':'')
+        +(x.text?'<div class="bcmb">'+E(x.text).replace(menRe, (m0,a1,a2)=>a1+'<b class="men'+(mineN.includes(a2.toLowerCase())?' me':'')+'">'+a2+'</b>')+'</div>':'')
+        +(am.length?'<div class="bpma">'+am.map(a=>'<button class="blink" data-pa="mview" data-at="'+E(a.id)+'">'+(a.k==='img'?SV.pic:a.k==='code'?SV.code:SV.clip)+E(a.n)+'</button>').join('')+'</div>':'')+'</div></div>'; }).join('')
+      : '<div class="dim bnone">No messages yet.'+(can()?' Write the first one below.':'')+'</div>';
+    box.scrollTop=box.scrollHeight;
+    const t=$('bpmt'); if (t && first) { t.value=mDraft[mcard]||''; if (!coarse()) t.focus(); }
   }
   /* ---- the pop-over's clicks ---- */
   PP.addEventListener('click', async e=>{
     const a=e.target.closest('[data-pa]'); if (!a) return; const act=a.dataset.pa, c=card && B.items.get(card);
     if (act==='close') return closePop();
     if (act==='codeok') return codeOk();
+    if (act==='msend') return sendComment(true);
+    if (act==='mopen') { const id=mcard; closePop(); return openCard(id); }
+    if (act==='mview') return viewAtt(a.dataset.at);
     if (act==='look') { closePop(); return lookSheet(true); }
     if (act==='lcol') { PP._lc=a.dataset.v; PP.querySelectorAll('.bswb').forEach(b=>b.classList.toggle('on', b===a)); return; }
     if (act==='lsave') return labelSave(a.dataset.lid);
