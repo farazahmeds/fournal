@@ -16,6 +16,9 @@
 --             Colab links never expire.
 -- Deleting the row (SHARE OFF) makes the link dead for everyone. A link with
 -- expires_at in the past works for nobody but its owner (who can extend it).
+-- A public link with burn on (burn after reading) works once: the first person
+-- to open it gets the page and the row is deleted in the same step, so the link
+-- is dead for everyone after. The owner opening it while logged in does not count.
 
 create table if not exists public.shares (
   id         text primary key check (id ~ '^[A-Za-z0-9_-]{22,64}$'),
@@ -30,6 +33,8 @@ create table if not exists public.shares (
 create index if not exists shares_owner on public.shares(owner);
 -- when the link stops working (null: never); added after the first version, so also:
 alter table public.shares add column if not exists expires_at timestamptz;
+-- burn after reading (public links only): the first open deletes the row
+alter table public.shares add column if not exists burn boolean not null default false;
 -- colab came later: let the mode be it
 alter table public.shares drop constraint if exists shares_mode_check;
 alter table public.shares add constraint shares_mode_check check (mode in ('public','private','edit','colab'));
@@ -93,6 +98,14 @@ begin
     if st = 'out' then return jsonb_build_object('mode', s.mode, 'out', true); end if;
     insert into public.share_people(share_id, uid) values (p_id, auth.uid())
       on conflict (share_id, uid) do update set seen_at = now();
+  end if;
+  -- burn after reading: this open uses the link up. The delete locks the row, so
+  -- if two people open it at the same moment only one of them gets the page.
+  if s.burn and s.mode = 'public' and s.owner is distinct from auth.uid() then
+    delete from public.shares where id = p_id and burn;
+    if not found then return null; end if;
+    return jsonb_build_object('mode', s.mode, 'body', s.body, 'ver', s.ver,
+      'mine', false, 'at', s.updated_at, 'expires', s.expires_at, 'burned', true);
   end if;
   return jsonb_build_object('mode', s.mode, 'body', s.body, 'ver', s.ver,
     'mine', s.owner = auth.uid(), 'at', s.updated_at, 'expires', s.expires_at);
