@@ -760,6 +760,24 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 #brd .bcb{display:flex;align-items:center;flex-wrap:wrap;gap:.3em 1ch;margin-top:.35em;font-size:.82em;color:var(--bdim)}
 #brd .bcb:empty{display:none}
 #brd .bcm{margin-left:auto;display:inline-flex;gap:.2ch}
+#brd .bcin{position:relative}
+#brd .bc:has(.bcbar){padding-left:calc(1ch + 8px)}
+#brd .bcbar{position:absolute;left:calc(-1ch - 2px);top:.1em;bottom:.05em;width:4px;border-radius:3px;display:flex;flex-direction:column;overflow:hidden}
+#brd .bcbar i{flex:1;display:block}
+#brd .bcbl{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.3em 1ch;min-width:0}
+#brd .bcb{justify-content:space-between}
+#brd .bcb:empty{display:flex}
+#brd .bqs{margin-left:auto;display:inline-flex;align-items:center;gap:.15ch}
+#brd .bq{display:inline-flex!important;align-items:center;gap:.35ch;padding:.15em .45ch!important;border-radius:5px!important;color:var(--bdim);opacity:.55;line-height:1}
+#brd .bq svg{width:1.05em;height:1.05em}
+#brd .bq.on{opacity:1;color:#c9cbcd}
+#brd .bq.on[data-q="prio"]{color:var(--pc)}
+#brd .bq.ppl{opacity:1;padding:0 .2ch!important;gap:0}
+#brd .bq.ppl .bav{margin-left:-.3em;box-shadow:0 0 0 2px var(--bcard)}
+#brd .bq.ppl .bav:first-child{margin-left:0}
+#brd .bq[disabled]{cursor:default}
+@media (hover:hover){#brd .bc:hover .bq{opacity:1} #brd .bq:not([disabled]):hover{background:rgba(255,255,255,.1)!important;color:#fff}}
+@media (pointer:coarse){#brd .bq{opacity:.8;padding:.25em .6ch!important}}
 #brd .bcm .bav{width:1.9em;height:1.9em;font-size:.78em}
 .bbg{display:inline-flex;align-items:center;gap:.4ch;border-radius:4px;white-space:nowrap}
 .bbg.pr{color:var(--pc)}
@@ -840,7 +858,7 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #bdw #bctitle:focus{background:var(--bg);border-color:var(--num,var(--hi))}
 #bdw .cx{margin-left:auto;display:flex;padding:.3em;border-radius:5px;color:#8c8f91;cursor:pointer}
 @media (hover:hover){#bdw .cx:hover,#bpp .cx:hover{background:#4b4f52;color:#fff}}
-#bdw .blink,#brd .blink{color:#9fc3e0;text-decoration:underline;text-decoration-color:rgba(159,195,224,.35);text-underline-offset:2px}
+#bdw .blink,#brd .blink,#bpp .blink{color:#9fc3e0;text-decoration:underline;text-decoration-color:rgba(159,195,224,.35);text-underline-offset:2px}
 #bdw b.warn{color:#d0b060;font-weight:normal} #bdw b.ok{color:#7fbf86;font-weight:normal}
 #bdw .bcwb{display:grid;grid-template-columns:minmax(0,1fr) 22ch;gap:0 2.4ch;padding:.4em 2.2ch 1.4em}
 #bdw .bcwm{min-width:0}
@@ -1025,6 +1043,29 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #bdw .bir .bpf{margin:0}
 #bpp textarea.mono{display:block;width:100%;box-sizing:border-box;margin-top:.5em;font-family:var(--font);font-size:.92em;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.4em 1ch;outline:none;resize:vertical;white-space:pre;tab-size:4}
 #bpp:has(textarea.mono){width:min(calc(100vw - 12px),70ch)}
+#bpp.wide{width:min(calc(100vw - 12px),48ch)}
+#bpp .bpms{max-height:min(46vh,26em);overflow-y:auto;display:flex;flex-direction:column;gap:.55em;margin:-.1em -.4ch .6em;padding:0 .4ch;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#bpp .bpm{display:flex;gap:1ch;align-items:flex-start}
+#bpp .bpm>div{flex:1;min-width:0}
+#bpp .bcmh{display:flex;align-items:baseline;gap:1ch}
+#bpp .bcmh b{color:#e6e6e6}
+#bpp .bcmb{margin-top:.15em;padding:.3em 1ch;background:rgba(255,255,255,.05);border-radius:7px;white-space:pre-wrap;word-break:break-word;color:#d6d8da}
+#bpp .bpm.mine .bcmb{background:rgba(104,151,187,.14)}
+#bpp .men{color:#9fc3e0;font-weight:normal}
+#bpp .men.me{background:rgba(201,162,39,.25);color:#f0d68a;border-radius:3px;padding:0 .3ch}
+#bpp .bpmq{font-size:.85em;color:#9a9da0;border-left:2px solid #55595c;padding-left:.8ch;margin-top:.15em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;gap:.6ch;align-items:center}
+#bpp .bpma{display:flex;flex-wrap:wrap;gap:.2em 1.4ch;margin-top:.25em;font-size:.88em}
+#bpp .bpma .blink{display:inline-flex;align-items:center;gap:.5ch}
+#bpp .bnone{padding:.2em 0 .4em}
+#bpp .bcmbox{position:relative}
+#bpp #bpmt{display:block;width:100%;box-sizing:border-box;font:inherit;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.35em 1ch;outline:none;resize:vertical;min-height:3em}
+#bpp #bpmt:focus{border-color:var(--num,var(--hi))}
+#bpp .bmen{position:absolute;left:0;bottom:100%;z-index:3;min-width:22ch;margin-bottom:3px;background:var(--panel,#1e1f22);border:1px solid #555a5e;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:.3em}
+#bpp .bmen .dim{padding:.3em .8ch}
+#bpp .bmi{display:flex!important;align-items:center;gap:1ch;width:100%;padding:.3em .8ch!important;border-radius:5px!important}
+#bpp .bmi.on{background:rgba(104,151,187,.25)!important;color:#fff}
+#bpp .bafb{display:flex;align-items:center;gap:1ch;margin-top:.5em}
+@media (pointer:coarse){#bpp .bkh{display:none}}
 #bview{position:fixed;inset:0;z-index:130;display:flex;flex-direction:column;background:rgba(10,11,12,.92);font-family:var(--font);color:#ddd;outline:none}
 #bview[hidden]{display:none}
 #bview .bvh{display:flex;align-items:center;gap:1.2ch;padding:.6em 2ch;font-size:.9em;border-bottom:1px solid #333}
@@ -10051,7 +10092,7 @@ const Boards=(()=>{
     }
     bd.c.since=last; kv('put', ck(bd.id), bd.c).catch(()=>{});
     if (Date.now()-(bd.pplAt||0)>120000 && bd.people) people(bd).then(()=>{ if (B===bd) faces(); }).catch(()=>{});
-    if (got && B===bd) { const m=meta(); if (m.name) { bd.info.name=m.name; bd.info.color=m.color||bd.info.color; listSave(); } draw(); if (card) drawCard(); }
+    if (got && B===bd) { const m=meta(); if (m.name) { bd.info.name=m.name; bd.info.color=m.color||bd.info.color; listSave(); } draw(); if (card) drawCard(); msgPopDraw(); }
     return got>0;
   }
   async function people(bd){
@@ -10229,9 +10270,18 @@ const Boards=(()=>{
     return '<div class="bfb"><div class="bfr"><input id="bfq" type="search" placeholder="Search cards" value="'+E(F.q)+'" autocomplete="off" spellcheck="false"><span class="bfn">'+(fCount() ? n+' of '+plural(all,'card') : plural(all,'card'))+'</span>'+(fCount()?'<button class="bbt" data-a="fclear">Clear</button>':'')+'<button class="bbt bic" data-a="filter" aria-label="Close filters">'+SV.x+'</button></div>'
       +'<div class="bfg"><span class="bfh">Labels</span>'+lb+'</div><div class="bfg"><span class="bfh">People</span>'+mb+'</div><div class="bfg"><span class="bfh">Due</span>'+du+'</div><div class="bfg"><span class="bfh">Priority</span>'+pr+'</div></div>';
   }
+  /* the small buttons at the bottom right of every card: priority, messages, people */
+  function quick(c){
+    const nc=comments(c.id).length, mem=c.mem||[], ro=!can();
+    const qb=(q, cls, tip, inner)=>'<button class="bq'+(cls?' '+cls:'')+'" data-q="'+q+'" title="'+E(tip)+'" aria-label="'+E(tip)+'"'+(ro&&q!=='msg'?' disabled':'')+'>'+inner+'</button>';
+    return '<span class="bqs">'
+      +qb('prio', c.prio?'on':'', c.prio ? 'Priority: '+PRIO[c.prio][0] : 'Set a priority', SV.flag).replace('class="bq on"','class="bq on" style="--pc:'+PRIO[c.prio||0][1]+'"')
+      +qb('msg', nc?'on':'', nc ? plural(nc,'message') : 'Write a message', SV.talk+(nc?'<span>'+nc+'</span>':''))
+      +(mem.length ? '<button class="bq ppl" data-q="ppl" title="'+E(mem.map(pName).join(', '))+'"'+(ro?' disabled':'')+'>'+mem.slice(0,3).map(u=>av(u,'sm')).join('')+(mem.length>3?'<span class="bav sm more">+'+(mem.length-3)+'</span>':'')+'</button>' : qb('ppl', '', 'Who is on it', SV.ppl))
+      +'</span>';
+  }
   function badges(c){
-    const o=[], ck=(c.checks||[]).flatMap(x=>x.items||[]), cd=ck.filter(x=>x.d).length, nc=comments(c.id).length;
-    if (c.prio) o.push('<span class="bbg pr" style="--pc:'+PRIO[c.prio][1]+'" title="Priority: '+PRIO[c.prio][0]+'">'+SV.flag+'<span>'+PRIO[c.prio][0]+'</span></span>');
+    const o=[], ck=(c.checks||[]).flatMap(x=>x.items||[]), cd=ck.filter(x=>x.d).length, nc=0;
     if (c.due) { const k=dueKind(c); o.push('<span class="bbg due '+k+'" title="'+E((c.done?'Finished. ':'')+'Due '+dLong(c.due)+(hasTime(c.due)?' '+hm(c.due):''))+'">'+(c.done?SV.tick:SV.clock)+'<span>'+E(dueText(c.due))+'</span></span>'); }
     else if (c.done) o.push('<span class="bbg due done">'+SV.tick+'<span>Done</span></span>');
     if (!c.due && c.made) o.push('<span class="bbg mk" title="'+E('Added '+dLong(c.made)+' '+hm(c.made)+(c.by?' by '+pName(c.by):''))+'">'+SV.cal+'<span>'+E(dShort(c.made))+'</span></span>');
@@ -10247,9 +10297,10 @@ const Boards=(()=>{
     return '<div class="bc'+(c.done?' fin':'')+'" data-c="'+E(c.id)+'" tabindex="0" role="button" aria-label="'+E(c.title)+'">'
       +(c.cover ? '<div class="bcv" style="background:'+E(c.cover)+'"></div>' : '')
       +(()=>{ const a=c.cimg && B.items.get(c.cimg), th=a && okThumb(a.th); return th ? '<div class="bcim"><img src="'+th+'" alt="" draggable="false"></div>' : ''; })()
-      +(lb.length ? '<div class="bcl'+(showN?' txt':'')+'" data-a="lbtxt">'+lb.map(l=>'<span style="background:'+E(l.c)+'" title="'+E(l.n)+'">'+(showN?E(l.n):'')+'</span>').join('')+'</div>' : '')
+      +(lb.length && showN ? '<div class="bcl txt" data-a="lbtxt">'+lb.map(l=>'<span style="background:'+E(l.c)+'" title="'+E(l.n)+'">'+E(l.n)+'</span>').join('')+'</div>' : '')
+      +'<div class="bcin">'+(lb.length ? '<span class="bcbar" title="'+E(lb.map(l=>l.n).join(', '))+'">'+lb.map(l=>'<i style="background:'+E(l.c)+'"></i>').join('')+'</span>' : '')
       +'<div class="bct">'+E(c.title||'(no title)')+'</div>'
-      +'<div class="bcb">'+badges(c)+(c.mem&&c.mem.length ? '<span class="bcm">'+c.mem.slice(0,4).map(u=>av(u,'sm')).join('')+(c.mem.length>4?'<span class="bav sm more">+'+(c.mem.length-4)+'</span>':'')+'</span>' : '')+'</div></div>';
+      +'<div class="bcb"><span class="bcbl">'+badges(c)+'</span>'+quick(c)+'</div></div></div>';
   }
   function boardHtml(){
     const Ls=lists(), all=cards(), dl=doneList();
@@ -10312,7 +10363,7 @@ const Boards=(()=>{
     }
     const s=el.querySelector('.bl[data-l="'+CSS.escape(a.l)+'"]'); if (!s) { adding=null; return; }
     const b=s.querySelector('.badd'); if (!b) return;
-    const f=hEl('div','baf'); f.innerHTML='<textarea id="bnew" rows="2" placeholder="Title for this card (Enter adds, a pasted list makes one card per line)" maxlength="500"></textarea><div class="bafb"><button class="bbt pri" data-a="addcok">Add card</button><button class="bbt bic" data-a="addx" aria-label="Cancel">'+SV.x+'</button></div>';
+    const f=hEl('div','baf'); f.innerHTML='<textarea id="bnew" rows="2" placeholder="Title for this card (Enter saves it; a pasted list makes one card per line)" maxlength="500"></textarea><div class="bafb"><button class="bbt pri" data-a="addcok">Add card</button><button class="bbt bic" data-a="addx" aria-label="Cancel">'+SV.x+'</button></div>';
     b.replaceWith(f); const t=$('bnew'); if (keep) t.value=keep; t.focus(); const cs=s.querySelector('.bcs'); if (cs) cs.scrollTop=cs.scrollHeight;
   }
   const posAfter=(arr)=>arr.length ? (arr[arr.length-1].pos||0)+1024 : 1024;
@@ -10416,7 +10467,7 @@ const Boards=(()=>{
   /* ---- small pop-overs: labels, people, dates, points, cover, checklist name ---- */
   const PP=document.createElement('div'); PP.id='bpp'; PP.hidden=true; document.body.append(PP);
   let ppKind=null;
-  function closePop(){ PP.hidden=true; PP.innerHTML=''; ppKind=null; }
+  function closePop(){ if (ppKind==='pmsg' && mcard) { const t=$('bpmt'); if (t) mDraft[mcard]=t.value; } PP.hidden=true; PP.innerHTML=''; ppKind=null; mcard=null; PP.classList.remove('wide'); }
   function popAt(anchor, title, html, kind){
     ppKind=kind; PP.innerHTML='<div class="bpph"><b>'+E(title)+'</b><span class="cx" data-pa="close" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="bppb">'+html+'</div>'; PP.hidden=false;
     const r=anchor ? anchor.getBoundingClientRect() : {left:innerWidth/2-150, bottom:innerHeight/3, top:innerHeight/3};
@@ -10862,20 +10913,29 @@ const Boards=(()=>{
     if (act==='addc') { adding={l:a.closest('.bl').dataset.l}; return draw(); }
     if (act==='addl') { adding={list:1}; return draw(); }
     if (act==='addx') { adding=null; return draw(); }
-    if (act==='addcok') { const t=$('bnew'); const l=adding && adding.l; const v2=t?t.value:''; if (t) t.value=''; await addCards(l, v2); return; }
+    if (act==='addcok') { const t=$('bnew'); const l=adding && adding.l; const v2=t?t.value:''; if (t) t.value=''; adding=null; await addCards(l, v2); draw(); return; }
     if (act==='addlok') { const t=$('bnewl'); const v2=t?t.value:''; if (t) t.value=''; await addList(v2); return; }
     if (act==='lbtxt' && can()) { e.stopPropagation(); return edit('meta', o=>{ o.lbText=!o.lbText||undefined; }); }
+    const q=e.target.closest('[data-q]'), qc=q && q.closest('[data-c]');
+    if (q && qc) { e.stopPropagation(); const id=qc.dataset.c, cc=B.items.get(id), r=q.getBoundingClientRect(); if (!cc) return;
+      if (q.dataset.q==='msg') return msgPop(id, q);
+      if (!can()) return;
+      if (q.dataset.q==='prio') return Ctx.open(PRIO.map(([t],i)=>({t, on:()=>((B.items.get(id)||{}).prio||0)===i, act:()=>edit(id, o=>{ o.prio=i||undefined; })})), r.left, r.bottom+4, coarse()?'Priority':'');
+      if (q.dataset.q==='ppl') { if (B.info.cloud && cloud() && Date.now()-(B.pplAt||0)>15000) await people(B).catch(()=>{});
+        const P=[...B.people.entries()].filter(([,p])=>p.state!=='out');
+        return Ctx.open(P.map(([u])=>({t:pName(u)+(u===me()?' (you)':''), on:()=>((B.items.get(id)||{}).mem||[]).includes(u), act:async()=>{ const add=!((B.items.get(id)||{}).mem||[]).includes(u); await edit(id, o=>{ const S=new Set(o.mem||[]); add?S.add(u):S.delete(u); o.mem=[...S]; if (!o.mem.length) delete o.mem; }); if (add && u!==me()) ev('assign', id, [u], {n:pName(u)}); dueSync(id); }})), r.left, r.bottom+4, coarse()?'On this card':''); }
+    }
     const c=e.target.closest('[data-c]'); if (c) return openCard(c.dataset.c);
   });
   el.addEventListener('input', e=>{ if (e.target.id==='bfq') { F.q=e.target.value; clearTimeout(el._ft); el._ft=setTimeout(()=>draw(), 120); } });
   el.addEventListener('keydown', e=>{
     const t=e.target;
-    if (t.id==='bnew') { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); const l=adding && adding.l, v2=t.value; t.value=''; addCards(l, v2); } else if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); adding=null; draw(); } return; }
+    if (t.id==='bnew') { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); const l=adding && adding.l, v2=t.value; t.value=''; adding=null; addCards(l, v2).then(()=>draw()); } else if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); adding=null; draw(); } return; }
     if (t.id==='bnewl') { if (e.key==='Enter') { e.preventDefault(); const v2=t.value; t.value=''; addList(v2); } else if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); adding=null; draw(); } return; }
     if (t.id==='bfq' && e.key==='Escape') { e.preventDefault(); e.stopPropagation(); if (t.value) { F.q=''; draw(); } else { fOpen=false; draw(); el.focus(); } return; }
     if ((e.key==='Enter'||e.key===' ') && t.dataset && t.dataset.c && t.tagName!=='BUTTON') { e.preventDefault(); return openCard(t.dataset.c); }
   });
-  el.addEventListener('paste', e=>{ if (e.target.id==='bnew') { const s=(e.clipboardData||{}).getData ? e.clipboardData.getData('text') : ''; if (s && s.includes('\n')) { e.preventDefault(); const l=adding && adding.l; addCards(l, s); } } });
+  el.addEventListener('paste', e=>{ if (e.target.id==='bnew') { const s=(e.clipboardData||{}).getData ? e.clipboardData.getData('text') : ''; if (s && s.includes('\n')) { e.preventDefault(); const l=adding && adding.l; adding=null; addCards(l, s).then(()=>draw()); } } });
   el.addEventListener('contextmenu', e=>{
     if (dg || !B) return; const c=e.target.closest('.bc'), l=!c && e.target.closest('.blh');
     if (!c && !l) return; e.preventDefault(); if (ptype!=='mouse') return;
@@ -10887,8 +10947,8 @@ const Boards=(()=>{
     const a=document.activeElement, typing=a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
     if (e.key==='Escape') {
       if (VW && !VW.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return viewClose(); }
-      if (!PP.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return closePop(); }
       if (menOpen()) { e.preventDefault(); e.stopImmediatePropagation(); return menHide(); }
+      if (!PP.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return closePop(); }
       if (!O.hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (card) closeCard(); else closeSheet(); return; }
       if (!on || typing) return;
       if (Inbox.busy && Inbox.busy()) return;
@@ -11011,18 +11071,28 @@ const Boards=(()=>{
     const box=t.parentNode.querySelector('.bmen'); if (!box) return;
     const m=/(^|\s)@([\p{L}\p{N}._-]*)$/u.exec(t.value.slice(0, t.selectionStart));
     if (!m) return menHide();
-    const q=m[2].toLowerCase(), P=[...B.people.entries()].filter(([u,p])=>p.state!=='out' && p.n && u!==me() && (!q || p.n.toLowerCase().split(/[\s@._-]+/).some(w=>w.startsWith(q)) || p.n.toLowerCase().startsWith(q))).slice(0,6);
-    if (!P.length) { men=null; box.hidden=false; box.innerHTML='<div class="dim">'+(B.people.size<2 ? 'Only you are on this board. Invite people, then @name tells them.' : 'Nobody here by that name.')+'</div>'; return; }
+    const q=m[2].toLowerCase(), P=[...B.people.entries()].filter(([u,p])=>p.state!=='out' && p.n && (!q || p.n.toLowerCase().split(/[\s@._-]+/).some(w=>w.startsWith(q)) || p.n.toLowerCase().startsWith(q))).slice(0,6);
+    if (!P.length) { men=null; box.hidden=false; box.innerHTML='<div class="dim">Nobody here by that name.</div>'; return; }
     men={t, at:t.selectionStart-m[2].length-1, len:m[2].length+1, P, i:Math.min(men && men.i||0, P.length-1)};
-    box.hidden=false; box.innerHTML=P.map(([u,p],i)=>'<button class="bmi'+(i===men.i?' on':'')+'" data-mi="'+i+'" tabindex="-1">'+av(u,'sm')+'<span>'+E(p.n)+'</span></button>').join('');
+    box.hidden=false; box.innerHTML=P.map(([u,p],i)=>'<button class="bmi'+(i===men.i?' on':'')+'" data-mi="'+i+'" tabindex="-1">'+av(u,'sm')+'<span>'+E(p.n)+(u===me()?' <span class="dim">(you)</span>':'')+'</span></button>').join('');
   }
-  function menHide(){ men=null; const b=W.querySelector('.bmen'); if (b) { b.hidden=true; b.innerHTML=''; } }
-  const menOpen=()=>{ const b=W.querySelector('.bmen'); return !!b && !b.hidden; };
+  function menHide(){ men=null; document.querySelectorAll('#bdw .bmen,#bpp .bmen').forEach(b=>{ b.hidden=true; b.innerHTML=''; }); }
+  const menOpen=()=>[...document.querySelectorAll('#bdw .bmen,#bpp .bmen')].some(b=>!b.hidden);
   function menPick(i){
     if (!men) return; const [,p]=men.P[i], t=men.t, w='@'+p.n.split(/[\s@]/)[0]+' ';
     t.value=t.value.slice(0, men.at)+w+t.value.slice(men.at+men.len); const k=men.at+w.length; t.focus(); t.setSelectionRange(k, k); menHide();
   }
   W.addEventListener('pointerdown', e=>{ const b=e.target.closest('[data-mi]'); if (b) { e.preventDefault(); menPick(+b.dataset.mi); } });
+  PP.addEventListener('pointerdown', e=>{ const b=e.target.closest('[data-mi]'); if (b) { e.preventDefault(); menPick(+b.dataset.mi); } });
+  PP.addEventListener('input', e=>{ if (e.target.id==='bpmt') { if (mcard) mDraft[mcard]=e.target.value; menShow(e.target); } });
+  PP.addEventListener('keydown', e=>{
+    const t=e.target; if (t.id!=='bpmt') return;
+    if (men) {
+      if (e.key==='ArrowDown' || e.key==='ArrowUp') { e.preventDefault(); e.stopPropagation(); men.i=(men.i+(e.key==='ArrowDown'?1:-1)+men.P.length)%men.P.length; return menShow(t); }
+      if ((e.key==='Enter' && !e.ctrlKey && !e.metaKey) || e.key==='Tab') { e.preventDefault(); e.stopPropagation(); return menPick(men.i); }
+    }
+    if (e.key==='Enter' && (e.ctrlKey||e.metaKey)) { e.preventDefault(); e.stopPropagation(); menHide(); return sendComment(true); }
+  }, true);
   function pickFiles(dest){ FI._dest=dest; FI.click(); }
   let attBusy=0;
   async function addFiles(fs, dest){
@@ -11046,9 +11116,10 @@ const Boards=(()=>{
     if (dest==='stage') { stage.push(x); drawCard(); const c2=$('bccmt'); if (c2) c2.focus(); }
     else { await saveAtt(card, x); draw(); drawCard(); }
   }
-  async function sendComment(){
-    const t=$('bccmt'); if (!t || !card) return; const v2=t.value.trim(); if (!v2 && !stage.length) return; t.value=''; cmtDraft='';
-    const id='m'+uid8(), st=stage, rp=replyTo && B.items.get(replyTo) ? replyTo : undefined; stage=[]; replyTo=null;
+  async function sendComment(pop){
+    const card=pop ? mcard : window_card(); /* the small messages pop-over, or the card window */
+    const t=$(pop ? 'bpmt' : 'bccmt'); if (!t || !card) return; const v2=t.value.trim(); if (!v2 && (pop || !stage.length)) return; t.value=''; if (!pop) cmtDraft=''; else mDraft[card]='';
+    const id='m'+uid8(), st=pop ? [] : stage, rp=!pop && replyTo && B.items.get(replyTo) ? replyTo : undefined; if (!pop) { stage=[]; replyTo=null; }
     for (const x of st) await saveAtt(card, x, id);
     await put(id, {c:card, text:v2.slice(0,4000), by:me(), at:Date.now(), r:rp}, true);
 
@@ -11058,13 +11129,37 @@ const Boards=(()=>{
     if (ru && ru!==me() && !ment.includes(ru)) ment.push(ru); /* a reply tells whoever wrote the message */
     if (ment.length) ev('mention', card, ment, {n:ment.map(pName).join(', '), text:v2.slice(0,600)});
     ev('comment', card, [...(c.mem||[]), c.by].filter(u=>u && !ment.includes(u)), {text:v2.slice(0,600)||(st.length?'attached '+st.map(x=>x.a.n).join(', ').slice(0,200):'')});
-    draw(); drawCard(); const bx=W.querySelector('.bcms'); if (bx && bx.lastElementChild) bx.lastElementChild.scrollIntoView({block:'nearest'});
+    draw(); if (pop) { msgPopDraw(); const t2=$('bpmt'); if (t2) t2.focus(); return; }
+    drawCard(); const bx=W.querySelector('.bcms'); if (bx && bx.lastElementChild) bx.lastElementChild.scrollIntoView({block:'nearest'});
+  }
+  const window_card=()=>card;
+  /* ---- a card's messages in a small pop-over by its speech bubble: the thread on top, a box to write at the bottom ---- */
+  let mcard=null; const mDraft={};
+  function msgPop(cid, anchor){
+    const c=B.items.get(cid); if (!c) return; closePop(); mcard=cid; PP.classList.add('wide');
+    popAt(anchor, c.title||'Messages', '<div class="bpms"></div>'+(can() ? '<div class="bcmbox"><textarea id="bpmt" rows="2" maxlength="4000" placeholder="Write a message. @name tells someone." autocomplete="off"></textarea><div class="bmen" hidden></div></div><div class="bafb"><button class="bbt pri" data-pa="msend">Send</button><span class="dim bkh">Ctrl+Enter</span><span class="bsp"></span><button class="blink" data-pa="mopen">Open the card</button></div>' : '<div class="bafb"><span class="bsp"></span><button class="blink" data-pa="mopen">Open the card</button></div>'), 'pmsg');
+    msgPopDraw(true);
+  }
+  function msgPopDraw(first){
+    if (ppKind!=='pmsg' || !mcard || !B.items.get(mcard)) return; const box=PP.querySelector('.bpms'); if (!box) return;
+    const cms=comments(mcard), mineN=[myName(), (myName()||'').split(/[\s@]/)[0]].filter(Boolean).map(s2=>'@'+s2.toLowerCase());
+    box.innerHTML=cms.length ? cms.map(x=>{ const am=atts(mcard, x.id), rp=x.r && B.items.get(x.r);
+      return '<div class="bpm'+(x.by===me()?' mine':'')+'">'+av(x.by,'sm')+'<div><div class="bcmh"><b>'+E(pName(x.by))+'</b><span class="dim" title="'+E(dLong(x.at)+' '+hm(x.at))+'">'+E(ago(x.at))+'</span></div>'
+        +(rp?'<div class="bpmq">'+SV.reply+E(pName(rp.by))+': '+E(String(rp.text||'').slice(0,60))+'</div>':'')
+        +(x.text?'<div class="bcmb">'+E(x.text).replace(menRe, (m0,a1,a2)=>a1+'<b class="men'+(mineN.includes(a2.toLowerCase())?' me':'')+'">'+a2+'</b>')+'</div>':'')
+        +(am.length?'<div class="bpma">'+am.map(a=>'<button class="blink" data-pa="mview" data-at="'+E(a.id)+'">'+(a.k==='img'?SV.pic:a.k==='code'?SV.code:SV.clip)+E(a.n)+'</button>').join('')+'</div>':'')+'</div></div>'; }).join('')
+      : '<div class="dim bnone">No messages yet.'+(can()?' Write the first one below.':'')+'</div>';
+    box.scrollTop=box.scrollHeight;
+    const t=$('bpmt'); if (t && first) { t.value=mDraft[mcard]||''; if (!coarse()) t.focus(); }
   }
   /* ---- the pop-over's clicks ---- */
   PP.addEventListener('click', async e=>{
     const a=e.target.closest('[data-pa]'); if (!a) return; const act=a.dataset.pa, c=card && B.items.get(card);
     if (act==='close') return closePop();
     if (act==='codeok') return codeOk();
+    if (act==='msend') return sendComment(true);
+    if (act==='mopen') { const id=mcard; closePop(); return openCard(id); }
+    if (act==='mview') return viewAtt(a.dataset.at);
     if (act==='look') { closePop(); return lookSheet(true); }
     if (act==='lcol') { PP._lc=a.dataset.v; PP.querySelectorAll('.bswb').forEach(b=>b.classList.toggle('on', b===a)); return; }
     if (act==='lsave') return labelSave(a.dataset.lid);
