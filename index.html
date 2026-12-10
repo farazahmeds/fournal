@@ -1287,11 +1287,13 @@ html:not(.modern) #home .hr{border-radius:0}
   #printv table{width:100%;border-collapse:collapse} #printv td{padding:0}
   #printv .ph{text-align:right;color:#777;padding-bottom:2.4em}
   #printv.nohead thead{display:none}
-  #printv .pb{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4}
+  #printv .pb{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;font-family:'PicCell',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:11pt;line-height:1.45}
+  #printv .ph{font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10pt}
+  #printv .cd,#printv .pmono{font-family:'CodeFold',Menlo,Consolas,'DejaVu Sans Mono','Courier New',monospace;font-size:10pt}
   #printv .b{color:#000;font-weight:bold} #printv .i{font-style:italic} #printv .mk{color:#888}
   #printv .cfence,#printv .ccom{color:#888} #printv .ckw{color:#4b3d9a} #printv .cstr{color:#2f6b2f} #printv .cnum{color:#1d5f8a} #printv .cfn{color:#7a5a00} #printv .cty{color:#1f6f6a} #printv .cbi{color:#8a3a3a} #printv .cmeta{color:#6b6500} #printv .cvar,#printv .cattr{color:#6a3d8a} #printv .ctag{color:#1d4f8a} #printv .cins{color:#2f6b2f} #printv .cdel{color:#8a2f2f}
   #printv .s{text-decoration:line-through} #printv .u{text-decoration:underline;text-underline-offset:.15em}
-  #printv .tag{color:#000} #printv .bx{display:inline-block;transform:scaleY(1.2)}
+  #printv .tag{color:#000} #printv .bx{display:inline-block;transform:scaleY(1.45)}
   #printv .pimg{height:12em;break-inside:avoid} #printv .pnone{height:20em;color:#777;border-color:#999}
   @page{margin:16mm 18mm}
 }
@@ -3090,10 +3092,16 @@ function printFill(k){
   const pv=$('printv'); if (!k || ed.hidden) { pv.innerHTML=''; return false; }
   const head=pageHead(k);
   let h='';
-  for (let [t,c] of Code.parts(Code.open(ta.value).replace(/\s+$/,''), k)){
+  /* paper uses a normal font; table lines (box characters) stay monospaced so their columns line up */
+  const v=Code.open(ta.value).replace(/\s+$/,''), boxL=new Set(v.split('\n').map((l,i)=>BOXCH.test(l) ? i : -1));
+  let ln=0;
+  for (let [t,c] of Code.parts(v, k)){
+    const at=ln; ln+=t.split('\n').length-1;
     if (c==='um' || (c==='mk' && /^(\*\*|\*|~~)$/.test(t))) continue;
     if (c==='mk' && BOXCH.test(t[0])) c='mk bx'; /* box lines stretched to the line height, so tables join up */
-    h += c ? '<span class="'+c+'"'+(/\btag\b/.test(c) ? ' style="background:'+chipColor(t)+'"' : '')+'>'+htm(t)+'</span>' : htm(t);
+    const one = x => c ? '<span class="'+c+'"'+(/\btag\b/.test(c) ? ' style="background:'+chipColor(x)+'"' : '')+'>'+htm(x)+'</span>' : htm(x);
+    if (!t.split('\n').some((_,j)=>boxL.has(at+j))) { h+=one(t); continue; }
+    h += t.split('\n').map((x,j)=>x && boxL.has(at+j) ? '<span class="pmono">'+one(x)+'</span>' : one(x)).join('\n');
   }
   pv.innerHTML='<table><thead><tr><td class="ph">'+(head ? htm(head) : '')+'</td></tr></thead><tbody><tr><td><div class="pb">'+h+'</div></td></tr></tbody></table>';
   pv.classList.toggle('nohead', !head); picHtml(pv.querySelector('.pb'));
