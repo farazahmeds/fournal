@@ -2518,6 +2518,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [51,'encrypted pages', ['/export locked downloads the page you are on as a .fpage file encrypted with a','password for that file alone (typed twice). Only /upload in Fournal opens it, with','that password, so it is safe to email or keep in the cloud. Also EXPORT LOCKED,','Export > Encrypted in the menus, and Download encrypted on a right-click.'], '2026-12-10'],
  [50,'light mode', ['THEME MODERN now comes light too: soft paper and dark ink, the same calm colours.','The sun at the bottom right of the home screen switches to light, the moon back to','dark. Until you pick, Fournal follows your computer\'s own light or dark setting.','Also THEME LIGHT, THEME DARK, THEME AUTO, View > Theme and MODE in CONFIG.'], '2026-12-10'],
  [49,'sign in with Google', ['Type GOOGLE at the first screen (or tap it) to sign up or log in with your Google','account. Your journal is still locked with a journal password that only you know:','Google never sees it, and it is asked once on each device. Already have an account','with the same email? It is the same journal, and its password is the one you have.'], '2026-12-10'],
  [48,'task boards', ['On the home screen, Boards (above the time capsule) makes boards for projects: lists','side by side (To do, Doing, Done or your own), cards you drag along, and on each card','people, labels, a priority flag, start and due dates with a reminder, checklists, points','a message thread (@name tells someone, Reply answers), and attachments: pictures,','documents and code snippets, made smaller and encrypted. Board menu > How you look','picks your letters, colour or picture. Filter, or switch to Table or Calendar. Invite','people with a link. Reminders and finished tasks arrive in your inbox.','BOARDS or BOARD NEW Launch from the command line.'], '2026-12-10'],
@@ -2813,7 +2814,16 @@ Scratch
      {"fournal":1, "type":"page", "kind":"day|scratch", "key", "name", "title",
       "written", "exported", "text"}
    It is NOT encrypted: it is for moving a page to another journal, device or person,
-   which a journal key would stop. The whole-journal file (.fournal, "type":"journal",
+   which a journal key would stop.
+   /export locked (EXPORT LOCKED, "Encrypted" in the Export menus, "Download
+   encrypted" on a right-click) makes the same file sealed with a password of its
+   own, typed twice, the same way as FOURNAL_OUT:
+     {"fournal":1, "type":"page",
+      "enc":{"kdf":"PBKDF2-SHA256", "iter":1000000, "salt", "alg":"AES-256-GCM", "iv", "zip":"gzip"},
+      "data":"<base64>"}
+   "data" is the whole page object above (name, title, dates, text, pictures),
+   gzip-packed and encrypted; the outer fields are its associated data. Only
+   /upload opens it, after asking for that password. The whole-journal file (.fournal, "type":"journal",
    FOURNAL_OUT and FOURNAL_IN) is encrypted with a password of its own: see FOURNAL_OUT / FOURNAL_IN below. */
 const FPAGE='fpage';
 function saveFile(name, data, type){
@@ -2977,15 +2987,44 @@ async function makePdf(text, head, dark){
   put('trailer\n<</Size '+objs.length+' /Root 1 0 R /Info <</Producer (Fournal) /Creator (Fournal)>>>>\nstartxref\n'+xref+'\n%%EOF\n');
   return {blob:new Blob(parts,{type:'application/pdf'}), pages:pages.length};
 }
-const EXPORT_HINT='/export  pdf  txt  '+FPAGE;
+const EXPORT_HINT='/export  pdf  txt  '+FPAGE+'  locked';
+const LOCKED_RE=/^(locked|lock|encrypted|encrypt)$/;
+/* the page as the object a .fpage file holds */
+async function pageObj(c, P){
+  const j={fournal:1, type:'page', kind:P.kind, key:c.key, name:c.name, title:titleOf(c.text)||'', written:P.written, exported:new Date().toISOString(), text:c.text};
+  const img=await Img.pack(c.text); if (Object.keys(img).length) j.img=img; /* its pictures, as small data: URLs */
+  return j;
+}
+/* "Download encrypted" on a right-click: the page must be the open one, since the password is asked on its command line */
+async function lockedOut(){
+  if (!cur || isShared(cur) || document.documentElement.classList.contains('homeon')) return showW(['Open a page first, then type /export locked.']);
+  const c=Scratch.ctx(); if (!c.text.trim()) return c.status('NOTHING TO EXPORT ON THIS PAGE');
+  return exportLocked(c, await pageInfo(c));
+}
+/* /export locked: one page in a .fpage file encrypted with its own password */
+async function exportLocked(c, P){
+  const say=L=>c.show(reflow(L, screenCols()-1));
+  say(['This page goes into a .'+FPAGE+' file encrypted with a password for the file','alone (AES-256-GCM, key stretched with 1,000,000 rounds of PBKDF2-SHA256).','Only /upload in Fournal opens it, and only with that password, so it is safe','to email or keep in the cloud. Without it nobody can open it; there is no reset.','','ESC cancels.']);
+  const p1=await askSecret('FILE PASSWORD>'); if (p1==null) return;
+  if (p1.length<8) return say(['Use at least 8 characters. Nothing was saved; /export locked tries again.']);
+  say(['Type the same password again, to be sure.','','ESC cancels.']);
+  const p2=await askSecret('AGAIN>'); if (p2==null) return;
+  if (p1!==p2) return say(['The two passwords were different. Nothing was saved; /export locked tries again.']);
+  say(['Encrypting...']);
+  try {
+    const blob=await sealFile(await pageObj(c, P), p1, 'page'), name=P.base+'.'+FPAGE;
+    saveFile(name, blob);
+    return say(['Saved '+name+', encrypted with its own password.','','Open it with /upload on any page, here or in any Fournal, and type the','password. Keep the password somewhere other than the file.']);
+  } catch(e){ return say(['Could not encrypt the page: '+(e&&e.message||e)]); }
+}
 async function exportPage(c, a){
   const how=(a||'').trim().toLowerCase().replace(/^\./,'');
   if (!c.text.trim()) return c.status('NOTHING TO EXPORT ON THIS PAGE');
   const P=await pageInfo(c);
   if (how==='txt'||how==='text') { const cn=Code.pageLang(c.key) && c.name; if (cn) { saveFile(cn, c.text, 'text/plain'); return c.status('SAVED '+cn.toUpperCase()); } saveFile(P.base+'.txt', c.text, 'text/plain'); return c.status('SAVED '+P.base.toUpperCase()+'.TXT'); }
+  if (LOCKED_RE.test(how) || /^(fpage|page) (locked|encrypted)$/.test(how)) return exportLocked(c, P);
   if (how===FPAGE||how==='page') {
-    const j={fournal:1, type:'page', kind:P.kind, key:c.key, name:c.name, title:titleOf(c.text)||'', written:P.written, exported:new Date().toISOString(), text:c.text};
-    const img=await Img.pack(c.text); if (Object.keys(img).length) j.img=img; /* its pictures, as small data: URLs */
+    const j=await pageObj(c, P);
     saveFile(P.base+'.'+FPAGE, JSON.stringify(j,null,1), 'application/json'); return c.status('SAVED '+P.base.toUpperCase()+'.'+FPAGE.toUpperCase());
   }
   if (/^pdf( dark)?$|^dark pdf$/.test(how)) {
@@ -2998,7 +3037,8 @@ async function exportPage(c, a){
     '   /export pdf        a PDF in the VGA font, ready to print',
     '   /export pdf dark   the same in your screen colours',
     '   /export txt        plain text',
-    '   /export '+FPAGE+'      a Fournal page file: /upload puts it back','',
+    '   /export '+FPAGE+'      a Fournal page file: /upload puts it back',
+    '   /export locked     the same, encrypted with a password of its own','',
     ' EXPORT (after ESC) still downloads your whole journal.'], screenCols()-1));
 }
 function pickFile(accept){
@@ -3014,7 +3054,20 @@ async function uploadPage(c){
   let t=await f.text();
   if (/^\s*\{/.test(t)) {
     let j=null; try { j=JSON.parse(t); } catch(e){}
-    if (j && j.fournal && j.type==='page' && typeof j.text==='string') { t=j.text; if (j.img) await Img.adopt(j.img, true); }
+    if (j && j.fournal && j.type==='page' && j.enc) {
+      const say=L=>c.show(reflow(L, screenCols()-1));
+      const {err}=fileCheck(j); if (err) return say([err]);
+      if (fileWait()) return say([waitMsg(fileWait())]);
+      say(['"'+f.name+'" is an encrypted page. Type the password it was saved with.','','ESC cancels.']);
+      const pw=await askSecret('FILE PASSWORD>'); if (pw==null) return;
+      say(['Opening...']);
+      let p=null; try { p=await openJournalFile(j, pw); } catch(e){ return say(['That file is damaged and cannot be opened.']); }
+      if (!p) { fileFailed(); return say(['Wrong password for this file (or the file was changed). /upload tries again.', ...(fileWait() ? ['',waitMsg(fileWait())] : [])]); }
+      try { localStorage.removeItem('fournal:fails:file'); } catch(e){}
+      if (typeof p.text!=='string') return say(['That file is damaged and cannot be opened.']);
+      closeCmd(); t=p.text; if (p.img) await Img.adopt(p.img, true);
+    }
+    else if (j && j.fournal && j.type==='page' && typeof j.text==='string') { t=j.text; if (j.img) await Img.adopt(j.img, true); }
     else if (j && j.fournal) return c.show(['That Fournal file holds more than one page. /upload takes a .txt or .'+FPAGE+' file.']);
   }
   if (/^\s*==== (\d{4}-\d\d-\d\d|s\d{4}-\d\d-\d\dT\d{6}|x[0-9a-z]+-\S*) \(.*\) ====\n/.test(t)) return c.show(['That looks like a whole-journal EXPORT file.','','Press ESC and type IMPORT to bring it back as days. /upload is for one page.']);
@@ -3025,7 +3078,7 @@ async function uploadPage(c){
   c.status('ADDED '+f.name.toUpperCase()+'  ('+words(t)+' WORDS)');
 }
 Scratch
-  .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+')', run:exportPage})
+  .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+', locked = encrypted)', run:exportPage})
   .use('upload', {all:true, help:'put a .txt or .'+FPAGE+' file in here', run:uploadPage})
   .use('print', {all:true, help:'print this page (the print window opens)', run:c=>printPage(c.key)})
   .use('image', {all:true, opt:true, hint:'/image  center  right  left', help:'add a picture (Ctrl+V or a dropped file too); /image center or right places it', run:(c,a)=>picPick(c,a)})
@@ -4859,9 +4912,9 @@ async function fileKey(pw, salt, iter){
   return crypto.subtle.deriveKey({name:'PBKDF2', salt:unb64(salt), iterations:iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
 }
 const fileAad = h => te.encode(['fournal', h.fournal, h.type, h.enc.kdf, h.enc.iter, h.enc.salt, h.enc.alg, h.enc.iv, h.enc.zip||''].join('|'));
-async function sealJournal(obj, pw){
+async function sealFile(obj, pw, type){
   const zip = typeof CompressionStream==='function' ? 'gzip' : '';
-  const h={fournal:JFILE_V, type:'journal', enc:{kdf:'PBKDF2-SHA256', iter:FILE_ITER, salt:b64(rand(16)), alg:'AES-256-GCM', iv:b64(rand(12)), zip}};
+  const h={fournal:JFILE_V, type:type||'journal', enc:{kdf:'PBKDF2-SHA256', iter:FILE_ITER, salt:b64(rand(16)), alg:'AES-256-GCM', iv:b64(rand(12)), zip}};
   let body=te.encode(JSON.stringify(obj));
   if (zip) body=await zpipe(body, new CompressionStream('gzip'));
   const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv:unb64(h.enc.iv), additionalData:fileAad(h)}, await fileKey(pw, h.enc.salt, FILE_ITER), body));
@@ -4874,9 +4927,14 @@ function fileHead(t){
   if (j.type==='page') return {err:'That is one page (.'+FPAGE+'). Open a page, then type /upload to put its text in.'};
   const e=j.enc||{};
   if (j.type!=='journal') return {err:'That Fournal file is of a kind this version does not know. Reload Fournal and try again.'};
+  return fileCheck(j);
+}
+/* an encrypted file's outer fields (a .fournal journal or a locked .fpage page) */
+function fileCheck(j){
+  const e=j.enc||{};
   if (j.fournal>JFILE_V || e.kdf!=='PBKDF2-SHA256' || e.alg!=='AES-256-GCM' || !(e.zip==='gzip' || !e.zip) || typeof j.data!=='string')
-    return {err:'This file was made by a newer Fournal. Reload Fournal (or reopen the app) and type FOURNAL_IN again.'};
-  if (!(e.iter>=100000 && e.iter<=1e8) || !e.salt || !e.iv) return {err:'This .'+JFILE+' file is damaged.'};
+    return {err:'This file was made by a newer Fournal. Reload Fournal (or reopen the app) and try again.'};
+  if (!(e.iter>=100000 && e.iter<=1e8) || !e.salt || !e.iv) return {err:'This file is damaged and cannot be opened.'};
   return {h:j};
 }
 async function openJournalFile(j, pw){
@@ -4944,7 +5002,7 @@ async function journalSave(){
     const from = localMode ? (offEmail ? offEmail+' (offline journal)' : 'an offline journal') : email;
     showW(['Encrypting...']);
     const imgs=await Img.pack(...Object.values(items).map(v=>v.text));
-    const blob=await sealJournal({v:1, made:made.toISOString(), from, items, folders, prefs, ...(Object.keys(imgs).length ? {imgs} : {})}, p1);
+    const blob=await sealFile({v:1, made:made.toISOString(), from, items, folders, prefs, ...(Object.keys(imgs).length ? {imgs} : {})}, p1);
     const name='fournal-'+today()+'.'+JFILE;
     saveFile(name, blob);
     const c=countKinds(Object.keys(items)), mb=blob.size/1e6;
@@ -7434,6 +7492,7 @@ const HELP=['FOURNAL HELP','',
  '  CURSOR BLOCK     Block cursor █ (CURSOR LINE for the underscore _)',
  '  TITLE My day     Set the open day\'s title',
  '  EXPORT           Download all entries as a .txt file (/export: one page)',
+ '  EXPORT LOCKED    Download the open page encrypted with its own password',
  '  FAQ              How your privacy works',
  '  ABOUT            Why Fournal exists, and how to get in touch',
  '  INSTALL          Install Fournal as an app; it then opens offline too',
@@ -7469,7 +7528,8 @@ const HELP=['FOURNAL HELP','',
  '  /history         Earlier versions of this page (same as HISTORY)',
  '  /title           Give this day a title (shown in DIR)',
  '  /export pdf      Download this page as a PDF in the VGA font. /export txt',
- '                   for plain text, /export fpage for a Fournal page file',
+ '                   for plain text, /export fpage for a Fournal page file,',
+'                   /export locked for one encrypted with its own password',
  '  /upload          Put the text of a .txt or .fpage file in at the cursor',
  '  /image           Add a picture. Ctrl+V pastes one and a dropped file works too.',
  '                   It is shrunk to 320x200 and 4 KB at most. BACKSPACE after',
@@ -8049,6 +8109,7 @@ async function runCmd(v){
     return show(reflow(installSteps(), screenCols()-1));
   }
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
+  if (c==='EXPORT' && LOCKED_RE.test(a.trim().toLowerCase())) return lockedOut();
   if (c==='EXPORT') {
     const items=(await loadItems()).reverse(), all=[...items.filter(([k])=>!inShorts(k)), ...items.filter(([k])=>isScratch(k))];
     if (!all.length) return show(['Nothing to export yet.']);
@@ -8491,7 +8552,8 @@ const Menu=(()=>{
         {t:'PDF', act:plug('export','pdf')},
         {t:'PDF, dark', act:plug('export','pdf dark')},
         {t:'Plain text (.txt)', act:plug('export','txt')},
-        {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)}]},
+        {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)},
+        {t:'Encrypted (.'+FPAGE+')…', act:plug('export','locked')}]},
       {t:'Upload into page…', doc:1, act:plug('upload')},
       {t:'Print…', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
       {t:'Share and collaborate…', doc:1, act:()=>sharePop()},
@@ -9458,7 +9520,8 @@ const Home=(()=>{
           {t:'No folder', on:()=>!inF, dis:!inF, act:()=>movePage(k, null, dir)}, {t:'New folder…', act:()=>newFolder(dir, k)}]},
         {t:'Duplicate', dis:!has, act:()=>duplicate(k, t, dir)}); }
     I.push('-',
-      {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}]},
+      {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')…', act:()=>withPage(k, lockedOut)}]},
+      ...(x ? [{t:'Download encrypted…', dis:!has, act:()=>withPage(k, lockedOut)}] : []),
       {t:'Print…', dis:!has, act:()=>withPage(k, ()=>printPage(k))},
       {t:'Share and collaborate…', dis:!has, act:()=>withPage(k, ()=>sharePop())},
       {t:'History', dis:!has, act:()=>withPage(k, ()=>{ openCmd(); return run('HISTORY'); })},
@@ -11728,7 +11791,8 @@ const Side=(()=>{
       I.push({t:'Rename…', k:'F2', dis:lk, act:()=>renamePage(k)},
         {t:'Move to folder', sub:[...fs.map(f=>({t:f.name, on:()=>inF===f.id, dis:inF===f.id, act:()=>moveTo(k, f.id)})), ...(fs.length?['-']:[]),
           {t:'No folder', on:()=>!inF, dis:!inF, act:()=>moveTo(k, null)}, {t:'New folder…', act:()=>newFolder(k)}]},
-        {t:'Duplicate', dis:!has, act:async()=>{ await Home.duplicate(k, t, false); items=null; reload(); }}); }
+        {t:'Duplicate', dis:!has, act:async()=>{ await Home.duplicate(k, t, false); items=null; reload(); }},
+        {t:'Download encrypted…', dis:!has, act:async()=>{ if (k!==cur) await go(k); lockedOut(); }}); }
     I.push('-',
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
       {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)});
@@ -11878,6 +11942,7 @@ const Side=(()=>{
       '-',
       {t:'Rename…', dis:Locks.has(k), act:async()=>{ if (k!==cur) await go(k); xRename(); }},
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
+      {t:'Download encrypted…', act:async()=>{ if (k!==cur) await go(k); lockedOut(); }},
       {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f && shut.has(f)) toggleFolder(f, true); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}],
       x, y, matchMedia('(pointer:coarse)').matches ? Scratch.name(k, k===cur ? ta.value : '') : '', keys);
   }
