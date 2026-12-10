@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Fournal">
 <link rel="preload" href="fonts/JetBrainsMonoNL-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* the look (THEME) before anything is drawn: MODERN unless DOS was chosen */ try{ if (localStorage.getItem('fournal:theme')!=='DOS') document.documentElement.classList.add('modern'); }catch(e){ document.documentElement.classList.add('modern'); }</script>
+<script>/* the look (THEME) before anything is drawn: MODERN unless DOS was chosen; light or dark as picked, else as the computer is set */ try{ if (localStorage.getItem('fournal:theme')!=='DOS') { document.documentElement.classList.add('modern'); const m=localStorage.getItem('fournal:mode'); if (m==='LIGHT' || (m!=='DARK' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.classList.add('light'); } }catch(e){ document.documentElement.classList.add('modern'); }</script>
 <script>/* a shared page's link: keep the login screen hidden while the page opens */ if (/^#p\//.test(location.hash)) document.documentElement.classList.add('opening');</script>
 <style>
 html.opening #boot{visibility:hidden}
@@ -602,6 +602,16 @@ html.xsize,html.xsize *{cursor:col-resize!important;user-select:none!important}
    Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
 #home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
 #home[hidden]{display:none} #home:focus{outline:none}
+/* LIGHT / DARK switch: a round sun (or moon) button at the bottom right of the home
+   screen, THEME MODERN only. Its colours come from the dark ones, like everything else. */
+#lmb{display:none}
+html.modern.homeon:not(.brdon) #lmb{display:flex;align-items:center;justify-content:center;position:absolute;right:max(14px,2.5vw);bottom:calc(var(--hbot,2em) + .9em);z-index:41;font-size:var(--fs);width:2.3em;height:2.3em;padding:0;margin:0;border-radius:50%;border:1px solid #4b4f52;background:#313335;color:#a9adb0;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;transition:color .15s,border-color .15s}
+html.modern.homeon #home .hfoot{padding-left:3.4em;padding-right:3.4em} /* the footer line keeps clear of the switch */
+#lmb svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){html.modern #lmb:hover{color:var(--fn);border-color:var(--fn)}}
+html.modern #lmb:focus-visible{outline:2px solid var(--num);outline-offset:2px}
+html.modern.light body{background:#f5f2ea}
+html.modern.light .chip,html.modern.light #mir .tag:not(.cur){color:#262a30}
 html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who,html.homeon #stb,html.homeon #lkb,html.homeon #shb,html.homeon #shp{display:none!important}
 /* the greeting at the top right of the home screen; the name in the accent */
 #hi{display:none} html.homeon #hi{display:inline;margin-left:auto;min-width:0;text-overflow:ellipsis}
@@ -1311,6 +1321,7 @@ html:not(.modern) #home .hr{border-radius:0}
   <div id="hist" tabindex="-1" hidden><div id="hleft"><div id="hhead"></div><div id="hview"><div id="htext"></div></div><div id="hmore" hidden></div></div><div id="hpanel"><div id="htabs"><span data-tab="all">ALL HISTORY</span><span data-tab="labels">LABELS</span></div><div id="hlist"></div></div></div>
   <div id="htip" hidden></div>
   <div id="home" tabindex="-1" hidden></div>
+  <button id="lmb" type="button"></button>
   <div id="brd" tabindex="-1" hidden></div>
   <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Find in all pages (FIND)" aria-label="Find in all pages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="gkey">ESC=LOG IN</span><span class="tap">[ ESC ]</span></span></div>
@@ -1372,13 +1383,133 @@ function applyTheme(t, keep){
   if (keep) try{ localStorage.setItem('fournal:theme', t); }catch(e){}
   let c='GREY'; try{ c=localStorage.getItem('fournal:color')||'GREY'; }catch(e){}
   applyColor(c);
-  const m=document.querySelector('meta[name=theme-color]'); if (m) m.content = t==='MODERN' ? '#2b2b2b' : '#000000';
-  if (typeof picKey!=='undefined') { picKey=''; try{ picFit(); repaint(); }catch(e){} }
+  try{ Light.sync(); }catch(e){}
   try{ Side.sync(); }catch(e){}
 }
 const themeNow=()=>{ try{ return localStorage.getItem('fournal:theme')==='DOS'?'DOS':'MODERN'; }catch(e){ return 'MODERN'; } }; /* MODERN unless DOS was chosen */
+/* LIGHT and DARK (THEME MODERN only). The dark look stays the one written in the
+   CSS; light is made from it by turning every colour's lightness around (OKLCH:
+   dark background -> soft paper, light ink -> dark ink, the same hues), then a few
+   colours are picked by hand (LIGHT_PICK). Nothing is written twice, so a colour
+   added later turns light by itself. Until LIGHT or DARK is picked it follows the
+   computer's own light/dark setting (ls fournal:mode: LIGHT, DARK or none). */
+const Light=(()=>{
+  const LIGHT_PICK={ /* dark colour -> its light partner, by hand */
+    '#2b2b2b':'#f5f2ea', /* the page: warm paper, not white */
+    '#a9b7c6':'#3b4552', /* the ink */
+    '#808080':'#8a8577', '#3c3f41':'#ebe6da', '#313335':'#eee9de', '#323232':'#e0dacb', '#4b4f52':'#d6cfbf',
+    '#1e1f22':'#fbf9f4', '#2b2d30':'#fbf9f4', '#000':'#f5f2ea', '#000000':'#f5f2ea',
+    '#6897bb':'#2f6496', '#6a8759':'#3f7a2c', '#ffc66d':'#9a6a10', '#9876aa':'#7c4f96', '#cc7832':'#c06a26',
+    '#214283':'#c5d8ef', '#ffffff':'#26292e', '#fff':'#26292e'};
+  const css=[], q=v=>v==null?'':v; let on=false, osq=null;
+  const hex=h=>{ h=h.slice(1); if (h.length<6) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h.slice(0,6),16); return [n>>16&255,n>>8&255,n&255,h.length>6?parseInt(h.slice(6,8),16)/255:1]; };
+  const lin=c=>(c/=255)<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4), unlin=c=>Math.round(255*Math.min(1,Math.max(0,c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055)));
+  const toLab=(r,g,b)=>{ r=lin(r); g=lin(g); b=lin(b);
+    const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b), m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b), s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+    return [.2104542553*l+.793617785*m-.0040720468*s, 1.9779984951*l-2.428592205*m+.4505937099*s, .0259040371*l+.7827717662*m-.808675766*s]; };
+  const toRgb=(L,a,b)=>{ const l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, s=(L-.0894841775*a-1.291485548*b)**3;
+    return [unlin(4.0767416621*l-3.3077115913*m+.2309699292*s), unlin(-1.2684380046*l+2.6097574011*m-.3413193965*s), unlin(-.0041960863*l-.7034186147*m+1.707614701*s)]; };
+  const flipL=L=>L<=.30 ? .955+(.30-L)*.12 : L<=.78 ? .955-(L-.30)*1.2 : Math.max(.22,.379-(L-.78)*.7);
+  function turn(r,g,b,a){
+    let [L,A,B]=toLab(r,g,b); const C=Math.hypot(A,B), h=Math.atan2(B,A);
+    if (a<1 && L<.05) return [0,0,0,a*.35]; /* shadows stay shadows, only softer */
+    let L2=flipL(L), C2=C*(L2<.6?1.15:.8);
+    let A2=C2*Math.cos(h), B2=C2*Math.sin(h);
+    if (C<.02) { A2+= .004; B2+=.012*(L2>.75?1:.4); } /* greys lean a little warm, like paper */
+    let rgb=toRgb(L2,A2,B2); for (let i=0;i<6;i++){ const back=toRgb(L2,A2,B2), ok=back.every((v,j)=>v>0&&v<255)||C2<.01; rgb=back; if (ok) break; A2*=.85; B2*=.85; C2*=.85; }
+    return [...rgb, a];
+  }
+  const out=c=>c[3]>=1 ? '#'+c.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('') : 'rgba('+c.slice(0,3).join(',')+','+(+c[3].toFixed(3))+')';
+  const memo=new Map();
+  function color(t){
+    const k=t.toLowerCase().replace(/\s+/g,''); if (memo.has(k)) return memo.get(k);
+    let r; if (LIGHT_PICK[k]) r=LIGHT_PICK[k];
+    else if (k[0]==='#') r=out(turn(...hex(k)));
+    else { const n=k.match(/[\d.]+%?/g).map(parseFloat); r=out(turn(n[0],n[1],n[2],n[3]==null?1:n[3])); }
+    memo.set(k,r); return r;
+  }
+  const RX=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
+  const value=v=>v.replace(RX, m=>m==='white'?color('#fff'):m==='black'?color('#000'):color(m));
+  function walk(rules){
+    for (const r of rules){
+      if (r.cssRules && !r.style) { walk(r.cssRules); continue; }
+      if (!r.style || /\.light\b/.test(r.selectorText||'')) continue; /* rules written for light stay as written */
+      if (r.cssRules) walk(r.cssRules);
+      for (let i=0;i<r.style.length;i++){
+        const p=r.style[i], v=r.style.getPropertyValue(p);
+        if (p==='color-scheme') { if (/dark/.test(v)) css.push([r.style,p,v,r.style.getPropertyPriority(p),'light']); continue; }
+        if (!/#[0-9a-f]{3}|rgb|white|black/i.test(v) || /url\(/.test(v)) continue;
+        const n=value(v); if (n!==v) css.push([r.style,p,v,r.style.getPropertyPriority(p),n]);
+      }
+    }
+  }
+  /* colours that scripts put straight on elements (label chips, author colours, charts):
+     turned the same way while light is on, and given back when it is off */
+  const ATTRS=['fill','stroke','stop-color'], CPROPS=/color|background|border|fill|stroke|shadow|outline/;
+  let mo=null;
+  const wrote=new WeakMap(); /* what was written, as the browser reads it back */
+  function put(el, keep){
+    el.setAttribute('data-dk', JSON.stringify(keep)); const w={};
+    for (const p in keep){ el.style.setProperty(p, value(keep[p]), el.style.getPropertyPriority(p)); w[p]=el.style.getPropertyValue(p); }
+    wrote.set(el, w);
+  }
+  function fix(el){
+    if (!el.getAttribute) return;
+    const st=el.getAttribute('style');
+    if (st && /#[0-9a-f]{3}|rgb/i.test(st) && !el.hasAttribute('data-dk') && !(el.classList && (el.classList.contains('chip')||el.classList.contains('tag')))){ /* label chips keep their soft colours, with dark letters */
+      const keep={};
+      for (let i=0;i<el.style.length;i++){ const p=el.style[i]; if (!CPROPS.test(p)) continue; const v=el.style.getPropertyValue(p); if (!/#[0-9a-f]{3}|rgb/i.test(v)) continue; keep[p]=v; }
+      if (Object.keys(keep).length) put(el, keep);
+    }
+    for (const a of ATTRS){ const v=el.getAttribute(a); if (v && /^#[0-9a-f]{3}|^rgb/i.test(v) && !el.hasAttribute('data-dk-'+a)) { el.setAttribute('data-dk-'+a, v); el.setAttribute(a, value(v)); } }
+  }
+  const fixAll=root=>{ if (root.nodeType!==1) return; fix(root); for (const e of root.querySelectorAll('[style],[fill],[stroke],[stop-color]')) fix(e); };
+  function watch(l){
+    if (l && !mo){
+      mo=new MutationObserver(rs=>{ for (const r of rs){
+        if (r.type==='childList') { for (const n of r.addedNodes) fixAll(n); }
+        else if (r.attributeName==='style' && r.target.hasAttribute('data-dk')) { /* a script set a colour again: take the new one */
+          const el=r.target, keep=JSON.parse(el.getAttribute('data-dk')), w=wrote.get(el)||{}; let ch=false;
+          for (const p in keep){ const v=el.style.getPropertyValue(p); if (v && v!==w[p] && /#[0-9a-f]{3}|rgb/i.test(v)) { keep[p]=v; ch=true; } }
+          if (ch) put(el, keep);
+        } else if (r.attributeName==='style' || ATTRS.includes(r.attributeName)) { if (r.attributeName!=='style') r.target.removeAttribute('data-dk-'+r.attributeName); fix(r.target); }
+      } });
+      mo.observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['style',...ATTRS]});
+      fixAll(document.body);
+    } else if (!l && mo){
+      mo.disconnect(); mo=null;
+      for (const el of document.querySelectorAll('[data-dk]')){ const keep=JSON.parse(el.getAttribute('data-dk')); el.removeAttribute('data-dk'); for (const p in keep) el.style.setProperty(p, keep[p]); }
+      for (const a of ATTRS) for (const el of document.querySelectorAll('[data-dk-'+a+']')){ el.setAttribute(a, el.getAttribute('data-dk-'+a)); el.removeAttribute('data-dk-'+a); }
+    }
+  }
+  let found=false;
+  const find=()=>{ if (found) return; found=true; for (const sh of document.styleSheets){ try{ walk(sh.cssRules); }catch(e){} } };
+  const pref=()=>{ try{ const m=localStorage.getItem('fournal:mode'); return m==='LIGHT'||m==='DARK'?m:'AUTO'; }catch(e){ return 'AUTO'; } };
+  const os=()=>{ try{ return matchMedia('(prefers-color-scheme: light)').matches; }catch(e){ return false; } };
+  const want=()=>{ const p=pref(); return p==='LIGHT' || (p==='AUTO' && os()); };
+  function sync(){
+    const l=isModern() && want(), html=document.documentElement;
+    html.classList.toggle('light', l);
+    if (l!==on){ find(); on=l; for (const [st,p,v,pr,n] of css) st.setProperty(p, l?n:v, pr); }
+    if (document.body) watch(l);
+    applyColor((()=>{ try{ return localStorage.getItem('fournal:color')||'GREY'; }catch(e){ return 'GREY'; } })(), true);
+    const m=document.querySelector('meta[name=theme-color]'); if (m) m.content = !isModern() ? '#000000' : l ? '#f5f2ea' : '#2b2b2b';
+    const b=document.getElementById('lmb'); if (b){ b.innerHTML=l?MOON:SUN; const t=l?'Switch to dark mode':'Switch to light mode'; b.title=t; b.setAttribute('aria-label',t); }
+    if (typeof picKey!=='undefined') { picKey=''; try{ picFit(); repaint(); }catch(e){} }
+  }
+  function set(m){ /* m: LIGHT, DARK or AUTO; kept on this device only, as each computer has its own setting */
+    try{ if (m==='AUTO') localStorage.removeItem('fournal:mode'); else localStorage.setItem('fournal:mode', m); }catch(e){}
+    sync();
+  }
+  const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+  const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 0 1 9.4 4a8.3 8.3 0 1 0 10.6 10.6z"/></svg>';
+  document.getElementById('lmb').addEventListener('click', e=>{ e.preventDefault(); const f=()=>{ if (!isModern()) applyTheme('MODERN', true); set(on?'DARK':'LIGHT'); }; f(); try{ status(on?'Light mode. The moon switches back.':'Dark mode. The sun switches to light.'); }catch(x){} });
+  try{ osq=matchMedia('(prefers-color-scheme: light)'); osq.addEventListener('change', ()=>{ if (pref()==='AUTO') sync(); }); }catch(e){}
+  return {sync, set, pref, on:()=>on, flip:()=>{ if (!isModern()) applyTheme('MODERN', true); set(on?'DARK':'LIGHT'); }, color, SUN, MOON};
+})();
+const MODERN_LIGHT={fg:'#3b4552',hi:'#c06a26',dim:'#8a8577',glow:'0px'};
 function applyColor(n){
-  const c=isModern() ? MODERN : COLORS[n]||COLORS.GREY, st=document.documentElement.style;
+  const c=isModern() ? (document.documentElement.classList.contains('light') ? MODERN_LIGHT : MODERN) : COLORS[n]||COLORS.GREY, st=document.documentElement.style;
   st.setProperty('--fg',c.fg); st.setProperty('--hi',c.hi); st.setProperty('--dim',c.dim); st.setProperty('--glow',c.glow);
   try{ localStorage.setItem('fournal:color', COLORS[n]?n:'GREY'); }catch(e){}
 }
@@ -2387,6 +2518,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [50,'light mode', ['THEME MODERN now comes light too: soft paper and dark ink, the same calm colours.','The sun at the bottom right of the home screen switches to light, the moon back to','dark. Until you pick, Fournal follows your computer\'s own light or dark setting.','Also THEME LIGHT, THEME DARK, THEME AUTO, View > Theme and MODE in CONFIG.'], '2026-12-10'],
  [49,'sign in with Google', ['Type GOOGLE at the first screen (or tap it) to sign up or log in with your Google','account. Your journal is still locked with a journal password that only you know:','Google never sees it, and it is asked once on each device. Already have an account','with the same email? It is the same journal, and its password is the one you have.'], '2026-12-10'],
  [48,'task boards', ['On the home screen, Boards (above the time capsule) makes boards for projects: lists','side by side (To do, Doing, Done or your own), cards you drag along, and on each card','people, labels, a priority flag, start and due dates with a reminder, checklists, points','a message thread (@name tells someone, Reply answers), and attachments: pictures,','documents and code snippets, made smaller and encrypted. Board menu > How you look','picks your letters, colour or picture. Filter, or switch to Table or Calendar. Invite','people with a link. Reminders and finished tasks arrive in your inbox.','BOARDS or BOARD NEW Launch from the command line.'], '2026-12-10'],
  [47,'time capsule and an inbox', ['Under your journal on the home screen, Time capsule writes a letter to future me:','a subject, your words and pictures, and when it arrives (tomorrow, a week, a month,','a year, years, or any day on the calendar). Let yourself see it while it waits, in','Future me, or keep it a sealed surprise. /futureme 1y Dear me... sends one from any','page. On its day it lands in the inbox, the envelope at the top right of home, with','a red number when something is new.'], '2026-12-10'],
@@ -7269,6 +7401,8 @@ const HELP=['FOURNAL HELP','',
  '  COPY             Copy this entry to the clipboard',
  '  THEME DOS        The old text screen (THEME MODERN, the default, brings back',
  '                   the calm code-editor look)',
+ '  THEME LIGHT      Soft paper and dark ink (THEME DARK for charcoal, THEME AUTO',
+ '                   to follow your computer, as it does until you pick)',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
@@ -7689,6 +7823,8 @@ const onOff = v => v==='ON'||v==='OFF' ? v : null;
 const CFG_ITEMS=[
  {k:'THEME', d:'Look', vals:'MODERN (a calm code-editor look) or DOS (the text screen)',
   now:themeNow, ok:v=>THEMES.includes(v)?v:v==='CLASSIC'||v==='RETRO'?'DOS':v==='EDITOR'||v==='SLEEK'?'MODERN':null, set:v=>applyTheme(v, true)},
+ {k:'MODE', d:'Light or dark, in THEME MODERN', vals:'AUTO (as your computer is set), LIGHT or DARK',
+  now:()=>Light.pref(), ok:v=>v==='AUTO'||v==='LIGHT'||v==='DARK'?v:v==='DAY'?'LIGHT':v==='NIGHT'?'DARK':v==='OS'||v==='SYSTEM'?'AUTO':null, set:v=>Light.set(v)},
  {k:'COLOR', d:'Screen colour in THEME DOS', vals:'GREY GREEN BRIGHTGREEN AMBER WHITE CRT',
   now:()=>{ const c=localStorage.getItem('fournal:color'); return COLORS[c]?c:'GREY'; },
   ok:v=>COLORS[v]?v:CODES[v]||null, set:v=>{ applyColor(v); saveColor(v); }},
@@ -8274,7 +8410,13 @@ async function runCmd(v){
   }
   if (c==='THEME'){
     const v=a.toUpperCase(), it=CFG_ITEMS.find(x=>x.k==='THEME'), t=v ? it.ok(v) : null;
-    if (!t) return show(['Theme now: '+themeNow(),'', 'Usage: THEME DOS      the text screen (COLOR picks its colour)','       THEME MODERN   a calm code-editor look: charcoal, smooth type, soft colours']);
+    if (v==='LIGHT'||v==='DARK'||v==='AUTO') { if (!isModern()) it.set('MODERN'); Light.set(v); return closeCmd(); }
+    if (!t) return show(['Theme now: '+themeNow()+(isModern() ? ', '+(Light.on()?'light':'dark')+(Light.pref()==='AUTO'?' (as your computer is set)':'') : ''),'',
+      'Usage: THEME MODERN   a calm code-editor look: smooth type, soft colours',
+      '       THEME LIGHT    MODERN on soft paper',
+      '       THEME DARK     MODERN in charcoal',
+      '       THEME AUTO     light or dark, as your computer is set (until you pick)',
+      '       THEME DOS      the text screen (COLOR picks its colour)']);
     it.set(t); return closeCmd();
   }
   if (c==='LOCK'||c==='EXIT'||c==='QUIT') return lock('Journal locked.');
@@ -8415,7 +8557,9 @@ const Menu=(()=>{
         {t:'Smaller', act:size(-1)},
         {t:'Automatic', on:()=>!localStorage.getItem('fournal:size'), act:size('auto')}]},
       {t:'Theme', sub:[
-        {t:'Modern', on:()=>isModern(), act:cmd('THEME MODERN')},
+        {t:'Modern, light', on:()=>isModern()&&Light.on(), act:cmd('THEME LIGHT')},
+        {t:'Modern, dark', on:()=>isModern()&&!Light.on(), act:cmd('THEME DARK')},
+        {t:'As my computer is set', on:()=>isModern()&&Light.pref()==='AUTO', act:cmd('THEME AUTO')},
         {t:'DOS (no menu bar)', on:()=>!isModern(), act:cmd('THEME DOS')}]}]},
     {t:'Tools', items:[
       {t:'Word count', doc:1, act:()=>wordCount()},
