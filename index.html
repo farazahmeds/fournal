@@ -283,6 +283,14 @@ html.modern #mir .i{color:#9876aa}
 /* header: a quiet tab line */
 html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em;border-bottom:1px solid #323232}
 html.modern #day{color:var(--num)}
+html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #hi{display:none!important}
+#escb .gkey{display:none} html.guestview #escb .key{display:none!important} html.guestview #escb .gkey{display:inline} html.modern #escb .gkey{color:var(--dim)} @media (pointer:coarse){html.guestview #escb .gkey{display:none}}
+html.guestview #day{flex:1;display:flex;justify-content:space-between;gap:2ch;margin:0!important;min-width:0}
+html.guestview #day .gtt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+html.guestview #day .grd{flex:none;opacity:.6}
+html.modern.guestview #day .grd{color:var(--dim);opacity:1}
+html.guestview #day .gli{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (hover:hover){html.guestview #day .gli:hover{color:var(--mhi,inherit)}}
 html.modern #day .xk{color:var(--dim);opacity:1}
 @media (hover:hover){html.modern #day .xn:hover{color:var(--mhi);border-bottom-color:var(--mhi)}}
 html.modern #day input.xi{color:var(--num);background:#313335;border-radius:3px 3px 0 0;box-shadow:inset 0 -2px 0 var(--mhi)}
@@ -741,7 +749,7 @@ html:not(.modern) #home .hr{border-radius:0}
   <div id="htip" hidden></div>
   <div id="home" tabindex="-1" hidden></div>
   <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Find in all pages (FIND)" aria-label="Find in all pages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
-  <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="tap">[ ESC ]</span></span></div>
+  <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="gkey">ESC=LOG IN</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
@@ -1063,7 +1071,9 @@ const STAR_RX=/(^|\s)#star(?![\p{L}\p{N}_-])/iu;
 /* a top line like "#shared test" (a label followed by plain words) is the page's title, not a label */
 const hashLine = t => { t=t||''; const a=t.search(/\S/); if (a<0 || t[a]!=='#') return null; const s=t.lastIndexOf('\n',a)+1; if (s!==a) return null; let b=t.indexOf('\n',a); if (b<0) b=t.length; const l=t.slice(a,b);
   if (!/^#[\p{L}\p{N}_-]+ +\S/u.test(l) || !l.replace(/(^|[\s(])#[\p{L}\p{N}_-]+/gu,'').trim()) return null; return {a, b, title:l.slice(1).trim()}; };
-const titleOf = t => { const m=/^# +(.+)$/m.exec(t||''); if (m) return m[1].trim(); const h=hashLine(t); return h ? h.title : ''; };
+/* lines inside ``` code fences are code (a Python comment like '# --- SETTINGS ---'), never a title */
+const noCode = t => { t=t||''; if (t.indexOf('```')<0) return t; let inC=false; return t.split('\n').map(l=>{ if (/^\s*```/.test(l)) { inC=!inC; return ''; } return inC ? '' : l; }).join('\n'); };
+const titleOf = t => { t=noCode(t); const m=/^# +(.+)$/m.exec(t||''); if (m) return m[1].trim(); const h=hashLine(t); return h ? h.title : ''; };
 const noTitle = t => { const h=hashLine(t); return h ? t.slice(0,h.a)+t.slice(h.b) : (t||''); };
 async function loadItems(){
   const m=new Map();
@@ -2244,6 +2254,8 @@ function showDay(){
   if (!cur) return; try { shareBtn(); lockBtn(); starBtn(); } catch(e){}
   try { Code.sync(); } catch(e){}
   try { Side.sync(); } catch(e){}
+  const gv=guestView(); document.documentElement.classList.toggle('guestview', gv);
+  if (gv) { guestHead(); return; }
   if (isShared(cur)) { $('day').textContent=Share.L && Share.L.k===cur ? Share.head() : 'SHARED'; return; }
   if (isScratch(cur)) { xHead(); return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
@@ -2251,6 +2263,17 @@ function showDay(){
   $('day').textContent = ds + (cur===today() ? '  '+hm(Date.now()) : '');
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
+/* someone with a PUBLIC link and no login: only the page. No menus, no share or lock buttons, just its title and a way to log in */
+function guestView(){ return !!cur && isShared(cur) && !!Share.L && Share.L.k===cur && !!Share.L.guest; }
+function guestHead(){
+  const d=$('day'), t=Share.title(Share.L), b=d.querySelector('.gtt');
+  if (b && d.dataset.g==='1') { if (b.textContent!==t) b.textContent=t; return; }
+  d.dataset.g='1'; d.innerHTML='<span class="gtt"></span><span class="grd">Read only<span class="gsep"> · </span><span class="gli" role="button" tabindex="0" title="Log in to Fournal (ESC)">Log in</span></span>';
+  d.querySelector('.gtt').textContent=t;
+  const l=d.querySelector('.gli'); l.addEventListener('mousedown', e=>e.preventDefault());
+  l.addEventListener('click', ()=>Share.guestExit());
+  l.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); Share.guestExit(); } });
+}
 /* a scratch page shows its name top right; click (or tap) it to rename the page */
 function xHead(){
   const d=$('day'); if (d.querySelector('input.xi')) return;
@@ -4837,13 +4860,15 @@ const Share={
   me(){ try { if (typeof authorId==='function') { const b=authorId(); if (b) return String(b); } } catch(e){} return this.bid || 'me'; },
   color(b){ try { if (typeof authorColor==='function') return authorColor(b); } catch(e){} return chipColor(String(b||'')); },
   metaOf(k, text){ return {kind:isScratch(k)?'scratch':'day', day:isScratch(k)?'':kDay(k), time:'', title:isScratch(k) ? Scratch.name(k, text) : titleOf(text)}; },
-  title(L){ const m=(L&&L.meta)||{}; const t=(m.kind==='scratch' && CodeLex.ofName(m.title) ? '' : titleOf(L && L.k===cur ? ta.value : '')) || m.title; /* a code page (a.py) keeps its file name: its first line is code, not a title */
-    if (m.kind==='scratch' || m.kind==='short') return t || 'Shared page'; /* a short, shared before shorts became scratch pages */
+  title(L){ const m=(L&&L.meta)||{};
+    if (m.kind==='scratch' || m.kind==='short') return m.title || 'Shared page'; /* a scratch page keeps its own name: what is written on it never names it (Faraz's rule) */
+    const t=titleOf(L && L.k===cur ? ta.value : '') || m.title;
     const d=m.day ? sharedWhen(L.k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase() : '';
     return d || t || 'Shared page'; },
   head(){ const L=this.L; return 'SHARED  '+this.title(L); },
   tag(){ const L=this.L; if (!L || L.k!==cur) return ''; const who=[...L.people.values()].filter(x=>x.n).map(x=>x.n.split('@')[0].toUpperCase());
-    return '  │  '+(L.ro ? 'SHARED, READ ONLY'+(L.guest?'  │  ESC: LOG IN':'') : 'SHARED'+(L.own?' '+L.mode.toUpperCase():'')+(who.length ? ': WITH '+who.join(', ') : '')); },
+    if (L.guest) return ''; /* the header already says Read only and Log in */
+    return '  │  '+(L.ro ? 'SHARED, READ ONLY' : 'SHARED'+(L.own?' '+L.mode.toUpperCase():'')+(who.length ? ': WITH '+who.join(', ') : '')); },
 
   /* ---- after unlock: who am I, what do I share, what was shared with me ---- */
   async start(){
@@ -5185,7 +5210,7 @@ const Share={
   },
   async guestExit(){
     const L=this.L, p=L ? {id:L.id, raw:L.raw} : null;
-    await this.leaving(null); this.pending=p; cur=null; ta.value=''; mir.textContent=''; out.hidden=true; cl.hidden=true; st.hidden=false;
+    await this.leaving(null); document.documentElement.classList.remove('guestview'); const d=$('day'); delete d.dataset.g; d.textContent=''; this.pending=p; cur=null; ta.value=''; mir.textContent=''; out.hidden=true; cl.hidden=true; st.hidden=false;
     ed.hidden=true; boot.hidden=false; greet(); line('Log in and the shared page opens again.','dim'); ki.focus();
   },
   /* a page was locked or unlocked: its edit link learns it now, so people on it can or cannot type */
