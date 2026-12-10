@@ -142,7 +142,9 @@ In both modes every keystroke is cached in the browser first. If you have logged
 2. Open **SQL Editor**, paste in [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
 3. Open **Project Settings > API** (or **API Keys**) and copy the Project URL and the publishable (anon) key into `config.js`.
 4. For `SHARE` (one page by link, and writing together): also run [`supabase/share.sql`](supabase/share.sql). The shared copy is encrypted with a key that lives only in the link's `#` part, so the database cannot read it. Live updates use Supabase Realtime broadcast (on by default).
-5. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
+5. For `BOARDS` (task boards, alone or shared): also run [`supabase/boards.sql`](supabase/boards.sql). Every list, card and comment is encrypted with the board's own key, which travels only in the invite link's `#` part and, for each person on the board, sealed with their own journal key. The database sees who is on which board and, for cards with a reminder, the due time. Without it, boards stay on the device and go up once it is run.
+6. For board emails (reminders, finished tasks, new tasks and @mentions): make a [Resend](https://resend.com) account, verify your domain there, put its API key in the Supabase vault (`select vault.create_secret('re_...', 'resend_key');`, never in the repo), then run [`supabase/boards-email.sql`](supabase/boards-email.sql). It turns on pg_cron and pg_net and sends a batch every minute. Emails carry no task text unless a board's owner turns on "Task names in emails".
+7. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
 
 The Supabase client is kept in `vendor/supabase.js` (supabase-js 2.119.2, MIT, see `vendor/SUPABASE-LICENSE`) and only loads in cloud mode.
 
