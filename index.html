@@ -288,6 +288,8 @@ html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb
 html.guestview #day{flex:1;display:flex;justify-content:space-between;gap:2ch;margin:0!important;min-width:0}
 html.guestview #day .gtt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 html.guestview #day .grd{flex:none;opacity:.6}
+html.guestburn #escb{display:none!important}
+@media (max-width:520px){html.guestburn #day .gbw{display:none}}
 html.modern.guestview #day .grd{color:var(--dim);opacity:1}
 html.guestview #day .gli{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media (hover:hover){html.guestview #day .gli:hover{color:var(--mhi,inherit)}}
@@ -493,6 +495,10 @@ html.modern #shp .seg span{padding:.18em 1.1ch;cursor:default;color:#c8c8c8;whit
 html.modern #shp .seg span+span{border-left:1px solid #4b4f52}
 html.modern #shp .seg span.on{background:#4b4f52;color:#fff}
 @media (hover:hover){html.modern #shp .seg span:hover{background:var(--mhi);color:var(--mhi-ink)}}
+html.modern #shp .sck{display:flex;flex-wrap:wrap;align-items:center;gap:.2em 1ch;margin-top:.7em;cursor:default;user-select:none;-webkit-user-select:none}
+html.modern #shp .sck input{margin:0;accent-color:#6897bb;width:1em;height:1em}
+html.modern #shp .sck>span:nth-child(2){white-space:nowrap;color:#d0d0d0}
+html.modern #shp .sck .dim{margin-left:.3ch;min-width:0}
 html.modern #shp .lst .pr{display:flex;align-items:center;gap:1.2ch;padding:.22em 0}
 html.modern #shp .lst .av{flex:none;display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--av,#6f737a);color:#1b1b1b;font-weight:700;font-size:.85em}
 html.modern #shp .lst .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d6d6d6}
@@ -1725,6 +1731,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [46,'burn after reading', ['A PUBLIC link can now work just once: tick Burn after reading under the link in','the Share panel (or type SHARE ONCE). The first person to open it can read the','page while their tab stays open; then the link is gone for everyone, reloads too.','Opening it yourself while logged in does not use it up. Your page stays as it is.']],
  [45,'code blocks in colour', ['Paste code into any page and it becomes a code block, in colour, with its','language guessed (70 languages). Its name at the top right changes it; the bar','there copies the code, folds the block to one line, and moves it (drag ⠿). Under','⋯: raw text, download, line numbers. /code starts one. Name a scratch page like','a file, a.py or notes.sql, and the whole page is code. Shared links show it too.']],
  [44,'scratch side panel, tabs and stars', ['On a scratch page, a thin strip runs down the left edge. Scratch opens your','scratch folders as a tree beside the text (drag its edge to size it; click Scratch','again to fold it away): click a page to open it, drag pages into folders, and','right-click to rename, move, star, lock or delete. Starred, at the bottom, lists the','pages you starred with the star left of the L box. Tabs across the top keep the','scratch pages you have open: x closes one, right-click closes others or the rest.']],
  [43,'locked pages', ['Click the L box at the top, left of the date or the scratch name, to lock the page:','a line goes through it, and nothing can be typed, pasted, restored, renamed or','deleted until you click it again. Links that let people edit the page show it','read only (view links still work). Also LOCKDOC and UNLOCKDOC, /lockdoc, File >','Lock page, or right-click a page on the home screen or in DIR.']],
@@ -2254,7 +2261,7 @@ function showDay(){
   if (!cur) return; try { shareBtn(); lockBtn(); starBtn(); } catch(e){}
   try { Code.sync(); } catch(e){}
   try { Side.sync(); } catch(e){}
-  const gv=guestView(); document.documentElement.classList.toggle('guestview', gv);
+  const gv=guestView(); document.documentElement.classList.toggle('guestview', gv); document.documentElement.classList.toggle('guestburn', gv && !!Share.L.burn);
   if (gv) { guestHead(); return; }
   if (isShared(cur)) { $('day').textContent=Share.L && Share.L.k===cur ? Share.head() : 'SHARED'; return; }
   if (isScratch(cur)) { xHead(); return; }
@@ -2268,6 +2275,7 @@ function guestView(){ return !!cur && isShared(cur) && !!Share.L && Share.L.k===
 function guestHead(){
   const d=$('day'), t=Share.title(Share.L), b=d.querySelector('.gtt');
   if (b && d.dataset.g==='1') { if (b.textContent!==t) b.textContent=t; return; }
+  if (Share.L.burn) { d.dataset.g='1'; d.innerHTML='<span class="gtt"></span><span class="grd" title="This was a one-time link: it is gone now, so nobody else can open it. The page stays here until you close or reload this tab.">Read once<span class="gbw"><span class="gsep"> · </span>gone when you close this</span></span>'; d.querySelector('.gtt').textContent=t; return; }
   d.dataset.g='1'; d.innerHTML='<span class="gtt"></span><span class="grd">Read only<span class="gsep"> · </span><span class="gli" role="button" tabindex="0" title="Log in to Fournal (ESC)">Log in</span></span>';
   d.querySelector('.gtt').textContent=t;
   const l=d.querySelector('.gli'); l.addEventListener('mousedown', e=>e.preventDefault());
@@ -4888,11 +4896,12 @@ const Share={
   async loadMine(){
     this.mine=new Map(); if (!online || localMode || !sb) return;
     try {
-      let {data,error}=await sb.from('shares').select('id,mode,okey,ver,expires_at');
+      let {data,error}=await sb.from('shares').select('id,mode,okey,ver,expires_at,burn'); this.noBurn=false;
+      if (error && /burn/.test(error.message||'')) { this.noBurn=true; ({data,error}=await sb.from('shares').select('id,mode,okey,ver,expires_at')); }
       if (error && /expires_at/.test(error.message||'')) { this.noExp=true; ({data,error}=await sb.from('shares').select('id,mode,okey,ver')); }
       if (error) { if (noTable(error)) this.db=false; return; }
       this.db=true;
-      for (const r of data||[]) { try { const o=JSON.parse(await dec(r.okey)); if (o && o.k && o.raw) this.mine.set(o.k, {id:r.id, raw:o.raw, mode:r.mode, exp:r.expires_at ? Date.parse(r.expires_at) : 0}); } catch(e){} }
+      for (const r of data||[]) { try { const o=JSON.parse(await dec(r.okey)); if (o && o.k && o.raw) this.mine.set(o.k, {id:r.id, raw:o.raw, mode:r.mode, exp:r.expires_at ? Date.parse(r.expires_at) : 0, burn:!!r.burn}); } catch(e){} }
       this.loaded=true;
     } catch(e){}
     try { shareBtn(); } catch(e){}
@@ -4952,7 +4961,7 @@ const Share={
     if (this.L && this.L.k===k) return;
     if (isShared(k)) {
       const L=this.next; this.next=null; if (!L || 'p'+L.id!==k) return;
-      this.L=L; L.k=k; L.prev=ta.value; ta.readOnly=L.ro; this.listen(L); showDay(); status(L.ro ? 'READING' : 'OPENED'); return;
+      this.L=L; L.k=k; L.prev=ta.value; ta.readOnly=L.ro; if (!L.burn) this.listen(L); showDay(); status(L.burn ? 'ONE-TIME LINK: KEEP THIS TAB OPEN' : L.ro ? 'READING' : 'OPENED'); return;
     }
     const s=this.mine.get(k); if (!s || !online || localMode) return;
     let key; try { key=await this.keyOf(s.raw); } catch(e){ return; }
@@ -5051,7 +5060,7 @@ const Share={
   gone(L, why){
     if (L!==this.L) return;
     this.quiet(L); this.L=null; ta.readOnly=false; this.faces();
-    if (L.own) { this.mine.delete(L.k); ls.set('shb:'+L.id, null); if (L.k===cur) { lockApply(); status('NO LONGER SHARED'); } return; }
+    if (L.own) { const b=(this.mine.get(L.k)||{}).burn; this.mine.delete(L.k); ls.set('shb:'+L.id, null); if (L.k===cur) { lockApply(); status(b ? 'THE ONE-TIME LINK WAS OPENED: NO LONGER SHARED' : 'NO LONGER SHARED'); } try { shareBtn(); } catch(e){} return; }
     if (L.k===cur) { ta.readOnly=true; status(why==='out' ? 'THE OWNER REMOVED YOU FROM THIS PAGE' : 'THIS LINK WAS TURNED OFF OR EXPIRED'); }
     if (L.mode==='colab' || why==='out') this.forget(L.id);
   },
@@ -5149,23 +5158,24 @@ const Share={
   },
 
   /* ---- opening a link ---- */
-  async openLink(id, raw){
+  async openLink(id, raw, got){
     if (!sb) { show(['Shared pages open in the online Fournal only.']); return 'no'; }
     let key; try { key=await this.keyOf(raw); } catch(e){ showW(['This link is broken: part of it is missing. Ask for it again.']); return 'no'; }
-    const {data:r,error}=await sb.rpc('share_open', {p_id:id});
+    /* a one-time link dies on this call, so it is made once (guest() hands over its answer) */
+    const {data:r,error}=got ? {data:got, error:null} : await sb.rpc('share_open', {p_id:id});
     if (error) { showW([noFn(error) ? 'This Fournal cannot open shared pages yet.' : isNet(error) ? 'No connection: a shared page needs one to open.' : 'Could not open the shared page: '+(error.message||'error')]); return 'no'; }
-    if (!r) { showW(['This shared page was turned off by its owner, its link expired, or the link is wrong.']); return 'no'; }
+    if (!r) { showW(['This link is gone: its owner turned it off, it expired, it was a one-time link someone already opened, or the link is wrong.']); return 'no'; }
     if (r.login) { if (!uid) return 'login'; showW(['This shared page needs an online Fournal account: an offline journal cannot open it.']); return 'no'; }
     if (r.out) { await this.forget(id); showW(['The owner of this page removed you from it, so it cannot be opened any more.']); return 'no'; }
     if (r.mine) { for (const [k,s] of this.mine) if (s.id===id) { closeCmd(); await openEntry(k); return 'ok'; } }
-    const L={id, raw, key, mode:r.mode, own:false, ver:r.ver, want:0, ready:true, names:{}, people:new Map(), ro:!canEdit(r.mode) || !uid, guest:!uid};
+    const L={id, raw, key, mode:r.mode, own:false, ver:r.ver, want:0, ready:true, names:{}, people:new Map(), ro:!canEdit(r.mode) || !uid || !!r.burned, guest:!uid, burn:!!r.burned};
     const d=await this.doc(L, r.body);
     if (!d) { showW(['The link does not open this page: it may be cut short. Ask for it again.']); return 'no'; }
     L.base=d; L.auth=d.auth.slice(); L.names=d.names; L.meta=d.meta; L.xo=d.xo; L.lk=d.lk; if (L.lk) L.ro=true;
     this.next=L; if (mode==='cmd') closeCmd();
     await openEntry('p'+id, {text:d.text, t:Date.parse(r.at)||Date.now()});
     this.noteLast('p'+id, d, d.names);
-    if (!L.guest) this.remember(L);
+    if (!L.guest && !L.burn) this.remember(L);
     return 'ok';
   },
   /* a collaborator's name, for the owner's list of people; encrypted with the page's key */
@@ -5202,13 +5212,14 @@ const Share={
   async guest(){
     if (!this.pending || !sb) return false;
     let r=null; try { ({data:r}=await sb.rpc('share_open', {p_id:this.pending.id})); } catch(e){}
-    if (!r || r.login) { if (r) { line('This shared page needs a login.'); line('Log in, or type NEW for an account,'); line('and it opens.'); } else { line('That shared page was turned off,'); line('its link expired, or the link'); line('is wrong.'); } line(); return false; }
+    if (!r || r.login) { if (r) { line('This shared page needs a login.'); line('Log in, or type NEW for an account,'); line('and it opens.'); } else { line('This link is gone. It was turned'); line('off, it expired, it was a one-time'); line('link someone already opened, or'); line('the link is wrong.'); } line(); return false; }
     mode='edit'; boot.hidden=true; ed.hidden=false; hint.hidden=true;
-    const st=await this.openLink(this.pending.id, this.pending.raw);
+    const st=await this.openLink(this.pending.id, this.pending.raw, r);
     if (st!=='ok') { ed.hidden=true; boot.hidden=false; return false; }
     return true;
   },
   async guestExit(){
+    if (this.L && this.L.burn) return; /* a one-time page: leaving would lose it for good */
     const L=this.L, p=L ? {id:L.id, raw:L.raw} : null;
     await this.leaving(null); document.documentElement.classList.remove('guestview'); const d=$('day'); delete d.dataset.g; d.textContent=''; this.pending=p; cur=null; ta.value=''; mir.textContent=''; out.hidden=true; cl.hidden=true; st.hidden=false;
     ed.hidden=true; boot.hidden=false; greet(); line('Log in and the shared page opens again.','dim'); ki.focus();
@@ -5249,7 +5260,7 @@ const Share={
     } else {
       const link=this.link(s.id, s.raw);
       const cut=[]; for (let i=0;i<link.length;i+=W-1) cut.push(' '+link.slice(i,i+W-1));
-      out1.push(H(s.mode.toUpperCase()+': '+SHARE_SAYS[s.mode]+'.'), '', '<span class="slink" data-l="'+htm(link)+'">'+htm(cut.join('\n'))+'</span>', '');
+      out1.push(H(s.mode.toUpperCase()+': '+(s.burn && s.mode==='public' ? 'the first person with the link can read it once, then the link is gone' : SHARE_SAYS[s.mode])+'.'), '', '<span class="slink" data-l="'+htm(link)+'">'+htm(cut.join('\n'))+'</span>', '');
       const bs=[['SHARE COPY','COPY LINK'], ...Object.keys(SHARE_MODES).filter(w=>SHARE_MODES[w]!==s.mode).map(w=>['SHARE '+w, 'MAKE IT '+w]), ['SHARE NEWLINK','NEW LINK'], ['SHARE OFF','STOP SHARING']];
       const btns=list=>{ let row=[], len=1; const rows=[];
         for (const [c,l] of list) { const n=l.length+6; if (row.length && len+n>W) { rows.push(row); row=[]; len=1; } row.push(c ? vLink(c,l) : htm(l)); len+=n; }
@@ -5261,6 +5272,7 @@ const Share={
       out1.push('', gone ? ' <span class="vd">EXPIRED</span> '+htm('on '+expWhen(ex)+': nobody can open the link. Give it more time:') : H(ex ? 'The link stops working in '+expLeft(ex)+', on '+expWhen(ex)+'. Change:' : 'The link works until you stop sharing. Give it an end:'));
       btns([['1D','1 DAY'],['7D','7 DAYS'],['30D','30 DAYS'],...(ex && !gone ? [['NEVER','NEVER']] : [])].map(([c,l])=>['SHARE FOR '+c, l]));
       out1.push(H('or type SHARE FOR 12H, 2W, 3M...'));
+      if (s.mode==='public') out1.push('', s.burn ? H('ONE-TIME: the first person to open the link reads it, then it is gone.')+' '+vLink('SHARE ONCE OFF','LET IT WORK MORE THAN ONCE') : ' '+vLink('SHARE ONCE','BURN AFTER READING')+htm('  the link dies after one open'));
       }
       const who=L ? [...L.people.values()].map(x=>x.n).filter(Boolean) : [];
       if (who.length) out1.push('', ' Here now: '+htm(who.join(', ')));
@@ -5283,39 +5295,43 @@ const Share={
     if (this.db===false) return showW(['Sharing is not switched on yet: the database needs supabase/share.sql run once in Supabase (SQL Editor).']);
     if (!this.loaded) return showW(['Could not reach the shared pages list. Try again in a moment.']);
     if (this.mine.has(cur) && (!this.L || this.L.k!==cur)) await this.opened(cur);
-    const s=this.mine.get(cur), [w1, ...wr]=w.split(/\s+/), dur=wr.length ? expParse(wr.join('').replace(/^FOR/,'')) : null;
+    const gone1=await this.burnt(cur);
+    const s=this.mine.get(cur), ws=w.split(/\s+/), once=ws.length>1 && ws[0]==='PUBLIC' && ws.includes('ONCE'), [w1, ...wr]=once ? ws.filter(x=>x!=='ONCE') : ws, dur=wr.length ? expParse(wr.join('').replace(/^FOR/,'')) : null;
+    if (gone1 && !w) return this.screen(null, gone1);
     if (s && s.mode==='colab') await this.loadPeople();
     if (!w) return this.screen(s);
     if (s && /^(REMOVE|KICK|BACK|LETBACK)$/.test(w1)) return this.person(s, w1, +wr[0], n=>this.screen(s, n));
     if (wr.length && SHARE_MODES[w1] && !dur && w1!=='COLAB') return showW(['SHARE '+w1+' 30D makes a link that works for 30 days (also 12H, 2W, 3M, or NEVER).']);
-    if (SHARE_MODES[w1]) return s ? this.setMode(s, SHARE_MODES[w1], dur) : this.make(SHARE_MODES[w1], dur);
+    if (w1==='ONCE'||w1==='BURN') { const off=/^(OFF|NO)$/.test(wr[0]||''); if (!s) return off ? this.screen(null, 'This page is not shared.') : this.make('public', null, true); return this.setBurn(s, !off); }
+    if (SHARE_MODES[w1]) { if (once && s) { if (s.mode!=='public') await this.setMode(s, 'public', dur); return this.setBurn(s, true); } return s ? this.setMode(s, SHARE_MODES[w1], dur) : this.make(SHARE_MODES[w1], dur, once); }
     if (w1==='FOR'||w1==='EXPIRE'||w1==='EXPIRES'||w1==='UNTIL') { if (!dur) return showW(['SHARE FOR 7D: the link works for 7 days from now (also 12H, 2W, 3M, or NEVER).']); return s ? this.setFor(s, dur) : this.screen(null, 'Share it first: SHARE PUBLIC, PRIVATE, EDIT or COLAB.'); }
     if (!s) return this.screen(null, w==='OFF'||w==='STOP' ? 'This page is not shared.' : null);
     if (w==='COPY'||w==='LINK') return this.copy(s.id, s.raw, s);
     if (w==='OFF'||w==='STOP'||w==='NONE') return this.off(s);
     if (w==='NEWLINK'||w==='NEW'||w==='RENEW') return this.renew(s);
-    return showW(['SHARE PUBLIC, SHARE PRIVATE, SHARE EDIT or SHARE COLAB shares the page; SHARE REMOVE 2 takes collaborator 2 off a COLAB page; SHARE FOR 7D sets how long the link works; SHARE OFF stops it, SHARE NEWLINK changes its link, SHARE COPY copies it.']);
+    return showW(['SHARE PUBLIC, SHARE PRIVATE, SHARE EDIT or SHARE COLAB shares the page; SHARE ONCE makes a public link that dies after one open; SHARE REMOVE 2 takes collaborator 2 off a COLAB page; SHARE FOR 7D sets how long the link works; SHARE OFF stops it, SHARE NEWLINK changes its link, SHARE COPY copies it.']);
   },
   async copy(id, raw, s){
     let ok=false; try { await navigator.clipboard.writeText(this.link(id, raw)); ok=true; } catch(e){}
     if (s) return this.screen(s, ok ? 'Link copied.' : 'The browser blocked copying: select the link below and copy it.');
     showW([ok ? 'Link copied.' : 'The browser blocked copying. The link is: '+this.link(id, raw)]);
   },
-  async make(mode, dur){
+  async make(mode, dur, once){
+    if (once && this.noBurn) return this.needSql();
     if (canEdit(mode) && Locks.has(cur)) return this.screen(null, 'This page is locked, so nobody can be given a link to change it. A PUBLIC or PRIVATE link still lets people read it. UNLOCKDOC first to write together.');
     await flush();
     const ec=mode==='colab' ? 'NEVER' : dur || (mode==='public' ? expDefault() : 'NEVER'), expires_at=expAt(ec);
     const id=b64u(rand(16)), raw=b64u(rand(32)), k=cur, text=ta.value;
     const L0={id, key:await this.keyOf(raw), mode, own:true, names:{}, meta:this.metaOf(k, text)};
     const auth=new Array(text.length).fill(this.me()); await Img.pack(text);
-    const {error}=await sb.from('shares').insert({id, owner:uid, mode, body:await this.seal(L0, this.body(L0, text, auth)), okey:await enc(JSON.stringify({k, raw})), ...(expires_at ? {expires_at} : {})});
-    if (error) { if (noTable(error)) { this.db=false; return this.cmd(''); } if (/expires_at/.test(error.message||'')) return this.needSql(); return showW(['Could not share the page: '+(error.message||'error')]); }
+    const {error}=await sb.from('shares').insert({id, owner:uid, mode, body:await this.seal(L0, this.body(L0, text, auth)), okey:await enc(JSON.stringify({k, raw})), ...(expires_at ? {expires_at} : {}), ...(once ? {burn:true} : {})});
+    if (error) { if (noTable(error)) { this.db=false; return this.cmd(''); } if (/expires_at|burn/.test(error.message||'')) return this.needSql(); return showW(['Could not share the page: '+(error.message||'error')]); }
     ls.set('shb:'+id, {ver:1, c:await enc(JSON.stringify({text, auth:rle(auth)}))});
-    const s={id, raw, mode, exp:expires_at ? Date.parse(expires_at) : 0}; this.mine.set(k, s);
+    const s={id, raw, mode, exp:expires_at ? Date.parse(expires_at) : 0, burn:!!once}; this.mine.set(k, s);
     await this.leaving('-'); await this.opened(k);
     if (this.L && this.L.k===k) await this.logAdd(k, text, 'shared', Date.now());
     let ok=false; try { await navigator.clipboard.writeText(this.link(id, raw)); ok=true; } catch(e){}
-    this.screen(s, 'Shared. '+(ok ? 'The link is copied: paste it to whoever should have it.' : 'Copy the link below and send it to whoever should have it.'));
+    this.screen(s, 'Shared'+(once ? ' with a one-time link' : '')+'. '+(ok ? 'The link is copied: paste it to whoever should have it.' : 'Copy the link below and send it to whoever should have it.'));
   },
   async setMode(s, mode, dur){
     if (canEdit(mode) && Locks.has(cur)) return this.screen(s, 'This page is locked, so nobody can be given a link to change it. A PUBLIC or PRIVATE link still lets people read it. UNLOCKDOC first to write together.');
@@ -5323,11 +5339,33 @@ const Share={
     /* turning PUBLIC gives a link with no end the default time */
     const ec = mode==='colab' ? (s.exp ? 'NEVER' : null) : dur || (mode==='public' && !s.exp ? expDefault() : null), ch = ec ? {expires_at:expAt(ec)} : {};
     if (ec && this.noExp) return this.needSql();
+    if (mode!=='public' && s.burn) ch.burn=false;
     const {error}=await sb.from('shares').update({mode, ...ch}).eq('id', s.id);
     if (error) return showW(['Could not change it: '+(error.message||'error')]);
-    s.mode=mode; if (ec) s.exp=ch.expires_at ? Date.parse(ch.expires_at) : 0; const L=this.L; if (L && L.id===s.id) { L.mode=mode; L.force=true; this.kick(L, 0); this.ping(L); }
+    s.mode=mode; if (ch.burn===false) s.burn=false; if (ec) s.exp=ch.expires_at ? Date.parse(ch.expires_at) : 0; const L=this.L; if (L && L.id===s.id) { L.mode=mode; L.force=true; this.kick(L, 0); this.ping(L); }
     if (mode==='colab') await this.loadPeople();
     this.screen(s, 'Now '+mode.toUpperCase()+'. The link stays the same'+(mode==='colab' ? ' and never expires.' : ec && ec!=='NEVER' ? ' and works for '+expWords(ec)+'.' : '.'));
+  },
+  /* burn after reading: a PUBLIC link that the first person to open it uses up
+     (the database deletes it as it hands the page over). You, logged in, never do. */
+  async setBurn(s, on){
+    if (!!s.burn===on) return this.screen(s, on ? 'It is already a one-time link.' : 'The link already works more than once.');
+    if (on && s.mode!=='public') return this.screen(s, 'Only a PUBLIC link can be one-time. SHARE PUBLIC ONCE makes it public and one-time.');
+    if (this.noBurn) return this.needSql();
+    const {error}=await sb.from('shares').update({burn:on}).eq('id', s.id);
+    if (error) return /burn/.test(error.message||'') ? (this.noBurn=true, this.needSql()) : showW(['Could not change it: '+(error.message||'error')]);
+    s.burn=on;
+    this.screen(s, on ? 'One-time link: the first person to open it can read the page while their tab stays open, then the link is gone for everyone. Opening it yourself while logged in does not use it up.' : 'The link works for everyone again, until it expires.');
+  },
+  /* was this page's one-time link opened? Then it is not shared any more: say so */
+  async burnt(k){
+    const s=this.mine.get(k); if (!s || !s.burn || !online || !sb) return null;
+    try {
+      const {data,error}=await sb.from('shares').select('id').eq('id', s.id); if (error || !Array.isArray(data) || data.length) return null;
+      const L=this.L; if (L && L.id===s.id) { this.quiet(L); this.L=null; ta.readOnly=false; }
+      this.mine.delete(k); ls.set('shb:'+s.id, null); try { shareBtn(); } catch(e){}
+      return 'Its one-time link was opened, so it is gone and the page is not shared any more. Your page stays as it is.';
+    } catch(e){ return null; }
   },
   async setFor(s, dur){
     if (s.mode==='colab') return this.screen(s, 'A COLAB link never expires: it works until you stop sharing, and people stay until you remove them.');
@@ -5382,7 +5420,7 @@ const Share={
     await this.loadPeople();
     done(out1 ? (p.name||'They')+' is off the page now. It goes from their DIR the next time their Fournal checks.' : (p.name||'They')+' can join again with the link.');
   },
-  needSql(){ showW(['Link times need the newest supabase/share.sql: run it once more in Supabase (SQL Editor). It keeps everything already shared.']); },
+  needSql(){ showW(['Link times and one-time links need the newest supabase/share.sql: run it once more in Supabase (SQL Editor). It keeps everything already shared.']); },
   async off(s, k=cur){
     const {error}=await sb.from('shares').delete().eq('id', s.id);
     if (error) return showW(['Could not stop sharing: '+(error.message||'error')]);
@@ -5396,7 +5434,7 @@ const Share={
     const old={id:s.id, key:await this.keyOf(s.raw)}, id=b64u(rand(16)), raw=b64u(rand(32)), nu={id, key:await this.keyOf(raw)};
     const {data:r}=await sb.rpc('share_open', {p_id:s.id}); if (!r) { this.mine.delete(cur); return this.screen(null, 'That link was already off.'); }
     const d=await this.open(old, r.body); if (!d) return showW(['Could not read the shared copy to move it.']);
-    const {error}=await sb.from('shares').insert({id, owner:uid, mode:r.mode, body:await this.seal(nu, d), okey:await enc(JSON.stringify({k:cur, raw})), ...(s.exp ? {expires_at:new Date(s.exp).toISOString()} : {})});
+    const {error}=await sb.from('shares').insert({id, owner:uid, mode:r.mode, body:await this.seal(nu, d), okey:await enc(JSON.stringify({k:cur, raw})), ...(s.exp ? {expires_at:new Date(s.exp).toISOString()} : {}), ...(s.burn ? {burn:true} : {})});
     if (error) return showW(['Could not make a new link: '+(error.message||'error')]);
     try { const {data:lg}=await sb.rpc('share_log_get', {p_id:s.id, p_after:0}); const rows=[];
       for (const x of lg||[]) { const v=await this.open(old, x.blob); if (v) rows.push({share_id:id, blob:await this.seal(nu, v)}); }
@@ -5405,7 +5443,7 @@ const Share={
     await sb.from('shares').delete().eq('id', s.id);
     const b=await this.readBase(s.id); ls.set('shb:'+s.id, null);
     if (b) ls.set('shb:'+id, {ver:1, c:await enc(JSON.stringify({text:b.text, auth:rle(b.auth)}))});
-    const n={id, raw, mode:r.mode, exp:s.exp||0}; this.mine.set(cur, n); await this.opened(cur);
+    const n={id, raw, mode:r.mode, exp:s.exp||0, burn:!!s.burn}; this.mine.set(cur, n); await this.opened(cur);
     let ok=false; try { await navigator.clipboard.writeText(this.link(id, raw)); ok=true; } catch(e){}
     this.screen(n, 'New link made'+(ok?' and copied':'')+'. The old one is dead.');
   },
@@ -6396,6 +6434,9 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  NAME, or else your email). Readers never see who wrote it.",
  "  A PUBLIC link stops working after 7 days unless you pick another time",
  "  (SHARE FOR 30D, or NEVER; CONFIG LINKEXPIRY sets the default).",
+ "  SHARE ONCE (Burn after reading in the Share panel) makes a PUBLIC link",
+ "  work one time: the first person to open it reads the page, then it is",
+ "  gone for everyone. You opening it while logged in does not count.",
  "  SHARE OFF deletes the copy and the link stops working; SHARE NEWLINK",
  "  gives a new link and kills the old one. Neither can take back what",
  "  someone already read or copied. Your other pages are never shared.",
@@ -6539,6 +6580,7 @@ const HELP=['FOURNAL HELP','',
  '                   in their DIR, never expires, until you SHARE REMOVE them',
  '  SHARE FOR 7D     How long the link works: 12H, 1D, 2W, 3M or NEVER. PUBLIC',
  '                   links last 7 days unless you say (CONFIG: LINKEXPIRY)',
+ '  SHARE ONCE       Burn after reading: the PUBLIC link dies after one open',
  '  SHARED           Pages you share (click one: its people, remove, stop),',
  '                   and pages others shared with you (SHARED 3 LEAVE)',
  '  COPY             Copy this entry to the clipboard',
@@ -8068,7 +8110,7 @@ const SharePanel=(()=>{
     i.innerHTML=LOCK_SVG(st.on); d.append(i, t);
     const name=()=>isScratch(cur) ? Scratch.name(cur, ta.value) : kDate(cur).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
     t.append(el('div','sht', st.got ? 'Shared with you' : st.on ? 'Shared: '+SHARE_NAMES[s.mode] : s ? 'Link expired' : 'Only you'),
-      el('div','dim sml', sub || (st.got ? (Share.L && Share.L.ro ? 'You can read this page.' : 'You can read and change this page.')+' Its owner decides who can open it.' : st.on ? SHARE_SHORT[s.mode].replace(/^./, c=>c.toUpperCase())+'.' : s ? 'Nobody can open its link. Give it more time below, or stop sharing.' : 'Nobody else can open "'+name()+'".')));
+      el('div','dim sml', sub || (st.got ? (Share.L && Share.L.ro ? 'You can read this page.' : 'You can read and change this page.')+' Its owner decides who can open it.' : st.on ? (s.burn && s.mode==='public' ? 'The first person with the link can read it once. Then the link is gone.' : SHARE_SHORT[s.mode].replace(/^./, c=>c.toUpperCase())+'.') : s ? 'Nobody can open its link. Give it more time below, or stop sharing.' : 'Nobody else can open "'+name()+'".')));
     h.append(d); return h;
   }
   function draw(s, msg, dead){
@@ -8105,6 +8147,13 @@ const SharePanel=(()=>{
         const ex=s.exp, gone=ex && ex<=Date.now(), sg=el('span','seg'), cd=!ex ? 'NEVER' : null;
         for (const [c,l] of [['1D','1 day'],['7D','7 days'],['30D','30 days'],['NEVER','Never']]) { const x=el('span', c===cd?'on':'', l); x.setAttribute('role','button'); x.onclick=act(()=>Share.setFor(s, c)); sg.append(x); }
         ls1.append(el('div','slab', gone ? 'Expired '+expWhen(ex)+'. Works for' : ex ? 'Works '+expLeft(ex)+' more, until '+expWhen(ex) : 'Works until you stop sharing'), el('div','row')); ls1.lastChild.append(sg);
+      }
+      if (s.mode==='public') { /* burn after reading: one open, then the link is gone */
+        const lb=el('label','sck'), cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!s.burn;
+        cb.onchange=()=>{ const v=cb.checked; act(()=>Share.setBurn(s, v))(); };
+        lb.append(cb, el('span',null,'Burn after reading'), el('span','dim sml','one open, then the link is gone'));
+        lb.title='The first person to open the link can read the page while their tab stays open. After that the link is gone for everyone. You opening it while logged in does not count.';
+        ls1.append(lb);
       }
       parts.push(ls1);
       if (s.mode==='colab') parts.push(people(s));
