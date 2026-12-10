@@ -8528,7 +8528,7 @@ const Menu=(()=>{
       {t:'About Fournal', act:()=>about()},
       {t:"What's new", act:cmd('NEWS')},
       '-',
-      {t:'Settings…', act:cmd('CONFIG')},
+      {t:'Settings', act:cmd('CONFIG')},
       {t:'Screen saver', sub:['BIRDS','STARS','LOGO','OFF'].map(s=>({t:s[0]+s.slice(1).toLowerCase(), on:()=>saverKind()===s, act:cmd('SAVER '+s)}))},
       {t:'Install as an app', act:cmd('INSTALL')},
       '-',
@@ -8540,9 +8540,9 @@ const Menu=(()=>{
       {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
       {t:'Inbox', k:'INBOX', act:()=>{ leave(); Inbox.open(); }},
       {t:'Boards', k:'BOARDS', act:()=>{ leave(); Boards.cmd(''); }},
-      {t:'New board…', act:()=>{ leave(); Boards.newBoard(); }},
-      {t:'Write to future me…', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
-      {t:'Open…', k:'DIR', act:cmd('DIR')},
+      {t:'New board', act:()=>{ leave(); Boards.newBoard(); }},
+      {t:'Write to future me', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
+      {t:'Open', k:'DIR', act:cmd('DIR')},
       {t:'Today', act:cmd('TODAY')},
       {t:'Yesterday', act:cmd('YESTERDAY')},
       {t:'On this day', act:cmd('THEN')},
@@ -8553,28 +8553,28 @@ const Menu=(()=>{
         {t:'PDF, dark', act:plug('export','pdf dark')},
         {t:'Plain text (.txt)', act:plug('export','txt')},
         {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)},
-        {t:'Encrypted (.'+FPAGE+')…', act:plug('export','locked')}]},
-      {t:'Upload into page…', doc:1, act:plug('upload')},
-      {t:'Print…', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
-      {t:'Share and collaborate…', doc:1, act:()=>sharePop()},
+        {t:'Encrypted (.'+FPAGE+')', act:plug('export','locked')}]},
+      {t:'Upload into page', doc:1, act:plug('upload')},
+      {t:'Print', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
+      {t:'Share and collaborate', doc:1, act:()=>sharePop()},
       {t:'Lock page', doc:1, k:'LOCKDOC', on:()=>Locks.has(cur), act:()=>{ leave(); if (!isShared(cur)) lockToggle(cur); }},
       {t:'Star page', doc:1, k:'STAR', on:()=>Stars.has(cur), act:()=>{ leave(); if (!isShared(cur)) starToggle(cur); }},
       '-',
       {t:'Whole journal', sub:[
-        {t:'Save a journal file…', act:cmd('FOURNAL_OUT')},
-        {t:'Load a journal file…', act:cmd('FOURNAL_IN')},
+        {t:'Save a journal file', act:cmd('FOURNAL_OUT')},
+        {t:'Load a journal file', act:cmd('FOURNAL_IN')},
         {t:'Export all as text', act:cmd('EXPORT')},
         {t:'Back up to Google Drive', act:cmd('BACKUP')}]},
       '-',
-      {t:'Delete page…', doc:1, act:cmd('DEL')},
+      {t:'Delete page', doc:1, act:cmd('DEL')},
       {t:'Deleted pages', act:cmd('UNDELETE')}]},
     {t:'Edit', items:[
       {t:'Undo', doc:1, k:K('Ctrl+Z'), act:write(()=>histMove(true))},
       {t:'Redo', doc:1, k:K('Ctrl+Y'), act:write(()=>histMove(false))},
       '-',
-      {t:'Find…', doc:1, k:K('Ctrl+F'), act:()=>{ leave(); Find.open(false); }},
-      {t:'Replace…', doc:1, k:K('Ctrl+H'), act:()=>{ leave(); Find.open(true); }},
-      {t:'Find in all pages…', k:'FIND', act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
+      {t:'Find', doc:1, k:K('Ctrl+F'), act:()=>{ leave(); Find.open(false); }},
+      {t:'Replace', doc:1, k:K('Ctrl+H'), act:()=>{ leave(); Find.open(true); }},
+      {t:'Find in all pages', k:'FIND', act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
       {t:'Copy page', doc:1, act:cmd('COPY')},
       '-',
       {t:'Format', doc:1, sub:[
@@ -8590,7 +8590,7 @@ const Menu=(()=>{
       {t:'Title for this page', doc:1, act:write(()=>setTitle())},
       {t:'Clear the screen', doc:1, k:'CLS', act:cmd('CLS')}]},
     {t:'Insert', doc:1, items:[
-      {t:'Picture…', k:'/image', act:plug('image')},
+      {t:'Picture', k:'/image', act:plug('image')},
       {t:'Table', k:'/table', act:write(()=>tblInsert(2,2))},
       {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
       {t:'Numbered list', k:'/numbers', act:write(()=>numberStart())},
@@ -8601,8 +8601,8 @@ const Menu=(()=>{
       {t:'Time', k:'/time', act:write(()=>SLASH.time.run())},
       '-',
       {t:'Label', k:'#', act:write(()=>ins('#'))},
-      {t:'Mood…', k:'/mood', act:write(()=>ins('/mood '))},
-      {t:'Citation…', k:'/cite', act:write(()=>ins('/cite '))}]},
+      {t:'Mood', k:'/mood', act:write(()=>ins('/mood '))},
+      {t:'Citation', k:'/cite', act:write(()=>ins('/cite '))}]},
     {t:'View', items:[
       {t:'All pages', k:'DIR', act:cmd('DIR')},
       {t:'Calendar', k:'CAL', act:cmd('CAL')},
@@ -8635,10 +8635,10 @@ const Menu=(()=>{
         {t:'Time spent writing', k:'/timeme', act:write(()=>SLASH.timeme.run())},
         {t:'What is running', k:'/timers', act:write(()=>SLASH.timers.run())}]},
       '-',
-      {t:'Share and collaborate…', doc:1, act:()=>sharePop()},
+      {t:'Share and collaborate', doc:1, act:()=>sharePop()},
       {t:'Shared links', k:'SHARED', act:cmd('SHARED')},
       '-',
-      {t:'Ask Claude…', k:'/prompt', act:ask('PROMPT ', ['Type your question and press ENTER. (KEY sk-ant-... first, once: your own Anthropic key.)'])}]},
+      {t:'Ask Claude', k:'/prompt', act:ask('PROMPT ', ['Type your question and press ENTER. (KEY sk-ant-... first, once: your own Anthropic key.)'])}]},
     {t:'Help', items:[
       {t:'Help', k:'F1', act:cmd('HELP')},
       {t:'Questions (FAQ)', act:cmd('FAQ')},
@@ -9507,28 +9507,28 @@ const Home=(()=>{
   function items(o, t, dir){
     if (o.fid) return [
       {t:'New page here', act:()=>newHere(o.fid)},
-      {t:'Rename…', k:'F2', act:()=>renameFolder(o.fid, dir)},
+      {t:'Rename', k:'F2', act:()=>renameFolder(o.fid, dir)},
       '-',
-      {t:'Delete folder…', k:'Del', dng:1, act:()=>delFolder(o.fid, dir)}];
+      {t:'Delete folder', k:'Del', dng:1, act:()=>delFolder(o.fid, dir)}];
     const k=o.k, x=isScratch(k), has=!!String(t||'').trim();
-    if (isShared(k)) return [{t:'Open', act:()=>Share.openGot(k.slice(1))}, '-', {t:'Leave…', dng:1, act:()=>deletePages([k])}];
+    if (isShared(k)) return [{t:'Open', act:()=>Share.openGot(k.slice(1))}, '-', {t:'Leave', dng:1, act:()=>deletePages([k])}];
     const exp=how=>()=>exportPage(pctx(k,t), how), lk=Locks.has(k);
     const I=[{t:'Open', k:'Enter', act:()=>withPage(k)}];
     if (x) { const fs=Folders.list('X'), inF=Folders.of(k);
-      I.push({t:'Rename…', k:'F2', dis:lk, act:()=>renamePage(k, t, dir)},
+      I.push({t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k, t, dir)},
         {t:'Move to folder', sub:[...fs.map(f=>({t:f.name, on:()=>inF===f.id, dis:inF===f.id, act:()=>movePage(k, f.id, dir)})), ...(fs.length?['-']:[]),
-          {t:'No folder', on:()=>!inF, dis:!inF, act:()=>movePage(k, null, dir)}, {t:'New folder…', act:()=>newFolder(dir, k)}]},
+          {t:'No folder', on:()=>!inF, dis:!inF, act:()=>movePage(k, null, dir)}, {t:'New folder', act:()=>newFolder(dir, k)}]},
         {t:'Duplicate', dis:!has, act:()=>duplicate(k, t, dir)}); }
     I.push('-',
-      {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')…', act:()=>withPage(k, lockedOut)}]},
-      ...(x ? [{t:'Download encrypted…', dis:!has, act:()=>withPage(k, lockedOut)}] : []),
-      {t:'Print…', dis:!has, act:()=>withPage(k, ()=>printPage(k))},
-      {t:'Share and collaborate…', dis:!has, act:()=>withPage(k, ()=>sharePop())},
+      {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')', act:()=>withPage(k, lockedOut)}]},
+      ...(x ? [{t:'Download encrypted', dis:!has, act:()=>withPage(k, lockedOut)}] : []),
+      {t:'Print', dis:!has, act:()=>withPage(k, ()=>printPage(k))},
+      {t:'Share and collaborate', dis:!has, act:()=>withPage(k, ()=>sharePop())},
       {t:'History', dis:!has, act:()=>withPage(k, ()=>{ openCmd(); return run('HISTORY'); })},
       {t:'Copy text', dis:!has, act:async()=>{ try { await navigator.clipboard.writeText(t); status('COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }},
       '-',
       {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)},
-      {t:x ? 'Delete page…' : 'Delete entry…', k:'Del', dng:1, dis:lk || (!has && !x), act:()=>delPage(k, t, dir)});
+      {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk || (!has && !x), act:()=>delPage(k, t, dir)});
     return I;
   }
   const titleFor=(o,t)=>o.fid ? (Folders.d.f.X.find(f=>f.id===o.fid)||{name:''}).name : isScratch(o.k) ? Scratch.name(o.k,t) : isShared(o.k) ? 'Shared page' : longDate(o.k);
@@ -11074,17 +11074,17 @@ const Boards=(()=>{
     Ctx.open([
       {t:'Rename board', dis:!can(), act:()=>rename()},
       {t:'Colour', dis:!can(), sub:PAL.map(([n,c])=>({t:n, on:()=>(m.color||i.color)===c, act:()=>edit('meta', o=>{ o.color=c; }).then(()=>{ i.color=c; listSave(); })}))},
-      {t:'Labels…', act:()=>labelSheet()},
+      {t:'Labels', act:()=>labelSheet()},
       {t:'Label names on cards', on:()=>!!m.lbText, dis:!can(), act:()=>edit('meta', o=>{ o.lbText=!o.lbText||undefined; })},
       '-',
-      {t:i.own?'Invite people…':'People…', act:()=>invite()},
-      {t:'Email me…', act:()=>mailSheet()},
-      {t:'How you look…', act:()=>lookSheet()},
+      {t:i.own?'Invite people':'People', act:()=>invite()},
+      {t:'Email me', act:()=>mailSheet()},
+      {t:'How you look', act:()=>lookSheet()},
       {t:'Activity', act:()=>actSheet()},
-      {t:'Archived…', act:()=>archSheet()},
+      {t:'Archived', act:()=>archSheet()},
       '-',
       {t:'Copy board link', dis:!i.cloud, act:()=>copy(location.origin+location.pathname+'#b/'+i.id, 'LINK COPIED (IT OPENS THE BOARD FOR PEOPLE ON IT)')},
-      ...(i.own ? [{t:'Delete board…', dng:1, act:()=>delBoard()}] : [{t:'Leave board…', dng:1, act:()=>leave()}]),
+      ...(i.own ? [{t:'Delete board', dng:1, act:()=>delBoard()}] : [{t:'Leave board', dng:1, act:()=>leave()}]),
     ], x, y, coarse() ? (m.name||'Board') : '');
   }
   function listMenu(lid, x, y){
@@ -11110,7 +11110,7 @@ const Boards=(()=>{
       '-',
       {t:'Archive all cards in this list', dis:!ed2 || !cs.length, act:async()=>{ for (const c of cs) { await edit(c.id, o=>{ o.arch=true; }, true); dueSync(c.id); } draw(); status('ARCHIVED '+cs.length); }},
       {t:'Archive this list', dis:!ed2, act:()=>edit(lid, o=>{ o.arch=true; })},
-      {t:'Delete list…', dng:1, dis:!ed2, act:()=>ldelete(lid)},
+      {t:'Delete list', dng:1, dis:!ed2, act:()=>ldelete(lid)},
     ], x, y, coarse() ? l.name : '');
   }
   function cardMenu(cid, x, y){
@@ -11123,7 +11123,7 @@ const Boards=(()=>{
       {t:'Copy', dis:!ed2, act:()=>copyCard(cid)},
       '-',
       {t:'Archive', dis:!ed2, act:async()=>{ await edit(cid, o=>{ o.arch=true; }); dueSync(cid); status('ARCHIVED'); }},
-      {t:'Delete…', dng:1, dis:!ed2, act:()=>delCard(cid)},
+      {t:'Delete', dng:1, dis:!ed2, act:()=>delCard(cid)},
     ], x, y, coarse() ? c.title : '');
   }
   const ask=(title, lines, yes)=>new Promise(res=>{ const b=hEl('div','cxq'); lines.forEach(t=>b.append(hEl('div',null,t))); Pop.open(title, b, [{t:'Cancel', act:()=>res(false)}, {t:yes, def:true, act:()=>res(true)}]); });
@@ -11782,21 +11782,21 @@ const Side=(()=>{
   async function items4(o){
     if (o.fid) return [
       {t:'New page here', act:()=>{ const k=Scratch.newKey(); Folders.move(k, o.fid); shut.delete(o.fid); return go(k, {text:'', t:0}); }},
-      {t:'Rename…', k:'F2', act:()=>renameFolder(o.fid)},
+      {t:'Rename', k:'F2', act:()=>renameFolder(o.fid)},
       '-',
-      {t:'Delete folder…', k:'Del', dng:1, act:async()=>{ await Home.delFolder(o.fid, false, scratchList()); items=null; reload(); }}];
+      {t:'Delete folder', k:'Del', dng:1, act:async()=>{ await Home.delFolder(o.fid, false, scratchList()); items=null; reload(); }}];
     const k=o.k, t=await textOf(k), x=isScratch(k), lk=Locks.has(k), st=Stars.has(k,t), has=!!String(t||'').trim();
     const I=[{t:'Open', k:'Enter', act:()=>go(k)}];
     if (x) { const fs=Folders.list('X'), inF=Folders.of(k);
-      I.push({t:'Rename…', k:'F2', dis:lk, act:()=>renamePage(k)},
+      I.push({t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k)},
         {t:'Move to folder', sub:[...fs.map(f=>({t:f.name, on:()=>inF===f.id, dis:inF===f.id, act:()=>moveTo(k, f.id)})), ...(fs.length?['-']:[]),
-          {t:'No folder', on:()=>!inF, dis:!inF, act:()=>moveTo(k, null)}, {t:'New folder…', act:()=>newFolder(k)}]},
+          {t:'No folder', on:()=>!inF, dis:!inF, act:()=>moveTo(k, null)}, {t:'New folder', act:()=>newFolder(k)}]},
         {t:'Duplicate', dis:!has, act:async()=>{ await Home.duplicate(k, t, false); items=null; reload(); }},
-        {t:'Download encrypted…', dis:!has, act:async()=>{ if (k!==cur) await go(k); lockedOut(); }}); }
+        {t:'Download encrypted', dis:!has, act:async()=>{ if (k!==cur) await go(k); lockedOut(); }}); }
     I.push('-',
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
       {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)});
-    if (x || has) I.push('-', {t:x ? 'Delete page…' : 'Delete entry…', k:'Del', dng:1, dis:lk, act:async()=>{ await Home.delPage(k, t, false); items=null; reload(); }});
+    if (x || has) I.push('-', {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk, act:async()=>{ await Home.delPage(k, t, false); items=null; reload(); }});
     return I;
   }
   async function rowMenu(o, x, y, keys){
@@ -11940,9 +11940,9 @@ const Side=(()=>{
       {t:'Close tabs to the right', dis:!right.length, act:()=>closeTabs(right, right.includes(cur) ? k : null)},
       {t:'Close all tabs', act:()=>closeTabs(tabs.slice())},
       '-',
-      {t:'Rename…', dis:Locks.has(k), act:async()=>{ if (k!==cur) await go(k); xRename(); }},
+      {t:'Rename', dis:Locks.has(k), act:async()=>{ if (k!==cur) await go(k); xRename(); }},
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
-      {t:'Download encrypted…', act:async()=>{ if (k!==cur) await go(k); lockedOut(); }},
+      {t:'Download encrypted', act:async()=>{ if (k!==cur) await go(k); lockedOut(); }},
       {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f && shut.has(f)) toggleFolder(f, true); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}],
       x, y, matchMedia('(pointer:coarse)').matches ? Scratch.name(k, k===cur ? ta.value : '') : '', keys);
   }
