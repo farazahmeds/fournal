@@ -251,6 +251,7 @@ html.clean #ta,html.clean #mir{padding-bottom:100vh}
 #hint{color:var(--dim);margin-top:.8em;white-space:pre-wrap}
 #hint .or{margin:.6em 0 .5em}
 #hint b{color:var(--fg);font-weight:normal}
+#hint b[data-w]{cursor:pointer}
 .gap{height:1em}
 /* THEME MODERN: a calm code-editor look (dark charcoal, smooth monospace, soft
    syntax colours) instead of the VGA text screen. Same layout and keys; only the
@@ -1428,7 +1429,10 @@ const confirmBack = (() => {
   const q=new URLSearchParams(h); let mail='';
   try { const t=q.get('access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); mail=String(JSON.parse(decodeURIComponent(escape(atob(t)))).email||'').toLowerCase(); } catch(e){}
   try { history.replaceState(null, '', location.pathname+location.search); } catch(e){}
-  return {ok:!q.get('error') && !q.get('error_code') && !!q.get('access_token'), type:q.get('type')||'', mail, why:q.get('error_code')||''};
+  /* a Google sign-in comes back the same way: GOOGLE marks the tab before it leaves */
+  let google=false; try { google=sessionStorage.getItem('fournal:google')==='1'; sessionStorage.removeItem('fournal:google'); } catch(e){}
+  return {ok:!q.get('error') && !q.get('error_code') && !!q.get('access_token'), type:q.get('type')||'', mail, why:q.get('error_code')||'', google,
+    desc:q.get('error_description')||'', at:q.get('access_token')||'', rt:q.get('refresh_token')||''};
 })();
 let sb=null, uid=null, online=false, localMode=false;
 /* offPw: after an offline login, the password is held in memory (never stored)
@@ -1896,7 +1900,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC BOARD BOARDS TASKS ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC BOARD BOARDS TASKS ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -1912,6 +1916,7 @@ function line(s,cls){ const d=document.createElement('div'); d.textContent=s||'Â
 function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email'||m==='nick' ? 'text' : 'password'; }
 const offMode = () => gget('mode')==='local' || gget('mode')==='offline';
 function greet(){
+  if (confirmBack && confirmBack.google && sb) return googleBack(confirmBack);
   if (confirmBack && sb) {
     const c=confirmBack; if (c.ok && c.mail) { email=c.mail; gset('mode', null); }
     if (c.ok && c.type!=='recovery') { line(c.type==='signup' ? 'Email confirmed. Welcome!' : 'Email confirmed.'); line('Type your password to open your journal.'); line(); }
@@ -1928,7 +1933,7 @@ function pwHint(){
   hint.hidden=false;
 }
 function emailHint(){
-  hint.innerHTML='<div class="or">or type:</div><b>NEW</b> account   <b>FAQ</b> privacy\n<b>OFFLINE</b> stays on this device';
+  hint.innerHTML='<div class="or">or type:</div><b data-w="NEW">NEW</b> account   <b data-w="FAQ">FAQ</b> privacy\n<b data-w="GOOGLE">GOOGLE</b> sign in with Google\n<b data-w="OFFLINE">OFFLINE</b> stays on this device';
   hint.hidden=false;
 }
 function localGreet(){
@@ -1972,7 +1977,11 @@ ki.addEventListener('keydown', e => {
   else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
   else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(reflow(HELP, screenCols()-1), 1); }
 });
-boot.addEventListener('click', ()=>ki.focus());
+boot.addEventListener('click', e=>{
+  const w=e.target.closest && e.target.closest('#hint b[data-w]');
+  if (w && mode==='email' && !busy) { ki.value=''; renderKi(); return submit(w.dataset.w); }
+  ki.focus();
+});
 document.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd')) return; /* typing in a board window */
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
@@ -2062,6 +2071,7 @@ async function cloudStep(v){
   if (mode==='email'){
     const t=v.trim();
     if (t.toUpperCase()==='NEW'){ signup=true; newName=''; line(); return askCallMe(); }
+    if (t.toUpperCase()==='GOOGLE'){ signup=false; return googleGo(); }
     if (t.toUpperCase()==='OFFLINE'||t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','offline'); offEmail=gget('offemail')||''; line(); return localGreet(); }
     if (t.toUpperCase()==='FAQ'){ bootin.classList.add('wide'); line(); const n0=log.children.length; reflow(FAQ, colsIn(boot)-2).forEach(l=>line(l)); boot.scrollTop+=log.children[n0].getBoundingClientRect().top-boot.getBoundingClientRect().top-8; return; }
     if (t.toUpperCase()==='ABOUT'){ bootin.classList.add('wide'); line(); reflow(ABOUT, Math.min(72, colsIn(boot)-2)).forEach(l=>line(l)); return; }
@@ -2069,6 +2079,7 @@ async function cloudStep(v){
     email=t.toLowerCase();
     return signup ? ask('new1','NEW PASSWORD: ') : ask('pw','PASSWORD: ');
   }
+  if (mode==='gpw'||mode==='gnew1'||mode==='gnew2'||(mode==='nick' && gUser)) return googleStep(v);
   if (mode==='nick'){
     const r=gotCallMe(v); if (r===false) return;
     if (r===null){ signup=false; line(); emailHint(); return ask('email','EMAIL: '); }
@@ -2086,6 +2097,7 @@ async function cloudStep(v){
   }
   if (!v){ email=''; signup=false; line(); line('Switch user.'); emailHint(); return ask('email','EMAIL: '); }
   if (waiting()) return;
+  if (viaGoogle() && await googleUnlock(v)) return;
   let r; try { r = await sb.auth.signInWithPassword({email, password:v}); } catch(e){ r={error:e}; }
   if (!r.error){ passed(); return loggedIn(r.data.user, v); }
   if (isNet(r.error)) {
@@ -2099,9 +2111,92 @@ async function cloudStep(v){
   }
   const msg=String(r.error.message||'');
   if (/confirm/i.test(msg)) line('Confirm your email first (check your inbox), then log in.');
+  else if (/invalid login/i.test(msg) && viaGoogle()) { line('Your Google sign-in has ended. Type GOOGLE'); line('at the first screen (ENTER on an empty password).'); }
   else if (/invalid login/i.test(msg)) { line('Access denied: wrong password, or no account for '+email+' yet.'); line('To create one: press Enter on an empty password, then type NEW.'); failed(); }
   else line('Access denied: '+msg);
   line();
+}
+/* ---------- Google sign-in ----------
+   GOOGLE goes to Google (through Supabase) and comes back here signed in. Google
+   only says who you are: the journal key is still locked with a journal password
+   that never leaves this browser, asked once on each device (new accounts choose
+   one). An account made with email and password that signs in with Google (same
+   email) is the same account, and its journal password is the one it always had.
+   LOCK keeps the Google sign-in, so the journal password alone opens it again;
+   SIGNOUT ends it. */
+let gUser=null;
+const viaGoogle = () => !!email && gget('google:'+email)===true;
+async function googleGo(){
+  line('Going to Google...');
+  try { sessionStorage.setItem('fournal:google', '1'); } catch(e){}
+  let r; try { r=await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+'/'}}); } catch(e){ r={error:e}; }
+  if (r && r.error) { try { sessionStorage.removeItem('fournal:google'); } catch(e){} line('Could not reach Google: '+(r.error.message||'network error')); line(); emailHint(); ask('email','EMAIL: '); }
+}
+async function googleBack(c){
+  localMode=false; gset('mode', null);
+  if (!c.ok || !c.at) {
+    line(c.why==='access_denied'||/denied|cancel/i.test(c.desc) ? 'Google sign-in was cancelled.' : 'Google sign-in did not work'+(c.desc ? ': '+c.desc.slice(0,120) : '.'));
+    line(); emailHint(); return ask('email','EMAIL: ');
+  }
+  line('Signing in with Google...');
+  let user=null;
+  try { const {data,error}=await sb.auth.setSession({access_token:c.at, refresh_token:c.rt}); if (!error) user=data.user || (data.session && data.session.user); } catch(e){}
+  if (!user) { line('Google sign-in did not work. Please try again.'); line(); emailHint(); return ask('email','EMAIL: '); }
+  return googleIn(user);
+}
+function googleIn(user){
+  gUser=user; email=String(user.email||'').toLowerCase(); gset('email', email); gset('google:'+email, true);
+  line('Signed in with Google as '+email+'.');
+  const md=user.user_metadata||{};
+  if (md.fk_salt && md.fk_wrapped) { line('Type your journal password to open it.'); return ask('gpw','JOURNAL PASSWORD: '); }
+  line(); newName=''; return askCallMe();
+}
+async function googleStep(v){
+  const user=gUser;
+  const back=()=>{ gUser=null; first=''; newName=''; line(); emailHint(); return ask('email','EMAIL: '); };
+  if (mode==='nick'){
+    const r=gotCallMe(v); if (r===false) return; if (r===null) return back();
+    line('Choose a journal password, 8+ chars.');
+    line('Google never sees it. No reset.','dim');
+    return ask('gnew1','JOURNAL PASSWORD: ');
+  }
+  if (mode==='gnew1'){ if (!v) return back(); if (v.length<8){ line('Use at least 8 characters.'); return; } first=v; return ask('gnew2','CONFIRM PASSWORD: '); }
+  if (mode==='gnew2'){
+    if (v!==first){ line('Passwords do not match.'); return ask('gnew1','JOURNAL PASSWORD: '); }
+    first=''; gUser=null; keepCallMe(); return loggedIn(user, v);
+  }
+  /* gpw: an existing journal */
+  if (!v) return back();
+  if (waiting()) return;
+  const md=user.user_metadata||{};
+  try { await unwrapDek(v, md.fk_salt, md.fk_wrapped, md.fk_iter||310000); }
+  catch(e){ line('Access denied: wrong journal password.'); failed(); line(); return; }
+  passed(); gUser=null; return loggedIn(user, v);
+}
+/* the PASSWORD screen of a Google account (after LOCK, or on the next visit):
+   the Google sign-in is still there, so only the journal password is needed.
+   Returns false when it is not, and the normal password login is tried. */
+async function googleUnlock(v){
+  let user=null, net=false;
+  try {
+    const {data}=await sb.auth.getSession(); const s=data && data.session;
+    if (s && String(s.user.email||'').toLowerCase()===email) {
+      user=s.user;
+      try { const {data:d, error}=await sb.auth.getUser(); if (d && d.user) user=d.user; else if (isNet(error)) net=true; else user=null; } catch(e){ net=true; }
+    }
+  } catch(e){ net=true; }
+  if (net) {
+    const o=gget('key:'+email); if (!o) return false;
+    try { DEK=await unwrapDek(v, o.salt, o.wrapped, o.iter); }
+    catch(e){ line('Access denied.'); failed(); line(); return true; }
+    passed(); uid=o.uid; online=false; line('No connection. Writing offline; it syncs by itself once you are back online.'); await unlock(); return true;
+  }
+  if (!user) return false;
+  const md=user.user_metadata||{};
+  if (!md.fk_wrapped) { gUser=user; line(); return googleIn(user); }
+  try { await unwrapDek(v, md.fk_salt, md.fk_wrapped, md.fk_iter||310000); }
+  catch(e){ line('Access denied.'); failed(); line(); return true; }
+  passed(); await loggedIn(user, v); return true;
 }
 async function loggedIn(user, pw){
   line('Unlocking...');
@@ -2291,6 +2386,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [49,'sign in with Google', ['Type GOOGLE at the first screen (or tap it) to sign up or log in with your Google','account. Your journal is still locked with a journal password that only you know:','Google never sees it, and it is asked once on each device. Already have an account','with the same email? It is the same journal, and its password is the one you have.'], '2026-12-10'],
  [48,'task boards', ['On the home screen, Boards (above the time capsule) makes boards for projects: lists','side by side (To do, Doing, Done or your own), cards you drag along, and on each card','people, labels, a priority flag, start and due dates with a reminder, checklists, points','a message thread (@name tells someone, Reply answers), and attachments: pictures,','documents and code snippets, made smaller and encrypted. Board menu > How you look','picks your letters, colour or picture. Filter, or switch to Table or Calendar. Invite','people with a link. Reminders and finished tasks arrive in your inbox.','BOARDS or BOARD NEW Launch from the command line.'], '2026-12-10'],
  [47,'time capsule and an inbox', ['Under your journal on the home screen, Time capsule writes a letter to future me:','a subject, your words and pictures, and when it arrives (tomorrow, a week, a month,','a year, years, or any day on the calendar). Let yourself see it while it waits, in','Future me, or keep it a sealed surprise. /futureme 1y Dear me... sends one from any','page. On its day it lands in the inbox, the envelope at the top right of home, with','a red number when something is new.'], '2026-12-10'],
  [46,'burn after reading', ['A PUBLIC link can now work just once: tick Burn after reading under the link in','the Share panel (or type SHARE ONCE). The first person to open it can read the','page while their tab stays open; then the link is gone for everyone, reloads too.','Opening it yourself while logged in does not use it up. Your page stays as it is.']],
@@ -6937,6 +7033,11 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  For a page you SHARE: that it is shared, how (PUBLIC, PRIVATE, EDIT)",
  "  and when it last changed, never its words.",
  "",
+ "Can I sign in with Google?",
+ "  Yes: type GOOGLE at the first screen. Google only tells Fournal who",
+ "  you are. Your key is still locked with a journal password that you",
+ "  choose, which Google never sees, asked once on each device.",
+ "",
  "What if I forget my password?",
  "  Your entries cannot be recovered. Nobody has a spare key, and there is",
  "  no reset. That is the price of nobody else being able to read them.",
@@ -7280,7 +7381,7 @@ async function lock(msg){
   if (mode!=='edit' && mode!=='cmd') return;
   clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); try { Boards.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
-  if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
+  if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
   wasLocked=true;
   if (updateReady) { try { sessionStorage.setItem('fournal:relock', msg); } catch(e){} return location.reload(); }
@@ -7291,7 +7392,7 @@ async function lock(msg){
 async function signOut(){
   if (localMode) gset('offemail', null);
   else {
-    try { localStorage.removeItem('fournal:key:'+email); } catch(e){}
+    try { localStorage.removeItem('fournal:key:'+email); localStorage.removeItem('fournal:google:'+email); } catch(e){}
     gset('email', null);
     if (sb) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   }
