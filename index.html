@@ -283,7 +283,7 @@ html.modern #mir .i{color:#9876aa}
 /* header: a quiet tab line */
 html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em;border-bottom:1px solid #323232}
 html.modern #day{color:var(--num)}
-html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #hi{display:none!important}
+html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #inb,html.guestview #inp,html.guestview #hi{display:none!important}
 #escb .gkey{display:none} html.guestview #escb .key{display:none!important} html.guestview #escb .gkey{display:inline} html.modern #escb .gkey{color:var(--dim)} @media (pointer:coarse){html.guestview #escb .gkey{display:none}}
 html.guestview #day{flex:1;display:flex;justify-content:space-between;gap:2ch;margin:0!important;min-width:0}
 html.guestview #day .gtt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -675,6 +675,148 @@ html.homeon #mbar{flex-shrink:0}
   #home .hhead{width:auto}
 }
 
+/* ---------- time capsule (letters to future me) and the inbox ----------
+   Home: a "Time capsule" row under the journal tree, and the Future me tree of letters on
+   their way. Top right of home, left of the greeting: the envelope (#inb) with a red count,
+   its drop-down (#inp) lists messages and reads one in place. #capo = the letter window. */
+#home .hcap{margin-top:2.6em}
+#home .hcap .hcapl .pg{color:var(--num,var(--hi));font-size:1em}
+#home .hcap .hcapl .nm{color:#d4d6d8;flex:none}
+#home .hcap .hcapl .wd{margin-left:1.4ch;color:#7b7f82}
+#home .hcap .hf{margin-top:.15em}
+#home .hcap .hk .hr .wd{font-variant-numeric:tabular-nums}
+#home .hcap .hk .hr.seal .pg{color:#b59a5c}
+@media (max-width:699px){#home .hcap{grid-column:1/-1;margin-top:1.8em}}
+#inb{display:none}
+html.homeon #inb:not([hidden]){display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;margin-left:auto;margin-right:1.6ch;padding:.16em .35em;border-radius:5px;color:#a9adb0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html.homeon #inb:not([hidden])+#hi{margin-left:0}
+#inb svg{width:1.4em;height:1.4em;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+#inb .bd{position:absolute;top:-.2em;right:-.45em;min-width:1.55em;height:1.55em;box-sizing:border-box;padding:0 .4em;border-radius:99px;background:#e0443e;color:#fff;font-size:.72em;line-height:1.55em;text-align:center;font-weight:600;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 0 0 2px var(--bg,#000);pointer-events:none}
+#inb.open{background:#4b4f52;color:#fff}
+@media (hover:hover){#inb:hover{background:#3e4245;color:#e2e2e2}}
+#inb:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
+html:not(.modern) #inb{color:var(--fg)} html:not(.modern) #inb.open{background:var(--fg);color:var(--bg)}
+#inp[hidden],#capo[hidden]{display:none!important}
+#inp{position:fixed;z-index:76;width:min(50ch,calc(100vw - 2 * max(14px,2.5vw)));box-sizing:border-box;max-height:calc(100vh - var(--ipt,3em) - 14px);display:flex;flex-direction:column;background:var(--panel,#000);border:1px solid #555a5e;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.55);color:#bbbbbb;font-family:var(--font);font-size:.84em;line-height:1.35;outline:none;overflow:hidden}
+#inp.reading{width:min(66ch,calc(100vw - 2 * max(14px,2.5vw)))}
+html:not(.modern) #inp,html:not(.modern) #capw{border-radius:0;border-color:var(--fg);color:var(--fg);box-shadow:none}
+#inp .ih{flex:none;display:flex;align-items:center;gap:1.2ch;padding:.65em 1.6ch .55em;border-bottom:1px solid #4b4f52}
+#inp .it{color:#e2e2e2;font-weight:600}
+#inp .itabs{display:flex;gap:.4ch}
+#inp .itabs span{padding:.08em 1ch;border-radius:99px;color:#8c8f91;cursor:pointer;font-size:.92em}
+#inp .itabs span.on{background:#4b4f52;color:#e2e2e2}
+#inp .ia{margin-left:auto;color:var(--num,var(--hi));cursor:pointer;font-size:.92em;white-space:nowrap}
+#inp .ib{display:inline-flex;align-items:center;gap:.4ch;color:#c9cbcd;cursor:pointer;padding:.1em .6ch .1em .2ch;margin-left:-.4ch;border-radius:4px}
+#inp .ib svg,#inp .bt svg,#inp .ix svg,#inp .ic svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#inp .ia2{margin-left:auto;display:flex;gap:.7ch}
+#inp .il{overflow:auto;flex:1 1 auto;min-height:0;padding:.35em .5ch;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#inp .ir{position:relative;display:flex;gap:1.2ch;align-items:flex-start;padding:.6em 1.1ch .6em 1.3ch;border-radius:6px;cursor:pointer;outline:none}
+#inp .ir+.ir{margin-top:1px}
+#inp .ir.un::before{content:'';position:absolute;left:.25ch;top:1.15em;width:.45em;height:.45em;border-radius:50%;background:#5aa0e0}
+#inp .ic{flex:none;display:flex;align-items:center;justify-content:center;width:2.2em;height:2.2em;border-radius:50%;background:#45494a;color:#c8c8c8;margin-top:.1em}
+#inp .ic.fo{background:rgba(104,151,187,.22);color:#9fc3e0;font-weight:700;font-family:var(--font)}
+#inp .im{flex:1;min-width:0;display:flex;flex-direction:column;gap:.08em}
+#inp .i1{display:flex;gap:1ch;align-items:baseline}
+#inp .ifr{color:#8c8f91;font-size:.9em}
+#inp .iw{margin-left:auto;color:#7b7f82;font-size:.86em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#inp .is{color:#c9cbcd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#inp .ir.un .is{color:#fff;font-weight:600} #inp .ir.un .iw{color:#9fc3e0}
+#inp .ip{color:#7b7f82;font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#inp .ix{flex:none;align-self:center;display:flex;padding:.3em;border-radius:5px;color:#8c8f91;opacity:0}
+#inp .ir:focus-visible .ix,#inp .ir:hover .ix{opacity:1}
+@media (hover:none){#inp .ix{opacity:.7}}
+#inp .inone{padding:1.6em 2ch;color:#8c8f91;text-align:center;line-height:1.5}
+#inp .ift{flex:none;display:flex;align-items:center;gap:1.2ch;padding:.6em 1.6ch .7em;border-top:1px solid #4b4f52}
+#inp .ift .dim{color:#7b7f82;font-size:.9em;margin-left:auto}
+#inp .bt,#capw .bt{display:inline-flex;align-items:center;gap:.6ch;padding:.22em 1.3ch;border:1px solid #5e6366;border-radius:4px;color:#d0d0d0;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
+#inp .bt.pri,#capw .bt.pri{background:#365880;border-color:#365880;color:#fff}
+#inp .bt.dng,#capw .bt.dng{color:#ff8a80;border-color:#7a4a46}
+#inp .irb{overflow:auto;flex:1 1 auto;min-height:0;padding:1em 2.2ch 1.2em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#inp .irs{color:#f0f0f0;font-size:1.18em;font-weight:600;line-height:1.3}
+#inp .irm{margin:.35em 0 1em;color:#8c8f91;font-size:.9em}
+#inp .irt,#capw .lt{white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d6d8;line-height:1.55}
+#inp .irp,#capw .lp{display:flex;flex-wrap:wrap;gap:1.2ch;margin-top:1em}
+#inp .irp img,#capw .lp img{max-width:min(100%,320px);height:auto;image-rendering:pixelated;border-radius:4px;background:#2b2b2b}
+#inp .ira{margin-top:1.4em;display:flex;gap:1ch;flex-wrap:wrap}
+@media (hover:hover){
+  #inp .ir:hover{background:#45494a} #inp .itabs span:not(.on):hover,#inp .ia:hover{color:#e2e2e2}
+  #inp .ix:hover{background:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}
+  #inp .ib:hover,#inp .bt:hover,#capw .bt:hover,#inp .bt.pri:hover,#capw .bt.pri:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}
+}
+#inp .ir:focus-visible{background:#45494a;box-shadow:inset 0 0 0 1px var(--mhi,var(--fg))}
+#inp .bt:focus-visible,#capw .bt:focus-visible,#inp .ib:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
+/* the letter window */
+#capo{position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;padding:max(10px,2vh) max(10px,2vw);background:rgba(0,0,0,.42)}
+#capw{position:relative;box-sizing:border-box;width:min(100%,92ch);max-height:100%;overflow:auto;background:var(--panel,#000);border:1px solid #555a5e;border-radius:10px;box-shadow:0 22px 60px rgba(0,0,0,.6);color:#bbbbbb;font-family:var(--font);font-size:.88em;line-height:1.35;outline:none;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#capw.small{width:min(100%,60ch)}
+#capw svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#capw .ch{display:flex;align-items:center;gap:1.2ch;padding:.9em 2.2ch .2em}
+#capw .ch .ci{color:var(--num,var(--hi));display:flex} #capw .ch .ci svg{width:1.4em;height:1.4em}
+#capw .ch b{color:#f0f0f0;font-size:1.12em;font-weight:600}
+#capw .ch .dim{color:#8c8f91}
+#capw .cx{margin-left:auto;display:flex;padding:.3em;border-radius:5px;color:#8c8f91;cursor:pointer}
+@media (hover:hover){#capw .cx:hover{background:#4b4f52;color:#fff}}
+#capw .cg{display:grid;grid-template-columns:minmax(0,1fr) 31ch;gap:0 3ch;padding:.8em 2.2ch .4em}
+#capw .cfl{display:block;color:#8c8f91;font-size:.9em;margin:.7em 0 .35em}
+#capw .cfl:first-child{margin-top:0}
+#capw input,#capw textarea{font:inherit;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:5px;padding:.4em 1ch;outline:none;box-sizing:border-box}
+#capw #caps,#capw #capm{width:100%}
+#capw #capm{resize:vertical;min-height:11em;line-height:1.5;display:block}
+#capw input:focus,#capw textarea:focus{border-color:var(--num,var(--hi))}
+#capw .cpics{display:flex;flex-wrap:wrap;align-items:center;gap:1ch;margin-top:.7em}
+#capw .cpic{position:relative;display:flex}
+#capw .cpic img{height:4.2em;width:auto;max-width:9em;image-rendering:pixelated;border-radius:4px;border:1px solid #4b4f52}
+#capw .cpic span{position:absolute;top:-.5em;right:-.5em;width:1.4em;height:1.4em;border-radius:50%;background:#4b4f52;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.85em}
+#capw .cadd{display:inline-flex;align-items:center;gap:.6ch;color:#a9adb0;cursor:pointer;padding:.2em .8ch;border-radius:4px;border:1px dashed #5e6366}
+#capw .cpics .dim{color:#6d7174;font-size:.88em}
+@media (hover:hover){#capw .cadd:hover{color:#fff;border-color:#8c8f91} #capw .cpic span:hover{background:#e0443e}}
+#capw .cchips{display:flex;flex-wrap:wrap;gap:.5ch}
+#capw .cchips span{padding:.14em 1.1ch;border:1px solid #5e6366;border-radius:99px;color:#c9cbcd;cursor:pointer;white-space:nowrap;font-size:.92em}
+#capw .cchips span.on{background:#365880;border-color:#365880;color:#fff}
+@media (hover:hover){#capw .cchips span:not(.on):hover{border-color:var(--mhi,var(--fg));color:var(--mhi,var(--fg))}}
+#capw .cdays{margin-top:.6em;color:#8c8f91;display:flex;align-items:center;gap:.8ch;flex-wrap:wrap}
+#capw .cdays input{width:8ch;padding:.2em .8ch}
+#capw .ccal{margin-top:.8em;border:1px solid #4b4f52;border-radius:8px;padding:.5em .6ch .6em;user-select:none;-webkit-user-select:none}
+#capw .cch{display:flex;align-items:center;gap:.2ch;margin-bottom:.3em}
+#capw .cch b{flex:1;text-align:center;color:#e2e2e2;font-weight:600}
+#capw .cch span{padding:.1em .9ch;border-radius:4px;color:#a9adb0;cursor:pointer}
+#capw .cch span.off{opacity:.3;pointer-events:none}
+@media (hover:hover){#capw .cch span:hover{background:#4b4f52;color:#fff}}
+#capw .ccg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+#capw .ccg i{font-style:normal;color:#6d7174;font-size:.8em;padding:.2em 0}
+#capw .ccg .cd{padding:.32em 0;border-radius:5px;cursor:pointer;color:#c9cbcd;font-variant-numeric:tabular-nums}
+#capw .ccg .cd.td{box-shadow:inset 0 0 0 1px #6d7174}
+#capw .ccg .cd.off{color:#55595c;pointer-events:none}
+#capw .ccg .cd.on{background:#365880;color:#fff}
+@media (hover:hover){#capw .ccg .cd:not(.on):hover{background:color-mix(in srgb,var(--mhi,#888) 25%,transparent);color:#fff}}
+#capw .ctime{margin-top:.7em;display:flex;align-items:center;gap:1ch;color:#8c8f91}
+#capw .ctime input{padding:.2em .8ch}
+#capw .cv{display:grid;grid-template-columns:1fr 1fr;gap:1ch;padding:.6em 2.2ch .2em}
+#capw .cvo{display:flex;gap:1.2ch;align-items:flex-start;padding:.6em 1.2ch;border:1px solid #4b4f52;border-radius:7px;cursor:pointer}
+#capw .cvo .rd{flex:none;margin-top:.2em;width:.9em;height:.9em;border-radius:50%;border:1.5px solid #6f737a;box-sizing:border-box}
+#capw .cvo b{display:block;color:#d6d6d6;font-weight:normal}
+#capw .cvo small{display:block;color:#8c8f91;font-size:.88em;margin-top:.15em;line-height:1.35}
+#capw .cvo.on{border-color:#4f7aa3;background:rgba(104,151,187,.1)}
+#capw .cvo.on .rd{border-color:#9fc3e0;background:radial-gradient(circle,#9fc3e0 0 32%,transparent 38%)}
+#capw .cvo.on b{color:#fff}
+@media (hover:hover){#capw .cvo:not(.on):hover{border-color:#6f737a}}
+#capw .cf{display:flex;align-items:center;gap:1ch;flex-wrap:wrap;padding:.9em 2.2ch 1.1em}
+#capw .csum{flex:1 1 24ch;color:#9fc3e0;min-width:0}
+#capw .csum.bad{color:#ff8a80}
+#capw .lb{padding:.6em 2.4ch 1em}
+#capw .lm{color:#8c8f91;font-size:.9em;margin:.2em 0 1em}
+#capw .ls{color:#f0f0f0;font-size:1.15em;font-weight:600;margin-top:.3em}
+#capw .lseal{display:flex;flex-direction:column;align-items:center;gap:.6em;padding:1.4em 1ch 1em;text-align:center;color:#a9adb0}
+#capw .lseal svg{width:3.2em;height:3.2em;color:#b59a5c;stroke-width:1.2}
+html:not(.modern) #capo{background:rgba(0,0,0,.7)}
+@media (max-width:760px){
+  #capw .cg{grid-template-columns:1fr;gap:0}
+  #capw .cright{margin-top:1em}
+  #capw .cv{grid-template-columns:1fr}
+  #capw #capm{min-height:8em}
+  #capw .cf .bt{flex:1 1 auto;justify-content:center}
+  #capw .cf .sp,#capw .ch .dim{display:none}
+}
 /* the right-click menu (Ctx): the menu bar's menus, at the pointer */
 #ctx{display:none}
 html.modern #ctx{display:block;position:fixed;z-index:125;font-size:.9em;font-family:var(--font);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -739,8 +881,9 @@ html:not(.modern) #home .hr{border-radius:0}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="hi"></span></div>
+  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span></div>
   <div id="shp" role="dialog" aria-label="Share" tabindex="-1" hidden></div>
+  <div id="inp" role="dialog" aria-label="Inbox" tabindex="-1" hidden></div>
   <div id="xtabs" role="tablist" aria-label="Open scratch pages"></div>
   <div id="xside"><div id="xstrip" role="toolbar" aria-orientation="vertical" aria-label="Side panels"></div><div id="xpanel" hidden><div id="xpin"></div><div id="xgrip" role="separator" aria-orientation="vertical" aria-label="Panel width" tabindex="-1"></div></div></div>
   <div id="toast" aria-live="polite"></div>
@@ -759,6 +902,7 @@ html:not(.modern) #home .hr{border-radius:0}
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
+<div id="capo" hidden><div id="capw" role="dialog" aria-modal="true" aria-label="Time capsule" tabindex="-1"></div></div>
 <div id="pop" aria-hidden="true"><div id="popw" role="dialog" tabindex="-1"><div id="poph"><span id="popt"></span><span id="popx" role="button" aria-label="Close">✕</span></div><div id="popb"></div><div id="popf"></div></div></div>
 
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
@@ -782,7 +926,7 @@ const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
 const isScratch = k => typeof k==='string' && k[0]==='x';
-const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash'; /* the folder list for DIR, pages shared with you (SHARED) and deleted pages (UNDELETE), saved like a page */
+const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), and the inbox with letters to future me, saved like a page */
 /* a page someone shared with you, open by its link: p + the share's id (never saved in your journal) */
 const isShared = k => typeof k==='string' && k[0]==='p';
 const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
@@ -1731,6 +1875,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [47,'time capsule and an inbox', ['Under your journal on the home screen, Time capsule writes a letter to future me:','a subject, your words and pictures, and when it arrives (tomorrow, a week, a month,','a year, years, or any day on the calendar). Let yourself see it while it waits, in','Future me, or keep it a sealed surprise. /futureme 1y Dear me... sends one from any','page. On its day it lands in the inbox, the envelope at the top right of home, with','a red number when something is new.'], '2026-12-10'],
  [46,'burn after reading', ['A PUBLIC link can now work just once: tick Burn after reading under the link in','the Share panel (or type SHARE ONCE). The first person to open it can read the','page while their tab stays open; then the link is gone for everyone, reloads too.','Opening it yourself while logged in does not use it up. Your page stays as it is.']],
  [45,'code blocks in colour', ['Paste code into any page and it becomes a code block, in colour, with its','language guessed (70 languages). Its name at the top right changes it; the bar','there copies the code, folds the block to one line, and moves it (drag ⠿). Under','⋯: raw text, download, line numbers. /code starts one. Name a scratch page like','a file, a.py or notes.sql, and the whole page is code. Shared links show it too.']],
  [44,'scratch side panel, tabs and stars', ['On a scratch page, a thin strip runs down the left edge. Scratch opens your','scratch folders as a tree beside the text (drag its edge to size it; click Scratch','again to fold it away): click a page to open it, drag pages into folders, and','right-click to rename, move, star, lock or delete. Starred, at the bottom, lists the','pages you starred with the star left of the L box. Tabs across the top keep the','scratch pages you have open: x closes one, right-click closes others or the rest.']],
@@ -3946,6 +4091,7 @@ const SLASH={
   title:{help:'give this day a title', run:()=>setTitle()},
   end:{help:'finish the scratch page and go back', run:()=>endPage()},
   scratch:{help:'a new blank scratch page (no date)', run:()=>Scratch.start()},
+  futureme:{help:'a letter to future me: /futureme 1y Dear me... (alone: the letter window)', run:()=>Inbox.cmd('')},
   endstrike:{help:'end the strike through', run:()=>unwrap('~~')},
   table:{help:'insert a table, e.g. /table(2,3) = 2 rows, 3 columns', run:()=>tblInsert(2,2)},
   bullet:{help:'start a • list', run:()=>bulletStart()},
@@ -5896,6 +6042,14 @@ function timeArgs(){
   ta.setSelectionRange(ls+m.index+m[1].length, p); document.execCommand('delete');
   timeCmd(m[2].toUpperCase(), m[3]||''); return true;
 }
+/* /futureme 1y Dear me... (ENTER) sends a letter to future me; /futureme alone opens the letter window */
+function futureArgs(){
+  const p=ta.selectionStart; if (p!==ta.selectionEnd || ta.readOnly) return false;
+  const v=ta.value, l0=v.lastIndexOf('\n',p-1)+1;
+  const m=/(^|\s)\/(futureme|timecapsule|capsule)\b([^\n]*)$/i.exec(v.slice(l0,p)); if (!m) return false;
+  ta.setSelectionRange(l0+m.index+m[1].length, p); document.execCommand('delete');
+  Inbox.cmd(m[3]||''); return true;
+}
 function tableArgs(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
@@ -6002,7 +6156,7 @@ ta.addEventListener('keydown', e => {
   const prevKey=prevKeyDown; prevKeyDown=e.key;
   if (e.key==='Backspace' && prevKey===' ' && !e.ctrlKey && !e.metaKey && !e.altKey && backOut()) { e.preventDefault(); return; }
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
-  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || promptArgs() || plugArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || futureArgs() || promptArgs() || plugArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
   else if (e.key==='Tab' && !e.shiftKey && moodTab()) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
@@ -6547,6 +6701,11 @@ const HELP=['FOURNAL HELP','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  HOME             The home screen: Today and Scratch tiles and your pages.',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
+ '  INBOX            Letters from past you and news from Fournal (the envelope',
+ '                   at the top right of home; a red number = something new)',
+ '  FUTUREME         A letter to future me: subject, words, pictures, the day',
+ '                   it arrives, seen or a surprise. FUTUREME 1Y Dear me... sends',
+ '                   one at once (also 3 months, next week, 2027-03-01 9am, surprise)',
  '  DIR              Two trees: journal and scratch. Click or tap to',
  '                   open (double-click on a computer); arrow keys, ENTER and TAB',
  '                   work too. [+] makes a new scratch page right there, and',
@@ -6679,6 +6838,7 @@ const HELP=['FOURNAL HELP','',
  '  /pom             Pomodoro: 25 min work, 5 min break, repeating (/pom 50 10)',
  '  /pomoff          Stop the pomodoro',
  '  /remindme 10 tea A quiet note after 10 minutes',
+ '  /futureme 1y hi  A letter to future me, arriving in a year (alone: a window)',
  '  /stopwatch       Start, and again to stop, a stopwatch',
  '  /timeme          Time spent writing and on screen (/timeme off stops counting)',
  '  /timers          What is running (/timers off stops all)',
@@ -6696,7 +6856,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
@@ -7413,6 +7573,8 @@ async function runCmd(v){
     if (a==='ON'||a==='OFF') { ls.set('home', a); prefStore().catch(()=>{}); return show([' HOME '+a+': '+(a==='ON' ? 'after unlocking you land on the home screen.' : 'after unlocking you land on today\'s page. HOME still opens it.')]); }
     closeCmd(); return Home.show();
   }
+  if (c==='FUTUREME'||c==='CAPSULE'||c==='TIMECAPSULE'){ closeCmd(); return Inbox.cmd(v.trim().slice(c0.length)); }
+  if (c==='INBOX'||c==='MAIL'){ closeCmd(); return Inbox.open(); }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
   if (c==='CAL'||c==='CALENDAR'){
@@ -7648,6 +7810,8 @@ const Menu=(()=>{
       {t:'New scratch page', act:write(()=>Scratch.start())},
       '-',
       {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
+      {t:'Inbox', k:'INBOX', act:()=>{ leave(); Inbox.open(); }},
+      {t:'Write to future me…', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
       {t:'Open…', k:'DIR', act:cmd('DIR')},
       {t:'Today', act:cmd('TODAY')},
       {t:'Yesterday', act:cmd('YESTERDAY')},
@@ -7841,7 +8005,7 @@ const Menu=(()=>{
     const t=bar.parentNode, w=t.clientWidth; if (!w || (w===lastW && !force)) return; lastW=w; if (!force) close();
     const was=narrow; narrow=false; if (was) draw();
     /* on the home screen the greeting stands where the date was */
-    narrow = bar.scrollWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    narrow = bar.scrollWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
   }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
   return {fit, close, items:M};
@@ -8343,7 +8507,7 @@ const Home=(()=>{
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
   async function load(){
-    const [all]=await Promise.all([loadItems(), Folders.load()]), D=[], X=[];
+    const [all]=await Promise.all([loadItems(), Folders.load(), Inbox.load().catch(()=>null)]), D=[], X=[];
     for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (typeof t==='string') X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
     if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
     if (isScratch(cur) && !X.some(([k])=>k===cur)) X.push([cur, ta.value]); /* the blank scratch you are on, like today's blank page */
@@ -8438,9 +8602,11 @@ const Home=(()=>{
     else if (e.key==='Escape') { e.preventDefault(); callMe(false); }
   });
   const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
+  /* the time capsule, some space under the journal tree */
+  function capsule(){ try { if (Inbox.takeOpen()) { open.add('CAP'); open.delete('-CAP'); } return Inbox.homeHtml(open.has('CAP'), I.C); } catch(e){ return ''; } }
   function draw(){
     const tl=tiles();
-    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div></section>').join('')+'</div>'+foot()+'</div>';
+    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='J' ? capsule() : '')+'</section>').join('')+'</div>'+foot()+'</div>';
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
@@ -8452,14 +8618,15 @@ const Home=(()=>{
     try { await flush(); } catch(e){}
     on=true; const g=++gen; data=null;
     if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
-    root.classList.add('homeon'); el.hidden=false; hello(true); place(); ta.blur(); draw(); status('HOME');
+    root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
     el.focus({preventScroll:true});
     try { data=await load(); } catch(e){ data={D:[],X:[]}; }
     if (!on || g!==gen) return;
+    try { Inbox.arrive(); } catch(e){}
     for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
     const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
-  function hide(){ if (!on) return; on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} }
+  function hide(){ if (!on) return; try { Inbox.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} }
   async function tile(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
@@ -8470,8 +8637,9 @@ const Home=(()=>{
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
     const t=e.target.closest('.htile'); if (t) return tile(t.dataset.t);
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.parentNode; w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
+    const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
     const p=e.target.closest('[data-k]'); if (p) return page(p.dataset.k);
-    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : tile(n.dataset.a);
+    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : tile(n.dataset.a);
   });
   /* keys: 1 2 pick a tile, arrows move, ESC or any letter goes to the command line */
   const focusables=()=>[...el.querySelectorAll('.htile,.hr')].filter(x=>x.offsetParent);
@@ -8484,7 +8652,7 @@ const Home=(()=>{
     const i=pool.indexOf(a); const n=pool[i+d]; if (n) n.focus(); else if (d<0) { const t=a.closest('.hcol') && a.closest('.hcol').querySelector('.htile'); if (t) t.focus(); }
   }
   addEventListener('keydown', e=>{
-    if (!on || $('pop').classList.contains('on') || Ctx.on() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
+    if (!on || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
     const a=document.activeElement;
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
     if (a && a.id==='callme') return; /* typing a name */
@@ -8750,6 +8918,408 @@ const Home=(()=>{
   return {show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false), delPage, delFolder, duplicate};
 })();
 function homeOff(){ try { Home.hide(); } catch(e){} }
+/* ---------- time capsule: letters to future me, and the inbox ----------
+   A letter has a subject, words and pictures, the moment it arrives, and whether you can
+   see it while it waits (Future me, under the journal on home) or it stays sealed. On its
+   day it lands in the inbox: the envelope left of the greeting on home, with a red count of
+   what is unread. Fournal's own news lands there too (NEWS entries from 47 on, and a hello).
+   Everything is one encrypted row, zinbox, in the shorts table like zfolders (no SQL):
+   {v, since, made, L:{id:{id,s,b,img,made,at,see}}, S:{messageId:{r:readAt, d:deletedAt, x:gone}}}.
+   Pictures go in the picture store (Img), like a page's. FUTUREME, /futureme, INBOX. */
+const Inbox=(()=>{
+  const K='zinbox', SINCE=47, MAXPIC=4;
+  const SV={
+    env:'<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7.2l8.4 6.1 8.4-6.1"/></svg>',
+    cap:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h11M6.5 20.5h11M8 3.5c0 4.6 4 5.4 4 8.5s-4 3.9-4 8.5M16 3.5c0 4.6-4 5.4-4 8.5s4 3.9 4 8.5"/><path d="M10 18.2h4"/></svg>',
+    seal:'<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.6 7.2l8.4 6.1 8.4-6.1"/><circle cx="12" cy="14.6" r="2.3" fill="currentColor" stroke="none"/></svg>',
+    bin:'<svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>',
+    back:'<svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
+    undo:'<svg viewBox="0 0 24 24"><path d="M9 8H5V4"/><path d="M5.3 8A8 8 0 1 1 4 13"/></svg>',
+    pic:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4.5 3.5"/></svg>',
+    x:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    pen:'<svg viewBox="0 0 24 24"><path d="M4 20h4.2L19.4 8.8a2 2 0 0 0 0-2.8l-1.4-1.4a2 2 0 0 0-2.8 0L4 15.8z"/></svg>',
+  };
+  const E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
+  const DAY=864e5;
+  let d=null, saving=null, loading=null;
+  const blank=()=>({v:1, since:SINCE, made:Date.now(), L:{}, S:{}});
+  /* the newest copy (this device or the cloud); saves wait for each other, like Folders */
+  function load(){
+    if (loading) return loading;
+    return loading=(async()=>{
+      try { await saving; } catch(e){}
+      let x=null, had=false; try { const e=await getEntry(K); had=!!(e && e.text); x=had ? JSON.parse(e.text) : null; } catch(e){}
+      if (x && x.L && x.S) d=x; else if (!d) { d=blank(); if (!had && DEK) save(); }
+      return d;
+    })().finally(()=>{ loading=null; });
+  }
+  function save(){
+    const t=JSON.stringify(d);
+    return saving=(saving||Promise.resolve()).catch(()=>{}).then(async()=>{ await cachePut(K, t, Date.now(), 'edit'); try { const ts=await cloudPut(K, t); if (ts) cacheFlag(K, {p:0, s:ts}); } catch(e){} });
+  }
+  /* change it on the newest copy, so two devices do not undo each other */
+  async function mut(f){ await load(); f(d); await save(); paint(); }
+  /* ---- words ---- */
+  const lead=t=>{ const l=String(t||'').split('\n').map(x=>x.trim()).find(Boolean)||''; if (l.length<=48) return l; const c=l.slice(0,48), i=c.lastIndexOf(' '); return (i>20 ? c.slice(0,i) : c)+'…'; };
+  const titleL=l=>l.s || lead(l.b) || (l.img && l.img.length ? 'A picture' : 'A letter');
+  const fmt=(t,o)=>new Date(t).toLocaleDateString('en-GB',o);
+  const dateLong=t=>fmt(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const dateMid=t=>fmt(t,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const dateShort=t=>fmt(t, new Date(t).getFullYear()===new Date().getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'});
+  const when=t=>{ const a=new Date(t), n=new Date(); return dayKey(a)===dayKey(n) ? hm(t) : dateShort(t); };
+  const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+  /* "in 3 months", "a year ago" */
+  function rel(t){
+    const ms=t-Date.now(), f=ms<0, a=Math.abs(ms), dd=Math.round(a/DAY);
+    let s;
+    if (a<45*60e3) s=plural(Math.max(1,Math.round(a/60e3)),'minute');
+    else if (a<20*3600e3) s=plural(Math.round(a/3600e3),'hour');
+    else if (dd<=1) return f ? 'yesterday' : 'tomorrow';
+    else if (dd<14) s=plural(dd,'day');
+    else if (dd<28) s=plural(Math.round(dd/7),'week');
+    else if (dd<350) s=plural(Math.round(dd/30.44),'month');
+    else { const y=Math.round(dd/365.25*2)/2; s=y===1 ? 'a year' : (y%1 ? y.toFixed(1) : y)+' years'; }
+    s=s.replace(/^1 (\w+)$/, (m,w)=>(w==='hour'?'an ':'a ')+w);
+    return f ? s+' ago' : 'in '+s;
+  }
+  /* ---- messages: Fournal's, then letters that have arrived ---- */
+  const HELLO_TEXT='This is your inbox. Letters you write to future me arrive here on the day you picked, and news about Fournal lands here too. A red number on the envelope means something new.\n\nClick a message to read it. Delete moves it to Deleted, where it waits until you restore it or empty the bin.\n\nTo write to future me, click Time capsule under your journal on the home screen, or type /futureme on any page.';
+  const newsAt=n=>n[3] ? new Date(+n[3].slice(0,4), +n[3].slice(5,7)-1, +n[3].slice(8,10), 9).getTime() : 0;
+  function msgs(){
+    if (!d) return [];
+    const now=Date.now(), o=[{id:'fw', f:1, subj:'Welcome to your inbox', body:HELLO_TEXT, at:d.made||now}];
+    for (const n of NEWS) if (n[0]>=(d.since||SINCE)) o.push({id:'n'+n[0], f:1, subj:'New: '+n[1], body:n[2].join(' ')+'\n\nWHATSNEW lists everything that changed.', at:Math.max(newsAt(n), (d.made||0)+1)});
+    for (const l of Object.values(d.L)) if (l && !l.gone && l.at<=now) o.push({id:'c'+l.id, l, subj:l.s || 'A letter from past you', body:l.b||'', img:l.img||[], at:l.at});
+    return o.map(m=>({...m, st:d.S[m.id]||{}})).filter(m=>!m.st.x).sort((a,b)=>b.at-a.at);
+  }
+  const unread=()=>msgs().filter(m=>!m.st.d && !m.st.r).length;
+  const pending=()=>d ? Object.values(d.L).filter(l=>l && !l.gone && l.at>Date.now()).sort((a,b)=>a.at-b.at) : [];
+  /* ---- the envelope ---- */
+  const btn=$('inb'), P=$('inp');
+  function paint(){
+    const n=d ? unread() : 0;
+    btn.innerHTML=SV.env+(n ? '<span class="bd">'+(n>9?'9+':n)+'</span>' : '');
+    btn.setAttribute('aria-label', n ? 'Inbox, '+n+' unread' : 'Inbox'); btn.title=n ? 'Inbox: '+n+' unread' : 'Inbox';
+    btn.hidden=false;
+    if (on) drawPanel();
+    try { Menu.fit(true); } catch(e){}
+  }
+  /* letters whose moment has come: a quiet note once, and the count */
+  function arrive(){
+    if (!d) return;
+    const now=Date.now(), told=ls.get('captold')||{}; let n=0;
+    for (const l of Object.values(d.L)) if (l && !l.gone && l.at<=now && !(d.S['c'+l.id]||{}).r && !told[l.id]) { told[l.id]=now; n++; }
+    if (n) { ls.set('captold', told); toast(n===1 ? 'A letter from past you has arrived. It is in your inbox.' : n+' letters from past you have arrived. They are in your inbox.', 9); try { chime(); } catch(e){}
+      try { if (Home.on) Home.redraw(); } catch(e){} }
+    paint();
+  }
+  /* ---- the drop-down ---- */
+  let on=false, view=null, tab='in';
+  function place(){
+    if (!on) return;
+    const r=btn.getBoundingClientRect(), top=document.querySelector('#ed .bar.top'), y=Math.round((r.height ? r.bottom : top ? top.getBoundingClientRect().bottom : 40)+8);
+    const m=Math.max(14, innerWidth*.025), w=P.offsetWidth, hi=$('hi').getBoundingClientRect();
+    let x=(hi.width ? hi.right : innerWidth-m)-w; x=Math.max(m, Math.min(x, innerWidth-m-w));
+    P.style.top=y+'px'; P.style.left=Math.round(x)+'px'; P.style.setProperty('--ipt', y+'px');
+  }
+  async function open(id){
+    closeLetter();
+    if (!Home.on) await Home.show();
+    on=true; view=id||null; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
+    if (!d) { P.innerHTML='<div class="inone">Opening…</div>'; place(); await load(); }
+    drawPanel(); P.focus({preventScroll:true});
+  }
+  function close(back){ if (!on) return; on=false; view=null; P.hidden=true; btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); if (back) btn.focus({preventScroll:true}); }
+  const row=m=>'<div class="ir'+(m.st.r?'':' un')+'" role="button" tabindex="0" data-m="'+E(m.id)+'"><span class="ic'+(m.f?' fo':'')+'">'+(m.f?'F':SV.env)+'</span><span class="im"><span class="i1"><span class="ifr">'+(m.f?'Fournal':'Past you')+'</span><span class="iw">'+E(when(m.at))+'</span></span><span class="is">'+E(m.subj)+'</span><span class="ip">'+E(m.body.replace(/\s+/g,' ').slice(0,120) || (m.img&&m.img.length ? 'A picture' : ''))+'</span></span>'+(tab==='bin' ? '<span class="ix" data-act="restore" role="button" title="Restore" aria-label="Restore">'+SV.undo+'</span>' : '<span class="ix" data-act="del" role="button" title="Delete" aria-label="Delete">'+SV.bin+'</span>')+'</div>';
+  function drawPanel(){
+    if (!on || !d) return;
+    const all=msgs(), m=view && all.find(x=>x.id===view);
+    P.classList.toggle('reading', !!m);
+    if (m) {
+      if (!m.st.r) { d.S[m.id]={...m.st, r:Date.now()}; m.st=d.S[m.id]; save(); btn.innerHTML=SV.env+(unread() ? '<span class="bd">'+(unread()>9?'9+':unread())+'</span>' : ''); }
+      const l=m.l, meta = m.f ? 'From Fournal · '+dateMid(m.at) : 'From past you · written '+dateMid(l.made)+' ('+rel(l.made)+') · arrived '+dateMid(l.at);
+      P.innerHTML='<div class="ih"><span class="ib" data-act="back" role="button" tabindex="0">'+SV.back+'Inbox</span><span class="ia2">'+(m.st.d ? '<span class="bt" data-act="restore" role="button" tabindex="0">'+SV.undo+'Restore</span><span class="bt dng" data-act="forever" role="button" tabindex="0">Delete for good</span>' : '<span class="bt" data-act="unread" role="button" tabindex="0">Mark unread</span><span class="bt" data-act="del" role="button" tabindex="0">'+SV.bin+'Delete</span>')+'</span></div>'
+        +'<div class="irb"><div class="irs">'+E(m.subj)+'</div><div class="irm">'+E(meta)+'</div><div class="irt">'+E(m.body)+'</div>'
+        +(m.img && m.img.length ? '<div class="irp">'+m.img.map(h=>'<img data-h="'+E(h)+'" alt="A picture">').join('')+'</div>' : '')
+        +(l ? '<div class="ira"><span class="bt pri" data-act="reply" role="button" tabindex="0">'+SV.pen+'Write back to future me</span></div>' : '')+'</div>';
+      pics(P); place(); refocus(); return;
+    }
+    const list=all.filter(x=>tab==='bin' ? x.st.d : !x.st.d), un=all.filter(x=>!x.st.d && !x.st.r).length, nb=all.filter(x=>x.st.d).length, pend=pending().length;
+    P.innerHTML='<div class="ih"><span class="it">Inbox</span><span class="itabs" role="tablist"><span data-tab="in" role="tab" class="'+(tab==='in'?'on':'')+'">'+(un ? 'New '+un : 'All')+'</span><span data-tab="bin" role="tab" class="'+(tab==='bin'?'on':'')+'">Deleted'+(nb?' '+nb:'')+'</span></span>'
+      +(tab==='in' && un ? '<span class="ia" data-act="allread" role="button" tabindex="0">Mark all read</span>' : tab==='bin' && list.length ? '<span class="ia" data-act="empty" role="button" tabindex="0">Empty</span>' : '')+'</div>'
+      +'<div class="il">'+(list.length ? list.map(row).join('') : '<div class="inone">'+(tab==='bin' ? 'Nothing deleted.' : 'Nothing here. Letters to future me arrive here on their day.')+'</div>')+'</div>'
+      +'<div class="ift"><span class="bt" data-act="write" role="button" tabindex="0">'+SV.pen+'Write to future me</span>'+(pend ? '<span class="dim">'+plural(pend,'letter')+' on the way</span>' : '')+'</div>';
+    place(); refocus();
+  }
+  /* keep the keys in the panel when what had focus was drawn away */
+  function refocus(){ const a=document.activeElement; if (on && !modal() && (!a || a===document.body)) P.focus({preventScroll:true}); }
+  /* pictures in a letter: drawn from the picture store when they are here */
+  function pics(root){
+    root.querySelectorAll('img[data-h]').forEach(im=>{ const h=im.dataset.h, s=Img.mem.get(h); if (s) im.src=s; else Img.load(h).then(x=>{ if (x) im.src=x; else im.alt='(this picture has not reached this device yet)'; }); });
+  }
+  let emptySure=0;
+  async function act(a, id){
+    const m=id && msgs().find(x=>x.id===id);
+    if (a==='back') { view=null; return drawPanel(); }
+    if (a==='write') { close(); return compose(); }
+    if (a==='allread') return mut(D=>{ for (const x of msgs()) if (!x.st.d && !x.st.r) D.S[x.id]={...x.st, r:Date.now()}; });
+    if (a==='empty') {
+      if (Date.now()-emptySure>4000) { emptySure=Date.now(); const s=P.querySelector('[data-act="empty"]'); if (s) s.textContent='Sure? Click again'; return; }
+      emptySure=0; return mut(D=>{ for (const x of msgs()) if (x.st.d) forever(D, x); });
+    }
+    if (!m) return;
+    if (a==='open') { view=m.id; return drawPanel(); }
+    if (a==='del') { if (view) view=null; await mut(D=>{ D.S[m.id]={...m.st, d:Date.now(), r:m.st.r||Date.now()}; }); return status('MOVED TO DELETED'); }
+    if (a==='restore') { await mut(D=>{ const s={...m.st}; delete s.d; D.S[m.id]=s; }); return status('RESTORED'); }
+    if (a==='forever') { view=null; return mut(D=>forever(D, m)); }
+    if (a==='unread') { view=null; return mut(D=>{ const s={...m.st}; delete s.r; D.S[m.id]=s; }); }
+    if (a==='reply') { close(); return compose({s:/^re: /i.test(m.subj) ? m.subj : 'Re: '+m.subj}); }
+  }
+  /* gone for good: a letter's words go too (the id stays so other devices drop it) */
+  function forever(D, m){ D.S[m.id]={x:1}; if (m.l) D.L[m.l.id]={id:m.l.id, gone:Date.now()}; }
+  btn.addEventListener('click', ()=>on ? close() : open());
+  btn.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); on ? close() : open(); } });
+  P.addEventListener('click', e=>{
+    const t=e.target.closest('[data-tab]'); if (t) { tab=t.dataset.tab; view=null; emptySure=0; return drawPanel(); }
+    const b=e.target.closest('[data-act]'), r=e.target.closest('[data-m]');
+    if (b) { e.stopPropagation(); return act(b.dataset.act, r ? r.dataset.m : view); }
+    if (r) return act('open', r.dataset.m);
+  });
+  P.addEventListener('keydown', e=>{
+    const a=document.activeElement;
+    if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); if (view) { view=null; drawPanel(); P.focus(); } else close(true); return; }
+    if (e.key==='Enter'||e.key===' ') { if (a && a.dataset && (a.dataset.act || a.dataset.m)) { e.preventDefault(); a.click(); } return; }
+    if (e.key==='Delete' && a && a.dataset && a.dataset.m) { e.preventDefault(); return act(tab==='bin' ? 'forever' : 'del', a.dataset.m); }
+    if (e.key==='ArrowDown'||e.key==='ArrowUp') { const R=[...P.querySelectorAll('.ir')]; if (!R.length) return; e.preventDefault(); const i=R.indexOf(a); (R[i<0 ? 0 : Math.max(0, Math.min(R.length-1, i+(e.key==='ArrowDown'?1:-1)))]).focus(); }
+  });
+  addEventListener('keydown', e=>{ if (on && !modal() && e.key==='Escape' && !P.contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
+  document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target) && !$('capo').contains(e.target)) close(); }, true);
+  addEventListener('resize', ()=>place());
+  /* ---- reading the when of /futureme: 1y, 3 months, next week, tomorrow, 2027-03-01, 1 Mar 2028, 25/12/2027, 9am, 18:30, surprise ---- */
+  const UNITS={d:1,day:1,days:1,w:7,wk:7,wks:7,week:7,weeks:7,m:'m',mo:'m',mos:'m',month:'m',months:'m',y:'y',yr:'y',yrs:'y',year:'y',years:'y',decade:'x',decades:'x'};
+  const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twenty:20};
+  function addTo(t, n, u){ const x=new Date(t); if (u==='m') { const dd=x.getDate(); x.setDate(1); x.setMonth(x.getMonth()+n); x.setDate(Math.min(dd, new Date(x.getFullYear(), x.getMonth()+1, 0).getDate())); } else if (u==='y'||u==='x') { const m=x.getMonth(); x.setFullYear(x.getFullYear()+n*(u==='x'?10:1)); if (x.getMonth()!==m) x.setDate(0); } else x.setDate(x.getDate()+n*u); return x; }
+  function scan(s){
+    let rel=null, abs=null, time=null, see=null, got=false;
+    const N='(\\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twenty)';
+    const U='(days?|d|weeks?|wks?|wk|w|months?|mos?|mo|m|years?|yrs?|yr|y|decades?)';
+    const FILL=/^(?:in|on|at|by|from now|,|-|–|—|:)(?=\s|$|,)\s*/i;
+    const R=[
+      [/^tomorrow(?![\p{L}\d])/iu, ()=>{ rel=[...(rel||[]), [1,1]]; }],
+      [/^next\s+(week|month|year)(?![\p{L}\d])/iu, m=>{ rel=[...(rel||[]), [1, UNITS[m[1].toLowerCase()]]]; }],
+      [new RegExp('^'+N+'\\s*'+U+'(?![\\p{L}\\d])','iu'), m=>{ const w=NUMW[m[1].toLowerCase()]; if (w && got) return false; rel=[...(rel||[]), [w||+m[1], UNITS[m[2].toLowerCase()]]]; }],
+      [/^(\d{4})-(\d{1,2})-(\d{1,2})(?![\p{L}\d])/u, m=>{ abs=[+m[1], +m[2]-1, +m[3]]; }],
+      [/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{2}|\d{4})(?![\p{L}\d])/u, m=>{ abs=[m[3].length===2 ? 2000+ +m[3] : +m[3], +m[2]-1, +m[1]]; }],
+      [/^(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:,?\s+(\d{4}))?(?![\p{L}\d])/iu, m=>{ abs=[m[3] ? +m[3] : null, MON.indexOf(m[2].toLowerCase()), +m[1]]; }],
+      [/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(\d{4}))?(?![\p{L}\d])/iu, m=>{ abs=[m[3] ? +m[3] : null, MON.indexOf(m[1].toLowerCase()), +m[2]]; }],
+      [/^(\d{1,2}):(\d{2})\s*(am|pm)?(?![\p{L}\d])/iu, m=>{ let h=+m[1]; if (m[3]) h=h%12+(m[3].toLowerCase()==='pm'?12:0); time=[h, +m[2]]; }],
+      [/^(\d{1,2})\s*(am|pm)(?![\p{L}\d])/iu, m=>{ time=[+m[1]%12+(m[2].toLowerCase()==='pm'?12:0), 0]; }],
+      [/^(?:noon|midday)(?![\p{L}\d])/iu, ()=>{ time=[12,0]; }],
+      [/^(?:surprise|sealed)(?![\p{L}\d])/iu, ()=>{ see=false; }],
+    ];
+    const step=x=>{ for (const [rx,f] of R){ const m=rx.exec(x); if (m && m[0] && f(m)!==false) return m[0].length; } return 0; };
+    for (let guard=0; guard<20 && s; guard++){
+      let n=step(s);
+      if (!n) { const f=FILL.exec(s); if (f && f[0]) { const k=step(s.slice(f[0].length)); if (k) n=f[0].length+k; else if (got && /^from now/i.test(f[0])) n=f[0].length; } }
+      if (!n) break;
+      got=true; s=s.slice(n).trimStart();
+    }
+    const fn=/^from now(?![\p{L}\d])\s*/iu.exec(s); if (got && fn) s=s.slice(fn[0].length);
+    return {rel, abs, time, see, got, rest:s};
+  }
+  function parse(src){
+    let s=String(src||'').trim().replace(/^\{([\s\S]*)\}$/,'$1').trim();
+    let r=null, msg='';
+    const ci=s.indexOf(',');
+    if (ci>0) { const l=scan(s.slice(0,ci).trim()); if (l.got && !l.rest.trim()) { r=l; msg=s.slice(ci+1); } }
+    if (!r) { r=scan(s); msg=r.rest; }
+    msg=msg.replace(/^[\s,:\-–—]+/,'').trim();
+    const {rel, abs, time, see}=r;
+    if (!rel && !abs && !time) return null;
+    let x=new Date(); x.setSeconds(0,0);
+    if (abs) { const yy=abs[0]==null ? x.getFullYear() : abs[0]; x=new Date(yy, abs[1], abs[2], 9, 0); if (x.getDate()!==abs[2] || x.getMonth()!==abs[1]) return {bad:'There is no such day.', msg}; if (abs[0]==null && x<=new Date()) x.setFullYear(yy+1); }
+    for (const [n,u] of rel||[]) x=addTo(x, n, u);
+    if (time) { x.setHours(time[0], time[1], 0, 0); if (!rel && !abs && x<=new Date()) x.setDate(x.getDate()+1); }
+    return {at:+x, msg, see};
+  }
+  /* FUTUREME, /futureme: on its own opens the letter window; with a when and words, sends straight away */
+  async function cmd(a){
+    a=String(a||'').trim();
+    if (!a) return compose();
+    const p=parse(a);
+    if (!p) return compose({b:a.replace(/^\{|\}$/g,'').trim(), note:'Pick when it should arrive.'});
+    if (p.bad) return compose({b:p.msg||'', note:p.bad});
+    if (!p.msg) return compose({at:p.at, see:p.see, note:'Write what future you should read.'});
+    if (p.at<=Date.now()+30e3) return compose({b:p.msg, note:'That moment has already passed. Pick one in the future.'});
+    const see=p.see==null ? ls.get('capsee')!==false : p.see;
+    await send({s:'', b:p.msg, img:[], at:p.at, see});
+  }
+  async function send(x){
+    if (!DEK && !localMode) { toast('Unlock your journal first.', 5); return false; }
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await mut(D=>{ D.L[id]={id, s:String(x.s||'').trim().slice(0,120), b:String(x.b||'').replace(/\s+$/,''), img:(x.img||[]).slice(0,MAXPIC), made:Date.now(), at:x.at, see:!!x.see}; });
+    homeOpen=true;
+    toast((x.see ? 'Sent to future me. ' : 'Sealed and sent to future me. ')+'It arrives on '+dateLong(x.at)+' at '+hm(x.at)+' ('+rel(x.at)+').', 9);
+    try { if (Home.on) Home.redraw(); } catch(e){}
+    return true;
+  }
+  /* ---- the letter window ---- */
+  const O=$('capo'), W=$('capw');
+  let draft=null, vy=0, vm=0, back=null, mode2=null, shown=null;
+  const thumbs=new Map(); /* picture id -> data, for the window */
+  const modal=()=>!O.hidden;
+  const pad2=n=>String(n).padStart(2,'0');
+  function openO(small){ if (O.hidden) back=document.activeElement; W.classList.toggle('small', !!small); O.hidden=false; }
+  function closeLetter(){ if (O.hidden) return; O.hidden=true; mode2=null; shown=null; const b=back; back=null; if (b && document.contains(b) && b.offsetParent) b.focus({preventScroll:true}); else if (Home.on) $('home').focus({preventScroll:true}); else if (mode==='edit') ta.focus(); }
+  function compose(pre){
+    pre=pre||{};
+    if (mode==='cmd') closeCmd();
+    close();
+    if (!draft) draft={s:'', b:'', img:[], at:null, see:ls.get('capsee')!==false, time:'09:00', chip:null};
+    if (pre.s!=null && !draft.s) draft.s=pre.s;
+    if (pre.b) draft.b = draft.b ? draft.b+'\n'+pre.b : pre.b;
+    if (pre.see!=null) draft.see=pre.see;
+    if (pre.at) { const t=new Date(pre.at); draft.at=[t.getFullYear(), t.getMonth(), t.getDate()]; draft.time=pad2(t.getHours())+':'+pad2(t.getMinutes()); draft.chip=null; }
+    if (!draft.at) chip('1y', true);
+    const a=draft.at; vy=a[0]; vm=a[1];
+    mode2='write'; openO(false);
+    W.innerHTML='<div class="ch"><span class="ci">'+SV.cap+'</span><b>Time capsule</b><span class="dim">a letter to future me</span><span class="cx" data-act="close" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div>'
+      +'<div class="cg"><div class="cleft">'
+        +'<label class="cfl" for="caps">Subject</label><input id="caps" maxlength="120" placeholder="Dear future me" autocomplete="off" spellcheck="true">'
+        +'<label class="cfl" for="capm">Message</label><textarea id="capm" placeholder="What should future you know, remember or smile at?" spellcheck="true"></textarea>'
+        +'<div class="cpics" id="capp"></div><input type="file" id="capf" accept="image/*" multiple hidden>'
+      +'</div><div class="cright">'
+        +'<span class="cfl">Arrives</span><div class="cchips" id="capc">'+[['1d','Tomorrow'],['1w','In a week'],['1m','In a month'],['1y','In a year'],['5y','In 5 years'],['10y','In 10 years']].map(([k,t])=>'<span data-chip="'+k+'" role="button" tabindex="0">'+t+'</span>').join('')+'</div>'
+        +'<div class="cdays"><label for="capn">or in</label><input id="capn" type="number" min="1" max="36500" inputmode="numeric" placeholder="90" aria-label="Days from now"><span>days</span></div>'
+        +'<div class="ccal" id="capcal"></div>'
+        +'<div class="ctime"><label for="capti">at</label><input id="capti" type="time" value="'+E(draft.time)+'"></div>'
+      +'</div></div>'
+      +'<div class="cv" role="radiogroup" aria-label="Until it arrives">'
+        +'<div class="cvo" data-see="1" role="radio" tabindex="0"><span class="rd"></span><span><b>Let me see it until then</b><small>It waits in Future me under your journal on home, where you can open it.</small></span></div>'
+        +'<div class="cvo" data-see="0" role="radio" tabindex="0"><span class="rd"></span><span><b>Keep it a surprise</b><small>Sealed: only its day shows until it arrives.</small></span></div>'
+      +'</div>'
+      +'<div class="cf"><span class="csum" id="capsum" aria-live="polite"></span><span class="bt" data-act="close" role="button" tabindex="0">Cancel</span><span class="bt pri" data-act="send" role="button" tabindex="0">Send to future me</span></div>';
+    $('caps').value=draft.s; $('capm').value=draft.b;
+    drawPics(); drawCal(); drawWhen(pre.note);
+    setTimeout(()=>{ const f=pre.b && !pre.at ? null : !draft.s && !draft.b ? $('caps') : $('capm'); (f||$('capm')).focus(); }, 0);
+  }
+  function chip(k, quiet){
+    const n=parseInt(k,10), u=k.slice(String(n).length), now=new Date(), t=addTo(now, n, u==='d'?1:u==='w'?7:u);
+    draft.at=[t.getFullYear(), t.getMonth(), t.getDate()]; draft.chip=k; vy=t.getFullYear(); vm=t.getMonth();
+    if (!quiet) { const ni=$('capn'); if (ni) ni.value=''; drawCal(); drawWhen(); }
+  }
+  const atOf=()=>{ if (!draft || !draft.at) return 0; const [h,mi]=(draft.time||'09:00').split(':').map(Number); return new Date(draft.at[0], draft.at[1], draft.at[2], h||0, mi||0).getTime(); };
+  function drawWhen(note){
+    const s=$('capsum'); if (!s) return;
+    W.querySelectorAll('#capc [data-chip]').forEach(c=>c.classList.toggle('on', c.dataset.chip===draft.chip));
+    W.querySelectorAll('.cvo').forEach(c=>{ const o=(c.dataset.see==='1')===draft.see; c.classList.toggle('on', o); c.setAttribute('aria-checked', o); });
+    const t=atOf(), past=t<=Date.now()+30e3;
+    s.classList.toggle('bad', !!note || past);
+    s.textContent = note || (past ? 'That moment has passed. Pick a day ahead.' : 'Arrives '+dateMid(t)+' at '+hm(t)+', '+rel(t)+(draft.see ? '' : ', sealed'));
+  }
+  function drawCal(){
+    const c=$('capcal'); if (!c) return;
+    const now=new Date(), t0=new Date(now.getFullYear(), now.getMonth(), now.getDate()), first=new Date(vy, vm, 1), off=(first.getDay()+6)%7, n=new Date(vy, vm+1, 0).getDate();
+    const minM=now.getFullYear()*12+now.getMonth(), here=vy*12+vm;
+    let h='<div class="cch"><span data-cal="-12" role="button" title="A year earlier" aria-label="A year earlier" class="'+(here-12<minM?'off':'')+'">«</span><span data-cal="-1" role="button" title="A month earlier" aria-label="A month earlier" class="'+(here-1<minM?'off':'')+'">‹</span><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><span data-cal="1" role="button" title="A month later" aria-label="A month later">›</span><span data-cal="12" role="button" title="A year later" aria-label="A year later">»</span></div><div class="ccg">'+['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>'<i>'+x+'</i>').join('');
+    for (let i=0;i<off;i++) h+='<span></span>';
+    for (let k=1;k<=n;k++){ const dt=new Date(vy, vm, k), a=draft.at; h+='<span class="cd'+(dt<t0?' off':'')+(+dt===+t0?' td':'')+(a && a[0]===vy && a[1]===vm && a[2]===k?' on':'')+'" data-day="'+k+'" role="button" aria-label="'+E(dt.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))+'">'+k+'</span>'; }
+    c.innerHTML=h+'</div>';
+  }
+  function drawPics(){
+    const p=$('capp'); if (!p) return;
+    p.innerHTML=draft.img.map((h,i)=>'<span class="cpic"><img src="'+E(thumbs.get(h)||Img.mem.get(h)||'')+'" alt="Picture '+(i+1)+'"><span data-rm="'+i+'" role="button" title="Take it out" aria-label="Take picture '+(i+1)+' out">✕</span></span>').join('')
+      +(draft.img.length<MAXPIC ? '<span class="cadd" data-act="pic" role="button" tabindex="0">'+SV.pic+'Add a picture</span><span class="dim">or paste or drop one</span>' : '');
+  }
+  async function addPics(files){
+    const fs=[...files].filter(f=>/^image\//.test(f.type)); if (!fs.length) return;
+    for (const f of fs){
+      if (draft.img.length>=MAXPIC) { drawWhen('Up to '+MAXPIC+' pictures in one letter.'); break; }
+      $('capsum').textContent='Adding the picture…';
+      let du=null; try { du=await picShrink(f); } catch(e){}
+      if (!du) { drawWhen('That picture could not be read.'); continue; }
+      const h=await Img.add(du); thumbs.set(h, du); if (!draft.img.includes(h)) draft.img.push(h);
+      drawPics(); drawWhen();
+    }
+  }
+  async function trySend(){
+    draft.s=$('caps').value; draft.b=$('capm').value; draft.time=$('capti').value||'09:00';
+    const at=atOf();
+    if (!draft.s.trim() && !draft.b.trim() && !draft.img.length) { drawWhen('Write something first: a subject, a few words or a picture.'); $('capm').focus(); return; }
+    if (!at || at<=Date.now()+30e3) { drawWhen('Pick a moment in the future.'); return; }
+    ls.set('capsee', draft.see);
+    const x={...draft, at}; draft=null; closeLetter();
+    await send(x);
+  }
+  W.addEventListener('input', e=>{
+    if (!draft || mode2!=='write') return;
+    const t=e.target;
+    if (t.id==='caps') draft.s=t.value; else if (t.id==='capm') draft.b=t.value;
+    else if (t.id==='capti') { draft.time=t.value||'09:00'; drawWhen(); }
+    else if (t.id==='capn') { const n=Math.round(+t.value); if (n>=1 && n<=36500) { const x=addTo(new Date(), n, 1); draft.at=[x.getFullYear(), x.getMonth(), x.getDate()]; draft.chip=null; vy=x.getFullYear(); vm=x.getMonth(); drawCal(); drawWhen(); } }
+  });
+  W.addEventListener('change', e=>{ if (e.target.id==='capf') { addPics(e.target.files); e.target.value=''; } });
+  W.addEventListener('click', e=>{
+    const t=e.target;
+    const a=t.closest('[data-act]'); if (a) return letterAct(a.dataset.act);
+    if (mode2!=='write') return;
+    const c=t.closest('[data-chip]'); if (c) return chip(c.dataset.chip);
+    const cl=t.closest('[data-cal]'); if (cl) { const m=vy*12+vm+(+cl.dataset.cal); vy=Math.floor(m/12); vm=m%12; return drawCal(); }
+    const dy=t.closest('[data-day]'); if (dy) { draft.at=[vy, vm, +dy.dataset.day]; draft.chip=null; $('capn').value=''; drawCal(); return drawWhen(); }
+    const sv=t.closest('[data-see]'); if (sv) { draft.see=sv.dataset.see==='1'; return drawWhen(); }
+    const rm=t.closest('[data-rm]'); if (rm) { draft.img.splice(+rm.dataset.rm, 1); drawPics(); return drawWhen(); }
+  });
+  W.addEventListener('paste', e=>{ if (mode2!=='write') return; const fs=[...(e.clipboardData && e.clipboardData.files || [])].filter(f=>/^image\//.test(f.type)); if (!fs.length || (e.clipboardData.getData('text/plain')||'').trim()) return; e.preventDefault(); addPics(fs); });
+  W.addEventListener('dragover', e=>{ if (mode2!=='write') return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect='copy'; });
+  W.addEventListener('drop', e=>{ if (mode2!=='write') return; e.preventDefault(); e.stopPropagation(); addPics(e.dataTransfer.files); });
+  O.addEventListener('pointerdown', e=>{ if (e.target===O) { e.preventDefault(); closeLetter(); } });
+  O.addEventListener('keydown', e=>{
+    e.stopPropagation();
+    const t=e.target;
+    if (e.key==='Escape') { e.preventDefault(); return closeLetter(); }
+    if (e.key==='Enter' && (e.ctrlKey || e.metaKey) && mode2==='write') { e.preventDefault(); return trySend(); }
+    if ((e.key==='Enter'||e.key===' ') && t.getAttribute && t.getAttribute('role') && !/^(INPUT|TEXTAREA)$/.test(t.tagName)) { e.preventDefault(); t.click(); }
+  });
+  async function letterAct(a){
+    if (a==='close') return closeLetter();
+    if (a==='send') return trySend();
+    if (a==='pic') return $('capf').click();
+    const l=shown && d && d.L[shown]; if (!l) return;
+    if (a==='cancel') {
+      const b=W.querySelector('[data-act="cancel"]');
+      if (b && !b.dataset.sure) { b.dataset.sure=1; b.textContent='Sure? It is gone for good'; return; }
+      closeLetter(); await mut(D=>{ D.L[l.id]={id:l.id, gone:Date.now()}; }); status('LETTER CANCELLED');
+      try { if (Home.on) Home.redraw(); } catch(e){} return;
+    }
+    if (a==='seal') { closeLetter(); await mut(D=>{ if (D.L[l.id]) D.L[l.id].see=false; }); toast('Sealed. It stays a surprise until '+dateLong(l.at)+'.', 6); try { if (Home.on) Home.redraw(); } catch(e){} }
+  }
+  /* a letter on its way, from Future me on home: read it (or only its day, when sealed) */
+  async function letter(id){
+    if (!d) await load();
+    const l=d.L[id]; if (!l || l.gone) return;
+    if (l.at<=Date.now()) { const k='c'+l.id; return open(k); }
+    shown=id; mode2='view'; openO(true);
+    const top='<div class="ch"><span class="ci">'+(l.see?SV.env:SV.seal)+'</span><b>'+(l.see ? 'To future me' : 'A sealed letter')+'</b><span class="cx" data-act="close" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div>';
+    const foot='<div class="cf"><span class="bt dng" data-act="cancel" role="button" tabindex="0">Cancel this letter</span>'+(l.see ? '<span class="bt" data-act="seal" role="button" tabindex="0">'+SV.seal+'Make it a surprise</span>' : '')+'<span class="sp" style="flex:1"></span><span class="bt pri" data-act="close" role="button" tabindex="0">Close</span></div>';
+    W.innerHTML = top + (l.see
+      ? '<div class="lb"><div class="ls">'+E(titleL(l))+'</div><div class="lm">Written '+E(dateMid(l.made))+' · arrives '+E(dateMid(l.at))+' at '+E(hm(l.at))+', '+E(rel(l.at))+'</div>'+(l.s && l.b ? '<div class="lt">'+E(l.b)+'</div>' : !l.s ? '<div class="lt">'+E(l.b)+'</div>' : '')+(l.img && l.img.length ? '<div class="lp">'+l.img.map(h=>'<img data-h="'+E(h)+'" alt="A picture">').join('')+'</div>' : '')+'</div>'
+      : '<div class="lb"><div class="lseal">'+SV.seal+'<div>Sealed until <b>'+E(dateLong(l.at))+'</b>, '+E(rel(l.at))+'.</div><div class="dim">Written '+E(dateMid(l.made))+'. What it says stays a surprise until then.</div></div></div>') + foot;
+    pics(W); setTimeout(()=>{ const b=W.querySelector('.bt.pri'); if (b) b.focus(); }, 0);
+  }
+  /* ---- on home: "Time capsule" under the journal, then Future me ---- */
+  let homeOpen=false;
+  function homeHtml(isOpen, chev){
+    const L=pending();
+    let h='<div class="hcap"><button class="hr hcapl" data-a="C"><span class="pg">'+SV.cap+'</span><span class="nm">Time capsule</span><span class="wd">write to future me</span></button>';
+    if (L.length) h+='<div class="hf'+(isOpen?' open':'')+'"><button class="hr" data-f="CAP" aria-expanded="'+isOpen+'"><span class="ch">'+chev+'</span><span class="fo">'+SV.env+'</span><span class="nm">Future me</span><span class="ct">'+L.length+'</span></button><div class="hk">'
+      +L.map(l=>'<button class="hr'+(l.see?'':' seal')+'" data-l="'+E(l.id)+'" title="'+E('Arrives '+dateLong(l.at)+' at '+hm(l.at))+'"><span class="pg">'+(l.see?SV.env:SV.seal)+'</span><span class="nm'+(l.see?'':' e')+'">'+E(l.see ? titleL(l) : 'sealed letter')+'</span><span class="wd">'+E(dateShort(l.at))+'</span></button>').join('')+'</div></div>';
+    return h+'</div>';
+  }
+  function forget(){ close(); draft=null; thumbs.clear(); if (!O.hidden) { O.hidden=true; mode2=null; shown=null; } d=null; btn.innerHTML=''; btn.hidden=true; }
+  setInterval(()=>{ try { if (DEK && unlockedNow() && !(Share.L && Share.L.guest)) { if (!d) load().then(arrive).catch(()=>{}); else arrive(); } } catch(e){} }, 60e3);
+  return {load, paint, arrive, open, close, compose, cmd, letter, homeHtml, forget, parse, modal, busy:()=>modal()||on, takeOpen(){ const o=homeOpen; homeOpen=false; return o; }};
+})();
 /* ---------- the scratch side strip, its panels, and the tabs (MODERN, on scratch pages) ----------
    Down the left edge, written sideways: "Scratch" (top) opens the folder tree of your scratch
    pages, "Starred" (bottom) the pages you starred. The panel pushes the text right (on a
