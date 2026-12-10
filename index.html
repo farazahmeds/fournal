@@ -990,7 +990,7 @@ async function cacheRead(v){
 }
 async function localEntries(prefix){
   const out=[];
-  for (const key of localKeys(prefix)){ const v=await cacheRead(gget(key.slice(8))); if (v && v.text) out.push([key.slice(prefix.length), v.text, v.t]); }
+  for (const key of localKeys(prefix)){ const v=await cacheRead(gget(key.slice(8))); const k=key.slice(prefix.length); if (v && typeof v.text==='string' && (v.text || isScratch(k))) out.push([k, v.text, v.t]); /* an empty scratch page is kept */ }
   return out;
 }
 
@@ -1087,7 +1087,7 @@ async function loadItems(){
   if (cur && !isShared(cur)) m.set(cur, ta.value);
   await Trash.read(); for (const k of [...m.keys()]) if (Trash.pend(k)) m.delete(k); /* deleted while offline, not yet gone from the cloud */
   if ([...m.keys()].some(isShort)) await migrateShorts(m);
-  return [...m].filter(x=>x[1] && x[1].trim() && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
+  return [...m].filter(x=>(isScratch(x[0]) ? typeof x[1]==='string' : x[1] && x[1].trim()) && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
 /* every page (days and scratch), the days alone, the scratch pages alone */
 const allItems = async () => (await loadItems()).filter(([k])=>!isShort(k));
@@ -1772,7 +1772,7 @@ function stampIfNeeded(){
 }
 async function openEntry(k, pre){
   await flush(); await Ver.snap(); await Share.leaving(k);
-  if (isScratch(cur) && k!==cur && !ta.value.trim() && !Folders.named(cur) && !Locks.has(cur)) await dropDoc(cur); /* an untouched scratch leaves nothing behind */
+  /* a new scratch page stays even while it is empty (Faraz: it must not vanish when you go to another tab) */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls();
@@ -1984,7 +1984,8 @@ const Scratch={
   async start(name){
     homeOff();
     if (isScratch(cur) && !ta.value.trim() && !name) { ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
-    await openEntry(this.newKey(name), {text:'', t:0});
+    const k=this.newKey(name); await openEntry(k, {text:'', t:0});
+    if (cur===k) { await cachePut(k, '', Date.now(), 'edit'); dirty=true; flush(); } /* saved at once, so it is in the tree and tabs before a word is typed */
   },
   async end(){ const back=xBack && !isScratch(xBack) ? xBack : today(); await openEntry(back); },
   ctx(){ return {key:cur, name:isScratch(cur) ? this.name(cur, ta.value) : titleOf(ta.value), text:Code.open(ta.value), setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
@@ -8269,7 +8270,7 @@ const Home=(()=>{
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
   async function load(){
     const [all]=await Promise.all([loadItems(), Folders.load()]), D=[], X=[];
-    for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (String(t||'').trim()) X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
+    for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (typeof t==='string') X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
     if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
     if (isScratch(cur) && !X.some(([k])=>k===cur)) X.push([cur, ta.value]); /* the blank scratch you are on, like today's blank page */
     D.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xTime(b[0])-xTime(a[0]));
@@ -8736,6 +8737,7 @@ const Side=(()=>{
     if (closedCur && closedCur!==cur) closedCur=null;
     if (!Home.on && cur!==closedCur && !tabs.includes(cur)) { const i=tabs.indexOf(lastCur); if (i>=0) tabs.splice(i+1, 0, cur); else tabs.push(cur); saveTabs(); }
     if (cur!==lastCur) lastCur=cur;
+    if (isScratch(cur) && items && !items.some(([k])=>k===cur)) items.push([cur, ta.value]); /* a new scratch stays listed after you leave it, even empty */
     drawStrip(); drawTabs(); drawPanel(); layout();
   }
   /* the pages (days and scratch) as last read, with the one you are on as it is now */
@@ -8744,7 +8746,7 @@ const Side=(()=>{
     if (cur && !isShared(cur)) m.set(cur, ta.value);
     return [...m];
   }
-  const scratchList=()=>all().filter(([k,t])=>isScratch(k) && (String(t||'').trim() || k===cur));
+  const scratchList=()=>all().filter(([k,t])=>isScratch(k) && (typeof t==='string' || k===cur)); /* empty scratch pages stay listed */
   async function reload(){
     if (loading) return; loading=true;
     try { const [a]=await Promise.all([loadItems(), Folders.load()]); items=a; } catch(e){ items=items||[]; }
