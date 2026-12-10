@@ -1857,6 +1857,7 @@ ki.addEventListener('keydown', e => {
 });
 boot.addEventListener('click', ()=>ki.focus());
 document.addEventListener('keydown', e => {
+  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd')) return; /* typing in a board window */
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
@@ -8964,6 +8965,7 @@ const Home=(()=>{
   }
   addEventListener('keydown', e=>{
     if (!on || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
+    if (!$('bdo').hidden || !$('bpp').hidden) return; /* a board window (new board) is open over home: its fields take the keys */
     const a=document.activeElement;
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
     if (a && a.id==='callme') return; /* typing a name */
@@ -10595,16 +10597,18 @@ const Boards=(()=>{
   });
   /* keys anywhere on the board: Esc steps back, F filters, N adds a card to the first list */
   addEventListener('keydown', e=>{
-    if (!on || Pop.on() || Ctx.on()) return;
+    if (Pop.on() || Ctx.on()) return;
     const a=document.activeElement, typing=a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
     if (e.key==='Escape') {
       if (!PP.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return closePop(); }
       if (!O.hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (card) closeCard(); else closeSheet(); return; }
-      if (typing) return;
+      if (!on || typing) return;
       if (Inbox.busy && Inbox.busy()) return;
       e.preventDefault(); e.stopImmediatePropagation(); hide(); return Home.show();
     }
-    if (typing || !O.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    /* a board window over a page or home: its keys stay in it (the editor and the command line keep out) */
+    if (!O.hidden || !PP.hidden) return;
+    if (!on || typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key==='f' || e.key==='F') { e.preventDefault(); e.stopImmediatePropagation(); fOpen=true; draw(); const i=$('bfq'); if (i) i.focus(); return; }
     if ((e.key==='n'||e.key==='N') && can() && view==='board') { const l=lists()[0]; if (l) { e.preventDefault(); e.stopImmediatePropagation(); adding={l:l.id}; draw(); } return; }
     if (e.key.length===1 && !/\s/.test(e.key)) e.stopImmediatePropagation(); /* letters stay on the board */
