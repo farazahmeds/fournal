@@ -1280,6 +1280,11 @@ html:not(.modern) #home .hr{border-radius:0}
 #home .htile .tx{display:flex;flex-direction:column;gap:.12em;min-width:0}
 /* /print: only the open page goes to paper (filled in by printFill) */
 #printv{display:none}
+/* the fonts PDFs and printing share (fonts/pdf), loaded only when a page is printed */
+@font-face{font-family:'Fournal Sans';src:url(fonts/pdf/FournalSans-Regular.ttf) format('truetype');font-weight:400}
+@font-face{font-family:'Fournal Sans';src:url(fonts/pdf/FournalSans-Bold.ttf) format('truetype');font-weight:700}
+@font-face{font-family:'Fournal Mono';src:url(fonts/pdf/FournalMono-Regular.ttf) format('truetype');font-weight:400}
+@font-face{font-family:'Fournal Mono';src:url(fonts/pdf/FournalMono-Bold.ttf) format('truetype');font-weight:700}
 @media print{
   html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#111!important}
   body>*:not(#printv){display:none!important}
@@ -1287,9 +1292,9 @@ html:not(.modern) #home .hr{border-radius:0}
   #printv table{width:100%;border-collapse:collapse} #printv td{padding:0}
   #printv .ph{text-align:right;color:#777;padding-bottom:2.4em}
   #printv.nohead thead{display:none}
-  #printv .pb{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;font-family:'PicCell',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:11pt;line-height:1.45}
-  #printv .ph{font-family:-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10pt}
-  #printv .cd,#printv .pmono{font-family:'CodeFold',Menlo,Consolas,'DejaVu Sans Mono','Courier New',monospace;font-size:10pt}
+  #printv .pb{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;font-family:'PicCell','Fournal Sans',Arial,'Helvetica Neue',sans-serif;font-size:11pt;line-height:1.45}
+  #printv .ph{font-family:'Fournal Sans',Arial,'Helvetica Neue',sans-serif;font-size:9pt}
+  #printv .cd,#printv .pmono{font-family:'CodeFold','Fournal Mono',Menlo,Consolas,'Courier New',monospace;font-size:10pt}
   #printv .b{color:#000;font-weight:bold} #printv .i{font-style:italic} #printv .mk{color:#888}
   #printv .cfence,#printv .ccom{color:#888} #printv .ckw{color:#4b3d9a} #printv .cstr{color:#2f6b2f} #printv .cnum{color:#1d5f8a} #printv .cfn{color:#7a5a00} #printv .cty{color:#1f6f6a} #printv .cbi{color:#8a3a3a} #printv .cmeta{color:#6b6500} #printv .cvar,#printv .cattr{color:#6a3d8a} #printv .ctag{color:#1d4f8a} #printv .cins{color:#2f6b2f} #printv .cdel{color:#8a2f2f}
   #printv .s{text-decoration:line-through} #printv .u{text-decoration:underline;text-underline-offset:.15em}
@@ -2549,8 +2554,8 @@ const NEWS=[
  [25,'HISTORY, redone: versions on the right, changes marked, labels', ['HISTORY now opens the page with its versions in a panel on the right. Pick one','(click, tap or the arrow keys) and the page shows as it was, with what that','version added marked and what it removed struck through; hover or tap a change','for who made it and when. L names a version with a label (labelled versions are','kept for good, and LABELS lists only those), R restores one. NAME in CONFIG puts','your name on your changes.']],
  [24,'HISTORY: earlier versions of every page', ['Every day and scratch page now keeps its earlier versions: after a pause','in writing, every 15 minutes while you keep going, before a big cut, and when you','leave the page. HISTORY (or /history while writing) lists them. HISTORY 2 reads','one, HISTORY 2 DIFF shows what changed since, HISTORY 2 RESTORE puts it back.','Restoring keeps the text you had as a version first, so nothing is lost.']],
  [23,'FOURNAL_OUT and FOURNAL_IN: your whole journal in one file', ['FOURNAL_OUT puts everything in one .fournal file: days, scratch pages,','folders and settings, encrypted with a password you choose for the file (typed','twice). FOURNAL_IN brings it back, here or on another device: missing pages are','added, and where a page differs the newer stays and the other is kept as a copy.','Nothing is deleted, and it asks before it changes anything.']],
- [22,'/print', ['/print opens your browser\'s print window for the page you are on, so you can pick','the printer, paper, margins or Save as PDF there. Only the page prints, in the','VGA font, with its date at the top right (a scratch prints without one).']],
- [21,'/export and /upload for one page', ['/export pdf downloads the page you are on as a PDF in the VGA font (a day shows','its date at the top right; a scratch shows nothing). /export txt gives plain text,','and /export fpage a Fournal page file. /upload puts a .txt or .fpage file\'s text','in at the cursor, in a day or a scratch. EXPORT still saves everything.']],
+ [22,'/print', ['/print opens your browser\'s print window for the page you are on, so you can pick','the printer, paper, margins or Save as PDF there. Only the page prints, in a','plain font, with its date at the top right (a scratch prints without one).']],
+ [21,'/export and /upload for one page', ['/export pdf downloads the page you are on as a PDF (a day shows','its date at the top right; a scratch shows nothing). /export txt gives plain text,','and /export fpage a Fournal page file. /upload puts a .txt or .fpage file\'s text','in at the cursor, in a day or a scratch. EXPORT still saves everything.']],
  [20,'/mood and MOOD', ['/mood and a word (/mood calm, /mood tired hopeful) notes how you feel that day:','a list of moods shows as you type, and any word of your own works. MOOD shows','your year of moods, with a line of lighter and heavier days. STATS now has a grid','of words written each day: the stronger the square, the more you wrote.']],
  [19,'all your settings in CONFIG', ['CONFIG (or /config) opens one page with every setting and its value: colour,','size, width, cursor, focus, sound, screen saver, auto-lock and more. Change a','value and press ESC to save. Your settings now follow you to other devices.']],
  [18,'folders, and new pages right in DIR', ['In DIR, [+] at the bottom of SCRATCH makes a new page right there, and','the folder sign makes a folder. Drag a page onto a folder (on a phone, hold it,','then tap the folder). Double-click opens a page; F2 or rename renames it.']],
@@ -2808,7 +2813,7 @@ Scratch
   .use('copy', {help:'copy this scratch to the clipboard', run:async c=>{ try { await navigator.clipboard.writeText(c.text); c.status('COPIED'); } catch(e){ c.status('COPY WAS BLOCKED BY THE BROWSER'); } }});
 /* ---------- /export and /upload: one page out to a file, or a file into a page ----------
    Plugins with all:true work on every page (days and scratch), not just scratch.
-     /export pdf     the page as a PDF, drawn in the VGA font (/export pdf dark: your screen colours)
+     /export pdf     the page as a PDF in a plain sans font, tables and code monospaced (/export pdf dark: your screen colours)
      /export txt     the page's plain text
      /export fpage   Fournal's own page file (below)
      /upload         a .txt or .fpage file's text goes in at the cursor
@@ -2848,26 +2853,18 @@ async function pageInfo(c){
   return {kind, base, head, written:new Date(t).toISOString()};
 }
 const zpipe = (u8, s) => new Response(new Blob([u8]).stream().pipeThrough(s)).arrayBuffer().then(b=>new Uint8Array(b));
-/* the VGA font as a TrueType file (the site ships it as WOFF 1, which is zlib-packed TrueType) */
-let vgaP=null;
-function vgaFont(){
-  return vgaP || (vgaP=(async()=>{
-    const w=new Uint8Array(await (await fetch('fonts/WebPlus_IBM_VGA_8x16.woff')).arrayBuffer()), dv=new DataView(w.buffer);
-    if (dv.getUint32(0)!==0x774F4646) throw new Error('font');
-    const n=dv.getUint16(12), T=[];
-    for (let i=0;i<n;i++){
-      const o=44+i*20, off=dv.getUint32(o+4), cl=dv.getUint32(o+8), ol=dv.getUint32(o+12);
-      const raw=w.subarray(off, off+cl);
-      T.push({tag:dv.getUint32(o), ck:dv.getUint32(o+16), data: cl<ol ? await zpipe(raw, new DecompressionStream('deflate')) : raw});
-    }
-    let size=12+16*n; for (const t of T) size+=(t.data.length+3)&~3;
-    const f=new Uint8Array(size), fv=new DataView(f.buffer);
-    let es=0; while ((2<<es)<=n) es++;
-    fv.setUint32(0, dv.getUint32(4)); fv.setUint16(4,n); fv.setUint16(6,16<<es); fv.setUint16(8,es); fv.setUint16(10,n*16-(16<<es));
-    let at=12+16*n;
-    T.forEach((t,i)=>{ const o=12+i*16; t.at=at; fv.setUint32(o,t.tag); fv.setUint32(o+4,t.ck); fv.setUint32(o+8,at); fv.setUint32(o+12,t.data.length); f.set(t.data,at); at+=(t.data.length+3)&~3; });
+/* the PDF fonts: a sans for writing and a monospace for tables and code, as
+   plain TrueType files (fonts/pdf: Liberation Sans and JetBrains Mono, cut down
+   to Latin, Greek, Cyrillic, punctuation, arrows and box lines; SIL OFL) */
+const PDF_FONTS={s:'fonts/pdf/FournalSans-Regular.ttf', sb:'fonts/pdf/FournalSans-Bold.ttf', m:'fonts/pdf/FournalMono-Regular.ttf', mb:'fonts/pdf/FournalMono-Bold.ttf'};
+const pdfFontP={};
+function pdfFont(id){
+  return pdfFontP[id] || (pdfFontP[id]=(async()=>{
+    const f=new Uint8Array(await (await fetch(PDF_FONTS[id])).arrayBuffer()), fv=new DataView(f.buffer), n=fv.getUint16(4), T={};
+    for (let i=0;i<n;i++){ const o=12+i*16; T[String.fromCharCode(f[o],f[o+1],f[o+2],f[o+3])]=fv.getUint32(o+8); }
+    const upm=fv.getUint16(T.head+18), nh=fv.getUint16(T.hhea+34), adv=g=>fv.getUint16(T.hmtx+4*Math.min(g, nh-1))/upm;
     /* the character map (format 4): which glyph draws which character */
-    const cm=T.find(t=>t.tag===0x636D6170).at, map=new Map(); /* 'cmap' */
+    const cm=T.cmap, map=new Map();
     for (let i=0, nt=fv.getUint16(cm+2); i<nt; i++){
       const r=cm+4+i*8, st=cm+fv.getUint32(r+4);
       if (fv.getUint16(r)!==3 || fv.getUint16(r+2)!==1 || fv.getUint16(st)!==4) continue;
@@ -2880,103 +2877,139 @@ function vgaFont(){
           if (g) map.set(ch,g);
         }
       }
+      break;
     }
-    return {ttf:f, map};
-  })().catch(e=>{ vgaP=null; throw e; }));
+    return {ttf:f, map, adv, name:id==='s'?'FournalSans':id==='sb'?'FournalSans-Bold':id==='m'?'FournalMono':'FournalMono-Bold'};
+  })().catch(e=>{ delete pdfFontP[id]; throw e; }));
 }
-/* a small PDF writer: every line in the VGA font, 80 columns, styles kept
-   (**bold**, *italic*, ~~strike~~, __underline__, #labels), markers left out */
-async function makePdf(text, head, dark){
-  const F=await vgaFont(), enc=new TextEncoder();
+/* a small PDF writer: writing in a sans font, tables and code blocks in a
+   monospace, styles kept (**bold**, *italic*, ~~strike~~, __underline__, #labels), markers left out */
+async function makePdf(text, head, dark, key){
+  const F={}; for (const id of Object.keys(PDF_FONTS)) F[id]=await pdfFont(id);
+  const enc=new TextEncoder();
   const letter=/^en-(US|CA)|^es-(MX|US)/.test(navigator.language||'');
-  const PW=letter?612:595.28, PH=letter?792:841.89, COLS=80, FS=12, CW=FS/2, LH=FS*1.2;
-  const MX=(PW-COLS*CW)/2, TOP=PH-56, BOT=52, ROWS=Math.floor((TOP-BOT)/LH)+1;
+  const PW=letter?612:595.28, PH=letter?792:841.89, COLS=80, FS=11, FM=10, CW=FM*0.6, W=COLS*CW, LH=15.5;
+  const MX=(PW-W)/2, TOP=PH-60, BOT=52, ROWS=Math.floor((TOP-BOT)/LH)+1;
   const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const rgb=h=>{ h=h.replace('#',''); if (h.length===3) h=h.replace(/./g,'$&$&'); return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' '); };
   const C = dark ? {bg:'0 0 0', fg:rgb(css('--fg')||'#aaa'), hi:rgb(css('--hi')||'#fff'), dim:rgb(css('--dim')||'#555'), chipText:'0 0 0'}
                  : {bg:null, fg:'0.07 0.07 0.07', hi:'0 0 0', dim:'0.55 0.55 0.55', chipText:'0 0 0'};
-  /* pictures: each marker line becomes one cell \uE000 (n = which picture), its blank rows stay;
+  /* pictures: each marker line becomes one cell  (n = which picture), its blank rows stay;
      the picture is drawn over them as a JPEG, which PDF can hold as it is */
   const pics=[];
-  text=String(text).replace(PIC_BLOCK, (m, h, pos, K, fill)=>{ pics.push({h, ...picLay(pos, K)}); return '\uE000'+fill; });
+  text=String(text).replace(PIC_BLOCK, (m, h, pos, K, fill)=>{ pics.push({h, ...picLay(pos, K)}); return ''+fill; });
   const picImgs=await Promise.all(pics.map(async ({h, pos, wrap, K})=>{ const d=Img.mem.get(h) || await Img.load(h); if (!d) return null;
     try { const im=new Image(); im.src=d; await im.decode(); const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
       const cx=cv.getContext('2d'); cx.fillStyle=dark?'#000':'#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
       const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); return {pos, wrap, K, w:cv.width, h:cv.height, data:new Uint8Array(await b.arrayBuffer())}; } catch(e){ return null; } }));
-  /* the text as styled cells: [char, style] */
-  const cells=[];
-  for (const [t,c] of segs(text.replace(/\t/g,'    '))){
+  /* the text as lines of styled cells [char, style]; a line with box lines or code is monospaced */
+  const lines=[[]];
+  for (const [t,c0] of Code.parts(text.replace(/\t/g,'    '), key)){
+    const c=c0||'';
     if (c==='um' || (c==='mk' && /^(\*\*|\*|~~)$/.test(t))) continue;
-    for (const ch of t) cells.push([ch, c]);
+    for (const ch of t) { if (ch==='\n') lines.push([]); else lines[lines.length-1].push([ch, c]); }
   }
-  /* wrap at 80 columns, at a space where there is one, like the screen does */
-  const rows=[]; let line=[];
-  const flushLine=()=>{ let L=line; if (!L.length) { rows.push([]); return; }
-    while (L.length>COLS){ let b=-1; for (let i=COLS;i>0;i--) if (L[i][0]===' ') { b=i; break; }
-      if (b<=0) { rows.push(L.slice(0,COLS)); L=L.slice(COLS); } else { rows.push(L.slice(0,b)); L=L.slice(b+1); } }
-    rows.push(L); };
-  for (const cell of cells){ if (cell[0]==='\n') { flushLine(); line=[]; } else line.push(cell); }
-  flushLine();
-  while (rows.length>1 && !rows[rows.length-1].length) rows.pop();
-  const gid=ch=>F.map.get(ch.codePointAt(0)) || F.map.get(63) || 0, used=new Map();
-  const hex=s=>{ let h=''; for (const ch of s){ const g=gid(ch); used.set(g, ch); h+=g.toString(16).padStart(4,'0'); } return h; };
+  /* which font draws a character: the line's own, else the other one, else '?' */
+  const fontOf=(ch, mono, bold)=>{ const p=mono?(bold?'mb':'m'):(bold?'sb':'s'), q=mono?(bold?'sb':'s'):(bold?'mb':'m'), cp=ch.codePointAt(0);
+    return F[p].map.has(cp) ? [p,ch] : F[q].map.has(cp) ? [q,ch] : [p,'?']; };
+  const wOf=(ch, st, mono)=>{ if (mono || ch===PIC_FILL) return CW; const [id,c]=fontOf(ch, false, /\bb\b/.test(st)); return F[id].adv(F[id].map.get(c.codePointAt(0))||0)*(id[0]==='m'?FM:FS); };
+  /* wrap: monospace lines at 80 columns, the rest by width, at a space where there is one */
+  const rows=[];
+  for (const L of lines){
+    const mono=L.some(([ch,st])=>/\bcd\b/.test(st) || BOXCH.test(ch));
+    if (!L.length || L[0][0]==='' || L.some(c=>c[0]===PIC_FILL)) { rows.push({L, mono}); continue; } /* picture rows are laid out already */
+    let rest=L;
+    while (rest.length){
+      let w=0, i=0, br=-1;
+      for (; i<rest.length; i++){ w+=wOf(rest[i][0], rest[i][1], mono); if (w>W+0.01) break; if (rest[i][0]===' ') br=i; }
+      if (i>=rest.length) { rows.push({L:rest, mono}); break; }
+      if (br>0) { rows.push({L:rest.slice(0,br), mono}); rest=rest.slice(br+1); }
+      else { rows.push({L:rest.slice(0,Math.max(1,i)), mono}); rest=rest.slice(Math.max(1,i)); }
+    }
+  }
+  while (rows.length>1 && !rows[rows.length-1].L.length) rows.pop();
+  const used={s:new Map(), sb:new Map(), m:new Map(), mb:new Map()};
+  const hex=(id, s)=>{ let h=''; for (const ch of s){ const g=F[id].map.get(ch.codePointAt(0))||0; used[id].set(g, ch); h+=g.toString(16).padStart(4,'0'); } return h; };
   const f2=x=>(+x).toFixed(2);
   const body=head ? ROWS-2 : ROWS, pages=[];
   { let pg=[]; /* a page break never cuts a picture: it moves to the next page whole */
-    for (const r of rows){ if (pg.length && (pg.length>=body || (r[0] && r[0][0]==='\uE000' && pg.length+PIC_ROWS>body))) { pages.push(pg); pg=[]; } pg.push(r); }
+    for (const r of rows){ if (pg.length && (pg.length>=body || (r.L[0] && r.L[0][0]==='' && pg.length+PIC_ROWS>body))) { pages.push(pg); pg=[]; } pg.push(r); }
     pages.push(pg); }
+  const FN={s:'/F1', sb:'/F2', m:'/F3', mb:'/F4'};
   let picN=0; const picUse=[];
   const streams=pages.map(pg=>{
     let s=''; if (C.bg) s+=C.bg+' rg 0 0 '+f2(PW)+' '+f2(PH)+' re f\n';
-    const text1=(x,y,str,col,st)=>{
-      st=st||'';
-      if (/\btag\b/.test(st)) { const tg=str; s+=rgb(chipColor(tg))+' rg '+f2(x)+' '+f2(y-FS*0.25)+' '+f2(tg.length*CW)+' '+f2(FS)+' re f\n'; col=C.chipText; }
-      const bold=/\bb\b/.test(st), it=/\bi\b/.test(st); /* box lines are stretched to the line height, so tables join up */
-      s+='BT /F1 '+FS+' Tf '+col+' rg '+col+' RG '+(bold?'2 Tr 0.45 w ':'0 Tr ')+(it?'1 0 0.2 1 '+f2(x)+' '+f2(y):BOXCH.test(str[0]) ? '1 0 0 1.2 '+f2(x)+' '+f2(y-FS*0.05) : '1 0 0 1 '+f2(x)+' '+f2(y))+' Tm <'+hex(str)+'> Tj ET\n';
-      if (/\bs\b/.test(st)) s+=col+' RG 0.7 w '+f2(x)+' '+f2(y+FS*0.3)+' m '+f2(x+str.length*CW)+' '+f2(y+FS*0.3)+' l S\n';
-      if (/\bu\b/.test(st)) s+=col+' RG 0.7 w '+f2(x)+' '+f2(y-FS*0.17)+' m '+f2(x+str.length*CW)+' '+f2(y-FS*0.17)+' l S\n';
+    /* one run of text in one font and style; returns its width */
+    const run=(x,y,str,col,st,mono)=>{
+      st=st||''; const bold=/\bb\b/.test(st), it=/\bi\b/.test(st);
+      const segs2=[]; for (const ch of str){ const [id,c]=fontOf(ch, mono, bold), z=id[0]==='m'?FM:FS, last=segs2[segs2.length-1];
+        if (last && last.id===id) last.t+=c; else segs2.push({id, z, t:c}); }
+      let w=0; for (const g of segs2) for (const ch of g.t) w+=mono ? CW : F[g.id].adv(F[g.id].map.get(ch.codePointAt(0))||0)*g.z;
+      if (/\btag\b/.test(st)) { s+=rgb(chipColor(str))+' rg '+f2(x-1)+' '+f2(y-FS*0.25)+' '+f2(w+2)+' '+f2(FS*1.05)+' re f\n'; col=C.chipText; }
+      let cx=x;
+      for (const g of segs2){
+        if (mono) { /* every character in its own 80-column cell; box lines stretched to the row, so tables join up */
+          for (const ch of g.t){ const bx=BOXCH.test(ch), k=LH/(g.z*1.32);
+            s+='BT '+FN[g.id]+' '+g.z+' Tf '+col+' rg '+(bx ? '1 0 0 '+f2(k)+' '+f2(cx)+' '+f2(y-LH*0.27+g.z*0.3*k) : it ? '1 0 0.2 1 '+f2(cx)+' '+f2(y) : '1 0 0 1 '+f2(cx)+' '+f2(y))+' Tm <'+hex(g.id, ch)+'> Tj ET\n'; cx+=CW; }
+        } else {
+          s+='BT '+FN[g.id]+' '+g.z+' Tf '+col+' rg '+(it ? '1 0 0.2 1 ' : '1 0 0 1 ')+f2(cx)+' '+f2(y)+' Tm <'+hex(g.id, g.t)+'> Tj ET\n';
+          for (const ch of g.t) cx+=F[g.id].adv(F[g.id].map.get(ch.codePointAt(0))||0)*g.z;
+        }
+      }
+      if (/\bs\b/.test(st)) s+=col+' RG 0.6 w '+f2(x)+' '+f2(y+FS*0.3)+' m '+f2(x+w)+' '+f2(y+FS*0.3)+' l S\n';
+      if (/\bu\b/.test(st)) s+=col+' RG 0.6 w '+f2(x)+' '+f2(y-FS*0.15)+' m '+f2(x+w)+' '+f2(y-FS*0.15)+' l S\n';
+      return w;
     };
     let y=TOP;
-    if (head) { text1(MX+(COLS-[...head].length)*CW, y, head, C.dim); y-=LH*2; }
-    for (const r of pg){
-      if (r[0] && r[0][0]==='\uE000') { const im=picImgs[picN++]; /* fitted in 10 rows and the page's width */
+    if (head) { const hw=[...head].reduce((a,ch)=>a+wOf(ch,'',false)*9/FS,0); s+='BT /F1 9 Tf '+C.dim+' rg 1 0 0 1 '+f2(MX+W-hw)+' '+f2(y)+' Tm <'+hex('s', [...head].map(ch=>F.s.map.has(ch.codePointAt(0))?ch:'?').join(''))+'> Tj ET\n'; y-=LH*2; }
+    for (const {L:r, mono} of pg){
+      if (r[0] && r[0][0]==='') { const im=picImgs[picN++]; /* fitted in 10 rows and the page's width */
         if (im) { const sc=Math.min(PIC_ROWS*LH/im.h, (im.wrap ? im.K-1 : COLS)*CW/im.w), w=im.w*sc, h=im.h*sc, n=picUse.push(im)-1;
-          const px=MX+(im.pos==='center' ? (COLS*CW-w)/2 : im.pos==='right' ? COLS*CW-w : 0);
+          const px=MX+(im.pos==='center' ? (W-w)/2 : im.pos==='right' ? W-w : 0);
           s+='q '+f2(w)+' 0 0 '+f2(h)+' '+f2(px)+' '+f2(y+FS*0.8-h)+' cm /Im'+n+' Do Q\n'; }
         y-=LH; continue; }
       if (r.length===1 && r[0][0]===PIC_FILL) { y-=LH; continue; }
       let x=MX, i=0;
-      while (i<r.length){ let j=i; while (j<r.length && r[j][1]===r[i][1]) j++;
-        const str=r.slice(i,j).map(c=>c[0]===PIC_FILL ? ' ' : c[0]).join(''), st=r[i][1];
-        const col = /\bmk\b/.test(st) ? C.dim : /\bb\b/.test(st) ? C.hi : C.fg;
-        if (str.trim() || /\b[us]\b/.test(st)) text1(x, y, str, col, st);
-        x+=(j-i)*CW; i=j; }
+      while (i<r.length){ let j=i; while (j<r.length && r[j][1]===r[i][1] && (r[j][0]===PIC_FILL)===(r[i][0]===PIC_FILL)) j++;
+        const st=r[i][1];
+        if (r[i][0]===PIC_FILL) { x+=(j-i)*CW; i=j; continue; } /* the room beside a picture */
+        const str=r.slice(i,j).map(c=>c[0]).join('');
+        const col = /\bmk\b|\bcfence\b|\bccom\b/.test(st) ? C.dim : /\bb\b/.test(st) ? C.hi : C.fg;
+        if (str.trim() || /\b[us]\b/.test(st)) x+=run(x, y, str, col, st, mono);
+        else x+=mono ? str.length*CW : [...str].reduce((a,ch)=>a+wOf(ch,st,false),0);
+        i=j; }
       y-=LH;
     }
     return s;
   });
-  /* ToUnicode, so copying text out of the PDF gives the real characters */
-  const ents=[...used].sort((a,b)=>a[0]-b[0]).map(([g,ch])=>'<'+g.toString(16).padStart(4,'0')+'> <'+[...ch].map(c=>{ const p=c.codePointAt(0); return p>0xFFFF ? (0xD800+((p-0x10000)>>10)).toString(16)+(0xDC00+((p-0x10000)&0x3FF)).toString(16) : p.toString(16).padStart(4,'0'); }).join('')+'>');
-  let cmap='/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo <</Registry (Adobe) /Ordering (UCS) /Supplement 0>> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n';
-  for (let i=0;i<ents.length;i+=100){ const b=ents.slice(i,i+100); cmap+=b.length+' beginbfchar\n'+b.join('\n')+'\nendbfchar\n'; }
-  cmap+='endcmap CMapName currentdict /CMap defineresource pop end end';
-  /* objects: 1 catalog, 2 pages, 3-7 font, then a page and its content per page */
+  /* objects: 1 catalog, 2 pages, then per font 5 (Type0, CIDFont, descriptor, file, ToUnicode), then pages, then pictures */
   const objs=[], parts=[], off=[];
-  const fontZ=await zpipe(F.ttf, new CompressionStream('deflate'));
-  const pageIds=pages.map((_,i)=>8+i*2);
+  const fids=Object.keys(FN).filter(id=>used[id].size), fobj={};
+  let at=3;
+  for (const id of fids){
+    const o=fobj[id]=at; at+=5; const f=F[id], gs=[...used[id].keys()].sort((a,b)=>a-b);
+    const ents=gs.map(g=>{ const ch=used[id].get(g); return '<'+g.toString(16).padStart(4,'0')+'> <'+[...ch].map(c=>{ const p=c.codePointAt(0); return p>0xFFFF ? (0xD800+((p-0x10000)>>10)).toString(16)+(0xDC00+((p-0x10000)&0x3FF)).toString(16) : p.toString(16).padStart(4,'0'); }).join('')+'>'; });
+    let cmap='/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo <</Registry (Adobe) /Ordering (UCS) /Supplement 0>> def /CMapName /Adobe-Identity-UCS def /CMapType 2 def 1 begincodespacerange <0000> <FFFF> endcodespacerange\n';
+    for (let i=0;i<ents.length;i+=100){ const b=ents.slice(i,i+100); cmap+=b.length+' beginbfchar\n'+b.join('\n')+'\nendbfchar\n'; }
+    cmap+='endcmap CMapName currentdict /CMap defineresource pop end end';
+    const Wd='['+gs.map(g=>g+' ['+Math.round(f.adv(g)*1000)+']').join(' ')+']';
+    const fontZ=await zpipe(f.ttf, new CompressionStream('deflate'));
+    objs[o]='<</Type /Font /Subtype /Type0 /BaseFont /'+f.name+' /Encoding /Identity-H /DescendantFonts ['+(o+1)+' 0 R] /ToUnicode '+(o+4)+' 0 R>>';
+    objs[o+1]='<</Type /Font /Subtype /CIDFontType2 /BaseFont /'+f.name+' /CIDSystemInfo <</Registry (Adobe) /Ordering (Identity) /Supplement 0>> /FontDescriptor '+(o+2)+' 0 R /DW 600 /W '+Wd+' /CIDToGIDMap /Identity>>';
+    objs[o+2]='<</Type /FontDescriptor /FontName /'+f.name+' /Flags '+(id[0]==='m'?33:32)+' /FontBBox [-200 -300 1200 1050] /ItalicAngle 0 /Ascent 905 /Descent -212 /CapHeight 716 /StemV '+(id.length>1?140:80)+' /FontFile2 '+(o+3)+' 0 R>>';
+    objs[o+3]=[ '<</Length '+fontZ.length+' /Length1 '+f.ttf.length+' /Filter /FlateDecode>>', fontZ ];
+    objs[o+4]=[ '<</Length '+enc.encode(cmap).length+'>>', enc.encode(cmap) ];
+  }
+  const pageIds=pages.map((_,i)=>at+i*2), imgAt=at+pages.length*2;
+  const fontRes='<<'+fids.map(id=>FN[id]+' '+fobj[id]+' 0 R').join(' ')+'>>';
   objs[1]='<</Type /Catalog /Pages 2 0 R>>';
   objs[2]='<</Type /Pages /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] /Count '+pages.length+'>>';
-  objs[3]='<</Type /Font /Subtype /Type0 /BaseFont /IBMVGA8x16 /Encoding /Identity-H /DescendantFonts [4 0 R] /ToUnicode 7 0 R>>';
-  objs[4]='<</Type /Font /Subtype /CIDFontType2 /BaseFont /IBMVGA8x16 /CIDSystemInfo <</Registry (Adobe) /Ordering (Identity) /Supplement 0>> /FontDescriptor 5 0 R /DW 500 /CIDToGIDMap /Identity>>';
-  objs[5]='<</Type /FontDescriptor /FontName /IBMVGA8x16 /Flags 33 /FontBBox [0 -250 500 750] /ItalicAngle 0 /Ascent 750 /Descent -250 /CapHeight 750 /StemV 80 /FontFile2 6 0 R>>';
-  objs[6]=[ '<</Length '+fontZ.length+' /Length1 '+F.ttf.length+' /Filter /FlateDecode>>', fontZ ];
-  objs[7]=[ '<</Length '+enc.encode(cmap).length+'>>', enc.encode(cmap) ];
   for (let i=0;i<pages.length;i++){
     const z=await zpipe(enc.encode(streams[i]), new CompressionStream('deflate'));
-    objs[pageIds[i]]='<</Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(PW)+' '+f2(PH)+'] /Resources <</Font <</F1 3 0 R>>'+(picUse.length ? ' /XObject <<'+picUse.map((_,n)=>'/Im'+n+' '+(8+pages.length*2+n)+' 0 R').join(' ')+'>>' : '')+'>> /Contents '+(pageIds[i]+1)+' 0 R>>';
+    objs[pageIds[i]]='<</Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(PW)+' '+f2(PH)+'] /Resources <</Font '+fontRes+(picUse.length ? ' /XObject <<'+picUse.map((_,n)=>'/Im'+n+' '+(imgAt+n)+' 0 R').join(' ')+'>>' : '')+'>> /Contents '+(pageIds[i]+1)+' 0 R>>';
     objs[pageIds[i]+1]=[ '<</Length '+z.length+' /Filter /FlateDecode>>', z ];
   }
-  picUse.forEach((im,n)=>{ objs[8+pages.length*2+n]=[ '<</Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Interpolate false /Filter /DCTDecode /Length '+im.data.length+'>>', im.data ]; });
+  picUse.forEach((im,n)=>{ objs[imgAt+n]=[ '<</Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Interpolate false /Filter /DCTDecode /Length '+im.data.length+'>>', im.data ]; });
   let len=0; const put=x=>{ const b=typeof x==='string'?enc.encode(x):x; parts.push(b); len+=b.length; };
   put('%PDF-1.4\n'); put(new Uint8Array([37,226,227,207,211,10]));
   for (let i=1;i<objs.length;i++){
@@ -3032,11 +3065,11 @@ async function exportPage(c, a){
   if (/^pdf( dark)?$|^dark pdf$/.test(how)) {
     if (typeof CompressionStream==='undefined') return c.show(['This browser cannot make PDFs here. /export txt works, or print the page.']);
     c.status('MAKING PDF...');
-    try { const r=await makePdf(c.text, P.head, /dark/.test(how)); saveFile(P.base+'.pdf', r.blob); return c.status('SAVED '+P.base.toUpperCase()+'.PDF  ('+r.pages+' PAGE'+(r.pages===1?'':'S')+')'); }
+    try { const r=await makePdf(c.text, P.head, /dark/.test(how), c.key); saveFile(P.base+'.pdf', r.blob); return c.status('SAVED '+P.base.toUpperCase()+'.PDF  ('+r.pages+' PAGE'+(r.pages===1?'':'S')+')'); }
     catch(e){ return c.show(['Could not make the PDF: '+(e&&e.message||e)]); }
   }
   return c.show(reflow([' Download this page as a file:','',
-    '   /export pdf        a PDF in the VGA font, ready to print',
+    '   /export pdf        a PDF, ready to print',
     '   /export pdf dark   the same in your screen colours',
     '   /export txt        plain text',
     '   /export '+FPAGE+'      a Fournal page file: /upload puts it back',
@@ -3086,7 +3119,7 @@ Scratch
   .use('image', {all:true, opt:true, hint:'/image  center  right  left', help:'add a picture (Ctrl+V or a dropped file too); /image center or right places it', run:(c,a)=>picPick(c,a)})
   .use('photo', {all:true, opt:true, help:'add a picture (same as /image)', run:(c,a)=>picPick(c,a)});
 /* /print (and Ctrl+P while a page is open): only the page goes to paper, in the
-   VGA font, black on white, with the same top line as the PDF. The browser's
+   same fonts as the PDF, black on white, with the same top line as the PDF. The browser's
    own print window opens, so paper, margins, scale or "Save as PDF" are chosen there. */
 function printFill(k){
   const pv=$('printv'); if (!k || ed.hidden) { pv.innerHTML=''; return false; }
@@ -3107,7 +3140,11 @@ function printFill(k){
   pv.classList.toggle('nohead', !head); picHtml(pv.querySelector('.pb'));
   return true;
 }
-async function printPage(k){ await flush(); printFill(k); ta.focus(); setTimeout(()=>window.print(), 50); }
+async function printPage(k){ await flush(); printFill(k); ta.focus();
+  try { await Promise.race([Promise.all(['400 11pt "Fournal Sans"','700 11pt "Fournal Sans"','10pt "Fournal Mono"'].map(f=>document.fonts.load(f))), new Promise(r=>setTimeout(r, 1500))]); } catch(e){}
+  setTimeout(()=>window.print(), 50); }
+/* Ctrl+P cannot wait for them, so they are fetched once the page is idle */
+setTimeout(()=>{ try { ['400 11pt "Fournal Sans"','10pt "Fournal Mono"'].forEach(f=>document.fonts.load(f)); } catch(e){} }, 8000);
 addEventListener('beforeprint', ()=>printFill(cur));
 /* top right: the open day's date, plus the clock when it is today */
 function showDay(){
@@ -7535,7 +7572,7 @@ const HELP=['FOURNAL HELP','',
  '  /config          Your settings page (same as CONFIG)',
  '  /history         Earlier versions of this page (same as HISTORY)',
  '  /title           Give this day a title (shown in DIR)',
- '  /export pdf      Download this page as a PDF in the VGA font. /export txt',
+ '  /export pdf      Download this page as a PDF, ready to print. /export txt',
  '                   for plain text, /export fpage for a Fournal page file,',
 '                   /export locked for one encrypted with its own password',
  '  /upload          Put the text of a .txt or .fpage file in at the cursor',
