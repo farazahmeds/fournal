@@ -1526,8 +1526,9 @@ const Light=(()=>{
   const value=v=>v.replace(RX, m=>m==='white'?color('#fff'):m==='black'?color('#000'):color(m));
   function walk(rules){
     for (const r of rules){
+      if (r.media && /print/.test(r.media.mediaText||'')) continue; /* paper is always black on white: never flipped */
       if (r.cssRules && !r.style) { walk(r.cssRules); continue; }
-      if (!r.style || /\.light\b/.test(r.selectorText||'')) continue; /* rules written for light stay as written */
+      if (!r.style || /\.light\b|#printv/.test(r.selectorText||'')) continue; /* rules written for light stay as written */
       if (r.cssRules) walk(r.cssRules);
       for (let i=0;i<r.style.length;i++){
         const p=r.style[i], v=r.style.getPropertyValue(p);
@@ -1548,7 +1549,7 @@ const Light=(()=>{
     wrote.set(el, w);
   }
   function fix(el){
-    if (!el.getAttribute || (el.closest && el.closest('.gg'))) return; /* the Google G keeps its own colours */
+    if (!el.getAttribute || (el.closest && el.closest('.gg,#printv'))) return; /* the Google G keeps its own colours */
     const st=el.getAttribute('style');
     if (st && /#[0-9a-f]{3}|rgb/i.test(st) && !el.hasAttribute('data-dk') && !(el.classList && (el.classList.contains('chip')||el.classList.contains('tag')))){ /* label chips keep their soft colours, with dark letters */
       const keep={};
@@ -3379,7 +3380,9 @@ const Sty=(()=>{
     ['yellow','Yellow','#d4a72c','#b8862b','#564328','#fbf3db'],['green','Green','#4dab9a','#448361','#243d30','#edf3ec'],['blue','Blue','#529cca','#337ea9','#143a4e','#e7f3f8'],
     ['purple','Purple','#9a6dd7','#9065b0','#3c2d49','#f6f3f9'],['pink','Pink','#e255a1','#c14c8a','#4e2c3c','#faf1f5'],['red','Red','#ff7369','#d44c47','#522e2a','#fdebec']];
   const pastel=h=>'#'+[0,2,4].map(i=>Math.round(parseInt(h.substr(i,2),16)*.3+255*.7).toString(16).padStart(2,'0')).join('');
-  const color=(v, bg, paper)=>{ const p=COLORS.find(x=>x[0]===v); if (p) return p[(bg?4:2)+(paper?1:0)]; if (/^[0-9a-f]{6}$/.test(v||'')) return bg&&paper ? pastel(v) : '#'+v; return ''; };
+  /* a very light colour picked on a dark screen is darkened on white paper, so it can still be read */
+  const ink=h=>{ const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)), L=(.2126*c[0]+.7152*c[1]+.0722*c[2])/255; if (L<=.5) return '#'+h; const k=.5/L; return '#'+c.map(x=>Math.round(x*k).toString(16).padStart(2,'0')).join(''); };
+  const color=(v, bg, paper)=>{ const p=COLORS.find(x=>x[0]===v); if (p) return p[(bg?4:2)+(paper?1:0)]; if (/^[0-9a-f]{6}$/.test(v||'')) return bg&&paper ? pastel(v) : paper ? ink(v) : '#'+v; return ''; };
   const has=t=>ANY.test(t);
   const strip=t=>String(t).replace(ALL,'');
   /* one line as visible characters, each with its styles, plus the line's heading */
