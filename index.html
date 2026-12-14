@@ -519,7 +519,7 @@ html.modern #shp .busy{opacity:.55;pointer-events:none}
 html.xon:not(.homeon):not(.histon) #xside{display:flex}
 html.xon:not(.homeon):not(.histon) #xtabs{display:flex}
 html.xon:not(.homeon):not(.histon) .top{margin-bottom:0}
-html.xon:not(.homeon):not(.histon) .page{width:auto;margin-left:var(--xml,0px)}
+html.xon:not(.homeon):not(.histon) .page{width:auto;margin-left:var(--xml,0px);margin-right:var(--xmr,0px)}
 html.xon:not(.homeon):not(.histon) #out{width:calc(100vw - max(14px,2.5vw) - var(--xml,0px))}
 html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) - var(--xml,0px))}
 #xside{position:absolute;left:0;top:var(--xt,3em);bottom:var(--xb,2em);z-index:30;font-family:var(--font);-webkit-tap-highlight-color:transparent}
@@ -574,29 +574,50 @@ html.xsize,html.xsize *{cursor:col-resize!important;user-select:none!important}
 #xgrip{position:absolute;top:0;bottom:0;right:-4px;width:7px;cursor:col-resize;z-index:2;touch-action:none}
 #xgrip:hover,html.xsize #xgrip{background:linear-gradient(to right,transparent 3px,#6d7174 3px 5px,transparent 5px)}
 /* the tabs */
-#xtabs{align-items:flex-end;margin:0 calc(-1 * max(14px,2.5vw)) .5em var(--xtl,0px);background:#2e3032;border-bottom:1px solid #393c3f;font-size:.8em;font-family:var(--font);flex:none;min-width:0;user-select:none;-webkit-user-select:none}
-#xtabs .xtl{position:relative;display:flex;align-items:flex-end;gap:2px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:.35em .6ch 0}
-#xtabs .xtl::-webkit-scrollbar{display:none}
-#xtabs .xt{position:relative;display:flex;align-items:center;gap:.4ch;flex:none;min-width:7ch;max-width:26ch;box-sizing:border-box;padding:.36em .45ch .36em 1.2ch;margin-bottom:-1px;border:1px solid transparent;border-bottom:0;border-radius:7px 7px 0 0;background:#3a3d40;color:#a3a7aa;cursor:pointer;white-space:nowrap}
-#xtabs .xt .xtn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-#xtabs .xt .xti{display:inline-flex;color:#8c8f91;margin-right:.2ch}
-#xtabs .xt .xti.s{color:#d0b060}
-#xtabs .xt .xtx{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:4px;color:#8c8f91;visibility:hidden;flex:none}
-#xtabs .xt .xtx svg{width:.8em;height:.8em;stroke-width:2}
-#xtabs .xt.act{background:var(--bg);color:#ececec;border-color:#393c3f;box-shadow:inset 0 2px 0 #8c8f91;padding-bottom:calc(.36em + 1px)}
-#xtabs .xt.act .xtx,#xtabs .xt:hover .xtx,#xtabs .xt:focus-visible .xtx{visibility:visible}
-@media (hover:hover){#xtabs .xt:not(.act):hover{background:#424548;color:#d6d8da} #xtabs .xtx:hover{background:#505457;color:#f0f0f0}}
-#xtabs .xt:focus-visible{outline:1px solid #8c8f91;outline-offset:-2px}
-#xtabs .xtm{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:center;width:2em;height:1.8em;margin:0 .5ch;border-radius:4px;color:#8c8f91}
-#xtabs:not(.ovf) .xtm{display:none}
-@media (hover:hover){#xtabs .xtm:hover{background:#3e4245;color:#e2e2e2}}
+#xtabs{align-items:flex-end;margin:0 var(--xtr,calc(-1 * max(14px,2.5vw))) .5em var(--xtl,0px);background:#2e3032;border-bottom:1px solid #393c3f;font-size:.8em;font-family:var(--font);flex:none;min-width:0;user-select:none;-webkit-user-select:none}
+:is(#xtabs,.xps) .xtl{position:relative;display:flex;align-items:flex-end;gap:2px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:.35em .6ch 0}
+:is(#xtabs,.xps) .xtl::-webkit-scrollbar{display:none}
+:is(#xtabs,.xps) .xt{position:relative;display:flex;align-items:center;gap:.4ch;flex:none;min-width:7ch;max-width:26ch;box-sizing:border-box;padding:.36em .45ch .36em 1.2ch;margin-bottom:-1px;border:1px solid transparent;border-bottom:0;border-radius:7px 7px 0 0;background:#3a3d40;color:#a3a7aa;cursor:pointer;white-space:nowrap}
+:is(#xtabs,.xps) .xt .xtn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+:is(#xtabs,.xps) .xt .xti{display:inline-flex;color:#8c8f91;margin-right:.2ch}
+:is(#xtabs,.xps) .xt .xti.s{color:#d0b060}
+:is(#xtabs,.xps) .xt .xtx{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:4px;color:#8c8f91;visibility:hidden;flex:none}
+:is(#xtabs,.xps) .xt .xtx svg{width:.8em;height:.8em;stroke-width:2}
+:is(#xtabs,.xps) .xt.act{background:var(--bg);color:#ececec;border-color:#393c3f;box-shadow:inset 0 2px 0 #8c8f91;padding-bottom:calc(.36em + 1px)}
+:is(#xtabs,.xps) .xt.act .xtx,:is(#xtabs,.xps) .xt:hover .xtx,:is(#xtabs,.xps) .xt:focus-visible .xtx{visibility:visible}
+@media (hover:hover){:is(#xtabs,.xps) .xt:not(.act):hover{background:#424548;color:#d6d8da} :is(#xtabs,.xps) .xtx:hover{background:#505457;color:#f0f0f0}}
+:is(#xtabs,.xps) .xt:focus-visible{outline:1px solid #8c8f91;outline-offset:-2px}
+:is(#xtabs,.xps) .xtm{flex:none;display:inline-flex;align-items:center;justify-content:center;align-self:center;width:2em;height:1.8em;margin:0 .5ch;border-radius:4px;color:#8c8f91}
+:is(#xtabs,.xps):not(.ovf) .xtm{display:none}
+@media (hover:hover){:is(#xtabs,.xps) .xtm:hover{background:#3e4245;color:#e2e2e2}}
 @media (max-width:699px){
   #xstrip button{font-size:.72em;padding:.7em 0}
   #xpanel{position:absolute;left:var(--xs,22px);top:0;bottom:0;width:min(82vw,var(--xpw,300px));z-index:31;box-shadow:8px 0 22px rgba(0,0,0,.45)}
   #xgrip{display:none}
-  #xtabs .xt{max-width:18ch;min-width:5ch}
-  #xtabs .xt:not(.act) .xtx{display:none}
+  :is(#xtabs,.xps) .xt{max-width:18ch;min-width:5ch}
+  :is(#xtabs,.xps) .xt:not(.act) .xtx{display:none}
 }
+/* SPLIT VIEW (Side module): more scratch panes side by side, PyCharm style. The page you type
+   in sits in one pane; the others show their page as it is (with line numbers, kept live when it
+   is the same page) until you click into them. Grey dividers drag; tabs drag between panes. */
+#xpanes{display:none}
+html.xon.xsplit:not(.homeon):not(.histon) #xpanes{display:block}
+html:has(#out:not([hidden])) #xpanes,html:has(#cfg:not([hidden])) #xpanes{display:none!important}
+.xpane{position:absolute;display:flex;flex-direction:column;min-width:0;z-index:5;background:var(--bg)}
+.xps{display:flex;align-items:flex-end;flex:none;background:#2e3032;border-bottom:1px solid #393c3f;font-size:.8em;font-family:var(--font);min-width:0;user-select:none;-webkit-user-select:none}
+.xps button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer}
+.xps svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.xps .xt.act{box-shadow:none!important;color:#b8bbbd!important}
+.xpb2{flex:1;box-sizing:border-box;overflow:auto;padding:.5em 10px 1.2em 0;scrollbar-width:thin;scrollbar-color:#45494c transparent;cursor:text}
+.xpb2 .xl{display:flex}
+.xpb2 .xn{flex:none;box-sizing:content-box;width:var(--gw,3ch);padding-right:1.2ch;text-align:right;color:#606366;user-select:none;-webkit-user-select:none}
+.xpb2 .xx{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;color:var(--fg)}
+.xdiv{position:absolute;width:7px;margin-left:-4px;cursor:col-resize;z-index:6;touch-action:none;background:linear-gradient(to right,transparent 3px,#393c3f 3px 4px,transparent 4px)}
+.xdiv:hover,html.xsize .xdiv.on{background:linear-gradient(to right,transparent 2px,#6d7174 2px 5px,transparent 5px)}
+.xtg{position:fixed;z-index:70;pointer-events:none;opacity:.92;padding:.3em 1.2ch;border-radius:6px;background:#45494c;color:#ececec;font:.8em var(--font);white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.xdv{position:fixed;z-index:70;width:2px;background:#9da1a4;pointer-events:none;display:none}
+.xdz{position:fixed;z-index:69;background:rgba(157,161,164,.13);outline:1px dashed #6d7174;pointer-events:none;display:none}
+html.xtdrag,html.xtdrag *{cursor:grabbing!important}
 /* HOME: the screen after unlocking (Home module): three tiles side by side, each
    with its tree of pages under it.
    Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
@@ -1316,6 +1337,7 @@ html:not(.modern) #home .hr{border-radius:0}
   <div id="shp" role="dialog" aria-label="Share" tabindex="-1" hidden></div>
   <div id="inp" role="dialog" aria-label="Inbox" tabindex="-1" hidden></div>
   <div id="xtabs" role="tablist" aria-label="Open scratch pages"></div>
+  <div id="xpanes"></div>
   <div id="xside"><div id="xstrip" role="toolbar" aria-orientation="vertical" aria-label="Side panels"></div><div id="xpanel" hidden><div id="xpin"></div><div id="xgrip" role="separator" aria-orientation="vertical" aria-label="Panel width" tabindex="-1"></div></div></div>
   <div id="toast" aria-live="polite"></div>
   <div class="page">
@@ -2525,6 +2547,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [52,'split view', ['Right-click a scratch tab and pick Split right or Split left: the page opens again','beside itself, and both stay the same as you type. Split as many times as you like.','Drag the grey line between them to resize, drag tabs from one split to another (or to','the far side of one for a new split). Unsplit is on the same menu.'], '2026-12-14'],
  [51,'encrypted pages', ['/export locked downloads the page you are on as a .fpage file encrypted with a','password for that file alone (typed twice). Only /upload in Fournal opens it, with','that password, so it is safe to email or keep in the cloud. Also EXPORT LOCKED,','Export > Encrypted in the menus, and Download encrypted on a right-click.'], '2026-12-10'],
  [50,'light mode', ['THEME MODERN now comes light too: soft paper and dark ink, the same calm colours.','The sun at the bottom right of the home screen switches to light, the moon back to','dark. Until you pick, Fournal follows your computer\'s own light or dark setting.','Also THEME LIGHT, THEME DARK, THEME AUTO, View > Theme and MODE in CONFIG.'], '2026-12-10'],
  [49,'sign in with Google', ['Type GOOGLE at the first screen (or tap it) to sign up or log in with your Google','account. Your journal is still locked with a journal password that only you know:','Google never sees it, and it is asked once on each device. Already have an account','with the same email? It is the same journal, and its password is the one you have.'], '2026-12-10'],
@@ -4016,7 +4039,7 @@ const Code=(()=>{
   }
 
   /* ---- line numbers: on by themselves on a code page (the ⋯ menu turns them off) ---- */
-  const lnShown=()=>lnumOn || (!!pageLang(cur) && localStorage.getItem('fournal:codeln')!=='0');
+  const lnShown=()=>lnumOn || document.documentElement.classList.contains('xsplit') || (!!pageLang(cur) && localStorage.getItem('fournal:codeln')!=='0');
   function toggleLn(){
     if (pageLang(cur) && !lnumOn) { try { localStorage.setItem('fournal:codeln', lnShown() ? '0' : '1'); } catch(e){} }
     else applyLnum(!lnumOn);
@@ -4192,6 +4215,7 @@ function paint(){
   mir.scrollTop=ta.scrollTop;
   Code.draw();
   drawLnum();
+  try { Side.mirror(); } catch(e){}
   slashHint();
 }
 /* line numbers: one per line you typed (a long line that wraps keeps one number),
@@ -11689,8 +11713,9 @@ const Side=(()=>{
   function state(){
     const u=uid||'local'; if (who===u) return; who=u;
     view=ls.get('xpanel')||''; pw=+ls.get('xpw')||260; tabs=(ls.get('xtabs')||[]).filter(k=>isScratch(k)); shut=new Set(ls.get('xshut')||[]); items=null; lastTabs=''; lastPanel='';
+    loadSplit();
   }
-  const saveTabs=()=>ls.set('xtabs', tabs.slice(0,60));
+  const saveTabs=()=>{ ls.set('xtabs', tabs.slice(0,60)); if (P) saveSplit(); };
   const live=k=>k===cur || (!!ls.get('e:'+k) && !Trash.gone(k));
   const nameOf=(k,t)=>isScratch(k) ? Scratch.name(k, t) : longDate(k);
   /* ---- where things sit: the strip below the menu bar, above the status line; the text after the panel ---- */
@@ -11703,12 +11728,13 @@ const Side=(()=>{
     set('--xtl', (L-pad)+'px'); set('--xml', (Math.max(pad, L+14)-pad)+'px');
     side.style.top=Math.round(top.getBoundingClientRect().bottom-er.top)+'px';
     side.style.bottom=Math.round(er.bottom-b.getBoundingClientRect().top)+'px';
+    areaL=L; layoutSplit();
   }
   function relayout(){ layout(); try { repaint(); } catch(e){} }
   /* ---- on or off: called whenever the page shown changes ---- */
   function sync(){
     const want=isModern() && !!cur && isScratch(cur) && !isShared(cur) && !$('ed').hidden;
-    if (want!==on) { on=want; root.classList.toggle('xon', on); if (!on) { Ctx.close(); return; } }
+    if (want!==on) { on=want; root.classList.toggle('xon', on); if (!on) { Ctx.close(); layoutSplit(); return; } }
     if (!on) return;
     state();
     if (closedCur && closedCur!==cur) closedCur=null;
@@ -11973,6 +11999,7 @@ const Side=(()=>{
     let next=keep && !out.has(keep) ? keep : null;
     if (!next) { const i=was.indexOf(cur); next=was.slice(i+1).find(k=>!out.has(k)) || was.slice(0, i).reverse().find(k=>!out.has(k)) || null; }
     if (next) return go(next);
+    if (P && P.p.length>1) return dropPane(P.a, false);
     closedCur=cur; lastTabs=''; drawTabs();
     if (Home.enabled()) return Home.show();
     return Scratch.end();
@@ -11988,7 +12015,7 @@ const Side=(()=>{
       {t:'Rename', dis:Locks.has(k), act:async()=>{ if (k!==cur) await go(k); xRename(); }},
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
       {t:'Download encrypted', act:async()=>{ if (k!==cur) await go(k); lockedOut(); }},
-      {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f && shut.has(f)) toggleFolder(f, true); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}],
+      {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f && shut.has(f)) toggleFolder(f, true); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}, ...splitItems(k)],
       x, y, matchMedia('(pointer:coarse)').matches ? Scratch.name(k, k===cur ? ta.value : '') : '', keys);
   }
   bar.addEventListener('mousedown', e=>{ if (e.button===1) e.preventDefault(); if (e.target.closest('.xtx,.xtm')) e.preventDefault(); });
@@ -12025,7 +12052,239 @@ const Side=(()=>{
   ta.addEventListener('input', ()=>{ if (on && view==='tree' && !rowK(cur) && ta.value.trim()) { lastPanel=''; drawPanel(); } });
   /* back on a page whose tab was closed (picked again on home): it gets its tab back */
   ta.addEventListener('focus', ()=>{ if (on && closedCur && closedCur===cur && !Home.on) { closedCur=null; sync(); } });
-  return {sync, changed, reload:()=>{ items=null; if (on) reload(); }, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
+  /* ---- split view, PyCharm style: right-click a tab > Split right / left. Panes side by side, each
+     with its own tabs; the page you type in sits in one pane (P.a), the others show their page as it
+     is, with line numbers, kept live while the same page is typed in elsewhere. Click into a pane to
+     type there. Grey dividers drag; tabs drag between panes (or to a pane's edge for a new split).
+     Kept per journal on this device (ls xsplit). Phones show one pane. ---- */
+  let P=null; const txt=new Map(), pend=new Set(); let mq=0, lastL=null, areaL=28;
+  const box=$('xpanes'), pg=document.querySelector('#ed .page');
+  const splitOn=()=>!!(on && P && P.p.length>1 && wide());
+  const actI=()=>P ? P.a : 0;
+  const tabsOf=i=>i===actI() ? tabs : P.p[i].tabs;
+  const pinA=()=>{ if (P) { const o=P.p[P.a]; o.tabs=tabs; if (cur && isScratch(cur) && tabs.includes(cur)) o.k=cur; else if (!tabs.includes(o.k)) o.k=tabs[0]; } };
+  function loadSplit(){
+    const s=ls.get('xsplit'); P=null;
+    if (s && Array.isArray(s.p) && s.p.length>1) {
+      const p=s.p.map(x=>({tabs:(x.tabs||[]).filter(isScratch), k:x.k, sc:+x.sc||0})).filter(x=>x.tabs.length);
+      if (p.length>1) { const a=Math.max(0, Math.min(+s.a||0, p.length-1)); let w=(s.w||[]).slice(0, p.length); if (w.length!==p.length || w.some(x=>!(x>0))) w=p.map(()=>1/p.length);
+        P={p, a, w}; p.forEach(x=>{ if (!x.tabs.includes(x.k)) x.k=x.tabs[0]; }); tabs=p[a].tabs.slice(); }
+    }
+  }
+  function saveSplit(){
+    if (P && P.p.length<2) { P=null; }
+    if (!P) { ls.set('xsplit', null); return; }
+    pinA();
+    ls.set('xsplit', {a:P.a, w:P.w, p:P.p.map(x=>({tabs:x.tabs.slice(0,60), k:x.k, sc:Math.round(x.sc||0)}))});
+  }
+  /* where each pane sits: between the side panel and the right edge, by its share of the width */
+  function rects(){
+    const L=areaL, W=innerWidth-L, sum=P.w.reduce((a,b)=>a+b,0);
+    let x=L; return P.w.map(w=>{ const r=[Math.round(x), Math.round(x+W*w/sum)]; x+=W*w/sum; return r; });
+  }
+  const pad=()=>parseFloat(getComputedStyle($('ed')).paddingLeft)||14;
+  function layoutSplit(){
+    const was=root.classList.contains('xsplit'), now=splitOn();
+    root.classList.toggle('xsplit', now);
+    const set=(n,v)=>{ if (v==null) root.style.removeProperty(n); else if (root.style.getPropertyValue(n)!==v) root.style.setProperty(n, v); };
+    if (was!==now) Code.sync();
+    if (!now) { set('--xtr', null); set('--xmr', null); if (was) { box.innerHTML=''; lastL=null; try { repaint(); } catch(e){} } return; }
+    const R=rects(), p=pad(), [x0,x1]=R[P.a];
+    set('--xtl', (x0-p)+'px'); set('--xml', (x0+(P.a ? 12 : Math.max(p, x0+14)-x0)-p)+'px');
+    set('--xtr', (innerWidth-x1-p)+'px'); set('--xmr', Math.max(0, innerWidth-x1-p+(P.a===P.p.length-1 ? 0 : 10))+'px');
+    drawPanes(R);
+  }
+  function stripHtml(i){
+    const T=tabsOf(i), k=P.p[i].k;
+    return '<div class="xtl">'+T.map(t=>{ const nm=Scratch.name(t, t===cur ? ta.value : (txt.get(t)||'')), a=t===k;
+      return '<div class="xt'+(a?' act':'')+'" data-k="'+E(t)+'" title="'+E(nm)+'"><span class="xtn">'+E(nm)+'</span><button class="xtx" tabindex="-1" aria-label="Close '+E(nm)+'" title="Close">'+IC.X+'</button></div>'; }).join('')+'</div>';
+  }
+  function textFor(k){
+    if (k===cur) return ta.value;
+    if (txt.has(k)) return txt.get(k);
+    if (!pend.has(k)) { pend.add(k); textOf(k).then(t=>{ txt.set(k, String(t||'')); pend.delete(k); layoutSplit(); }, ()=>pend.delete(k)); }
+    return '';
+  }
+  function bodyHtml(v){
+    const L=v.split('\n'); let o=0;
+    return L.map((l,j)=>{ const h='<div class="xl" data-o="'+o+'"><span class="xn">'+(j+1)+'</span><span class="xx">'+(l ? htm(l) : ' ')+'</span></div>'; o+=l.length+1; return h; }).join('');
+  }
+  function drawPanes(R){
+    const tb=$('xtabs').getBoundingClientRect(), pb=pg.getBoundingClientRect(), cs=getComputedStyle(pg);
+    const top=Math.round(tb.top), bot=Math.round(pb.bottom), sh=Math.round(tb.height);
+    if (cur && isScratch(cur)) txt.set(cur, ta.value);
+    const key=JSON.stringify([R, P.a, top, bot, P.p.length]);
+    if (key!==lastL) { lastL=key; box.innerHTML='';
+      P.p.forEach((x,i)=>{
+        if (i>0) { const d=document.createElement('div'); d.className='xdiv'; d.dataset.i=i; d.style.cssText='left:'+R[i][0]+'px;top:'+top+'px;height:'+(bot-top)+'px'; box.append(d); }
+        if (i===P.a) return;
+        const e=document.createElement('div'); e.className='xpane'; e.dataset.i=i;
+        e.style.cssText='left:'+(R[i][0]+(i?4:0))+'px;width:'+(R[i][1]-R[i][0]-(i?4:0))+'px;top:'+top+'px;height:'+(bot-top)+'px';
+        e.innerHTML='<div class="xps" role="tablist" style="height:'+sh+'px"></div><div class="xpb2"></div>'; box.append(e);
+      }); }
+    for (const e of box.querySelectorAll('.xpane')) {
+      const i=+e.dataset.i, x=P.p[i], s=e.firstChild, b=e.lastChild;
+      const sH=stripHtml(i); if (s._h!==sH) { s._h=sH; s.innerHTML=sH; }
+      b.style.font=cs.font; b.style.lineHeight=cs.lineHeight; b.style.paddingLeft=(i ? 8 : 14)+'px'; b.style.paddingTop=Math.max(0, pb.top-tb.bottom)+'px';
+      const v=textFor(x.k), bH=x.k+'\0'+v; if (b._h!==bH) { b._h=bH; b.style.setProperty('--gw', (String(v.split('\n').length).length)+'ch'); b.innerHTML=bodyHtml(v); }
+      if (b._sc!==x.sc && b.scrollHeight>b.clientHeight) { b.scrollTop=x.sc||0; b._sc=x.sc; }
+    }
+  }
+  /* the page in another pane is typed in here: show it there too (once a frame) */
+  function mirror(){
+    if (on && P && cur) txt.set(cur, ta.value);
+    if (!splitOn() || mq || !P.p.some((x,i)=>i!==P.a && x.k===cur)) return;
+    mq=requestAnimationFrame(()=>{ mq=0; if (splitOn()) drawPanes(rects()); });
+  }
+  /* type in pane i: what was here stays shown in its pane; k (else its own page) opens; at = where to put the cursor */
+  async function activate(i, k, at){
+    if (!P || !P.p[i]) return;
+    k=k||P.p[i].k;
+    if (i!==P.a) {
+      pinA(); const o=P.p[P.a]; o.tabs=tabs.slice(); if (cur) txt.set(cur, ta.value); o.sc=ta.scrollTop;
+      P.a=i; tabs=P.p[i].tabs.slice(); if (!tabs.includes(k)) tabs.push(k); lastTabs=''; tabsAt=null; lastL=null;
+    }
+    P.p[i].k=k; closedCur=null; saveSplit(); layoutSplit();
+    await go(k);
+    const sc=P.p[i].sc;
+    if (at && at.o!=null) { const o=Math.min(at.o, ta.value.length); ta.focus({preventScroll:true}); ta.setSelectionRange(o, o); }
+    if (sc!=null) ta.scrollTop=at && at.sc!=null ? at.sc : sc;
+    try { repaint(); } catch(e){} layoutSplit();
+  }
+  function split(k, dir){
+    if (!wide()) return;
+    if (!P) P={p:[{tabs:tabs.slice(), k:cur, sc:ta.scrollTop}], a:0, w:[1]};
+    pinA();
+    const a=P.a, w=P.w[a]/2, at=a+(dir>0 ? 1 : 0);
+    P.w[a]=w; P.p.splice(at, 0, {tabs:[k], k, sc:k===cur ? ta.scrollTop : 0}); P.w.splice(at, 0, w);
+    if (dir<0) P.a++;
+    lastL=null; activate(at, k);
+  }
+  /* pane i goes; its share of the width goes to a neighbour, its tabs too if asked */
+  function dropPane(i, keepTabs){
+    pinA();
+    const n=i>0 ? i-1 : 1, x=P.p[i];
+    P.w[n]+=P.w[i]; if (keepTabs) for (const t of x.tabs) if (!tabsOf(n).includes(t)) tabsOf(n).push(t);
+    const wasA=P.a===i; P.p.splice(i, 1); P.w.splice(i, 1);
+    const ni=n>i ? n-1 : n;
+    if (wasA) { P.a=ni; tabs=P.p[ni].tabs.slice(); lastTabs=''; }
+    else if (P.a>i) P.a--;
+    lastL=null;
+    if (P.p.length<2) { tabs=P.p[0].tabs.slice(); P=null; }
+    saveSplit(); saveTabs();
+    return wasA || !P ? go((P ? P.p[P.a].k : null) || tabs[0] || cur) : layoutSplit();
+  }
+  function unsplitAll(){ if (!P) return; pinA(); const all=[]; P.p.forEach((x,i)=>{ for (const t of tabsOf(i)) if (!all.includes(t)) all.push(t); }); P=null; tabs=all; lastL=null; saveSplit(); saveTabs(); lastTabs=''; layoutSplit(); drawTabs(); }
+  /* move tab k from pane s to pane d (at index j), then type there */
+  function moveTab(k, s, d, j){
+    pinA();
+    if (s===d) { const T=tabsOf(s), i=T.indexOf(k); if (i<0) return; T.splice(i, 1); if (j>i) j--; T.splice(j, 0, k); if (s===actI()) { saveTabs(); lastTabs=''; drawTabs(); } else { saveSplit(); layoutSplit(); } return; }
+    const S=tabsOf(s), D=tabsOf(d); S.splice(S.indexOf(k), 1);
+    const di=D.indexOf(k); if (di>=0) { D.splice(di, 1); if (di<j) j--; } D.splice(Math.min(j, D.length), 0, k);
+    if (s!==actI() && P.p[s].k===k) P.p[s].k=S[0];
+    if (!S.length) { /* the pane it left is empty: close it */
+      const dd=d>s ? d-1 : d; if (s===P.a) { P.p[s].tabs=S; }
+      P.w[d]+=P.w[s]; P.p.splice(s, 1); P.w.splice(s, 1); if (P.a>s) P.a--; else if (P.a===s) { P.a=dd; tabs=P.p[dd].tabs.slice(); }
+      lastL=null; if (P.p.length<2) { tabs=P.p[0].tabs.slice(); P=null; saveSplit(); saveTabs(); lastTabs=''; return go(k); }
+      return activate(dd, k);
+    }
+    lastL=null; saveTabs(); return activate(d, k);
+  }
+  function splitItems(k){
+    if (!wide()) return [];
+    const n=P ? P.p.length : 1, a=actI();
+    const I=['-', {t:'Split right', act:()=>split(k, 1)}, {t:'Split left', act:()=>split(k, -1)}];
+    if (n>1) {
+      if (a>0) I.push({t:'Move to the split on the left', act:()=>moveTab(k, a, a-1, tabsOf(a-1).length)});
+      if (a<n-1) I.push({t:'Move to the split on the right', act:()=>moveTab(k, a, a+1, tabsOf(a+1).length)});
+      I.push({t:'Unsplit', act:()=>dropPane(a, true)}, {t:'Unsplit all', act:unsplitAll});
+    }
+    return I;
+  }
+  /* clicks in the other panes */
+  function caretAt(b, x, y){
+    let n, o;
+    if (document.caretPositionFromPoint) { const c=document.caretPositionFromPoint(x, y); if (c) { n=c.offsetNode; o=c.offset; } }
+    else if (document.caretRangeFromPoint) { const r=document.caretRangeFromPoint(x, y); if (r) { n=r.startContainer; o=r.startOffset; } }
+    const l=n && (n.nodeType===3 ? n.parentNode : n).closest && (n.nodeType===3 ? n.parentNode : n).closest('.xl'); if (!l) return null;
+    const xx=l.querySelector('.xx'), base=+l.dataset.o; if (!xx.contains(n)) return base;
+    return base+(xx.textContent===' ' && !xx.dataset.r ? 0 : o);
+  }
+  box.addEventListener('mousedown', e=>{ if (e.target.closest('.xps')) e.preventDefault(); });
+  box.addEventListener('click', e=>{
+    if (tEat) { tEat=false; return; }
+    const pe=e.target.closest('.xpane'); if (!pe) return; const i=+pe.dataset.i;
+    const t=e.target.closest('.xt');
+    if (t) { const k=t.dataset.k;
+      if (e.target.closest('.xtx')) { const T=P.p[i].tabs; T.splice(T.indexOf(k), 1); if (!T.length) return dropPane(i, false); if (P.p[i].k===k) P.p[i].k=T[0]; saveSplit(); return layoutSplit(); }
+      return activate(i, k); }
+    const b=e.target.closest('.xpb2'); if (b) activate(i, null, {o:caretAt(b, e.clientX, e.clientY), sc:b.scrollTop});
+  });
+  box.addEventListener('scroll', e=>{ const b=e.target; if (b.classList && b.classList.contains('xpb2')) { const i=+b.parentNode.dataset.i; if (P && P.p[i]) { P.p[i].sc=b.scrollTop; b._sc=b.scrollTop; } } }, true);
+  box.addEventListener('auxclick', e=>{ const t=e.target.closest('.xt'), pe=e.target.closest('.xpane'); if (t && pe && e.button===1) { e.preventDefault(); const i=+pe.dataset.i, T=P.p[i].tabs; T.splice(T.indexOf(t.dataset.k), 1); if (!T.length) return dropPane(i, false); if (P.p[i].k===t.dataset.k) P.p[i].k=T[0]; saveSplit(); layoutSplit(); } });
+  box.addEventListener('contextmenu', e=>{ const t=e.target.closest('.xt'), pe=e.target.closest('.xpane'); if (!t || !pe) return; e.preventDefault(); const x=e.clientX, y=e.clientY; activate(+pe.dataset.i, t.dataset.k).then(()=>tabMenu(t.dataset.k, x, y)); });
+  /* the dividers */
+  box.addEventListener('pointerdown', e=>{
+    const d=e.target.closest('.xdiv'); if (!d || e.button!==0) return;
+    e.preventDefault(); d.setPointerCapture(e.pointerId); d.classList.add('on'); root.classList.add('xsize');
+    const i=+d.dataset.i, R=rects(), x0=e.clientX, a=R[i-1][1]-R[i-1][0], b=R[i][1]-R[i][0], sum=P.w[i-1]+P.w[i], mn=Math.min(180, (a+b)/3);
+    const mv=ev=>{ const na=Math.max(mn, Math.min(a+b-mn, a+ev.clientX-x0)); P.w[i-1]=sum*na/(a+b); P.w[i]=sum-P.w[i-1]; layoutSplit(); try { repaint(); } catch(er){} };
+    const up=()=>{ d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); d.removeEventListener('pointercancel', up); root.classList.remove('xsize'); saveSplit(); lastL=null; layoutSplit(); try { repaint(); } catch(er){} };
+    d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+  });
+  box.addEventListener('dblclick', e=>{ if (e.target.closest('.xdiv')) { P.w=P.p.map(()=>1/P.p.length); saveSplit(); lastL=null; layoutSplit(); try { repaint(); } catch(er){} } });
+  /* dragging tabs (mouse): along a strip to reorder, onto another pane's strip or page, or a pane's outer fifth = new split */
+  let td=null;
+  function paneAt(x, y){
+    const h=document.elementFromPoint(x, y); if (!h) return null;
+    const pe=h.closest('.xpane'); if (pe) return {i:+pe.dataset.i, strip:pe.querySelector('.xps'), body:pe.querySelector('.xpb2'), el:pe};
+    const tb=$('xtabs'); if (tb.contains(h)) return {i:actI(), strip:tb, el:tb};
+    if (pg.contains(h) || h===pg) return {i:actI(), strip:tb, body:pg, el:pg};
+    return null;
+  }
+  function tdShow(){
+    const d=td; d.g.style.left=(d.x+12)+'px'; d.g.style.top=(d.y+12)+'px';
+    d.v.style.display='none'; d.z.style.display='none'; d.to=null;
+    const p=paneAt(d.x, d.y); if (!p) return;
+    const sb=p.strip.getBoundingClientRect();
+    if (d.y<=sb.bottom+2 || !p.body) {
+      const ts=[...p.strip.querySelectorAll('.xt')], T=tabsOf(p.i); let j=T.length, xl=ts.length ? ts[ts.length-1].getBoundingClientRect().right : sb.left+6;
+      for (let n=0; n<ts.length; n++) { const r=ts[n].getBoundingClientRect(); if (d.x<r.left+r.width/2) { j=T.indexOf(ts[n].dataset.k); xl=r.left-1; break; } }
+      d.to={i:p.i, j}; Object.assign(d.v.style, {display:'block', left:xl+'px', top:sb.top+'px', height:sb.height+'px'}); return;
+    }
+    const R=P ? rects()[p.i] : [areaL, innerWidth], w=R[1]-R[0], bb=p.body.getBoundingClientRect();
+    const edge=wide() ? (d.x>R[1]-w/5 ? 1 : d.x<R[0]+w/5 ? -1 : 0) : 0;
+    if (edge) { d.to={i:p.i, edge}; Object.assign(d.z.style, {display:'block', left:(edge>0 ? R[1]-w/2 : R[0])+'px', width:(w/2)+'px', top:sb.top+'px', height:(bb.bottom-sb.top)+'px'}); return; }
+    if (p.i!==d.s) { d.to={i:p.i, j:tabsOf(p.i).length}; Object.assign(d.z.style, {display:'block', left:R[0]+'px', width:w+'px', top:sb.top+'px', height:(bb.bottom-sb.top)+'px'}); }
+  }
+  function tdEnd(ok){
+    const d=td; td=null; if (!d) return; d.g.remove(); d.v.remove(); d.z.remove(); root.classList.remove('xtdrag');
+    if (!ok || !d.to) return;
+    const t=d.to;
+    if (t.edge) { /* a new split beside pane t.i with this page */
+      if (!P) P={p:[{tabs:tabs.slice(), k:cur, sc:ta.scrollTop}], a:0, w:[1]};
+      pinA();
+      const at=t.i+(t.edge>0 ? 1 : 0), w=P.w[t.i]/2; P.w[t.i]=w;
+      P.p.splice(at, 0, {tabs:[], k:d.k, sc:0}); P.w.splice(at, 0, w); if (P.a>=at) P.a++;
+      return moveTab(d.k, d.s>=at ? d.s+1 : d.s, at, 0);
+    }
+    moveTab(d.k, d.s, t.i, t.j);
+  }
+  function tdDown(e, strip, i){
+    const t=e.target.closest('.xt'); if (!t || e.button!==0 || (e.pointerType && e.pointerType!=='mouse') || e.target.closest('.xtx')) return;
+    const x0=e.clientX, y0=e.clientY;
+    const mv=ev=>{ if (!td) { if (Math.hypot(ev.clientX-x0, ev.clientY-y0)<6) return;
+        const g=document.createElement('div'); g.className='xtg'; g.textContent=t.textContent; const v=document.createElement('div'); v.className='xdv'; const z=document.createElement('div'); z.className='xdz';
+        document.body.append(z, v, g); td={k:t.dataset.k, s:i, g, v, z, x:0, y:0, to:null}; root.classList.add('xtdrag'); tEat=true; }
+      td.x=ev.clientX; td.y=ev.clientY; tdShow(); };
+    const up=ev=>{ removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', cn, true); if (td) { tdEnd(true); setTimeout(()=>{ tEat=false; }, 0); } };
+    const cn=()=>{ removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', cn, true); tdEnd(false); };
+    addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', cn, true);
+  }
+  bar.addEventListener('pointerdown', e=>tdDown(e, bar, actI()));
+  box.addEventListener('pointerdown', e=>{ const pe=e.target.closest('.xpane'); if (pe && e.target.closest('.xps')) tdDown(e, pe.firstChild, +pe.dataset.i); });
+  addEventListener('keydown', e=>{ if (e.key==='Escape' && td) { e.preventDefault(); e.stopPropagation(); tdEnd(false); } }, true);
+  return {sync, changed, mirror, split:(k,d)=>split(k||cur, d||1), unsplit:unsplitAll, reload:()=>{ items=null; if (on) reload(); }, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
 })();
 
 ki.focus();
