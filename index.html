@@ -311,6 +311,9 @@ html.modern #sm,html.modern #sm2,html.modern #scol{background:var(--panel);borde
 #sm .si.on .nm::after,#sm2 .si.on .nm::after{content:'  ✓';color:inherit}
 #sm .sf,#sm2 .sf{border-top:1px solid #4b4f52;margin-top:.3em;padding:.35em .8ch .1em;color:#888;font-size:.85em;white-space:nowrap}
 #sm .none{padding:.3em .8ch;color:#888}
+#sm .sep{height:1px;background:#4b4f52;margin:.3em .4ch}
+#sm.ctx{max-width:min(46ch,calc(100vw - 16px));max-height:min(86vh,36em)}
+#sm .si.off{opacity:.4} #sm .si.off.hot{background:none;color:inherit}
 #scol{width:min(30ch,calc(100vw - 16px));max-height:none;padding:.6em}
 #scol .ch{color:#888;font-size:.85em;margin:.1em 0 .3em}
 #scol .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:.35em;margin-bottom:.5em}
@@ -2611,7 +2614,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [54,'a / menu: fonts, colours, headings', ['Type / at the start of a line or after a space and a small menu opens: Fonts (Serif,','Handwriting, Typewriter, DOS and more), Color (swatches or any colour on the wheel,','for the words or their highlight, previewed as you pick), Heading 1-3 and Format (bold,','italic, underline, strike, inline code, highlight, clear). Select words first and / styles','them. Typing filters it, and /table, /bold and every other command still work. Print','and PDF keep it all. Bold no longer turns orange.'], '2026-12-14'],
+ [54,'a / menu: fonts, colours, headings', ['Type / at the start of a line or after a space and a small menu opens: Fonts (Serif,','Handwriting, Typewriter, DOS and more), Color (swatches or any colour on the wheel,','for the words or their highlight, previewed as you pick), Heading 1-3 and Format (bold,','italic, underline, strike, inline code, highlight, clear). Select words and press / or right-click','them (right-click also has cut, copy, paste). Typing filters it, and /table, /bold and every other command still work. Print','and PDF keep it all. Bold no longer turns orange.'], '2026-12-14'],
  [53,'boards as a canvas', ['Lists on a board now run their full length, and the whole board moves like a canvas:','scroll or drag empty space in any direction, pinch (or Ctrl + scroll) to zoom, and','the small - 100% + box at the bottom right. Lists are wider; drag a list\'s right','edge to set the width of every list, double-click that edge for the default.'], '2026-12-14'],
  [52,'split view', ['Right-click a scratch tab and pick Split right or Split left: the page opens again','beside itself, and both stay the same as you type. Split as many times as you like.','Drag the grey line between them to resize, drag tabs from one split to another (or to','the far side of one for a new split). Unsplit is on the same menu.'], '2026-12-14'],
  [51,'encrypted pages', ['/export locked downloads the page you are on as a .fpage file encrypted with a','password for that file alone (typed twice). Only /upload in Fournal opens it, with','that password, so it is safe to email or keep in the cloud. Also EXPORT LOCKED,','Export > Encrypted in the menus, and Download encrypted on a right-click.'], '2026-12-10'],
@@ -7252,20 +7255,38 @@ const SlashMenu=(()=>{
     if (!q || S.mode!=='text') return [];
     const SS=slashSet(); return Object.keys(SS).filter(k=>k.startsWith(q)).sort((a,b)=>(b===q)-(a===q)).map(k=>({name:'/'+k, ky:SS[k].help, cmd:k, ic:'/'}));
   }
+  /* right-click on the page: the usual editing items, then the same style menus */
+  const say=t=>status(t);
+  const clip=async (cut)=>{ const a=ta.selectionStart, b=ta.selectionEnd; if (a===b) return; const t=ta.value.slice(a,b);
+    try { await navigator.clipboard.writeText(t); } catch(e){ ta.focus(); ta.setSelectionRange(a,b); if (!document.execCommand(cut?'cut':'copy')) return say('COPY IS BLOCKED BY THE BROWSER: USE CTRL+C'); return; }
+    if (cut) { ta.focus(); ta.setSelectionRange(a,b); document.execCommand('delete'); } };
+  const paste=async plain=>{ let t=null; try { t=await navigator.clipboard.readText(); } catch(e){}
+    if (t==null) return say('PASTE IS BLOCKED BY THE BROWSER: USE CTRL+V'); ta.focus(); ins(plain ? Sty.strip(t) : t); };
+  const CTX=()=>{ const sel=ta.selectionStart!==ta.selectionEnd, ro=lockedHere(), mac=/Mac|iP/.test(navigator.platform||''), C=mac?'Cmd':'Ctrl';
+    const L=[];
+    if (!ro) L.push({name:'Undo', ic:'↶', ky:C+'+Z', run:()=>histMove(true)}, {name:'Redo', ic:'↷', ky:C+'+Y', run:()=>histMove(false)}, {sep:1});
+    if (!ro) L.push({name:'Cut', ic:'✂', ky:C+'+X', off:!sel, run:()=>clip(true)});
+    L.push({name:'Copy', ic:'⧉', ky:C+'+C', off:!sel, run:()=>clip(false)});
+    if (!ro) L.push({name:'Paste', ic:'📋', ky:C+'+V', run:()=>paste(false)}, {name:'Paste as plain text', ic:'T', ky:C+'+Shift+V', run:()=>paste(true)}, {name:'Delete', ic:'⌫', off:!sel, run:()=>{ ta.focus(); document.execCommand('delete'); }});
+    L.push({name:'Select all', ic:'▭', ky:C+'+A', run:()=>{ ta.focus(); ta.select(); }});
+    if (!ro) L.push({sep:1}, ...GROUPS());
+    if (isModern()) L.push({sep:1}, {name:'Find and replace', ic:'⌕', ky:C+'+F', run:()=>Find.open(false)});
+    return L; };
   function build(){
     const q=S.q.toLowerCase(); let list;
-    if (!q) list=GROUPS();
+    if (S.mode==='ctx') list=CTX();
+    else if (!q) list=GROUPS();
     else { const C=cmds(q), I=search(q); list = C.length && C[0].cmd===q ? [...C, ...I] : [...I, ...C]; }
     S.list=list; if (S.hot>=list.length) S.hot=Math.max(0,list.length-1);
   }
-  const row=(it,i,hot)=>'<div class="si'+(i===hot?' hot':'')+(it.on?' on':'')+'" data-i="'+i+'" role="menuitem"><span class="ic">'+(it.ic||'')+'</span><span class="nm"'+(it.fam?' style="font-family:\''+it.fam+'\',var(--font)"':'')+'>'+E(it.name)+'</span>'+(it.sub||it.go?'<span class="ky">▸</span>':it.ky?'<span class="ky">'+E(it.ky)+'</span>':'')+'</div>';
+  const row=(it,i,hot)=>it.sep ? '<div class="sep"></div>' : '<div class="si'+(it.off?' off':'')+''+(i===hot?' hot':'')+(it.on?' on':'')+'" data-i="'+i+'" role="menuitem"><span class="ic">'+(it.ic||'')+'</span><span class="nm"'+(it.fam?' style="font-family:\''+it.fam+'\',var(--font)"':'')+'>'+E(it.name)+'</span>'+(it.sub||it.go?'<span class="ky">▸</span>':it.ky?'<span class="ky">'+E(it.ky)+'</span>':'')+'</div>';
   function draw(){
     init(); build();
     const q=S.q, L=S.list;
     let h=(S.mode==='sel' ? '<div class="sq">/'+E(q)+(q?'':'<span style="opacity:.6">Type to search</span>')+'</div>' : '')
       +(L.length ? L.map((it,i)=>(it.cmd && (i===0 || !L[i-1].cmd) ? '<div class="sg">Commands</div>' : '')+row(it,i,S.sub?-1:S.hot)).join('') : '<div class="none">No match. Keep typing, or ESC.</div>')
-      +'<div class="sf">↑↓ move · ENTER pick · ESC close</div>';
-    M.innerHTML=h; M.hidden=false; place(M, anchor());
+      +(S.mode==='ctx' ? '' : '<div class="sf">↑↓ move · ENTER pick · ESC close</div>');
+    M.innerHTML=h; M.classList.toggle('ctx', S.mode==='ctx'); M.hidden=false; place(M, S.at || anchor());
     if (S.sub) drawSub(); else M2.hidden=true;
     const hr=M.querySelector('.si.hot'); if (hr) hr.scrollIntoView({block:'nearest'});
   }
@@ -7299,7 +7320,7 @@ const SlashMenu=(()=>{
   /* the typed /word goes before a pick does its work (one undo takes back both) */
   function consume(){ if (!S || S.mode!=='text') return; const h=slashAt(); if (!h) return; slashRun=true; ta.setSelectionRange(h.start, h.end); document.execCommand('delete'); slashRun=false; }
   function pick(it){
-    if (!it) return;
+    if (!it || it.sep || it.off) return;
     if (it.sub) { S.sub={g:S.list.indexOf(it), hot:0}; draw(); return; }
     if (it.cmd) { const SS=slashSet(), k=it.cmd; consume(); close(); SS[k].run(); return; }
     if (it.go) { consume(); close(); it.go(); return; }
@@ -7313,7 +7334,7 @@ const SlashMenu=(()=>{
   function hover(e){
     const r=e.target.closest('.si'); if (!r || !S) return; const i=+r.dataset.i;
     if (r.parentNode===M2) { if (S.sub && S.sub.hot!==i) { S.sub.hot=i; M2.querySelectorAll('.si').forEach(x=>x.classList.toggle('hot', +x.dataset.i===i)); } return; }
-    if (S.hot===i && (!S.list[i].sub || (S.sub && S.sub.g===i))) return;
+    if (S.list[i].off || (S.hot===i && (!S.list[i].sub || (S.sub && S.sub.g===i)))) return;
     S.hot=i; S.sub = S.list[i].sub && matchMedia('(hover:hover)').matches ? {g:i, hot:-1} : null; draw();
   }
   /* keys while it is open; true = handled */
@@ -7322,11 +7343,12 @@ const SlashMenu=(()=>{
     const k=e.key, sub=S.sub && S.sub.hot>=0 ? S.sub : null;
     if (k==='ArrowDown'||k==='ArrowUp') { e.preventDefault(); const d=k==='ArrowDown'?1:-1;
       if (sub) { sub.hot=(sub.hot+d+sub.list.length)%sub.list.length; drawSub(); }
-      else if (S.list.length) { S.hot=(S.hot+d+S.list.length)%S.list.length; S.sub=null; draw(); } return true; }
+      else if (S.list.length) { let n=0; do { S.hot=(S.hot+d+S.list.length)%S.list.length; } while ((S.list[S.hot].sep || S.list[S.hot].off) && ++n<S.list.length); S.sub=null; draw(); } return true; }
     if (k==='ArrowRight') { const it=S.list[S.hot]; if (!sub && it && (it.sub||it.go)) { e.preventDefault(); if (it.go) pick(it); else { S.sub={g:S.hot, hot:0}; draw(); } return true; } return S.mode==='sel' ? (e.preventDefault(), true) : false; }
     if (k==='ArrowLeft' && S.sub) { e.preventDefault(); S.sub=null; draw(); return true; }
     if (k==='Enter'||k==='Tab') { if (e.shiftKey) return false; if (!sub && !S.list.length) { close(true); return false; } e.preventDefault(); e.stopImmediatePropagation(); if (sub) pick(sub.list[sub.hot]); else pick(S.list[S.hot]); return true; }
     if (k==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (S.sub) { S.sub=null; draw(); } else close(true); return true; }
+    if (S.mode==='ctx') { close(); return false; }
     if (S.mode==='sel') {
       if (e.ctrlKey||e.metaKey||e.altKey) { close(); return false; }
       if (k==='Backspace') { e.preventDefault(); if (!S.q) close(); else { S.q=S.q.slice(0,-1); S.hot=0; S.sub=null; draw(); } return true; }
@@ -7340,6 +7362,7 @@ const SlashMenu=(()=>{
   function sync(){
     if (Col.on()) return;
     const ok=mode==='edit' && document.activeElement===ta && !lockedHere() && !(Share.L && Share.L.guest) && !ed.hidden;
+    if (S && S.mode==='ctx') { if (!ok && document.activeElement!==ta) close(); return; }
     if (S && S.mode==='sel') { if (!ok || ta.selectionStart===ta.selectionEnd) close(); return; }
     const h=ok ? slashAt() : null;
     if (!h) { gone=-1; if (S) close(); return; }
@@ -7348,6 +7371,15 @@ const SlashMenu=(()=>{
     draw();
   }
   document.addEventListener('mousedown', e=>{ if (S && !e.target.closest('#sm,#sm2')) close(true); }, true);
+  /* right-click on the writing (mouse only; a phone keeps its own long-press menu). With nothing
+     selected, the word under the pointer is selected, so styles go on it. */
+  ta.addEventListener('contextmenu', e=>{
+    if (mode!=='edit' || (Share.L && Share.L.guest) || ed.hidden || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    e.preventDefault(); ta.focus();
+    if (ta.selectionStart===ta.selectionEnd) { const v=ta.value, p=ta.selectionStart; let a=p, b=p; const W=/[\p{L}\p{N}_'’-]/u;
+      while (a>0 && W.test(v[a-1])) a--; while (b<v.length && W.test(v[b])) b++; if (b>a) ta.setSelectionRange(a,b); }
+    S={mode:'ctx', q:'', hot:-1, at:{left:e.clientX, right:e.clientX, top:e.clientY-4, bottom:e.clientY-4}}; draw(); repaint();
+  });
   addEventListener('resize', ()=>{ if (S) draw(); });
   return {key, sync, close, open, offRect, fmt, heads, fonts};
 })();
