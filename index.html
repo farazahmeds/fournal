@@ -12007,6 +12007,8 @@ const Side=(()=>{
   function tabMenu(k, x, y, keys){
     const i=tabs.indexOf(k), right=tabs.slice(i+1), others=tabs.filter(x=>x!==k), st=Stars.has(k);
     return Ctx.open([
+      {t:'New tab', act:()=>Scratch.start()},
+      '-',
       {t:'Close', act:()=>closeTabs([k])},
       {t:'Close other tabs', dis:!others.length, act:()=>closeTabs(others, k)},
       {t:'Close tabs to the right', dis:!right.length, act:()=>closeTabs(right, right.includes(cur) ? k : null)},
@@ -12113,15 +12115,17 @@ const Side=(()=>{
     const tb=$('xtabs').getBoundingClientRect(), pb=pg.getBoundingClientRect(), cs=getComputedStyle(pg);
     const top=Math.round(tb.top), bot=Math.round(pb.bottom), sh=Math.round(tb.height);
     if (cur && isScratch(cur)) txt.set(cur, ta.value);
-    const key=JSON.stringify([R, P.a, top, bot, P.p.length]);
+    const key=P.a+':'+P.p.length;
     if (key!==lastL) { lastL=key; box.innerHTML='';
       P.p.forEach((x,i)=>{
-        if (i>0) { const d=document.createElement('div'); d.className='xdiv'; d.dataset.i=i; d.style.cssText='left:'+R[i][0]+'px;top:'+top+'px;height:'+(bot-top)+'px'; box.append(d); }
+        if (i>0) { const d=document.createElement('div'); d.className='xdiv'; d.dataset.i=i; box.append(d); }
         if (i===P.a) return;
         const e=document.createElement('div'); e.className='xpane'; e.dataset.i=i;
-        e.style.cssText='left:'+(R[i][0]+(i?4:0))+'px;width:'+(R[i][1]-R[i][0]-(i?4:0))+'px;top:'+top+'px;height:'+(bot-top)+'px';
-        e.innerHTML='<div class="xps" role="tablist" style="height:'+sh+'px"></div><div class="xpb2"></div>'; box.append(e);
+        e.innerHTML='<div class="xps" role="tablist"></div><div class="xpb2"></div>'; box.append(e);
       }); }
+    /* sizes are set in place, so a divider being dragged is never rebuilt under the pointer */
+    for (const d of box.querySelectorAll('.xdiv')) { const i=+d.dataset.i; d.style.cssText='left:'+R[i][0]+'px;top:'+top+'px;height:'+(bot-top)+'px'; }
+    for (const e of box.querySelectorAll('.xpane')) { const i=+e.dataset.i; e.style.cssText='left:'+(R[i][0]+(i?4:0))+'px;width:'+(R[i][1]-R[i][0]-(i?4:0))+'px;top:'+top+'px;height:'+(bot-top)+'px'; e.firstChild.style.height=sh+'px'; }
     for (const e of box.querySelectorAll('.xpane')) {
       const i=+e.dataset.i, x=P.p[i], s=e.firstChild, b=e.lastChild;
       const sH=stripHtml(i); if (s._h!==sH) { s._h=sH; s.innerHTML=sH; }
@@ -12226,11 +12230,11 @@ const Side=(()=>{
   /* the dividers */
   box.addEventListener('pointerdown', e=>{
     const d=e.target.closest('.xdiv'); if (!d || e.button!==0) return;
-    e.preventDefault(); d.setPointerCapture(e.pointerId); d.classList.add('on'); root.classList.add('xsize');
+    e.preventDefault(); e.stopPropagation(); d.classList.add('on'); root.classList.add('xsize');
     const i=+d.dataset.i, R=rects(), x0=e.clientX, a=R[i-1][1]-R[i-1][0], b=R[i][1]-R[i][0], sum=P.w[i-1]+P.w[i], mn=Math.min(180, (a+b)/3);
     const mv=ev=>{ const na=Math.max(mn, Math.min(a+b-mn, a+ev.clientX-x0)); P.w[i-1]=sum*na/(a+b); P.w[i]=sum-P.w[i-1]; layoutSplit(); try { repaint(); } catch(er){} };
-    const up=()=>{ d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); d.removeEventListener('pointercancel', up); root.classList.remove('xsize'); saveSplit(); lastL=null; layoutSplit(); try { repaint(); } catch(er){} };
-    d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+    const up=()=>{ removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); d.classList.remove('on'); root.classList.remove('xsize'); saveSplit(); layoutSplit(); try { repaint(); } catch(er){} };
+    addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
   });
   box.addEventListener('dblclick', e=>{ if (e.target.closest('.xdiv')) { P.w=P.p.map(()=>1/P.p.length); saveSplit(); lastL=null; layoutSplit(); try { repaint(); } catch(er){} } });
   /* dragging tabs (mouse): along a strip to reorder, onto another pane's strip or page, or a pane's outer fifth = new split */
