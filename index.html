@@ -2615,6 +2615,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [55,'scratch: last edited first', ['Scratch pages now list the one you edited last at the top, in folders too, with','how long ago (just now, 5 min ago, 2 h ago, then the date). Dragging a page still','moves it into or out of a folder.'], '2026-12-14'],
  [54,'a / menu: fonts, colours, headings', ['Type / at the start of a line or after a space and a small menu opens: Fonts (Serif,','Handwriting, Typewriter, DOS and more), Color (swatches or any colour on the wheel,','for the words or their highlight, previewed as you pick), Heading 1-3 and Format (bold,','italic, underline, strike, inline code, highlight, clear). Select words and press / or right-click','them (right-click also has cut, copy, paste). Typing filters it, and /table, /bold and every other command still work. Print','and PDF keep it all. Bold no longer turns orange.'], '2026-12-14'],
  [53,'boards as a canvas', ['Lists on a board now run their full length, and the whole board moves like a canvas:','scroll or drag empty space in any direction, pinch (or Ctrl + scroll) to zoom, and','the small - 100% + box at the bottom right. Lists are wider; drag a list\'s right','edge to set the width of every list, double-click that edge for the default.'], '2026-12-14'],
  [52,'split view', ['Right-click a scratch tab and pick Split right or Split left: the page opens again','beside itself, and both stay the same as you type. Split as many times as you like.','Drag the grey line between them to resize, drag tabs from one split to another (or to','the far side of one for a new split). Unsplit is on the same menu.'], '2026-12-14'],
@@ -7559,11 +7560,16 @@ const treeOpen=new Set(); let tree=null, treeSeen=false;
 const FICON='<svg class="fi" viewBox="0 0 8 7" aria-hidden="true"><path d="M0 1h3v1h5v5H0z M1 0h2v1H1z"/></svg>';
 /* folders: {f:{X:[{id,name}]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders).
    f.S held the folders of shorts; now that shorts are scratch pages, those folders move to X. */
-/* scratch pages in the order they were dragged into (Folders.d.order); pages never placed come first, newest first */
-function xOrder(list){
-  const o=new Map((Folders.d.order||[]).map((k,i)=>[k,i])), at=k=>o.has(k) ? o.get(k) : -1;
-  return list.slice().sort((a,b)=>{ const i=at(a[0]), j=at(b[0]); return i<0 && j<0 ? xTime(b[0])-xTime(a[0]) : i<0 ? -1 : j<0 ? 1 : i-j; });
+/* when a page was last written to (this device's copy), else when it was made */
+const xEdited=k=>{ const o=ls.get('e:'+k); return (o && o.t) || xTime(k); };
+/* how long ago, for lists: just now, 5 min ago, 2 h ago, then a date (with the year when it is not this year) */
+function agoText(t){
+  const s=(Date.now()-t)/1000, d=new Date(t);
+  if (s<60) return 'just now'; if (s<3600) return Math.floor(s/60)+' min ago'; if (s<86400) return Math.floor(s/3600)+' h ago';
+  return d.toLocaleDateString('en-GB', d.getFullYear()===new Date().getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'});
 }
+/* scratch pages, last edited first (in folders too); dragging only moves a page into or out of a folder */
+function xOrder(list){ return list.slice().sort((a,b)=>xEdited(b[0])-xEdited(a[0])); }
 const Folders={
   d:{f:{S:[],X:[]}, in:{}, names:{}}, ok:false,
   async load(){ let d=null; try { await this.busy; } catch(e){} try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
@@ -9892,7 +9898,7 @@ const Home=(()=>{
     for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (typeof t==='string') X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
     if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
     if (isScratch(cur) && !X.some(([k])=>k===cur)) X.push([cur, ta.value]); /* the blank scratch you are on, like today's blank page */
-    D.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xTime(b[0])-xTime(a[0]));
+    D.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xEdited(b[0])-xEdited(a[0]));
     return {D, X};
   }
   /* ---- trees ---- */
@@ -9905,11 +9911,11 @@ const Home=(()=>{
     return [...fs.map(f=>({...f, fold:1})), ...loose.map(x=>({k:x[0], t:x[1]}))];
   }
   function leaf(n, flat){
-    const k=n.k, t=n.k===cur ? ta.value : n.t, d=kDate(k); let dt='', nm='', right='';
-    if (isScratch(k)) { nm=Scratch.name(k, t); right=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }
+    const k=n.k, t=n.k===cur ? ta.value : n.t, d=kDate(k); let dt='', nm='', right='', ago=0;
+    if (isScratch(k)) { nm=Scratch.name(k, t); ago=xEdited(k); right=agoText(ago); }
     else { nm=label(t); dt=flat ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : d.toLocaleDateString('en-GB',{weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
     const ic=isScratch(k)?I.P:I.J;
-    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+I.P+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.has(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd">'+E(right)+'</span>':'')+'</button>';
+    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+I.P+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.has(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(new Date(ago).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
     return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
@@ -10043,7 +10049,6 @@ const Home=(()=>{
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
     if (a && a.id==='callme') return; /* typing a name */
     if (dg) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Escape') dragEnd(false); return; }
-    if (e.altKey && (e.key==='ArrowUp'||e.key==='ArrowDown') && canDrag(a)) { e.preventDefault(); e.stopImmediatePropagation(); return nudge(a, e.key==='ArrowDown'); }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && rowKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); return openCmd(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -10189,8 +10194,8 @@ const Home=(()=>{
   const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-f^="F"]'); return r && el.contains(r) ? r : null; };
   const oOf=r=>r.dataset.k ? {k:r.dataset.k} : {fid:r.dataset.f.slice(1)};
   /* ---- holding and dragging. Right-click (or hold a row on a phone and let go) opens the menu.
-     Scratch pages also drag: into or out of a folder, or up and down, and that order is kept
-     (Folders.d.order). A mouse drags at once; a finger holds still a moment, then moves. ---- */
+     Scratch pages also drag: into or out of a folder (the list itself stays last edited first)
+     A mouse drags at once; a finger holds still a moment, then moves. ---- */
   let lp=0, lpAt=null, lpEat=false, pt='mouse', armed=null, dg=null;
   const canDrag=r=>!!(r && r.dataset.k && isScratch(r.dataset.k) && r.closest('.htw[data-c="X"]'));
   el.addEventListener('contextmenu', e=>{
@@ -10249,10 +10254,10 @@ const Home=(()=>{
     el.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
     if (!p || p.same) return;
     if (p.fid) return p.row.classList.add('dropin');
-    if (p.k) return lineAt(p.row, p.after);
+    /* pages keep last-edited order, so a drop only picks the folder: onto a page in a folder = that folder, else loose (line at the top) */
+    if (p.k) { const hf=p.row.parentNode.closest('.hf'); if (hf) return hf.querySelector(':scope>[data-f]').classList.add('dropin'); }
     const tw=twX(), loose=[...tw.querySelectorAll('.htree>.hr[data-k]')].filter(x=>x!==d.r), add=tw.querySelector('.hr.add');
-    if (p.top) return loose.length ? lineAt(loose[0], false) : add && lineAt(add, false);
-    if (loose.length) lineAt(loose[loose.length-1], true); else if (add) lineAt(add, false);
+    loose.length ? lineAt(loose[0], false) : add && lineAt(add, false);
   }
   function autoScroll(){
     if (!dg) return; const b=el.getBoundingClientRect(), m=48, s=el.scrollTop;
@@ -10274,17 +10279,12 @@ const Home=(()=>{
     else if (d.fid) { fid=d.fid; const i=seq.findIndex(x=>F.get(x)===fid); at=i<0 ? 0 : i; }
     else if (d.top) { const i=seq.findIndex(x=>!F.get(x)); at=i<0 ? seq.length : i; }
     seq.splice(at, 0, k);
-    const was=F.get(k)||null; Folders.d.order=seq; Folders.move(k, fid); /* move saves the order too */
+    const was=F.get(k)||null; if (fid===was) { draw(); return; } Folders.move(k, fid);
     if (fid) { open.add('F'+fid); open.delete('-F'+fid); }
     draw();
     const b=el.querySelector(kSel(k)); if (b) { b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest'}); b.classList.add('landed'); setTimeout(()=>b.classList.remove('landed'), 800); }
     const fn=id=>(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase();
     status(fid!==was ? (fid ? 'MOVED TO '+fn(fid) : 'MOVED OUT OF '+fn(was)) : 'MOVED');
-  }
-  /* Alt+↑ / Alt+↓ moves the page you are on up or down, keyboard-only */
-  function nudge(r, down){
-    const sib=[...r.parentNode.children].filter(x=>x.matches('.hr[data-k]')), i=sib.indexOf(r), n=sib[i+(down?1:-1)];
-    if (n) putPage(r.dataset.k, {k:n.dataset.k, after:down});
   }
   /* after a long press, the tap that ends it opens nothing */
   el.addEventListener('click', e=>{ if (lpEat) { lpEat=false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -10298,6 +10298,7 @@ const Home=(()=>{
     return false;
   }
   addEventListener('resize', ()=>{ if (on) place(); });
+  setInterval(()=>{ if (on) for (const w of el.querySelectorAll('.wd[data-t]')) { const x=agoText(+w.dataset.t); if (w.textContent!==x) w.textContent=x; } }, 30000);
   ta.addEventListener('focus', ()=>{ if (on) hide(); });
   /* unlock: wait(true) before the settings arrive, then ready() once they have */
   const wait=()=>{ prefsIn=false; asking=false; typed=''; };
@@ -12558,9 +12559,9 @@ const Side=(()=>{
     pin.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
     if (!p || p.same) return;
     if (p.fid) return p.row.classList.add('dropin');
-    if (p.k) return lineAt(p.row, p.after);
+    if (p.k) { const hf=p.row.parentNode.closest('.xf'); if (hf) return hf.querySelector(':scope>[data-f]').classList.add('dropin'); } /* last-edited order: a drop only picks the folder */
     const loose=[...body().querySelectorAll(':scope>.xr[data-k]')].filter(x=>x!==d.r);
-    if (loose.length) lineAt(loose[loose.length-1], true);
+    if (loose.length) lineAt(loose[0], false);
   }
   function autoScroll(){
     const pb=body(); if (!dg || !pb) return; const b=pb.getBoundingClientRect(), m=36, s=pb.scrollTop;
@@ -12581,7 +12582,7 @@ const Side=(()=>{
     if (d.k) { fid=F.get(d.k); at=seq.indexOf(d.k)+(d.after?1:0); }
     else if (d.fid) { fid=d.fid; const i=seq.findIndex(x=>F.get(x)===fid); at=i<0 ? 0 : i; }
     seq.splice(at, 0, k);
-    const was=F.get(k)||null; Folders.d.order=seq; Folders.move(k, fid);
+    const was=F.get(k)||null; if (fid===was) { lastPanel=''; drawPanel(); return; } Folders.move(k, fid);
     if (fid) shut.delete(fid);
     lastPanel=''; drawPanel();
     const fn=id=>(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase();
@@ -12666,7 +12667,7 @@ const Side=(()=>{
   /* a page renamed, starred, locked, moved or deleted somewhere else */
   function changed(){ if (!on) return; redraw(); }
   /* the open page's text changed (names never come from the text, so only a blank page filling in matters) */
-  ta.addEventListener('input', ()=>{ if (on && view==='tree' && !rowK(cur) && ta.value.trim()) { lastPanel=''; drawPanel(); } });
+  ta.addEventListener('input', ()=>{ if (on && view==='tree') drawPanel(); }); /* the page you type in moves to the top of its list */
   /* back on a page whose tab was closed (picked again on home): it gets its tab back */
   ta.addEventListener('focus', ()=>{ if (on && closedCur && closedCur===cur && !Home.on) { closedCur=null; sync(); } });
   /* ---- split view, PyCharm style: right-click a tab > Split right / left. Panes side by side, each
