@@ -778,15 +778,17 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 @media (hover:hover){.bfc:not(.on):hover{border-color:var(--mhi,var(--fg))!important;color:var(--mhi,var(--fg))}}
 /* lists and cards */
 #brd .bbody{flex:1;min-height:0;display:flex;flex-direction:column}
-#brd .blists{flex:1;min-height:0;display:flex;align-items:flex-start;gap:1.1ch;overflow-x:auto;overflow-y:hidden;padding:.9em max(14px,2.5vw) .8em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
-#brd .bl{flex:none;width:clamp(15.5em,19vw,21em);max-height:100%;display:flex;flex-direction:column;background:color-mix(in srgb,#1e1f22 62%,transparent);border:1px solid rgba(255,255,255,.05);border-top:3px solid var(--lc,transparent);border-radius:10px;box-sizing:border-box;font-size:.9em}
+#brd .blists{flex:1;min-height:0;position:relative;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#brd .blists.pan{cursor:grabbing}
+#brd .bcan{display:flex;align-items:flex-start;gap:1.1ch;width:max-content;min-height:100%;box-sizing:border-box;padding:.9em max(14px,2.5vw) 3em}
+#brd .bl{flex:none;width:var(--blw,clamp(19em,23vw,26em));position:relative;display:flex;flex-direction:column;background:color-mix(in srgb,#1e1f22 62%,transparent);border:1px solid rgba(255,255,255,.05);border-top:3px solid var(--lc,transparent);border-radius:10px;box-sizing:border-box;font-size:.9em}
 #brd .bl.isdone{--lc:#5aa469}
 #brd .blh{display:flex;align-items:center;gap:.8ch;padding:.55em .6ch .35em 1.2ch;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #brd .bln{font-weight:600;color:#e6e6e6;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text;padding:.05em .3ch;border-radius:4px}
 #brd .bld{color:#5aa469;display:inline-flex}
 #brd .blc{color:var(--bdim);font-size:.86em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #brd .blc.over{color:#fff;background:#b8453e;border-radius:99px;padding:0 .9ch}
-#brd .bcs{flex:1 1 auto;min-height:.4em;overflow-y:auto;padding:.15em .7ch .2em;display:flex;flex-direction:column;gap:.5em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#brd .bcs{flex:1 1 auto;min-height:.4em;padding:.15em .7ch .2em;display:flex;flex-direction:column;gap:.5em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
 #brd .bc{position:relative;background:var(--bcard);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:.5em 1ch .45em;box-shadow:0 1px 0 rgba(0,0,0,.35);cursor:pointer;outline:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;flex:none}
 #brd .bc.fin .bct{color:#a9adb0}
 #brd .bc .bcv{margin:-.5em -1ch .45em;height:2.1em}
@@ -851,7 +853,14 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 .bghost svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6}
 .bghost .bav{width:1.55em;height:1.55em}
 #brd .bph{flex:none;border-radius:8px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.2);box-sizing:border-box}
-#brd .bph.bphl{border-radius:10px;align-self:stretch;max-height:100%}
+#brd .bph.bphl{border-radius:10px;align-self:stretch}
+#brd .blr{position:absolute;top:0;bottom:0;right:-.75ch;width:1.1ch;cursor:col-resize;z-index:2}
+#brd .blr:hover,#brd .blr.on{background:linear-gradient(90deg,transparent 40%,rgba(104,151,187,.7) 40% 60%,transparent 60%)}
+@media (pointer:coarse){#brd .blr{display:none}}
+#brd .bzm{position:absolute;right:max(14px,2.5vw);bottom:.8em;z-index:5;display:flex;align-items:center;font-size:.8em;background:color-mix(in srgb,#1e1f22 85%,transparent);border:1px solid var(--bline);border-radius:7px;color:var(--bdim)}
+#brd .bzm button{padding:.2em .9ch;color:var(--bdim)}
+#brd .bzm button[data-z="0"]{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
+@media (hover:hover){#brd .bzm button:hover{color:#fff;background:rgba(255,255,255,.07)}}
 html.bdragging,html.bdragging *{cursor:grabbing!important}
 html.bdragging #brd .blists{scroll-behavior:auto}
 /* table */
@@ -1010,8 +1019,8 @@ html.bdragging #brd .blists{scroll-behavior:auto}
   #brd .bbt{padding:.32em .6ch}
   #brd .bnm{max-width:calc(100vw - 9em)}
   #brd .bviews button{padding:.22em .8ch}
-  #brd .blists{padding:.7em 12px;scroll-snap-type:x mandatory;gap:10px}
-  #brd .bl{width:calc(100vw - 48px);scroll-snap-align:center}
+  #brd .bcan{padding:.7em 12px 3em;gap:10px}
+  #brd .bl{width:var(--blw,min(20em,calc(100vw - 48px)))}
   #brd .bl.fold{width:2.6em}
   #brd .bfh{width:100%}
   #bdo{padding:0}
@@ -2554,6 +2563,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [53,'boards as a canvas', ['Lists on a board now run their full length, and the whole board moves like a canvas:','scroll or drag empty space in any direction, pinch (or Ctrl + scroll) to zoom, and','the small - 100% + box at the bottom right. Lists are wider; drag a list\'s right','edge to set the width of every list, double-click that edge for the default.'], '2026-12-14'],
  [52,'split view', ['Right-click a scratch tab and pick Split right or Split left: the page opens again','beside itself, and both stay the same as you type. Split as many times as you like.','Drag the grey line between them to resize, drag tabs from one split to another (or to','the far side of one for a new split). Unsplit is on the same menu.'], '2026-12-14'],
  [51,'encrypted pages', ['/export locked downloads the page you are on as a .fpage file encrypted with a','password for that file alone (typed twice). Only /upload in Fournal opens it, with','that password, so it is safe to email or keep in the cloud. Also EXPORT LOCKED,','Export > Encrypted in the menus, and Download encrypted on a right-click.'], '2026-12-10'],
  [50,'light mode', ['THEME MODERN now comes light too: soft paper and dark ink, the same calm colours.','The sun at the bottom right of the home screen switches to light, the moon back to','dark. Until you pick, Fournal follows your computer\'s own light or dark setting.','Also THEME LIGHT, THEME DARK, THEME AUTO, View > Theme and MODE in CONFIG.'], '2026-12-10'],
@@ -10697,10 +10707,11 @@ const Boards=(()=>{
         +'<span class="blc'+(over?' over':'')+'" title="'+(l.wip?'Work-in-progress limit '+l.wip:'Cards')+'">'+(fCount()&&vis.length!==cs.length ? vis.length+'/'+cs.length : cs.length+(l.wip?' / '+l.wip:''))+'</span>'
         +'<button class="bbt bic" data-a="lmenu" aria-label="List menu">'+SV.dots+'</button></div>'
         +'<div class="bcs">'+vis.map(tile).join('')+'</div>'
-        +(can() ? '<button class="badd" data-a="addc">'+SV.plus+'<span>Add a card</span></button>' : '')+'</section>';
+        +(can() ? '<button class="badd" data-a="addc">'+SV.plus+'<span>Add a card</span></button>' : '')+'<i class="blr" title="Drag to make lists wider or narrower; double-click for the default"></i></section>';
     }).join('');
-    return '<div class="blists">'+cols+(can() ? '<section class="bl bnew"><button class="badd" data-a="addl">'+SV.plus+'<span>Add a list</span></button></section>' : '')
-      +(!Ls.length && !can() ? '<div class="bempty">This board has no lists yet.</div>' : '')+'</div>'
+    return '<div class="blists"><div class="bcan" style="zoom:'+zoom+'">'+cols+(can() ? '<section class="bl bnew"><button class="badd" data-a="addl">'+SV.plus+'<span>Add a list</span></button></section>' : '')
+      +(!Ls.length && !can() ? '<div class="bempty">This board has no lists yet.</div>' : '')+'</div></div>'
+      +'<div class="bzm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" title="Back to 100%">'+Math.round(zoom*100)+'%</button><button data-z="1" aria-label="Zoom in">+</button></div>'
       +(dl ? '' : '');
   }
   function tableHtml(){
@@ -10728,13 +10739,13 @@ const Boards=(()=>{
   let adding=null; /* {l:listId} while typing a new card, or {list:1} for a new list */
   function draw(){
     if (!on || !B) return;
-    const sx=el.querySelector('.blists'), sl=sx?sx.scrollLeft:0, ys=[...el.querySelectorAll('.bcs')].map(x=>[x.closest('.bl').dataset.l, x.scrollTop]);
+    const sx=el.querySelector('.blists'), sl=sx?sx.scrollLeft:0, st=sx?sx.scrollTop:0, ys=[...el.querySelectorAll('.bcs')].map(x=>[x.closest('.bl').dataset.l, x.scrollTop]);
     const fa=document.activeElement, fq=fa && fa.id==='bfq', fsel=fq ? fa.selectionStart : 0, nt=fa && fa.id==='bnew' ? fa.value : null, ntl=fa && fa.id==='bnewl' ? fa.value : null;
     const m=meta();
-    el.style.setProperty('--bc', m.color||B.info.color||PAL[1][1]);
+    el.style.setProperty('--bc', m.color||B.info.color||PAL[1][1]); setW(); if (!sx) zoom=Math.min(2, Math.max(.3, +ls.get('bzoom')||1));
     el.innerHTML='<div class="bwrap">'+head()+filterBar()+'<div class="bbody">'+(view==='table'?tableHtml():view==='cal'?calHtml():boardHtml())+'</div></div>';
     faces();
-    const nx=el.querySelector('.blists'); if (nx) nx.scrollLeft=sl;
+    const nx=el.querySelector('.blists'); if (nx) { nx.scrollLeft=sl; nx.scrollTop=st; }
     for (const [l,s] of ys) { const c=el.querySelector('.bl[data-l="'+CSS.escape(l)+'"] .bcs'); if (c) c.scrollTop=s; }
     if (fq) { const i=$('bfq'); if (i) { i.focus(); i.setSelectionRange(fsel, fsel); } }
     if (adding) addForm(adding, nt!=null ? nt : ntl);
@@ -11581,8 +11592,43 @@ const Boards=(()=>{
   });
   addEventListener('pointerdown', e=>{ if (!PP.hidden && !PP.contains(e.target) && !e.target.closest('#pop')) closePop(); }, true);
   addEventListener('resize', ()=>{ if (on) { place(); closePop(); } });
-  /* ---- dragging cards and lists. A mouse drags at once; a finger holds still a moment, then moves. ---- */
+  /* ---- the board is a canvas: whole lists, scroll or drag empty space to move around, pinch (or Ctrl+wheel) to zoom,
+     drag a list's right edge to set the width of every list (this device, ls 'blw'; zoom in ls 'bzoom'). ---- */
   let dg=null, armed=null, ptype='mouse', dragEat=false, hold=0;
+  let zoom=1, pan=null, rz=null, pinch=null;
+  function setW(){ const w=+ls.get('blw'); if (w) el.style.setProperty('--blw', w+'px'); else el.style.removeProperty('--blw'); }
+  function setZoom(z, cx, cy){
+    const sc=el.querySelector('.blists'), cv=sc && sc.querySelector('.bcan'); z=Math.min(2, Math.max(.3, Math.round(z*100)/100));
+    if (!cv || z===zoom) return; const r=sc.getBoundingClientRect(); if (cx==null) { cx=r.left+r.width/2; cy=r.top+r.height/2; }
+    const px=cx-r.left, py=cy-r.top, ux=(sc.scrollLeft+px)/zoom, uy=(sc.scrollTop+py)/zoom;
+    zoom=z; cv.style.zoom=z; sc.scrollLeft=ux*z-px; sc.scrollTop=uy*z-py; ls.set('bzoom', String(z));
+    const t=el.querySelector('.bzm [data-z="0"]'); if (t) t.textContent=Math.round(z*100)+'%';
+  }
+  el.addEventListener('click', e=>{ const b=e.target.closest('.bzm [data-z]'); if (!b) return; e.stopPropagation(); const d=+b.dataset.z; setZoom(d ? zoom*(d>0?1.2:1/1.2) : 1); }, true);
+  el.addEventListener('wheel', e=>{ if (!e.ctrlKey || !e.target.closest('.blists')) return; e.preventDefault(); setZoom(zoom*Math.min(1.25, Math.max(.8, Math.exp(-e.deltaY*(e.deltaMode?.05:.0025)))), e.clientX, e.clientY); }, {passive:false});
+  el.addEventListener('touchstart', e=>{ if (e.touches.length!==2 || !e.target.closest('.blists') || dg) { pinch=null; return; } armed=null; clearTimeout(hold);
+    const [a,b]=e.touches; pinch={d:Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY)||1, z:zoom}; }, {passive:true});
+  el.addEventListener('touchmove', e=>{ if (!pinch || e.touches.length!==2) return; e.preventDefault(); const [a,b]=e.touches;
+    setZoom(pinch.z*Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY)/pinch.d, (a.clientX+b.clientX)/2, (a.clientY+b.clientY)/2); }, {passive:false});
+  el.addEventListener('touchend', e=>{ if (e.touches.length<2) pinch=null; });
+  for (const g of ['gesturestart','gesturechange']) el.addEventListener(g, e=>e.preventDefault()); /* Safari: no page zoom over the board */
+  el.addEventListener('dblclick', e=>{ if (e.target.closest('.blr')) { ls.set('blw',''); setW(); } });
+  el.addEventListener('pointerdown', e=>{
+    if (!B || view!=='board' || e.button>0) return; const sc=e.target.closest('.blists'); if (!sc) return;
+    const h=e.target.closest('.blr');
+    if (h) { e.preventDefault(); e.stopPropagation(); const l=h.closest('.bl'); rz={h, x:e.clientX, w:l.getBoundingClientRect().width/zoom}; h.classList.add('on'); root.classList.add('bdragging'); return; }
+    if ((e.pointerType||'mouse')!=='mouse' || e.target.closest('.bc,.blh,button,input,textarea,select,a,.bie,.baf,.bzm')) return;
+    pan={sc, x:e.clientX, y:e.clientY, l:sc.scrollLeft, t:sc.scrollTop}; sc.classList.add('pan'); e.preventDefault();
+  }, true);
+  addEventListener('pointermove', e=>{
+    if (rz) { const w=Math.round(Math.min(48*16, Math.max(12*16, rz.w+(e.clientX-rz.x)/zoom))); el.style.setProperty('--blw', w+'px'); rz.nw=w; return; }
+    if (pan) { pan.sc.scrollLeft=pan.l-(e.clientX-pan.x); pan.sc.scrollTop=pan.t-(e.clientY-pan.y); }
+  });
+  addEventListener('pointerup', ()=>{
+    if (rz) { if (rz.nw) ls.set('blw', String(rz.nw)); rz.h.classList.remove('on'); root.classList.remove('bdragging'); rz=null; dragEat=true; setTimeout(()=>{ dragEat=false; }, 50); }
+    if (pan) { pan.sc.classList.remove('pan'); pan=null; }
+  });
+  /* ---- dragging cards and lists. A mouse drags at once; a finger holds still a moment, then moves. ---- */
   el.addEventListener('pointerdown', e=>{
     ptype=e.pointerType||'mouse'; if (!B || dg || e.button>0) return;
     const c=e.target.closest('.bc'), h=!c && e.target.closest('.blh');
@@ -11625,7 +11671,7 @@ const Boards=(()=>{
       for (const c of cs) { const r=c.getBoundingClientRect(); if (dg.y < r.top+r.height/2) { before=c; break; } }
       if (before) { if (dg.ph.nextSibling!==before || dg.ph.parentNode!==box) box.insertBefore(dg.ph, before); } else if (dg.ph.parentNode!==box || dg.ph.nextSibling) box.append(dg.ph);
     } else {
-      const wrap=el.querySelector('.blists'), ls2=[...wrap.querySelectorAll('.bl:not(.bnew):not(.bdrag)')]; let before=null;
+      const wrap=el.querySelector('.bcan'), ls2=[...wrap.querySelectorAll('.bl:not(.bnew):not(.bdrag)')]; let before=null;
       for (const l of ls2) { const r=l.getBoundingClientRect(); if (dg.x < r.left+r.width/2) { before=l; break; } }
       const nw=wrap.querySelector('.bnew'); const tgt=before||nw; if (tgt) { if (dg.ph.nextSibling!==tgt) wrap.insertBefore(dg.ph, tgt); } else wrap.append(dg.ph);
     }
@@ -11633,7 +11679,7 @@ const Boards=(()=>{
   function autoScroll(){
     if (!dg) return; const w=el.querySelector('.blists'); if (!w) return; const r=w.getBoundingClientRect(), edge=60;
     if (dg.x<r.left+edge) w.scrollLeft-=Math.ceil((r.left+edge-dg.x)/4); else if (dg.x>r.right-edge) w.scrollLeft+=Math.ceil((dg.x-r.right+edge)/4);
-    if (dg.kind==='c') { const box=dg.ph.parentNode; if (box && box.classList.contains('bcs')) { const b=box.getBoundingClientRect(); if (dg.y<b.top+40) box.scrollTop-=8; else if (dg.y>b.bottom-40) box.scrollTop+=8; } }
+    if (dg.y<r.top+edge) w.scrollTop-=Math.ceil((r.top+edge-dg.y)/4); else if (dg.y>r.bottom-edge) w.scrollTop+=Math.ceil((dg.y-r.bottom+edge)/4);
     dragMove();
   }
   async function dragEnd(ok){
