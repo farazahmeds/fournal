@@ -70,16 +70,15 @@ async function gunzip(bytes) {
 
 // TeX Live package archives are .tar.xz. xzwasm runs in its own short-lived worker.
 function xz(read) {
-  let worker, url;
+  let worker, url, lib;
   return {
     async run(bytes) {
       if (!worker) {
-        const lib = URL.createObjectURL(new Blob([await read('xzwasm.js')], {type:'text/javascript'}));
+        lib = URL.createObjectURL(new Blob([await read('xzwasm.js')], {type:'text/javascript'}));
         url = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(lib)});
           onmessage=async e=>{ try { postMessage(await new Response(new xzwasm.XzReadableStream(new Blob([e.data]).stream())).arrayBuffer()); }
             catch(err) { postMessage({error:String(err&&err.message||err)}); } };`], {type:'text/javascript'}));
         worker = new Worker(url);
-        URL.revokeObjectURL(lib);
       }
       return new Promise((resolve,reject)=>{
         worker.onmessage = ({data})=>data instanceof ArrayBuffer ? resolve(data) : reject(Error(data.error||'XZ failed'));
@@ -87,7 +86,7 @@ function xz(read) {
         worker.postMessage(bytes, [bytes]);
       });
     },
-    close() { worker?.terminate(); if (url) URL.revokeObjectURL(url); }
+    close() { worker?.terminate(); for (const u of [url, lib]) if (u) URL.revokeObjectURL(u); }
   };
 }
 
@@ -142,6 +141,7 @@ function explain(log, missing) {
   if (file) {
     const why = missing.get(file);
     if (why==='offline') return `Could not download ${file}. Check your connection and build again.`;
+    if (why==='broken') return `Downloaded the package for ${file} but could not unpack it. Build again, or add ${file} to this folder as a page.`;
     if (why==='unknown') return `${file} is not part of TeX Live, so it cannot be downloaded. Add it to this folder as a page named ${file}, or remove it from the document.`;
     return `${file} was not found. Add it to this folder as a page named ${file}, or remove it from the document.`;
   }
@@ -212,7 +212,9 @@ export async function compile({files, main, packages, signal, log}) {
       bytes = await read.get(service+'api/texlive/'+encodeURIComponent(pkg), {},
         b=>b.byteLength>6 && b.byteLength<40*MB && new Uint8Array(b, 0, 6).join()==='253,55,122,88,90,0');
     } catch(e) { if (!signal.aborted) missing.set(file,'offline'); throw e; }
-    const out = texmfFiles(untar(await unxz.run(bytes)), pkg);
+    let out;
+    try { out = texmfFiles(untar(await unxz.run(bytes)), pkg); }
+    catch(e) { missing.set(file,'broken'); throw e; }
     if (!Object.keys(out).length) { missing.set(file,'unknown'); throw Error('Empty package'); }
     return out;
   }
