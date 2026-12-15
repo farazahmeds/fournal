@@ -856,6 +856,7 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 #brd .bc .bcl span{height:.5em;width:4.2ch;border-radius:99px;display:inline-block}
 #brd .bc .bcl.txt span{height:auto;width:auto;padding:0 .9ch;font-size:.78em;color:#16171a;font-weight:600;line-height:1.5}
 #brd .bct{color:var(--btext);line-height:1.32;word-break:break-word;white-space:pre-wrap}
+#brd .bc textarea.bcte{display:block;width:calc(100% + 1.2ch);margin:-.2em -.6ch;padding:.2em .6ch;font:inherit;color:var(--btext);line-height:1.32;background:var(--bg);border:1px solid var(--num,#6897bb);border-radius:5px;outline:none;resize:none;overflow:hidden;box-sizing:border-box;user-select:text;-webkit-user-select:text;cursor:text}
 #brd .bcb{display:flex;align-items:center;flex-wrap:wrap;gap:.3em 1ch;margin-top:.35em;font-size:.82em;color:var(--bdim)}
 #brd .bcb:empty{display:none}
 #brd .bcm{margin-left:auto;display:inline-flex;gap:.2ch}
@@ -2633,6 +2634,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [59,'rename a card on its tile', ['Double-click a card on a board to change its title right there on the tile. Enter','or clicking away keeps it, Esc puts it back. F2 on a card, or Rename in its','right-click menu, does the same.'], '2026-12-15'],
  [58,'drop files on a page', ['Drag files onto a day or a scratch page and they go in where you drop them, in','the order of their names. Pictures are made small, text and code files come in as','text (code as a code block), and a PDF is read here on your device: its words as','paragraphs, its pictures made small, each where it sat. Dropped on the home screen,','the files open a new scratch page.'], '2026-12-15'],
  [57,'accents and special characters', ['Hold a letter (a, e, i, o, u, c, n, s, z...) and its accents open at the cursor, like','on a Mac: press 1-9 or click one (ä é ñ ç ß ł...). Hold ? or ! for ¿ ¡. Insert >','Special characters (/symbols) has letters of other languages, punctuation, money,','maths, arrows, Greek and Cyrillic, with search: try euro, arrow or umlaut.'], '2026-12-15'],
  [56,'scratch icons', ['Scratch pages get their own icon, a page with an S. Code pages show a small mark','of their language instead (a.py the Python snakes, .sql a database, .sh a prompt,','.json braces, others a page with JS, RS, GO ...), in the same quiet grey.'], '2026-12-14'],
@@ -11768,6 +11770,7 @@ const Boards=(()=>{
     if (!on || !B) return;
     const sx=el.querySelector('.blists'), sl=sx?sx.scrollLeft:0, st=sx?sx.scrollTop:0, ys=[...el.querySelectorAll('.bcs')].map(x=>[x.closest('.bl').dataset.l, x.scrollTop]);
     const fa=document.activeElement, fq=fa && fa.id==='bfq', fsel=fq ? fa.selectionStart : 0, nt=fa && fa.id==='bnew' ? fa.value : null, ntl=fa && fa.id==='bnewl' ? fa.value : null;
+    const ren=cren && fa && fa.classList && fa.classList.contains('bcte') ? {id:cren.id, k:fa._keep()} : null; if (ren) { fa._gone=true; cren=null; }
     const m=meta();
     el.style.setProperty('--bc', m.color||B.info.color||PAL[1][1]); setW(); if (!sx) zoom=Math.min(2, Math.max(.3, +ls.get('bzoom')||1));
     el.innerHTML='<div class="bwrap">'+head()+filterBar()+'<div class="bbody">'+(view==='table'?tableHtml():view==='cal'?calHtml():boardHtml())+'</div></div>';
@@ -11776,6 +11779,7 @@ const Boards=(()=>{
     for (const [l,s] of ys) { const c=el.querySelector('.bl[data-l="'+CSS.escape(l)+'"] .bcs'); if (c) c.scrollTop=s; }
     if (fq) { const i=$('bfq'); if (i) { i.focus(); i.setSelectionRange(fsel, fsel); } }
     if (adding) addForm(adding, nt!=null ? nt : ntl);
+    if (ren && B.items.has(ren.id)) cardRename(ren.id, ren.k);
   }
   /* the little form at the bottom of a list (or for a new list) */
   function addForm(a, keep){
@@ -12231,6 +12235,7 @@ const Boards=(()=>{
     const c=B.items.get(cid); if (!c) return; const ed2=can();
     Ctx.open([
       {t:'Open card', act:()=>openCard(cid)},
+      {t:'Rename', k:'F2', dis:!ed2, act:()=>cardRename(cid)},
       {t:c.done?'Not finished':'Mark finished', dis:!ed2, act:()=>toggleDone(cid)},
       {t:'Priority', dis:!ed2, sub:PRIO.map(([t],i)=>({t, on:()=>(c.prio||0)===i, act:()=>edit(cid, o=>{ o.prio=i||undefined; })}))},
       {t:'Move to', dis:!ed2, sub:lists().map(l=>({t:l.name, on:()=>c.list===l.id, act:()=>moveCard(cid, l.id)}))},
@@ -12275,6 +12280,22 @@ const Boards=(()=>{
     i.addEventListener('blur', ()=>fin(true));
   }
   function lrename(lid){ const s=el.querySelector('.bl[data-l="'+CSS.escape(lid)+'"] .bln'); const l=B.items.get(lid); if (!s || !l || !can()) return; inlineEdit(s, l.name||'', v=>edit(lid, o=>{ o.name=v; })); }
+  /* rename a card right on its tile: double-click (mouse), F2, or Rename in its menu. Enter or clicking away saves, Esc cancels. */
+  let cren=null; /* {id, v, a, b} while a tile is being renamed, so a redraw (someone else's change) keeps it open */
+  function cardRename(cid, keep){
+    if (!B || !can() || view!=='board') return; const c=B.items.get(cid); const tl=el.querySelector('.bc[data-c="'+CSS.escape(cid)+'"]'), s=tl && tl.querySelector('.bct'); if (!c || !s) return;
+    const t=document.createElement('textarea'); t.className='bcte'; t.rows=1; t.maxLength=500; t.spellcheck=true; t.setAttribute('aria-label','Card title');
+    t.value=keep ? keep.v : c.title||''; s.replaceWith(t); cren={id:cid}; grow(t); t.focus();
+    if (keep) t.setSelectionRange(keep.a, keep.b); else t.select();
+    const away=e=>{ if (e.target!==t) t.blur(); }; addEventListener('pointerdown', away, true); /* panning the canvas stops the click from taking focus away */
+    let done=false; const fin=ok=>{ if (done) return; done=true; cren=null; removeEventListener('pointerdown', away, true); const cc=B && B.items.get(cid), v=t.value.replace(/\s*\n\s*/g,' ').trim().slice(0,500);
+      if (ok && cc && v && v!==cc.title) edit(cid, o=>{ o.title=v; }, true).then(()=>{ draw(); dueSync(cid); if (card===cid) drawCard(); }); else draw();
+      const n=el.querySelector('.bc[data-c="'+CSS.escape(cid)+'"]'); if (n && !coarse()) n.focus({preventScroll:true}); };
+    t._keep=()=>({v:t.value, a:t.selectionStart, b:t.selectionEnd});
+    t.addEventListener('input', ()=>grow(t));
+    t.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter' && !e.isComposing) { e.preventDefault(); fin(true); } else if (e.key==='Escape') { e.preventDefault(); fin(false); } });
+    t.addEventListener('blur', ()=>{ if (t._gone) removeEventListener('pointerdown', away, true); else fin(true); });
+  }
   function rename(){ const s=el.querySelector('.bnm'); if (!s || !can()) return; inlineEdit(s, meta().name||'', v=>edit('meta', o=>{ o.name=v; }).then(()=>{ B.info.name=v; listSave(); if (B.info.mailNames && B.info.own) sb.from('boards').update({name_plain:v.slice(0,200)}).eq('id',B.id).then(()=>{},()=>{}); })); }
   async function delBoard(){
     const i=B.info, n=meta().name||'this board';
@@ -12348,8 +12369,15 @@ const Boards=(()=>{
         const P=[...B.people.entries()].filter(([,p])=>p.state!=='out');
         return Ctx.open(P.map(([u])=>({t:pName(u)+(u===me()?' (you)':''), on:()=>((B.items.get(id)||{}).mem||[]).includes(u), act:async()=>{ const add=!((B.items.get(id)||{}).mem||[]).includes(u); await edit(id, o=>{ const S=new Set(o.mem||[]); add?S.add(u):S.delete(u); o.mem=[...S]; if (!o.mem.length) delete o.mem; }); if (add && u!==me()) ev('assign', id, [u], {n:pName(u)}); dueSync(id); }})), r.left, r.bottom+4, coarse()?'On this card':''); }
     }
-    const c=e.target.closest('[data-c]'); if (c) return openCard(c.dataset.c);
+    if (e.target.closest('.bcte')) return;
+    const c=e.target.closest('[data-c]'); if (!c) return;
+    /* a mouse click on a tile waits a moment: a second click renames the card in place instead of opening it */
+    if (c.classList.contains('bc') && ptype==='mouse' && can() && view==='board') {
+      clearTimeout(el._oc); if (e.detail>1) return; const id=c.dataset.c; el._oc=setTimeout(()=>openCard(id), 260); return;
+    }
+    return openCard(c.dataset.c);
   });
+  el.addEventListener('dblclick', e=>{ const c=e.target.closest('.bc'); if (!c || e.target.closest('.bcte,[data-q],button:not(.bc)') || ptype!=='mouse') return; clearTimeout(el._oc); e.preventDefault(); getSelection().removeAllRanges(); cardRename(c.dataset.c); });
   el.addEventListener('input', e=>{ if (e.target.id==='bfq') { F.q=e.target.value; clearTimeout(el._ft); el._ft=setTimeout(()=>draw(), 120); } });
   el.addEventListener('keydown', e=>{
     const t=e.target;
@@ -12357,10 +12385,11 @@ const Boards=(()=>{
     if (t.id==='bnewl') { if (e.key==='Enter') { e.preventDefault(); const v2=t.value; t.value=''; addList(v2); } else if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); adding=null; draw(); } return; }
     if (t.id==='bfq' && e.key==='Escape') { e.preventDefault(); e.stopPropagation(); if (t.value) { F.q=''; draw(); } else { fOpen=false; draw(); el.focus(); } return; }
     if ((e.key==='Enter'||e.key===' ') && t.dataset && t.dataset.c && t.tagName!=='BUTTON') { e.preventDefault(); return openCard(t.dataset.c); }
+    if (e.key==='F2' && t.classList && t.classList.contains('bc')) { e.preventDefault(); return cardRename(t.dataset.c); }
   });
   el.addEventListener('paste', e=>{ if (e.target.id==='bnew') { const s=(e.clipboardData||{}).getData ? e.clipboardData.getData('text') : ''; if (s && s.includes('\n')) { e.preventDefault(); const l=adding && adding.l; adding=null; addCards(l, s).then(()=>draw()); } } });
   el.addEventListener('contextmenu', e=>{
-    if (dg || !B) return; const c=e.target.closest('.bc'), l=!c && e.target.closest('.blh');
+    if (dg || !B || e.target.closest('.bcte')) return; const c=e.target.closest('.bc'), l=!c && e.target.closest('.blh');
     if (!c && !l) return; e.preventDefault(); if (ptype!=='mouse') return;
     if (c) cardMenu(c.dataset.c, e.clientX, e.clientY); else listMenu(l.closest('.bl').dataset.l, e.clientX, e.clientY);
   });
