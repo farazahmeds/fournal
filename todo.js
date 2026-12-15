@@ -1,3 +1,4 @@
+import {createAgenda} from './agenda.js';
 const style=document.createElement('link');
 style.rel='stylesheet';
 style.href=new URL('todo.css',import.meta.url);
@@ -29,26 +30,26 @@ const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"
 const btn=(a,text,title='')=>`<button type="button" data-action="${esc(a)}" ${title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':''}>${text}</button>`;
 const options=(items,current)=>items.map(([k,t])=>`<option value="${esc(k)}" ${k===current?'selected':''}>${esc(t)}</option>`).join('');
 
-export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,signal,close,today,dayKey}){
+export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,signal,close,today,dayKey,initial,calendar:api}){
   const root=document.createElement('dialog'), modal=document.createElement('dialog');
   root.id='todo'; modal.id='todoForm';
   root.setAttribute('aria-label','T0D0');
-  root.innerHTML=`<header>${btn('menu',icon('menu'),'Toggle sidebar')}<strong>T0D0</strong><small role="status"></small>
+  root.innerHTML=`<header><strong>[ T0D0 ]</strong><nav></nav><small role="status"></small>
     ${btn('export',icon('calendar')+'<span>Export calendar</span>','Export calendar')}
     ${btn('display',icon('display')+'<span>Display</span>','Display') }${btn('exit',icon('close'),'Close T0D0')}</header>
-    <aside></aside><main tabindex="-1"></main>`;
+    <main tabindex="-1"></main><aside></aside><footer></footer>`;
   document.body.append(root,modal);
   signal.addEventListener('abort',()=>{ modal.remove(); root.remove(); },{once:true});
   root.oncancel=e=>{e.preventDefault();close();};
   const main=root.querySelector('main'), side=root.querySelector('aside'), status=root.querySelector('small');
-  const mobile=matchMedia('(max-width:720px)');
-  let view='today', key='', query='', visible=[], month=day(today()), revision=0;
+  let agenda;
+  let view=initial, key='', query='', visible=[], revision=0;
   const project=k=>data.projects.find(p=>p.id===k);
   const projectOptions=k=>options([['','Inbox'],...data.projects.map(p=>[p.id,p.name])],k);
   const active=()=>data.tasks.filter(t=>!t.trash&&!t.done);
   const labels=()=>[...new Set(data.tasks.filter(t=>!t.trash).flatMap(t=>t.labels))].sort();
   const color=p=>colors.includes(p?.color)?p.color:colors[0];
-  const hash=p=>`<i style="color:${color(p)}">#</i>`;
+  const hash=p=>`<i style="color:${color(p)}">▪</i>`;
   const match=(t,q)=>[t.name,t.notes,project(t.project)?.name||'Inbox',...t.labels].join(' ').toLowerCase().includes(q.toLowerCase());
   function persist(){
     const seq=++revision;
@@ -60,12 +61,14 @@ export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,s
   function nav(){
     const open=active();
     const row=(v,count='',p)=>`<button data-action="go:${v}${p?':'+esc(p.id):''}" ${view===v&&(!p||key===p.id)?'aria-current="page"':''}>${p?hash(p):icon(v)}<span>${esc(p?p.name:views[v])}</span><small>${count||''}</small></button>`;
-    side.innerHTML=btn('add',icon('add')+'Add task')+
-      row('today',open.filter(t=>t.date&&t.date<=today()).length)+row('next')+row('inbox',open.filter(t=>!t.project).length)+row('all')+
-      row('calendar')+row('filters')+row('report')+
-      `<h3>My projects ${btn('newProject',icon('add'),'New project')}</h3>`+
+    root.querySelector('nav').innerHTML=['today','next','inbox','all','calendar'].map(v=>row(v)).join('');
+    root.querySelector('footer').innerHTML=['filters','report','done','trash','rules','notes','help'].map(v=>row(v)).join('');
+    side.innerHTML=`<h3>Projects ${btn('newProject',icon('add'),'New project')}</h3>`+
       data.projects.map(p=>row('project',open.filter(t=>t.project===p.id).length,p)).join('')+
-      btn('newProject','+ New project')+`<hr>`+row('done')+row('trash')+row('rules')+row('notes')+row('help');
+      btn('newProject','+ New project')+
+      `<h3>Labels</h3><div>${labels().map(l=>btn('go:tag:'+l,'@'+esc(l))).join('')||'No labels'}</div>
+      <h3>Saved filters</h3>`+data.filters.map(f=>btn('go:filter:'+f.id,esc(f.name))).join('')+btn('filter','+ New filter');
+    root.classList.toggle('calendarMode',view==='calendar');
   }
   function tasks(){
     const f=data.filters.find(f=>f.id===key);
@@ -91,7 +94,7 @@ export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,s
   function task(t){
     const p=project(t.project), late=t.date&&t.date<today()&&!t.done;
     return `<article class="${t.done?'finished':''}">
-      ${t.trash?'':btn('check:'+t.id,t.done?'✓':'',(t.done?'Reopen ':'Complete ')+t.name)}
+      ${t.trash?'':btn('check:'+t.id,t.done?'[x]':'[ ]',(t.done?'Reopen ':'Complete ')+t.name)}
       ${btn((t.trash?'restore:':'edit:')+t.id,`<span>${esc(t.name)}</span>${view==='notes'?'<p>'+esc(t.notes)+'</p>':''}`)}
       <div>${t.date?`<span class="${late?'late':''}">${icon('today')} ${esc(label(t.date))} ${esc(t.time)}</span>`:''}
         ${t.labels.map(l=>btn('go:tag:'+l,'@'+esc(l))).join('')}</div>
@@ -103,32 +106,24 @@ export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,s
     visible=tasks();
     const groups=new Map();
     for(const t of visible){
-      const g=view==='today'&&t.done?'Completed':view==='today'?(t.date<today()?'Overdue':'Today'):view==='next'?label(t.date):'';
+      const g=view==='today'&&t.done?'Completed':view==='today'?(t.date<today()?'Earlier':'Today'):view==='next'?label(t.date):'';
       if(!groups.has(g)) groups.set(g,[]);
       groups.get(g).push(t);
     }
     const batch=visible.some(t=>!t.done);
-    return `<div class="summary">${icon('done')} ${visible.length} task${visible.length===1?'':'s'}
+    return `<div class="summary"> ${visible.length} task${visible.length===1?'':'s'}
       ${batch&&view!=='today'&&view!=='trash'?btn('reschedule','Reschedule'):''}</div>`+
       [...groups].map(([g,items])=>`<details open><summary ${g?'':'hidden'}>${g}
-      ${g==='Overdue'&&items.some(t=>!t.done)?btn('reschedule','Reschedule'):''}</summary>
+      ${g==='Earlier'&&items.some(t=>!t.done)?btn('reschedule','Reschedule'):''}</summary>
       ${items.map(task).join('')}</details>`).join('')+
-      (!visible.length?'<p>No tasks here.</p>':'')+
-      (!['done','trash'].includes(view)?btn('add',icon('add')+'Add task'):'');
-  }
-  function calendar(){
-    const start=new Date(month.getFullYear(),month.getMonth(),1,12);
-    const cells=Array((start.getDay()+6)%7).fill('<div></div>');
-    for(let d=start;d.getMonth()===month.getMonth();d.setDate(d.getDate()+1)){
-      const date=dayKey(d);
-      cells.push(`<div class="${date===today()?'now':''}">${btn('date:'+date,d.getDate(),'Add task on '+date)}
-        ${active().filter(t=>t.date===date).map(t=>btn('edit:'+t.id,esc(t.name))).join('')}</div>`);
-    }
-    return btn('import',icon('calendar')+'Import .ics')+`<h3>${btn('prev','‹','Previous month')} ${month.toLocaleDateString('en',{month:'long',year:'numeric'})} ${btn('next','›','Next month')}</h3>
-      <section class="month">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>'<b>'+d+'</b>').join('')}${cells.join('')}</section>`;
+      (!visible.length?'<p>No tasks here.</p>':'');
   }
   function page(){
-    if(view==='calendar') return calendar();
+    if(view==='calendar'){
+      agenda??=createAgenda({api,signal,dayKey,today,esc,btn,data,save:persist,
+        render:()=>{ if(view==='calendar') render(); },edit});
+      return agenda.html();
+    }
     if(view==='report') return `<table><thead><tr><th>Project</th><th>Open</th><th>Completed</th></tr></thead><tbody>`+
       [{id:'',name:'Inbox'},...data.projects].map(p=>{
         const a=data.tasks.filter(t=>!t.trash&&t.project===p.id);
@@ -138,18 +133,18 @@ export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,s
       '<h3>Labels</h3>'+(labels().map(l=>btn('go:tag:'+l,'@'+esc(l))).join('')||'<p>Add labels when editing a task.</p>');
     if(view==='rules') return '<p>File new tasks into a project by label. The first match applies to Inbox tasks.</p>'+
       data.rules.map(r=>btn('rule:'+r.id,'@'+esc(r.label)+' → '+esc(project(r.project)?.name))).join('')+btn('rule','+ New automation');
-    if(view==='help') return '<p>Use T0D0 at the command line or open it from Home. Choose Add task to start. Dates are optional. Today includes unfinished tasks from earlier days.</p><p>Click a task to edit it or add private notes. Separate labels with commas. Use the circle to complete a task and Completed to reopen it.</p><p>Calendar imports individual events from .ics files with all-day, UTC or floating local times. Export calendar saves dated open tasks to a plain .ics file for import into a calendar. It excludes notes and does not sync changes.</p><p>Esc closes the current window.</p>';
-    return `<input type="search" aria-label="Search tasks" placeholder="Search tasks" value="${esc(query)}"><section id="tdList">${list()}</section>`;
+    if(view==='help') return '<p>Use T0D0 at the command line or open it from Home. Press N to add a task or / to search. Dates are optional. Today includes unfinished tasks from earlier days.</p><p>Click a task to edit it or add private notes. Separate labels with commas. Use the circle to complete a task and Completed to reopen it.</p><p>Calendar imports individual events from .ics files with all-day, UTC or floating local times. Export calendar saves dated open tasks to a plain .ics file for import into a calendar. It excludes notes and does not sync changes.</p><p>Esc closes the current window.</p>';
+    return `<div class="command">${['done','trash'].includes(view)?'':btn('add','[+] Add task')}<input type="search" aria-label="Search tasks" placeholder="/ Search tasks" value="${esc(query)}"></div><section id="tdList">${list()}</section>`;
   }
   function render(){
     nav();
     const title=views[view]??(view==='tag'?'@'+key:view==='project'?project(key)?.name:data.filters.find(f=>f.id===key)?.name);
     main.classList.toggle('compact',!!data.compact);
-    main.innerHTML=`<h2>${esc(title)}${view==='project'?btn('project:'+key,'Edit project'):view==='filter'?btn('filter:'+key,'Edit filter'):''}</h2>`+page();
+    main.innerHTML=`<div class="breadcrumb">FOURNAL &gt; ${view==='calendar'?'AGENDA':'T0D0'} &nbsp; / &nbsp; ${label(today())}</div><h2>${esc(title)}${view==='project'?btn('project:'+key,'Edit project'):view==='filter'?btn('filter:'+key,'Edit filter'):''}</h2>`+page();
   }
   function go(v,k=''){
     view=v; key=k; query=''; render(); main.scrollTop=0;
-    if(mobile.matches) root.classList.remove('toggle');
+    root.scrollTop=0;
     main.focus();
   }
   main.oninput=e=>{
@@ -198,10 +193,11 @@ export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,s
         else {
           if(!v.project) v.project=data.rules.find(r=>v.labels.includes(r.label))?.project||'';
           data.tasks.push({...v,id:id(),done:false,trash:false});
-          if(view==='calendar'&&v.date) month=day(v.date);
+
           if(view==='calendar'&&!v.date) go('all');
           if(view!=='calendar'&&(!tasks().includes(data.tasks.at(-1))||['help','report','filters','rules'].includes(view))) go(v.project?'project':'inbox',v.project);
         }
+        if(view==='calendar'&&v.date) agenda.select(v.date);
       },t&&{question:'Move this task to Trash?',run:()=>t.trash=true});
   }
   function manage(kind,k){
@@ -235,10 +231,10 @@ export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,s
     const t=data.tasks.find(t=>t.id===k);
     switch(action){
       case 'exit':return close();
-      case 'menu':return root.classList.toggle('toggle');
+      case 'cal':return agenda.act([k,...rest],root);
       case 'retry':return persist();
       case 'go':return go(k,rest.join(':'));
-      case 'prev':case 'next':month.setDate(1);month.setMonth(month.getMonth()+(action==='next'?1:-1));return render();
+
       case 'add':case 'edit':return edit(t);
       case 'date':return edit(null,k);
       case 'newProject':return manage('project');
@@ -294,9 +290,12 @@ export function showTodo({data={tasks:[],projects:[],filters:[],rules:[]},save,s
   modal.onkeydown=e=>e.stopPropagation();
   root.onkeydown=e=>{
     e.stopPropagation();
-    if(e.key==='Escape'){e.preventDefault();close();}
+    if(e.key==='Escape'){e.preventDefault();return close();}
+    if(e.target.matches('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey) return;
+    if(e.key==='/'){e.preventDefault();main.querySelector('[type=search]')?.focus();}
+    if(e.key==='n'){e.preventDefault();view==='calendar'?agenda.act(['add'],root):edit();}
   };
-  mobile.addEventListener('change',()=>root.classList.remove('toggle'),{signal});
+
   let lastDay=today();
   const timer=setInterval(()=>{
     if(today()!==lastDay&&!modal.open){lastDay=today();render();}
