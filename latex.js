@@ -70,22 +70,24 @@ async function gunzip(bytes) {
 
 // TeX Live package archives are .tar.xz. xzwasm runs in its own short-lived worker.
 function xz(read) {
-  let worker, url, lib;
+  let worker, url, lib, chain = Promise.resolve();
+  async function run(bytes) {
+    if (!worker) {
+      lib = URL.createObjectURL(new Blob([await read('xzwasm.js')], {type:'text/javascript'}));
+      url = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(lib)});
+        onmessage=async e=>{ try { postMessage(await new Response(new xzwasm.XzReadableStream(new Blob([e.data]).stream())).arrayBuffer()); }
+          catch(err) { postMessage({error:String(err&&err.message||err)}); } };`], {type:'text/javascript'}));
+      worker = new Worker(url);
+    }
+    return new Promise((resolve,reject)=>{
+      worker.onmessage = ({data})=>data instanceof ArrayBuffer ? resolve(data) : reject(Error(data.error||'XZ failed'));
+      worker.onerror = e=>reject(Error(e.message||'XZ failed'));
+      worker.postMessage(bytes, [bytes]);
+    });
+  }
   return {
-    async run(bytes) {
-      if (!worker) {
-        lib = URL.createObjectURL(new Blob([await read('xzwasm.js')], {type:'text/javascript'}));
-        url = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(lib)});
-          onmessage=async e=>{ try { postMessage(await new Response(new xzwasm.XzReadableStream(new Blob([e.data]).stream())).arrayBuffer()); }
-            catch(err) { postMessage({error:String(err&&err.message||err)}); } };`], {type:'text/javascript'}));
-        worker = new Worker(url);
-      }
-      return new Promise((resolve,reject)=>{
-        worker.onmessage = ({data})=>data instanceof ArrayBuffer ? resolve(data) : reject(Error(data.error||'XZ failed'));
-        worker.onerror = e=>reject(Error(e.message||'XZ failed'));
-        worker.postMessage(bytes, [bytes]);
-      });
-    },
+    // One archive at a time: the worker answers in order.
+    run(bytes) { const p = chain.then(()=>run(bytes)); chain = p.catch(()=>{}); return p; },
     close() { worker?.terminate(); for (const u of [url, lib]) if (u) URL.revokeObjectURL(u); }
   };
 }
@@ -124,13 +126,14 @@ function texmfFiles(tar, pkg) {
   return files;
 }
 
-// \usepackage and \RequirePackage names across the project's own files.
-function usedPackages(files) {
+// Package (.sty) and class (.cls) files that TeX sources load.
+function usedPackages(texts) {
   const names = new Set();
-  for (const body of files.values()) {
+  for (const body of texts) {
     const text = body.replace(/(^|[^\\])%.*$/gm, '$1');
-    for (const m of text.matchAll(/\\(?:usepackage|RequirePackage)\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}/g))
-      for (const n of m[1].split(',')) if (n.trim()) names.add(n.trim());
+    for (const m of text.matchAll(/\\(usepackage|RequirePackage|RequirePackageWithOptions|documentclass|LoadClass|LoadClassWithOptions)\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}/g))
+      for (const n of m[2].split(',').map(n=>n.trim()))
+        if (/^[A-Za-z0-9-]+$/.test(n)) names.add(n+(/class$/i.test(m[1]) || m[1]==='documentclass' ? '.cls' : '.sty'));
   }
   return names;
 }
@@ -162,8 +165,9 @@ export async function compile({files, main, packages, signal, log}) {
   const engine = 'pdflatex';
   const names = new Set([...common.split(' '), 'fmt-pdflatex', ...packages.filter(n=>extras.includes(n))]);
   const lazy = deferred.filter(n=>!names.has(n));
-  for (const name of usedPackages(files)) if (postscript.test(name))
-    log(`Note: ${name} draws with PostScript, which pdfLaTeX ignores. The PDF will build without those drawings. For trees, tikz-qtree or forest work with pdfLaTeX.`);
+  const used = usedPackages(files.values());
+  for (const file of used) if (postscript.test(file.slice(0,-4)))
+    log(`Note: ${file.slice(0,-4)} draws with PostScript, which pdfLaTeX ignores. The PDF will build without those drawings. For trees, tikz-qtree or forest work with pdfLaTeX.`);
   const manifestBytes = await read('file-manifest.json');
   const manifest = JSON.parse(new TextDecoder().decode(manifestBytes));
   // Deferred font files by name and by byte range.
@@ -186,12 +190,12 @@ export async function compile({files, main, packages, signal, log}) {
       return read.range(e.bundle, e.start, e.end).then(b=>[name, new Uint8Array(b)], ()=>null);
     })),
   ]);
-  const used = new Set();
+  const fontsUsed = new Set();
   const wasmModule = await WebAssembly.compile(wasm);
   signal.throwIfAborted();
   const url = bytes=>URL.createObjectURL(new Blob([bytes], {type:'text/javascript'}));
   const workerURL = url(script), busytexJsUrl = url(js);
-  const unxz = xz(read), missing = new Map(), fetched = new Set();
+  const unxz = xz(read), missing = new Map();
   let index, worker, rangeNote = false;
   const lookup = async file=>{
     index ||= JSON.parse(new TextDecoder().decode(await read('file-to-package.json')));
@@ -199,25 +203,58 @@ export async function compile({files, main, packages, signal, log}) {
   };
   // A missing .sty or .cls becomes a TeX Live package name through the pinned
   // index. Only names from that index are ever sent to the package service.
+  const pkgs = new Map();
+  function download(pkg, file) {
+    if (!pkgs.has(pkg)) pkgs.set(pkg, (async()=>{
+      log(`Downloading ${pkg} from TeX Live (for ${file})...`);
+      let bytes;
+      try {
+        bytes = await read.get(service+'api/texlive/'+encodeURIComponent(pkg), {},
+          b=>b.byteLength>6 && b.byteLength<40*MB && new Uint8Array(b, 0, 6).join()==='253,55,122,88,90,0');
+      } catch(e) { e.why = signal.aborted ? null : 'offline'; throw e; }
+      try {
+        const out = texmfFiles(untar(await unxz.run(bytes)), pkg);
+        if (Object.keys(out).length) return out;
+      } catch {}
+      throw Object.assign(Error('Could not unpack '+pkg), {why:'broken'});
+    })());
+    return pkgs.get(pkg);
+  }
+  const named = async file=>{
+    const pkg = await lookup(file);
+    return pkg && /^[a-z0-9][a-z0-9._-]*$/i.test(pkg) ? pkg : null;
+  };
   async function texlive({packageName, fileName, tlYear}) {
     const file = /^[A-Za-z0-9._-]+$/.test(fileName||'') ? fileName : packageName+'.sty';
     if (tlYear) throw Error('Older TeX Live versions are not used.');
-    const pkg = await lookup(file);
-    if (!pkg || !/^[a-z0-9][a-z0-9._-]*$/i.test(pkg)) { missing.set(file,'unknown'); throw Error('Not in TeX Live'); }
-    if (fetched.has(pkg)) { missing.set(file,'unknown'); throw Error('Already fetched'); }
-    fetched.add(pkg);
-    log(`Downloading ${pkg} from TeX Live (for ${file})...`);
-    let bytes;
+    const pkg = await named(file);
+    if (!pkg) { missing.set(file,'unknown'); throw Error('Not in TeX Live'); }
+    const before = pkgs.has(pkg);
     try {
-      bytes = await read.get(service+'api/texlive/'+encodeURIComponent(pkg), {},
-        b=>b.byteLength>6 && b.byteLength<40*MB && new Uint8Array(b, 0, 6).join()==='253,55,122,88,90,0');
-    } catch(e) { if (!signal.aborted) missing.set(file,'offline'); throw e; }
-    let out;
-    try { out = texmfFiles(untar(await unxz.run(bytes)), pkg); }
-    catch(e) { missing.set(file,'broken'); throw e; }
-    if (!Object.keys(out).length) { missing.set(file,'unknown'); throw Error('Empty package'); }
-    return out;
+      const out = await download(pkg, file);
+      if (before) { missing.set(file,'unknown'); throw Error('Already mounted'); }
+      return out;
+    } catch(e) { if (e.why) missing.set(file, e.why); throw e; }
   }
+  // Before the first run, fetch what the sources ask for and what those
+  // packages ask for in turn, in parallel. Each pdfLaTeX rerun costs a second.
+  const bundled = new Set(Object.keys(manifest).map(p=>p.slice(p.lastIndexOf('/')+1)));
+  const prefetched = {}, seen = new Set();
+  async function prefetch(want, depth) {
+    const todo = [...want].filter(f=>!bundled.has(f) && !seen.has(f) && !files.has(f));
+    todo.forEach(f=>seen.add(f));
+    const next = await Promise.all(todo.map(async file=>{
+      const pkg = await named(file);
+      if (!pkg || pkgs.has(pkg)) return [];
+      const out = await download(pkg, file).catch(()=>null);
+      if (!out) return [];
+      Object.assign(prefetched, out);
+      return [...usedPackages(Object.entries(out).filter(([p])=>/\.(sty|cls)$/.test(p)).map(([,b])=>new TextDecoder().decode(b)))];
+    }));
+    if (depth < 5 && pkgs.size < 40) await prefetch(next.flat(), depth+1);
+  }
+  await prefetch(used, 0);
+  signal.throwIfAborted();
   async function bundle(name) {
     const path = name+'.data.gz';
     if (lazy.includes(name)) throw Error('Fetched per file');
@@ -240,23 +277,24 @@ export async function compile({files, main, packages, signal, log}) {
           for (const [name,body] of files) if (name!==main)
             ctanFiles.set('/project/'+name, new TextEncoder().encode(body));
           // The map rewrite looks in .../fournal/ first, next to these maps.
+          for (const [path, body] of Object.entries(prefetched)) ctanFiles.set(path, body);
           for (const map of maps) if (map) ctanFiles.set('/texlive/texmf-dist/fonts/map/dvips/fournal/'+map[0], map[1]);
           for (const font of fonts) if (font) ctanFiles.set('/texlive/texmf-dist/fonts/'+(font[0].endsWith('.enc')?'enc/dvips':'type1/public')+'/fournal/'+font[0], font[1]);
           worker.postMessage({type:'compile', id:1, mainFile:'project/'+main, engine,
             source:files.get(main), ctanFiles, bundleData:new Map(bundles), deferredBundleNames:lazy,
-            options:{enableLazyFS:true, enableCtan:true, maxRetries:8}}, bundles.map(([,bytes])=>bytes));
+            options:{enableLazyFS:true, enableCtan:true, maxRetries:20}}, bundles.map(([,bytes])=>bytes));
         } else if (m.type==='progress') log(m.detail);
         else if (m.type==='file-range-fetch-request') {
           if (!rangeNote) { rangeNote = true; log('Downloading fonts...'); }
           const name = fontRanges.get(m.bundleName+':'+m.start+':'+m.end);
-          if (name) used.add(name);
+          if (name) fontsUsed.add(name);
           reply(m, read.range(m.bundleName, m.start, m.end), data=>[{bundleName:m.bundleName, start:m.start, end:m.end, data:new Uint8Array(data)}, [data]]);
         } else if (m.type==='bundle-fetch-request')
           reply(m, bundle(m.bundleName), data=>[{bundleName:m.bundleName, bundleData:data}, [data]]);
         else if (m.type==='ctan-fetch-request')
           reply(m, texlive(m), out=>[{packageName:m.packageName, files:out, dependencies:[]}, []]);
         else if (m.type==='compile-response') {
-          if (m.success && m.pdfData) { rememberFonts(used); resolve(m); }
+          if (m.success && m.pdfData) { rememberFonts(fontsUsed); resolve(m); }
           else {
             const text = m.log || '';
             reject(Error([explain(text, missing), m.error, text.slice(-3000)].filter(Boolean).join('\n')));
