@@ -2633,6 +2633,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [58,'drop files on a page', ['Drag files onto a day or a scratch page and they go in where you drop them, in','the order of their names. Pictures are made small, text and code files come in as','text (code as a code block), and a PDF is read here on your device: its words as','paragraphs, its pictures made small, each where it sat. Dropped on the home screen,','the files open a new scratch page.'], '2026-12-15'],
  [57,'accents and special characters', ['Hold a letter (a, e, i, o, u, c, n, s, z...) and its accents open at the cursor, like','on a Mac: press 1-9 or click one (ä é ñ ç ß ł...). Hold ? or ! for ¿ ¡. Insert >','Special characters (/symbols) has letters of other languages, punctuation, money,','maths, arrows, Greek and Cyrillic, with search: try euro, arrow or umlaut.'], '2026-12-15'],
  [56,'scratch icons', ['Scratch pages get their own icon, a page with an S. Code pages show a small mark','of their language instead (a.py the Python snakes, .sql a database, .sh a prompt,','.json braces, others a page with JS, RS, GO ...), in the same quiet grey.'], '2026-12-14'],
  [55,'scratch: last edited first', ['Scratch pages now list the one you edited last at the top, in folders too, with','how long ago (just now, 5 min ago, 2 h ago, then the date). Dragging a page still','moves it into or out of a folder.'], '2026-12-14'],
@@ -3213,8 +3214,8 @@ function pickFile(accept){
     i.onchange=()=>res(i.files[0]||null); i.addEventListener('cancel', ()=>res(null));
     addEventListener('focus', ()=>setTimeout(()=>res(i.files[0]||null), 1500), {once:true}); i.click(); });
 }
-async function uploadPage(c){
-  const f=await pickFile('.txt,.'+FPAGE+',.md,text/plain');
+async function uploadPage(c, dropped){
+  const f=dropped || await pickFile('.txt,.'+FPAGE+',.md,text/plain');
   ta.focus();
   if (!f) return c.status('NO FILE CHOSEN');
   if (f.size>5e6) return c.show(['That file is too big for one page (over 5 MB).']);
@@ -4900,16 +4901,275 @@ ta.addEventListener('paste', e=>{
   e.preventDefault();
   (async()=>{ for (const f of fs.slice(0,8)) await picInsert(f); })();
 });
-/* a picture file dropped anywhere on the open page goes in at the cursor (never opens in the tab) */
-const picDrop = e => !ed.hidden && mode==='edit' && !ta.readOnly && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
-document.addEventListener('dragover', e=>{ if (!picDrop(e)) return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
-document.addEventListener('drop', e=>{
-  if (!picDrop(e)) return;
-  e.preventDefault();
-  const fs=[...e.dataTransfer.files].filter(f=>/^image\//.test(f.type));
-  if (!fs.length) return status('ONLY PICTURES CAN BE DROPPED HERE');
-  (async()=>{ for (const f of fs.slice(0,8)) await picInsert(f); })();
-});
+/* ---------- drop files on a page: pictures, text and code files, PDFs ----------
+   Drop any number of files on a day or a scratch page and they go in where
+   they were dropped (a line shows the spot while you drag), one after the
+   other in the order of their names (1, 2, 10 sorts as you would expect):
+   - a picture is made small like every picture (see above);
+   - a text file (.txt, .md, .csv ...) goes in as text; a code file (a.py,
+     query.sql ...) as a code block in its language, unless the page is code
+     already; a .fpage puts its page back, as /upload does;
+   - a PDF is read in the browser (pdf.js, loaded only then): its words in
+     reading order, lines joined back into paragraphs, and its pictures cut
+     out and made small, each where it sat between the words. A scanned PDF
+     (pages that are only pictures) comes in as pictures.
+   Dropped on the home screen, the files open a new scratch page (named after
+   the file when there is one), so nothing is ever dropped into a page you
+   cannot see. Nothing leaves the device: the reading happens here. */
+const Drop=(()=>{
+  const MAX_TEXT=5e6, MAX_PDF=60e6, MAX_PDF_PICS=40, MAX_FILES=40;
+  const PIC_EXT=/\.(png|jpe?g|gif|webp|bmp|avif|heic|heif)$/i;
+  const TEXT_EXT=/\.(txt|text|md|markdown|csv|tsv|log|ini|cfg|conf|toml|ya?ml|json|xml|html?|css|rtf|tex|bib|srt|vtt|org|rst|adoc)$/i;
+  const isPic = f => /^image\//.test(f.type||'') || PIC_EXT.test(f.name||'');
+  const isPdf = f => f.type==='application/pdf' || /\.pdf$/i.test(f.name||'');
+  const isPage = f => new RegExp('\\.'+FPAGE+'$','i').test(f.name||'');
+  const byName = (a,b) => String(a.name||'').localeCompare(String(b.name||''), undefined, {numeric:true, sensitivity:'base'});
+  const root=document.documentElement, onHome=()=>root.classList.contains('homeon') && !root.classList.contains('brdon');
+  const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+  const onPage = () => !ed.hidden && mode==='edit' && !onHome();
+
+  /* ---- where in the text a point on screen is: the drawn copy (#mir) holds the same text ---- */
+  function offsetAt(x, y){
+    const v=ta.value, pe=mir.style.pointerEvents, pt=ta.style.pointerEvents;
+    let n=null, o=0;
+    try {
+      mir.style.pointerEvents='auto'; ta.style.pointerEvents='none';
+      if (document.caretPositionFromPoint) { const c=document.caretPositionFromPoint(x, y); if (c) { n=c.offsetNode; o=c.offset; } }
+      else if (document.caretRangeFromPoint) { const r=document.caretRangeFromPoint(x, y); if (r) { n=r.startContainer; o=r.startOffset; } }
+    } finally { mir.style.pointerEvents=pe; ta.style.pointerEvents=pt; }
+    if (!n || !mir.contains(n)) return null;
+    if (n.nodeType!==3) { /* an element: the start of its o-th child */
+      const k=n.childNodes[o]; if (k) { n=k; o=0; } else { o=(n.textContent||'').length; }
+      while (n.nodeType!==3) { const f=n.nodeType===1 ? document.createTreeWalker(n, NodeFilter.SHOW_TEXT).nextNode() : null; if (!f) return null; n=f; o=0; }
+    }
+    /* walk the text of the drawn copy, checking it against the page's text as it goes */
+    const skip=e=>e && e.closest && e.closest('.mr,.hr,#mir .pic img');
+    const w=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT); let off=0, t;
+    while ((t=w.nextNode())) {
+      if (skip(t.parentNode)) continue;
+      const s=t.data;
+      if (v.substr(off, s.length)!==s) {
+        if (t.parentNode.closest('.cur') && s===' ') { if (t===n) return off; continue; } /* the cursor drawn on a line's end */
+        return null;
+      }
+      if (t===n) return Math.min(v.length, off+Math.min(o, s.length));
+      off+=s.length;
+    }
+    return null;
+  }
+  /* while dragging: the cursor follows the pointer, so you see where it lands */
+  let raf=0, last=null;
+  function follow(x, y){
+    last=[x, y]; if (raf) return;
+    raf=requestAnimationFrame(()=>{ raf=0; if (!last) return; const p=offsetAt(...last); if (p==null) return;
+      if (document.activeElement!==ta) ta.focus({preventScroll:true});
+      if (ta.selectionStart!==p || ta.selectionEnd!==p) { ta.setSelectionRange(p, p); repaint(); } });
+  }
+
+  /* ---- reading files ---- */
+  async function readText(f){
+    if (f.size>MAX_TEXT) return {err:'"'+f.name+'" is too big for one page (over 5 MB).'};
+    const b=new Uint8Array(await f.arrayBuffer());
+    const head=b.subarray(0, 8000); if (head.includes(0)) return {err:'"'+f.name+'" is not a text file.'};
+    let t; try { t=new TextDecoder('utf-8', {fatal:true}).decode(b); } catch(e){ t=new TextDecoder('windows-1252').decode(b); }
+    t=t.replace(/\r\n?/g,'\n').replace(/^﻿/,'').replace(/^(?:[ \t]*\n)+/,'').replace(/\s+$/,'');
+    return {t};
+  }
+  /* is it text at all? (files with no type and no known ending: peek) */
+  async function looksText(f){
+    if (f.size>MAX_TEXT || !f.size) return false;
+    const b=new Uint8Array(await f.slice(0, 4000).arrayBuffer()); if (b.includes(0)) return false;
+    try { new TextDecoder('utf-8', {fatal:true}).decode(b.subarray(0, Math.max(0, b.length-4))); return true; } catch(e){ return false; }
+  }
+  const textish = f => /^text\//.test(f.type||'') || /^application\/(json|xml|x-sh|javascript|x-yaml|toml|sql)/.test(f.type||'') || TEXT_EXT.test(f.name||'') || !!CodeLex.ofName(f.name||'');
+
+  /* ---- PDFs ---- */
+  let lib=null;
+  const pdfjs = () => lib || (lib=import('/vendor/pdfjs/pdf.min.mjs').then(m=>{ m.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.mjs'; return m; }).catch(e=>{ lib=null; throw e; }));
+  const mul = (A,B) => [A[0]*B[0]+A[2]*B[1], A[1]*B[0]+A[3]*B[1], A[0]*B[2]+A[2]*B[3], A[1]*B[2]+A[3]*B[3], A[0]*B[4]+A[2]*B[5]+A[4], A[1]*B[4]+A[3]*B[5]+A[5]];
+  /* where each picture of a page is drawn, in the page's own units: [x0,y0,x1,y1] */
+  async function picBoxes(page, OPS){
+    const ol=await page.getOperatorList(), F=ol.fnArray, A=ol.argsArray, out=[];
+    let m=[1,0,0,1,0,0]; const st=[];
+    for (let i=0;i<F.length;i++){
+      const f=F[i], a=A[i];
+      if (f===OPS.save) st.push(m);
+      else if (f===OPS.restore) m=st.pop()||[1,0,0,1,0,0];
+      else if (f===OPS.transform) m=mul(m, a);
+      else if (f===OPS.paintFormXObjectBegin) { st.push(m); if (a && a[0]) m=mul(m, a[0]); }
+      else if (f===OPS.paintFormXObjectEnd) m=st.pop()||[1,0,0,1,0,0];
+      else if (f===OPS.paintImageXObject || f===OPS.paintInlineImageXObject) {
+        const P=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>[m[0]*x+m[2]*y+m[4], m[1]*x+m[3]*y+m[5]]);
+        const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]);
+        out.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+      }
+    }
+    return out;
+  }
+  /* a page's words as lines: [{y, h, x, w, t}] top to bottom (y = the line's height on the page, bigger = higher) */
+  async function pageLines(page){
+    const tc=await page.getTextContent(), L=[]; let line=null;
+    const end=()=>{ if (line && line.t.trim()) L.push(line); line=null; };
+    for (const it of tc.items) {
+      if (typeof it.str!=='string') continue;
+      const y=it.transform[5], x=it.transform[4], h=Math.abs(it.height||it.transform[3]||10), w=it.width||0;
+      if (line && it.str && Math.abs(y-line.y)>Math.max(2, h*.6)) end(); /* a new line without the mark that says so */
+      if (!line) line={y, h, x, w:0, t:''};
+      if (it.str) {
+        const gap=x-(line.x+line.w);
+        if (line.t && !/\s$/.test(line.t) && !/^\s/.test(it.str) && gap>h*.15) line.t+=' ';
+        line.t+=it.str; line.w=Math.max(line.w, x+w-line.x); line.h=Math.max(line.h, h);
+      }
+      if (it.hasEOL) end();
+    }
+    end(); return L;
+  }
+  /* lines back into paragraphs: a line that runs (nearly) the full width was wrapped, so the next one joins it */
+  function paras(L){
+    if (!L.length) return [];
+    const full=Math.max(...L.map(l=>l.w)), left=Math.min(...L.map(l=>l.x)), out=[];
+    const hs=L.map(l=>l.h).sort((a,b)=>a-b), lh=hs[hs.length>>1]||10;
+    let cur=null;
+    for (let i=0;i<L.length;i++){
+      const l=L[i], t=l.t.replace(/\s+/g,' ').trim(), prev=L[i-1];
+      const gap = prev ? prev.y-l.y : 0, newPara = !cur || gap>lh*1.75 || gap<-lh*.5;
+      if (newPara) { if (cur) out.push(cur); cur={y:l.y, t, open:l.x-left+l.w>=full*.82}; continue; }
+      if (cur.open && !/^([-•*·▪◦]|\d+[.)])\s/.test(t)) cur.t = /[A-Za-z]-$/.test(cur.t) && /^[a-z]/.test(t) ? cur.t.slice(0,-1)+t : cur.t+' '+t;
+      else cur.t+='\n'+t;
+      cur.open = l.x-left+l.w>=full*.82;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  async function readPdf(f, say){
+    if (f.size>MAX_PDF) return {err:'"'+f.name+'" is too big (over 60 MB).'};
+    let m; try { m=await pdfjs(); } catch(e){ return {err:'The PDF reader could not load'+(online ? '' : ' (you are offline)')+'. Try again.'}; }
+    let doc;
+    try { doc=await m.getDocument({data:new Uint8Array(await f.arrayBuffer()), cMapUrl:'/vendor/pdfjs/cmaps/', cMapPacked:true, wasmUrl:'/vendor/pdfjs/wasm/', useSystemFonts:true, enableXfa:false}).promise; }
+    catch(e){ return {err: e && e.name==='PasswordException' ? '"'+f.name+'" has a password. Open it elsewhere and save a copy without one.' : '"'+f.name+'" could not be read as a PDF.'}; }
+    const parts=[]; let pics=0, skipped=0;
+    try {
+      for (let n=1;n<=doc.numPages;n++){
+        say('READING '+f.name.toUpperCase()+'  PAGE '+n+' OF '+doc.numPages);
+        const page=await doc.getPage(n), vp1=page.getViewport({scale:1});
+        const blocks=paras(await pageLines(page)).map(p=>({y:p.y, t:p.t}));
+        let boxes=[]; try { boxes=await picBoxes(page, m.OPS); } catch(e){}
+        /* pictures too small to matter (rules, bullets, logos in a corner) are left out */
+        boxes=boxes.filter(b=>(b[2]-b[0])>=40 && (b[3]-b[1])>=40);
+        if (boxes.length) {
+          const want=boxes.slice(0, Math.max(0, MAX_PDF_PICS-pics)); skipped+=boxes.length-want.length;
+          if (want.length) {
+            /* the page drawn once, each picture cut out of it (so masks and colours come out as you see them) */
+            const s=Math.min(3, Math.max(1, 1600/Math.max(vp1.width, vp1.height))), vp=page.getViewport({scale:s});
+            const cv=document.createElement('canvas'); cv.width=Math.ceil(vp.width); cv.height=Math.ceil(vp.height);
+            const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height);
+            try { await page.render({canvasContext:cx, canvas:cv, viewport:vp, background:'#fff'}).promise; } catch(e){}
+            for (const b of want) {
+              const [x0,y0]=vp.convertToViewportPoint(b[0], b[1]), [x1,y1]=vp.convertToViewportPoint(b[2], b[3]), X=Math.max(0,Math.floor(Math.min(x0,x1))), Y=Math.max(0,Math.floor(Math.min(y0,y1)));
+              const W=Math.min(cv.width-X, Math.ceil(Math.abs(x1-x0))), H=Math.min(cv.height-Y, Math.ceil(Math.abs(y1-y0)));
+              if (W<20 || H<20) continue;
+              const c2=document.createElement('canvas'); c2.width=W; c2.height=H; c2.getContext('2d').drawImage(cv, X, Y, W, H, 0, 0, W, H);
+              const blob=await new Promise(r=>c2.toBlob(r, 'image/png')); if (!blob) continue;
+              blocks.push({y:b[3], pic:new File([blob], 'pdf-picture.png', {type:'image/png'})}); pics++;
+            }
+            cv.width=cv.height=0;
+          }
+        }
+        blocks.sort((a,b)=>b.y-a.y); /* top of the page first */
+        parts.push(...blocks);
+        page.cleanup();
+      }
+    } finally { try { await doc.destroy(); } catch(e){} }
+    return {parts, pics, skipped};
+  }
+
+  /* ---- putting things in ---- */
+  /* text as a block of its own: a blank line before it when there is text above, a line after */
+  function putText(t){
+    const v=ta.value, p=ta.selectionStart, before=v.slice(0,p), after=v.slice(ta.selectionEnd);
+    const lead = before.trim() ? (before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n') : '';
+    const have=(/^\n*/.exec(after)[0]).length, trail='\n'.repeat(Math.max(0, (after.trim() ? 2 : 1)-have));
+    ins(lead+t+trail);
+    const at=p+lead.length+t.length; ta.setSelectionRange(at, at); /* the next file goes right after this one */
+  }
+  /* a picture from a PDF: a blank line between it and the words above */
+  async function putPic(f){
+    const v=ta.value, p=ta.selectionStart, before=v.slice(0,p);
+    if (before.trim() && !before.endsWith('\n\n')) { ins(before.endsWith('\n') ? '\n' : '\n\n'); }
+    picNextPos=''; return picInsert(f);
+  }
+  const fence = t => { let f='```'; while (t.includes(f)) f+='`'; return f; };
+  async function putFile(f, say, tally){
+    if (isPic(f)) { if (await putPic(f)) tally.pics++; return; }
+    if (isPdf(f)) {
+      const r=await readPdf(f, say); if (r.err) return tally.err.push(r.err);
+      let words=0;
+      for (const p of r.parts) {
+        if (p.pic) await putPic(p.pic);
+        else { putText(p.t); words+=wordsOf(p.t); }
+      }
+      tally.pdf++; tally.pics+=r.pics; tally.words+=words;
+      if (!r.parts.length) tally.err.push('"'+f.name+'" has no words or pictures that can be read.');
+      if (r.skipped) tally.err.push(r.skipped+' more picture'+(r.skipped===1?'':'s')+' in "'+f.name+'" were left out (at most '+MAX_PDF_PICS+' a file).');
+      return;
+    }
+    if (isPage(f)) { await uploadPage(Scratch.ctx(), f); tally.files++; return; }
+    if (!textish(f) && !await looksText(f)) return tally.err.push('"'+f.name+'" cannot go on a page (only pictures, text, code and PDF files can).');
+    const r=await readText(f); if (r.err) return tally.err.push(r.err);
+    if (!r.t) return tally.err.push('"'+f.name+'" is empty.');
+    const lang=CodeLex.ofName(f.name||'');
+    const code = lang && !/^(markdown|md|text|plaintext)$/.test(lang) && !Code.pageLang(cur);
+    putText(code ? fence(r.t)+lang+'\n'+r.t+'\n'+fence(r.t) : r.t);
+    tally.files++; tally.words+=wordsOf(r.t);
+  }
+  const wordsOf = t => (String(t).match(/\S+/g)||[]).length;
+  let busy=false;
+  async function put(files, at){
+    if (busy) return status('STILL PUTTING IN THE LAST FILES, ONE MOMENT');
+    files=[...files].filter(f=>f && (f.size || f.type)).sort(byName);
+    if (!files.length) return status('NOTHING TO PUT IN (FOLDERS CANNOT BE DROPPED, ONLY FILES)');
+    let extra=[]; if (files.length>MAX_FILES) { extra=['Only the first '+MAX_FILES+' files were put in.']; files=files.slice(0, MAX_FILES); }
+    busy=true; const tally={pics:0, pdf:0, files:0, words:0, err:extra};
+    try {
+      if (onHome()) {
+        /* from the home screen: a new scratch page, named after the file when there is one */
+        const one=files.length===1 ? files[0] : null, lang=one && CodeLex.ofName(one.name||'');
+        const nm = !one ? '' : lang && !/^(markdown|md|text)$/.test(lang) ? one.name : String(one.name||'').replace(/\.[^.]+$/,'');
+        await Scratch.start(nm||undefined);
+        if (lang && nm && cur && isScratch(cur)) { try { await Folders.setName(cur, nm); showDay(); } catch(e){} } /* a.py stays a.py: the whole page is Python */
+      } else if (at!=null) {
+        /* never in the middle of a line: dropped on a line's words, it goes in after that line */
+        const v=ta.value, ls0=v.lastIndexOf('\n', at-1)+1, le0=v.indexOf('\n', at), le=le0<0 ? v.length : le0;
+        if (at>ls0 && v.slice(ls0, le).trim()) at=le;
+        ta.focus({preventScroll:true}); ta.setSelectionRange(at, at);
+      }
+      if (ta.readOnly || ed.hidden) return status(ta.readOnly ? 'THIS PAGE IS LOCKED' : 'OPEN A PAGE FIRST');
+      ta.focus();
+      for (let i=0;i<files.length;i++) await putFile(files[i], s=>status((files.length>1 ? (i+1)+'/'+files.length+'  ' : '')+s), tally);
+    } catch(e){ tally.err.push('Something went wrong: '+(e && e.message || e)); }
+    finally { busy=false; }
+    const said=[]; if (tally.pdf) said.push(tally.pdf+' PDF'+(tally.pdf===1?'':'S'));
+    if (tally.files) said.push(tally.files+' FILE'+(tally.files===1?'':'S')); if (tally.pics) said.push(tally.pics+' PICTURE'+(tally.pics===1?'':'S'));
+    if (said.length) status('ADDED '+said.join(', ')+(tally.words ? '  ('+tally.words+' WORDS)' : ''));
+    if (tally.err.length) toast(tally.err.slice(0,4).join(' '), 10);
+    repaint();
+  }
+
+  document.addEventListener('dragover', e=>{
+    if (!hasFiles(e) || !(onPage() || onHome()) || e.defaultPrevented) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = !onHome() && ta.readOnly ? 'none' : 'copy';
+    if (onPage() && !ta.readOnly) follow(e.clientX, e.clientY);
+  });
+  document.addEventListener('dragleave', e=>{ if (!e.relatedTarget) last=null; });
+  document.addEventListener('drop', e=>{
+    if (!hasFiles(e) || !(onPage() || onHome())) return;
+    e.preventDefault(); last=null;
+    if (onPage() && ta.readOnly) return status('THIS PAGE IS LOCKED');
+    const at = onPage() ? offsetAt(e.clientX, e.clientY) : null;
+    put(e.dataTransfer.files, at);
+  });
+  return {put, offsetAt, readPdf};
+})();
 /* the picture the cursor is just under (start of the line after it), or the selected one */
 function picHere(){
   const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd;
@@ -8386,7 +8646,8 @@ const HELP=['FOURNAL HELP','',
  '  /export pdf      Download this page as a PDF, ready to print. /export txt',
  '                   for plain text, /export fpage for a Fournal page file,',
 '                   /export locked for one encrypted with its own password',
- '  /upload          Put the text of a .txt or .fpage file in at the cursor',
+ '  /upload          Put the text of a .txt or .fpage file in at the cursor.',
+ '                   Or drop files on the page: pictures, text, code and PDFs.',
  '  /image           Add a picture. Ctrl+V pastes one and a dropped file works too.',
  '                   It is shrunk to 320x200 and 4 KB at most. BACKSPACE after',
  '                   it selects it, a second BACKSPACE removes it',
