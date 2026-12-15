@@ -1,29 +1,142 @@
 // Siglum's BusyTeX worker and TeX Live 2026. Pin the release inventory, then
 // check every asset (including cache hits) before executing or mounting it.
-const base = 'https://packages.siglum.org/releases/tl2026-0cc2592f50103429/';
+const service = 'https://packages.siglum.org/';
+const base = service+'releases/tl2026-0cc2592f50103429/';
 const digest = 'ad16c58e79097e14a148a913adadca9797f6228b7468426ad18b032193f79198';
 const common = 'core fonts-misc dvips extra-maps fonts-lm-tfm fonts-cm l3 tex-generic graphics utils amsmath fonts-cmextra fonts-symbols bibtex hyperref tex-latex-misc babel extra';
 export const extras = 'fonts-lm-type1 fonts-euler fonts-cyrillic cm-super tex-plain'.split(' ');
+// Large font bundles stay as file markers. pdfTeX reads only the fonts a
+// document uses, and those few files are fetched by byte range.
+const deferred = ['cm-super','fonts-lm-type1','fonts-euler','fonts-cyrillic'];
+// cm-super's T1 and TS1 maps are not in the prebuilt pdftex.map. Without them
+// \usepackage[T1]{fontenc} asks for bitmap EC fonts, which cannot be made here.
+const fontMaps = ['cm-super-t1.map','cm-super-ts1.map'];
+// Packages that draw with PostScript \special commands, which pdfTeX ignores.
+const postscript = /^(tree-dvips|pstricks|pst-[a-z0-9-]+|psfrag|pstcol|epsfig)$/;
+const MB = 1024*1024;
 
 async function loader(signal) {
   const cache = await window.caches?.open('fournal-tex-v1').catch(()=>null);
-  async function read(path, hash) {
-    const url = base + path;
+  async function get(url, init, check, key=url) {
     signal.throwIfAborted();
-    const hit = await cache?.match(url).catch(()=>null);
-    const response = hit || await fetch(url, {signal, credentials:'omit', referrerPolicy:'no-referrer'});
-    if (!response.ok) throw Error('Download failed for '+path);
+    const hit = await cache?.match(key).catch(()=>null);
+    const response = hit || await fetch(url, {signal, credentials:'omit', referrerPolicy:'no-referrer', ...init});
+    if (!response.ok) throw Error('Download failed');
     const bytes = await response.arrayBuffer();
-    const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    if (Array.from(sum, b=>b.toString(16).padStart(2,'0')).join('') !== hash) {
-      await cache?.delete(url);
-      throw Error('Integrity check failed for '+path);
+    if (!await check(bytes, response)) {
+      await cache?.delete(key);
+      throw Error('Integrity check failed');
     }
-    if (!hit) await cache?.put(url, new Response(bytes)).catch(()=>{});
+    if (!hit) await cache?.put(key, new Response(bytes)).catch(()=>{});
     return bytes;
   }
+  async function sha(bytes) {
+    const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    return Array.from(sum, b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  const read = (path, hash)=>get(base+path, {}, async b=>await sha(b)===hash)
+    .catch(e=>{ throw Error(e.message+' for '+path); });
   const {files} = JSON.parse(new TextDecoder().decode(await read('runtime.json', digest)));
-  return path=>read(path, files[path].sha256);
+  const file = path=>read(path, files[path].sha256);
+  // Files inside a pinned bundle by byte range. The bundle URL is immutable and
+  // the range comes from the verified file manifest; only the length is checked.
+  file.range = (bundle, start, end)=>{
+    const raw = files[bundle+'.raw'];
+    if (!raw || !(start>=0 && end>start && end<=raw.size && end-start<=32*MB)) throw Error('Bad range for '+bundle);
+    return get(base+bundle+'.raw', {headers:{Range:`bytes=${start}-${end-1}`}},
+      b=>b.byteLength===end-start, base+bundle+'.raw?bytes='+start+'-'+end);
+  };
+  file.has = path=>Object.hasOwn(files, path);
+  file.size = path=>files[path]?.size || 0;
+  file.get = get;
+  return file;
+}
+
+async function gunzip(bytes) {
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).arrayBuffer();
+}
+
+// TeX Live package archives are .tar.xz. xzwasm runs in its own short-lived worker.
+function xz(read) {
+  let worker, url;
+  return {
+    async run(bytes) {
+      if (!worker) {
+        const lib = URL.createObjectURL(new Blob([await read('xzwasm.js')], {type:'text/javascript'}));
+        url = URL.createObjectURL(new Blob([`importScripts(${JSON.stringify(lib)});
+          onmessage=async e=>{ try { postMessage(await new Response(new xzwasm.XzReadableStream(new Blob([e.data]).stream())).arrayBuffer()); }
+            catch(err) { postMessage({error:String(err&&err.message||err)}); } };`], {type:'text/javascript'}));
+        worker = new Worker(url);
+        URL.revokeObjectURL(lib);
+      }
+      return new Promise((resolve,reject)=>{
+        worker.onmessage = ({data})=>data instanceof ArrayBuffer ? resolve(data) : reject(Error(data.error||'XZ failed'));
+        worker.onerror = e=>reject(Error(e.message||'XZ failed'));
+        worker.postMessage(bytes, [bytes]);
+      });
+    },
+    close() { worker?.terminate(); if (url) URL.revokeObjectURL(url); }
+  };
+}
+
+function untar(bytes) {
+  const data = new Uint8Array(bytes), text = new TextDecoder(), out = new Map();
+  const str = (at,len)=>{ const s=data.subarray(at,at+len), z=s.indexOf(0); return text.decode(z<0?s:s.subarray(0,z)); };
+  let at = 0, longName = null;
+  while (at+512 <= data.length) {
+    if (data.subarray(at,at+512).every(b=>b===0)) break;
+    const size = parseInt(str(at+124,12).trim()||'0', 8) || 0, type = data[at+156];
+    const prefix = str(at+345,155), name = longName || (prefix ? prefix+'/' : '')+str(at,100);
+    longName = null;
+    const body = data.subarray(at+512, at+512+size);
+    if (type===76) longName = text.decode(body).replace(/\0.*$/s,'');    // GNU long name
+    else if (type===0 || type===48) out.set(name, body.slice());
+    at += 512 + Math.ceil(size/512)*512;
+  }
+  return out;
+}
+
+// Place a TeX Live package's runtime files in the texmf tree (no docs or sources).
+function texmfFiles(tar, pkg) {
+  const files = {};
+  for (const [name, body] of tar) {
+    const path = name.replace(/^\.?\/+/, '');
+    if (path.split('/').some(p=>p==='..' || p==='') || /(^|\/)(doc|source)\//.test(path)) continue;
+    if (path.startsWith('tlpkg/')) continue;
+    let target;
+    const i = path.indexOf('texmf-dist/');
+    if (i>=0) target = '/texlive/'+path.slice(i);
+    else if (/^(tex|fonts|bibtex|metapost|dvips|scripts)\//.test(path)) target = '/texlive/texmf-dist/'+path;
+    else target = '/texlive/texmf-dist/tex/latex/'+pkg+'/'+path.split('/').pop();
+    files[target] = body;
+  }
+  return files;
+}
+
+// \usepackage and \RequirePackage names across the project's own files.
+function usedPackages(files) {
+  const names = new Set();
+  for (const body of files.values()) {
+    const text = body.replace(/(^|[^\\])%.*$/gm, '$1');
+    for (const m of text.matchAll(/\\(?:usepackage|RequirePackage)\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}/g))
+      for (const n of m[1].split(',')) if (n.trim()) names.add(n.trim());
+  }
+  return names;
+}
+
+// Turn the end of a TeX log into one plain sentence, when we can.
+function explain(log, missing) {
+  const file = log.match(/! LaTeX Error: File [`'‘]([^'’]+)['’] not found/)?.[1];
+  if (file) {
+    const why = missing.get(file);
+    if (why==='offline') return `Could not download ${file}. Check your connection and build again.`;
+    if (why==='unknown') return `${file} is not part of TeX Live, so it cannot be downloaded. Add it to this folder as a page named ${file}, or remove it from the document.`;
+    return `${file} was not found. Add it to this folder as a page named ${file}, or remove it from the document.`;
+  }
+  const font = log.match(/Font ([a-z0-9-]+) at \d+ not found/i)?.[1];
+  if (font) return `The font ${font} is not available in this TeX Live, so pdfLaTeX could not finish. Try adding \\usepackage{lmodern}.`;
+  return null;
 }
 
 export async function install(name) {
@@ -37,47 +150,101 @@ export async function compile({files, main, packages, signal, log}) {
   const read = await loader(signal);
   const engine = 'pdflatex';
   const names = new Set([...common.split(' '), 'fmt-pdflatex', ...packages.filter(n=>extras.includes(n))]);
-  const [script, js, wasm, inventory, bundles] = await Promise.all([
+  const lazy = deferred.filter(n=>!names.has(n));
+  for (const name of usedPackages(files)) if (postscript.test(name))
+    log(`Note: ${name} draws with PostScript, which pdfLaTeX ignores. The PDF will build without those drawings. For trees, tikz-qtree or forest work with pdfLaTeX.`);
+  const manifestBytes = await read('file-manifest.json');
+  const manifest = JSON.parse(new TextDecoder().decode(manifestBytes));
+  const [script, js, wasm, bundles, maps] = await Promise.all([
     read('worker.js'), read('wasm/busytex.js'), read('wasm/busytex.wasm'),
-    read('file-manifest.json'), Promise.all([...names].map(async name=>{
-      const bytes = await read(name+'.data.gz');
-      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-      return [name, await new Response(stream).arrayBuffer()];
-    }))
+    Promise.all([...names].map(async name=>[name, await gunzip(await read(name+'.data.gz'))])),
+    names.has('cm-super') ? [] : Promise.all(fontMaps.map(async name=>{
+      const entry = manifest['/texlive/texmf-dist/fonts/map/dvips/cm-super/'+name];
+      return entry ? [name, new Uint8Array(await read.range(entry.bundle, entry.start, entry.end))] : null;
+    })),
   ]);
   const wasmModule = await WebAssembly.compile(wasm);
   signal.throwIfAborted();
   const url = bytes=>URL.createObjectURL(new Blob([bytes], {type:'text/javascript'}));
   const workerURL = url(script), busytexJsUrl = url(js);
-  let worker;
+  const unxz = xz(read), missing = new Map(), fetched = new Set();
+  let index, worker, rangeNote = false;
+  const lookup = async file=>{
+    index ||= JSON.parse(new TextDecoder().decode(await read('file-to-package.json')));
+    return Object.hasOwn(index, file) ? index[file] : null;
+  };
+  // A missing .sty or .cls becomes a TeX Live package name through the pinned
+  // index. Only names from that index are ever sent to the package service.
+  async function texlive({packageName, fileName, tlYear}) {
+    const file = /^[A-Za-z0-9._-]+$/.test(fileName||'') ? fileName : packageName+'.sty';
+    if (tlYear) throw Error('Older TeX Live versions are not used.');
+    const pkg = await lookup(file);
+    if (!pkg || !/^[a-z0-9][a-z0-9._-]*$/i.test(pkg)) { missing.set(file,'unknown'); throw Error('Not in TeX Live'); }
+    if (fetched.has(pkg)) { missing.set(file,'unknown'); throw Error('Already fetched'); }
+    fetched.add(pkg);
+    log(`Downloading ${pkg} from TeX Live (for ${file})...`);
+    let bytes;
+    try {
+      bytes = await read.get(service+'api/texlive/'+encodeURIComponent(pkg), {},
+        b=>b.byteLength>6 && b.byteLength<40*MB && new Uint8Array(b, 0, 6).join()==='253,55,122,88,90,0');
+    } catch(e) { if (!signal.aborted) missing.set(file,'offline'); throw e; }
+    const out = texmfFiles(untar(await unxz.run(bytes)), pkg);
+    if (!Object.keys(out).length) { missing.set(file,'unknown'); throw Error('Empty package'); }
+    return out;
+  }
+  async function bundle(name) {
+    const path = name+'.data.gz';
+    if (lazy.includes(name)) throw Error('Fetched per file');
+    if (!/^[a-z0-9-]+$/.test(name) || name.startsWith('fmt-') || !read.has(path) || read.size(path)>16*MB)
+      throw Error('Bundle unavailable');
+    log('Loading TeX bundle '+name+'...');
+    return gunzip(await read(path));
+  }
   try {
     worker = new Worker(workerURL);
     return await new Promise((resolve,reject)=>{
       signal.addEventListener('abort', ()=>reject(signal.reason), {once:true});
       worker.onerror = e=>reject(Error(e.message || 'TeX worker failed'));
+      const reply = (m, work, pack)=>work.then(
+        value=>{ const [msg, transfer] = pack(value); worker.postMessage({type:m.type.replace('-request','-response'), requestId:m.requestId, success:true, ...msg}, transfer); },
+        error=>worker.postMessage({type:m.type.replace('-request','-response'), requestId:m.requestId, success:false, error:error.message}));
       worker.onmessage = ({data:m})=>{
         if (m.type==='ready') {
           const ctanFiles = new Map();
           for (const [name,body] of files) if (name!==main)
             ctanFiles.set('/project/'+name, new TextEncoder().encode(body));
+          for (const map of maps) if (map) ctanFiles.set('/texlive/texmf-dist/fonts/map/dvips/fournal/'+map[0], map[1]);
           worker.postMessage({type:'compile', id:1, mainFile:'project/'+main, engine,
-            source:files.get(main), ctanFiles, bundleData:new Map(bundles),
-            options:{enableLazyFS:true, enableCtan:false, maxRetries:1}}, bundles.map(([,bytes])=>bytes));
+            source:files.get(main), ctanFiles, bundleData:new Map(bundles), deferredBundleNames:lazy,
+            options:{enableLazyFS:true, enableCtan:true, maxRetries:8}}, bundles.map(([,bytes])=>bytes));
         } else if (m.type==='progress') log(m.detail);
-        else if (m.type?.endsWith('-request')) {
-          // Never resolve source-derived filenames over the network.
-          worker.postMessage({type:m.type.replace('-request','-response'), requestId:m.requestId, success:false, error:'Package unavailable'});
-        } else if (m.type==='compile-response') {
+        else if (m.type==='file-range-fetch-request') {
+          if (!rangeNote) { rangeNote = true; log('Downloading fonts...'); }
+          reply(m, read.range(m.bundleName, m.start, m.end), data=>[{bundleName:m.bundleName, start:m.start, end:m.end, data:new Uint8Array(data)}, [data]]);
+        } else if (m.type==='bundle-fetch-request')
+          reply(m, bundle(m.bundleName), data=>[{bundleName:m.bundleName, bundleData:data}, [data]]);
+        else if (m.type==='ctan-fetch-request')
+          reply(m, texlive(m), out=>[{packageName:m.packageName, files:out, dependencies:[]}, []]);
+        else if (m.type==='compile-response') {
           if (m.success && m.pdfData) resolve(m);
-          else reject(Error([m.error, m.log?.slice(-3000)].filter(Boolean).join('\n')));
+          else {
+            const text = m.log || '';
+            reject(Error([explain(text, missing), m.error, text.slice(-3000)].filter(Boolean).join('\n')));
+          }
         }
       };
-      worker.postMessage({type:'init', wasmModule, busytexJsUrl,
-        manifest:JSON.parse(new TextDecoder().decode(inventory))});
+      worker.postMessage({type:'init', wasmModule, busytexJsUrl, manifest,
+        bundleRegistryData:[...manifestBundles(read)]});
     });
   } finally {
     worker?.terminate();
+    unxz.close();
     URL.revokeObjectURL(workerURL);
     URL.revokeObjectURL(busytexJsUrl);
   }
+}
+
+function manifestBundles(read) {
+  const all = 'amsmath babel bibtex cm-super core dvips extra-maps extra fonts-cm fonts-cmextra fonts-cyrillic fonts-euler fonts-lm-tfm fonts-lm-type1 fonts-misc fonts-source fonts-symbols graphics hyperref l3 tex-generic tex-latex-dev tex-latex-misc tex-plain utils';
+  return all.split(' ').filter(n=>read.has(n+'.data.gz'));
 }
