@@ -239,19 +239,26 @@ export async function compile({files, main, packages, signal, log}) {
   // Before the first run, fetch what the sources ask for and what those
   // packages ask for in turn, in parallel. Each pdfLaTeX rerun costs a second.
   const bundled = new Set(Object.keys(manifest).map(p=>p.slice(p.lastIndexOf('/')+1)));
-  const prefetched = {}, seen = new Set();
+  // Follow only the files that are actually loaded, not everything in a package.
+  const prefetched = {}, seen = new Set(), texts = new Map();
   async function prefetch(want, depth) {
     const todo = [...want].filter(f=>!bundled.has(f) && !seen.has(f) && !files.has(f));
     todo.forEach(f=>seen.add(f));
     const next = await Promise.all(todo.map(async file=>{
-      const pkg = await named(file);
-      if (!pkg || pkgs.has(pkg)) return [];
-      const out = await download(pkg, file).catch(()=>null);
-      if (!out) return [];
-      Object.assign(prefetched, out);
-      return [...usedPackages(Object.entries(out).filter(([p])=>/\.(sty|cls)$/.test(p)).map(([,b])=>new TextDecoder().decode(b)))];
+      if (!texts.has(file)) {
+        const pkg = await named(file);
+        const out = pkg && await download(pkg, file).catch(()=>null);
+        if (!out) return [];
+        for (const [path, body] of Object.entries(out)) {
+          prefetched[path] = body;
+          const name = path.slice(path.lastIndexOf('/')+1);
+          if (!texts.has(name)) texts.set(name, body);
+        }
+      }
+      const body = texts.get(file);
+      return body ? [...usedPackages([new TextDecoder().decode(body)])] : [];
     }));
-    if (depth < 5 && pkgs.size < 40) await prefetch(next.flat(), depth+1);
+    if (depth < 8 && seen.size < 150) await prefetch(next.flat(), depth+1);
   }
   await prefetch(used, 0);
   signal.throwIfAborted();
