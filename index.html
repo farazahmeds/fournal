@@ -9211,7 +9211,7 @@ const Menu=(()=>{
       {t:'Install as an app', act:cmd('INSTALL')},
       '-',
       {t:'Lock', act:()=>{ leave(); lock('Journal locked.'); }},
-      {t:'Sign out', act:()=>{ leave(); signOut(); }}]},
+      {get t(){ const n=String(ls.get('name')||'').trim(); return n ? 'Sign out '+(n.length>24 ? n.slice(0,23)+'…' : n) : 'Sign out'; }, act:()=>{ leave(); signOut(); }}]},
     {t:'File', items:[
       {t:'New scratch page', act:write(()=>Scratch.start())},
       '-',
