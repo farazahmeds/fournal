@@ -14,6 +14,17 @@ const fontMaps = ['cm-super-t1.map','cm-super-ts1.map'];
 // Packages that draw with PostScript \special commands, which pdfTeX ignores.
 const postscript = /^(tree-dvips|pstricks|pst-[a-z0-9-]+|psfrag|pstcol|epsfig)$/;
 const MB = 1024*1024;
+// Font files a past build needed from a deferred bundle. Mounting them up front
+// saves one pdfLaTeX rerun per font. Seeded with the T1 encodings.
+const FONTS = 'fournal-tex-fonts';
+function knownFonts() {
+  try { return new Set(JSON.parse(localStorage.getItem(FONTS)) || []); } catch { return new Set(); }
+}
+function rememberFonts(names) {
+  const all = knownFonts();
+  for (const n of names) all.add(n);
+  try { localStorage.setItem(FONTS, JSON.stringify([...all].slice(-200))); } catch {}
+}
 
 async function loader(signal) {
   const cache = await window.caches?.open('fournal-tex-v1').catch(()=>null);
@@ -155,14 +166,27 @@ export async function compile({files, main, packages, signal, log}) {
     log(`Note: ${name} draws with PostScript, which pdfLaTeX ignores. The PDF will build without those drawings. For trees, tikz-qtree or forest work with pdfLaTeX.`);
   const manifestBytes = await read('file-manifest.json');
   const manifest = JSON.parse(new TextDecoder().decode(manifestBytes));
-  const [script, js, wasm, bundles, maps] = await Promise.all([
+  // Deferred font files by name and by byte range.
+  const fontPaths = new Map(), fontRanges = new Map();
+  for (const [path, e] of Object.entries(manifest)) if (lazy.includes(e.bundle) && /\.(pfb|enc)$/.test(path)) {
+    const name = path.slice(path.lastIndexOf('/')+1);
+    if (!fontPaths.has(name)) fontPaths.set(name, e);
+    fontRanges.set(e.bundle+':'+e.start+':'+e.end, name);
+  }
+  const preload = [...new Set(['cm-super-t1.enc','cm-super-ts1.enc', ...knownFonts()])].filter(n=>fontPaths.has(n));
+  const [script, js, wasm, bundles, maps, fonts] = await Promise.all([
     read('worker.js'), read('wasm/busytex.js'), read('wasm/busytex.wasm'),
     Promise.all([...names].map(async name=>[name, await gunzip(await read(name+'.data.gz'))])),
     names.has('cm-super') ? [] : Promise.all(fontMaps.map(async name=>{
       const entry = manifest['/texlive/texmf-dist/fonts/map/dvips/cm-super/'+name];
       return entry ? [name, new Uint8Array(await read.range(entry.bundle, entry.start, entry.end))] : null;
     })),
+    Promise.all(preload.map(name=>{
+      const e = fontPaths.get(name);
+      return read.range(e.bundle, e.start, e.end).then(b=>[name, new Uint8Array(b)], ()=>null);
+    })),
   ]);
+  const used = new Set();
   const wasmModule = await WebAssembly.compile(wasm);
   signal.throwIfAborted();
   const url = bytes=>URL.createObjectURL(new Blob([bytes], {type:'text/javascript'}));
@@ -213,20 +237,24 @@ export async function compile({files, main, packages, signal, log}) {
           const ctanFiles = new Map();
           for (const [name,body] of files) if (name!==main)
             ctanFiles.set('/project/'+name, new TextEncoder().encode(body));
+          // The map rewrite looks in .../fournal/ first, next to these maps.
           for (const map of maps) if (map) ctanFiles.set('/texlive/texmf-dist/fonts/map/dvips/fournal/'+map[0], map[1]);
+          for (const font of fonts) if (font) ctanFiles.set('/texlive/texmf-dist/fonts/'+(font[0].endsWith('.enc')?'enc/dvips':'type1/public')+'/fournal/'+font[0], font[1]);
           worker.postMessage({type:'compile', id:1, mainFile:'project/'+main, engine,
             source:files.get(main), ctanFiles, bundleData:new Map(bundles), deferredBundleNames:lazy,
             options:{enableLazyFS:true, enableCtan:true, maxRetries:8}}, bundles.map(([,bytes])=>bytes));
         } else if (m.type==='progress') log(m.detail);
         else if (m.type==='file-range-fetch-request') {
           if (!rangeNote) { rangeNote = true; log('Downloading fonts...'); }
+          const name = fontRanges.get(m.bundleName+':'+m.start+':'+m.end);
+          if (name) used.add(name);
           reply(m, read.range(m.bundleName, m.start, m.end), data=>[{bundleName:m.bundleName, start:m.start, end:m.end, data:new Uint8Array(data)}, [data]]);
         } else if (m.type==='bundle-fetch-request')
           reply(m, bundle(m.bundleName), data=>[{bundleName:m.bundleName, bundleData:data}, [data]]);
         else if (m.type==='ctan-fetch-request')
           reply(m, texlive(m), out=>[{packageName:m.packageName, files:out, dependencies:[]}, []]);
         else if (m.type==='compile-response') {
-          if (m.success && m.pdfData) resolve(m);
+          if (m.success && m.pdfData) { rememberFonts(used); resolve(m); }
           else {
             const text = m.log || '';
             reject(Error([explain(text, missing), m.error, text.slice(-3000)].filter(Boolean).join('\n')));
