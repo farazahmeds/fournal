@@ -40,7 +40,7 @@ export function createProjects(app) {
       <label>Project type <select name="kind"><option value="">Scratch</option></select></label>
       <label>Main file <select name="entry"><option value="">Auto (main.tex or current page)</option></select></label>
       <p>Rename pages to filenames like main.tex and notes.tex. Spaces become hyphens. Use \\input{notes} to include notes.tex.</p>
-      <p>Open Tools → Compiler → LaTeX preview or type LATEX. Build downloads TeX on first use (~45 MB). Files stay in your browser during compilation.</p>
+      <p>Open Tools → Compiler → LaTeX preview or type LATEX. Build downloads TeX on first use (~45 MB). Packages and fonts that a document needs download from TeX Live as needed; only package names leave your browser, never your files.</p>
       <footer><button value="cancel">Cancel</button> <button value="save">Save</button></footer>
     </form>`;
     d.querySelector('div').textContent=folder.name;
