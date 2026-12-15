@@ -1059,6 +1059,31 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #bpp .bpdt{display:flex;gap:.8ch}
 #bpp .bpdt input[type=time]{width:9ch;flex:none}
 #bpp .bpq{display:flex;flex-wrap:wrap;gap:.6ch}
+#bpp input.bad,#bdw input.bad{border-color:#e0443e!important}
+/* points: the list's total, a card's points (dim = the board default), the points window */
+#brd .blp{display:inline-flex;align-items:center;gap:.4ch;color:var(--bdim);font-size:.86em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#brd .bbg.bpt.def,#bdw .bbg.def{opacity:.62}
+#bdw .bptb{border-collapse:collapse;width:100%;margin:.5em 0 .2em;font-variant-numeric:tabular-nums}
+#bdw .bptb th{text-align:right;color:#8c8f91;font-weight:normal;font-size:.9em;padding:.3em 1ch;border-bottom:1px solid #4b4f52}
+#bdw .bptb td{text-align:right;padding:.38em 1ch;border-bottom:1px solid rgba(255,255,255,.05);color:#c9cbcd}
+#bdw .bptb th:first-child,#bdw .bptb td:first-child{text-align:left;padding-left:.3ch}
+#bdw .bptb tbody tr{cursor:pointer;outline:none}
+#bdw .bptb tbody tr.on td,#bdw .bptb tbody tr:focus-visible td{background:rgba(104,151,187,.14)}
+#bdw .bptb tfoot td{color:#8c8f91;border-bottom:0;border-top:1px solid #4b4f52}
+#bdw .bptb b{color:#e6e6e6;font-weight:600}
+#bdw .bptn{display:inline-flex;align-items:center;gap:1ch;min-width:0}
+#bdw .bptn>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:28ch}
+#bdw .bav.nob{background:#4b4f52;color:#c9cbcd}
+#bdw .bptc{max-height:min(50vh,24em);overflow:auto}
+#bdw .bptc .blr .blink{text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bdw .bptc .blink.fin{text-decoration:line-through;color:#8c8f91}
+#bdw .bptc .blr .dim{white-space:nowrap;font-size:.9em}
+#bdw .bptk{width:1.1em;display:inline-flex;color:#7fbf8a}
+#bdw .bpf .bav{margin-right:.2ch}
+#bdw .bxpw{display:flex;flex-direction:column;gap:.5em;margin:.3em 0 .2em 3.2ch}
+#bdw .bxpw[hidden]{display:none}
+#bdw .bxer{color:#ff9c94;min-height:1em}
+@media (hover:hover){#bdw .bptb tbody tr:hover td{background:rgba(255,255,255,.05)}}
 #bpp .bpf{margin:.4em 0 0}
 @media (hover:hover){#bpp .bplr:hover{background:rgba(255,255,255,.05)}}
 /* home: Boards above the time capsule */
@@ -2634,6 +2659,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [60,'board points, and boards in a file', ['Board menu > Points turns points on for a board: every card counts the same default','(1 to start, change it there), any card can have its own number, lists show their','total, and the Points window shows each person\'s finished and open points, or one','person\'s cards. Board menu > Export board saves the whole board in a .fboard file','(plain, or encrypted with a password); import a board on home, or drop the file there,','and a new board starts from exactly that point. BOARD EXPORT, BOARD IMPORT.'], '2026-12-15'],
  [59,'rename a card on its tile', ['Double-click a card on a board to change its title right there on the tile. Enter','or clicking away keeps it, Esc puts it back. F2 on a card, or Rename in its','right-click menu, does the same.'], '2026-12-15'],
  [58,'drop files on a page', ['Drag files onto a day or a scratch page and they go in where you drop them, in','the order of their names. Pictures are made small, text and code files come in as','text (code as a code block), and a PDF is read here on your device: its words as','paragraphs, its pictures made small, each where it sat. Dropped on the home screen,','the files open a new scratch page.'], '2026-12-15'],
  [57,'accents and special characters', ['Hold a letter (a, e, i, o, u, c, n, s, z...) and its accents open at the cursor, like','on a Mac: press 1-9 or click one (ä é ñ ç ß ł...). Hold ? or ! for ¿ ¡. Insert >','Special characters (/symbols) has letters of other languages, punctuation, money,','maths, arrows, Greek and Cyrillic, with search: try euro, arrow or umlaut.'], '2026-12-15'],
@@ -5130,6 +5156,9 @@ const Drop=(()=>{
     if (busy) return status('STILL PUTTING IN THE LAST FILES, ONE MOMENT');
     files=[...files].filter(f=>f && (f.size || f.type)).sort(byName);
     if (!files.length) return status('NOTHING TO PUT IN (FOLDERS CANNOT BE DROPPED, ONLY FILES)');
+    /* a board file (Export board) dropped on home becomes a board again */
+    const isBoard=f=>new RegExp('\\.'+Boards.FBOARD+'$','i').test(f.name||'');
+    if (onHome() && files.some(isBoard)) { for (const f of files.filter(isBoard)) await Boards.importFile(f); files=files.filter(f=>!isBoard(f)); if (!files.length) return; }
     let extra=[]; if (files.length>MAX_FILES) { extra=['Only the first '+MAX_FILES+' files were put in.']; files=files.slice(0, MAX_FILES); }
     busy=true; const tally={pics:0, pdf:0, files:0, words:0, err:extra};
     try {
@@ -8528,6 +8557,8 @@ const HELP=['FOURNAL HELP','',
  '                   Done), with people, due dates, reminders, priority flags,',
  '                   labels, checklists and comments. BOARD NEW Launch makes one;',
  '                   BOARD Launch opens it. Invite people from the board.',
+ '                   BOARD EXPORT saves the open board in a file; BOARD IMPORT',
+ '                   makes a new board from one. Points: in the board menu.',
  '  FUTUREME         A letter to future me: subject, words, pictures, the day',
  '                   it arrives, seen or a surprise. FUTUREME 1Y Dear me... sends',
  '                   one at once (also 5 min, 2 hours, next week, 2027-03-01 9am, surprise)',
@@ -9660,6 +9691,7 @@ const Menu=(()=>{
       {t:'Inbox', k:'INBOX', act:()=>{ leave(); Inbox.open(); }},
       {t:'Boards', k:'BOARDS', act:()=>{ leave(); Boards.cmd(''); }},
       {t:'New board', act:()=>{ leave(); Boards.newBoard(); }},
+      {t:'Import a board', act:()=>{ leave(); Boards.importPick(); }},
       {t:'Write to future me', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
       {t:'Open', k:'DIR', act:cmd('DIR')},
       {t:'Today', act:cmd('TODAY')},
@@ -10496,7 +10528,7 @@ const Home=(()=>{
     const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
     const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b);
     const p=e.target.closest('[data-k]'); if (p) return page(p.dataset.k);
-    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : tile(n.dataset.a);
+    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='BI' ? Boards.importPick() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : tile(n.dataset.a);
   });
   /* keys: 1 2 pick a tile, arrows move, ESC or any letter goes to the command line */
   const focusables=()=>[...el.querySelectorAll('.htile,.hr')].filter(x=>x.offsetParent);
@@ -11250,6 +11282,7 @@ const Boards=(()=>{
     file:'<svg viewBox="0 0 24 24"><path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M14 3.5V8h4.5"/></svg>',
     reply:'<svg viewBox="0 0 24 24"><path d="M10 6.5L4.5 12l5.5 5.5"/><path d="M4.5 12h9a6 6 0 0 1 6 6v1"/></svg>',
     down:'<svg viewBox="0 0 24 24"><path d="M12 4v11.5M7 11l5 5 5-5M5 20h14"/></svg>',
+    up:'<svg viewBox="0 0 24 24"><path d="M12 16.5V5M7 9.5l5-5 5 5M5 20h14"/></svg>',
     pic:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17.5l5-4.5 3.5 3 3-2.5 4.5 4"/></svg>',
     eye:'<svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
   };
@@ -11340,7 +11373,17 @@ const Boards=(()=>{
   const comments=c=>[...B.items.entries()].filter(([k,v])=>k[0]==='m' && v && v.c===c).map(([k,v])=>({...v, id:k})).sort((a,b)=>a.at-b.at);
   const labels=()=>(meta().labels||[]);
   const doneList=()=>lists().find(l=>l.done);
-  const person=u=>B && B.people.get(u) || null;
+  /* someone not on this board (any more): how they looked when the board was exported (meta.ppl) */
+  const person=u=>B && (B.people.get(u) || (meta().ppl||{})[u]) || null;
+  /* ---- points: off until the board turns them on (meta.pon). Every card then counts the board's
+     default (meta.pdef, 1) unless it has its own number (c.pts). Shared cards split their points
+     between the people on them (meta.psplit false: each gets them all). ---- */
+  const ptsOn=()=>!!(B && meta().pon);
+  const numPts=v=>{ const t=String(v==null?'':v).trim().replace(',','.'); if (!/^\d{0,6}(\.\d{0,3})?$/.test(t) || !/\d/.test(t)) return null; return +t; };
+  const ptsDef=()=>{ const n=numPts(meta().pdef); return n==null ? 1 : n; };
+  const ptsOwn=c=>numPts(c.pts)!=null;
+  const ptsOf=c=>ptsOwn(c) ? numPts(c.pts) : ptsDef();
+  const pfmt=n=>String(Math.round(n*100)/100);
   const pName=u=>{ const p=person(u); return u===me() ? (p && p.n || myName() || 'You') : p ? p.n || 'Someone' : 'Someone'; };
   const pColor=u=>{ const p=person(u); return p && okCol(p.c) || authorColor(p && p.b || 'x'+u); };
   const initials=n=>{ const w=String(n||'?').trim().split(/[\s@._-]+/).filter(Boolean); return ((w[0]||'?')[0]+(w.length>1 ? w[1][0] : '')).toUpperCase(); };
@@ -11678,6 +11721,7 @@ const Boards=(()=>{
       +'<span class="bsp"></span>'
       +'<span class="bfaces" data-a="invite" role="button" tabindex="0"></span>'
       +'<button class="bbt'+(i.n>1?' on':'')+'" data-a="invite">'+SV.ppl+'<span>'+(i.own ? 'Invite' : 'People')+'</span></button>'
+      +(ptsOn() ? '<button class="bbt" data-a="points" title="Points: everyone’s, or one person’s">'+SV.pts+'<span>Points</span></button>' : '')
       +'<button class="bbt'+(nf||fOpen?' on':'')+'" data-a="filter" title="Filter cards (F)">'+SV.filt+'<span>Filter'+(nf?' '+nf:'')+'</span></button>'
       +'<span class="bviews" role="tablist">'+[['board','Board'],['table','Table'],['cal','Calendar']].map(([v,t])=>'<button role="tab" data-v="'+v+'" class="'+(view===v?'on':'')+'" aria-selected="'+(view===v)+'">'+t+'</button>').join('')+'</span>'
       +'<button class="bbt bic" data-a="bmenu" title="Board menu" aria-label="Board menu">'+SV.dots+'</button>'
@@ -11691,7 +11735,7 @@ const Boards=(()=>{
     const du=[['over','Overdue'],['today','Due today'],['week','Due this week'],['none','No date'],['done','Finished']].map(([v,t])=>chip('due', v, F.due===v, t)).join('');
     const pr=[4,3,2,1,0].map(p=>chip('pr', p, F.pr.has(p), (p?'<span class="bfl" style="color:'+PRIO[p][1]+'">'+SV.flag+'</span>':'')+PRIO[p][0])).join('');
     const n=cards().filter(match).length, all=cards().length;
-    return '<div class="bfb"><div class="bfr"><input id="bfq" type="search" placeholder="Search cards" value="'+E(F.q)+'" autocomplete="off" spellcheck="false"><span class="bfn">'+(fCount() ? n+' of '+plural(all,'card') : plural(all,'card'))+'</span>'+(fCount()?'<button class="bbt" data-a="fclear">Clear</button>':'')+'<button class="bbt bic" data-a="filter" aria-label="Close filters">'+SV.x+'</button></div>'
+    return '<div class="bfb"><div class="bfr"><input id="bfq" type="search" placeholder="Search cards" value="'+E(F.q)+'" autocomplete="off" spellcheck="false"><span class="bfn">'+(fCount() ? n+' of '+plural(all,'card') : plural(all,'card'))+(ptsOn() ? ' · '+pfmt(cards().filter(match).reduce((x,c)=>x+ptsOf(c),0))+' points' : '')+'</span>'+(fCount()?'<button class="bbt" data-a="fclear">Clear</button>':'')+'<button class="bbt bic" data-a="filter" aria-label="Close filters">'+SV.x+'</button></div>'
       +'<div class="bfg"><span class="bfh">Labels</span>'+lb+'</div><div class="bfg"><span class="bfh">People</span>'+mb+'</div><div class="bfg"><span class="bfh">Due</span>'+du+'</div><div class="bfg"><span class="bfh">Priority</span>'+pr+'</div></div>';
   }
   /* the small buttons at the bottom right of every card: priority, messages, people */
@@ -11713,7 +11757,8 @@ const Boards=(()=>{
     if (nc) o.push('<span class="bbg" title="'+plural(nc,'message')+'">'+SV.talk+'<span>'+nc+'</span></span>');
     const na=atts(c.id).length; if (na) o.push('<span class="bbg" title="'+plural(na,'attachment')+'">'+SV.clip+'<span>'+na+'</span></span>');
     if (ck.length) o.push('<span class="bbg'+(cd===ck.length?' all':'')+'" title="Checklist">'+SV.check+'<span>'+cd+'/'+ck.length+'</span></span>');
-    if (c.pts) o.push('<span class="bbg" title="Points">'+SV.pts+'<span>'+E(c.pts)+'</span></span>');
+    if (ptsOn()) { const own=ptsOwn(c); o.push('<span class="bbg bpt'+(own?'':' def')+'" title="'+(own?'Points':'Points: the board default')+'">'+SV.pts+'<span>'+pfmt(ptsOf(c))+'</span></span>'); }
+    else if (c.pts) o.push('<span class="bbg" title="Points">'+SV.pts+'<span>'+E(c.pts)+'</span></span>');
     return o.join('');
   }
   function tile(c){
@@ -11734,6 +11779,7 @@ const Boards=(()=>{
       return '<section class="bl'+(l.done?' isdone':'')+'" data-l="'+E(l.id)+'" style="'+(l.color?'--lc:'+E(l.color):'')+'">'
         +'<div class="blh"><span class="bln" data-a="lrename">'+E(l.name||'List')+'</span>'+(l.done?'<span class="bld" title="The Done list: cards here count as finished">'+SV.tick+'</span>':'')
         +'<span class="blc'+(over?' over':'')+'" title="'+(l.wip?'Work-in-progress limit '+l.wip:'Cards')+'">'+(fCount()&&vis.length!==cs.length ? vis.length+'/'+cs.length : cs.length+(l.wip?' / '+l.wip:''))+'</span>'
+        +(ptsOn() ? '<span class="blp" title="Points in this list'+(fCount()?' (cards the filter shows)':'')+'">'+SV.pts+pfmt(vis.reduce((n,c)=>n+ptsOf(c),0))+'</span>' : '')
         +'<button class="bbt bic" data-a="lmenu" aria-label="List menu">'+SV.dots+'</button></div>'
         +'<div class="bcs">'+vis.map(tile).join('')+'</div>'
         +(can() ? '<button class="badd" data-a="addc">'+SV.plus+'<span>Add a card</span></button>' : '')+'<i class="blr" title="Drag to make lists wider or narrower; double-click for the default"></i></section>';
@@ -11745,12 +11791,12 @@ const Boards=(()=>{
   }
   function tableHtml(){
     const Ls=lists(), lname=id=>(Ls.find(l=>l.id===id)||{}).name||'', cs=cards().filter(c=>Ls.some(l=>l.id===c.list)).filter(match);
-    const key={title:c=>(c.title||'').toLowerCase(), list:c=>Ls.findIndex(l=>l.id===c.list)*1e6+(c.pos||0), prio:c=>-(c.prio||0), due:c=>c.due||9e15, mem:c=>(c.mem||[]).map(pName).join(','), check:c=>{ const a=(c.checks||[]).flatMap(x=>x.items||[]); return a.length ? a.filter(x=>x.d).length/a.length : -1; }, pts:c=>-(+c.pts||0)};
-    const k=sort.k||'list'; cs.sort((a,b)=>{ const x=key[k](a), y=key[k](b); return (x<y?-1:x>y?1:0)*sort.d; });
+    const key={title:c=>(c.title||'').toLowerCase(), list:c=>Ls.findIndex(l=>l.id===c.list)*1e6+(c.pos||0), prio:c=>-(c.prio||0), due:c=>c.due||9e15, mem:c=>(c.mem||[]).map(pName).join(','), check:c=>{ const a=(c.checks||[]).flatMap(x=>x.items||[]); return a.length ? a.filter(x=>x.d).length/a.length : -1; }, pts:c=>ptsOn() ? -ptsOf(c) : -(+c.pts||0)};
+    const tPts=ptsOn() || cs.some(c=>c.pts), k=sort.k && (sort.k!=='pts' || tPts) ? sort.k : 'list'; cs.sort((a,b)=>{ const x=key[k](a), y=key[k](b); return (x<y?-1:x>y?1:0)*sort.d; });
     const th=(k2,t)=>'<th data-sort="'+k2+'" class="'+(k===k2?'on':'')+'">'+t+(k===k2?(sort.d>0?' ↑':' ↓'):'')+'</th>';
-    return '<div class="btw"><table class="btb"><thead><tr>'+th('title','Card')+th('list','List')+'<th>Labels</th>'+th('mem','People')+th('prio','Priority')+th('due','Due')+th('check','Checklist')+th('pts','Points')+'</tr></thead><tbody>'
+    return '<div class="btw"><table class="btb"><thead><tr>'+th('title','Card')+th('list','List')+'<th>Labels</th>'+th('mem','People')+th('prio','Priority')+th('due','Due')+th('check','Checklist')+(tPts?th('pts','Points'):'')+'</tr></thead><tbody>'
       +cs.map(c=>{ const a=(c.checks||[]).flatMap(x=>x.items||[]), lb=(c.labels||[]).map(i=>labels().find(l=>l.id===i)).filter(Boolean);
-        return '<tr data-c="'+E(c.id)+'" tabindex="0" class="'+(c.done?'fin':'')+'"><td class="tt">'+E(c.title||'(no title)')+'</td><td>'+E(lname(c.list))+'</td><td>'+lb.map(l=>'<span class="btl" style="background:'+E(l.c)+'">'+E(l.n)+'</span>').join('')+'</td><td>'+(c.mem||[]).map(u=>av(u,'sm')).join('')+'</td><td>'+(c.prio?'<span class="bbg pr" style="--pc:'+PRIO[c.prio][1]+'">'+SV.flag+'<span>'+PRIO[c.prio][0]+'</span></span>':'')+'</td><td>'+(c.due?'<span class="bbg due '+dueKind(c)+'">'+E(dueText(c.due))+'</span>':'')+'</td><td>'+(a.length?a.filter(x=>x.d).length+'/'+a.length:'')+'</td><td>'+E(c.pts||'')+'</td></tr>'; }).join('')
+        return '<tr data-c="'+E(c.id)+'" tabindex="0" class="'+(c.done?'fin':'')+'"><td class="tt">'+E(c.title||'(no title)')+'</td><td>'+E(lname(c.list))+'</td><td>'+lb.map(l=>'<span class="btl" style="background:'+E(l.c)+'">'+E(l.n)+'</span>').join('')+'</td><td>'+(c.mem||[]).map(u=>av(u,'sm')).join('')+'</td><td>'+(c.prio?'<span class="bbg pr" style="--pc:'+PRIO[c.prio][1]+'">'+SV.flag+'<span>'+PRIO[c.prio][0]+'</span></span>':'')+'</td><td>'+(c.due?'<span class="bbg due '+dueKind(c)+'">'+E(dueText(c.due))+'</span>':'')+'</td><td>'+(a.length?a.filter(x=>x.d).length+'/'+a.length:'')+'</td>'+(tPts?'<td class="'+(ptsOn()&&!ptsOwn(c)?'dim':'')+'">'+E(ptsOn() ? pfmt(ptsOf(c)) : c.pts||'')+'</td>':'')+'</tr>'; }).join('')
       +'</tbody></table>'+(cs.length?'':'<div class="bempty">No cards'+(fCount()?' match the filter':' yet')+'.</div>')+'</div>';
   }
   function calHtml(){
@@ -11845,7 +11891,8 @@ const Boards=(()=>{
       lb.length || !ro ? field('Labels', lb.map(x=>'<span class="btl" style="background:'+E(x.c)+'">'+E(x.n||' ')+'</span>').join('')+(ro?'':'<span class="bfadd" title="Labels">'+SV.plus+'</span>'), 'plab') : '',
       field('Priority', c.prio ? '<span class="bbg pr big" style="--pc:'+PRIO[c.prio][1]+'">'+SV.flag+'<span>'+PRIO[c.prio][0]+'</span></span>' : '<span class="dim">None</span>', 'pprio'),
       field('Due', c.due ? '<label class="bdone" title="Finished"><input type="checkbox" data-a="done" '+(c.done?'checked':'')+(ro?' disabled':'')+'></label><span class="bbg due big '+dueKind(c)+'">'+E((c.start?dShort(c.start)+' – ':'')+dLong(c.due)+(hasTime(c.due)?' '+hm(c.due):''))+(c.done?' · finished':dueKind(c)==='over'?' · overdue':'')+'</span>'+(c.rem>=0?'<span class="dim" title="Reminder">'+SV.mail+'</span>':'') : '<span class="dim">'+(ro?'None':'Set a date')+'</span>', 'pdate'),
-      c.pts || !ro ? field('Points', c.pts ? '<span class="bbg big">'+SV.pts+'<span>'+E(c.pts)+'</span></span>' : '<span class="dim">—</span>', 'ppts') : '',
+      ptsOn() ? field('Points', '<span class="bbg big">'+SV.pts+'<span>'+pfmt(ptsOf(c))+'</span></span>'+(ptsOwn(c)?'':'<span class="dim">board default</span>'), 'ppts')
+        : c.pts ? field('Points', '<span class="bbg big">'+SV.pts+'<span>'+E(c.pts)+'</span></span>', 'ppts') : '',
     ].join('');
     const checks=chk.map(x=>{ const it=x.items||[], d=it.filter(i=>i.d).length, pc=it.length ? Math.round(d*100/it.length) : 0;
       return '<div class="bck" data-k="'+E(x.id)+'"><div class="bsh">'+SV.check+'<b data-a="ckren">'+E(x.name||'Checklist')+'</b><span class="bsp"></span>'+(d&&!ro?'<button class="bbt" data-a="ckhide">'+(x.hide?'Show checked':'Hide checked')+'</button>':'')+(ro?'':'<button class="bbt" data-a="ckdel">Delete</button>')+'</div>'
@@ -11921,7 +11968,9 @@ const Boards=(()=>{
         +'<div class="dim bpn">Reminders land in your inbox'+(B.info.cloud?', and by email when email is turned on for Fournal (board menu > Email me).':'.')+' They go to the people on the card, or to you when nobody is.</div>'
         +'<div class="bafb"><button class="bbt pri" data-pa="dsave">Save</button>'+(c.due||c.start?'<button class="bbt" data-pa="dclear">Remove</button>':'')+'</div>', 'pdate');
     } else if (kind==='ppts') {
-      popAt(anchor, 'Points', '<div class="dim bpn">How big is it? Story points, hours, anything you count in.</div><div class="bpq">'+['1','2','3','5','8','13','21'].map(p=>'<button class="bfc'+(c.pts===p?' on':'')+'" data-pa="pts" data-v="'+p+'">'+p+'</button>').join('')+'</div><input id="bppts" placeholder="or type: 0.5, XL, 4h" maxlength="8" value="'+E(c.pts||'')+'"><div class="bafb"><button class="bbt pri" data-pa="ptsok">Save</button>'+(c.pts?'<button class="bbt" data-pa="pts" data-v="">Remove</button>':'')+'</div>', 'ppts');
+      if (ptsOn()) { const d=ptsDef(), own=ptsOwn(c);
+        popAt(anchor, 'Points', '<div class="dim bpn">Every card on this board counts '+plural(+pfmt(d),'point')+' (the default). Give this one its own number:</div><div class="bpq">'+[0,0.5,1,2,3,5,8,13].map(p=>'<button class="bfc'+(own&&ptsOf(c)===p?' on':'')+'" data-pa="pts" data-v="'+p+'">'+pfmt(p)+'</button>').join('')+'</div><input id="bppts" inputmode="decimal" placeholder="or type a number: 4, 2.5" maxlength="10" value="'+E(own?pfmt(ptsOf(c)):'')+'"><div class="bafb"><button class="bbt pri" data-pa="ptsok">Save</button>'+(own?'<button class="bbt" data-pa="pts" data-v="">Use the default ('+pfmt(d)+')</button>':'')+'</div>', 'ppts');
+      } else popAt(anchor, 'Points', '<div class="dim bpn">Points are off on this board. Turned on, every card counts the same default (1 to start; you can change it, and any card), and Points shows what each person has finished and has open.</div>'+(c.pts?'<div class="dim bpn">This card has '+E(c.pts)+' from before.</div>':'')+'<div class="bafb">'+(can()?'<button class="bbt pri" data-pa="pon">Turn points on</button>':'')+(c.pts&&can()?'<button class="bbt" data-pa="pts" data-v="">Remove '+E(c.pts)+'</button>':'')+'</div>', 'ppts');
     } else if (kind==='pcover') {
       popAt(anchor, 'Cover colour', '<div class="bsws">'+[...PAL.map(p=>p[1]), ...LCOL].map(col=>'<button class="bswb'+(c.cover===col?' on':'')+'" data-pa="cov" data-v="'+col+'" style="background:'+col+'" aria-label="'+col+'"></button>').join('')+'</div>'+(c.cover?'<button class="bbt" data-pa="cov" data-v="">Remove cover</button>':''), 'pcover');
     } else if (kind==='pcheck') {
@@ -12031,7 +12080,7 @@ const Boards=(()=>{
     let h='<div class="hbrd"><button class="hr hcapl" data-a="B"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span><span class="wd">tasks, alone or together</span></button>';
     if (bs.length) h+='<div class="hf'+(isOpen?' open':'')+'"><button class="hr" data-f="BRD" aria-expanded="'+isOpen+'"><span class="ch">'+chev+'</span><span class="fo">'+SV.brd+'</span><span class="nm">My boards</span><span class="ct">'+bs.length+'</span></button><div class="hk">'
       +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'"><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'<span class="wd">'+(b.n>1?'shared · '+b.n:b.cloud||localMode?'':'this device')+'</span></button>'; }).join('')
-      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button></div></div>';
+      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button><button class="hr add" data-a="BI"><span class="pg">'+SV.up+'</span><span class="nm">import a board</span></button></div></div>';
     return h+'</div>';
   }
   /* ---- new board window ---- */
@@ -12044,7 +12093,7 @@ const Boards=(()=>{
       +'<label class="bpf">Start with</label><div class="bnt">'+TPL.map(([k,t,d])=>'<button class="bnto'+(st.tpl===k?' on':'')+'" data-tpl="'+k+'"><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div>'
       +'<label class="bpf">Colour</label><div class="bsws">'+PAL.map(([n,c])=>'<button class="bswb'+(st.color===c?' on':'')+'" data-col="'+c+'" style="background:'+c+'" title="'+n+'" aria-label="'+n+'"></button>').join('')+'</div>'
       +(cloud()||!uid ? '' : '<div class="dim bpn">This board stays on this device'+(localMode?' (an offline journal).':' until the boards tables are set up; then it goes up to your account.')+'</div>')
-      +'</div><div class="bcf"><span class="bsp"></span><button class="bbt" data-a="nclose">Cancel</button><button class="bbt pri" data-a="nmake">Make board</button></div>';
+      +'</div><div class="bcf"><button class="bbt" data-a="bimp" title="Start from a board file made with Export board">'+SV.up+'<span>Import a file</span></button><span class="bsp"></span><button class="bbt" data-a="nclose">Cancel</button><button class="bbt pri" data-a="nmake">Make board</button></div>';
       W.className='small'; const i=$('bnname'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
     W._nb=st; W._nbp=paint2; paint2();
   }
@@ -12185,7 +12234,129 @@ const Boards=(()=>{
     const a=await activity(B); const w=W.querySelector('.bacts'); if (!w) return;
     w.innerHTML=a.length ? a.map(x=>'<div class="bax">'+av(x.u,'sm')+'<span>'+(x.c && B.items.has(x.c) ? '<button class="blink" data-act-c="'+E(x.c)+'">'+E(evLine(x))+'</button>' : E(evLine(x)))+'</span><span class="dim">'+E(ago(x.at))+'</span></div>').join('') : '<div class="dim">Nothing yet.</div>';
   }
-  function closeSheet(){ O.hidden=true; W.innerHTML=''; W.className=''; W._nb=null; if (on) el.focus({preventScroll:true}); else if (Home.on) $('home').focus({preventScroll:true}); else ta.focus(); }
+  /* ---- points by person: the whole board, or one person's cards ---- */
+  let PU='';   /* the person the points window shows ('' = everyone, '-' = cards nobody is on) */
+  function ptsSheet(u){
+    if (!B) return; if (u!==undefined) PU=u; O.hidden=false; card=null; W.className='small'; W._pts=1;
+    const m=meta(), on=!!m.pon, ed2=can(), split=m.psplit!==false, Ls=lists();
+    const cs=cards().filter(c=>Ls.some(l=>l.id===c.list)), T=new Map();
+    const row=u=>{ if (!T.has(u)) T.set(u, {d:0, o:0, cs:[]}); return T.get(u); };
+    for (const c of cs) { const p=ptsOf(c), who=(c.mem&&c.mem.length) ? c.mem : ['-'], each=split ? p/who.length : p;
+      for (const u of who) { const t=row(u); t[c.done?'d':'o']+=each; t.cs.push([c, each]); } }
+    const order=[...B.people.entries()].filter(([,p])=>p.state!=='out').map(([x])=>x);
+    for (const x of T.keys()) if (x!=='-' && !order.includes(x)) order.push(x);
+    if (T.has('-')) order.push('-');
+    if (PU && !order.includes(PU)) PU='';
+    const nm=x=>x==='-' ? 'Nobody on it' : pName(x)+(x===me()?' (you)':''), face=x=>x==='-' ? '<span class="bav sm nob">–</span>' : av(x,'sm');
+    const sum=k=>order.reduce((n,x)=>n+((T.get(x)||{})[k]||0), 0);
+    const tbl=on ? '<table class="bptb"><thead><tr><th>Person</th><th>Finished</th><th>Open</th><th>Total</th></tr></thead><tbody>'
+        +order.map(x=>{ const t=T.get(x)||{d:0,o:0,cs:[]}; return '<tr data-pu2="'+E(x)+'" tabindex="0" class="'+(PU===x?'on':'')+'"><td><span class="bptn">'+face(x)+'<span>'+E(nm(x))+'</span></span></td><td>'+pfmt(t.d)+'</td><td>'+pfmt(t.o)+'</td><td><b>'+pfmt(t.d+t.o)+'</b></td></tr>'; }).join('')
+        +'</tbody>'+(split||order.length<2 ? '<tfoot><tr><td>Whole board</td><td>'+pfmt(sum('d'))+'</td><td>'+pfmt(sum('o'))+'</td><td><b>'+pfmt(sum('d')+sum('o'))+'</b></td></tr></tfoot>' : '')+'</table>' : '';
+    let one='';
+    if (on && PU) { const t=T.get(PU)||{d:0,o:0,cs:[]}, xs=t.cs.slice().sort((a,b)=>(a[0].done?1:0)-(b[0].done?1:0) || b[1]-a[1]);
+      one='<label class="bpf">'+face(PU)+E(nm(PU))+': '+plural(xs.length,'card')+'<span class="bsp"></span><button class="blink" data-a="ptall">Show everyone</button></label><div class="bptc">'
+        +(xs.length ? xs.map(([c,n])=>'<div class="blr"><span class="bptk">'+(c.done?SV.tick:'')+'</span><button class="blink'+(c.done?' fin':'')+'" data-act-c="'+E(c.id)+'">'+E(c.title||'(no title)')+'</button><span class="bsp"></span><span class="dim">'+E((Ls.find(l=>l.id===c.list)||{}).name||'')+'</span><span class="bbg'+(ptsOwn(c)?'':' def')+'">'+SV.pts+'<span>'+pfmt(n)+'</span></span></div>').join('') : '<div class="dim">No cards.</div>')+'</div>'; }
+    W.innerHTML='<div class="bcwh"><span class="ci">'+SV.pts+'</span><div class="bcwt"><b class="bttl">Points</b><div class="dim">'+E(m.name||'')+'</div></div><span class="cx" data-a="nclose" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="bnb">'
+      +(ed2 ? '<label class="bmo"><input type="checkbox" id="bpon" '+(on?'checked':'')+'><span><b>Points on cards</b><small>Every card counts the default below unless it has its own number (open a card, then Points).</small></span></label>' : on ? '' : '<p>Points are off on this board. Its owner or an editor can turn them on.</p>')
+      +(on ? (ed2 ? '<div class="bir"><span>Default points for every card</span><input id="bpdef" inputmode="decimal" maxlength="8" value="'+E(pfmt(ptsDef()))+'" style="width:8ch"></div>'
+            +'<div class="bir"><span>A card with more than one person on it</span><select id="bpsplit"><option value="1" '+(split?'selected':'')+'>splits its points between them</option><option value="0" '+(split?'':'selected')+'>gives each of them all its points</option></select></div>' : '<div class="dim bpn">Every card counts '+plural(+pfmt(ptsDef()),'point')+' unless it has its own. '+(split?'Shared cards split their points.':'Shared cards give everyone on them all their points.')+'</div>')
+          +'<div class="bir"><span>Show</span><select id="bpsel"><option value="">Everyone</option>'+order.map(x=>'<option value="'+E(x)+'" '+(PU===x?'selected':'')+'>'+E(nm(x))+'</option>').join('')+'</select></div>'
+          +(PU ? one : '<label class="bpf">Finished = cards marked finished or in the Done list. Archived cards do not count.</label>'+tbl) : '')
+      +'</div><div class="bcf"><span class="bsp"></span><button class="bbt pri" data-a="nclose">Done</button></div>';
+  }
+  async function ptsSet(f){ if (!can()) return; await edit('meta', f); ptsSheet(); }
+  /* ---- a board in a file (.fboard), and back ----
+     Export: every list, card, label, checklist, message, attachment (bytes unsealed) and setting as they
+     are now, with how the people on it look (names, colours, letters), as plain JSON or sealed with a
+     password of its own (sealFile, like FOURNAL_OUT). Import makes a NEW board (new id, new key, yours)
+     holding exactly that, so it starts from the point the file was made. People from the file who are
+     not on the new board keep their names on cards (meta.ppl). */
+  const FBOARD='fboard', FB_MAX=300e6;
+  async function boardObj(){
+    const bd=B, items={}, files={}, ppl={}; let lost=0;
+    for (const [k,v] of bd.items) items[k]=v;
+    for (const [k,v] of Object.entries(items)) if (k[0]==='a' && v.parts) {
+      const id=k.slice(1); let ok=true;
+      for (let i=0;i<v.parts;i++) { const fid='f'+id+'-'+i, r=bd.c.items[fid]; let u=null; try { u=r && r.b && !r.d ? await unsealRaw(bd.info, fid, r.b) : null; } catch(e){} if (!u) { ok=false; break; } files[fid]=b64(u); }
+      if (!ok) { lost++; delete items[k]; for (let i=0;i<v.parts;i++) delete files['f'+id+'-'+i]; for (const c of Object.values(items)) if (c && c.cimg===k) delete c.cimg; }
+    }
+    for (const [u,p] of Object.entries(meta().ppl||{})) ppl[u]=p;
+    for (const [u,p] of bd.people) ppl[u]={n:String(p.n||'').slice(0,60), c:okCol(p.c)||undefined, i:okIni(p.i)||undefined, b:p.b||undefined};
+    return {o:{fournal:1, type:'board', v:1, name:meta().name||bd.info.name||'', exported:new Date().toISOString(), view, items:JSON.parse(JSON.stringify(items)), files, people:ppl, ev:(bd.c.ev||[]).slice(-300)}, lost};
+  }
+  function exportSheet(){
+    if (!B) return; O.hidden=false; card=null; W.className='small';
+    const opt=(v,t,sm,on2)=>'<label class="bmo"><input type="radio" name="bxk" value="'+v+'" '+(on2?'checked':'')+'><span><b>'+t+'</b><small>'+sm+'</small></span></label>';
+    W.innerHTML='<div class="bcwh"><span class="ci">'+SV.down+'</span><div class="bcwt"><b class="bttl">Export board</b><div class="dim">'+E(meta().name||'')+'</div></div><span class="cx" data-a="nclose" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="bnb">'
+      +'<p>One file with this whole board as it is now: lists, cards, labels, points, checklists, messages and attachments. Import it later (home, Boards, import a board) and a new board starts from exactly this point.</p>'
+      +opt('plain', 'Plain file (.'+FBOARD+')', 'Anyone who gets the file can read it.', true)
+      +opt('enc', 'Encrypted with a password', 'A password for this file alone, typed twice. Without it nobody can open the file, and there is no reset.', false)
+      +'<div class="bxpw" hidden><input type="password" id="bxp1" placeholder="Password, 8 characters or more" autocomplete="new-password"><input type="password" id="bxp2" placeholder="The same password again" autocomplete="new-password"><div class="dim bpn bxer"></div></div>'
+      +'</div><div class="bcf"><span class="bsp"></span><button class="bbt" data-a="nclose">Cancel</button><button class="bbt pri" data-a="bxgo">'+SV.down+'<span>Download</span></button></div>';
+    W.focus({preventScroll:true});
+  }
+  async function exportGo(){
+    const enc2=(W.querySelector('input[name="bxk"]:checked')||{}).value==='enc', er=W.querySelector('.bxer'), say=t=>{ if (er) er.textContent=t; };
+    let pw='';
+    if (enc2) { pw=($('bxp1')||{}).value||''; const p2=($('bxp2')||{}).value||'';
+      if (pw.length<8) { say('Use at least 8 characters.'); return $('bxp1').focus(); }
+      if (pw!==p2) { say('The two passwords are different.'); return $('bxp2').focus(); } }
+    const go=W.querySelector('[data-a="bxgo"]'); if (go) { go.disabled=true; go.lastChild.textContent=enc2 ? 'Encrypting' : 'Packing'; }
+    try {
+      const {o, lost}=await boardObj(), name=(fileSlug(o.name)||'board')+'.'+FBOARD;
+      saveFile(name, enc2 ? await sealFile(o, pw, 'board') : new Blob([JSON.stringify(o)], {type:'application/json'}));
+      closeSheet(); status('SAVED '+name.toUpperCase());
+      toast('Saved '+name+(enc2?', encrypted with its password':'')+'. Import it from home (Boards, import a board) to start a board from this point.'+(lost?' '+plural(lost,'attachment')+' had not fully arrived on this device and were left out.':''), 9);
+    } catch(e){ say('Could not make the file: '+(e && e.message || e)); if (go) { go.disabled=false; go.lastChild.textContent='Download'; } }
+  }
+  async function importPick(){ if (!DEK) return; const f=await pickFile('.'+FBOARD+',application/json'); if (f) return importFile(f); }
+  async function importFile(f){
+    if (!DEK || !f) return;
+    if (f.size>FB_MAX) return toast('That file is too big to be a board (over 300 MB).', 7);
+    let j=null; try { j=JSON.parse(await f.text()); } catch(e){}
+    if (!j || typeof j!=='object' || !j.fournal || j.type!=='board') return toast('That is not a Fournal board file (.'+FBOARD+'). Board menu, Export board makes one.', 8);
+    if (j.enc) { const {err}=fileCheck(j); if (err) return toast(err, 8); return pwSheet(j, f.name); }
+    if (j.fournal>1) return toast('This board file was made by a newer Fournal. Reload Fournal and try again.', 8);
+    return restore(j);
+  }
+  function pwSheet(j, fname, msg){
+    O.hidden=false; card=null; W.className='small'; W._bi=j;
+    W.innerHTML='<div class="bcwh"><span class="ci">'+SV.lock+'</span><div class="bcwt"><b class="bttl">Open board file</b><div class="dim">'+E(fname||'')+'</div></div><span class="cx" data-a="nclose" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="bnb">'
+      +'<p>This board file is encrypted. Type the password it was saved with.</p><input type="password" id="bip" autocomplete="current-password" style="width:100%"><div class="dim bpn bxer">'+E(msg||'')+'</div>'
+      +'</div><div class="bcf"><span class="bsp"></span><button class="bbt" data-a="nclose">Cancel</button><button class="bbt pri" data-a="bipgo">Open</button></div>';
+    W._bin=fname; const i=$('bip'); if (i) i.focus();
+  }
+  async function pwGo(){
+    const j=W._bi, fname=W._bin, pw=($('bip')||{}).value||''; if (!j || !pw) return;
+    if (fileWait()) return pwSheet(j, fname, waitMsg(fileWait()));
+    const go=W.querySelector('[data-a="bipgo"]'); if (go) { go.disabled=true; go.textContent='Opening'; }
+    let o=null; try { o=await openJournalFile(j, pw); } catch(e){ W._bi=null; closeSheet(); return toast('That board file is damaged and cannot be opened.', 7); }
+    if (!o) { fileFailed(); return pwSheet(j, fname, 'Wrong password for this file (or the file was changed).'+(fileWait() ? ' '+waitMsg(fileWait()) : '')); }
+    try { localStorage.removeItem('fournal:fails:file'); } catch(e){}
+    W._bi=null; closeSheet(); return restore(o);
+  }
+  async function restore(o){
+    const its=o && o.items;
+    if (!its || typeof its!=='object' || !its.meta || typeof its.meta!=='object') return toast('This board file is damaged and cannot be opened.', 7);
+    await loadList();
+    const m=JSON.parse(JSON.stringify(its.meta)), n0=String(m.name||o.name||'Board').slice(0,70)||'Board', name=(L||[]).some(b=>b.name===n0) ? n0+' (imported)' : n0, color=/^#[0-9a-f]{6}$/i.test(m.color||'') ? m.color : PAL[(L||[]).length%PAL.length][1];
+    const ppl={...(m.ppl&&typeof m.ppl==='object'?m.ppl:{})};
+    for (const [u,p] of Object.entries(o.people&&typeof o.people==='object'?o.people:{})) if (p && typeof p==='object' && u!==me()) ppl[u]={n:String(p.n||'').slice(0,60), c:okCol(p.c)||undefined, i:okIni(p.i)||undefined, b:typeof p.b==='string'?p.b.slice(0,60):undefined};
+    delete ppl[me()]; m.ppl=Object.keys(ppl).length ? ppl : undefined; m.name=name; m.color=color;
+    const id=b64u(rand(16)), raw=b64u(rand(32)), info={id, raw, key:await keyOf(raw), role:'owner', own:true, cloud:0, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:1, name, color};
+    const c={items:{}, since:'', ev:Array.isArray(o.ev) ? o.ev.filter(x=>x&&typeof x==='object').slice(-300) : []}, now=Date.now(), ID=/^[A-Za-z0-9_-]{1,60}$/;
+    toast('Importing '+name+'…', 4); let nc=0;
+    for (const [iid,v] of Object.entries(its)) { if (!ID.test(iid) || iid[0]==='f' || !v || typeof v!=='object') continue; if (iid[0]==='c' && !v.arch) nc++; c.items[iid]={b:await seal(info, iid, iid==='meta' ? m : v), t:now, p:1}; }
+    for (const [fid,b] of Object.entries(o.files&&typeof o.files==='object'?o.files:{})) { if (!/^f[A-Za-z0-9_-]{1,60}-\d{1,4}$/.test(fid) || typeof b!=='string') continue; try { c.items[fid]={b:await sealRaw(info, fid, unb64(b)), t:now, p:1}; } catch(e){} }
+    L.push(info);
+    if (sb && uid && online && !localMode && dbOk!==false) await upload(info, c).catch(()=>{});
+    await kv('put', ck(id), c); await listSave();
+    if (['board','table','cal'].includes(o.view)) ls.set('bview:'+id, o.view);
+    await show(id);
+    if (B && B.id===id) for (const x of cards()) if (x.due && x.rem>=0) dueSync(x.id);
+    toast('Imported '+n0+': '+plural(nc,'card')+', just as it was when the file was made.', 8);
+  }
+  function closeSheet(){ O.hidden=true; W.innerHTML=''; W.className=''; W._nb=null; W._pts=0; W._bi=null; if (on) el.focus({preventScroll:true}); else if (Home.on) $('home').focus({preventScroll:true}); else ta.focus(); }
   /* ---- menus ---- */
   function boardMenu(x, y){
     const i=B.info, m=meta();
@@ -12194,6 +12365,7 @@ const Boards=(()=>{
       {t:'Colour', dis:!can(), sub:PAL.map(([n,c])=>({t:n, on:()=>(m.color||i.color)===c, act:()=>edit('meta', o=>{ o.color=c; }).then(()=>{ i.color=c; listSave(); })}))},
       {t:'Labels', act:()=>labelSheet()},
       {t:'Label names on cards', on:()=>!!m.lbText, dis:!can(), act:()=>edit('meta', o=>{ o.lbText=!o.lbText||undefined; })},
+      {t:'Points', on:()=>!!m.pon, act:()=>ptsSheet('')},
       '-',
       {t:i.own?'Invite people':'People', act:()=>invite()},
       {t:'Email me', act:()=>mailSheet()},
@@ -12202,6 +12374,8 @@ const Boards=(()=>{
       {t:'Archived', act:()=>archSheet()},
       '-',
       {t:'Copy board link', dis:!i.cloud, act:()=>copy(location.origin+location.pathname+'#b/'+i.id, 'LINK COPIED (IT OPENS THE BOARD FOR PEOPLE ON IT)')},
+      {t:'Export board', act:()=>exportSheet()},
+      {t:'Import a board', act:()=>importPick()},
       ...(i.own ? [{t:'Delete board', dng:1, act:()=>delBoard()}] : [{t:'Leave board', dng:1, act:()=>leave()}]),
     ], x, y, coarse() ? (m.name||'Board') : '');
   }
@@ -12348,6 +12522,7 @@ const Boards=(()=>{
     if (act==='home') { hide(); return Home.show(); }
     if (act==='rename') return rename();
     if (act==='invite') return invite();
+    if (act==='points') return ptsSheet();
     if (act==='filter') { fOpen=!fOpen; draw(); if (fOpen) { const i=$('bfq'); if (i && !coarse()) i.focus(); } return; }
     if (act==='fclear') { F.q=''; F.lb.clear(); F.mb.clear(); F.due=''; F.pr.clear(); return draw(); }
     if (act==='bmenu') { const r=a.getBoundingClientRect(); return boardMenu(r.left, r.bottom+4); }
@@ -12421,9 +12596,14 @@ const Boards=(()=>{
     const lk=e.target.closest('[data-lk]'); if (lk && LK) { LK.c=lk.dataset.lk; LK.i=($('lkini')||{}).value; return drawLook(); }
     const co=e.target.closest('[data-col]'); if (co && W._nb) { W._nb.color=co.dataset.col; W._nb.name=($('bnname')||{}).value; return W._nbp(); }
     const ac=e.target.closest('[data-act-c]'); if (ac) { closeSheet(); return openCard(ac.dataset.actC); }
+    const pu=e.target.closest('[data-pu2]'); if (pu && W._pts) return ptsSheet(pu.dataset.pu2);
     const a=e.target.closest('[data-a]'); if (!a) return; const act=a.dataset.a, c=card && B.items.get(card), r=a.getBoundingClientRect();
     if (act==='nclose') { if (LK) { const bk=LK.back; LK=null; if (bk && B && B.items.has(bk)) { W.className=''; return openCard(bk); } } return W._nb ? (W._nb=null, closeSheet()) : closeSheet(); }
     if (act==='nmake') return makeIt();
+    if (act==='bimp') { W._nb=null; closeSheet(); return importPick(); }
+    if (act==='bxgo') return exportGo();
+    if (act==='bipgo') return pwGo();
+    if (act==='ptall') return ptsSheet('');
     if (act==='icopy') return copy(location.origin+location.pathname+'#b/'+B.info.id+'.'+B.info.raw, 'INVITE LINK COPIED');
     if (act==='leave') return leave();
     if (act==='msave') return mailSave();
@@ -12487,6 +12667,11 @@ const Boards=(()=>{
     if (t.dataset.a==='done') return toggleDone(card);
     if (t.dataset.a==='citem') { const k=t.closest('[data-k]').dataset.k, i=t.closest('[data-i]').dataset.i; return edit(card, o=>{ const x=o.checks.find(y=>y.id===k); const z=x && x.items.find(q=>q.id===i); if (z) z.d=t.checked||undefined; }).then(()=>drawCard()); }
     if (t.id==='birole') return setInvite(t.value);
+    if (t.name==='bxk') { const b=W.querySelector('.bxpw'); b.hidden=t.value!=='enc'; if (!b.hidden) $('bxp1').focus(); return; }
+    if (t.id==='bpon') return ptsSet(o=>{ o.pon=t.checked ? 1 : undefined; }).then(()=>draw());
+    if (t.id==='bpsplit') return ptsSet(o=>{ o.psplit=t.value==='1' ? undefined : false; });
+    if (t.id==='bpsel') return ptsSheet(t.value);
+    if (t.id==='bpdef') { const n=numPts(t.value); if (n==null) { t.classList.add('bad'); return t.focus(); } return ptsSet(o=>{ o.pdef=n===1 ? undefined : n; }).then(()=>draw()); }
     if (t.dataset.pu) return setMember(t.dataset.pu, t.value);
   });
   W.addEventListener('input', e=>{ if (LK && (e.target.id==='lkini' || e.target.id==='lkname')) { LK.i=($('lkini')||{}).value; const pv=W.querySelector('.blkp .bav'); if (pv) pv.outerHTML=lookAv(LK, ($('lkname')||{}).value); } if (e.target.id==='bccmt') { cmtDraft=e.target.value; menShow(e.target); } if (e.target.id==='bctitle') grow(e.target); if (e.target.id==='bcdesc') { grow(e.target, 4); clearTimeout(W._dt); W._dt=setTimeout(saveDesc, 1500); } if (e.target.id==='bnname') e.target.classList.remove('bad'); });
@@ -12510,6 +12695,10 @@ const Boards=(()=>{
     }
     if (t.id==='bccmt' && e.key==='Enter' && (e.ctrlKey||e.metaKey)) { e.preventDefault(); menHide(); return sendComment(); }
     if (t.id==='bnname' && e.key==='Enter') { e.preventDefault(); return makeIt(); }
+    if (t.id==='bip' && e.key==='Enter') { e.preventDefault(); return pwGo(); }
+    if ((t.id==='bxp1' || t.id==='bxp2') && e.key==='Enter') { e.preventDefault(); return exportGo(); }
+    if (t.id==='bpdef' && e.key==='Enter') { e.preventDefault(); return t.blur(); }
+    if (t.dataset && t.dataset.pu2!=null && e.key==='Enter') { e.preventDefault(); return ptsSheet(t.dataset.pu2); }
     if (t.dataset && t.dataset.ck && e.key==='Enter') { e.preventDefault(); const v2=t.value.trim(); if (!v2) return; const k=t.dataset.ck; t.value='';
       return edit(card, o=>{ const x=o.checks.find(y=>y.id===k); if (x) x.items=[...(x.items||[]), {id:uid8(), t:v2.slice(0,300)}]; }).then(()=>{ drawCard(); const n=W.querySelector('input[data-ck="'+CSS.escape(k)+'"]'); if (n) n.focus(); }); }
     if ((e.key==='Enter'||e.key===' ') && t.getAttribute && t.getAttribute('role')==='button') { e.preventDefault(); t.click(); }
@@ -12632,7 +12821,10 @@ const Boards=(()=>{
       dueSync(card); noteDue(B); return drawCard();
     }
     if (act==='dclear') { closePop(); await edit(card, o=>{ delete o.due; delete o.start; delete o.rem; }); dueSync(card); noteDue(B); return drawCard(); }
-    if (act==='pts' || act==='ptsok') { const v2=act==='pts' ? a.dataset.v : ($('bppts')||{}).value||''; closePop(); await edit(card, o=>{ o.pts=String(v2).trim().slice(0,8)||undefined; }); return drawCard(); }
+    if (act==='pts' || act==='ptsok') { const v2=String(act==='pts' ? a.dataset.v : ($('bppts')||{}).value||'').trim();
+      if (v2 && ptsOn() && numPts(v2)==null) { const i=$('bppts'); if (i) { i.classList.add('bad'); i.focus(); } return; }
+      closePop(); await edit(card, o=>{ o.pts=v2 ? (ptsOn() ? pfmt(numPts(v2)) : v2.slice(0,8)) : undefined; }); return drawCard(); }
+    if (act==='pon') { closePop(); await edit('meta', o=>{ o.pon=1; }); status('POINTS ON FOR THIS BOARD'); draw(); return drawCard(); }
     if (act==='cov') { closePop(); await edit(card, o=>{ o.cover=a.dataset.v||undefined; }); return drawCard(); }
     if (act==='ckadd') { const n=($('bpck')||{}).value||'Checklist'; closePop(); const k=uid8(); await edit(card, o=>{ o.checks=[...(o.checks||[]), {id:k, name:n.trim().slice(0,80)||'Checklist', items:[]}]; }); drawCard(); const i=W.querySelector('input[data-ck="'+CSS.escape(k)+'"]'); if (i) i.focus(); return; }
   });
@@ -12777,6 +12969,8 @@ const Boards=(()=>{
   }
   async function cmd(arg){
     arg=String(arg||'').trim(); await loadList();
+    if (/^import$/i.test(arg)) return importPick();
+    if (/^export$/i.test(arg)) { if (on && B) return exportSheet(); toast('Open a board first, then BOARD EXPORT (or Export board in its menu).', 7); return; }
     if (/^new\b/i.test(arg)) { const n=arg.slice(3).trim(); if (n) { const id=await create(n.slice(0,80), 'simple', PAL[L.length%PAL.length][1]); return show(id); } return newBoard(); }
     if (arg) { const q=arg.toLowerCase(), b=L.find(x=>String(x.name||'').toLowerCase()===q) || L.find(x=>String(x.name||'').toLowerCase().startsWith(q)) || L.find(x=>String(x.name||'').toLowerCase().includes(q)); if (b) return show(b.id); toast('No board called '+arg+'. BOARD NEW '+arg+' makes one.', 7); return; }
     const last=ls.get('lastboard'); if (last && byId(last)) return show(last);
@@ -12784,7 +12978,7 @@ const Boards=(()=>{
     return newBoard();
   }
   function forget(){ hide(); L=null; listP=null; news=null; dbOk=null; look=null; if (VW) viewClose(); }
-  return {show, hide, get on(){ return on; }, homeHtml, newBoard, refresh, msgs, cmd, takeLink, parse, forget, list:()=>L||[], open:(b,c)=>show(b,c)};
+  return {show, hide, get on(){ return on; }, homeHtml, newBoard, refresh, msgs, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:()=>L||[], open:(b,c)=>show(b,c)};
 })();
 /* ---------- the scratch side strip, its panels, and the tabs (MODERN, on scratch pages) ----------
    Down the left edge, written sideways: "Scratch" (top) opens the folder tree of your scratch
