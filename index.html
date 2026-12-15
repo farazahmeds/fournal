@@ -1491,7 +1491,7 @@ const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
 const isScratch = k => typeof k==='string' && k[0]==='x';
-const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), and the inbox with letters to future me, saved like a page */
+const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox' || k==='ztodo'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), and the inbox with letters to future me, saved like a page */
 /* a page someone shared with you, open by its link: p + the share's id (never saved in your journal) */
 const isShared = k => typeof k==='string' && k[0]==='p';
 const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
@@ -2171,7 +2171,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC BOARD BOARDS TASKS ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC BOARD BOARDS TASKS T0D0 ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -2256,7 +2256,7 @@ boot.addEventListener('click', e=>{
   ki.focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd')) return; /* typing in a board window */
+  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd,#todo,#todoForm')) return; /* typing in a board window */
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
@@ -8553,6 +8553,7 @@ const HELP=['FOURNAL HELP','',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
  '  INBOX            Letters from past you and news from Fournal (the envelope',
  '                   at the top right of home; a red number = something new)',
+ '  T0D0             Personal tasks, projects, labels and calendar.',
  '  BOARDS           Task boards: lists of cards you drag along (To do, Doing,',
  '                   Done), with people, due dates, reminders, priority flags,',
  '                   labels, checklists and comments. BOARD NEW Launch makes one;',
@@ -8719,7 +8720,41 @@ const HELP=['FOURNAL HELP','',
  '  Type / and the bottom bar shows the matches. ENTER runs one.','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
+/* T0D0 uses the same encrypted metadata storage as Time capsule. */
+let todoSession, todoSave=Promise.resolve();
+function closeTodo(){
+  todoSession?.abort();
+  todoSession=null;
+  return todoSave.catch(()=>{});
+}
+async function openTodo(){
+  if (todoSession || !DEK || guestView()) return;
+  const key='ztodo', session=todoSession=new AbortController(), {signal}=session;
+  function save(data){
+    const text=JSON.stringify(data);
+    return todoSave=todoSave.catch(()=>{}).then(async()=>{
+      const t=Date.now();
+      await cachePut(key,text,t,'edit');
+      const cached=ls.get('e:'+key);
+      if (!cached?.c || cached.t!==t) throw Error('No local storage space. Free space and try again.');
+      try {
+        const ts=await cloudPut(key,text);
+        if (ts) cacheFlag(key,{p:0,s:ts});
+        return !!ts || localMode;
+      } catch(e){ return false; }
+    });
+  }
+  try {
+    await todoSave.catch(()=>{});
+    if (signal.aborted) return;
+    const [{showTodo},entry]=await Promise.all([import('./todo.js'),getEntry(key)]);
+    if (signal.aborted) return;
+    if (!entry && ls.get('e:'+key)) throw Error('Could not read T0D0.');
+    showTodo({data:entry ? JSON.parse(entry.text) : undefined, save, signal, close:closeTodo, today, dayKey});
+  } catch(e){ if (!signal.aborted) { closeTodo(); toast(e.message,6); } }
+}
 async function lock(msg){
+  await closeTodo();
   if (findOff) findOff(); homeOff();
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
@@ -8735,6 +8770,7 @@ async function lock(msg){
 /* SIGNOUT: like LOCK, and this device also forgets who you are: next time it
    asks for the email too (OFFLINE: the offline email; the journal stays). */
 async function signOut(){
+  await closeTodo();
   if (localMode) gset('offemail', null);
   else {
     try { localStorage.removeItem('fournal:key:'+email); localStorage.removeItem('fournal:google:'+email); } catch(e){}
@@ -9446,6 +9482,7 @@ async function runCmd(v){
   }
   if (c==='FUTUREME'||c==='CAPSULE'||c==='TIMECAPSULE'){ closeCmd(); return Inbox.cmd(v.trim().slice(c0.length)); }
   if (c==='INBOX'||c==='MAIL'){ closeCmd(); return Inbox.open(); }
+  if (c==='T0D0') { closeCmd(); return openTodo(); }
   if (c==='BOARD'||c==='BOARDS'||c==='TASKS'){ closeCmd(); return Boards.cmd(v.trim().slice(c0.length)); }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
@@ -9690,6 +9727,7 @@ const Menu=(()=>{
       {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
       {t:'Inbox', k:'INBOX', act:()=>{ leave(); Inbox.open(); }},
       {t:'Boards', k:'BOARDS', act:()=>{ leave(); Boards.cmd(''); }},
+      {t:'T0D0', k:'T0D0', act:()=>{ leave(); openTodo(); }},
       {t:'New board', act:()=>{ leave(); Boards.newBoard(); }},
       {t:'Import a board', act:()=>{ leave(); Boards.importPick(); }},
       {t:'Write to future me', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
@@ -9873,6 +9911,7 @@ const Menu=(()=>{
   addEventListener('blur', close);
   /* the keyboard, while a menu is open (F10 opens one) */
   addEventListener('keydown', e=>{
+    if (todoSession) return;
     if (e.key==='F10' && isModern() && !$('ed').hidden && unlockedNow() && !Pop.on()) { e.preventDefault(); e.stopPropagation(); return open>=0 ? close() : show_(0, true); }
     if (open<0) return;
     e.preventDefault(); e.stopPropagation(); kb=true;
@@ -10490,10 +10529,13 @@ const Home=(()=>{
   /* the time capsule, some space under the journal tree */
   function capsule(){ try { if (Inbox.takeOpen()) { open.add('CAP'); open.delete('-CAP'); } return Inbox.homeHtml(open.has('CAP'), I.C); } catch(e){ return ''; } }
   /* task boards, just above the time capsule */
+  function todo(){
+    return DEK ? '<div class="hcap"><button class="hr hcapl" data-todo><span class="pg"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg></span><span class="nm">T0D0</span><span class="wd">personal tasks and projects</span></button></div>' : '';
+  }
   function boards(){ try { return Boards.homeHtml(open.has('BRD'), I.C); } catch(e){ return ''; } }
   function draw(){
     const tl=tiles();
-    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='J' ? boards()+capsule() : '')+'</section>').join('')+'</div>'+foot()+'</div>';
+    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='J' ? boards()+todo()+capsule() : '')+'</section>').join('')+'</div>'+foot()+'</div>';
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
@@ -10522,6 +10564,7 @@ const Home=(()=>{
   }
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
   el.addEventListener('click', e=>{
+    if (e.target.closest('[data-todo]')) return openTodo();
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
     const t=e.target.closest('.htile'); if (t) return tile(t.dataset.t);
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.parentNode; w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
@@ -10541,7 +10584,7 @@ const Home=(()=>{
     const i=pool.indexOf(a); const n=pool[i+d]; if (n) n.focus(); else if (d<0) { const t=a.closest('.hcol') && a.closest('.hcol').querySelector('.htile'); if (t) t.focus(); }
   }
   addEventListener('keydown', e=>{
-    if (!on || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
+    if (!on || todoSession || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
     if (!$('bdo').hidden || !$('bpp').hidden) return; /* a board window (new board) is open over home: its fields take the keys */
     const a=document.activeElement;
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */

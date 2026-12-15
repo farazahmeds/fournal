@@ -1,0 +1,91 @@
+:is(#todo,#todoForm){
+  --text:color-mix(in srgb,var(--fg) 78%,white);
+  --accent:var(--num,var(--hi));--rule:color-mix(in srgb,currentColor 17%,transparent);
+  --quiet:color-mix(in srgb,var(--fg) 80%,var(--bg));
+  --wash:color-mix(in srgb,var(--fg) 7%,var(--bg));
+  --picked:color-mix(in srgb,var(--accent) 16%,var(--bg));
+  background:var(--bg);color:var(--fg);font:1em/1.45 var(--font);padding:0;border:none;
+  box-sizing:border-box;text-align:left;overflow-wrap:anywhere;letter-spacing:normal
+}
+:is(#todo,#todoForm) *{box-sizing:border-box}
+#todo[open]{display:grid;grid-template:3.6em minmax(0,1fr)/clamp(235px,22vw,340px) minmax(0,1fr);width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;overflow:hidden}
+#todo header,#todo h3,#todo h2,#todo .summary,#todoForm footer{display:flex;align-items:center;gap:1ch}
+#todo header{grid-column:1/-1;background:var(--wash);padding:0 1em;border-bottom:1px solid var(--rule)}
+#todo header strong{letter-spacing:.08em;color:var(--hi)}
+#todo header small{margin-right:auto}
+:is(#todo,#todoForm) button{
+  display:inline-flex;align-items:center;justify-content:center;gap:.75ch;padding:.38em .65em;
+  font:inherit;line-height:1.45;background:transparent;color:inherit;cursor:pointer;border:0;border-radius:.35em;text-align:left;min-width:0
+}
+:is(#todo,#todoForm) button:hover{background:var(--wash);color:var(--hi)}
+:is(#todo,#todoForm) :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+:is(#todo,#todoForm) svg{width:1.12em;height:1.12em;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#todo aside{border-right:1px solid var(--rule);overflow:auto;padding:1em .8em;background:color-mix(in srgb,var(--bg),black 5%);font-size:.93em}
+#todo aside>button{width:100%;justify-content:flex-start;padding:.55em .7em;gap:1.1ch}
+#todo aside span{min-width:0;flex:1}
+#todo [aria-current=page]{background:var(--picked);color:var(--hi)}
+#todo i{font:normal 1.25em/1 var(--font);width:1em;text-align:center}
+#todo h3{margin:1.45em .6em .4em;font-size:.9em;color:var(--quiet)}
+#todo aside h3 button{margin-left:auto}
+#todo hr{border:0;border-top:1px solid var(--rule);margin:1.3em .5em}
+#todo [data-action=add]{color:var(--accent);font-weight:bold;margin:.5em 0 1em}
+#todo aside [data-action=add]{margin-top:0}
+#todo [data-action=add] svg{background:var(--accent);color:var(--bg);border-radius:50%}
+#todo main{padding:clamp(20px,4vw,68px) max(4vw,calc((100% - 59em)/2));overflow:auto;outline:none}
+#todo h2,#todoForm h2{font-size:1.55em;line-height:1.25;color:var(--text);margin:0 0 .7em}
+#todo h2 button{margin-left:auto;font-size:.55em;font-weight:400}
+#todo small,#todo .summary,#todo p{color:var(--quiet)}
+#todo .summary{font-size:.88em;margin:.8em 0 2em}
+#todo details{margin-top:1em}
+#todo summary{cursor:pointer;font-weight:bold;border-bottom:1px solid var(--rule);padding:.55em 0;color:var(--text)}
+#todo summary[hidden]{display:none}
+#todo [data-action=reschedule]{font-weight:400;color:var(--accent);margin-left:auto;padding:0 .5em}
+#todo summary button{float:right;font-size:.9em}
+#todo article{display:grid;grid-template-columns:1.3em minmax(0,1fr) auto;column-gap:.65em;padding:.9em 0;border-bottom:1px solid var(--rule);align-items:center}
+#todo .compact article{padding:.33em 0}
+#todo article button{padding:0;justify-content:start;overflow-wrap:anywhere}
+#todo article>button[data-action^="check:"]{border:1.5px solid var(--quiet);border-radius:50%;height:1.18em;width:1.18em;align-self:start;margin-top:.14em;justify-content:center}
+#todo article>button[data-action^="check:"]:hover{background:var(--picked);border-color:var(--accent)}
+#todo article>button:is([data-action^="edit:"],:first-child[data-action^="restore:"]){grid-column:2;grid-row:1;display:block;color:var(--text)}
+#todo article.finished>button span{text-decoration:line-through;opacity:.6}
+#todo article div{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;gap:1ch}
+#todo article div span{display:flex;align-items:center;gap:.45ch}
+#todo article div,#todo article>button:nth-last-child(-n+2):not([data-action^="edit:"]){font-size:.81em;color:var(--quiet)}
+#todo article>button:last-child{grid-column:3;justify-self:end;max-width:16ch}
+#todo article .late,#todoForm [data-action=remove]{color:#ed907d}
+.light #todo article .late,.light #todoForm [data-action=remove]{color:#a53d2e}
+#todo table{width:100%;border-collapse:collapse}
+#todo :is(th,td){padding:.6em;border-bottom:1px solid var(--rule);text-align:left}
+#todo .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:.85em}
+#todo .month div{min-height:6em;border:1px solid var(--rule)}
+#todo .month .now{background:var(--picked)}
+#todo .month button{width:100%;display:block;padding:.25em;color:var(--accent)}
+#todo .month button:first-child{color:var(--hi)}
+#todoForm{width:min(94vw,33em);border:1px solid var(--rule);border-radius:.6em;padding:1.4em;overflow:auto;max-height:92dvh}
+#todoForm::backdrop{background:#0008}
+#todoForm label{display:block;font-size:.92em;margin-bottom:1em}
+#todoForm section{display:grid;grid-template-columns:1.3fr 1fr;gap:.8em}
+#todoForm section label{min-width:0}
+#todoForm :is(input:not([type=checkbox]),textarea,select),#todo input{background:var(--bg);color:var(--text);border:1px solid var(--rule);border-radius:.3em;padding:.5em;width:100%;font:inherit;min-width:0}
+#todo input{font-size:.9em;max-width:32em}
+#todoForm footer{justify-content:flex-end;border-top:1px solid var(--rule);padding-top:1em}
+#todoForm [type=submit]{color:var(--bg);background:var(--text)}
+#todoForm [data-action=remove]{margin-right:auto}
+@media(min-width:721px){
+  #todo.toggle[open]{grid-template-columns:1fr}
+  #todo.toggle aside{display:none}
+}
+@media(max-width:720px){
+  #todo[open]{grid-template-columns:1fr}
+  #todo header{padding:0 .4em;gap:0}
+  #todo header span,#todo aside{display:none}
+  #todo.toggle aside{display:block}
+  #todo.toggle main{display:none}
+  #todo main{padding:1.4em 1em}
+  #todo article>button:last-child{max-width:9ch}
+  #todoForm{padding:1em}
+}
+
+.light :is(#todo,#todoForm){--text:color-mix(in srgb,var(--fg) 80%,black)}
+#todo article div:not(:empty){margin-top:.24em}
+#todo summary{list-style-position:inside}
