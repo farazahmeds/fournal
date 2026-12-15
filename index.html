@@ -7552,11 +7552,27 @@ const Chars=(()=>{
       if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(k)) return;
       hclose(); return; /* any other key just goes on */
     }
+    if (sup && (e.isComposing || e.keyCode===229 || e.key==='Process')) { natSeen(); return; }
+    if (sup && e.repeat && e.key===sup.key) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !HOLD[e.key] || !canType()) return;
     const a=ta.selectionStart; if (a!==ta.selectionEnd || ta.value.slice(a-e.key.length, a)!==e.key) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    hui(); H0={key:e.key, len:e.key.length}; H={key:e.key, list:[...HOLD[e.key]], hot:-1, at:a}; hdraw();
+    const go=()=>{ hui(); H0={key:e.key, len:e.key.length}; H={key:e.key, list:[...HOLD[e.key]], hot:-1, at:a}; hdraw(); };
+    if (!MAC) return go();
+    /* on a Mac the system's own accent menu may open too (once the repeats are held back):
+       wait a moment, and if it shows up (a composition starts), leave the picking to it */
+    sup={key:e.key, v:ta.value};
+    if (localStorage.getItem('fournal:nativeacc')) return;
+    clearTimeout(supT); supT=setTimeout(()=>{ supT=0; if (sup && !nat() && ta.value===sup.v) go(); }, 450);
   }, true);
+  /* Mac: the repeats of a held letter stay held back until it is let go; the system menu shows itself */
+  const MAC=/Mac/.test(navigator.platform||'') && !('ontouchend' in document);
+  let sup=null, supT=0, seen=false;
+  const nat=()=>seen;
+  function natSeen(){ seen=true; clearTimeout(supT); supT=0; if (H) hclose(); try { localStorage.setItem('fournal:nativeacc', '1'); } catch(e){} }
+  ta.addEventListener('compositionstart', ()=>{ if (sup || H) natSeen(); });
+  ta.addEventListener('beforeinput', e=>{ if ((sup || H) && /^insert(Composition|Replacement)Text$/.test(e.inputType)) natSeen(); });
+  addEventListener('keyup', e=>{ if (sup && e.key===sup.key) { sup=null; } }, true);
   document.addEventListener('mousedown', e=>{ if (H && !e.target.closest('#hacc')) hclose(); }, true);
   ta.addEventListener('blur', ()=>{ if (H) setTimeout(()=>{ if (document.activeElement!==ta) hclose(); }, 0); });
   addEventListener('resize', ()=>{ if (H) hdraw(); });
