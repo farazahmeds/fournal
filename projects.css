@@ -1,0 +1,30 @@
+#projectSettings,#projectPreview {
+  font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--dim);
+  overflow-wrap:anywhere;
+}
+#projectSettings {width:min(46ch,85vw);padding:1em;line-height:1.25}
+#projectSettings::backdrop {background:#0008}
+#projectSettings label {display:grid;gap:.3em;margin-top:1em}
+#projectSettings footer {text-align:right}
+:is(#projectSettings,#projectPreview) :is(button,input,select,a) {
+  font:inherit;color:var(--hi);background:var(--bg);border:1px solid var(--dim);
+  padding:.15em .45em;min-width:0;cursor:pointer;
+}
+:is(#projectSettings,#projectPreview) :is(button,a):hover {background:var(--hi);color:var(--bg)}
+#projectSettings select:disabled {color:var(--dim)}
+#ed .page.building {max-width:none!important;width:auto;--proof:clamp(26vw,calc(94vw - var(--xml,0px) - 30ch),44vw);margin-right:var(--proof)}
+#projectPreview {
+  position:absolute;left:calc(100% + 1ch);width:calc(var(--proof) - 1ch);top:0;bottom:0;
+  box-sizing:border-box;display:flex;flex-direction:column;gap:.4em;padding:.4em;
+}
+#projectPreview header,#projectPreview label {display:flex;gap:.5ch;align-items:center}
+#projectPreview b {flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#projectPreview .proof {flex:1;min-height:0;background:var(--ink)}
+#projectPreview iframe {display:block;width:100%;height:100%;border:none}
+#projectPreview pre {font:inherit;white-space:pre-wrap;overflow:auto;height:min(7em,22%);margin:0}
+#projectPreview input {flex:1;cursor:text}
+#projectPreview footer:has(a[hidden]:first-child) {display:none}
+@media(max-width:940px) {
+  #ed .page.building {margin-right:0;margin-bottom:48dvh}
+  #projectPreview {inset:calc(100% + .3em) 0 auto;width:100%;height:47dvh}
+}

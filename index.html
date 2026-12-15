@@ -2256,7 +2256,7 @@ boot.addEventListener('click', e=>{
   ki.focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd')) return; /* typing in a board window */
+  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd,#projectSettings')) return; /* typing in a dialog */
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
@@ -2735,6 +2735,7 @@ async function openEntry(k, pre){
   /* a new scratch page stays even while it is empty (Faraz: it must not vanish when you go to another tab) */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   const e = pre!==undefined ? pre : await getEntry(k);
+  if (projectUI && (!isScratch(k) || Folders.of(k)!==Folders.of(cur))) closeProject();
   cur=k; out.hidden=true; uncls();
   ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k); Share.opened(k);
   lockK=null; lockApply(); showDay(); if (!isShared(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { lockApply(); showDay(); if (isScratch(k)) status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
@@ -6156,7 +6157,7 @@ function hSelect(i, scroll){
   const r=hlist.querySelector('.he.on'); if (r) { const p=$('hpanel'), top=r.offsetTop-p.offsetTop, tabs=$('htabs').offsetHeight; if (top-tabs<p.scrollTop) p.scrollTop=Math.max(0,top-tabs-8); else if (top+r.offsetHeight>p.scrollTop+p.clientHeight) p.scrollTop=top+r.offsetHeight-p.clientHeight+8; }
 }
 function hStatus(){ sl.textContent='HISTORY: '+vName(H.k)+'  │  '+nOf(vList.length,'VERSION','VERSIONS'); }
-async function openHist(sel, tab){
+async function openHist(sel, tab){ closeProject();
   if (findOff) findOff(); homeOff();
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
   htext.style.maxWidth=document.querySelector('.page').style.maxWidth||(isModern()?'none':'81ch');
@@ -7990,7 +7991,7 @@ ta.addEventListener('keydown', e => {
 });
 
 /* ---------- command line (Esc) ---------- */
-function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); if (findOff) findOff(); homeOff(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
+function openCmd(){ closeProject(); if (Share.L && Share.L.guest) return Share.guestExit(); if (findOff) findOff(); homeOff(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
 function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
@@ -8076,9 +8077,36 @@ const Folders={
   of(k){ const id=this.d.in[k]; return id && this.d.f.X.some(f=>f.id===id) ? id : null; },
   add(c){ const have=new Set(this.d.f[c].map(f=>f.name)); let n='New folder', i=2; while (have.has(n)) n='New folder '+i++; const f={id:Date.now().toString(36), name:n}; this.d.f[c].push(f); this.save(); return f; },
   rename(c,id,name){ const f=this.d.f[c].find(f=>f.id===id); if (f) { f.name=name.slice(0,60); this.save(); } },
-  remove(c,id){ this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) delete this.d.in[k]; this.save(); }, /* pages stay; they go back to their dates */
-  move(k,id){ if (id) this.d.in[k]=id; else delete this.d.in[k]; this.save(); },
+  remove(c,id){ closeProject(); this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) delete this.d.in[k]; this.save(); }, /* pages stay; they go back to their dates */
+  move(k,id){ closeProject(); if (id) this.d.in[k]=id; else delete this.d.in[k]; this.save(); },
 };
+/* Scratch projects. The editor owns page access. Runners receive only the
+   named files from the selected folder and only on an explicit build. */
+let projectUI, projectEpoch=0;
+function closeProject(){ projectEpoch++; projectUI?.close(); }
+async function project(action, id=Folders.of(cur)){
+  if (!id) return toast('Put the page in a Scratch folder, then open Project settings on the folder.', 6);
+  const epoch=++projectEpoch;
+  try {
+    const {createProjects}=await import('./projects.js');
+    await Folders.load();
+    if (epoch!==projectEpoch || ed.hidden) return;
+    projectUI ||= createProjects({
+      folder:id=>Folders.d.f.X.find(f=>f.id===id),
+      pages:id=>Object.keys(Folders.d.in)
+        .filter(k=>isScratch(k) && Folders.of(k)===id && !Trash.gone(k))
+        .map(k=>({key:k, name:Scratch.name(k,'')})),
+      read:async k=>k===cur ? ta.value : (await getEntry(k))?.text,
+      current:()=>cur, save:()=>Folders.save(), repaint,
+      settings:id=>project('settings',id), toast,
+      fit:()=>{ if (innerWidth<700 && Side.view) Side.setView(''); }
+    });
+    if (action==='settings') return projectUI.settings(id);
+    if (!isScratch(cur) || Folders.of(cur)!==id) return;
+    if (document.documentElement.classList.contains('xsplit')) return toast('Unsplit the Scratch tabs before opening the PDF.',5);
+    projectUI.open(id);
+  } catch(e){ toast(e.message,6); }
+}
 async function showTree(){
   show(['Reading...']);
   const [all]=await Promise.all([loadItems(), Folders.load(), Share.checkGot()]), days=[], xs=[];
@@ -8719,7 +8747,7 @@ const HELP=['FOURNAL HELP','',
  '  Type / and the bottom bar shows the matches. ENTER runs one.','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
-async function lock(msg){
+async function lock(msg){ closeProject();
   if (findOff) findOff(); homeOff();
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
@@ -8734,7 +8762,7 @@ async function lock(msg){
 }
 /* SIGNOUT: like LOCK, and this device also forgets who you are: next time it
    asks for the email too (OFFLINE: the offline email; the journal stays). */
-async function signOut(){
+async function signOut(){ closeProject();
   if (localMode) gset('offemail', null);
   else {
     try { localStorage.removeItem('fournal:key:'+email); localStorage.removeItem('fournal:google:'+email); } catch(e){}
@@ -9163,7 +9191,7 @@ function cfgPaint(){
   frag.append('\n'); cmir.replaceChildren(frag); cmir.scrollTop=cta.scrollTop;
 }
 function cfgStatus(s){ sl.textContent = s || 'CONFIG.SYS'; }
-function openConfig(){
+function openConfig(){ closeProject();
   if (findOff) findOff(); homeOff();
   cfgFrom = mode==='cmd' ? 'cmd' : 'edit';
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
@@ -9226,6 +9254,7 @@ async function run(v){
 async function runCmd(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
+  if (c==='LATEX') { closeCmd(); return project('preview'); }
   if (c==='KEEP' && lockedHere()) return showW(['This page is locked, so it stays as it is. UNLOCKDOC (or the L box at the top) unlocks it.']);
   if ((c==='FIND'||c==='SEARCH') && /^mood:\S+$/i.test(a)) return moodScreen(a.slice(5));
   if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1), 1);
@@ -9776,6 +9805,9 @@ const Menu=(()=>{
         {t:'As my computer is set', on:()=>isModern()&&Light.pref()==='AUTO', act:cmd('THEME AUTO')},
         {t:'DOS (no menu bar)', on:()=>!isModern(), act:cmd('THEME DOS')}]}]},
     {t:'Tools', items:[
+      {t:'Compiler', doc:1, sub:[
+        {t:'LaTeX preview', k:'LATEX', act:()=>{ leave(); homeOff(); project('preview'); }},
+        {t:'Project settings', act:()=>project('settings')}]},
       {t:'Word count', doc:1, act:()=>wordCount()},
       {t:'Stats', k:'STATS', act:cmd('STATS')},
       {t:'Moods', k:'MOOD', act:cmd('MOOD')},
@@ -10506,7 +10538,7 @@ const Home=(()=>{
     on=true; const g=++gen; data=null;
     try { if (Boards.on) Boards.hide(); } catch(e){}
     if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
-    root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
+    closeProject(); root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
     el.focus({preventScroll:true});
     try { data=await load(); } catch(e){ data={D:[],X:[]}; }
     if (!on || g!==gen) return;
@@ -10541,7 +10573,7 @@ const Home=(()=>{
     const i=pool.indexOf(a); const n=pool[i+d]; if (n) n.focus(); else if (d<0) { const t=a.closest('.hcol') && a.closest('.hcol').querySelector('.htile'); if (t) t.focus(); }
   }
   addEventListener('keydown', e=>{
-    if (!on || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
+    if (!on || $('projectSettings')?.open || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
     if (!$('bdo').hidden || !$('bpp').hidden) return; /* a board window (new board) is open over home: its fields take the keys */
     const a=document.activeElement;
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
@@ -10657,6 +10689,7 @@ const Home=(()=>{
   /* what the menu holds for a page (k) or a scratch folder (fid) */
   function items(o, t, dir){
     if (o.fid) return [
+      {t:'Project settings', act:()=>project('settings', o.fid)},
       {t:'New page here', act:()=>newHere(o.fid)},
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid, dir)},
       '-',
@@ -11670,7 +11703,7 @@ const Boards=(()=>{
     const info=byId(id); if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.show(); }
     if (B && B.id!==id) leaveBoard();
     if (!B) { const c=await cacheGet(id); await lookLoad(); B={id, info, c, items:await build(info, c), people:new Map([[me(), {n:myName(), b:authorId(), role:info.role, c:okCol(look.c), i:okIni(look.i), p:okPic(look.p), state:'in'}]]), here:new Map()}; card=null; F.q=''; F.lb.clear(); F.mb.clear(); F.due=''; F.pr.clear(); fOpen=false; showArch=false; view=ls.get('bview:'+id)||'board'; }
-    on=true; root.classList.add('homeon','brdon'); el.hidden=false; place(); ta.blur();
+    on=true; closeProject(); root.classList.add('homeon','brdon'); el.hidden=false; place(); ta.blur();
     try { Inbox.paint(); } catch(e){}
     draw(); status('BOARD  '+(meta().name||info.name||'').toUpperCase());
     if (!cid) el.focus({preventScroll:true});
@@ -13155,6 +13188,7 @@ const Side=(()=>{
   const textOf=async k=>k===cur ? ta.value : ((all().find(x=>x[0]===k)||[])[1]) ?? (((await getEntry(k).catch(()=>null))||{}).text||'');
   async function items4(o){
     if (o.fid) return [
+      {t:'Project settings', act:()=>project('settings', o.fid)},
       {t:'New page here', act:()=>{ const k=Scratch.newKey(); Folders.move(k, o.fid); shut.delete(o.fid); return go(k, {text:'', t:0}); }},
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid)},
       '-',
@@ -13458,7 +13492,7 @@ const Side=(()=>{
     if (sc!=null) ta.scrollTop=at && at.sc!=null ? at.sc : sc;
     try { repaint(); } catch(e){} layoutSplit();
   }
-  function split(k, dir){
+  function split(k, dir){ closeProject();
     if (!wide()) return;
     if (!P) P={p:[{tabs:tabs.slice(), k:cur, sc:ta.scrollTop}], a:0, w:[1]};
     pinA();
