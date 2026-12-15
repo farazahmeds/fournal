@@ -328,6 +328,24 @@ html.modern #sm,html.modern #sm2,html.modern #scol{background:var(--panel);borde
 #scol .tabs{display:flex;gap:.4em;margin-bottom:.5em} #scol .tabs b{flex:1;text-align:center;padding:.2em;border:1px solid #555;border-radius:4px;cursor:pointer;font-weight:normal}
 #scol .tabs b.on{background:var(--mhi,#cc7832);color:var(--mhi-ink,#111);border-color:transparent}
 #scol .bt{display:flex;gap:.5em;justify-content:flex-end} #scol .bt b{padding:.2em 1ch;border:1px solid #555;border-radius:4px;cursor:pointer;font-weight:normal} #scol .bt b.pri{background:var(--mhi,#cc7832);color:var(--mhi-ink,#111);border-color:transparent}
+#hacc{position:fixed;z-index:72;display:flex;gap:2px;padding:3px;background:#1e1e1e;border:1px solid #555;box-shadow:0 8px 24px rgba(0,0,0,.5);font:18px/1.2 var(--font);color:#ddd;max-width:calc(100vw - 16px);flex-wrap:wrap}
+html.modern #hacc{background:var(--panel);border-color:#555a5e;border-radius:8px;color:#d0d0d0}
+#hacc[hidden],#schr[hidden]{display:none}
+#hacc b{display:flex;flex-direction:column;align-items:center;min-width:1.7em;padding:.15em .25em .05em;border-radius:5px;font-weight:normal;cursor:pointer}
+#hacc b i{font:10px/1.2 var(--font);font-style:normal;color:#888;min-height:1.2em}
+#hacc b:hover{background:rgba(255,255,255,.08)} #hacc b.hot{background:var(--mhi,#cc7832);color:var(--mhi-ink,#111)} #hacc b.hot i{color:inherit}
+#schr{position:fixed;z-index:70;width:min(46ch,calc(100vw - 16px));padding:.6em;background:#1e1e1e;border:1px solid #555;color:#ccc;font:14px/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5);outline:none}
+html.modern #schr{background:var(--panel);border-color:#555a5e;border-radius:8px;color:#bbbbbb}
+#schr .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:.45em} #schr .hd b{font-weight:normal;color:#ddd} #schr .hd span{cursor:pointer;color:#888;padding:0 .4ch} #schr .hd span:hover{color:#ddd}
+#schr input{width:100%;box-sizing:border-box;background:var(--bg,#000);color:inherit;border:1px solid #555;border-radius:4px;padding:.3em .6ch;font:inherit;margin-bottom:.5em;outline:none} #schr input:focus{border-color:var(--num,#6897bb)}
+#schr .cats{display:flex;flex-wrap:wrap;gap:.3em;margin-bottom:.5em} #schr .cats b{padding:.1em .8ch;border:1px solid #555;border-radius:4px;cursor:pointer;font-weight:normal;font-size:.9em;white-space:nowrap}
+#schr .cats b.on{background:var(--mhi,#cc7832);color:var(--mhi-ink,#111);border-color:transparent}
+#schr .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.3em,1fr));gap:2px;max-height:min(40vh,15em);overflow-y:auto;scrollbar-width:thin;align-content:start}
+#schr .grid b{display:flex;align-items:center;justify-content:center;height:2.1em;font-size:1.15em;font-weight:normal;border-radius:4px;cursor:pointer;border:1px solid transparent}
+#schr .grid b:hover{background:rgba(255,255,255,.08);border-color:#555} #schr .grid b.hot{background:var(--mhi,#cc7832);color:var(--mhi-ink,#111)}
+#schr .none{grid-column:1/-1;color:#888;padding:.6em .2ch}
+#schr .ft{display:flex;justify-content:space-between;gap:1ch;margin-top:.45em;color:#888;font-size:.85em;min-height:1.3em} #schr .ft .nm{color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #schr .ft .dim{white-space:nowrap}
+@media (max-width:520px){ #schr .ft .dim{display:none} }
 /* header: a quiet tab line */
 html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em;border-bottom:1px solid #323232}
 html.modern #day{color:var(--num)}
@@ -2615,6 +2633,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [57,'accents and special characters', ['Hold a letter (a, e, i, o, u, c, n, s, z...) and its accents open at the cursor, like','on a Mac: press 1-9 or click one (ä é ñ ç ß ł...). Hold ? or ! for ¿ ¡. Insert >','Special characters (/symbols) has letters of other languages, punctuation, money,','maths, arrows, Greek and Cyrillic, with search: try euro, arrow or umlaut.'], '2026-12-15'],
  [56,'scratch icons', ['Scratch pages get their own icon, a page with an S. Code pages show a small mark','of their language instead (a.py the Python snakes, .sql a database, .sh a prompt,','.json braces, others a page with JS, RS, GO ...), in the same quiet grey.'], '2026-12-14'],
  [55,'scratch: last edited first', ['Scratch pages now list the one you edited last at the top, in folders too, with','how long ago (just now, 5 min ago, 2 h ago, then the date). Dragging a page still','moves it into or out of a folder.'], '2026-12-14'],
  [54,'a / menu: fonts, colours, headings', ['Type / at the start of a line or after a space and a small menu opens: Fonts (Serif,','Handwriting, Typewriter, DOS and more), Color (swatches or any colour on the wheel,','for the words or their highlight, previewed as you pick), Heading 1-3 and Format (bold,','italic, underline, strike, inline code, highlight, clear). Select words and press / or right-click','them (right-click also has cut, copy, paste). Typing filters it, and /table, /bold and every other command still work. Print','and PDF keep it all. Bold no longer turns orange.'], '2026-12-14'],
@@ -5180,6 +5199,9 @@ const SLASH={
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
+  symbols:{help:'special characters: accents, other languages, money, maths, arrows', run:()=>Chars.open()},
+  symbol:{help:'special characters (same as /symbols)', run:()=>Chars.open()},
+  chars:{help:'special characters (same as /symbols)', run:()=>Chars.open()},
   code:{help:'a code block in colour (pasted code becomes one too)', run:()=>Code.insert()},
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
@@ -7457,6 +7479,160 @@ const Col=(()=>{
   return {open, on:()=>!!s, done};
 })();
 
+/* ---------- accents and special characters ----------
+   Hold a letter (a e i o u c n s y z l ...) and a small row of its accented forms opens
+   at the cursor, like on a Mac: 1-9 or a click picks one, arrows + ENTER too, ESC or
+   any other key closes it. Works the same in every browser (some never show the Mac's
+   own menu in a web page). Insert > Special characters (/symbols) = a window of
+   letters from other languages, punctuation, money, maths, arrows, Greek, Cyrillic
+   and more, with search by name; a click puts the character at the cursor. */
+const Chars=(()=>{
+  /* the Mac's order first, so the same digits pick the same letters; more after */
+  const HOLD={a:'àáâäæãåāăą', e:'èéêëēėęě', i:'îïíīįìı', o:'ôöòóœøōõő', u:'ûüùúūůű', c:'çćčċ', n:'ñńň', s:'ßśšşș', y:'ÿýŷ', z:'žźż', l:'łľĺ', d:'ðď', g:'ğġ', r:'řŕ', t:'þťț', h:'ħ', w:'ŵ'};
+  for (const k of Object.keys(HOLD)) { const up=[...HOLD[k]].map(c=>c==='ß'?'ẞ':c==='ı'?'İ':c.toUpperCase()).join(''); HOLD[k.toUpperCase()]=up; }
+  HOLD['?']='¿'; HOLD['!']='¡'; HOLD['"']='“”„«»'; HOLD["'"]='‘’‚‹›';
+  const MARK={'̀':'grave','́':'acute','̂':'circumflex','̃':'tilde','̄':'macron','̆':'breve','̇':'dot','̈':'umlaut diaeresis','̊':'ring','̋':'double acute','̌':'caron hacek','̧':'cedilla','̨':'ogonek','̦':'comma below'};
+  const OWN={'æ':'ae ash','œ':'oe ligature','ø':'o slash stroke','ß':'sharp s eszett','ẞ':'capital sharp s eszett','ð':'eth','þ':'thorn','ł':'l stroke','ı':'dotless i','ħ':'h stroke','đ':'d stroke','ŋ':'eng','ĳ':'ij','ſ':'long s'};
+  const letterName=c=>{ const l=c.toLowerCase(); if (OWN[c]||OWN[l]) return (c!==l?'capital ':'')+(OWN[c]||OWN[l]);
+    const d=c.normalize('NFD'); return (c!==l?'capital ':'')+d[0].toLowerCase()+' '+[...d.slice(1)].map(m=>MARK[m]||'').join(' '); };
+  const LAT='àáâãäåāăąæ çćĉċč ďđð èéêëēĕėęě ĝğġģ ĥħ ìíîïĩīĭįıĳ ĵ ķ ĺļľŀł ñńņňŋ òóôõöøōŏőœ ŕŗř śŝşšș ß ţťțþ ùúûüũūŭůűų ŵ ýÿŷ źżž';
+  const letters=()=>{ const lo=[...LAT.replace(/ /g,'')]; const up=lo.map(c=>c==='ß'?'ẞ':c==='ı'?'İ':c==='ĳ'?'Ĳ':c.toUpperCase()).filter(c=>c.length===1);
+    return [...lo, ...up].map(c=>[c, letterName(c)]); };
+  const pairs=s=>s.trim().split(/\s*\|\s*/).map(x=>{ const c=[...x][0]; return [c, x.slice(c.length).trim()]; });
+  const GREEK='αβγδεζηθικλμνξοπρστυφχψω', GN='alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega'.split(' ');
+  const CYR='абвгдеёжзийклмнопрстуфхцчшщъыьэюяєіїґў';
+  const CATS=[
+    {id:'recent', name:'Recent'},
+    {id:'lat', name:'Letters', list:letters},
+    {id:'pun', name:'Punctuation', list:()=>pairs('— em dash long dash|– en dash|… ellipsis dots|· middle dot|• bullet|« left guillemet angle quote|» right guillemet angle quote|‹ single left angle quote|› single right angle quote|“ left double quote|” right double quote|„ low double quote german|‘ left single quote|’ right single quote apostrophe|‚ low single quote|¿ inverted question spanish|¡ inverted exclamation spanish|§ section|¶ pilcrow paragraph|† dagger|‡ double dagger|′ prime minutes feet|″ double prime seconds inches|‽ interrobang|※ reference mark|⁂ asterism|〃 ditto|¦ broken bar|‐ hyphen|‑ non-breaking hyphen|  non-breaking space nbsp')},
+    {id:'cur', name:'Money', list:()=>pairs('€ euro|£ pound sterling|¥ yen yuan|¢ cent|₹ rupee india|₨ rupee pakistan|₽ ruble|₩ won|₪ shekel|₺ lira turkish|₫ dong|₦ naira|₱ peso philippine|₴ hryvnia|₸ tenge|₼ manat|₾ lari|₿ bitcoin|฿ baht|₡ colon|₲ guarani|₵ cedi|₭ kip|₮ tugrik|¤ currency')},
+    {id:'math', name:'Maths', list:()=>pairs('± plus minus|× times multiply|÷ divide|− minus|≠ not equal|≈ approximately|≡ identical|≤ less or equal|≥ greater or equal|≪ much less|≫ much greater|∞ infinity|√ square root|∛ cube root|∑ sum sigma|∏ product|∫ integral|∂ partial|∆ delta increment|∇ nabla|∝ proportional|° degree|‰ per mille|‱ per ten thousand|¹ superscript one|² squared superscript two|³ cubed superscript three|⁴ superscript four|ⁿ superscript n|₀ subscript zero|₁ subscript one|₂ subscript two|½ half|⅓ third|⅔ two thirds|¼ quarter|¾ three quarters|⅛ eighth|∈ element of in|∉ not element|∩ intersection|∪ union|⊂ subset|⊃ superset|⊆ subset or equal|∅ empty set|∀ for all|∃ there exists|¬ not|∧ and|∨ or|⊕ xor circled plus|∴ therefore|∵ because|ℕ natural numbers|ℤ integers|ℚ rationals|ℝ real numbers|ℂ complex numbers|µ micro|Ω ohm|ℓ litre script l')},
+    {id:'arr', name:'Arrows', list:()=>pairs('← left arrow|→ right arrow|↑ up arrow|↓ down arrow|↔ left right arrow|↕ up down arrow|↖ up left|↗ up right|↘ down right|↙ down left|⇐ double left|⇒ double right implies|⇑ double up|⇓ double down|⇔ double left right iff|↩ return back|↪ forward hook|↺ anticlockwise|↻ clockwise refresh|⟵ long left|⟶ long right|➜ heavy right arrow|➔ arrow|⤴ curve up|⤵ curve down|▲ triangle up|▼ triangle down|◀ triangle left|▶ triangle right play')},
+    {id:'sym', name:'Symbols', list:()=>pairs('© copyright|® registered|™ trademark|℠ service mark|№ numero number|℃ celsius|℉ fahrenheit|✓ check tick|✔ heavy check|✗ cross ballot x|✘ heavy cross|★ star black|☆ star white|♥ heart|♡ heart white|♦ diamond|♣ club|♠ spade|♪ note music|♫ notes music|☀ sun|☁ cloud|☂ umbrella|☔ rain|❄ snowflake|☕ coffee hot drink|✉ envelope mail|☎ telephone|✂ scissors|✎ pencil|✏ pencil|⌛ hourglass|⌚ watch|☺ smile face|☹ frown face|☯ yin yang|☮ peace|♻ recycle|⚑ flag|⚠ warning|⚡ lightning|♀ female|♂ male|∞ infinity|● circle black|○ circle white|◆ diamond black|◇ diamond white|■ square black|□ square white|▪ small square|◦ white bullet|⌘ command mac|⌥ option alt|⇧ shift|⌃ control|⌫ backspace delete|⏎ return enter|⎋ escape|⇥ tab')},
+    {id:'grk', name:'Greek', list:()=>[...[...GREEK].map((c,i)=>[c, GN[i]+' greek']), ['ς','final sigma greek'], ...[...GREEK.toUpperCase()].map((c,i)=>[c,'capital '+GN[i]+' greek'])]},
+    {id:'cyr', name:'Cyrillic', list:()=>[...[...CYR].map(c=>[c,'cyrillic russian ukrainian']), ...[...CYR.toUpperCase()].map(c=>[c,'capital cyrillic russian ukrainian'])]},
+    {id:'more', name:'More scripts', list:()=>pairs('ı dotless i turkish|İ capital dotted i turkish|ğ g breve turkish|ş s cedilla turkish|ə schwa azerbaijani|Ə capital schwa|ơ o horn vietnamese|ư u horn vietnamese|đ d stroke vietnamese croatian|Đ capital d stroke|ạ a dot below vietnamese|ả a hook vietnamese|ấ a circumflex acute vietnamese|ầ a circumflex grave vietnamese|ắ a breve acute vietnamese|ệ e circumflex dot vietnamese|ộ o circumflex dot vietnamese|ợ o horn dot vietnamese|ứ u horn acute vietnamese|ỳ y grave vietnamese|ŋ eng sami|ʻ okina hawaiian|ʼ apostrophe modifier|ɛ open e|ɔ open o|ŧ t stroke sami|ŉ n apostrophe|ǎ a caron pinyin|ǐ i caron pinyin|ǒ o caron pinyin|ǔ u caron pinyin|ǚ u umlaut caron pinyin|ā a macron pinyin|ē e macron pinyin|ī i macron pinyin|ō o macron pinyin|ū u macron pinyin')}];
+  const all=()=>{ const seen=new Set(), out=[]; for (const c of CATS) if (c.list) for (const p of c.list()) if (!seen.has(p[0])) { seen.add(p[0]); out.push(p); } return out; };
+  const nameOf=ch=>{ for (const c of CATS) if (c.list) { const p=c.list().find(x=>x[0]===ch); if (p) return p[1]; } return ''; };
+  const RK='fournal:chars';
+  const recent=()=>{ try { const r=JSON.parse(localStorage.getItem(RK)||'[]'); return Array.isArray(r) ? r.filter(x=>typeof x==='string').slice(0,40) : []; } catch(e){ return []; } };
+  const remember=ch=>{ try { localStorage.setItem(RK, JSON.stringify([ch, ...recent().filter(x=>x!==ch)].slice(0,40))); } catch(e){} };
+  const E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const show=c=>c===' ' ? '⍽' : c;
+  const canType=()=>mode==='edit' && !ed.hidden && !ta.readOnly && !lockedHere() && !(Share.L && Share.L.guest);
+  const caretRect=()=>{ const c=mir.querySelector('.cur'); return c ? c.getBoundingClientRect() : (SlashMenu.offRect(ta.selectionEnd) || ta.getBoundingClientRect()); };
+
+  /* ---- hold a key: its accents ---- */
+  let H=null, HB=null; /* H: {key, list, hot, at} */
+  function hui(){ if (HB) return; HB=document.createElement('div'); HB.id='hacc'; HB.hidden=true; HB.setAttribute('role','listbox'); HB.setAttribute('aria-label','Accents'); document.body.append(HB);
+    HB.addEventListener('mousedown', e=>e.preventDefault());
+    HB.addEventListener('click', e=>{ const b=e.target.closest('[data-i]'); if (b) hpick(+b.dataset.i); }); }
+  function hdraw(){
+    HB.innerHTML=H.list.map((c,i)=>'<b data-i="'+i+'" class="'+(i===H.hot?'hot':'')+'" role="option" title="'+E(nameOf(c)||letterName(c))+'">'+E(c)+'<i>'+(i<9?i+1:'')+'</i></b>').join('');
+    HB.hidden=false; const r=caretRect(), w=HB.offsetWidth, h=HB.offsetHeight;
+    let x=Math.min(r.left-w/2, innerWidth-w-8), y=r.top-h-6; if (y<8) y=r.bottom+6;
+    HB.style.left=Math.max(8,x)+'px'; HB.style.top=y+'px';
+  }
+  function hclose(){ H=null; if (HB) HB.hidden=true; }
+  function hpick(i){
+    if (!H || i<0 || i>=H.list.length) return; const c=H.list[i], at=H.at; hclose();
+    if (ta.value.slice(at-H0.len, at)!==H0.key) return; /* the text moved under it */
+    ta.focus(); ta.setSelectionRange(at-H0.len, at); ins(c); remember(c); repaint();
+  }
+  let H0={key:'', len:1};
+  addEventListener('keydown', e=>{
+    if (e.target!==ta) return;
+    if (H) {
+      const k=e.key;
+      if (e.repeat && k===H.key) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      if (/^[1-9]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey && +k<=H.list.length) { e.preventDefault(); e.stopImmediatePropagation(); return hpick(+k-1); }
+      if (k==='ArrowRight'||k==='ArrowLeft'||k==='Tab') { e.preventDefault(); e.stopImmediatePropagation(); const d=k==='ArrowLeft'||(k==='Tab'&&e.shiftKey)?-1:1; H.hot=H.hot<0 ? (d>0?0:H.list.length-1) : (H.hot+d+H.list.length)%H.list.length; return hdraw(); }
+      if (k==='Enter' && H.hot>=0) { e.preventDefault(); e.stopImmediatePropagation(); return hpick(H.hot); }
+      if (k==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return hclose(); }
+      if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(k)) return;
+      hclose(); return; /* any other key just goes on */
+    }
+    if (sup && (e.isComposing || e.keyCode===229 || e.key==='Process')) { natSeen(); return; }
+    if (sup && e.repeat && e.key===sup.key) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (!e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || !HOLD[e.key] || !canType()) return;
+    const a=ta.selectionStart; if (a!==ta.selectionEnd || ta.value.slice(a-e.key.length, a)!==e.key) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const go=()=>{ hui(); H0={key:e.key, len:e.key.length}; H={key:e.key, list:[...HOLD[e.key]], hot:-1, at:a}; hdraw(); };
+    if (!MAC) return go();
+    /* on a Mac the system's own accent menu may open too (once the repeats are held back):
+       wait a moment, and if it shows up (a composition starts), leave the picking to it */
+    sup={key:e.key, v:ta.value};
+    if (localStorage.getItem('fournal:nativeacc')) return;
+    clearTimeout(supT); supT=setTimeout(()=>{ supT=0; if (sup && !nat() && ta.value===sup.v) go(); }, 450);
+  }, true);
+  /* Mac: the repeats of a held letter stay held back until it is let go; the system menu shows itself */
+  const MAC=/Mac/.test(navigator.platform||'') && !('ontouchend' in document);
+  let sup=null, supT=0, seen=false;
+  const nat=()=>seen;
+  function natSeen(){ seen=true; clearTimeout(supT); supT=0; if (H) hclose(); try { localStorage.setItem('fournal:nativeacc', '1'); } catch(e){} }
+  ta.addEventListener('compositionstart', ()=>{ if (sup || H) natSeen(); });
+  ta.addEventListener('beforeinput', e=>{ if ((sup || H) && /^insert(Composition|Replacement)Text$/.test(e.inputType)) natSeen(); });
+  addEventListener('keyup', e=>{ if (sup && e.key===sup.key) { sup=null; } }, true);
+  document.addEventListener('mousedown', e=>{ if (H && !e.target.closest('#hacc')) hclose(); }, true);
+  ta.addEventListener('blur', ()=>{ if (H) setTimeout(()=>{ if (document.activeElement!==ta) hclose(); }, 0); });
+  addEventListener('resize', ()=>{ if (H) hdraw(); });
+
+  /* ---- the special characters window ---- */
+  let W=null, cat='lat', q='', hot=-1, vis=[], sel=null;
+  function ui(){
+    if (W) return; W=document.createElement('div'); W.id='schr'; W.hidden=true; W.setAttribute('role','dialog'); W.setAttribute('aria-label','Special characters'); document.body.append(W);
+    W.innerHTML='<div class="hd"><b>Special characters</b><span data-a="x" role="button" title="Close (ESC)">✕</span></div>'
+      +'<input type="text" placeholder="Search: euro, arrow, umlaut, alpha" spellcheck="false" autocomplete="off" aria-label="Search characters">'
+      +'<div class="cats"></div><div class="grid" role="listbox"></div><div class="ft"><span class="nm"></span><span class="dim">click puts it in · ESC closes</span></div>';
+    W.addEventListener('mousedown', e=>{ if (e.target.tagName!=='INPUT') e.preventDefault(); });
+    W.addEventListener('click', e=>{ const b=e.target.closest('[data-a]'); if (!b) return; const a=b.dataset.a;
+      if (a==='x') close(); else if (a==='cat') { cat=b.dataset.c; q=''; W.querySelector('input').value=''; hot=-1; draw(); } else if (a==='ch') put(vis[+b.dataset.i][0]); });
+    W.addEventListener('mouseover', e=>{ const b=e.target.closest('[data-a="ch"]'); if (b) foot(vis[+b.dataset.i]); });
+    W.querySelector('input').addEventListener('input', e=>{ q=e.target.value.trim().toLowerCase(); hot=q?0:-1; draw(); });
+    W.addEventListener('keydown', e=>{
+      const k=e.key, cols=Math.max(1, Math.round(W.querySelector('.grid').clientWidth/(W.querySelector('.grid b')||{offsetWidth:40}).offsetWidth));
+      if (k==='Escape') { e.preventDefault(); e.stopPropagation(); return close(); }
+      if (k==='Enter') { e.preventDefault(); e.stopPropagation(); if (vis[Math.max(0,hot)]) put(vis[Math.max(0,hot)][0]); return; }
+      const mv={ArrowRight:1, ArrowLeft:-1, ArrowDown:cols, ArrowUp:-cols}[k];
+      if (mv && vis.length) { e.preventDefault(); e.stopPropagation(); hot=Math.max(0, Math.min(vis.length-1, (hot<0?0:hot+mv))); mark(); }
+      else e.stopPropagation(); }, true);
+    document.addEventListener('mousedown', e=>{ if (W && !W.hidden && !e.target.closest('#schr') && !e.target.closest('#mbar')) close(true); }, true);
+    addEventListener('resize', ()=>{ if (W && !W.hidden) place(); });
+  }
+  function list(){
+    if (q) { const ws=q.split(/\s+/); return all().filter(([c,n])=>c===q || ws.every(w=>(' '+n).includes(' '+w))); }
+    if (cat==='recent') return recent().map(c=>[c, nameOf(c)||letterName(c)]);
+    return (CATS.find(c=>c.id===cat)||CATS[1]).list();
+  }
+  function foot(p){ const f=W.querySelector('.ft .nm'); f.textContent=p ? p[0]+'  '+p[1]+'  U+'+p[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0') : ''; }
+  function mark(){ W.querySelectorAll('.grid b').forEach((b,i)=>b.classList.toggle('hot', i===hot)); const h=W.querySelector('.grid b.hot'); if (h) { h.scrollIntoView({block:'nearest'}); foot(vis[hot]); } }
+  function draw(){
+    vis=list();
+    W.querySelector('.cats').innerHTML=CATS.map(c=>'<b data-a="cat" data-c="'+c.id+'" class="'+(!q&&c.id===cat?'on':'')+'">'+c.name+'</b>').join('');
+    W.querySelector('.grid').innerHTML=vis.length ? vis.map((p,i)=>'<b data-a="ch" data-i="'+i+'" role="option" title="'+E(p[1])+'">'+E(show(p[0]))+'</b>').join('')
+      : '<div class="none">'+(q ? 'Nothing called that. Try another word.' : 'Characters you put in show here.')+'</div>';
+    mark(); if (hot<0) foot(null);
+  }
+  function place(){ const r=sel ? caretRect() : ta.getBoundingClientRect(), w=W.offsetWidth, h=W.offsetHeight;
+    let x=Math.min(r.left, innerWidth-w-8), y=r.bottom+6; if (y+h>innerHeight-8) y=r.top-h-6; if (y<8) y=Math.max(8, innerHeight-h-8);
+    W.style.left=Math.max(8,x)+'px'; W.style.top=y+'px'; }
+  function open(){
+    if (!canType()) { status(lockedHere() ? 'THIS PAGE IS LOCKED' : 'OPEN A PAGE FIRST'); return; }
+    hclose(); ui(); sel={a:ta.selectionStart, b:ta.selectionEnd};
+    cat = recent().length ? 'recent' : 'lat';
+    q=''; hot=-1; const inp=W.querySelector('input'); inp.value=''; draw(); W.hidden=false; place();
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) inp.focus();
+  }
+  function put(ch){
+    if (!sel || !canType()) return; ta.focus(); try { ta.setSelectionRange(sel.a, sel.b); } catch(e){}
+    ins(ch); sel={a:ta.selectionStart, b:ta.selectionEnd}; remember(ch); repaint();
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) W.querySelector('input').focus({preventScroll:true});
+    status('INSERTED '+ch+(nameOf(ch) ? ' ('+nameOf(ch).split(' ').slice(0,3).join(' ').toUpperCase()+')' : ''));
+  }
+  function close(soft){ if (!W || W.hidden) return; W.hidden=true; const s=sel; sel=null; if (!soft) { ta.focus(); if (s) try { ta.setSelectionRange(s.a, s.b); } catch(e){} } }
+  return {open, close, on:()=>!!(W && !W.hidden), holding:()=>!!H, HOLD};
+})();
+
 let raf=0; const repaint=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(paint); };
 document.addEventListener('selectionchange', repaint);
 ['keydown','keyup','click','scroll','focus','blur'].forEach(ev=>ta.addEventListener(ev, repaint));
@@ -8198,6 +8374,8 @@ const HELP=['FOURNAL HELP','',
  '  /label work      Label this paragraph #work (a label on its own line labels the day)',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
+ '  /symbols         Special characters: letters of other languages, money, maths,',
+ '                   arrows, Greek... Hold a letter (a, e, o...) for its accents',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /lock            Save and lock now (same as LOCK)',
  '  /delete          Delete this page, after Y/N (UNDELETE brings it back)',
@@ -9273,6 +9451,7 @@ const Menu=(()=>{
       {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
       {t:'Numbered list', k:'/numbers', act:write(()=>numberStart())},
       {t:'Divider line', k:'/line', act:write(()=>SLASH.line.run())},
+      {t:'Special characters', k:'/symbols', act:write(()=>Chars.open())},
       {t:'Code block', k:'/code', act:write(()=>Code.insert())},
       '-',
       {t:'Date', k:'/date', act:write(()=>SLASH.date.run())},
