@@ -23,7 +23,7 @@ function knownFonts() {
 function rememberFonts(names) {
   const all = knownFonts();
   for (const n of names) all.add(n);
-  try { localStorage.setItem(FONTS, JSON.stringify([...all].slice(-200))); } catch {}
+  try { localStorage.setItem(FONTS, JSON.stringify([...all].slice(-60))); } catch {}
 }
 
 async function loader(signal) {
