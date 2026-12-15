@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Fournal</title>
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
 <meta name="theme-color" content="#2b2b2b">
@@ -13594,6 +13594,23 @@ const Side=(()=>{
   return {sync, changed, mirror, split:(k,d)=>split(k||cur, d||1), unsplit:unsplitAll, reload:()=>{ items=null; if (on) reload(); }, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
 })();
 
+/* the hidden typing box sits on the blinking cursor it types into. At the
+   screen's bottom edge a phone keyboard covered it, so the browser slid the
+   whole login screen up to show it, and slid it again at every letter. */
+const kiPlace=()=>{
+  const c=(!boot.hidden ? boot : !cl.hidden ? cl : null), u=c && c.querySelector('.cur');
+  if (!u) { ki.style.top=ki.style.left=''; ki.style.bottom=''; return; }
+  const r=u.getBoundingClientRect(), H=(visualViewport ? visualViewport.height : innerHeight);
+  ki.style.bottom='auto'; ki.style.top=Math.max(0, Math.min(H-2, r.top))+'px'; ki.style.left=Math.max(0, Math.min(innerWidth-2, r.left))+'px';
+};
+{ const f=ki.focus.bind(ki); ki.focus=o=>{ kiPlace(); f(o); }; }
+ki.addEventListener('input', kiPlace);
+/* the keyboard opening or closing changes the window's height: keep the login line in sight */
+(window.visualViewport || window).addEventListener('resize', ()=>{
+  if (boot.hidden) return kiPlace();
+  const u=boot.querySelector('.cur'); if (u) { const b=boot.getBoundingClientRect(), r=u.getBoundingClientRect(); if (r.bottom>b.bottom-8 || r.top<b.top) boot.scrollTop+=r.bottom-b.bottom+b.height/2; }
+  kiPlace();
+});
 ki.focus();
 }
 </script>
