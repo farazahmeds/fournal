@@ -1,0 +1,137 @@
+:is(#todo,#todoForm){
+  --text:color-mix(in srgb,var(--fg) 78%,white);
+  --accent:var(--num,var(--hi));--rule:color-mix(in srgb,currentColor 17%,transparent);
+  --quiet:color-mix(in srgb,var(--fg) 80%,var(--bg));
+  --wash:color-mix(in srgb,var(--fg) 7%,var(--bg));
+  --picked:color-mix(in srgb,var(--accent) 16%,var(--bg));
+  background:var(--bg);color:var(--fg);font:1em/1.45 var(--font);padding:0;border:none;
+  box-sizing:border-box;text-align:left;overflow-wrap:anywhere;letter-spacing:normal
+}
+:is(#todo,#todoForm) *{box-sizing:border-box}
+#todo header,#todo h3,#todo h2,#todo .summary,#todoForm footer{display:flex;align-items:center;gap:1ch}
+#todo header{grid-column:1/-1;background:var(--wash);padding:0 1em;border-bottom:1px solid var(--rule)}
+#todo header strong{letter-spacing:.08em;color:var(--hi)}
+#todo header small{margin-right:auto}
+:is(#todo,#todoForm) button{
+  display:inline-flex;align-items:center;justify-content:center;gap:.75ch;padding:.38em .65em;
+  font:inherit;line-height:1.45;background:transparent;color:inherit;cursor:pointer;border:0;border-radius:2px;text-align:left;min-width:0
+}
+:is(#todo,#todoForm) button:hover{background:var(--wash);color:var(--hi)}
+:is(#todo,#todoForm) :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+:is(#todo,#todoForm) svg{width:1.12em;height:1.12em;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#todo [aria-current=page]{background:var(--picked);color:var(--hi)}
+#todo i{font:normal 1.25em/1 var(--font);width:1em;text-align:center}
+#todo h3{margin:1.45em .6em .4em;font-size:.9em;color:var(--quiet)}
+#todo aside h3 button{margin-left:auto}
+#todo h2,#todoForm h2{font-size:1.55em;line-height:1.25;color:var(--text);margin:0 0 .7em}
+#todo h2 button{margin-left:auto;font-size:.55em;font-weight:400}
+#todo small,#todo .summary,#todo p{color:var(--quiet)}
+#todo .summary{font-size:.88em;margin:.8em 0 2em}
+#todo details{margin-top:1em}
+#todo summary{cursor:pointer;font-weight:bold;border-bottom:1px solid var(--rule);padding:.55em 0;color:var(--text)}
+#todo summary[hidden]{display:none}
+#todo [data-action=reschedule]{font-weight:400;color:var(--accent);margin-left:auto;padding:0 .5em}
+#todo summary button{float:right;font-size:.9em}
+#todo article{display:grid;grid-template-columns:3ch minmax(0,1fr) auto;column-gap:.65em;padding:.9em 0;border-bottom:1px solid var(--rule);align-items:center}
+#todo .compact article{padding:.33em 0}
+#todo article button{padding:0;justify-content:start;overflow-wrap:anywhere}
+#todo article>button[data-action^="check:"]:hover{background:var(--picked);border-color:var(--accent)}
+#todo article>button:is([data-action^="edit:"],:first-child[data-action^="restore:"]){grid-column:2;grid-row:1;display:block;color:var(--text)}
+#todo article.finished>button span{text-decoration:line-through;opacity:.6}
+#todo article div{grid-column:2;grid-row:2;display:flex;flex-wrap:wrap;gap:1ch}
+#todo article div span{display:flex;align-items:center;gap:.45ch}
+#todo article div,#todo article>button:nth-last-child(-n+2):not([data-action^="edit:"]){font-size:.81em;color:var(--quiet)}
+#todo article>button:last-child{grid-column:3;justify-self:end;max-width:16ch}
+#todo article .late,#todoForm [data-action=remove]{color:#ed907d}
+.light #todo article .late,.light #todoForm [data-action=remove]{color:#a53d2e}
+#todo table{width:100%;border-collapse:collapse}
+#todo :is(th,td){padding:.6em;border-bottom:1px solid var(--rule);text-align:left}
+#todoForm{width:min(94vw,33em);border:1px solid var(--rule);border-radius:.6em;padding:1.4em;overflow:auto;max-height:92dvh}
+#todoForm::backdrop{background:#0008}
+#todoForm label{display:block;font-size:.92em;margin-bottom:1em}
+#todoForm section{display:grid;grid-template-columns:1.3fr 1fr;gap:.8em}
+#todoForm section label{min-width:0}
+#todoForm :is(input:not([type=checkbox]),textarea,select),#todo input{background:var(--bg);color:var(--text);border:1px solid var(--rule);border-radius:.3em;padding:.5em;width:100%;font:inherit;min-width:0}
+#todo input{font-size:.9em;max-width:32em}
+#todoForm footer{justify-content:flex-end;border-top:1px solid var(--rule);padding-top:1em}
+#todoForm [type=submit]{color:var(--bg);background:var(--text)}
+#todoForm [data-action=remove]{margin-right:auto}
+
+.light :is(#todo,#todoForm){--text:color-mix(in srgb,var(--fg) 80%,black)}
+#todo article div:not(:empty){margin-top:.24em}
+#todo summary{list-style-position:inside}
+#todo[open]{
+  display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr) clamp(240px,24vw,390px);
+  width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;overflow:hidden;
+}
+#todo header{padding:.55em 1.2em;gap:.6em}
+#todo header strong{white-space:nowrap}
+#todo nav,#todo>footer{display:flex;align-items:center;gap:.35em;overflow:auto;white-space:nowrap;scrollbar-width:thin}
+#todo nav button,#todo>footer button{flex:none;font-size:.9em}
+#todo nav button{border-bottom:2px solid transparent}
+#todo nav [aria-current=page]{border-bottom-color:var(--accent);color:var(--text)}
+#todo nav small:empty,#todo>footer small{display:none}
+#todo>footer{grid-column:1/-1;border-top:1px solid var(--rule);padding:.4em 1em;background:var(--wash);font-size:.9em}
+#todo main{padding:clamp(22px,4vw,72px) max(4vw,calc((100% - 62em)/2));overflow:auto;outline:none}
+#todo .breadcrumb{font-size:.78em;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-bottom:1em}
+#todo .command{display:flex;justify-content:space-between;align-items:center;gap:1em;border-block:1px solid var(--rule);padding:.5em 0}
+#todo [data-action=add]{white-space:nowrap;color:var(--accent);font-weight:bold}
+#todo .command input{width:46%;border:0;border-radius:0;background:var(--wash)}
+#todo aside{border-left:1px solid var(--rule);padding:1.6em 1.3em;overflow:auto;font-size:.9em}
+#todo aside h3{margin:1.5em 0 .7em;padding-bottom:.4em;border-bottom:1px dashed var(--rule);letter-spacing:.08em;text-transform:uppercase}
+#todo aside>button{width:100%;justify-content:flex-start;padding:.5em .6em}
+#todo aside>button small{margin-left:auto}
+#todo aside>div{font-size:.91em;color:var(--quiet)}
+#todo aside>div button{background:var(--wash);margin:.2em}
+#todo aside>button[data-action=newProject],#todo aside>button[data-action=filter]{color:var(--accent)}
+#todo article>button[data-action^="check:"]{color:var(--accent);align-self:start;white-space:pre}
+#todo article{padding:.75em .35em;border-bottom:1px dashed var(--rule)}
+#todo article:hover{background:var(--wash)}
+#todo .summary{margin-bottom:1.2em}
+#todo .late{font-weight:normal}
+#todo.calendarMode aside{display:none}
+#todo.calendarMode main{grid-column:1/-1;padding-top:2em}
+#todo .agenda{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:2em;margin-top:1.4em}
+#todo .calBar,#todo .sources{display:flex;align-items:center;flex-wrap:wrap;gap:.5ch;font-size:.9em}
+#todo .calBar{border-block:1px solid var(--rule);padding:.45em 0}
+#todo [data-action="cal:google"]{margin-left:auto;color:var(--accent)}
+#todo .month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#todo .month b{font-weight:400;text-align:center;padding:.5em;color:var(--quiet);font-size:.8em}
+#todo .month button{display:grid;place-content:center;gap:.4em;background:var(--wash);height:clamp(3em,8vh,5em)}
+#todo .month button:hover,#todo .month button[aria-pressed=true]{background:var(--picked);outline:1px solid var(--accent);outline-offset:-1px}
+#todo .month .now{color:var(--hi);font-weight:bold}
+#todo .month span{display:flex;justify-content:center;gap:2px;height:6px}
+#todo .sources{margin-top:1em;font-size:.8em}
+#todo .sources [aria-pressed=false]{opacity:.6;text-decoration:line-through}
+#todo .dot{display:inline-block;width:6px;height:6px;border-radius:50%;flex:none;background:var(--accent)}
+#todo .s1{background:#ba84cd}#todo .s2{background:#c89442}#todo .s3{background:#66a890}#todo .s4{background:#d96d7c}
+#todo .dayList{border-left:1px solid var(--rule);padding-left:1.4em;font-size:.92em}
+#todo .dayList h3{margin:.35em 0 .9em;font-size:1.15em;color:var(--text)}
+#todo .dayList>button{color:var(--accent)}
+#todo .dayList select{font:inherit;background:var(--bg);color:inherit;border:1px solid var(--rule);padding:.4em;width:calc(100% - 7ch);margin:.6em 0}
+#todo .dayList>div{display:flex;align-items:center;border-top:1px dashed var(--rule);padding:.4em 0}
+#todo .dayList>div>:first-child{display:block;flex:1;padding:.4em;margin:0;color:var(--text)}
+#todo .dayList small{display:block;margin-bottom:.25em}
+@media(max-width:1160px){#todo header>button span{display:none}}
+@media(max-width:980px){
+  #todo header{flex-wrap:wrap;gap:0;padding:.25em .6em}
+  #todo nav{width:100%;order:5}
+  #todo header small{margin-left:auto;margin-right:0}
+}
+@media(max-width:760px){
+  #todo[open]{grid-template:auto auto auto auto / minmax(0,1fr);overflow:auto;align-content:start}
+  #todo header{position:sticky;top:0;z-index:1}
+  #todo nav button{font-size:.82em;padding:.45em}
+  #todo nav svg{display:none}
+  #todo main,#todo.calendarMode main{padding:1.3em 1em;overflow:visible}
+  #todo aside{border-top:1px solid var(--rule);border-left:none;padding:.4em 1em 1em;overflow:visible}
+  #todo aside h3{margin-top:.8em}
+  #todo>footer{flex-wrap:wrap}
+  #todo article>button:last-child{max-width:9ch}
+  #todo .agenda{grid-template-columns:minmax(0,1fr);gap:.8em;margin-top:.5em}
+  #todo .dayList{border-left:0;padding-left:0}
+  #todo .month button{height:3em;padding:0}
+  #todo .month .dot{width:4px;height:4px}
+  #todo [data-action="cal:google"]{margin-left:0}
+  #todoForm{padding:1em}
+}
