@@ -4884,29 +4884,44 @@ function paint(){
   slashHint();
   try { SlashMenu.sync(); } catch(e){}
 }
-/* line numbers: one per line you typed (a long line that wraps keeps one number),
-   drawn in the left margin beside where each line starts in the mirror */
+/* line numbers: one per line on screen, so a long line that wraps onto the next
+   row gets a number there too (a code page keeps one number per line, as code
+   editors do), drawn in the left margin beside each row of the mirror */
 function drawLnum(){
   const g=$('lnum'); if (!Code.lnShown() || ed.hidden || !out.hidden) return;
-  const v=ta.value, n=(v.match(/\n/g)||[]).length+1, pg=g.parentNode;
-  const lnw=String(n).length+1.2+'ch'; /* numbers start at the margin, in line with the menu */ if (pg.style.getPropertyValue('--lnw')!==lnw) pg.style.setProperty('--lnw', lnw);
+  const v=ta.value, n=(v.match(/\n/g)||[]).length+1, pg=g.parentNode, vis=!Code.pageLang(cur);
+  const lnw=Math.max(String(n).length, String(g._rows||0).length)+1.2+'ch'; /* numbers start at the margin, in line with the menu */ if (pg.style.getPropertyValue('--lnw')!==lnw) pg.style.setProperty('--lnw', lnw);
   const P=pg.getBoundingClientRect(), M=mir.getBoundingClientRect(), cs=getComputedStyle(mir);
   const padL=parseFloat(cs.paddingLeft)||0, padT=parseFloat(cs.paddingTop)||0, bl=parseFloat(cs.borderLeftWidth)||0, bt=parseFloat(cs.borderTopWidth)||0, bb=parseFloat(cs.borderBottomWidth)||0;
   const ch=g.firstChild.getBoundingClientRect().width/10 || 8, lh=parseFloat(cs.lineHeight) || parseFloat(cs.fontSize)*1.3;
   const tops=[M.top+bt+padT-mir.scrollTop], w=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT), r=document.createRange();
-  let node;
-  while (tops.length<n && (node=w.nextNode())){
+  let node, last=null;
+  while ((tops.length<n || vis) && (node=w.nextNode())){
     if (node.parentNode.closest('.mr,.hr')) continue; /* drawn maths and headings: their source text is counted instead */
+    if (!node.parentNode.closest('.cur') && node.data) last=node;
     const s=node.data; let i=-1;
     while (tops.length<n && (i=s.indexOf('\n',i+1))>=0){
       r.setStart(node,i); r.setEnd(node,i+1); const rs=r.getClientRects(), q=rs[rs.length-1]||r.getBoundingClientRect();
       tops.push(q.top-(lh-q.height)/2+lh);
     }
   }
-  const at=(v.slice(0,ta.selectionEnd).match(/\n/g)||[]).length, top=M.top+bt, bottom=M.bottom-bb;
+  const top=M.top+bt, bottom=M.bottom-bb;
   const left=M.left-P.left+bl+padL-(parseFloat(lnw)*ch), wd=(parseFloat(lnw)-1)*ch;
+  /* rows: where each row on screen starts; a line that wraps takes as many rows as it covers */
+  let rows=tops;
+  if (vis){
+    let end=tops[tops.length-1]+lh;
+    if (last){ r.setStart(last,last.data.length-1); r.setEnd(last,last.data.length); const rs=r.getClientRects(), q=rs[rs.length-1]||r.getBoundingClientRect(); if (q.height) end=Math.max(end, q.top-(lh-q.height)/2+lh); }
+    rows=[];
+    tops.forEach((y,i)=>{ const z=i+1<tops.length?tops[i+1]:end, k=Math.max(1, Math.round((z-y)/lh)); for (let j=0;j<k;j++) rows.push(y+j*lh); });
+    g._rows=rows.length;
+  }
+  /* the number beside the cursor's row is brighter */
+  let at=(v.slice(0,ta.selectionEnd).match(/\n/g)||[]).length;
+  if (vis){ const c=mir.querySelector('.cur'), cr=c&&c.getBoundingClientRect(); at=-1;
+    if (cr&&cr.height){ const cy=cr.top+cr.height/2; rows.forEach((y,i)=>{ if (cy>=y && cy<y+lh) at=i; }); } }
   let h='';
-  tops.forEach((y,i)=>{ if (y+lh<=top || y>=bottom-2) return;
+  rows.forEach((y,i)=>{ if (y+lh<=top || y>=bottom-2) return;
     h+='<div'+(i===at?' class="on"':'')+' style="top:'+(y-P.top).toFixed(1)+'px;left:'+left.toFixed(1)+'px;width:'+wd.toFixed(1)+'px;line-height:'+lh+'px">'+(i+1)+'</div>'; });
   g.innerHTML='<span class="m">0000000000</span>'+h;
 }
