@@ -589,6 +589,9 @@ html.modern #shp .busy{opacity:.55;pointer-events:none}
    Tabs across the top for the scratch pages you have open. Quiet greys, no orange here:
    tabs are lighter, the one you are on is as dark as the page it joins. */
 #xtabs,#xside{display:none}
+#xtabs input.xti2{font:inherit;color:#ececec;background:#313335;border:0;border-radius:3px;padding:0 .4ch;margin:0;outline:none;box-shadow:inset 0 -2px 0 #8c8f91;max-width:24ch;min-width:6ch;box-sizing:content-box}
+#xtabs input.xti2::selection{background:rgba(33,66,131,.85);color:#ddd}
+#xtabs .xt:has(input.xti2){max-width:34ch}
 html.xon:not(.homeon):not(.histon) #xside{display:flex}
 html.xon:not(.homeon):not(.histon) #xtabs{display:flex}
 html.xon:not(.homeon):not(.histon) .top{margin-bottom:0}
@@ -2940,6 +2943,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [64,'scratch names live in the tab', ['The top bar no longer repeats "scratch" and the page name: the tab already shows it.','Double-click the tab (or right-click it > Rename) to rename the page right there.','Enter keeps the new name, Esc puts the old one back, and an empty name goes back','to the one the page was made with.'], '2026-12-17'],
  [63,'a calendar of what is due', ['On home, the calendar left of the envelope drops down this month. Days with a T0D0','to-do have a green dot, days with a board card a blue square (both when both), and','an overdue day shows its number in red. Click a day: beside the calendar you see what','is due and where (the stack, or the board and list). Click one to go straight to it.'], '2026-12-17'],
  [62,'T0D0, a to-do list', ['On the home screen, T0D0 (the notebook above Boards) opens your to-do list. Type a','to-do in the bar; / picks a stack (Home, Work, or a new one: /garden), the calendar','sets a day, a time and a reminder that lands in your inbox labelled #t0d0, and the','flag makes it urgent. Tick it off: a quick pencil line and a karma point (the dots,','top right, > Points). A post-it under the time capsule shows what is due today and','tomorrow. Typed: T0D0, or TODO buy milk /home.'], '2026-12-17'],
  [61,'starred pages on the home screen', ['Under the Scratch tree on the home screen, Starred lists the scratch pages you starred,','newest star first, the way Boards sit under the journal. Star a page with the star at','the top of the page, or right-click it on the home screen (hold it on a phone) > Star.','Click Starred to fold the list away.'], '2026-12-17'],
@@ -3621,6 +3625,9 @@ function guestHead(){
 /* a scratch page shows its name top right; click (or tap) it to rename the page */
 function xHead(){
   const d=$('day'); if (d.querySelector('input.xi')) return;
+  /* with tabs showing (MODERN), the tab already names the page and double-clicking it renames it,
+     so the top bar stays free of "scratch" and the name (Faraz: no redundancy) */
+  if (document.documentElement.classList.contains('xon')) { if (d.firstChild) d.replaceChildren(); return; }
   const nm=Scratch.name(cur, ta.value), b=d.querySelector('.xn');
   if (b && b.dataset.k===cur) { if (b.firstChild.textContent!==nm) b.firstChild.textContent=nm; return; }
   d.innerHTML='<span class="xk">scratch</span><span class="xn" role="button" tabindex="0" title="This scratch page\'s name. Click to rename it."><span></span><span class="xp" aria-hidden="true">✎</span></span>';
@@ -3636,7 +3643,10 @@ function xRename(){
   const was=Scratch.name(k, ta.value), i=document.createElement('input');
   i.className='xi'; i.value=Folders.named(k) || was; i.maxLength=80; i.spellcheck=false; i.setAttribute('aria-label','Scratch page name');
   i.placeholder=Scratch.auto(k, ta.value); const fit=()=>{ i.style.width=Math.max(12, Math.min(60, Math.max(i.value.length, i.value ? 0 : i.placeholder.length)+1))+'ch'; }; fit();
-  const lab=document.createElement('span'); lab.className='xk'; lab.textContent='name'; d.replaceChildren(lab, i); i.focus(); i.select();
+  const tn=document.documentElement.classList.contains('xon') ? document.querySelector('#xtabs .xt.act .xtn') : null;
+  if (tn) { i.className='xi xti2'; tn.replaceChildren(i); for (const ev of ['mousedown','pointerdown','click','dblclick','contextmenu']) i.addEventListener(ev, e=>e.stopPropagation()); }
+  else { const lab=document.createElement('span'); lab.className='xk'; lab.textContent='name'; d.replaceChildren(lab, i); }
+  i.focus(); i.select();
   let done=false;
   const end=async ok=>{ if (done) return; done=true;
     const v=i.value.trim().replace(/\s+/g,' ').slice(0,80);
@@ -3644,7 +3654,7 @@ function xRename(){
       if (!v || v===Scratch.auto(k, ta.value)) { if (Folders.named(k)) { await Folders.setName(k, ''); status('SCRATCH NAME: '+Scratch.auto(k, ta.value).toUpperCase()); } }
       else if (v!==was || !Folders.named(k)) { await Folders.setName(k, v); status('SCRATCH NAMED: '+v.toUpperCase()); }
     }
-    i.remove(); showDay(); if (k===cur && mode==='edit') ta.focus();
+    i.remove(); if (tn) tn.textContent=Scratch.name(k, k===cur ? ta.value : ''); showDay(); if (k===cur && mode==='edit') ta.focus();
   };
   i.addEventListener('input', fit);
   i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') { e.preventDefault(); end(true); } else if (e.key==='Escape') { e.preventDefault(); end(false); } });
@@ -10180,7 +10190,8 @@ const Menu=(()=>{
     const t=bar.parentNode, w=t.clientWidth; if (!w || (w===lastW && !force)) return; lastW=w; if (!force) close();
     const was=narrow; narrow=false; if (was) draw();
     /* on the home screen the greeting stands where the date was */
-    narrow = bar.scrollWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('dcb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    bar.style.flex='none'; const bw=bar.scrollWidth; bar.style.flex=''; /* its full width, not squeezed (the top bar can be nearly empty now) */
+    narrow = bw+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('dcb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
   }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
   return {fit, close, items:M};
