@@ -342,6 +342,33 @@ html.modern #hacc{background:var(--panel);border-color:#555a5e;border-radius:8px
 #hacc b{display:flex;flex-direction:column;align-items:center;min-width:1.7em;padding:.15em .25em .05em;border-radius:5px;font-weight:normal;cursor:pointer}
 #hacc b i{font:10px/1.2 var(--font);font-style:normal;color:#888;min-height:1.2em}
 #hacc b:hover{background:rgba(255,255,255,.08)} #hacc b.hot{background:var(--mhi,#cc7832);color:var(--mhi-ink,#111)} #hacc b.hot i{color:inherit}
+/* links between pages (Lnk): the link in the text, the box that picks a page, the bar under a clicked link */
+#mir .lnk{color:var(--num,#6897bb);text-decoration:underline;text-decoration-color:rgba(104,151,187,.55);text-underline-offset:.2em}
+#printv .lnk{color:#337ea9;text-decoration:underline}
+#lnp{position:fixed;z-index:72;width:min(54ch,calc(100vw - 16px));padding:.45em;background:#1e1e1e;border:1px solid #555;color:#ccc;font:14px/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+html.modern #lnp,html.modern #lnb{background:var(--panel);border-color:#555a5e;border-radius:8px;color:#bbbbbb}
+#lnp .lh{display:flex;align-items:center;gap:.8ch;flex-wrap:wrap;padding:.15em .3ch .45em;border-bottom:1px solid #4b4f52;margin-bottom:.3em}
+#lnp .lw{color:#7d7d7d;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lnp .lw:empty{display:none}
+#lnp .la{color:var(--num,#6897bb);white-space:nowrap}
+#lnp input{flex:1;min-width:14ch;box-sizing:border-box;background:var(--bg,#000);color:inherit;border:1px solid #555;border-radius:4px;padding:.25em .6ch;font:inherit;outline:none}
+#lnp input:focus{border-color:var(--num,#6897bb)}
+#lnp .ll{max-height:min(46vh,19em);overflow-y:auto;scrollbar-width:thin}
+#lnp .li{display:flex;align-items:center;gap:1ch;padding:.28em .7ch;border-radius:4px;cursor:pointer;white-space:nowrap}
+#lnp .li .ic{width:1.15em;flex:none;display:inline-flex;justify-content:center;color:#999}
+#lnp .li .ic svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+#lnp .li .nm{flex:1;overflow:hidden;text-overflow:ellipsis} #lnp .li .dd{color:#7d7d7d}
+#lnp .li .ky{color:#808080;font-size:.85em}
+#lnp .li.nw b{font-weight:normal;color:#ddd}
+#lnp .li.hot{background:rgba(104,151,187,.22);color:#e6e6e6} #lnp .li.hot .ic,#lnp .li.hot .dd,#lnp .li.hot .ky{color:#b8b8b8}
+#lnp .none{padding:.4em .8ch;color:#888}
+#lnp .ft{padding:.35em .8ch 0;color:#777;font-size:.85em;border-top:1px solid #4b4f52;margin-top:.3em}
+@media (pointer:coarse){ #lnp .ft{display:none} }
+#lnb{position:fixed;z-index:71;display:flex;align-items:center;gap:.4ch;padding:.2em .3ch;background:#1e1e1e;border:1px solid #555;color:#ccc;font:13px/1.35 var(--font);box-shadow:0 6px 18px rgba(0,0,0,.45);max-width:calc(100vw - 16px)}
+#lnb [data-a]{padding:.2em .8ch;border-radius:4px;cursor:pointer;white-space:nowrap;color:#9a9a9a}
+#lnb .lg{color:var(--num,#6897bb);overflow:hidden;text-overflow:ellipsis}
+#lnb [data-a]:hover{background:#3a3f44;color:#e6e6e6}
+#lnb .sp{width:1px;align-self:stretch;background:#4b4f52;margin:0 .3ch}
 #schr{position:fixed;z-index:70;width:min(46ch,calc(100vw - 16px));padding:.6em;background:#1e1e1e;border:1px solid #555;color:#ccc;font:14px/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5);outline:none}
 html.modern #schr{background:var(--panel);border-color:#555a5e;border-radius:8px;color:#bbbbbb}
 #schr .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:.45em} #schr .hd b{font-weight:normal;color:#ddd} #schr .hd span{cursor:pointer;color:#888;padding:0 .4ch} #schr .hd span:hover{color:#ddd}
@@ -3065,6 +3092,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [69,'links between pages', ['Select some words, right-click and pick Link to page (or press Ctrl+K): type a few','letters and your pages come up by their path, /folder/page or /journal/17 Dec 2026.','ENTER links the words; a new name makes a new page. [[ or /link puts a page\'s name','in as a link at the cursor. Click a link for Open, Change or Remove (Ctrl+click opens it).'], '2026-12-17'],
  [68,'past days are read only', ['Days before today now open read only: you can read, scroll, copy, find and export them,','but nothing can be typed, pasted, dropped, restored or deleted, and links to them only','read. Today stays yours to write until midnight. PASTLOCK OFF (or CONFIG) lets past','days change again; PASTLOCK ON locks them back.'], '2026-12-17'],
  [67,'search all of Fournal', ['On home, the magnifying glass left of the calendar (or Ctrl+Shift+F anywhere) opens one','search for everything: days, scratch pages, T0D0, board cards and their messages, letters','from past you, the inbox and labels. Chips pick where to look, the clock picks a day or a','span. Capitals and accents do not matter, "quotes" keep a phrase together, -word leaves','out. Results come grouped; click one to go straight there, the words picked out.'], '2026-12-17'],
  [66,'edit a to-do with one click', ['In T0D0, click a to-do\'s words once to change them right there, the caret where you','clicked. Enter or clicking away keeps it, Esc puts it back.'], '2026-12-17'],
@@ -3517,7 +3545,7 @@ async function makePdf(text, head, dark, key){
       else {
         const hg = I.g ? Sty.color(I.g, true, !dark) : I.k ? (dark ? '#3a3a3a' : '#eeedeb') : '';
         if (hg) s+=rgb(hg)+' rg '+f2(x-0.5)+' '+f2(y-FS*Z*0.25)+' '+f2(w+1)+' '+f2(FS*Z*1.08)+' re f\n';
-        if (I.c) { const tc=Sty.color(I.c, false, !dark); if (tc) col=rgb(tc); } else if (I.k) col=rgb(dark ? '#e0857a' : '#c4443d');
+        if (I.c) { const tc=Sty.color(I.c, false, !dark); if (tc) col=rgb(tc); } else if (I.k) col=rgb(dark ? '#e0857a' : '#c4443d'); else if (/\blnk\b/.test(st)) col=rgb(dark ? '#6897bb' : '#337ea9');
       }
       const fake=g=>bold && g.id[0]==='f' ? ' 2 Tr '+f2(g.z*0.03)+' w '+col+' RG' : '';
       let cx=x;
@@ -3827,7 +3855,8 @@ const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p
    synced, shared and kept in HISTORY like the words themselves; nothing else changes.
    A mark is one private-use character (U+F0100) and then Unicode tag characters
    (U+E0020-E007E, plain ASCII moved up to plane 14): TAG"{c:red}" starts red text, TAG"{/c}" ends it. Kinds: c colour, g highlight,
-   f font, k inline code, h heading (anywhere on a line, it makes the line a heading).
+   f font, k inline code, l link to another page (its value is the page key, URI-encoded; see Lnk),
+   h heading (anywhere on a line, it makes the line a heading).
    Marks are zero wide on screen (the StyleZero font), and each is one unit for the
    cursor (the tag characters join the private-use one), so it steps over a mark at once
    and stops on both sides: just inside a style or just outside it. A style ends with its line. On screen the text
@@ -3840,7 +3869,7 @@ const Sty=(()=>{
   const un=s=>String.fromCharCode(...[...s].slice(1).map(ch=>ch.codePointAt(0)-0xE0000));
   const parse=m=>{ const x=un(m).slice(1,-1), c=x[0]==='/', [k,v='']=(c?x.slice(1):x).split(':'); return {k, v, c}; };
   const open=(k,v)=>T('{'+k+(v?':'+v:'')+'}'), close=k=>T('{/'+k+'}');
-  const KINDS=['f','c','g','k'];
+  const KINDS=['f','c','g','k','l'];
   const FONTS=[['','Default',''],['sans','Sans','Fournal Sans','fonts/pdf/FournalSans-Regular.ttf'],['serif','Serif','Fournal Serif','fonts/styles/FournalLora.ttf'],
     ['display','Display serif','Fournal Display','fonts/styles/FournalPlayfair.ttf'],['round','Rounded','Fournal Rounded','fonts/styles/FournalNunito.ttf'],
     ['hand','Handwriting','Fournal Hand','fonts/styles/FournalCaveat.ttf'],['mono','Mono','Fournal Mono','fonts/pdf/FournalMono-Regular.ttf'],
@@ -3858,7 +3887,7 @@ const Sty=(()=>{
   const strip=t=>String(t).replace(ALL,'');
   /* one line as visible characters, each with its styles, plus the line's heading */
   function decode(line){
-    const R=new RegExp(TOK,'gu'), st={f:[],c:[],g:[],k:[]}, out=[]; let h=0, pos=0, m;
+    const R=new RegExp(TOK,'gu'), st={f:[],c:[],g:[],k:[],l:[]}, out=[]; let h=0, pos=0, m;
     const now=()=>{ const o={}; for (const k of KINDS) if (st[k].length) o[k]=st[k][st[k].length-1]; return o; };
     const take=s=>{ for (const ch of s.replace(ALL,'')) out.push({ch, s:now()}); };
     while ((m=R.exec(line))){ take(line.slice(pos,m.index)); const t=parse(m[0]);
@@ -3879,20 +3908,28 @@ const Sty=(()=>{
   /* styles at a place in the text (what the cursor would type in), and the line's heading */
   function at(v, p){
     const ls=v.lastIndexOf('\n',p-1)+1, le=v.indexOf('\n',p), line=v.slice(ls, le<0?v.length:le);
-    const R=new RegExp(TOK,'gu'), st={f:[],c:[],g:[],k:[]}; let m, h=0;
+    const R=new RegExp(TOK,'gu'), st={f:[],c:[],g:[],k:[],l:[]}; let m, h=0;
     while ((m=R.exec(line))){ const t=parse(m[0]); if (t.k==='h') { if (!t.c) h=+t.v||1; continue; } if (ls+m.index+m[0].length>p) continue;
       if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(t.k==='k'?'1':t.v); } }
     const o={h}; for (const k of KINDS) if (st[k].length) o[k]=st[k][st[k].length-1]; return o;
+  }
+  /* the stretches of kind k: {a, b, v} raw offsets of what is inside its marks (a style ends with its line) */
+  function runs(v, k){
+    const R=new RegExp('\\n|'+TOK,'gu'), out=[]; let o=null, m;
+    const end=i=>{ if (o) out.push({a:o.a, b:i, v:o.v}); o=null; };
+    while ((m=R.exec(v))){ if (m[0]==='\n') { end(m.index); continue; } const t=parse(m[0]); if (t.k!==k) continue;
+      end(m.index); if (!t.c) o={a:m.index+m[0].length, v:t.v}; }
+    end(v.length); return out;
   }
   /* the pieces to draw, with style classes added: sc-red, sg-yellow, sf-serif, sk, sh1-3; marks are 'zm' */
   function apply(parts){
     if (!parts.some(p=>ANY.test(p[0]))) return parts;
     const v=parts.map(p=>p[0]).join(''), segs=[], heads=[];
     { const R=new RegExp('\\n|'+TOK,'gu'); let line=0, m; while ((m=R.exec(v))){ if (m[0]==='\n') { line++; continue; } const t=parse(m[0]); if (t.k==='h' && !t.c && !heads[line]) heads[line]=Math.min(3,+t.v||1); } }
-    const st={f:[],c:[],g:[],k:[]}, R=new RegExp('\\n|'+TOK,'gu'); let line=0, pos=0, m;
+    const st={f:[],c:[],g:[],k:[],l:[]}, R=new RegExp('\\n|'+TOK,'gu'); let line=0, pos=0, m;
     const ok=x=>/^[a-z0-9]{1,12}$/.test(x);
     const suf=()=>[st.c.length&&ok(st.c[st.c.length-1])&&'sc-'+st.c[st.c.length-1], st.g.length&&ok(st.g[st.g.length-1])&&'sg-'+st.g[st.g.length-1],
-      st.f.length&&ok(st.f[st.f.length-1])&&'sf-'+st.f[st.f.length-1], st.k.length&&'sk', heads[line]&&'sh'+heads[line]].filter(Boolean).join(' ');
+      st.f.length&&ok(st.f[st.f.length-1])&&'sf-'+st.f[st.f.length-1], st.k.length&&'sk', st.l.length&&'lnk', heads[line]&&'sh'+heads[line]].filter(Boolean).join(' ');
     while ((m=R.exec(v))){
       if (m.index>pos) segs.push([pos,m.index,suf()]);
       if (m[0]==='\n') { segs.push([m.index,m.index+1,'']); line++; for (const k in st) st[k]=[]; }
@@ -4039,7 +4076,7 @@ const Sty=(()=>{
     const cl=KINDS.filter(k=>s[k]).reverse().map(close).join(''), op=(s.h?open('h',String(s.h)):'')+KINDS.filter(k=>s[k]).map(k=>open(k,k==='k'?'':s[k])).join('');
     ins(cl+'\n'+op); return true;
   }
-  return {apply, info, css, color, node, headHtml, fitHead, set, calc, clear, key, enter, at, has, strip, edit, put, FONTS, COLORS, font, open, close, ANY};
+  return {apply, info, css, color, node, headHtml, fitHead, set, calc, clear, key, enter, at, has, strip, edit, put, runs, FONTS, COLORS, font, open, close, ANY};
 })();
 function segs(v){
   const h=hashLine(v);
@@ -5930,6 +5967,7 @@ const SLASH={
   symbol:{help:'special characters (same as /symbols)', run:()=>Chars.open()},
   chars:{help:'special characters (same as /symbols)', run:()=>Chars.open()},
   code:{help:'a code block in colour (pasted code becomes one too)', run:()=>Code.insert()},
+  link:{help:'link to another page (select words first; /link name, or [[ too)', run:()=>Lnk.open()},
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
@@ -8031,7 +8069,8 @@ const SlashMenu=(()=>{
     {name:'Fonts', ic:'Aa', al:'font typeface family', sub:fonts},
     {name:'Color', ic:'<span style="color:#d9822b">A</span>', al:'colour text highlight background', go:()=>Col.open()},
     {name:'Heading', ic:'H', al:'title headline h1 h2 h3', sub:heads},
-    {name:'Format', ic:'<b>B</b>', al:'bold italic underline strike style extra', sub:fmt}];
+    {name:'Format', ic:'<b>B</b>', al:'bold italic underline strike style extra', sub:fmt},
+    {name:'Link to page', ic:'↗', ky:'Ctrl+K', al:'link connect hyperlink page [[', go:()=>Lnk.open()}];
   function search(q){
     const out=[], score=it=>{ const n=it.name.toLowerCase(), a=(it.al||'').toLowerCase();
       return n.startsWith(q) ? 1 : n.split(/\s+/).some(x=>x.startsWith(q)) ? 2 : a.split(/\s+/).some(x=>x.startsWith(q)) ? 3 : (n+' '+a).includes(q) ? 4 : 0; }, hit=it=>(it.sc=score(it))>0;
@@ -8058,7 +8097,10 @@ const SlashMenu=(()=>{
     L.push({name:'Copy', ic:'⧉', ky:C+'+C', off:!sel, run:()=>clip(false)});
     if (!ro) L.push({name:'Paste', ic:'📋', ky:C+'+V', run:()=>paste(false)}, {name:'Paste as plain text', ic:'T', ky:C+'+Shift+V', run:()=>paste(true)}, {name:'Delete', ic:'⌫', off:!sel, run:()=>{ ta.focus(); document.execCommand('delete'); }});
     L.push({name:'Select all', ic:'▭', ky:C+'+A', run:()=>{ ta.focus(); ta.select(); }});
-    if (!ro) L.push({sep:1}, ...GROUPS());
+    const lk=Lnk.linkAt(ta.selectionStart);
+    if (lk) L.push({sep:1}, {name:'Open link', ic:'↗', ky:C+'+click', run:()=>Lnk.follow(lk.v)}, ...(ro ? [] : [{name:'Change link', ic:'⇄', run:()=>Lnk.open()}, {name:'Remove link', ic:'⌀', run:()=>Lnk.remove(lk)}]));
+    else if (!ro) L.push({sep:1}, {name:'Link to page', ic:'↗', ky:C+'+K', run:()=>Lnk.open()});
+    if (!ro) L.push({sep:1}, ...GROUPS().filter(g=>g.name!=='Link to page'));
     if (isModern()) L.push({sep:1}, {name:'Find and replace', ic:'⌕', ky:C+'+F', run:()=>Find.open(false)});
     return L; };
   function build(){
@@ -8394,6 +8436,177 @@ const Chars=(()=>{
   function close(soft){ if (!W || W.hidden) return; W.hidden=true; const s=sel; sel=null; if (!soft) { ta.focus(); if (s) try { ta.setSelectionRange(s.a, s.b); } catch(e){} } }
   return {open, close, on:()=>!!(W && !W.hidden), holding:()=>!!H, HOLD};
 })();
+/* ---------- links between pages ----------
+   Select some words, then right-click > Link to page (or Ctrl+K, or / > Link to page): a small box opens
+   right at the words, showing them dimmed with "link to" after them. Type a few letters and pages come up by
+   their path (/Folder/page name, /page name, /journal/17 Dec 2026); arrows and ENTER pick, TAB fills in the
+   path, ESC leaves the words as they were. "+ New page" makes a scratch page with that name (in a folder
+   when the name is folder/page, made if missing) and links to it.
+   With nothing selected (typing [[, /link, or /link name + ENTER) the page's name goes in at the cursor as the link.
+   A link is one more invisible style mark (Sty kind 'l', value = the page key, URI-encoded), so it is saved,
+   encrypted, synced, shared and kept in HISTORY with the words, and it still works after the page is renamed
+   or moved (its key never changes). Click a link: a small bar under it, Open / Change / Remove. Ctrl or
+   Cmd+click opens it at once, and so does any click on a read-only page. */
+const Lnk=(()=>{
+  let W=null, B=null, S=null, items=null, itemsAt=0, bar=null;
+  const E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const enc=k=>encodeURIComponent(k), dec=v=>{ try { return decodeURIComponent(v); } catch(e){ return v; } };
+  const fine=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const canType=()=>mode==='edit' && !ed.hidden && !ta.readOnly && !lockedHere() && !(Share.L && Share.L.guest);
+  const DAY='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+  const dayName=k=>kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  /* every page you could link to, with its path */
+  function entry(k, t){
+    if (isScratch(k)) { const n=Scratch.name(k,t), id=Folders.of(k), f=id && (Folders.d.f.X||[]).find(x=>x.id===id);
+      return {k, name:n, dir:'/'+(f ? f.name+'/' : ''), when:xEdited(k), meta:agoText(xEdited(k)), hay:((f?f.name+'/':'')+n+' '+k).toLowerCase()}; }
+    const n=dayName(k), ti=titleOf(t), wd=kDate(k).toLocaleDateString('en-GB',{weekday:'long',month:'long'});
+    return {k, day:1, name:n+(ti ? ' · '+ti : ''), dir:'/journal/', when:kDate(k).getTime(), meta:wd.split(' ')[0].slice(0,3), hay:('journal/'+n+' '+k+' '+wd+' '+ti).toLowerCase()};
+  }
+  async function pages(fresh){
+    if (items && !fresh && Date.now()-itemsAt<20000) return items;
+    const [all]=await Promise.all([loadItems(), Folders.load()]);
+    items=all.filter(([k])=>!isShared(k) && !isMeta(k)).map(([k,t])=>entry(k,t)); itemsAt=Date.now(); return items;
+  }
+  function find(q){
+    const L=(items||[]).filter(x=>x.k!==S.key), s=q.toLowerCase().replace(/^\/+/,'').trim();
+    if (!s) return L.slice().sort((a,b)=>(!!a.day-!!b.day) || b.when-a.when).slice(0,12);
+    const ws=s.split(/\s+/), sc=x=>{ const n=x.name.toLowerCase(), p=(x.dir+x.name).toLowerCase().replace(/^\//,'');
+      return n.startsWith(s) || p.startsWith(s) ? 0 : n.split(/[\s\-_.]+/).some(w=>w.startsWith(ws[0])) ? 1 : 2; };
+    return L.filter(x=>ws.every(w=>x.hay.includes(w))).map(x=>({x, s:sc(x)})).sort((a,b)=>a.s-b.s || (!!a.x.day-!!b.x.day) || b.x.when-a.x.when).slice(0,30).map(o=>o.x);
+  }
+  /* ---- the box ---- */
+  function ui(){
+    if (W) return; W=document.createElement('div'); W.id='lnp'; W.hidden=true; W.setAttribute('role','dialog'); W.setAttribute('aria-label','Link to page'); document.body.append(W);
+    W.innerHTML='<div class="lh"><span class="lw"></span><span class="la">link to</span><input type="text" spellcheck="false" autocomplete="off" placeholder="page name or /folder/page" aria-label="Page to link to"></div>'
+      +'<div class="ll" role="listbox"></div><div class="ft">↑↓ pick · ENTER link · TAB fill in · ESC cancel</div>';
+    const inp=W.querySelector('input');
+    W.addEventListener('mousedown', e=>{ if (e.target.tagName!=='INPUT') e.preventDefault(); });
+    W.addEventListener('click', e=>{ const r=e.target.closest('.li'); if (r && S) pick(S.list[+r.dataset.i]); });
+    W.addEventListener('mousemove', e=>{ const r=e.target.closest('.li'); if (r && S && S.hot!==+r.dataset.i) { S.hot=+r.dataset.i; mark(); } });
+    inp.addEventListener('input', ()=>{ if (!S) return; S.q=inp.value; S.hot=0; draw(); });
+    inp.addEventListener('keydown', e=>{
+      e.stopPropagation(); if (!S || e.isComposing) return; const k=e.key, n=S.list.length;
+      if (k==='Escape') { e.preventDefault(); return close(false); }
+      if (k==='ArrowDown'||k==='ArrowUp') { e.preventDefault(); if (n) { S.hot=(S.hot+(k==='ArrowDown'?1:-1)+n)%n; mark(); } return; }
+      if (k==='Enter') { e.preventDefault(); if (S.list[S.hot]) pick(S.list[S.hot]); return; }
+      if (k==='Tab') { e.preventDefault(); const it=S.list[S.hot]; if (it && !it.nw) { inp.value=S.q=(it.dir+it.name).replace(/ · .*$/,''); S.hot=0; draw(); } return; }
+    });
+    document.addEventListener('mousedown', e=>{ if (S && !e.target.closest('#lnp')) close(false); }, true);
+    addEventListener('resize', ()=>{ if (S) place(); });
+  }
+  function draw(){
+    const q=S.q.trim(), L=find(q), exact=q && L.some(x=>x.name.toLowerCase()===q.replace(/^\/+/,'').split('/').pop().toLowerCase());
+    S.list=L.slice(); if (q && !exact && !/^\/?journal\//i.test(q)) S.list.push({nw:1, name:q.replace(/^\/+/,'')});
+    if (S.hot>=S.list.length) S.hot=Math.max(0,S.list.length-1);
+    const ll=W.querySelector('.ll');
+    ll.innerHTML=S.list.length ? S.list.map((x,i)=>x.nw
+        ? '<div class="li nw" data-i="'+i+'" role="option"><span class="ic">+</span><span class="nm">New page <b>'+E(x.name)+'</b></span></div>'
+        : '<div class="li" data-i="'+i+'" role="option"><span class="ic">'+(x.day?DAY:fileIcon(x.k))+'</span><span class="nm"><span class="dd">'+E(x.dir)+'</span>'+E(x.name)+'</span><span class="ky">'+E(x.meta||'')+'</span></div>').join('')
+      : '<div class="none">'+(items ? 'No pages yet. Type a name to make one.' : 'Reading your pages...')+'</div>';
+    mark();
+  }
+  function mark(){ W.querySelectorAll('.li').forEach(r=>r.classList.toggle('hot', +r.dataset.i===S.hot)); const h=W.querySelector('.li.hot'); if (h) h.scrollIntoView({block:'nearest'}); }
+  function anchor(){ const r=SlashMenu.offRect(S.a+1) || SlashMenu.offRect(S.a) || caretBox(); return r; }
+  function place(){ const r=anchor(), w=W.offsetWidth, h=W.offsetHeight;
+    let x=Math.min(Math.max(8, r.left-12), innerWidth-w-8), y=r.top-6; /* over the words, so they read on in the box */
+    if (y+h>innerHeight-8) y=Math.max(8, innerHeight-h-8);
+    W.style.left=Math.max(8,x)+'px'; W.style.top=Math.max(8,y)+'px'; }
+  /* open the box: over the selection, over the link the cursor is in, or at the cursor */
+  function open(q0, br){
+    if (!canType()) { if (lockedHere()) lockSay(); else status('OPEN A PAGE FIRST'); return; }
+    hideBar(); try { SlashMenu.close(); } catch(e){}
+    let a=ta.selectionStart, b=ta.selectionEnd; const L=linkAt(a); if (L && (a===b || (a>=L.a && b<=L.b))) { a=L.a; b=L.b; }
+    ui(); S={a, b, key:cur, q:q0||'', hot:0, list:[], br:!!br, was:L ? dec(L.v) : null};
+    const words=Sty.strip(ta.value.slice(a,b)).replace(/\s+/g,' ').trim();
+    W.querySelector('.lw').textContent=words.length>40 ? words.slice(0,39)+'…' : words;
+    W.querySelector('.la').textContent=words ? (S.was ? '→ change link to' : '→ link to') : 'link to';
+    const inp=W.querySelector('input'); inp.value=S.q; W.hidden=false; draw(); place(); inp.focus({preventScroll:true});
+    pages(true).then(()=>{ if (S) draw(); }).catch(()=>{});
+  }
+  function close(done){
+    if (!S) return; const s=S; S=null; W.hidden=true;
+    if (s.key!==cur) return; ta.focus();
+    if (!done) { try { ta.setSelectionRange(s.a, s.b); } catch(e){} if (s.br && s.a===s.b && canType()) ins('[['); }
+    repaint();
+  }
+  /* a new scratch page called name (folder/name puts it in that folder, when the folder is there) */
+  async function make(name){
+    const parts=name.split('/').map(x=>x.trim()).filter(Boolean), nm=parts.pop()||'Untitled', fn=parts.pop();
+    let f=fn && (Folders.d.f.X||[]).find(x=>x.name.toLowerCase()===fn.toLowerCase());
+    if (fn && !f) { f=Folders.add('X'); Folders.rename('X', f.id, fn); }
+    const k=Scratch.newKey(nm); await cachePut(k, '', Date.now(), 'edit');
+    cloudPut(k, '').then(ts=>{ if (ts) cacheFlag(k, {p:0, s:ts}); }).catch(()=>{});
+    await Folders.setName(k, nm); if (f) Folders.move(k, f.id);
+    items=null; try { Side.reload(); } catch(e){}
+    return {k, name:nm};
+  }
+  async function pick(it){
+    if (!S || !it) return; const s=S;
+    if (it.nw) { const m=await make(it.name); it={k:m.k, name:m.name}; }
+    close(true); if (s.key!==cur || !canType()) return;
+    put(it.k, s.a, s.b, it.day ? dayName(it.k) : it.name);
+  }
+  /* words a..b become a link to page k; with nothing selected, name goes in as the link */
+  function put(k, a, b, name){
+    ta.focus(); if (a===b) { ta.setSelectionRange(a,a); ins(name); b=a+name.length; }
+    const r=Sty.calc('l', enc(k), ta.value, a, b); if (!r) return; Sty.put(r);
+    const c=Sty.close('l'), i=ta.value.indexOf(c, r.b); if (i>=0 && i-r.b<400) { const q=i+c.length; ta.setSelectionRange(q,q); }
+    repaint(); status('LINKED TO '+String(isScratch(k) ? Scratch.name(k,'') : dayName(k)).toUpperCase());
+  }
+  function remove(L){
+    if (!L || !canType()) return; hideBar();
+    const r=Sty.calc('l', '', ta.value, L.a, L.b); if (r) { Sty.put(r); ta.setSelectionRange(r.b, r.b); } repaint(); status('LINK REMOVED');
+  }
+  /* the link the cursor is in (or right at the end of) */
+  function linkAt(p, v){ v=v==null?ta.value:v; if (v.indexOf('\u{F0100}')<0) return null; return Sty.runs(v,'l').find(r=>p>=r.a && p<=r.b && r.b>r.a) || null; }
+  async function follow(v){
+    hideBar(); const k=dec(v);
+    if (isShared(cur) || (Share.L && Share.L.guest)) return status('LINKS OPEN ONLY IN THE JOURNAL THAT MADE THEM');
+    if (k===cur) return status('THAT IS THIS PAGE');
+    if (isScratch(k)) { const L=await pages(true); if (!L.some(x=>x.k===k)) return status('THAT PAGE IS GONE. UNDELETE MAY BRING IT BACK'); }
+    else if (!/^\d{4}-\d\d-\d\d$/.test(k)) return status('THAT LINK GOES NOWHERE');
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    homeOff(); await openEntry(k);
+  }
+  /* ---- the small bar under a clicked link ---- */
+  function hideBar(){ if (B) B.hidden=true; bar=null; }
+  function showBar(L){
+    if (!B) { B=document.createElement('div'); B.id='lnb'; B.hidden=true; document.body.append(B);
+      B.addEventListener('mousedown', e=>e.preventDefault());
+      B.addEventListener('click', e=>{ const t=e.target.closest('[data-a]'); if (!t || !bar) return; const L=bar, a=t.dataset.a;
+        if (a==='go') follow(L.v); else if (a==='ch') { ta.setSelectionRange(L.a, L.b); open(); } else if (a==='rm') remove(L); }); }
+    const k=dec(L.v), it=(items||[]).find(x=>x.k===k), nm=it ? it.dir+it.name : isScratch(k) ? '/'+Scratch.name(k,'') : /^\d{4}-/.test(k) ? '/journal/'+dayName(k) : 'a page';
+    const ro=!canType(), mac=/Mac|iP/.test(navigator.platform||'');
+    B.innerHTML='<span class="lg" data-a="go" role="button" title="Open ('+(mac?'Cmd':'Ctrl')+'+click)">↗ '+E(nm.length>48 ? nm.slice(0,47)+'…' : nm)+'</span>'
+      +(ro ? '' : '<span class="sp"></span><span data-a="ch" role="button">Change</span><span data-a="rm" role="button">Remove</span>');
+    bar=L; B.hidden=false;
+    const c=mir.querySelector('.cur'), r=c ? c.getBoundingClientRect() : caretBox(), w=B.offsetWidth;
+    B.style.left=Math.max(8, Math.min(r.left-8, innerWidth-w-8))+'px'; B.style.top=Math.min(innerHeight-B.offsetHeight-8, r.bottom+4)+'px';
+    if (!it) pages().then(()=>{ if (bar===L) showBar(L); }).catch(()=>{});
+  }
+  ta.addEventListener('click', e=>{
+    if (S || mode!=='edit' || ta.selectionStart!==ta.selectionEnd) return hideBar();
+    const L=linkAt(ta.selectionStart); if (!L) return hideBar();
+    if (e.ctrlKey || e.metaKey || ta.readOnly || lockedHere()) { e.preventDefault(); follow(L.v); return; }
+    setTimeout(()=>{ if (linkAt(ta.selectionStart)===null || ta.selectionStart!==ta.selectionEnd) return; showBar(L); }, 0);
+  });
+  ta.addEventListener('keydown', ()=>hideBar());
+  ta.addEventListener('scroll', ()=>hideBar());
+  document.addEventListener('mousedown', e=>{ if (B && !B.hidden && e.target!==ta && !e.target.closest('#lnb')) hideBar(); }, true);
+  /* [[ opens the box at the cursor (not in code, where [[ is code) */
+  ta.addEventListener('input', e=>{
+    if (e.inputType!=='insertText' || e.data!=='[' || undoing || !canType()) return;
+    const p=ta.selectionStart; if (p!==ta.selectionEnd || ta.value.slice(p-2,p)!=='[[') return;
+    try { if (Code.pageLang(cur) || Code.blocks(ta.value).some(b=>p>b.s && p<=b.e)) return; } catch(e){}
+    ta.setSelectionRange(p-2,p); document.execCommand('delete'); open('', true);
+  });
+  return {open, linkAt, follow, remove, on:()=>!!S, close};
+})();
+/* /link page name + ENTER: the box opens with that name typed (and the line's /link goes) */
+function linkArgs(){
+  const h=cmdLine(/(^|\s)\/(link)[ \t]+([^\n]*\S)[ \t]*$/i); if (!h || lockedHere()) return false;
+  cmdCut(h); Lnk.open(h.a); return true;
+}
 
 let raf=0; const repaint=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(paint); };
 document.addEventListener('selectionchange', repaint);
@@ -8444,7 +8657,7 @@ ta.addEventListener('keydown', e => {
   if (e.key==='Backspace' && prevKey===' ' && !e.ctrlKey && !e.metaKey && !e.altKey && backOut()) { e.preventDefault(); return; }
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length && !plugLine() && Sty.enter()) { e.preventDefault(); return; } /* splitting styled words keeps their styles */
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
-  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || futureArgs() || todoArgs() || promptArgs() || plugArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || futureArgs() || todoArgs() || linkArgs() || promptArgs() || plugArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
   else if (e.key==='Tab' && !e.shiftKey && moodTab()) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
@@ -8455,6 +8668,7 @@ ta.addEventListener('keydown', e => {
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='u'){ e.preventDefault(); wrap('__'); }
   else if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='x'){ e.preventDefault(); wrap('~~'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
+  else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase()==='k'){ e.preventDefault(); Lnk.open(); }
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && isModern() && (e.key.toLowerCase()==='f' || e.key.toLowerCase()==='h')){ e.preventDefault(); Find.open(e.key.toLowerCase()==='h'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){ e.preventDefault(); openCmd(); ki.value='FIND '; renderKi(); show(['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.']); }
   else if (e.key==='Tab'){ e.preventDefault(); document.execCommand('insertText', false, '    '); }
@@ -9144,6 +9358,9 @@ const HELP=['FOURNAL HELP','',
  '  /line            Insert a divider line',
  '  /symbols         Special characters: letters of other languages, money, maths,',
  '                   arrows, Greek... Hold a letter (a, e, o...) for its accents',
+ '  /link  [[       Link the selected words to another page (Ctrl+K too), or put',
+ '                   a page\'s name in as a link. Type to find it: /folder/page.',
+ '                   Click a link to open, change or remove it; Ctrl+click opens it',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /lock            Save and lock now (same as LOCK)',
  '  /delete          Delete this page, after Y/N (UNDELETE brings it back)',
@@ -10237,6 +10454,7 @@ const Menu=(()=>{
       {t:'Divider line', k:'/line', act:write(()=>SLASH.line.run())},
       {t:'Special characters', k:'/symbols', act:write(()=>Chars.open())},
       {t:'Code block', k:'/code', act:write(()=>Code.insert())},
+      {t:'Link to page', k:'Ctrl+K', act:write(()=>Lnk.open())},
       '-',
       {t:'Date', k:'/date', act:write(()=>SLASH.date.run())},
       {t:'Time', k:'/time', act:write(()=>SLASH.time.run())},
