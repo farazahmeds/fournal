@@ -2470,7 +2470,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -2797,9 +2797,18 @@ let cur=null, dirty=false, tSave=0, inflight=null;
    links keep working), and no new edit link can be made. The list rides with the
    folders (zfolders: lock {pageKey: time}), encrypted, so it follows you to your devices. */
 let lockTx=null, lockK=null, lockSaid=0;
+/* days before today are read only by default (Faraz): they open, scroll, copy and find,
+   but nothing can be typed, pasted, dropped, restored or deleted, and links to them
+   only read. PASTLOCK OFF (or CONFIG) lets past days change again. */
+const pastLockOn=()=>ls.get('pastlock')!=='OFF';
+const pastDay=k=>typeof k==='string' && /^\d{4}-\d\d-\d\d$/.test(k) && k<today();
 const Locks={
   pass:false,
-  has(k){ try { return !!(k && !isShared(k) && Folders.d.lock && Folders.d.lock[k]); } catch(e){ return false; } },
+  /* locked by you (the L box, LOCKDOC) */
+  mine(k){ try { return !!(k && !isShared(k) && Folders.d.lock && Folders.d.lock[k]); } catch(e){ return false; } },
+  /* a day before today, while PASTLOCK is on */
+  past(k){ return pastDay(k) && pastLockOn(); },
+  has(k){ return this.mine(k) || this.past(k); },
   async set(k, on){
     if (k===cur) await flush();
     await Folders.load(); const d=Folders.d; d.lock=d.lock||{};
@@ -2811,6 +2820,8 @@ const Locks={
     try { Side.changed(); } catch(e){}
   },
 };
+/* how a locked page k is opened up again, for the messages */
+const unlockHow=k=>Locks.past(k) && !Locks.mine(k) ? 'Days before today are read only; PASTLOCK OFF (or CONFIG) lets you change them.' : 'UNLOCKDOC (or the L box at the top) unlocks it.';
 /* the open page is locked: by you, or (a page shared with you) by its owner */
 const lockedHere=()=>!!cur && (isShared(cur) ? !!(Share.L && Share.L.k===cur && Share.L.lk) : Locks.has(cur));
 function lockApply(){
@@ -2831,14 +2842,15 @@ function lockBtn(){
   if (b.dataset.st===st) return; b.dataset.st=st;
   b.innerHTML=LBOX_SVG(on); b.classList.toggle('on', on); b.classList.toggle('ro', ro);
   b.setAttribute('aria-pressed', String(on));
-  const t = ro ? 'Locked by its owner: nobody can change it.' : on ? 'Locked: no changes, no deleting. Click to unlock.' : 'Lock this page: no changes, no deleting.';
+  const pd=on && !ro && Locks.past(k) && !Locks.mine(k);
+  const t = ro ? 'Locked by its owner: nobody can change it.' : pd ? 'A past day: read only. PASTLOCK OFF lets you change days before today.' : on ? 'Locked: no changes, no deleting. Click to unlock.' : 'Lock this page: no changes, no deleting.';
   b.title=t; b.setAttribute('aria-label', t);
 }
 /* someone tried to change a locked page */
 function lockSay(){
-  const own=!isShared(cur);
-  status(own ? 'LOCKED: /UNLOCKDOC OR THE L BOX UNLOCKS IT' : 'THE OWNER LOCKED THIS PAGE');
-  if (Date.now()-lockSaid>8000) { lockSaid=Date.now(); toast(own ? 'This page is locked. Click the L box at the top, or type /unlockdoc, to change it.' : 'Its owner locked this page, so nobody can change it for now.', 6); }
+  const own=!isShared(cur), pd=own && Locks.past(cur) && !Locks.mine(cur);
+  status(pd ? 'A PAST DAY: READ ONLY' : own ? 'LOCKED: /UNLOCKDOC OR THE L BOX UNLOCKS IT' : 'THE OWNER LOCKED THIS PAGE');
+  if (Date.now()-lockSaid>8000) { lockSaid=Date.now(); toast(pd ? 'Days before today are read only: you can read, copy and find, not change them. Type TODAY to write.' : own ? 'This page is locked. Click the L box at the top, or type /unlockdoc, to change it.' : 'Its owner locked this page, so nobody can change it for now.', 6); }
 }
 /* lock or unlock page k (the open one by default); returns what to tell you */
 async function lockDoc(on, k){
@@ -2846,6 +2858,7 @@ async function lockDoc(on, k){
   if (isShared(k)) return ['This page belongs to someone else: only its owner can lock or unlock it.'];
   if (isMeta(k)) return ['That cannot be locked.'];
   await Folders.load();
+  if (Locks.past(k) && !Locks.mine(k)) return on ? ['Days before today are already read only.'] : ['Days before today are read only. PASTLOCK OFF (or CONFIG) lets you change them.'];
   const t = k===cur ? ta.value : ((await getEntry(k).catch(()=>null))||{}).text||'', what=pageWhat(k, t);
   if (on && Locks.has(k)) return [cap(what)+' is already locked. UNLOCKDOC unlocks it.'];
   if (!on && !Locks.has(k)) return [cap(what)+' is not locked.'];
@@ -2960,6 +2973,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [67,'past days are read only', ['Days before today now open read only: you can read, scroll, copy, find and export them,','but nothing can be typed, pasted, dropped, restored or deleted, and links to them only','read. Today stays yours to write until midnight. PASTLOCK OFF (or CONFIG) lets past','days change again; PASTLOCK ON locks them back.'], '2026-12-17'],
  [66,'edit a to-do with one click', ['In T0D0, click a to-do\'s words once to change them right there, the caret where you','clicked. Enter or clicking away keeps it, Esc puts it back.'], '2026-12-17'],
  [65,'/todo and /timecapsule on any page', ['On a day or a scratch page, type /todo buy milk and press ENTER: a small calendar opens','right there to pick the day, the time and an inbox reminder, and Add puts it in T0D0.','/timecapsule dear me does the same for a letter to future me: pick the day it arrives','and whether you can see it until then or keep it a surprise. On their own, /t0d0,','/todo, /boards and /timecapsule (then ENTER) go to those pages.'], '2026-12-17'],
  [64,'scratch names live in the tab', ['The top bar no longer repeats "scratch" and the page name: the tab already shows it.','Double-click the tab (or right-click it > Rename) to rename the page right there.','Enter keeps the new name, Esc puts the old one back, and an empty name goes back','to the one the page was made with.'], '2026-12-17'],
@@ -3148,7 +3162,7 @@ async function deletePages(keys, texts){
   if (!keys.length) return false;
   await Folders.load(); const held=keys.filter(k=>Locks.has(k)); keys=keys.filter(k=>!Locks.has(k));
   if (!keys.length) {
-    const m=held.length===1 ? [cap(pageWhat(held[0], held[0]===cur ? ta.value : ''))+' is locked, so it cannot be deleted.', 'UNLOCKDOC (or the L box at the top) unlocks it first.'] : ['Those pages are locked, so they cannot be deleted. Unlock them first.'];
+    const m=held.length===1 ? [cap(pageWhat(held[0], held[0]===cur ? ta.value : ''))+' is locked, so it cannot be deleted.', unlockHow(held[0])] : ['Those pages are locked (or days before today), so they cannot be deleted.'];
     if (treeOn() && tree) { tree.note=m.join(' '); drawTree(); } else if (mode==='cmd') showW(m); else toast(m.join(' '), 6);
     return false;
   }
@@ -3627,6 +3641,7 @@ function showDay(){
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
   const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
   $('day').textContent = ds + (cur===today() ? '  '+hm(Date.now()) : '');
+  if (lockK!==cur && Locks.past(cur) && mode==='edit') { lockApply(); status('A PAST DAY: READ ONLY'); } /* midnight passed on an open day */
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
 /* someone with a PUBLIC link and no login: only the page. No menus, no share or lock buttons, just its title and a way to log in */
@@ -3680,7 +3695,7 @@ function xRename(){
   i.addEventListener('blur', ()=>end(true));
 }
 let lastS='READY';
-function status(s){ lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (lockedHere() && !/LOCKED/.test(s) && !document.documentElement.classList.contains('homeon') ? '  │  LOCKED' : '') + (localMode?'  │  THIS DEVICE ONLY':online||!uid?'':'  │  OFFLINE') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
+function status(s){ lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (lockedHere() && !/LOCKED|READ ONLY/.test(s) && !document.documentElement.classList.contains('homeon') ? '  │  LOCKED' : '') + (localMode?'  │  THIS DEVICE ONLY':online||!uid?'':'  │  OFFLINE') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
@@ -5502,7 +5517,7 @@ const Drop=(()=>{
         if (at>ls0 && v.slice(ls0, le).trim()) at=le;
         ta.focus({preventScroll:true}); ta.setSelectionRange(at, at);
       }
-      if (ta.readOnly || ed.hidden) return status(ta.readOnly ? 'THIS PAGE IS LOCKED' : 'OPEN A PAGE FIRST');
+      if (ta.readOnly || ed.hidden) return (ta.readOnly && lockedHere() ? lockSay() : status(ta.readOnly ? 'THIS PAGE IS LOCKED' : 'OPEN A PAGE FIRST'));
       ta.focus();
       for (let i=0;i<files.length;i++) await putFile(files[i], s=>status((files.length>1 ? (i+1)+'/'+files.length+'  ' : '')+s), tally);
     } catch(e){ tally.err.push('Something went wrong: '+(e && e.message || e)); }
@@ -5523,7 +5538,7 @@ const Drop=(()=>{
   document.addEventListener('drop', e=>{
     if (!hasFiles(e) || !(onPage() || onHome())) return;
     e.preventDefault(); last=null;
-    if (onPage() && ta.readOnly) return status('THIS PAGE IS LOCKED');
+    if (onPage() && ta.readOnly) return lockedHere() ? lockSay() : status('THIS PAGE IS LOCKED');
     const at = onPage() ? offsetAt(e.clientX, e.clientY) : null;
     put(e.dataTransfer.files, at);
   });
@@ -5867,6 +5882,10 @@ async function mergeEntries(list, label='imported'){
     const body=String(raw||'').replace(/\s+$/,''); if (!body || !pageKind(k)) continue;
     const have=(await getEntry(k)||{}).text||'';
     if (have.trim()===body.trim() || have.includes(body)) { same++; continue; }
+    if (have.trim() && Locks.has(k)) { /* a locked day (or one before today) stays as it is: what came in is its own scratch page */
+      const title=otherTitle(k, body), key='x'+(Date.now()+added+merged).toString(36)+'-'+slugOf(title.slice(2));
+      await saveDay(key, title+'\n\n'+body); merged++; continue;
+    }
     await saveDay(k, have.trim() ? have.replace(/\s+$/,'')+'\n\n── '+label+' ──\n'+body : body);
     have.trim() ? merged++ : added++;
   }
@@ -6509,7 +6528,7 @@ function closeHist(){
 /* put version e back on the page; the text now is kept as a version first */
 async function hRestore(e){
   const k=H.k||cur; if (!e || e.now || k!==cur) return;
-  if (Locks.has(k)) { status('LOCKED: UNLOCK THE PAGE TO RESTORE A VERSION'); toast('This page is locked. Unlock it (the L box, or UNLOCKDOC) to restore a version.', 6); return; }
+  if (Locks.has(k)) { status('LOCKED: NO VERSION CAN BE RESTORED'); toast('This page is locked, so no version can be restored. '+unlockHow(k), 6); return; }
   if (e.text===ta.value) { status('THAT VERSION IS THE SAME AS THE PAGE NOW'); return; }
   await Ver.add(k, ta.value, 'before restoring '+vWhen(e.t));
   const was=dayKey(new Date(e.t))===today() ? hm(e.t) : vWhen(e.t); vFor=null;
@@ -7215,7 +7234,7 @@ const Share={
   },
   async make(mode, dur, once){
     if (once && this.noBurn) return this.needSql();
-    if (canEdit(mode) && Locks.has(cur)) return this.screen(null, 'This page is locked, so nobody can be given a link to change it. A PUBLIC or PRIVATE link still lets people read it. UNLOCKDOC first to write together.');
+    if (canEdit(mode) && Locks.has(cur)) return this.screen(null, 'This page is locked, so nobody can be given a link to change it. A PUBLIC or PRIVATE link still lets people read it. '+unlockHow(cur));
     await flush();
     const ec=mode==='colab' ? 'NEVER' : dur || (mode==='public' ? expDefault() : 'NEVER'), expires_at=expAt(ec);
     const id=b64u(rand(16)), raw=b64u(rand(32)), k=cur, text=ta.value;
@@ -7231,7 +7250,7 @@ const Share={
     this.screen(s, 'Shared'+(once ? ' with a one-time link' : '')+'. '+(ok ? 'The link is copied: paste it to whoever should have it.' : 'Copy the link below and send it to whoever should have it.'));
   },
   async setMode(s, mode, dur){
-    if (canEdit(mode) && Locks.has(cur)) return this.screen(s, 'This page is locked, so nobody can be given a link to change it. A PUBLIC or PRIVATE link still lets people read it. UNLOCKDOC first to write together.');
+    if (canEdit(mode) && Locks.has(cur)) return this.screen(s, 'This page is locked, so nobody can be given a link to change it. A PUBLIC or PRIVATE link still lets people read it. '+unlockHow(cur));
     if (s.mode===mode) return dur ? this.setFor(s, dur) : this.screen(s, 'It is already '+mode.toUpperCase()+'.');
     /* turning PUBLIC gives a link with no end the default time */
     const ec = mode==='colab' ? (s.exp ? 'NEVER' : null) : dur || (mode==='public' && !s.exp ? expDefault() : null), ch = ec ? {expires_at:expAt(ec)} : {};
@@ -8267,7 +8286,7 @@ const Chars=(()=>{
     let x=Math.min(r.left, innerWidth-w-8), y=r.bottom+6; if (y+h>innerHeight-8) y=r.top-h-6; if (y<8) y=Math.max(8, innerHeight-h-8);
     W.style.left=Math.max(8,x)+'px'; W.style.top=y+'px'; }
   function open(){
-    if (!canType()) { status(lockedHere() ? 'THIS PAGE IS LOCKED' : 'OPEN A PAGE FIRST'); return; }
+    if (!canType()) { lockedHere() ? lockSay() : status('OPEN A PAGE FIRST'); return; }
     hclose(); ui(); sel={a:ta.selectionStart, b:ta.selectionEnd};
     cat = recent().length ? 'recent' : 'lat';
     q=''; hot=-1; const inp=W.querySelector('input'); inp.value=''; draw(); W.hidden=false; place();
@@ -8465,7 +8484,7 @@ function drawTree(){
     return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder(p+y+'-'+m, mon(y,m), xs.map(leaf))); return folder(p+y, y, ms, {n:ms.reduce((a,x)=>a+x.n,0)}); });
   };
   const sub=k=>{ try { return Share.lastLine(k); } catch(e){ return null; } };
-  const lkm=k=>Locks.has(k) ? [['  [L]',1]] : [];
+  const lkm=k=>Locks.mine(k) ? [['  [L]',1]] : [];
   const dayLeaf=([k,t])=>({id:k, sub:sub(k), text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(Stars.has(k,t)?'* ':''),0], label(t), ...lkm(k)]});
   const xLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[mark(k)+(Stars.has(k,t)?'* ':'')+Scratch.name(k,t),0], ...lkm(k)]});
   const withFolders=(c,list,loose,leafF)=>{
@@ -9416,6 +9435,8 @@ const CFG_ITEMS=[
   ok:v=>v==='LINE'||v==='_'||v==='UNDERSCORE' ? 'LINE' : v==='BLOCK' ? v : null, set:v=>applyCursor(v, true)},
  {k:'FOCUS', d:'Focus: your line stays mid-screen', vals:'ON or OFF',
   now:()=>focusOn?'ON':'OFF', ok:onOff, set:v=>applyFocus(v==='ON')},
+ {k:'PASTLOCK', d:'Days before today are read only', vals:'ON or OFF',
+  now:()=>pastLockOn()?'ON':'OFF', ok:onOff, set:v=>{ ls.set('pastlock', v); try { lockK=null; lockApply(); } catch(e){} }},
  {k:'HOME', d:'Home screen after unlocking (OFF: straight to today)', vals:'ON or OFF',
   now:()=>ls.get('home')==='OFF'?'OFF':'ON', ok:onOff, set:v=>ls.set('home', v)},
  {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
@@ -9437,7 +9458,7 @@ const CFG_ITEMS=[
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
+const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -9593,7 +9614,7 @@ async function run(v){
 async function runCmd(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
-  if (c==='KEEP' && lockedHere()) return showW(['This page is locked, so it stays as it is. UNLOCKDOC (or the L box at the top) unlocks it.']);
+  if (c==='KEEP' && lockedHere()) return showW(['This page is locked, so it stays as it is. '+unlockHow(cur)]);
   if ((c==='FIND'||c==='SEARCH') && /^mood:\S+$/i.test(a)) return moodScreen(a.slice(5));
   if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1), 1);
   if (c==='WHATSNEW'||c==='NEWS'||c==='NEW?') {
@@ -9806,6 +9827,11 @@ async function runCmd(v){
   if (c==='TITLE'){
     const t=v.trim().slice(c0.length).trim();
     closeCmd(); setTitle(t||null); return;
+  }
+  if (c==='PASTLOCK'||c==='LOCKPAST'){
+    const o=a.toUpperCase();
+    if (o==='ON'||o==='OFF') { ls.set('pastlock', o); prefStore().catch(()=>{}); lockK=null; lockApply(); showDay(); return show([' PASTLOCK '+o+': '+(o==='ON' ? 'days before today are read only. You can read, copy and find them, not change them.' : 'days before today can be changed again. PASTLOCK ON makes them read only.')]); }
+    return show([' PASTLOCK is '+(pastLockOn()?'ON':'OFF')+': days before today are '+(pastLockOn()?'read only':'open to changes')+'.', ' PASTLOCK ON or PASTLOCK OFF changes it.']);
   }
   if (c==='HOME'){
     if (a==='ON'||a==='OFF') { ls.set('home', a); prefStore().catch(()=>{}); return show([' HOME '+a+': '+(a==='ON' ? 'after unlocking you land on the home screen.' : 'after unlocking you land on today\'s page. HOME still opens it.')]); }
@@ -10783,7 +10809,7 @@ const Home=(()=>{
     if (isScratch(k)) { nm=Scratch.name(k, t); ago=xEdited(k); right=agoText(ago); }
     else { nm=label(t); dt=flat ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : d.toLocaleDateString('en-GB',{weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
     const ic=isScratch(k)?fileIcon(k):I.J;
-    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.has(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(new Date(ago).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
+    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(new Date(ago).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
     return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
@@ -11009,7 +11035,7 @@ const Home=(()=>{
   }
   async function delPage(k, t, dir){
     if (dir) return deletePages([k], [t]);
-    if (Locks.has(k)) { toast('This page is locked, so it cannot be deleted. Unlock it first.', 6); return; }
+    if (Locks.has(k)) { toast('This page is locked, so it cannot be deleted. '+unlockHow(k), 6); return; }
     if (!Share.loaded && online && !localMode) await Share.loadMine().catch(()=>{});
     const shared=Share.mine && Share.mine.has(k);
     const L=[['Delete '+pageWhat(k,t)+'?'], [t.trim() ? 'It has '+nOf(words(t),'word')+'.' : 'It is empty.', 'dim']];
@@ -14137,12 +14163,12 @@ const Side=(()=>{
   strip.addEventListener('mousedown', e=>e.preventDefault()); /* the cursor stays in the page */
   strip.addEventListener('click', e=>{ const b=e.target.closest('[data-p]'); if (b) setView(view===b.dataset.p ? '' : b.dataset.p); });
   /* ---- the panel ---- */
-  const mk=(k,t)=>(Stars.has(k,t) ? '<span class="mk s" title="Starred">'+IC.s+'</span>' : '')+(Locks.has(k) ? '<span class="mk" title="Locked">'+IC.L+'</span>' : '');
+  const mk=(k,t)=>(Stars.has(k,t) ? '<span class="mk s" title="Starred">'+IC.s+'</span>' : '')+(Locks.mine(k) ? '<span class="mk" title="Locked">'+IC.L+'</span>' : '');
   function pageRow(k, t, star){
     const nm=nameOf(k,t), day=!isScratch(k);
     let label=nm, dt='';
     if (day) { const ti=titleOf(t)||firstLine(t); const d=kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,''); if (ti) { label=ti; dt=d; } else label=d; }
-    return '<button class="xr pg'+(k===cur?' xc':'')+'" data-k="'+E(k)+'" title="'+E(label+(dt?' ('+dt+')':''))+'"><span class="ic">'+(day?IC.J:fileIcon(k))+'</span><span class="nm">'+E(label)+'</span>'+(dt?'<span class="dt">'+E(dt)+'</span>':'')+(star ? (Locks.has(k) ? '<span class="mk">'+IC.L+'</span>' : '') : mk(k,t))+'</button>';
+    return '<button class="xr pg'+(k===cur?' xc':'')+'" data-k="'+E(k)+'" title="'+E(label+(dt?' ('+dt+')':''))+'"><span class="ic">'+(day?IC.J:fileIcon(k))+'</span><span class="nm">'+E(label)+'</span>'+(dt?'<span class="dt">'+E(dt)+'</span>':'')+(star ? (Locks.mine(k) ? '<span class="mk">'+IC.L+'</span>' : '') : mk(k,t))+'</button>';
   }
   const head=(title, btns)=>'<div class="xph"><span class="xpt">'+title+'</span><span class="xpa">'+btns+'<button data-x="hide" title="Hide this panel" aria-label="Hide this panel">'+IC.H+'</button></span></div>';
   function treeHtml(){
