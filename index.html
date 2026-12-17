@@ -357,7 +357,7 @@ html.modern #schr{background:var(--panel);border-color:#555a5e;border-radius:8px
 /* header: a quiet tab line */
 html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em;border-bottom:1px solid #323232}
 html.modern #day{color:var(--num)}
-html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #inb,html.guestview #inp,html.guestview #hi{display:none!important}
+html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #inb,html.guestview #inp,html.guestview #dcb,html.guestview #dcp,html.guestview #hi{display:none!important}
 #escb .gkey{display:none} html.guestview #escb .key{display:none!important} html.guestview #escb .gkey{display:inline} html.modern #escb .gkey{color:var(--dim)} @media (pointer:coarse){html.guestview #escb .gkey{display:none}}
 html.guestview #day{flex:1;display:flex;justify-content:space-between;gap:2ch;margin:0!important;min-width:0}
 html.guestview #day .gtt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -1432,6 +1432,80 @@ html:not(.modern).brdon #ctx .mi.dis{opacity:.45}
 html:not(.modern).brdon #ctx .mi>.mn{display:none;position:absolute;left:100%;top:0}
 html:not(.modern).brdon #ctx .mi.open>.mn{display:block}
 html:not(.modern).brdon #ctx .ms{border-top:1px solid #444;margin:.2em 0}
+/* due-date calendar (Due module): #dcb left of the envelope on home, #dcp drops down under it.
+   T0D0 days get a round green dot, board days a small blue square; a day opens #dcp .dcd
+   beside the calendar (below it on a phone) with what is due there and where. */
+#dcb{display:none}
+html.homeon #dcb:not([hidden]){display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;margin-left:auto;margin-right:.9ch;padding:.16em .35em;border-radius:5px;color:#a9adb0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html.homeon #dcb:not([hidden])+#inb:not([hidden]){margin-left:0}
+#dcb svg{width:1.4em;height:1.4em;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+#dcb .dn{position:absolute;left:0;right:0;top:.62em;text-align:center;font-size:.6em;font-weight:600;line-height:1;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;pointer-events:none;font-variant-numeric:tabular-nums}
+#dcb.open{background:#4b4f52;color:#fff}
+@media (hover:hover){#dcb:hover{background:#3e4245;color:#e2e2e2}}
+#dcb:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
+html:not(.modern) #dcb{color:var(--fg)} html:not(.modern) #dcb.open{background:var(--fg);color:var(--bg)}
+#dcp[hidden]{display:none!important}
+#dcp{position:fixed;z-index:76;display:flex;align-items:flex-start;gap:10px;outline:none;font-family:var(--font);font-size:.84em;line-height:1.35;color:#bbbbbb;--dct:#7fa66f;--dcbd:#6897bb;--dcov:#c98a80}
+#dcp .dcc,#dcp .dcd{background:var(--panel,#2b2b2b);border:1px solid #555a5e;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.55);box-sizing:border-box}
+#dcp .dcc{width:min(34ch,calc(100vw - 28px));padding:.7em 1.1ch .6em;flex:none}
+#dcp .dcd{width:min(40ch,calc(100vw - 28px));flex:none;display:flex;flex-direction:column;max-height:calc(100vh - var(--dpt,3em) - 14px);overflow:hidden}
+#dcp .dcd[hidden]{display:none}
+#dcp.col{flex-direction:column;align-items:stretch;width:calc(100vw - 2 * max(14px,2.5vw))}
+#dcp.col .dcc,#dcp.col .dcd{width:100%}
+#dcp.col .dcd{max-height:none}
+#dcp .dch{display:flex;align-items:center;gap:.6ch;margin-bottom:.45em}
+#dcp .dch b{color:#e2e2e2;font-weight:600;flex:1;text-align:center;white-space:nowrap}
+#dcp button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dcp .dcn{width:1.9em;height:1.9em;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:#a9adb0}
+#dcp .dcn svg,#dcp .dcx svg,#dcp .dci svg,#dcp .dcf svg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+#dcp .dcn.fl svg{transform:scaleX(-1)}
+#dcp .dctd{padding:.12em 1ch;border-radius:99px;color:#a9adb0;font-size:.92em;border:1px solid #4b4f52}
+@media (hover:hover){#dcp .dcn:hover,#dcp .dctd:hover{background:#3e4245;color:#e2e2e2}}
+#dcp .dcg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+#dcp .dcw{text-align:center;color:#7b7f82;font-size:.82em;padding:.1em 0 .3em}
+#dcp .dcy{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.18em;height:2.55em;padding-top:.32em;border-radius:6px;color:#c9cbcd;font-variant-numeric:tabular-nums;box-sizing:border-box}
+#dcp .dcy.out{color:#5f6366}
+#dcp .dcy.has{background:rgba(127,166,111,.09)}
+#dcp .dcy.has.bd{background:rgba(104,151,187,.11)}
+#dcp .dcy.has.both{background:linear-gradient(135deg,rgba(127,166,111,.11),rgba(104,151,187,.13))}
+#dcp .dcy.has{color:#e8eaec;font-weight:600}
+#dcp .dcy.ov{color:var(--dcov)}
+#dcp .dcy.now{box-shadow:inset 0 0 0 1px #8c8f91}
+#dcp .dcy.sel{background:#4b4f52;color:#fff}
+#dcp .dcy:focus-visible{outline:1px dotted #a9adb0;outline-offset:1px}
+@media (hover:hover){#dcp .dcy:hover:not(.sel){background:#3a3d40}}
+#dcp .dcm{display:flex;gap:3px;height:.42em;align-items:center}
+#dcp .dcm i{display:block;width:.42em;height:.42em;flex:none}
+#dcp .dcm .t{background:var(--dct);border-radius:50%}
+#dcp .dcm .b{background:var(--dcbd);border-radius:1px}
+#dcp .dcm .n{width:auto;height:auto;font-style:normal;font-size:.62em;line-height:1;color:#8c8f91;font-weight:400}
+#dcp .dcl{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1.6ch;margin-top:.6em;padding-top:.5em;border-top:1px solid #4b4f52;color:#8c8f91;font-size:.86em}
+#dcp .dcl span{display:inline-flex;align-items:center;gap:.6ch}
+#dcp .dcl .dcm i{width:.55em;height:.55em}
+#dcp .dcl .ov{color:var(--dcov);margin-left:auto}
+#dcp .dcdh{flex:none;display:flex;align-items:center;gap:1ch;padding:.7em 1.4ch .55em;border-bottom:1px solid #4b4f52}
+#dcp .dcdh b{color:#e2e2e2;font-weight:600;flex:1;min-width:0}
+#dcp .dcdh .dim{color:#7b7f82;font-size:.9em;font-weight:400}
+#dcp .dcx{width:1.8em;height:1.8em;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:#8c8f91}
+@media (hover:hover){#dcp .dcx:hover{background:#3e4245;color:#e2e2e2}}
+#dcp .dcb2{overflow:auto;min-height:0;padding:.3em .6ch .6em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#dcp .dcs{display:flex;align-items:center;gap:.8ch;padding:.55em 1ch .25em;color:#8c8f91;font-size:.8em;letter-spacing:.08em;text-transform:uppercase}
+#dcp .dcs .dcm i{width:.6em;height:.6em}
+#dcp .dcr{display:flex;align-items:flex-start;gap:1.1ch;width:100%;text-align:left;padding:.5em 1ch;border-radius:6px;box-sizing:border-box}
+@media (hover:hover){#dcp .dcr:hover{background:#3a3d40}}
+#dcp .dcr:focus-visible{outline:1px dotted #a9adb0;outline-offset:-1px}
+#dcp .dci{flex:none;width:.62em;height:.62em;margin-top:.42em;border-radius:50%}
+#dcp .dci.sq{border-radius:2px}
+#dcp .dct{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1em}
+#dcp .dct1{color:#dcdfe1;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+#dcp .dct2{color:#8c8f91;font-size:.88em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dcp .dct2 .ov{color:var(--dcov)}
+#dcp .dcf{flex:none;color:#d9776f;margin-top:.2em}
+#dcp .dcgo{flex:none;align-self:center;color:#6f7376;font-size:.86em;white-space:nowrap}
+@media (hover:hover){#dcp .dcr:hover .dcgo{color:#9fc3e0}}
+#dcp .dce{padding:.9em 1.2ch;color:#8c8f91}
+html:not(.modern) #dcp .dcc,html:not(.modern) #dcp .dcd{border-radius:0;border-color:var(--fg);box-shadow:none;background:var(--bg)}
+html:not(.modern) #dcp{color:var(--fg)}
 #inb{display:none}
 html.homeon #inb:not([hidden]){overflow:visible!important;display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;margin-left:auto;margin-right:1.6ch;padding:.16em .35em;border-radius:5px;color:#a9adb0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 html.homeon #inb:not([hidden])+#hi{margin-left:0}
@@ -1643,9 +1717,10 @@ html:not(.modern) #home .hr{border-radius:0}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span></div>
+  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="dcb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="What is due" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span></div>
   <div id="shp" role="dialog" aria-label="Share" tabindex="-1" hidden></div>
   <div id="inp" role="dialog" aria-label="Inbox" tabindex="-1" hidden></div>
+  <div id="dcp" role="dialog" aria-label="What is due" tabindex="-1" hidden></div>
   <div id="xtabs" role="tablist" aria-label="Open scratch pages"></div>
   <div id="xpanes"></div>
   <div id="xside"><div id="xstrip" role="toolbar" aria-orientation="vertical" aria-label="Side panels"></div><div id="xpanel" hidden><div id="xpin"></div><div id="xgrip" role="separator" aria-orientation="vertical" aria-label="Panel width" tabindex="-1"></div></div></div>
@@ -2864,6 +2939,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [63,'a calendar of what is due', ['On home, the calendar left of the envelope drops down this month. Days with a T0D0','to-do have a green dot, days with a board card a blue square (both when both), and','an overdue day shows its number in red. Click a day: beside the calendar you see what','is due and where (the stack, or the board and list). Click one to go straight to it.'], '2026-12-17'],
  [62,'T0D0, a to-do list', ['On the home screen, T0D0 (the notebook above Boards) opens your to-do list. Type a','to-do in the bar; / picks a stack (Home, Work, or a new one: /garden), the calendar','sets a day, a time and a reminder that lands in your inbox labelled #t0d0, and the','flag makes it urgent. Tick it off: a quick pencil line and a karma point (the dots,','top right, > Points). A post-it under the time capsule shows what is due today and','tomorrow. Typed: T0D0, or TODO buy milk /home.'], '2026-12-17'],
  [61,'starred pages on the home screen', ['Under the Scratch tree on the home screen, Starred lists the scratch pages you starred,','newest star first, the way Boards sit under the journal. Star a page with the star at','the top of the page, or right-click it on the home screen (hold it on a phone) > Star.','Click Starred to fold the list away.'], '2026-12-17'],
  [60,'board points, and boards in a file', ['Board menu > Points turns points on for a board: every card counts the same default','(1 to start, change it there), any card can have its own number, lists show their','total, and the Points window shows each person\'s finished and open points, or one','person\'s cards. Board menu > Export board saves the whole board in a .fboard file','(plain, or encrypted with a password); import a board on home, or drop the file there,','and a new board starts from exactly that point. BOARD EXPORT, BOARD IMPORT.'], '2026-12-15'],
@@ -8935,7 +9011,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Due.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
@@ -10103,7 +10179,7 @@ const Menu=(()=>{
     const t=bar.parentNode, w=t.clientWidth; if (!w || (w===lastW && !force)) return; lastW=w; if (!force) close();
     const was=narrow; narrow=false; if (was) draw();
     /* on the home screen the greeting stands where the date was */
-    narrow = bar.scrollWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    narrow = bar.scrollWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('dcb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
   }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
   return {fit, close, items:M};
@@ -10739,7 +10815,7 @@ const Home=(()=>{
     for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
     const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
-  function hide(){ if (!on) return; try { Inbox.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} }
+  function hide(){ if (!on) return; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} }
   async function tile(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
@@ -11119,7 +11195,7 @@ const Inbox=(()=>{
     const n=d ? unread() : 0;
     btn.innerHTML=SV.env+(n ? '<span class="bd">'+(n>9?'9+':n)+'</span>' : '');
     btn.setAttribute('aria-label', n ? 'Inbox, '+n+' unread' : 'Inbox'); btn.title=n ? 'Inbox: '+n+' unread' : 'Inbox';
-    btn.hidden=false;
+    btn.hidden=false; try { Due.paint(); } catch(e){}
     if (on) drawPanel();
     try { Menu.fit(true); } catch(e){}
   }
@@ -11142,7 +11218,7 @@ const Inbox=(()=>{
     P.style.top=y+'px'; P.style.left=Math.round(x)+'px'; P.style.setProperty('--ipt', y+'px');
   }
   async function open(id){
-    closeLetter();
+    closeLetter(); try { Due.close(); } catch(e){}
     if (!Home.on && !Boards.on && !Todo.on) await Home.show();
     on=true; view=id||null; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
     if (!d) { P.innerHTML='<div class="inone">Opening…</div>'; place(); await load(); }
@@ -11914,7 +11990,7 @@ const Boards=(()=>{
   }
   function leaveBoard(){ if (!B) return; clearTimeout(saveT); kv('put', ck(B.id), B.c).catch(()=>{}); push(B); unlisten(B); noteDue(B); B=null; card=null; }
   function hide(){
-    if (!on) return; closeCard(); closePop(); try { Ctx.close(); } catch(e){}
+    if (!on) return; closeCard(); closePop(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Todo.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon'); leaveBoard();
     try { Menu.fit(true); } catch(e){}
   }
@@ -13210,7 +13286,17 @@ const Boards=(()=>{
     return newBoard();
   }
   function forget(){ hide(); L=null; listP=null; news=null; dbOk=null; look=null; if (VW) viewClose(); }
-  return {show, hide, get on(){ return on; }, homeHtml, newBoard, refresh, msgs, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:()=>L||[], open:(b,c)=>show(b,c)};
+  /* for the due-date calendar on home: every open card with a due date, on every board */
+  async function dueAll(){
+    if (!DEK) return []; await loadList().catch(()=>{}); const out=[];
+    for (const b of L||[]) {
+      let its=null; try { its=(B && B.id===b.id) ? B.items : await build(b, await cacheGet(b.id)); } catch(e){ continue; }
+      const ln=id=>{ const l=its.get(id); return l && l.name || ''; };
+      for (const [k,c] of its) if (k[0]==='c' && c && !c.arch && !c.done && c.due) out.push({b:b.id, bn:(B && B.id===b.id ? meta().name : '')||b.name||'Board', bc:b.color||PAL[1][1], c:k, t:String(c.title||'').slice(0,160), due:c.due, tm:hasTime(c.due) ? hm(c.due) : '', ln:ln(c.list), mine:!!(c.mem&&c.mem.includes(me())), over:c.due<Date.now()});
+    }
+    return out;
+  }
+  return {show, hide, get on(){ return on; }, homeHtml, newBoard, refresh, msgs, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:()=>L||[], open:(b,c)=>show(b,c), dueAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -13305,7 +13391,7 @@ const Todo=(()=>{
     if (focusId) { const r=el.querySelector('.trow[data-id="'+CSS.escape(focusId)+'"]'); if (r) r.scrollIntoView({block:'center'}); }
   }
   function hide(){
-    if (!on) return; closePick(); menHide(); try { Ctx.close(); } catch(e){}
+    if (!on) return; closePick(); menHide(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; root.classList.remove('tdon'); if (!Boards.on) root.classList.remove('brdon'); if (!Home.on && !Boards.on) root.classList.remove('homeon');
     try { Menu.fit(true); } catch(e){}
   }
@@ -13690,7 +13776,126 @@ const Todo=(()=>{
   }
   function forget(){ hide(); d=null; sel=''; draft={t:'', s:'', day:'', time:'', rem:false, urg:false}; }
   view=ls.get('tdview')==='cal' ? 'cal' : 'list';
-  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, postHtml, msgs, arrive, tick, cmd, forget};
+  /* for the due-date calendar on home: open to-dos with a day, and going to one */
+  async function due(){ if (!DEK) return []; await load(); return items().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, t:x.t, day:x.day, time:x.time||'', urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:''}; }); }
+  async function go(id){ await load(); const it=d.T[id]; if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
+  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, postHtml, msgs, arrive, tick, cmd, forget, due, go};
+})();
+/* ---------- due-date calendar: the calendar button left of the envelope (home, T0D0, Boards) ----------
+   Click it and a month drops down. Days with an open T0D0 to-do get a round green dot, days
+   with an open board card a small blue square (both when both); a day with something overdue
+   has its number in soft red. Click a day: a small panel opens beside the calendar (below it on
+   a phone), the calendar stays open, and lists what is due that day and where (stack, or board
+   and list). Click one to go there: the to-do in T0D0, or the card on its board.
+   Nothing is stored: it reads Todo.due() and Boards.dueAll() each time it opens. */
+const Due=(()=>{
+  const btn=$('dcb'), P=$('dcp'), DAY=864e5;
+  const E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
+  const SV={
+    cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
+    back:'<svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
+    x:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    flag:'<svg viewBox="0 0 24 24"><path d="M5.5 21V4.5"/><path d="M5.5 4.5h11l-2.4 4 2.4 4h-11"/></svg>',
+  };
+  let on=false, M=null, selDay='', by=new Map(), gen=0;
+  const ofDay=k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y, m-1, d); };
+  const addDays=(k,n)=>{ const x=ofDay(k); x.setDate(x.getDate()+n); return dayKey(x); };
+  function paint(){
+    const n=new Date().getDate();
+    btn.innerHTML=SV.cal+'<span class="dn">'+n+'</span>'; btn.title='What is due: T0D0 and boards'; btn.hidden=!DEK;
+  }
+  async function gather(){
+    const g=++gen, [td, bd]=await Promise.all([Todo.due().catch(()=>[]), Boards.dueAll().catch(()=>[])]);
+    if (g!==gen) return false;
+    const m=new Map(), at=k=>{ let o=m.get(k); if (!o) m.set(k, o={t:[], b:[]}); return o; };
+    for (const x of td) at(x.day).t.push(x);
+    for (const x of bd) at(dayKey(new Date(x.due))).b.push(x);
+    for (const o of m.values()) { o.t.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99') || (b.urg-a.urg)); o.b.sort((a,b)=>a.due-b.due); }
+    by=m; return true;
+  }
+  function place(){
+    if (!on) return;
+    const r=btn.getBoundingClientRect(), top=document.querySelector('#ed .bar.top'), y=Math.round((r.height ? r.bottom : top ? top.getBoundingClientRect().bottom : 40)+8);
+    const m=Math.max(14, innerWidth*.025), hi=$('hi').getBoundingClientRect(), inb=$('inb').getBoundingClientRect();
+    const right=hi.width ? hi.right : inb.width ? inb.right : innerWidth-m;
+    P.classList.toggle('col', innerWidth<640);
+    const w=P.offsetWidth; let x=right-w; x=Math.max(m, Math.min(x, innerWidth-m-w));
+    P.style.top=y+'px'; P.style.left=Math.round(x)+'px'; P.style.setProperty('--dpt', y+'px');
+    if (P.classList.contains('col')) P.style.maxHeight=(innerHeight-y-10)+'px', P.style.overflowY='auto'; else P.style.maxHeight='', P.style.overflowY='';
+  }
+  function calHtml(){
+    const now=new Date(); if (!M) M=[now.getFullYear(), now.getMonth()];
+    const [y,mo]=M, first=new Date(y,mo,1), start=new Date(y,mo,1-((first.getDay()+6)%7)), t=today();
+    let cells='', over=0;
+    for (const o of by.values()) over+=o.t.filter(x=>x.over).length+o.b.filter(x=>x.over).length;
+    const last=new Date(y,mo+1,0), weeks=Math.ceil((Math.round((last-start)/DAY)+1)/7);
+    for (let i=0;i<weeks*7;i++) {
+      const dd=new Date(start); dd.setDate(start.getDate()+i); const k=dayKey(dd), o=by.get(k), nt=o?o.t.length:0, nb=o?o.b.length:0, n=nt+nb;
+      const ov=o && (o.t.some(x=>x.over) || o.b.some(x=>x.over));
+      const cls='dcy'+(dd.getMonth()!==mo?' out':'')+(n?' has':'')+(nb&&!nt?' bd':'')+(nb&&nt?' both':'')+(ov?' ov':'')+(k===t?' now':'')+(k===selDay?' sel':'');
+      const lab=dd.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(n ? ': '+(nt?nt+' to-do'+(nt>1?'s':''):'')+(nt&&nb?' and ':'')+(nb?nb+' board card'+(nb>1?'s':''):'')+(ov?', overdue':'') : '');
+      cells+='<button class="'+cls+'" data-d="'+k+'" tabindex="'+(k===(selDay||t)?'0':'-1')+'" aria-label="'+E(lab)+'"'+(n?' title="'+E(lab)+'"':'')+'><span>'+dd.getDate()+'</span><span class="dcm">'+(nt?'<i class="t"></i>':'')+(nb?'<i class="b"></i>':'')+(n>2?'<i class="n">'+n+'</i>':'')+'</span></button>';
+    }
+    const wd=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<span class="dcw">'+w.slice(0,2)+'</span>').join('');
+    return '<div class="dcc"><div class="dch"><button class="dcn" data-m="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="dcn fl" data-m="1" aria-label="Next month">'+SV.back+'</button><button class="dctd" data-m="0">Today</button></div>'
+      +'<div class="dcg" role="grid">'+wd+cells+'</div>'
+      +'<div class="dcl"><span><span class="dcm"><i class="t"></i></span>T0D0</span><span><span class="dcm"><i class="b"></i></span>Boards</span>'+(over?'<span class="ov">'+over+' overdue</span>':'')+'</div></div>';
+  }
+  function dayHtml(){
+    if (!selDay) return '<div class="dcd" hidden></div>';
+    const o=by.get(selDay)||{t:[], b:[]}, x=ofDay(selDay), t=today();
+    const rel=selDay===t ? 'Today' : selDay===addDays(t,1) ? 'Tomorrow' : selDay===addDays(t,-1) ? 'Yesterday' : '';
+    const nm=x.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', ...(x.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});
+    let h='<div class="dcd" role="region" aria-label="Due on '+E(nm)+'"><div class="dcdh"><b>'+E(rel ? rel+' ' : '')+(rel?'<span class="dim">'+E(nm)+'</span>':E(nm))+'</b><button class="dcx" data-x="1" aria-label="Close the day" title="Close (Esc)">'+SV.x+'</button></div><div class="dcb2">';
+    if (!o.t.length && !o.b.length) h+='<div class="dce">Nothing due on this day.</div>';
+    if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'"><i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i><span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.sn ? '/'+it.sn : 'T0D0')+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
+    if (o.b.length) h+='<div class="dcs"><span class="dcm"><i class="b"></i></span>Boards</div>'+o.b.map(c=>'<button class="dcr" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'"><i class="dci sq" style="background:'+E(c.bc)+'"></i><span class="dct"><span class="dct1">'+E(c.t||'(no title)')+'</span><span class="dct2">'+E(c.bn)+(c.ln?' › '+E(c.ln):'')+(c.tm?' · '+E(c.tm):'')+(c.over?' · <span class="ov">overdue</span>':'')+'</span></span><span class="dcgo">open ›</span></button>').join('');
+    return h+'</div></div>';
+  }
+  function draw(keep){
+    const f=keep && document.activeElement && P.contains(document.activeElement) ? document.activeElement.dataset.d : '';
+    P.innerHTML=calHtml()+dayHtml(); place();
+    if (f) { const b=P.querySelector('.dcy[data-d="'+f+'"]'); if (b) b.focus({preventScroll:true}); }
+  }
+  async function open(){
+    if (!DEK) return;
+    try { Inbox.close(); } catch(e){}
+    if (!Home.on && !Boards.on && !Todo.on) await Home.show();
+    on=true; M=null; selDay=''; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
+    P.innerHTML='<div class="dcc"><div class="dce">Opening…</div></div>'; place();
+    if (!(await gather()) || !on) return;
+    draw(); const b=P.querySelector('.dcy.now')||P.querySelector('.dcy'); if (b) { b.tabIndex=0; b.focus({preventScroll:true}); }
+  }
+  function close(back){ if (!on) return; on=false; gen++; selDay=''; P.hidden=true; P.innerHTML=''; btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); if (back) btn.focus({preventScroll:true}); }
+  function pickDay(k){
+    selDay = selDay===k ? '' : k;
+    const [y,m]=k.split('-').map(Number); if (M && (M[0]!==y || M[1]!==m-1) && selDay) M=[y, m-1];
+    draw(true); const b=P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true});
+  }
+  function month(v){ const now=new Date(); if (!v) { M=[now.getFullYear(), now.getMonth()]; } else { M[1]+=v; if (M[1]<0) { M[1]=11; M[0]--; } if (M[1]>11) { M[1]=0; M[0]++; } } draw(); }
+  btn.addEventListener('click', ()=>on ? close() : open());
+  btn.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); on ? close() : open(); } });
+  P.addEventListener('click', e=>{
+    const t=e.target;
+    const m=t.closest('[data-m]'); if (m) return month(+m.dataset.m);
+    if (t.closest('[data-x]')) { const k=selDay; selDay=''; draw(); const b=P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); return; }
+    const d=t.closest('[data-d]'); if (d) return pickDay(d.dataset.d);
+    const td=t.closest('[data-td]'); if (td) { const id=td.dataset.td; close(); return Todo.go(id); }
+    const bb=t.closest('[data-bb]'); if (bb) { const b=bb.dataset.bb, c=bb.dataset.bc; close(); return Boards.open(b, c); }
+  });
+  P.addEventListener('keydown', e=>{
+    const a=document.activeElement;
+    if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); if (selDay) { const k=selDay; selDay=''; draw(); const b=P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); } else close(true); return; }
+    if (a && a.dataset && a.dataset.d && /^Arrow/.test(e.key)) {
+      e.preventDefault(); const k=addDays(a.dataset.d, {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[e.key]||0), [y,mo]=k.split('-').map(Number);
+      if (M[0]!==y || M[1]!==mo-1) { M=[y, mo-1]; draw(); }
+      const b=P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true});
+    }
+  });
+  addEventListener('keydown', e=>{ if (on && e.key==='Escape' && !P.contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
+  document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target)) close(); }, true);
+  addEventListener('resize', ()=>place());
+  return {paint, open, close, get on(){ return on; }, forget(){ close(); by=new Map(); btn.hidden=true; }};
 })();
 /* ---------- the scratch side strip, its panels, and the tabs (MODERN, on scratch pages) ----------
    Down the left edge, written sideways: "Scratch" (top) opens the folder tree of your scratch
