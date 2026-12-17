@@ -771,6 +771,11 @@ html.homeon #mbar{flex-shrink:0}
 #home .hr .ch{font-size:.8em;color:#7b7f82;transition:transform .15s}
 #home .hf.open>.hr .ch{transform:rotate(90deg)}
 #home .hr .fo{color:#a9b7c6}
+/* a pinned folder or page: a small pin over the top left of its icon */
+#home .hr .fo,#home .hr .pg,#home .hr .ki,#xside .xr .fo,#xside .xr .ic{position:relative}
+.pnm{position:absolute;left:-.36em;top:-.4em;width:.8em;height:.8em;display:block;color:#8fb3d4;pointer-events:none;font-style:normal;line-height:0}
+#home .hr .pnm svg,#xside .xr .pnm svg{width:100%;height:100%;fill:currentColor;stroke:var(--bg,#2b2b2b);stroke-width:2.2px;paint-order:stroke}
+#out svg.fi.pin{fill:#8fb3d4;stroke:none}
 #home .hr .pg{color:#6d7174;font-size:.92em}
 #home .hr .nm{overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 #home .hr .nm.e{color:#6d7174;font-style:italic}
@@ -3142,6 +3147,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [72,'pin folders and pages to the top', ['Right-click a scratch folder or page (hold it on a phone) and pick Pin to top: it','stays above the rest, with a small pin on its icon. Pin a folder deep inside others','and the folders around it come up with it. Unpin on a folder unpins everything in it.'], '2026-12-17'],
  [71,'folders inside folders', ['Right-click a scratch folder (hold it on a phone) and pick New subfolder: a folder','inside it, and inside that another, as deep as you like. Move to folder moves a whole','folder, with all that is in it, into another one. Deleting a folder asks about everything','inside it, subfolders too.'], '2026-12-17'],
  [70,'writing offline', ['If the connection drops, just keep writing: days, scratch pages, T0D0, boards, folders','and letters are all saved on this device, and OFFLINE shows at the end of the status line.','When the connection is back everything goes up by itself. If the same thing changed on','another device meanwhile, both sides are kept: lists are joined, and a page keeps the','newer version with the other saved as a scratch page.'], '2026-12-17'],
  [69,'links between pages', ['Select some words, right-click and pick Link to page (or press Ctrl+K): type a few','letters and your pages come up by their path, /folder/page or /journal/17 Dec 2026.','ENTER links the words; a new name makes a new page. [[ or /link puts a page\'s name','in as a link at the cursor. Click a link to go to its page; right-click it to change or remove it.'], '2026-12-17'],
@@ -3286,7 +3292,7 @@ const Trash={
       ls.set('e:'+k, null);
       let ok=false; try { ok=await cloudDel(k); } catch(e){}
       this.d[k]={at:Date.now(), text, ...(f?{f}:{}), ...(!ok && !localMode ? {p:1} : {})};
-      if (f) delete Folders.d.in[k];
+      if (f) delete Folders.d.in[k]; if (Folders.d.pin) delete Folders.d.pin[k];
       if (k===cur) back = isScratch(k) ? (xBack && !isScratch(xBack) ? xBack : today()) : today();
     }
     await this.save(); await Folders.save();
@@ -8841,9 +8847,20 @@ const Folders={
   setParent(id, p){ const f=this.d.f.X.find(x=>x.id===id); if (!f || (p && this.under(id).has(p))) return false; if (p) f.p=p; else delete f.p; this.save(); return true; },
   /* the folder goes; its pages and the folders inside it move up to where it was */
   remove(c,id){ const up=this.parent(id); for (const f of this.d.f.X) if (f.p===id) { if (up) f.p=up; else delete f.p; }
-    this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) { if (up) this.d.in[k]=up; else delete this.d.in[k]; } this.save(); },
+    if (this.d.pin) delete this.d.pin['F'+id]; this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) { if (up) this.d.in[k]=up; else delete this.d.in[k]; } this.save(); },
+  /* PINNED to the top: pin {pageKey, or 'F'+folderId: time}. A folder with anything pinned inside it
+     (a subfolder or a page, however deep) counts as pinned too, so the pin pulls the whole path up. */
+  pinOwn(key){ return !!(this.d.pin||{})[key]; },
+  pinLit(id){ const P=this.d.pin||{}, s=this.under(id);
+    for (const k in P) if (k[0]==='F' ? s.has(k.slice(1)) : s.has(this.of(k))) return true; return false; },
+  async pin(key, on){ await this.load(); this.d.pin=this.d.pin||{}; if (on) this.d.pin[key]=Date.now(); else delete this.d.pin[key]; await this.save(); },
+  /* unpin a folder: it and everything pinned inside it */
+  async unpinAll(id){ await this.load(); const P=this.d.pin||{}, s=this.under(id); for (const k in P) if (k[0]==='F' ? s.has(k.slice(1)) : s.has(this.of(k))) delete P[k]; await this.save(); },
+  /* one level of the scratch tree in order: pinned folders, pinned pages, then the other folders and pages */
+  level(pid, list){ const fs=this.kids(pid).map(f=>({f, pin:this.pinLit(f.id)})), ps=list.filter(([k])=>this.of(k)===(pid||null)).map(p=>({p, pin:this.pinOwn(p[0])}));
+    return [...fs.filter(x=>x.pin), ...ps.filter(x=>x.pin), ...fs.filter(x=>!x.pin), ...ps.filter(x=>!x.pin)]; },
   /* the folder and everything inside it: pages left in it are taken out of folders */
-  removeAll(id){ const s=this.under(id); this.d.f.X=this.d.f.X.filter(f=>!s.has(f.id)); for (const k in this.d.in) if (s.has(this.d.in[k])) delete this.d.in[k]; this.save(); },
+  removeAll(id){ const s=this.under(id); if (this.d.pin) for (const i of s) delete this.d.pin['F'+i]; this.d.f.X=this.d.f.X.filter(f=>!s.has(f.id)); for (const k in this.d.in) if (s.has(this.d.in[k])) delete this.d.in[k]; this.save(); },
   move(k,id){ if (id) this.d.in[k]=id; else delete this.d.in[k]; this.save(); },
 };
 /* "Move to folder" for a folder: any folder but itself and the ones inside it, or the top */
@@ -8852,6 +8869,16 @@ function folderMoveItem(id, act){
   return {t:'Move to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>up===f.id, dis:up===f.id, act:()=>act(id, f.id)})), ...(fs.length?['-']:[]),
     {t:'Top of Scratch', on:()=>!up, dis:!up, act:()=>act(id, null)}]};
 }
+/* the little pin drawn over the top left of a pinned folder's or page's icon */
+const PIN_SVG='<svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 2.6l6.8 6.8-1.9 1.1-1.2-.6-3.4 3.4.3 3.9-1.8 1.8-3.6-3.6-5.4 5.4-1.1-.4-.4-1.1 5.4-5.4-3.6-3.6 1.8-1.8 3.9.3 3.4-3.4-.6-1.2z"/></svg>';
+const pinMark=on=>on ? '<i class="pnm" title="Pinned">'+PIN_SVG+'</i>' : '';
+/* pin or unpin a scratch page (key) or a folder ('F'+id), then show it everywhere */
+async function pinSet(key, on){
+  if (key[0]==='F' && !on) await Folders.unpinAll(key.slice(1)); else await Folders.pin(key, on);
+  try { Home.redraw(); } catch(e){} try { if (treeOn()) drawTree(); } catch(e){} try { Side.reload(); } catch(e){}
+  status(on ? 'PINNED TO THE TOP' : 'UNPINNED');
+}
+const pinItem=(key, lit)=>({t:lit ? 'Unpin' : 'Pin to top', act:()=>pinSet(key, !lit)});
 async function showTree(){
   show(['Reading...']);
   const [all]=await Promise.all([loadItems(), Folders.load(), Share.checkGot()]), days=[], xs=[];
@@ -8881,12 +8908,12 @@ function drawTree(){
   const sub=k=>{ try { return Share.lastLine(k); } catch(e){ return null; } };
   const lkm=k=>Locks.mine(k) ? [['  [L]',1]] : [];
   const dayLeaf=([k,t])=>({id:k, sub:sub(k), text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(Stars.has(k,t)?'* ':''),0], label(t), ...lkm(k)]});
-  const xLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[mark(k)+(Stars.has(k,t)?'* ':'')+Scratch.name(k,t),0], ...lkm(k)]});
+  const xLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[...(Folders.pinOwn(k)?[[PIN_SVG.replace('class="pin"','class="fi pin"'),0,'',1],[' ',0]]:[]), [mark(k)+(Stars.has(k,t)?'* ':'')+Scratch.name(k,t),0], ...lkm(k)]});
   const withFolders=(c,list,loose,leafF)=>{
-    const fnode=f=>{ const subs=Folders.kids(f.id).map(fnode), ps=list.filter(([k])=>Folders.of(k)===f.id).map(leafF);
-      return folder('F'+f.id, f.name, [...subs, ...ps], {fold:{c, id:f.id}, n:subs.reduce((a,x)=>a+x.n,0)+ps.length}); };
-    const fs=Folders.kids(null).map(fnode);
-    return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'page', parts:[['[+] new scratch',1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
+    const lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fnode(x.f, x.pin) : leafF(x.p));
+    const fnode=(f, pin)=>{ const kids=lvl(f.id);
+      return folder('F'+f.id, f.name, kids, {fold:{c, id:f.id}, pin, n:kids.reduce((a,x)=>a+(x.f ? x.n : 1),0)}); };
+    return [...lvl(null), {id:'+'+c, act:'page', parts:[['[+] new scratch',1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
   };
   /* COLAB pages others shared with you sit in a folder at the top of the tree of their kind */
   const gotOf=kind=>{ let g=[]; try { g=(Share.got||[]).filter(x=>x.mode==='colab' && ({short:'scratch'}[(x.meta&&x.meta.kind)||'scratch']||(x.meta&&x.meta.kind)||'scratch')===kind); } catch(e){} return g; };
@@ -8902,7 +8929,7 @@ function drawTree(){
   const flat=(nodes, pre, up, col, L)=>{
     nodes.forEach((n,i)=>{
       const last=i===nodes.length-1, o=n.f && treeOpen.has(n.id);
-      const parts = n.f ? [[(o?'[-] ':'[+] '),0], ...(n.fold?[[FICON,0,'',1],[' ',0]]:[]), [n.name,0],['  ('+n.n+')',1]] : n.parts.slice();
+      const parts = n.f ? [[(o?'[-] ':'[+] '),0], ...(n.fold?[...(n.pin?[[PIN_SVG.replace('class="pin"','class="fi pin"'),0,'',1]]:[]),[FICON,0,'',1],[' ',0]]:[]), [n.name,0],['  ('+n.n+')',1]] : n.parts.slice();
       /* the page you are on gets [x] (delete) at its left, and rename at its right; a folder gets rename and remove */
       let acts=[], lead=[];
       if (n.fold && n.id===tree.sel && !tree.moving) { parts.pop(); acts=[['  ',1],['rename',1,'ren'],['  ',1],['[x] remove',1,'rm']]; }
@@ -11203,19 +11230,19 @@ const Home=(()=>{
     if (!data) return null;
     if (c==='J'){ const Y=new Map(); for (const x of data.D){ const y=x[0].slice(0,4), m=x[0].slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
       return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder('J'+y+'-'+m, mon(y,m), xs.map(x=>({k:x[0], t:x[1]})))); return folder('J'+y, y, ms, ms.reduce((a,f)=>a+f.n,0)); }); }
-    const list=xOrder(data.X), pg=x=>({k:x[0], t:x[1]}), loose=list.filter(([k])=>!Folders.of(k));
-    const fnode=f=>{ const subs=Folders.kids(f.id).map(fnode), ps=list.filter(([k])=>Folders.of(k)===f.id).map(pg); return {...folder('F'+f.id, f.name, [...subs, ...ps], subs.reduce((a,x)=>a+x.n,0)+ps.length), fold:1}; };
-    return [...Folders.kids(null).map(fnode), ...loose.map(x=>({k:x[0], t:x[1]}))];
+    const list=xOrder(data.X), lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fnode(x.f, x.pin) : {k:x.p[0], t:x.p[1]});
+    const fnode=(f, pin)=>{ const kids=lvl(f.id); return {...folder('F'+f.id, f.name, kids, kids.reduce((a,x)=>a+(x.kids ? x.n : 1),0)), fold:1, pin}; };
+    return lvl(null);
   }
   function leaf(n, flat){
     const k=n.k, t=n.k===cur ? ta.value : n.t, d=kDate(k); let dt='', nm='', right='', ago=0;
     if (isScratch(k)) { nm=Scratch.name(k, t); ago=xEdited(k); right=agoText(ago); }
     else { nm=label(t); dt=flat ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : d.toLocaleDateString('en-GB',{weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
-    const ic=isScratch(k)?fileIcon(k):I.J;
+    const ic=(isScratch(k) ? pinMark(Folders.pinOwn(k))+fileIcon(k) : I.J);
     return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(new Date(ago).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
-    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
+    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
   }
   /* every tree ends with a row that starts a new page of its kind, so even an empty one has something to click */
   const ADD={J:'open today', X:'new scratch page'};
@@ -11483,6 +11510,7 @@ const Home=(()=>{
     if (o.fid) return [
       {t:'New page here', act:()=>newHere(o.fid)},
       {t:'New subfolder', act:()=>newFolder(dir, null, o.fid)},
+      pinItem('F'+o.fid, Folders.pinLit(o.fid)),
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid, dir)},
       folderMoveItem(o.fid, (id,p)=>moveFolder(id, p, dir)),
       '-',
@@ -11492,7 +11520,7 @@ const Home=(()=>{
     const exp=how=>()=>exportPage(pctx(k,t), how), lk=Locks.has(k);
     const I=[{t:'Open', k:'Enter', act:()=>withPage(k)}];
     if (x) { const fs=Folders.all(), inF=Folders.of(k);
-      I.push({t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k, t, dir)},
+      I.push(pinItem(k, Folders.pinOwn(k)), {t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k, t, dir)},
         {t:'Move to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>inF===f.id, dis:inF===f.id, act:()=>movePage(k, f.id, dir)})), ...(fs.length?['-']:[]),
           {t:'No folder', on:()=>!inF, dis:!inF, act:()=>movePage(k, null, dir)}, {t:'New folder', act:()=>newFolder(dir, k)}]},
         {t:'Duplicate', dis:!has, act:()=>duplicate(k, t, dir)}); }
@@ -15023,17 +15051,18 @@ const Side=(()=>{
     const nm=nameOf(k,t), day=!isScratch(k);
     let label=nm, dt='';
     if (day) { const ti=titleOf(t)||firstLine(t); const d=kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,''); if (ti) { label=ti; dt=d; } else label=d; }
-    return '<button class="xr pg'+(k===cur?' xc':'')+'" data-k="'+E(k)+'" title="'+E(label+(dt?' ('+dt+')':''))+'"><span class="ic">'+(day?IC.J:fileIcon(k))+'</span><span class="nm">'+E(label)+'</span>'+(dt?'<span class="dt">'+E(dt)+'</span>':'')+(star ? (Locks.mine(k) ? '<span class="mk">'+IC.L+'</span>' : '') : mk(k,t))+'</button>';
+    return '<button class="xr pg'+(k===cur?' xc':'')+'" data-k="'+E(k)+'" title="'+E(label+(dt?' ('+dt+')':''))+'"><span class="ic">'+(day?IC.J:pinMark(Folders.pinOwn(k))+fileIcon(k))+'</span><span class="nm">'+E(label)+'</span>'+(dt?'<span class="dt">'+E(dt)+'</span>':'')+(star ? (Locks.mine(k) ? '<span class="mk">'+IC.L+'</span>' : '') : mk(k,t))+'</button>';
   }
   const head=(title, btns)=>'<div class="xph"><span class="xpt">'+title+'</span><span class="xpa">'+btns+'<button data-x="hide" title="Hide this panel" aria-label="Hide this panel">'+IC.H+'</button></span></div>';
   function treeHtml(){
     const X=scratchList(), list=xOrder(X), fs=Folders.kids(null);
     const count=id=>[...Folders.under(id)].reduce((a,i)=>a+list.filter(([k])=>Folders.of(k)===i).length,0);
-    const fold=f=>{ const subs=Folders.kids(f.id), kids=list.filter(([k])=>Folders.of(k)===f.id), o=!shut.has(f.id);
-      return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(Folders.pathName(f.id))+'"><span class="ch">'+IC.C+'</span><span class="fo">'+IC.F+'</span><span class="nm">'+E(f.name)+'</span><span class="ct">'+count(f.id)+'</span></button><div class="xk">'+(subs.length||kids.length ? subs.map(fold).join('')+kids.map(([k,t])=>pageRow(k,t)).join('') : '<div class="xnone">empty</div>')+'</div></div>'; };
+    const lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fold(x.f, x.pin) : pageRow(x.p[0], x.p[1])).join('');
+    const fold=(f, pin)=>{ const inner=lvl(f.id), o=!shut.has(f.id);
+      return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(Folders.pathName(f.id))+'"><span class="ch">'+IC.C+'</span><span class="fo">'+pinMark(pin)+IC.F+'</span><span class="nm">'+E(f.name)+'</span><span class="ct">'+count(f.id)+'</span></button><div class="xk">'+(inner || '<div class="xnone">empty</div>')+'</div></div>'; };
     const loose=list.filter(([k])=>!Folders.of(k));
     return head('Scratch', '<button data-x="page" title="New scratch page" aria-label="New scratch page">'+IC.N+'</button><button data-x="folder" title="New folder" aria-label="New folder">'+IC.NF+'</button>')
-      +'<div class="xpb" data-v="tree">'+(items===null && !X.length ? '<div class="xnone">Reading…</div>' : fs.map(fold).join('')+loose.map(([k,t])=>pageRow(k,t)).join('')+(X.length||fs.length ? '' : '<div class="xnone">No scratch pages yet.</div>'))+'</div>';
+      +'<div class="xpb" data-v="tree">'+(items===null && !X.length ? '<div class="xnone">Reading…</div>' : lvl(null)+(X.length||fs.length ? '' : '<div class="xnone">No scratch pages yet.</div>'))+'</div>';
   }
   function starHtml(){
     const rows=all().filter(([k,t])=>Stars.has(k,t)).sort((a,b)=>(Stars.at(b[0])-Stars.at(a[0])) || (kDate(a[0])<kDate(b[0])?1:-1));
@@ -15111,6 +15140,7 @@ const Side=(()=>{
     if (o.fid) return [
       {t:'New page here', act:()=>{ const k=Scratch.newKey(); Folders.move(k, o.fid); shut.delete(o.fid); return go(k, {text:'', t:0}); }},
       {t:'New subfolder', act:()=>newFolder(null, o.fid)},
+      pinItem('F'+o.fid, Folders.pinLit(o.fid)),
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid)},
       folderMoveItem(o.fid, moveFolder),
       '-',
@@ -15118,7 +15148,7 @@ const Side=(()=>{
     const k=o.k, t=await textOf(k), x=isScratch(k), lk=Locks.has(k), st=Stars.has(k,t), has=!!String(t||'').trim();
     const I=[{t:'Open', k:'Enter', act:()=>go(k)}];
     if (x) { const fs=Folders.all(), inF=Folders.of(k);
-      I.push({t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k)},
+      I.push(pinItem(k, Folders.pinOwn(k)), {t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k)},
         {t:'Move to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>inF===f.id, dis:inF===f.id, act:()=>moveTo(k, f.id)})), ...(fs.length?['-']:[]),
           {t:'No folder', on:()=>!inF, dis:!inF, act:()=>moveTo(k, null)}, {t:'New folder', act:()=>newFolder(k)}]},
         {t:'Duplicate', dis:!has, act:async()=>{ await Home.duplicate(k, t, false); items=null; reload(); }},
