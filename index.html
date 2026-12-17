@@ -3092,7 +3092,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [69,'links between pages', ['Select some words, right-click and pick Link to page (or press Ctrl+K): type a few','letters and your pages come up by their path, /folder/page or /journal/17 Dec 2026.','ENTER links the words; a new name makes a new page. [[ or /link puts a page\'s name','in as a link at the cursor. Click a link for Open, Change or Remove (Ctrl+click opens it).'], '2026-12-17'],
+ [69,'links between pages', ['Select some words, right-click and pick Link to page (or press Ctrl+K): type a few','letters and your pages come up by their path, /folder/page or /journal/17 Dec 2026.','ENTER links the words; a new name makes a new page. [[ or /link puts a page\'s name','in as a link at the cursor. Click a link to go to its page; right-click it to change or remove it.'], '2026-12-17'],
  [68,'past days are read only', ['Days before today now open read only: you can read, scroll, copy, find and export them,','but nothing can be typed, pasted, dropped, restored or deleted, and links to them only','read. Today stays yours to write until midnight. PASTLOCK OFF (or CONFIG) lets past','days change again; PASTLOCK ON locks them back.'], '2026-12-17'],
  [67,'search all of Fournal', ['On home, the magnifying glass left of the calendar (or Ctrl+Shift+F anywhere) opens one','search for everything: days, scratch pages, T0D0, board cards and their messages, letters','from past you, the inbox and labels. Chips pick where to look, the clock picks a day or a','span. Capitals and accents do not matter, "quotes" keep a phrase together, -word leaves','out. Results come grouped; click one to go straight there, the words picked out.'], '2026-12-17'],
  [66,'edit a to-do with one click', ['In T0D0, click a to-do\'s words once to change them right there, the caret where you','clicked. Enter or clicking away keeps it, Esc puts it back.'], '2026-12-17'],
@@ -8445,8 +8445,8 @@ const Chars=(()=>{
    With nothing selected (typing [[, /link, or /link name + ENTER) the page's name goes in at the cursor as the link.
    A link is one more invisible style mark (Sty kind 'l', value = the page key, URI-encoded), so it is saved,
    encrypted, synced, shared and kept in HISTORY with the words, and it still works after the page is renamed
-   or moved (its key never changes). Click a link: a small bar under it, Open / Change / Remove. Ctrl or
-   Cmd+click opens it at once, and so does any click on a read-only page. */
+   or moved (its key never changes). The pointer turns into a hand over a link and a click opens its page
+   (Faraz's ask); right-click it to change or remove it. On a phone a tap shows a small bar: Open / Change / Remove. */
 const Lnk=(()=>{
   let W=null, B=null, S=null, items=null, itemsAt=0, bar=null;
   const E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -8584,10 +8584,20 @@ const Lnk=(()=>{
     B.style.left=Math.max(8, Math.min(r.left-8, innerWidth-w-8))+'px'; B.style.top=Math.min(innerHeight-B.offsetHeight-8, r.bottom+4)+'px';
     if (!it) pages().then(()=>{ if (bar===L) showBar(L); }).catch(()=>{});
   }
+  /* is the pointer over a link's words? (the text you see is drawn under the textarea, so ask its spans) */
+  const over=(x,y)=>{ for (const el of mir.querySelectorAll('.lnk')) for (const r of el.getClientRects()) if (x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) return true; return false; };
+  let pdx=null, hand=false;
+  ta.addEventListener('pointerdown', e=>{ pdx={x:e.clientX, y:e.clientY, t:e.pointerType}; });
+  ta.addEventListener('mousemove', e=>{ if (e.buttons) return; const h=mode==='edit' && over(e.clientX, e.clientY); if (h!==hand) { hand=h; ta.style.cursor=h ? 'pointer' : ''; } });
+  ta.addEventListener('mouseleave', ()=>{ if (hand) { hand=false; ta.style.cursor=''; } });
+  /* a mouse click on a link opens its page; a tap (phone) shows the small bar: open, change, remove */
   ta.addEventListener('click', e=>{
     if (S || mode!=='edit' || ta.selectionStart!==ta.selectionEnd) return hideBar();
     const L=linkAt(ta.selectionStart); if (!L) return hideBar();
-    if (e.ctrlKey || e.metaKey || ta.readOnly || lockedHere()) { e.preventDefault(); follow(L.v); return; }
+    const touch=pdx && pdx.t==='touch', still=!pdx || Math.abs(e.clientX-pdx.x)<4 && Math.abs(e.clientY-pdx.y)<4;
+    if (!touch && still && over(e.clientX, e.clientY)) { e.preventDefault(); hand=false; ta.style.cursor=''; follow(L.v); return; }
+    if (!touch) return hideBar();
+    if (ta.readOnly || lockedHere()) { follow(L.v); return; }
     setTimeout(()=>{ if (linkAt(ta.selectionStart)===null || ta.selectionStart!==ta.selectionEnd) return; showBar(L); }, 0);
   });
   ta.addEventListener('keydown', ()=>hideBar());
@@ -9360,7 +9370,7 @@ const HELP=['FOURNAL HELP','',
  '                   arrows, Greek... Hold a letter (a, e, o...) for its accents',
  '  /link  [[       Link the selected words to another page (Ctrl+K too), or put',
  '                   a page\'s name in as a link. Type to find it: /folder/page.',
- '                   Click a link to open, change or remove it; Ctrl+click opens it',
+ '                   Click a link to open its page; right-click to change or remove',
  '  /cls  /clear     Fresh screen (the text stays above)',
  '  /lock            Save and lock now (same as LOCK)',
  '  /delete          Delete this page, after Y/N (UNDELETE brings it back)',
