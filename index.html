@@ -1171,6 +1171,7 @@ html.tdon #brd{display:none!important}
 #tdo .tgh.fin .tgf{margin-left:auto}
 #tdo .trow{position:relative;display:flex;align-items:center;gap:1.2ch;padding:.62em .4ch;border-bottom:1px solid var(--tline);border-radius:0}
 #tdo .trow.flash{animation:tdflash 1.4s ease-out}
+.trow.vanish,.hpr.vanish{opacity:0;max-height:0!important;padding-top:0!important;padding-bottom:0!important;border-bottom-color:transparent!important;overflow:hidden;transition:opacity .2s,max-height .3s ease-in,padding .3s ease-in}
 @keyframes tdflash{from{background:rgba(104,151,187,.16)}to{background:transparent}}
 .tck,.hpck{position:relative;flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:1.2em;height:1.2em;border:1.5px solid #6d7174!important;border-radius:4px!important;color:transparent;transition:background .12s,border-color .12s,color .12s}
 .tck svg,.hpck svg{width:.95em!important;height:.95em!important;stroke-width:2.4!important}
@@ -13243,7 +13244,8 @@ const Todo=(()=>{
     all:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9.5h8M8 14.5h5"/></svg>',
     pts:'<svg viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.3v8.4L12 20.5l-7.5-4.3V7.8z"/></svg>',
   };
-  let d=null, saving=null, loading=null, on=false, sel='', view='list', men=null, editing=null, hold=0, holdT=0, flash=null;
+  let d=null, saving=null, loading=null, on=false, sel='', view='list', men=null, editing=null, flash=null;
+  const fading=new Map(); /* id -> timer: ticked to-dos still on show while their line is drawn, then they vanish */
   let draft={t:'', s:'', day:'', time:'', rem:false, urg:false};
   const blank=()=>({v:1, made:Date.now(), S:[{id:'home', n:'Home', c:SCOL[1]}, {id:'work', n:'Work', c:SCOL[0]}], T:{}, kb:0});
   const id8=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -13283,7 +13285,8 @@ const Todo=(()=>{
   const items=()=>d ? Object.values(d.T).filter(x=>x && !x.gone) : [];
   const stack=id=>d && d.S.find(s=>s.id===id);
   const order=(a,b)=>(dueMs(a)-dueMs(b)) || ((b.urg?1:0)-(a.urg?1:0)) || (a.made-b.made);
-  const doneToday=it=>it.done && dk(it.done)===today();
+  const shown=it=>!it.done || fading.has(it.id); /* in the list (not in Finished) */
+  const finOpen=()=>ls.get('tdfin')===true; /* Finished is folded away unless opened */
   const karma=()=>(d ? (d.kb||0) : 0)+items().filter(x=>x.done).length;
   /* ---- the page ---- */
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
@@ -13338,7 +13341,7 @@ const Todo=(()=>{
   }
   function row(it){
     const s=!sel && stack(it.s), over=isOver(it);
-    return '<div class="trow'+(it.done?' done':'')+(it.urg?' urg':'')+(flash===it.id?' flash':'')+'" data-id="'+E(it.id)+'">'
+    return '<div class="trow'+(it.done?' done':'')+(it.done && !fading.has(it.id)?' infin':'')+(it.urg?' urg':'')+(flash===it.id?' flash':'')+'" data-id="'+E(it.id)+'">'
       +'<button class="tck" data-tck="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button>'
       +'<span class="ttx"><span class="tt">'+E(it.t)+'</span></span>'
       +'<span class="tme">'
@@ -13351,7 +13354,7 @@ const Todo=(()=>{
   }
   function list(){
     const all=items().filter(x=>!sel || x.s===sel);
-    const live=all.filter(x=>!x.done || doneToday(x)).sort(order), old=all.filter(x=>x.done && !doneToday(x)).sort((a,b)=>b.done-a.done);
+    const live=all.filter(shown).sort(order), old=all.filter(x=>!shown(x)).sort((a,b)=>b.done-a.done);
     if (!all.length) return '<div class="tnone">'+(sel ? 'Nothing in '+E((stack(sel)||{}).n||'this stack')+' yet.' : 'Nothing to do yet.')+' Type above and press Enter.<br><span class="dim">/ picks a stack, the calendar a day (and a reminder in your inbox), the flag makes it urgent.</span></div>';
     const g=new Map(), t=today();
     for (const it of live) { const k=!it.day ? 'none' : it.day<t && !it.done ? 'over' : it.day; if (!g.has(k)) g.set(k, []); g.get(k).push(it); }
@@ -13362,7 +13365,7 @@ const Todo=(()=>{
       h+='<div class="tgh'+(k==='over'?' over':k===t?' td':'')+'"><span>'+(k==='over' ? 'Overdue' : k==='none' ? 'No date' : E(dayName(k, true)))+'</span><span class="tgc">'+(n||'')+'</span></div>'+xs.map(row).join('');
     }
     if (old.length) {
-      const sh=ls.get('tdfin')!==false;
+      const sh=finOpen();
       h+='<button class="tgh fin" data-ta="fin" aria-expanded="'+sh+'"><span>Finished</span><span class="tgc">'+old.length+'</span><span class="tgf">'+(sh?'hide':'show')+'</span></button>'+(sh ? old.slice(0,200).map(row).join('') : '');
     }
     return h+'</div>';
@@ -13426,11 +13429,23 @@ const Todo=(()=>{
   async function tick(id, btn){
     await load(); const it=d.T[id]; if (!it || it.gone) return;
     const now=!it.done, r=btn && btn.closest('.trow,.hpr');
-    if (r) { r.classList.toggle('done', now); r.classList.add('just'); btn.setAttribute('aria-checked', now); }
+    if (r) { r.classList.toggle('done', now); r.classList.add('just'); r.classList.remove('vanish'); btn.setAttribute('aria-checked', now); }
     if (now) { scratch(); if (btn) { const p=hEl('span','tkp','+1'); btn.append(p); setTimeout(()=>p.remove(), 800); } }
+    clearTimeout(fading.get(id)); fading.delete(id);
+    const inFin=!now && r && r.classList.contains('infin');
+    if (now) {
+      /* struck through, a second to see it, then it folds away (Finished keeps it, to untick) */
+      fading.set(id, setTimeout(()=>{
+        const go=()=>{ fading.delete(id); redraw(); };
+        const rows=document.querySelectorAll('.trow[data-id="'+CSS.escape(id)+'"],.hpr[data-tid="'+CSS.escape(id)+'"]');
+        if (!rows.length) return go();
+        rows.forEach(x=>{ x.style.maxHeight=x.offsetHeight+'px'; x.offsetHeight; x.classList.add('vanish'); });
+        fading.set(id, setTimeout(go, 320));
+      }, 1150));
+    }
     await mut(D=>{ const x=D.T[id]; if (x) x.done=now ? Date.now() : 0; }, true);
     status(now ? 'DONE  +1 KARMA ('+karma()+')' : 'NOT DONE YET');
-    clearTimeout(holdT); holdT=setTimeout(()=>{ if (r && r.matches(':hover') && r.closest('#home')) { holdT=setTimeout(redraw, 1200); return; } redraw(); }, 650);
+    if (inFin) setTimeout(redraw, 350); /* unticked in Finished: back into the list */
   }
   /* ---- changing one ---- */
   const edit=(id, f)=>mut(D=>{ const x=D.T[id]; if (x) f(x); });
@@ -13483,17 +13498,17 @@ const Todo=(()=>{
   }
   /* ---- the menu at the top right, and points ---- */
   function topMenu(x, y){
-    const fin=items().filter(x2=>x2.done && !doneToday(x2)).length;
+    const fin=items().filter(x2=>!shown(x2)).length;
     Ctx.open([
       {t:'Points', act:()=>points()},
       {t:'Calendar', on:()=>view==='cal', act:()=>{ view=view==='cal'?'list':'cal'; ls.set('tdview', view); draw(); }},
       '-',
-      {t:'Show finished', on:()=>ls.get('tdfin')!==false, act:()=>{ ls.set('tdfin', ls.get('tdfin')===false); draw(); }},
+      {t:'Show finished', on:finOpen, act:()=>{ ls.set('tdfin', !finOpen()); draw(); }},
       {t:'Pencil sound', on:()=>ls.get('tdsound')!==false, act:()=>{ ls.set('tdsound', ls.get('tdsound')===false); if (ls.get('tdsound')!==false) scratch(); }},
       {t:'New stack', act:()=>stackRename('', true)},
       '-',
-      {t:'Clear finished'+(fin?' ('+fin+')':''), dis:!fin, act:()=>{ const b=hEl('div','cxq'); b.append(hEl('div',null,'To-dos finished before today go for good. Their karma points stay.'));
-        Pop.open('Clear '+fin+' finished?', b, [{t:'Cancel'}, {t:'Clear', def:true, act:()=>mut(D=>{ for (const z of Object.values(D.T)) if (z && !z.gone && z.done && dk(z.done)!==today()) { D.kb=(D.kb||0)+1; D.T[z.id]={id:z.id, gone:Date.now()}; } })}]); }},
+      {t:'Clear finished'+(fin?' ('+fin+')':''), dis:!fin, act:()=>{ const b=hEl('div','cxq'); b.append(hEl('div',null,'Finished to-dos go for good. Their karma points stay.'));
+        Pop.open('Clear '+fin+' finished?', b, [{t:'Cancel'}, {t:'Clear', def:true, act:()=>mut(D=>{ for (const z of Object.values(D.T)) if (z && !z.gone && z.done && !fading.has(z.id)) { D.kb=(D.kb||0)+1; D.T[z.id]={id:z.id, gone:Date.now()}; } })}]); }},
     ], x, y, matchMedia('(pointer:coarse)').matches ? 'T0D0' : '');
   }
   function points(){
@@ -13593,7 +13608,7 @@ const Todo=(()=>{
     if (act==='cal') { draft.t=($('tdi')||{}).value||''; return P && !P.id ? closePick(true) : pick('', el.querySelector('.tbox [data-ta="cal"]')||a); }
     if (act==='urg') { draft.t=($('tdi')||{}).value||''; draft.urg=!draft.urg; draw(); return bar0(); }
     if (act==='snew') return stackRename('', true);
-    if (act==='fin') { ls.set('tdfin', ls.get('tdfin')===false); return draw(); }
+    if (act==='fin') { ls.set('tdfin', !finOpen()); return draw(); }
   });
   el.addEventListener('dblclick', e=>{ const tt=e.target.closest('.trow .ttx'); if (!tt) return; e.preventDefault(); editText(tt.closest('.trow').dataset.id); });
   el.addEventListener('contextmenu', e=>{
@@ -13661,9 +13676,9 @@ const Todo=(()=>{
   }
   function postHtml(){
     if (!DEK || !d) return '';
-    const t=today(), tm=addDays(t,1), all=items().filter(x=>x.day && (x.day===t || x.day===tm || (x.day<t && !x.done)) && (!x.done || doneToday(x)));
+    const t=today(), tm=addDays(t,1), all=items().filter(x=>x.day && (x.day<=t || x.day===tm) && shown(x));
     const td=all.filter(x=>x.day<=t).sort(order), tw=all.filter(x=>x.day===tm).sort(order);
-    const r=it=>'<div class="hpr'+(it.done?' done':'')+(it.urg?' urg':'')+'"><button class="hpck" data-tdc="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button><span class="hpt" data-tdo="'+E(it.id)+'" role="button" tabindex="-1"><span class="tt">'+E(it.t)+'</span></span><span class="hpm'+(isOver(it)?' over':'')+'">'+(it.urg?SV.flag:'')+E(it.day<t ? dayName(it.day).replace(/^(\w{3})\w*day$/,'$1') : it.time||'')+'</span></div>';
+    const r=it=>'<div class="hpr'+(it.done?' done':'')+(it.urg?' urg':'')+'" data-tid="'+E(it.id)+'"><button class="hpck" data-tdc="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button><span class="hpt" data-tdo="'+E(it.id)+'" role="button" tabindex="-1"><span class="tt">'+E(it.t)+'</span></span><span class="hpm'+(isOver(it)?' over':'')+'">'+(it.urg?SV.flag:'')+E(it.day<t ? dayName(it.day).replace(/^(\w{3})\w*day$/,'$1') : it.time||'')+'</span></div>';
     const sec=(n,xs)=>'<div class="hpg">'+n+'</div>'+(xs.length ? xs.map(r).join('') : '<div class="hpe">nothing</div>');
     return '<div class="hpost" aria-label="Due today and tomorrow"><div class="hph" data-a="T" role="button" tabindex="-1">'+SV.note+'<b>T0D0</b><span>due soon</span></div>'+sec('Today', td)+sec('Tomorrow', tw)+'</div>';
   }
