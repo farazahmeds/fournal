@@ -3142,6 +3142,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [71,'folders inside folders', ['Right-click a scratch folder (hold it on a phone) and pick New subfolder: a folder','inside it, and inside that another, as deep as you like. Move to folder moves a whole','folder, with all that is in it, into another one. Deleting a folder asks about everything','inside it, subfolders too.'], '2026-12-17'],
  [70,'writing offline', ['If the connection drops, just keep writing: days, scratch pages, T0D0, boards, folders','and letters are all saved on this device, and OFFLINE shows at the end of the status line.','When the connection is back everything goes up by itself. If the same thing changed on','another device meanwhile, both sides are kept: lists are joined, and a page keeps the','newer version with the other saved as a scratch page.'], '2026-12-17'],
  [69,'links between pages', ['Select some words, right-click and pick Link to page (or press Ctrl+K): type a few','letters and your pages come up by their path, /folder/page or /journal/17 Dec 2026.','ENTER links the words; a new name makes a new page. [[ or /link puts a page\'s name','in as a link at the cursor. Click a link to go to its page; right-click it to change or remove it.'], '2026-12-17'],
  [68,'past days are read only', ['Days before today now open read only: you can read, scroll, copy, find and export them,','but nothing can be typed, pasted, dropped, restored or deleted, and links to them only','read. Today stays yours to write until midnight. PASTLOCK OFF (or CONFIG) lets past','days change again; PASTLOCK ON locks them back.'], '2026-12-17'],
@@ -3360,12 +3361,7 @@ async function deletePages(keys, texts){
   else toast(msg, 6);
   return true;
 }
-async function removeFolder(c, id){
-  const f=Folders.d.f[c].find(x=>x.id===id); if (!f) return;
-  const n=Object.values(Folders.d.in).filter(x=>x===id).length;
-  if (n && !await confirmYN([' Remove the folder "'+f.name+'"?','',' Its '+nOf(n,'page')+' stay'+(n===1?'s':'')+': '+(n===1?'it goes':'they go')+' back under '+(c==='S'?'their dates':'SCRATCH')+'. Nothing is deleted.'])) return;
-  Folders.remove(c, id); tree.sel=null; drawTree();
-}
+async function removeFolder(c, id){ return Home.delFolder(id, true); }
 async function delCmd(a){
   const w=a.trim().toUpperCase();
   if (!DEK && !localMode) return showW(['Unlock your journal first.']);
@@ -6349,7 +6345,7 @@ async function journalLoad(){
   const {lost, cloudErr}=await bulkWrite(all);
   if (g) {
     const F=await Folders.load();
-    for (const c of ['X']) for (const x of g.f[c]||[]) if (x && x.id && !F.f[c].some(y=>y.id===x.id)) F.f[c].push({id:String(x.id), name:String(x.name||'Folder').slice(0,60)});
+    for (const c of ['X']) for (const x of g.f[c]||[]) if (x && x.id && !F.f[c].some(y=>y.id===x.id)) F.f[c].push({id:String(x.id), name:String(x.name||'Folder').slice(0,60), ...(x.p && typeof x.p==='string' ? {p:x.p} : {})});
     for (const [pk,fid] of Object.entries(g.in)) if (!F.in[pk] && typeof fid==='string') F.in[pk]=fid;
     await Folders.save();
   }
@@ -8509,8 +8505,8 @@ const Lnk=(()=>{
   const dayName=k=>kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   /* every page you could link to, with its path */
   function entry(k, t){
-    if (isScratch(k)) { const n=Scratch.name(k,t), id=Folders.of(k), f=id && (Folders.d.f.X||[]).find(x=>x.id===id);
-      return {k, name:n, dir:'/'+(f ? f.name+'/' : ''), when:xEdited(k), meta:agoText(xEdited(k)), hay:((f?f.name+'/':'')+n+' '+k).toLowerCase()}; }
+    if (isScratch(k)) { const n=Scratch.name(k,t), id=Folders.of(k), fp=id ? Folders.path(id).join('/')+'/' : '';
+      return {k, name:n, dir:'/'+fp, when:xEdited(k), meta:agoText(xEdited(k)), hay:(fp+n+' '+k).toLowerCase()}; }
     const n=dayName(k), ti=titleOf(t), wd=kDate(k).toLocaleDateString('en-GB',{weekday:'long',month:'long'});
     return {k, day:1, name:n+(ti ? ' · '+ti : ''), dir:'/journal/', when:kDate(k).getTime(), meta:wd.split(' ')[0].slice(0,3), hay:('journal/'+n+' '+k+' '+wd+' '+ti).toLowerCase()};
   }
@@ -8581,11 +8577,14 @@ const Lnk=(()=>{
     if (!done) { try { ta.setSelectionRange(s.a, s.b); } catch(e){} if (s.br && s.a===s.b && canType()) ins('[['); }
     repaint();
   }
-  /* a new scratch page called name (folder/name puts it in that folder, when the folder is there) */
+  /* a new scratch page called name (folder/sub/name puts it in that folder, made if missing) */
   async function make(name){
-    const parts=name.split('/').map(x=>x.trim()).filter(Boolean), nm=parts.pop()||'Untitled', fn=parts.pop();
-    let f=fn && (Folders.d.f.X||[]).find(x=>x.name.toLowerCase()===fn.toLowerCase());
-    if (fn && !f) { f=Folders.add('X'); Folders.rename('X', f.id, fn); }
+    const parts=name.split('/').map(x=>x.trim()).filter(Boolean), nm=parts.pop()||'Untitled';
+    let f=null;
+    for (const fn of parts) { const p=f ? f.id : null; let g=Folders.kids(p).find(x=>x.name.toLowerCase()===fn.toLowerCase());
+      if (!g && !p) g=Folders.d.f.X.find(x=>x.name.toLowerCase()===fn.toLowerCase()); /* folder/name still finds a folder further down */
+      if (!g) { g=Folders.add('X', p); Folders.rename('X', g.id, fn); }
+      f=g; }
     const k=Scratch.newKey(nm); await cachePut(k, '', Date.now(), 'edit');
     cloudPut(k, '').then(ts=>{ if (ts) cacheFlag(k, {p:0, s:ts}); }).catch(()=>{});
     await Folders.setName(k, nm); if (f) Folders.move(k, f.id);
@@ -8821,11 +8820,38 @@ const Folders={
     return w.then(async()=>{ try { const ts=await cloudPut('zfolders', t); if (ts) cacheFlag('zfolders', {p:0, s:ts}); } catch(e){} }); },
   list(c){ return this.d.f[c].slice().sort((a,b)=>a.name.localeCompare(b.name)); },
   of(k){ const id=this.d.in[k]; return id && this.d.f.X.some(f=>f.id===id) ? id : null; },
-  add(c){ const have=new Set(this.d.f[c].map(f=>f.name)); let n='New folder', i=2; while (have.has(n)) n='New folder '+i++; const f={id:Date.now().toString(36), name:n}; this.d.f[c].push(f); this.save(); return f; },
+  /* folders inside folders, as deep as you like: f.p is the folder it sits in (none: the top).
+     A parent that is gone, or a loop left by two devices, puts the folder back at the top. */
+  parent(id){ const F=this.d.f.X, get=x=>F.find(f=>f.id===x), f=get(id), p=f && f.p;
+    if (!p || !get(p)) return null;
+    for (let q=p, seen=new Set([id]); q; ){ if (seen.has(q)) return null; seen.add(q); const g=get(q); q=g && g.p && get(g.p) ? g.p : null; }
+    return p; },
+  kids(pid){ return this.d.f.X.filter(f=>this.parent(f.id)===(pid||null)).sort((a,b)=>a.name.localeCompare(b.name)); },
+  /* a folder and every folder inside it, all the way down */
+  under(id){ const s=new Set([id]); for (let grew=true; grew;){ grew=false; for (const f of this.d.f.X) if (!s.has(f.id) && s.has(this.parent(f.id))) { s.add(f.id); grew=true; } } return s; },
+  path(id){ const L=[]; for (let q=id, n=0; q && n<100; q=this.parent(q), n++){ const f=this.d.f.X.find(x=>x.id===q); if (!f) break; L.unshift(f.name); } return L; },
+  pathName(id){ return this.path(id).join(' / '); },
+  /* every folder, each followed by the ones inside it (for menus) */
+  all(){ const L=[], walk=p=>{ for (const f of this.kids(p)) { L.push(f); walk(f.id); } }; walk(null); return L; },
+  add(c, p){ p=p && this.d.f.X.some(f=>f.id===p) ? p : null; const have=new Set(this.kids(p).map(f=>f.name)); let n='New folder', i=2; while (have.has(n)) n='New folder '+i++;
+    let id=Date.now().toString(36); while (this.d.f.X.some(f=>f.id===id)) id+='x';
+    const f={id, name:n, ...(p?{p}:{})}; this.d.f[c].push(f); this.save(); return f; },
   rename(c,id,name){ const f=this.d.f[c].find(f=>f.id===id); if (f) { f.name=name.slice(0,60); this.save(); } },
-  remove(c,id){ this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) delete this.d.in[k]; this.save(); }, /* pages stay; they go back to their dates */
+  /* put folder id inside folder p (null: the top); never inside itself or one of its own */
+  setParent(id, p){ const f=this.d.f.X.find(x=>x.id===id); if (!f || (p && this.under(id).has(p))) return false; if (p) f.p=p; else delete f.p; this.save(); return true; },
+  /* the folder goes; its pages and the folders inside it move up to where it was */
+  remove(c,id){ const up=this.parent(id); for (const f of this.d.f.X) if (f.p===id) { if (up) f.p=up; else delete f.p; }
+    this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) { if (up) this.d.in[k]=up; else delete this.d.in[k]; } this.save(); },
+  /* the folder and everything inside it: pages left in it are taken out of folders */
+  removeAll(id){ const s=this.under(id); this.d.f.X=this.d.f.X.filter(f=>!s.has(f.id)); for (const k in this.d.in) if (s.has(this.d.in[k])) delete this.d.in[k]; this.save(); },
   move(k,id){ if (id) this.d.in[k]=id; else delete this.d.in[k]; this.save(); },
 };
+/* "Move to folder" for a folder: any folder but itself and the ones inside it, or the top */
+function folderMoveItem(id, act){
+  const no=Folders.under(id), up=Folders.parent(id), fs=Folders.all().filter(f=>!no.has(f.id));
+  return {t:'Move to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>up===f.id, dis:up===f.id, act:()=>act(id, f.id)})), ...(fs.length?['-']:[]),
+    {t:'Top of Scratch', on:()=>!up, dis:!up, act:()=>act(id, null)}]};
+}
 async function showTree(){
   show(['Reading...']);
   const [all]=await Promise.all([loadItems(), Folders.load(), Share.checkGot()]), days=[], xs=[];
@@ -8857,7 +8883,9 @@ function drawTree(){
   const dayLeaf=([k,t])=>({id:k, sub:sub(k), text:t, parts:[[k.slice(8)+' '+kDate(k).toLocaleDateString('en-GB',{weekday:'short'})+'  '+mark(k)+(Stars.has(k,t)?'* ':''),0], label(t), ...lkm(k)]});
   const xLeaf=([k,t])=>({id:k, sub:sub(k), drag:1, text:t, parts:[[mark(k)+(Stars.has(k,t)?'* ':'')+Scratch.name(k,t),0], ...lkm(k)]});
   const withFolders=(c,list,loose,leafF)=>{
-    const fs=Folders.list(c).map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(leafF), {fold:{c, id:f.id}}));
+    const fnode=f=>{ const subs=Folders.kids(f.id).map(fnode), ps=list.filter(([k])=>Folders.of(k)===f.id).map(leafF);
+      return folder('F'+f.id, f.name, [...subs, ...ps], {fold:{c, id:f.id}, n:subs.reduce((a,x)=>a+x.n,0)+ps.length}); };
+    const fs=Folders.kids(null).map(fnode);
     return [...fs, ...loose(list.filter(([k])=>!Folders.of(k))), {id:'+'+c, act:'page', parts:[['[+] new scratch',1]]}, {id:'/'+c, act:'new', parts:[[FICON,1,'',1],[' new folder',1]]}];
   };
   /* COLAB pages others shared with you sit in a folder at the top of the tree of their kind */
@@ -11175,8 +11203,9 @@ const Home=(()=>{
     if (!data) return null;
     if (c==='J'){ const Y=new Map(); for (const x of data.D){ const y=x[0].slice(0,4), m=x[0].slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
       return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder('J'+y+'-'+m, mon(y,m), xs.map(x=>({k:x[0], t:x[1]})))); return folder('J'+y, y, ms, ms.reduce((a,f)=>a+f.n,0)); }); }
-    const list=xOrder(data.X), fs=Folders.list('X').map(f=>folder('F'+f.id, f.name, list.filter(([k])=>Folders.of(k)===f.id).map(x=>({k:x[0], t:x[1]})))), loose=list.filter(([k])=>!Folders.of(k));
-    return [...fs.map(f=>({...f, fold:1})), ...loose.map(x=>({k:x[0], t:x[1]}))];
+    const list=xOrder(data.X), pg=x=>({k:x[0], t:x[1]}), loose=list.filter(([k])=>!Folders.of(k));
+    const fnode=f=>{ const subs=Folders.kids(f.id).map(fnode), ps=list.filter(([k])=>Folders.of(k)===f.id).map(pg); return {...folder('F'+f.id, f.name, [...subs, ...ps], subs.reduce((a,x)=>a+x.n,0)+ps.length), fold:1}; };
+    return [...Folders.kids(null).map(fnode), ...loose.map(x=>({k:x[0], t:x[1]}))];
   }
   function leaf(n, flat){
     const k=n.k, t=n.k===cur ? ta.value : n.t, d=kDate(k); let dt='', nm='', right='', ago=0;
@@ -11391,15 +11420,23 @@ const Home=(()=>{
     if (dir) return folderName('X', id, f.name);
     inlineRename(fSel(id), f.name, v=>Folders.rename('X', id, v));
   }
-  async function newFolder(dir, k){
-    const f=Folders.add('X'); if (k) Folders.move(k, f.id);
-    if (dir) { treeOpen.add('F'+f.id); if (treeOn()) { tree.sel='F'+f.id; drawTree(); } return folderName('X', f.id, ''); }
-    open.add('F'+f.id); open.delete('-F'+f.id); if (data) draw(); renameFolder(f.id);
+  async function newFolder(dir, k, parent){
+    const f=Folders.add('X', parent); if (k) Folders.move(k, f.id);
+    if (dir) { treeOpen.add('F'+f.id); if (parent) treeOpen.add('F'+parent); if (treeOn()) { tree.sel='F'+f.id; drawTree(); } return folderName('X', f.id, ''); }
+    for (const id of [f.id, parent]) if (id) { open.add('F'+id); open.delete('-F'+id); }
+    if (data) draw(); renameFolder(f.id);
+  }
+  /* a folder into another folder (p), or up to the top (null) */
+  function moveFolder(id, p, dir){
+    if (!Folders.setParent(id, p)) return;
+    if (p) { open.add('F'+p); open.delete('-F'+p); treeOpen.add('F'+p); }
+    if (dir && treeOn()) { tree.sel='F'+id; drawTree(); } else draw();
+    status(p ? 'MOVED INTO '+Folders.pathName(p).toUpperCase() : 'MOVED TO THE TOP OF SCRATCH');
   }
   function movePage(k, id, dir){
     if (dir && treeOn()) return moveTo(k, id);
     Folders.move(k, id); if (id) { open.add('F'+id); open.delete('-F'+id); } draw();
-    status(id ? 'MOVED TO '+(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase() : 'MOVED OUT OF ITS FOLDER');
+    status(id ? 'MOVED TO '+Folders.pathName(id).toUpperCase() : 'MOVED OUT OF ITS FOLDER');
   }
   async function duplicate(k, t, dir){
     const nm=(Scratch.name(k,t)+' copy').slice(0,80), nk=Scratch.newKey(nm), f=Folders.of(k);
@@ -11423,17 +11460,19 @@ const Home=(()=>{
   }
   async function delFolder(id, dir, xs){
     const f=Folders.d.f.X.find(x=>x.id===id); if (!f) return;
-    const list=xs || (dir ? (tree && tree.xs)||[] : (data && data.X)||[]), ks=list.map(x=>x[0]).filter(k=>Folders.of(k)===id);
+    const list=xs || (dir ? (tree && tree.xs)||[] : (data && data.X)||[]), inside=Folders.under(id), ks=list.map(x=>x[0]).filter(k=>inside.has(Folders.of(k)));
+    const nsub=inside.size-1, up=Folders.parent(id), upName=up ? '"'+Folders.pathName(up)+'"' : 'Scratch';
     let how=true;
     if (ks.length) {
-      how=await askPop('Delete folder', [['Delete the folder "'+f.name+'"?'], ['It has '+nOf(ks.length,'page')+'. What should happen to '+(ks.length===1?'it':'them')+'?'],
-        ['Keep: '+(ks.length===1?'it moves':'they move')+' out to Scratch. Delete: '+(ks.length===1?'it goes':'they go')+' too, and UNDELETE brings '+(ks.length===1?'it':'them')+' back for '+TRASH_DAYS+' days.', 'dim']],
+      const what=nsub ? nOf(ks.length,'page')+' in it and its '+nOf(nsub,'subfolder') : nOf(ks.length,'page');
+      how=await askPop('Delete folder', [['Delete the folder "'+f.name+'"?'], ['It has '+what+'. What should happen to '+(ks.length===1?'it':'them')+'?'],
+        ['Keep: '+(nsub ? 'everything in it moves up into '+upName+', subfolders as they are' : (ks.length===1?'it moves':'they move')+' out to '+upName)+'. Delete: '+(ks.length===1?'it goes':'they go')+' too'+(nsub ? ', with the subfolders' : '')+', and UNDELETE brings '+(ks.length===1?'it':'them')+' back for '+TRASH_DAYS+' days.', 'dim']],
         'Keep '+(ks.length===1?'it':'them'), [{t:'Delete '+(ks.length===1?'it':'them'), v:'del'}]);
       if (!how) return;
     }
     const was=on;
     if (how==='del') await Trash.del(ks);
-    await Folders.load(); Folders.remove('X', id);
+    await Folders.load(); if (how==='del' || !ks.length) Folders.removeAll(id); else Folders.remove('X', id);
     status(how==='del' ? 'FOLDER AND '+nOf(ks.length,'PAGE')+' DELETED' : 'FOLDER DELETED'+(ks.length ? ', PAGES KEPT' : ''));
     if (dir && treeOn()) { tree.sel=null; return showTree(); }
     if (was && !on) return show(); return refresh(false);
@@ -11443,16 +11482,18 @@ const Home=(()=>{
   function items(o, t, dir){
     if (o.fid) return [
       {t:'New page here', act:()=>newHere(o.fid)},
+      {t:'New subfolder', act:()=>newFolder(dir, null, o.fid)},
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid, dir)},
+      folderMoveItem(o.fid, (id,p)=>moveFolder(id, p, dir)),
       '-',
       {t:'Delete folder', k:'Del', dng:1, act:()=>delFolder(o.fid, dir)}];
     const k=o.k, x=isScratch(k), has=!!String(t||'').trim();
     if (isShared(k)) return [{t:'Open', act:()=>Share.openGot(k.slice(1))}, '-', {t:'Leave', dng:1, act:()=>deletePages([k])}];
     const exp=how=>()=>exportPage(pctx(k,t), how), lk=Locks.has(k);
     const I=[{t:'Open', k:'Enter', act:()=>withPage(k)}];
-    if (x) { const fs=Folders.list('X'), inF=Folders.of(k);
+    if (x) { const fs=Folders.all(), inF=Folders.of(k);
       I.push({t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k, t, dir)},
-        {t:'Move to folder', sub:[...fs.map(f=>({t:f.name, on:()=>inF===f.id, dis:inF===f.id, act:()=>movePage(k, f.id, dir)})), ...(fs.length?['-']:[]),
+        {t:'Move to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>inF===f.id, dis:inF===f.id, act:()=>movePage(k, f.id, dir)})), ...(fs.length?['-']:[]),
           {t:'No folder', on:()=>!inF, dis:!inF, act:()=>movePage(k, null, dir)}, {t:'New folder', act:()=>newFolder(dir, k)}]},
         {t:'Duplicate', dis:!has, act:()=>duplicate(k, t, dir)}); }
     { const st=Stars.has(k, t); I.push({t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)}); }
@@ -11468,7 +11509,7 @@ const Home=(()=>{
       {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk || (!has && !x), act:()=>delPage(k, t, dir)});
     return I;
   }
-  const titleFor=(o,t)=>o.fid ? (Folders.d.f.X.find(f=>f.id===o.fid)||{name:''}).name : isScratch(o.k) ? Scratch.name(o.k,t) : isShared(o.k) ? 'Shared page' : longDate(o.k);
+  const titleFor=(o,t)=>o.fid ? Folders.pathName(o.fid) : isScratch(o.k) ? Scratch.name(o.k,t) : isShared(o.k) ? 'Shared page' : longDate(o.k);
   async function menu(o, x, y, dir, keys){
     if (!isModern() || !unlockedNow()) return;
     const t = o.k ? (dir && o.text!=null ? o.text : await textOf(o.k)) : '';
@@ -14986,9 +15027,10 @@ const Side=(()=>{
   }
   const head=(title, btns)=>'<div class="xph"><span class="xpt">'+title+'</span><span class="xpa">'+btns+'<button data-x="hide" title="Hide this panel" aria-label="Hide this panel">'+IC.H+'</button></span></div>';
   function treeHtml(){
-    const X=scratchList(), list=xOrder(X), fs=Folders.list('X');
-    const fold=f=>{ const kids=list.filter(([k])=>Folders.of(k)===f.id), o=!shut.has(f.id);
-      return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(f.name)+'"><span class="ch">'+IC.C+'</span><span class="fo">'+IC.F+'</span><span class="nm">'+E(f.name)+'</span><span class="ct">'+kids.length+'</span></button><div class="xk">'+(kids.length ? kids.map(([k,t])=>pageRow(k,t)).join('') : '<div class="xnone">empty</div>')+'</div></div>'; };
+    const X=scratchList(), list=xOrder(X), fs=Folders.kids(null);
+    const count=id=>[...Folders.under(id)].reduce((a,i)=>a+list.filter(([k])=>Folders.of(k)===i).length,0);
+    const fold=f=>{ const subs=Folders.kids(f.id), kids=list.filter(([k])=>Folders.of(k)===f.id), o=!shut.has(f.id);
+      return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(Folders.pathName(f.id))+'"><span class="ch">'+IC.C+'</span><span class="fo">'+IC.F+'</span><span class="nm">'+E(f.name)+'</span><span class="ct">'+count(f.id)+'</span></button><div class="xk">'+(subs.length||kids.length ? subs.map(fold).join('')+kids.map(([k,t])=>pageRow(k,t)).join('') : '<div class="xnone">empty</div>')+'</div></div>'; };
     const loose=list.filter(([k])=>!Folders.of(k));
     return head('Scratch', '<button data-x="page" title="New scratch page" aria-label="New scratch page">'+IC.N+'</button><button data-x="folder" title="New folder" aria-label="New folder">'+IC.NF+'</button>')
       +'<div class="xpb" data-v="tree">'+(items===null && !X.length ? '<div class="xnone">Reading…</div>' : fs.map(fold).join('')+loose.map(([k,t])=>pageRow(k,t)).join('')+(X.length||fs.length ? '' : '<div class="xnone">No scratch pages yet.</div>'))+'</div>';
@@ -15050,27 +15092,34 @@ const Side=(()=>{
     inlineName(rowK(k), Scratch.name(k,t), async v=>{ await Folders.setName(k, v); if (k===cur) showDay(); }, true);
   }
   function renameFolder(id){ const f=Folders.d.f.X.find(x=>x.id===id); if (f) inlineName(rowF(id), f.name, v=>Folders.rename('X', id, v)); }
-  async function newFolder(k){
+  async function newFolder(k, parent){
     if (view!=='tree') setView('tree');
-    await Folders.load(); const f=Folders.add('X'); if (k) Folders.move(k, f.id);
-    shut.delete(f.id); lastPanel=''; drawPanel(); renameFolder(f.id);
+    await Folders.load(); const f=Folders.add('X', parent); if (k) Folders.move(k, f.id);
+    shut.delete(f.id); if (parent) shut.delete(parent); ls.set('xshut', [...shut]); lastPanel=''; drawPanel(); renameFolder(f.id);
   }
   function moveTo(k, id){
     Folders.move(k, id); if (id) shut.delete(id); lastPanel=''; drawPanel();
-    status(id ? 'MOVED TO '+(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase() : 'MOVED OUT OF ITS FOLDER');
+    status(id ? 'MOVED TO '+Folders.pathName(id).toUpperCase() : 'MOVED OUT OF ITS FOLDER');
+  }
+  function moveFolder(id, p){
+    if (!Folders.setParent(id, p)) return;
+    if (p) { shut.delete(p); ls.set('xshut', [...shut]); } lastPanel=''; drawPanel();
+    status(p ? 'MOVED INTO '+Folders.pathName(p).toUpperCase() : 'MOVED TO THE TOP OF SCRATCH');
   }
   const textOf=async k=>k===cur ? ta.value : ((all().find(x=>x[0]===k)||[])[1]) ?? (((await getEntry(k).catch(()=>null))||{}).text||'');
   async function items4(o){
     if (o.fid) return [
       {t:'New page here', act:()=>{ const k=Scratch.newKey(); Folders.move(k, o.fid); shut.delete(o.fid); return go(k, {text:'', t:0}); }},
+      {t:'New subfolder', act:()=>newFolder(null, o.fid)},
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid)},
+      folderMoveItem(o.fid, moveFolder),
       '-',
       {t:'Delete folder', k:'Del', dng:1, act:async()=>{ await Home.delFolder(o.fid, false, scratchList()); items=null; reload(); }}];
     const k=o.k, t=await textOf(k), x=isScratch(k), lk=Locks.has(k), st=Stars.has(k,t), has=!!String(t||'').trim();
     const I=[{t:'Open', k:'Enter', act:()=>go(k)}];
-    if (x) { const fs=Folders.list('X'), inF=Folders.of(k);
+    if (x) { const fs=Folders.all(), inF=Folders.of(k);
       I.push({t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k)},
-        {t:'Move to folder', sub:[...fs.map(f=>({t:f.name, on:()=>inF===f.id, dis:inF===f.id, act:()=>moveTo(k, f.id)})), ...(fs.length?['-']:[]),
+        {t:'Move to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>inF===f.id, dis:inF===f.id, act:()=>moveTo(k, f.id)})), ...(fs.length?['-']:[]),
           {t:'No folder', on:()=>!inF, dis:!inF, act:()=>moveTo(k, null)}, {t:'New folder', act:()=>newFolder(k)}]},
         {t:'Duplicate', dis:!has, act:async()=>{ await Home.duplicate(k, t, false); items=null; reload(); }},
         {t:'Download encrypted', dis:!has, act:async()=>{ if (k!==cur) await go(k); lockedOut(); }}); }
@@ -15082,7 +15131,7 @@ const Side=(()=>{
   }
   async function rowMenu(o, x, y, keys){
     const its=await items4(o), t=o.k ? await textOf(o.k) : '';
-    const title=matchMedia('(pointer:coarse)').matches ? (o.fid ? (Folders.d.f.X.find(f=>f.id===o.fid)||{name:''}).name : nameOf(o.k, t)) : '';
+    const title=matchMedia('(pointer:coarse)').matches ? (o.fid ? Folders.pathName(o.fid) : nameOf(o.k, t)) : '';
     return Ctx.open(its, x, y, title, keys);
   }
   const oOf=r=>r.dataset.k ? {k:r.dataset.k} : {fid:r.dataset.f};
