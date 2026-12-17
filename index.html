@@ -1065,7 +1065,8 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #bpp .bplr .btl{flex:1;font-size:.95em;padding:.25em 1ch;margin:0}
 #bpp label.bplr{cursor:pointer}
 #bpp .bpdt{display:flex;gap:.8ch}
-#bpp .bpdt input[type=time]{width:9ch;flex:none}
+#bpp .bpdt input[type=date]{flex:1 1 auto;min-width:0}
+#bpp .bpdt input[type=time]{width:auto;min-width:12.5ch;flex:none}
 #bpp .bpq{display:flex;flex-wrap:wrap;gap:.6ch}
 #bpp input.bad,#bdw input.bad{border-color:#e0443e!important}
 /* points: the list's total, a card's points (dim = the board default), the points window */
@@ -13722,6 +13723,14 @@ const Todo=(()=>{
     if (e.key==='Escape' && t.value) { e.preventDefault(); e.stopPropagation(); t.value=''; draft.t=''; return; }
     if (e.key==='Escape') { e.preventDefault(); e.stopPropagation(); t.blur(); el.focus({preventScroll:true}); }
   });
+  /* typed in the bar and clicked somewhere else: it is added, the same as Enter (not when the
+     click is on the bar itself, its date picker, a day in the calendar view, or a menu) */
+  document.addEventListener('pointerdown', e=>{
+    if (!on || e.button>0) return; const i=$('tdi'); if (!i || !i.value.trim()) return;
+    const t=e.target; if (!t.closest || t.closest('.tin,#tdp,#ctx,#pop,.tmen') || (view==='cal' && t.closest('[data-day]'))) return;
+    if (Pop.on() || Ctx.on() || P) return;
+    draft.t=i.value; add();
+  }, true);
   /* keys anywhere on the page: Esc goes home, a letter goes to the bar */
   addEventListener('keydown', e=>{
     if (!on) return;
