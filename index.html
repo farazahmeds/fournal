@@ -1104,6 +1104,8 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #home .hbrd .bsq{width:.8em;height:.8em;border-radius:3px;display:inline-block;flex:none;margin:0 .1em}
 #home .hbrd .bdue{color:#d0b060!important;margin-right:.6ch}
 @media (max-width:699px){#home .hbrd{grid-column:1/-1;margin-top:1.8em}}
+#home .hstar .hcapl .pg{color:#d0b060} #home .hstar .hcapl .pg svg{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
+#home .hstar .hcapl .ct{margin-left:auto} #home .hstar .hnone{white-space:normal}
 /* the inbox: notes from boards */
 #inp .ic.bdi{color:var(--num,var(--hi))}
 /* phones */
@@ -2670,6 +2672,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [61,'starred pages on the home screen', ['Under the Scratch tree on the home screen, Starred lists the scratch pages you starred,','newest star first, the way Boards sit under the journal. Star a page with the star at','the top of the page, or right-click it on the home screen (hold it on a phone) > Star.','Click Starred to fold the list away.'], '2026-12-17'],
  [60,'board points, and boards in a file', ['Board menu > Points turns points on for a board: every card counts the same default','(1 to start, change it there), any card can have its own number, lists show their','total, and the Points window shows each person\'s finished and open points, or one','person\'s cards. Board menu > Export board saves the whole board in a .fboard file','(plain, or encrypted with a password); import a board on home, or drop the file there,','and a new board starts from exactly that point. BOARD EXPORT, BOARD IMPORT.'], '2026-12-15'],
  [59,'rename a card on its tile', ['Double-click a card on a board to change its title right there on the tile. Enter','or clicking away keeps it, Esc puts it back. F2 on a card, or Rename in its','right-click menu, does the same.'], '2026-12-15'],
  [58,'drop files on a page', ['Drag files onto a day or a scratch page and they go in where you drop them, in','the order of their names. Pictures are made small, text and code files come in as','text (code as a code block), and a PDF is read here on your device: its words as','paragraphs, its pictures made small, each where it sat. Dropped on the home screen,','the files open a new scratch page.'], '2026-12-15'],
@@ -10502,13 +10505,22 @@ const Home=(()=>{
   function capsule(){ try { if (Inbox.takeOpen()) { open.add('CAP'); open.delete('-CAP'); } return Inbox.homeHtml(open.has('CAP'), I.C); } catch(e){ return ''; } }
   /* task boards, just above the time capsule */
   function boards(){ try { return Boards.homeHtml(open.has('BRD'), I.C); } catch(e){ return ''; } }
+  /* starred scratch pages, under the scratch tree the way Boards sit under the journal:
+     newest star first; the header folds it away */
+  function starred(){
+    if (!data) return '';
+    const rows=data.X.filter(([k,t])=>Stars.has(k,t)).sort((a,b)=>(Stars.at(b[0])-Stars.at(a[0])) || (xEdited(b[0])-xEdited(a[0]))), o=open.has('STAR');
+    return '<div class="hbrd hstar"><div class="hf'+(o?' open':'')+'"><button class="hr hcapl" data-f="STAR" aria-expanded="'+o+'" title="'+(o?'Fold away':'Show them')+'"><span class="pg">'+STAR_SVG+'</span><span class="nm">Starred</span><span class="wd">pages you keep close</span>'+(rows.length?'<span class="ct">'+rows.length+'</span>':'')+'</button><div class="hk">'
+      +(rows.length ? rows.map(([k,t])=>leaf({k,t})).join('') : '<div class="hnone">None yet. The star at the top of a page, or right-click > Star, keeps it here.</div>')+'</div></div></div>';
+  }
   function draw(){
     const tl=tiles();
-    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='J' ? boards()+capsule() : '')+'</section>').join('')+'</div>'+foot()+'</div>';
+    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='J' ? boards()+capsule() : starred())+'</section>').join('')+'</div>'+foot()+'</div>';
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
     el.querySelectorAll('.htw').forEach(w=>{ const tr=w.querySelector('.htree'), s=tr?tr.scrollTop:0; w.innerHTML=treeOf(w.dataset.c); const n=w.querySelector('.htree'); if (n) n.scrollTop=s; });
+    const st=el.querySelector('.hstar'); if (st) st.outerHTML=starred();
   }
   async function show(){
     if (!ed || ed.hidden) return;
@@ -10516,7 +10528,7 @@ const Home=(()=>{
     try { await flush(); } catch(e){}
     on=true; const g=++gen; data=null;
     try { if (Boards.on) Boards.hide(); } catch(e){}
-    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
+    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('STAR'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
     root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
     el.focus({preventScroll:true});
     try { data=await load(); } catch(e){ data={D:[],X:[]}; }
@@ -10596,7 +10608,7 @@ const Home=(()=>{
   });
   /* rename right in the tree: ENTER keeps, ESC leaves it as it was */
   function inlineRename(sel, val, save, blankOk){
-    const b=el.querySelector(sel); if (!b) return;
+    const ae=document.activeElement, b=[ae, ctxRow].find(x=>x && x.isConnected && el.contains(x) && x.matches && x.matches(sel)) || el.querySelector(sel); if (!b) return;
     const row=hEl('div','hr hren'), ic=b.querySelector('.pg,.fo'); if (ic) row.append(ic.cloneNode(true));
     const i=document.createElement('input'); i.className='hin'; i.value=val; i.maxLength=80; i.spellcheck=false; i.setAttribute('aria-label','New name');
     row.append(i); b.replaceWith(row); i.focus(); i.select();
@@ -10681,6 +10693,7 @@ const Home=(()=>{
         {t:'Move to folder', sub:[...fs.map(f=>({t:f.name, on:()=>inF===f.id, dis:inF===f.id, act:()=>movePage(k, f.id, dir)})), ...(fs.length?['-']:[]),
           {t:'No folder', on:()=>!inF, dis:!inF, act:()=>movePage(k, null, dir)}, {t:'New folder', act:()=>newFolder(dir, k)}]},
         {t:'Duplicate', dis:!has, act:()=>duplicate(k, t, dir)}); }
+    { const st=Stars.has(k, t); I.push({t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)}); }
     I.push('-',
       {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')', act:()=>withPage(k, lockedOut)}]},
       ...(x ? [{t:'Download encrypted', dis:!has, act:()=>withPage(k, lockedOut)}] : []),
@@ -10705,19 +10718,19 @@ const Home=(()=>{
   /* ---- holding and dragging. Right-click (or hold a row on a phone and let go) opens the menu.
      Scratch pages also drag: into or out of a folder (the list itself stays last edited first)
      A mouse drags at once; a finger holds still a moment, then moves. ---- */
-  let lp=0, lpAt=null, lpEat=false, pt='mouse', armed=null, dg=null;
+  let lp=0, lpAt=null, lpEat=false, pt='mouse', armed=null, dg=null, ctxRow=null;
   const canDrag=r=>!!(r && r.dataset.k && isScratch(r.dataset.k) && r.closest('.htw[data-c="X"]'));
   el.addEventListener('contextmenu', e=>{
     const r=target(e); if (!r) return; e.preventDefault();
     if (pt!=='mouse' || lpEat || dg) return; /* a finger: the hold below opens it */
-    r.focus({preventScroll:true}); menu(oOf(r), e.clientX, e.clientY, false);
+    r.focus({preventScroll:true}); ctxRow=r; menu(oOf(r), e.clientX, e.clientY, false);
   });
   el.addEventListener('pointerdown', e=>{
     lpEat=false; pt=e.pointerType||'mouse'; if (dg) return;
     const r=target(e); if (!r || e.target.closest('input')) return;
     if (pt==='mouse') { if (e.button===0 && canDrag(r)) armed={r, x:e.clientX, y:e.clientY}; return; }
     lpAt=[e.clientX, e.clientY]; clearTimeout(lp);
-    lp=setTimeout(()=>{ lpAt=null; lpEat=true; if (navigator.vibrate) navigator.vibrate(12); r.classList.add('held');
+    lp=setTimeout(()=>{ lpAt=null; lpEat=true; ctxRow=r; if (navigator.vibrate) navigator.vibrate(12); r.classList.add('held');
       if (canDrag(r)) armed={r, x:e.clientX, y:e.clientY, touch:1};
       else menu(oOf(r), e.clientX, e.clientY, false).then(()=>r.classList.remove('held')); }, 500);
   });
@@ -10747,6 +10760,7 @@ const Home=(()=>{
   /* where a page would land under the pointer */
   function hit(x, y){
     const tw=twX(), h=document.elementFromPoint(x, y); if (!tw || !h || !el.contains(h)) return null;
+    if (h.closest('.hstar')) return null; /* Starred is a list, not a place */
     const lab=h.closest('.hlab'); if (lab && lab.nextElementSibling===tw) return {top:1};
     if (!tw.contains(h)) { const b=tw.getBoundingClientRect(); return x>=b.left && x<=b.right && y>b.top ? {end:1} : null; }
     const f=h.closest('[data-f^="F"]'); if (f) return {fid:f.dataset.f.slice(1), row:f};
