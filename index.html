@@ -2275,6 +2275,11 @@ async function getEntry(k){
           if (t > o.s) { /* ...and in the cloud meanwhile */
             const theirs=await dec(data.body);
             if (theirs===l.text) { l.t=t; cacheFlag(k, {p:0, s:t}); }
+            else if (isMeta(k)) { /* folders, to-dos, inbox, trash: both sides' changes are put together */
+              const m=mergeMeta(k, l.text, theirs, (l.t||0) > t);
+              if (m===theirs) { l={text:theirs, t}; await cachePut(k, theirs, t, t); }
+              else { l={text:m, t:Date.now(), push:true}; await cachePut(k, m, l.t, 'edit'); cacheFlag(k, {s:t}); }
+            }
             else if ((l.t||0) > t) { await keepCopy(k, theirs); cacheFlag(k, {s:t}); l.push=true; }
             else { await keepCopy(k, l.text); l = {text:theirs, t, other:true}; await cachePut(k, theirs, t, t); }
           } else l.push = true;
@@ -2301,6 +2306,26 @@ async function keepCopy(k, text){
   try { const ts=await cloudPut(key, body); if (ts) cacheFlag(key, {p:0, s:ts}); } catch(e){}
   toast('This '+(isScratch(k)?'page':'day')+' was changed in two places. The newer is kept; the other is a scratch page.', 10);
 }
+/* a meta row (zfolders, ztodo, zinbox, ztrash, zshared) changed on two devices while one was
+   offline: keep both sides' changes. Objects are joined key by key and lists of {id} by id;
+   where both changed the same value, the newer side's value stays. */
+function mergeJ(a, b){
+  const obj=x=>x && typeof x==='object' && !Array.isArray(x);
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if ([...a, ...b].every(obj) && [...a, ...b].every(x=>'id' in x)) { const out=a.map(x=>{ const y=b.find(z=>z.id===x.id); return y ? mergeJ(x, y) : x; }); for (const y of b) if (!a.some(x=>x.id===y.id)) out.push(y); return out; }
+    if ([...a, ...b].every(x=>x==null || typeof x!=='object')) return [...new Set([...a, ...b])];
+    return a;
+  }
+  if (obj(a) && obj(b)) { const o={...b, ...a}; for (const k in a) if (k in b) o[k]=mergeJ(a[k], b[k]); return o; }
+  return a===undefined ? b : a;
+}
+function mergeMeta(k, mine, theirs, mineNewer){
+  let A, B; try { A=JSON.parse(mine); B=JSON.parse(theirs); } catch(e){ return mineNewer ? mine : theirs; }
+  const [n, o] = mineNewer ? [A, B] : [B, A];
+  const m = k==='ztrash' ? {...n, d:Trash.merge(o.d||{}, n.d||{})} : mergeJ(n, o);
+  const t=JSON.stringify(m);
+  return t===theirs || t===JSON.stringify(B) ? theirs : t;
+}
 /* scratch pages (and folders, trash, history, pictures) live in the table called shorts, named
    after the shorts Fournal once had; until it exists (supabase/shorts.sql) they stay in this browser, encrypted */
 let shortsDb=null;
@@ -2311,12 +2336,12 @@ async function cloudPut(k,text){
     if (shortsDb===false) return false;
     const at=new Date();
     const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:(isMeta(k) ? at : kDate(k)).toISOString(), updated_at:at.toISOString()});
-    if (error) { if (noTable(error)) { shortsDb=false; return false; } throw error; }
+    if (error) { if (noTable(error)) { shortsDb=false; return false; } if (isNet(error)) { wentOffline(); return false; } throw error; }
     shortsDb=true; return at.getTime();
   }
   const at=new Date();
   const {error} = await sb.from('entries').upsert({user_id:uid, day:k, body:await enc(text), words:words(text), updated_at:at.toISOString()});
-  if (error) throw error;
+  if (error) { if (isNet(error)) { wentOffline(); return false; } throw error; }
   return at.getTime();
 }
 function localKeys(prefix){
@@ -2459,7 +2484,29 @@ function syncPending(){
     }
     await Ver.syncPending();
     await Img.syncPending();
+    try { await Boards.syncPending(); } catch(e){}
   })().finally(()=>{ syncing=null; }));
+}
+/* The connection dropped while logged in: carry on as after an offline login. Everything
+   is saved here (encrypted, marked as waiting) and reconnect() sends it up once the
+   connection is back. The only sign is OFFLINE at the end of the status line. */
+function wentOffline(){
+  if (!online || !uid || localMode || !sb) return;
+  online=false;
+  try { status(lastS); } catch(e){}
+}
+addEventListener('offline', wentOffline);
+/* back online: the open page and the home screen show what other devices wrote meanwhile
+   (a page you are typing on, or one with changes still to send, is left alone) */
+async function freshen(){
+  try { if (Home.on) await Home.redraw(); } catch(e){}
+  const k=cur; if (!k || isShared(k) || dirty || inflight) return;
+  const before=ta.value, l=await getEntry(k).catch(()=>null);
+  if (!l || l.push || k!==cur || dirty || ta.value!==before || l.text===before) return;
+  const p=ta.selectionStart, end=p===before.length;
+  ta.value=l.text; if (lockK===k) lockTx=l.text; hist();
+  const c=end ? ta.value.length : Math.min(p, ta.value.length); ta.setSelectionRange(c, c);
+  lastEdit=l.t||lastEdit; paint(); if (!document.documentElement.classList.contains('homeon')) status('SAVED '+hm(l.t||Date.now()));
 }
 let reconnecting=false;
 async function reconnect(quiet){
@@ -2478,13 +2525,16 @@ async function reconnect(quiet){
     const {error}=await sb.from('entries').select('day').limit(1);
     if (error) return;
     online=true; offPw=null;
+    status(lastS);
     await syncPending();
+    await freshen();
     Share.online().catch(()=>{});
-    if (cur) status(quiet ? lastS : 'BACK ONLINE, SAVED '+hm(Date.now()));
+    if (cur && !quiet && !document.documentElement.classList.contains('homeon')) status('BACK ONLINE, SAVED '+hm(Date.now()));
   } catch(e){} finally { reconnecting=false; }
 }
 addEventListener('online', ()=>reconnect());
 setInterval(()=>reconnect(), 60000);
+setInterval(()=>{ if (!online) reconnect(); }, 15000); /* offline: look for the connection more often */
 document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) reconnect(); });
 
 /* ---------- the installed app, and keeping it current ----------
@@ -3092,6 +3142,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [70,'writing offline', ['If the connection drops, just keep writing: days, scratch pages, T0D0, boards, folders','and letters are all saved on this device, and OFFLINE shows at the end of the status line.','When the connection is back everything goes up by itself. If the same thing changed on','another device meanwhile, both sides are kept: lists are joined, and a page keeps the','newer version with the other saved as a scratch page.'], '2026-12-17'],
  [69,'links between pages', ['Select some words, right-click and pick Link to page (or press Ctrl+K): type a few','letters and your pages come up by their path, /folder/page or /journal/17 Dec 2026.','ENTER links the words; a new name makes a new page. [[ or /link puts a page\'s name','in as a link at the cursor. Click a link to go to its page; right-click it to change or remove it.'], '2026-12-17'],
  [68,'past days are read only', ['Days before today now open read only: you can read, scroll, copy, find and export them,','but nothing can be typed, pasted, dropped, restored or deleted, and links to them only','read. Today stays yours to write until midnight. PASTLOCK OFF (or CONFIG) lets past','days change again; PASTLOCK ON locks them back.'], '2026-12-17'],
  [67,'search all of Fournal', ['On home, the magnifying glass left of the calendar (or Ctrl+Shift+F anywhere) opens one','search for everything: days, scratch pages, T0D0, board cards and their messages, letters','from past you, the inbox and labels. Chips pick where to look, the clock picks a day or a','span. Capitals and accents do not matter, "quotes" keep a phrase together, -word leaves','out. Results come grouped; click one to go straight there, the words picked out.'], '2026-12-17'],
@@ -3816,7 +3867,7 @@ function xRename(){
   i.addEventListener('blur', ()=>end(true));
 }
 let lastS='READY';
-function status(s){ lastS=s; lastStatus = s+'  │  '+words(ta.value)+' WORDS' + (lockedHere() && !/LOCKED|READ ONLY/.test(s) && !document.documentElement.classList.contains('homeon') ? '  │  LOCKED' : '') + (localMode?'  │  THIS DEVICE ONLY':online||!uid?'':'  │  OFFLINE') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
+function status(s){ lastS=s; lastStatus = s+(!localMode && uid && !online ? '  │  OFFLINE' : '')+'  │  '+words(ta.value)+' WORDS' + (lockedHere() && !/LOCKED|READ ONLY/.test(s) && !document.documentElement.classList.contains('homeon') ? '  │  LOCKED' : '') + (localMode?'  │  THIS DEVICE ONLY':'') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
@@ -3833,7 +3884,8 @@ async function flush(){
   inflight = cloudPut(k,text)
     .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o && (o.t||0)<=sent) cacheFlag(k, {p:0, s:ok}); }
       if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
-    .catch(e=>{ dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
+    .catch(e=>{ if (isNet(e)) { wentOffline(); if (k===cur) status('SAVED '+hm(Date.now())); return; } /* kept here; it goes up when the connection is back */
+      dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
     .finally(()=>{ inflight=null; });
   await inflight;
 }
@@ -12426,6 +12478,18 @@ const Boards=(()=>{
     if (B===bd) noteDue(bd);
     if (cid && B===bd && B.items.has(cid)) openCard(cid);
   }
+  /* back online: send every board's changes made here meanwhile (not only the open one) */
+  async function syncPending(){
+    if (!cloud()) return;
+    await loadList();
+    for (const info of (L||[]).slice()) {
+      if (!cloud()) return;
+      if (!info.cloud) { if (dbOk!==false) { try { const ok=await upload(info, B && B.id===info.id ? B.c : null); if (ok && B && B.id===info.id) { draw(); listen(B); } } catch(e){} } continue; }
+      if (B && B.id===info.id) { const bd=B; await push(bd); if (await pull(bd).catch(()=>false) && B===bd) draw(); continue; }
+      const c=await cacheGet(info.id);
+      if (Object.values(c.items).some(r=>r.p)) await push({id:info.id, info, c});
+    }
+  }
   function leaveBoard(){ if (!B) return; clearTimeout(saveT); kv('put', ck(B.id), B.c).catch(()=>{}); push(B); unlisten(B); noteDue(B); B=null; card=null; }
   function hide(){
     if (!on) return; closeCard(); closePop(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Todo.on) Due.close(); } catch(e){}
@@ -13755,7 +13819,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, newBoard, refresh, msgs, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:()=>L||[], open:(b,c)=>show(b,c), dueAll, searchAll};
+  return {show, hide, get on(){ return on; }, homeHtml, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:()=>L||[], open:(b,c)=>show(b,c), dueAll, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
