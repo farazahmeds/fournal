@@ -1185,6 +1185,7 @@ html.tdon #brd{display:none!important}
 .tkp{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);color:#8fbf86;font-size:.8em;font-weight:600;pointer-events:none;animation:tdpop .8s ease-out forwards}
 @keyframes tdpop{from{opacity:1;translate:0 .2em}to{opacity:0;translate:0 -1em}}
 #tdo .ttx{flex:1;min-width:0;line-height:1.4;color:var(--ttext);word-break:break-word;cursor:default}
+#tdo .trow .tt{cursor:text}
 /* the strike: a line that runs left to right, quick */
 .trow .tt,.hpr .tt{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0 1.5px;transition:background-size .1s ease-in,color .2s;-webkit-box-decoration-break:slice;box-decoration-break:slice}
 .trow.done .tt,.hpr.done .tt{background-size:100% 1.5px;color:#7b7f82}
@@ -3051,7 +3052,8 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [66,'search all of Fournal', ['On home, the magnifying glass left of the calendar (or Ctrl+Shift+F anywhere) opens one','search for everything: days, scratch pages, T0D0, board cards and their messages, letters','from past you, the inbox and labels. Chips pick where to look, the clock picks a day or a','span. Capitals and accents do not matter, "quotes" keep a phrase together, -word leaves','out. Results come grouped; click one to go straight there, the words picked out.'], '2026-12-17'],
+ [67,'search all of Fournal', ['On home, the magnifying glass left of the calendar (or Ctrl+Shift+F anywhere) opens one','search for everything: days, scratch pages, T0D0, board cards and their messages, letters','from past you, the inbox and labels. Chips pick where to look, the clock picks a day or a','span. Capitals and accents do not matter, "quotes" keep a phrase together, -word leaves','out. Results come grouped; click one to go straight there, the words picked out.'], '2026-12-17'],
+ [66,'edit a to-do with one click', ['In T0D0, click a to-do\'s words once to change them right there, the caret where you','clicked. Enter or clicking away keeps it, Esc puts it back.'], '2026-12-17'],
  [65,'/todo and /timecapsule on any page', ['On a day or a scratch page, type /todo buy milk and press ENTER: a small calendar opens','right there to pick the day, the time and an inbox reminder, and Add puts it in T0D0.','/timecapsule dear me does the same for a letter to future me: pick the day it arrives','and whether you can see it until then or keep it a surprise. On their own, /t0d0,','/todo, /boards and /timecapsule (then ENTER) go to those pages.'], '2026-12-17'],
  [64,'scratch names live in the tab', ['The top bar no longer repeats "scratch" and the page name: the tab already shows it.','Double-click the tab (or right-click it > Rename) to rename the page right there.','Enter keeps the new name, Esc puts the old one back, and an empty name goes back','to the one the page was made with.'], '2026-12-17'],
  [63,'a calendar of what is due', ['On home, the calendar left of the envelope drops down this month. Days with a T0D0','to-do have a green dot, days with a board card a blue square (both when both), and','an overdue day shows its number in red. Click a day: beside the calendar you see what','is due and where (the stack, or the board and list). Click one to go straight to it.'], '2026-12-17'],
@@ -13739,10 +13741,11 @@ const Todo=(()=>{
   /* ---- changing one ---- */
   const edit=(id, f)=>mut(D=>{ const x=D.T[id]; if (x) f(x); });
   async function del(id){ await mut(D=>{ const x=D.T[id]; if (!x) return; if (x.done) D.kb=(D.kb||0)+1; D.T[id]={id, gone:Date.now()}; }); status('DELETED'); }
-  function editText(id){
+  /* at=a caret offset (a click on the words puts the caret where you clicked); none = all selected */
+  function editText(id, at){
     const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'), it=d.T[id]; if (!r || !it) return;
     const sp=r.querySelector('.ttx'), i=document.createElement('input'); i.className='tre'; i.value=it.t; i.maxLength=300; i.setAttribute('aria-label','To-do');
-    sp.replaceWith(i); i.focus(); i.select(); editing=id; let fin=false;
+    sp.replaceWith(i); i.focus(); if (at==null) i.select(); else { const n=Math.min(at, i.value.length); i.setSelectionRange(n, n); } editing=id; let fin=false;
     const end=ok=>{ if (fin) return; fin=true; editing=null; const v=i.value.replace(/\s+/g,' ').trim(); if (ok && v && v!==it.t) edit(id, x=>{ x.t=v.slice(0,300); }); else draw(); };
     i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') { e.preventDefault(); end(true); } else if (e.key==='Escape') { e.preventDefault(); end(false); } });
     i.addEventListener('blur', ()=>end(true));
@@ -13926,6 +13929,16 @@ const Todo=(()=>{
     draw(); const n=$('tdi'); n.focus(); n.setSelectionRange(c, c);
   }
   /* ---- clicks and keys ---- */
+  /* where in a to-do's words a click landed, as an offset into its text (null when unknown) */
+  function caretIn(tw, e){
+    try {
+      let n, o;
+      if (document.caretPositionFromPoint) { const p=document.caretPositionFromPoint(e.clientX, e.clientY); if (p) { n=p.offsetNode; o=p.offset; } }
+      else if (document.caretRangeFromPoint) { const r=document.caretRangeFromPoint(e.clientX, e.clientY); if (r) { n=r.startContainer; o=r.startOffset; } }
+      if (!n || !tw.contains(n)) return null;
+      const r=document.createRange(); r.selectNodeContents(tw); r.setEnd(n, o); return r.toString().length;
+    } catch(er){ return null; }
+  }
   el.addEventListener('pointerdown', e=>{ const b=e.target.closest('[data-mi]'); if (b) { e.preventDefault(); menPick(+b.dataset.mi); } });
   el.addEventListener('click', e=>{
     const t=e.target;
@@ -13936,6 +13949,9 @@ const Todo=(()=>{
     const ts=t.closest('[data-ts]'); if (ts) { sel=ts.dataset.ts; draft.s=''; draft.t=($('tdi')||{}).value||draft.t; draw(); return; }
     const cl=t.closest('[data-cal]'); if (cl) { const v=+cl.dataset.cal; if (!v) calM=null; else { calM[1]+=v; if (calM[1]<0) { calM[1]=11; calM[0]--; } if (calM[1]>11) { calM[1]=0; calM[0]++; } } return draw(); }
     const ce=t.closest('[data-tce]'); if (ce) return pick(ce.dataset.tce, ce);
+    /* one click on a to-do's words edits it there (Enter or a click away saves, Esc puts it back);
+       not after a hold opened its menu, nor when the click ended a drag that selected some words */
+    const tw=t.closest('.trow .tt'); if (tw) { if (lpHit) { lpHit=false; return; } const sl=getSelection(); if (sl && !sl.isCollapsed && tw.contains(sl.anchorNode)) return; return editText(tw.closest('.trow').dataset.id, caretIn(tw, e)); }
     const cd=t.closest('[data-day]'); if (cd && view==='cal') { draft.day=cd.dataset.day; draft.t=($('tdi')||{}).value||draft.t; draw(); bar0(); status('NEW TO-DO FOR '+dayName(draft.day, true).toUpperCase()); return; }
     const a=t.closest('[data-ta]'); if (!a) return; const act=a.dataset.ta, r=a.getBoundingClientRect();
     if (act==='home') { hide(); return Home.show(); }
@@ -13954,9 +13970,9 @@ const Todo=(()=>{
     if (s && s.dataset.ts) { e.preventDefault(); return stackMenu(s.dataset.ts, e.clientX, e.clientY); }
   });
   /* hold a to-do or a stack on a phone: the same menu */
-  let lp=null;
-  el.addEventListener('pointerdown', e=>{ if (e.pointerType==='mouse') return; const r=e.target.closest('.trow,.tsr[data-ts]'); if (!r || e.target.closest('button.tck,input')) return;
-    clearTimeout(lp); const x=e.clientX, y=e.clientY; lp=setTimeout(()=>{ lp=null; if (r.classList.contains('trow')) itemMenu(r.dataset.id, x, y); else if (r.dataset.ts) stackMenu(r.dataset.ts, x, y); }, 520); });
+  let lp=null, lpHit=false;
+  el.addEventListener('pointerdown', e=>{ lpHit=false; if (e.pointerType==='mouse') return; const r=e.target.closest('.trow,.tsr[data-ts]'); if (!r || e.target.closest('button.tck,input')) return;
+    clearTimeout(lp); const x=e.clientX, y=e.clientY; lp=setTimeout(()=>{ lp=null; lpHit=true; if (r.classList.contains('trow')) itemMenu(r.dataset.id, x, y); else if (r.dataset.ts) stackMenu(r.dataset.ts, x, y); }, 520); });
   ['pointerup','pointercancel','pointermove'].forEach(n=>el.addEventListener(n, e=>{ if (lp && (n!=='pointermove' || Math.abs(e.movementX)+Math.abs(e.movementY)>4)) { clearTimeout(lp); lp=null; } }));
   el.addEventListener('input', e=>{ if (e.target.id==='tdi') { draft.t=e.target.value; menShow(); } });
   el.addEventListener('keydown', e=>{
