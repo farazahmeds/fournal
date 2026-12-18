@@ -11349,7 +11349,7 @@ const Home=(()=>{
     if (!ed || ed.hidden) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
-    on=true; const g=++gen; data=null;
+    on=true; const g=++gen; data=null; backHome();
     try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){}
     if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('STAR'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
     root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
@@ -11360,7 +11360,20 @@ const Home=(()=>{
     for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
     const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
-  function hide(){ if (!on) return; sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} }
+  function hide(){ if (!on) return; sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} away(); }
+  /* the browser's Back button: leaving home adds one history step, so Back comes home and Forward goes to the page again.
+     Only ever one step: coming home any other way (HOME, Esc, the menu) quietly takes that step back */
+  const AWAY='fournal-away', isAway=()=>!!(history.state && history.state.fk===AWAY);
+  let skipPop=0, fwdK=null;
+  function away(){ if (!ed || ed.hidden || isAway()) return; try { history.pushState({fk:AWAY}, ''); } catch(e){} }
+  function backHome(){ if (!isAway()) return; fwdK=cur; skipPop++; try { history.back(); } catch(e){ skipPop--; } }
+  addEventListener('popstate', ()=>{
+    if (skipPop) { skipPop--; return; }
+    if (!ed || ed.hidden || (Share.L && Share.L.guest) || /^#p\//.test(location.hash||'')) return;
+    if (!isAway()) { if (!on) { fwdK=cur; show(); } return; }
+    /* Forward, back to the page Back left */
+    if (on) { const k=fwdK; fwdK=null; hide(); if (k && k!==cur) openEntry(k); else ta.focus(); }
+  });
   async function tile(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
