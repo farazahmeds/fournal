@@ -1558,6 +1558,35 @@ html:not(.modern) #dcb{color:var(--fg)} html:not(.modern) #dcb.open{background:v
 #dcp .dce{padding:.9em 1.2ch;color:#8c8f91}
 html:not(.modern) #dcp .dcc,html:not(.modern) #dcp .dcd{border-radius:0;border-color:var(--fg);box-shadow:none;background:var(--bg)}
 html:not(.modern) #dcp{color:var(--fg)}
+/* Daily switch in the legend: days you wrote on get a short lilac bar under the dots; hover one
+   for #dcv, the first lines of that day (click it to open the day). */
+#dcp{--dcj:#9b84c4}
+#dcp .dcy.jd{gap:.06em}
+#dcp .dcy .dj{position:absolute;left:50%;bottom:.16em;width:1.35em;height:2px;margin-left:-.675em;border-radius:2px;background:var(--dcj);pointer-events:none}
+#dcp .dcy.jd.hv{box-shadow:inset 0 0 0 1px rgba(155,132,196,.55)}
+#dcp .dcy.now.jd.hv{box-shadow:inset 0 0 0 1px #8c8f91}
+#dcp .dcj{display:inline-flex;align-items:center;gap:.7ch;padding:.1em .7ch .1em .3ch;margin-left:-.3ch;border-radius:99px;color:#8c8f91}
+#dcp .dcj .sw{position:relative;flex:none;width:1.75em;height:.95em;border-radius:99px;background:#4b4f52;transition:background .15s}
+#dcp .dcj .sw::after{content:'';position:absolute;top:.14em;left:.14em;width:.67em;height:.67em;border-radius:50%;background:#a9adb0;transition:transform .15s,background .15s}
+#dcp .dcj[aria-checked="true"]{color:#c9cbcd}
+#dcp .dcj[aria-checked="true"] .sw{background:rgba(155,132,196,.55)}
+#dcp .dcj[aria-checked="true"] .sw::after{transform:translateX(.8em);background:#e8e2f3}
+@media (hover:hover){#dcp .dcj:hover{background:#3a3d40;color:#e2e2e2}}
+#dcp .dcj:focus-visible{outline:1px dotted #a9adb0;outline-offset:1px}
+#dcp .dci.jb{width:.3em;height:1.05em;margin-top:.2em;border-radius:2px;background:var(--dcj)}
+#dcp .dct1.j{-webkit-line-clamp:3;color:#c9cbcd}
+#dcp .dct1.j b{color:#e2e2e2;font-weight:600}
+#dcv[hidden]{display:none!important}
+#dcv{position:fixed;z-index:78;width:min(44ch,calc(100vw - 28px));box-sizing:border-box;padding:.65em 1.4ch .55em;background:var(--panel,#2b2b2b);border:1px solid #555a5e;border-left:3px solid #9b84c4;border-radius:8px;box-shadow:0 14px 40px rgba(0,0,0,.55);font-family:var(--font);font-size:.8em;line-height:1.45;color:#bbbbbb;cursor:pointer}
+#dcv .vh{display:flex;align-items:baseline;gap:1ch;margin-bottom:.35em;color:#8c8f91;font-size:.92em}
+#dcv .vh b{flex:1;color:#e2e2e2;font-weight:600}
+#dcv .vt{color:#e2e2e2;font-weight:600;margin-bottom:.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dcv .vl{color:#c2c5c8;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+#dcv .vl+.vl{margin-top:.15em}
+#dcv .vm{color:#7b7f82;margin-top:.1em}
+#dcv .vf{margin-top:.5em;padding-top:.4em;border-top:1px solid #45494c;color:#7b7f82;font-size:.92em}
+@media (hover:hover){#dcv:hover .vf{color:#9fc3e0}}
+html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;background:var(--bg);color:var(--fg)}
 /* SEARCH (Search module): the magnifying glass #srb left of the calendar on home; #srp drops down
    under the top bar: the search bar with where to look and when, then the results, grouped by
    where they were found. Soft blue for what is picked and for the words that matched. */
@@ -3148,6 +3177,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [74,'see the days you wrote on, in the calendar', ['Open the calendar at the top right of home and switch on Daily, next to Boards: every','day you wrote on gets a small lilac bar. Hover one to read its first lines, and click','them to open that day. On a phone, tap the day: what you wrote shows under it.'], '2026-12-18'],
  [73,'pick several scratch pages, and put pages where you like', ['On the home screen, Shift+click picks a run of scratch pages, one after another;','Shift+click a picked one again to drop it. Ctrl+click (Cmd on a Mac) picks or drops one','at a time, Ctrl+A picks them all, Esc lets go. Drag pages (one or all you picked) and a','line shows where they land: between two pages, or onto a folder. The order you make stays.','Right-click picked pages for Move to folder, Pin, Star, Lock or Delete for all of them.','On a phone, hold a page and pick Select, then tap more.'], '2026-12-18'],
  [72,'pin folders and pages to the top', ['Right-click a scratch folder or page (hold it on a phone) and pick Pin to top: it','stays above the rest, with a small pin on its icon. Pin a folder deep inside others','and the folders around it come up with it. Unpin on a folder unpins everything in it.'], '2026-12-17'],
  [71,'folders inside folders', ['Right-click a scratch folder (hold it on a phone) and pick New subfolder: a folder','inside it, and inside that another, as deep as you like. Move to folder moves a whole','folder, with all that is in it, into another one. Deleting a folder asks about everything','inside it, subfolders too.'], '2026-12-17'],
@@ -14592,14 +14622,40 @@ const Due=(()=>{
     flag:'<svg viewBox="0 0 24 24"><path d="M5.5 21V4.5"/><path d="M5.5 4.5h11l-2.4 4 2.4 4h-11"/></svg>',
   };
   let on=false, M=null, selDay='', by=new Map(), gen=0;
+  /* Daily: days with a journal entry get a bar; J = day key -> text (read when the calendar opens) */
+  let daily=ls.get('dcdaily')===true, J=new Map(), jRead=null;
+  const V=document.createElement('div'); V.id='dcv'; V.hidden=true; V.setAttribute('role','link'); document.body.append(V);
   const ofDay=k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y, m-1, d); };
   const addDays=(k,n)=>{ const x=ofDay(k); x.setDate(x.getDate()+n); return dayKey(x); };
   function paint(){
     const n=new Date().getDate();
     btn.innerHTML=SV.cal+'<span class="dn">'+n+'</span>'; btn.title='What is due: T0D0 and boards'; btn.hidden=!DEK;
   }
+  /* the journal days, each day's text (the open day as it is on screen) */
+  function readJ(){
+    return jRead || (jRead=(async()=>{
+      const m=new Map();
+      for (const [k,t] of await allEntries().catch(()=>[])) if (/^\d{4}-\d\d-\d\d$/.test(k) && words(t)) m.set(k, t);
+      if (cur && /^\d{4}-\d\d-\d\d$/.test(cur)) { if (words(ta.value)) m.set(cur, ta.value); else m.delete(cur); }
+      J=m; return m;
+    })().finally(()=>{ jRead=null; }));
+  }
+  /* what a day says, as plain lines: no style marks, pictures, time stamps, mood lines or tags-only lines */
+  function gist(t, n){
+    const raw=Sty.strip(Code.open(String(t||''))).replace(/[\uE000-\uF8FF]|[\u{F0000}-\u{FFFFD}]|[\u{E0000}-\u{E007F}]/gu,'');
+    const title=titleOf(raw), L=[]; let skipT=!!title;
+    for (const x of raw.split('\n')) {
+      let s=x.replace(/\u2800/g,'').trim();
+      if (!s || /^\[(img|ref|mood)\b/.test(s) || /^── ?\d\d:\d\d ?──$/.test(s) || /^```/.test(s) || /^\/\w+$/.test(s) || /^[\s┌┐└┘├┤┬┴┼─│]+$/.test(s) || /^(#[\p{L}\p{N}_-]+\s*)+$/u.test(s)) continue;
+      s=s.replace(/[│┃]/g,' ').replace(/\*\*|~~|__/g,'').replace(/(^|\s)\*(\S)/g,'$1$2').replace(/(\S)\*(?=\s|$)/g,'$1').replace(/\s+/g,' ').trim();
+      if (skipT && (s.replace(/^#+\s*/,'')===title || s.startsWith('#'))) { skipT=false; continue; }
+      s=s.replace(/^#+\s*/,''); if (!s) continue;
+      L.push(s.length>140 ? s.slice(0,140).replace(/\s+\S*$/,'')+'…' : s); if (L.length>=n) break;
+    }
+    return {title, L, w:words(t)};
+  }
   async function gather(){
-    const g=++gen, [td, bd]=await Promise.all([Todo.due().catch(()=>[]), Boards.dueAll().catch(()=>[])]);
+    const g=++gen, [td, bd]=await Promise.all([Todo.due().catch(()=>[]), Boards.dueAll().catch(()=>[]), daily ? readJ() : null]);
     if (g!==gen) return false;
     const m=new Map(), at=k=>{ let o=m.get(k); if (!o) m.set(k, o={t:[], b:[]}); return o; };
     for (const x of td) at(x.day).t.push(x);
@@ -14625,15 +14681,15 @@ const Due=(()=>{
     const last=new Date(y,mo+1,0), weeks=Math.ceil((Math.round((last-start)/DAY)+1)/7);
     for (let i=0;i<weeks*7;i++) {
       const dd=new Date(start); dd.setDate(start.getDate()+i); const k=dayKey(dd), o=by.get(k), nt=o?o.t.length:0, nb=o?o.b.length:0, n=nt+nb;
-      const ov=o && (o.t.some(x=>x.over) || o.b.some(x=>x.over));
-      const cls='dcy'+(dd.getMonth()!==mo?' out':'')+(n?' has':'')+(nb&&!nt?' bd':'')+(nb&&nt?' both':'')+(ov?' ov':'')+(k===t?' now':'')+(k===selDay?' sel':'');
-      const lab=dd.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(n ? ': '+(nt?nt+' to-do'+(nt>1?'s':''):'')+(nt&&nb?' and ':'')+(nb?nb+' board card'+(nb>1?'s':''):'')+(ov?', overdue':'') : '');
-      cells+='<button class="'+cls+'" data-d="'+k+'" tabindex="'+(k===(selDay||t)?'0':'-1')+'" aria-label="'+E(lab)+'"'+(n?' title="'+E(lab)+'"':'')+'><span>'+dd.getDate()+'</span><span class="dcm">'+(nt?'<i class="t"></i>':'')+(nb?'<i class="b"></i>':'')+(n>2?'<i class="n">'+n+'</i>':'')+'</span></button>';
+      const ov=o && (o.t.some(x=>x.over) || o.b.some(x=>x.over)), jd=daily && J.has(k);
+      const cls='dcy'+(jd?' jd':'')+(dd.getMonth()!==mo?' out':'')+(n?' has':'')+(nb&&!nt?' bd':'')+(nb&&nt?' both':'')+(ov?' ov':'')+(k===t?' now':'')+(k===selDay?' sel':'');
+      const lab=dd.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+(n ? ': '+(nt?nt+' to-do'+(nt>1?'s':''):'')+(nt&&nb?' and ':'')+(nb?nb+' board card'+(nb>1?'s':''):'')+(ov?', overdue':'') : '')+(jd?(n?'; ':': ')+'you wrote on this day':'');
+      cells+='<button class="'+cls+'" data-d="'+k+'" tabindex="'+(k===(selDay||t)?'0':'-1')+'" aria-label="'+E(lab)+'"'+(n&&!jd?' title="'+E(lab)+'"':'')+'><span>'+dd.getDate()+'</span><span class="dcm">'+(nt?'<i class="t"></i>':'')+(nb?'<i class="b"></i>':'')+(n>2?'<i class="n">'+n+'</i>':'')+'</span>'+(jd?'<i class="dj"></i>':'')+'</button>';
     }
     const wd=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<span class="dcw">'+w.slice(0,2)+'</span>').join('');
     return '<div class="dcc"><div class="dch"><button class="dcn" data-m="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="dcn fl" data-m="1" aria-label="Next month">'+SV.back+'</button><button class="dctd" data-m="0">Today</button></div>'
       +'<div class="dcg" role="grid">'+wd+cells+'</div>'
-      +'<div class="dcl"><span><span class="dcm"><i class="t"></i></span>T0D0</span><span><span class="dcm"><i class="b"></i></span>Boards</span>'+(over?'<span class="ov">'+over+' overdue</span>':'')+'</div></div>';
+      +'<div class="dcl"><span><span class="dcm"><i class="t"></i></span>T0D0</span><span><span class="dcm"><i class="b"></i></span>Boards</span><button class="dcj" data-j="1" role="switch" aria-checked="'+daily+'" title="'+(daily?'Hide':'Show')+' the days you wrote on">'+'<span class="sw"></span>Daily</button>'+(over?'<span class="ov">'+over+' overdue</span>':'')+'</div></div>';
   }
   function dayHtml(){
     if (!selDay) return '<div class="dcd" hidden></div>';
@@ -14641,12 +14697,15 @@ const Due=(()=>{
     const rel=selDay===t ? 'Today' : selDay===addDays(t,1) ? 'Tomorrow' : selDay===addDays(t,-1) ? 'Yesterday' : '';
     const nm=x.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', ...(x.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});
     let h='<div class="dcd" role="region" aria-label="Due on '+E(nm)+'"><div class="dcdh"><b>'+E(rel ? rel+' ' : '')+(rel?'<span class="dim">'+E(nm)+'</span>':E(nm))+'</b><button class="dcx" data-x="1" aria-label="Close the day" title="Close (Esc)">'+SV.x+'</button></div><div class="dcb2">';
+    const jt=daily && J.get(selDay);
+    if (jt!=null && jt!==undefined) { const g=gist(jt, 2); h+='<div class="dcs"><i class="dci jb" style="margin:0"></i>Daily</div><button class="dcr" data-jk="'+E(selDay)+'"><i class="dci jb"></i><span class="dct"><span class="dct1 j">'+(g.title?'<b>'+E(g.title)+'</b> ':'')+E(g.L.join(' '))+'</span><span class="dct2">'+g.w+' word'+(g.w===1?'':'s')+'</span></span><span class="dcgo">open ›</span></button>'; }
     if (!o.t.length && !o.b.length) h+='<div class="dce">Nothing due on this day.</div>';
     if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'"><i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i><span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.sn ? '/'+it.sn : 'T0D0')+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
     if (o.b.length) h+='<div class="dcs"><span class="dcm"><i class="b"></i></span>Boards</div>'+o.b.map(c=>'<button class="dcr" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'"><i class="dci sq" style="background:'+E(c.bc)+'"></i><span class="dct"><span class="dct1">'+E(c.t||'(no title)')+'</span><span class="dct2">'+E(c.bn)+(c.ln?' › '+E(c.ln):'')+(c.tm?' · '+E(c.tm):'')+(c.over?' · <span class="ov">overdue</span>':'')+'</span></span><span class="dcgo">open ›</span></button>').join('');
     return h+'</div></div>';
   }
   function draw(keep){
+    unpeek(true);
     const f=keep && document.activeElement && P.contains(document.activeElement) ? document.activeElement.dataset.d : '';
     P.innerHTML=calHtml()+dayHtml(); place();
     if (f) { const b=P.querySelector('.dcy[data-d="'+f+'"]'); if (b) b.focus({preventScroll:true}); }
@@ -14660,7 +14719,7 @@ const Due=(()=>{
     if (!(await gather()) || !on) return;
     draw(); const b=P.querySelector('.dcy.now')||P.querySelector('.dcy'); if (b) { b.tabIndex=0; b.focus({preventScroll:true}); }
   }
-  function close(back){ if (!on) return; on=false; gen++; selDay=''; P.hidden=true; P.innerHTML=''; btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); if (back) btn.focus({preventScroll:true}); }
+  function close(back){ if (!on) return; unpeek(true); on=false; gen++; selDay=''; P.hidden=true; P.innerHTML=''; btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); if (back) btn.focus({preventScroll:true}); }
   function pickDay(k){
     selDay = selDay===k ? '' : k;
     const [y,m]=k.split('-').map(Number); if (M && (M[0]!==y || M[1]!==m-1) && selDay) M=[y, m-1];
@@ -14672,6 +14731,8 @@ const Due=(()=>{
   P.addEventListener('click', e=>{
     const t=e.target;
     const m=t.closest('[data-m]'); if (m) return month(+m.dataset.m);
+    if (t.closest('[data-j]')) return setDaily(!daily);
+    const jk=t.closest('[data-jk]'); if (jk) return goDay(jk.dataset.jk);
     if (t.closest('[data-x]')) { const k=selDay; selDay=''; draw(); const b=P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); return; }
     const d=t.closest('[data-d]'); if (d) return pickDay(d.dataset.d);
     const td=t.closest('[data-td]'); if (td) { const id=td.dataset.td; close(); return Todo.go(id); }
@@ -14687,8 +14748,52 @@ const Due=(()=>{
     }
   });
   addEventListener('keydown', e=>{ if (on && e.key==='Escape' && !P.contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
-  document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target)) close(); }, true);
-  addEventListener('resize', ()=>place());
+  document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target) && !V.contains(e.target)) close(); }, true);
+  addEventListener('resize', ()=>{ place(); unpeek(true); });
+  /* ---- Daily ---- */
+  async function setDaily(v){
+    daily=v; ls.set('dcdaily', v);
+    if (v) { draw(true); const j=P.querySelector('[data-j]'); if (j) j.focus({preventScroll:true}); await readJ(); if (!on || !daily) return; }
+    draw(true); const j=P.querySelector('[data-j]'); if (j) j.focus({preventScroll:true});
+  }
+  async function goDay(k){
+    close();
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    homeOff();
+    if (k!==cur) await openEntry(k); else { try { Side.sync(); } catch(e){} ta.focus(); }
+  }
+  /* hover a day with a bar: the first lines of what you wrote, after a short wait; the pop-up
+     stays while the pointer moves onto it, and a click on it opens the day */
+  let pk='', pT=0, hT=0, pCell=null;
+  function unpeek(now){ clearTimeout(pT); clearTimeout(hT); const go=()=>{ V.hidden=true; V.innerHTML=''; pk=''; if (pCell) pCell.classList.remove('hv'); pCell=null; }; if (now) go(); else hT=setTimeout(go, 220); }
+  function peek(cell){
+    const k=cell.dataset.d, t=J.get(k); if (t==null) return;
+    clearTimeout(hT); if (pCell && pCell!==cell) pCell.classList.remove('hv'); pCell=cell; cell.classList.add('hv'); pk=k;
+    const g=gist(t, 5), x=ofDay(k), td=today(), rel=k===td ? 'Today' : k===addDays(td,-1) ? 'Yesterday' : '';
+    const nm=x.toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short', ...(x.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});
+    V.innerHTML='<div class="vh"><b>'+E(rel ? rel+' · '+nm : nm)+'</b><span>'+g.w+' word'+(g.w===1?'':'s')+'</span></div>'
+      +(g.title?'<div class="vt">'+E(g.title)+'</div>':'')+(g.L.length ? g.L.map(l=>'<div class="vl">'+E(l)+'</div>').join('') : '<div class="vm">Only pictures or tables.</div>')
+      +'<div class="vf">Click to open this day ›</div>';
+    V.setAttribute('aria-label','Open '+nm); V.hidden=false;
+    const r=cell.getBoundingClientRect(), w=V.offsetWidth, h=V.offsetHeight, m=10;
+    /* beside the calendar (and the day panel), so it never covers other days; below the day when there is no room */
+    const pr=P.getBoundingClientRect(); let left, top;
+    if (pr.left-8-w>=m) left=pr.left-8-w; else if (pr.right+8+w<=innerWidth-m) left=pr.right+8;
+    if (left!=null) top=Math.max(m, Math.min(r.top+r.height/2-22, innerHeight-m-h));
+    else { left=Math.max(m, Math.min(r.left+r.width/2-w/2, innerWidth-m-w)); top=r.bottom+6; if (top+h>innerHeight-m) top=Math.max(m, r.top-6-h); }
+    V.style.left=Math.round(left)+'px'; V.style.top=Math.round(top)+'px';
+  }
+  P.addEventListener('pointerover', e=>{
+    if (e.pointerType && e.pointerType!=='mouse') return;
+    const c=e.target.closest && e.target.closest('.dcy.jd');
+    if (!c) { if (pk || pT) { clearTimeout(pT); pT=0; unpeek(); } return; }
+    if (c.dataset.d===pk) { clearTimeout(hT); return; }
+    clearTimeout(pT); pT=setTimeout(()=>{ pT=0; if (on && c.isConnected) peek(c); }, pk ? 60 : 280);
+  });
+  P.addEventListener('pointerleave', e=>{ if (e.pointerType && e.pointerType!=='mouse') return; clearTimeout(pT); pT=0; unpeek(); });
+  V.addEventListener('pointerenter', ()=>clearTimeout(hT));
+  V.addEventListener('pointerleave', ()=>unpeek());
+  V.addEventListener('click', ()=>{ if (pk) goDay(pk); });
   return {paint, open, close, get on(){ return on; }, forget(){ close(); by=new Map(); btn.hidden=true; }};
 })();
 /* ---------- SEARCH: one search for all of Fournal ----------
