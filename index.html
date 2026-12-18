@@ -1804,6 +1804,8 @@ html.modern #popf span{white-space:nowrap}
 #home .hin{flex:1;min-width:0;font:inherit;color:#e2e2e2;background:#313335;border:0;border-radius:3px 3px 0 0;padding:0 .4ch;box-shadow:inset 0 -2px 0 var(--mhi);outline:none}
 #home .hr{user-select:none;-webkit-user-select:none}
 #home .hr.dragging{opacity:.35}
+#home .hr.hsel{background:color-mix(in srgb,var(--mhi,var(--fg)) 20%,transparent);box-shadow:inset 2px 0 0 var(--mhi,var(--fg))}
+html:not(.modern) #home .hr.hsel{background:var(--fg);box-shadow:none} html:not(.modern) #home .hr.hsel *{color:var(--bg)!important}
 #home .hr.dropin{background:color-mix(in srgb,var(--mhi,var(--fg)) 22%,transparent);box-shadow:inset 0 0 0 1.5px var(--mhi,var(--fg))}
 #home .hghost{position:fixed;z-index:130;pointer-events:none;margin:0;background:#3c3f41;border:1px solid var(--mhi,var(--fg));box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:.9;font-size:.85em}
 #home .hdl{position:fixed;z-index:129;display:none;height:2px;background:var(--mhi,var(--fg));border-radius:2px;pointer-events:none}
@@ -3147,6 +3149,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [73,'pick several scratch pages', ['On the home screen, Shift+click picks a run of scratch pages, one after another, and','Ctrl+click (Cmd on a Mac) picks or drops one at a time. Ctrl+A picks them all, Esc lets','go. Then drag them into a folder together, or right-click for Move to folder, Pin, Star,','Lock or Delete for all of them. On a phone, hold a page and pick Select, then tap more.'], '2026-12-18'],
  [72,'pin folders and pages to the top', ['Right-click a scratch folder or page (hold it on a phone) and pick Pin to top: it','stays above the rest, with a small pin on its icon. Pin a folder deep inside others','and the folders around it come up with it. Unpin on a folder unpins everything in it.'], '2026-12-17'],
  [71,'folders inside folders', ['Right-click a scratch folder (hold it on a phone) and pick New subfolder: a folder','inside it, and inside that another, as deep as you like. Move to folder moves a whole','folder, with all that is in it, into another one. Deleting a folder asks about everything','inside it, subfolders too.'], '2026-12-17'],
  [70,'writing offline', ['If the connection drops, just keep writing: days, scratch pages, T0D0, boards, folders','and letters are all saved on this device, and OFFLINE shows at the end of the status line.','When the connection is back everything goes up by itself. If the same thing changed on','another device meanwhile, both sides are kept: lists are joined, and a page keeps the','newer version with the other saved as a scratch page.'], '2026-12-17'],
@@ -11239,7 +11242,7 @@ const Home=(()=>{
     if (isScratch(k)) { nm=Scratch.name(k, t); ago=xEdited(k); right=agoText(ago); }
     else { nm=label(t); dt=flat ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : d.toLocaleDateString('en-GB',{weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
     const ic=(isScratch(k) ? pinMark(Folders.pinOwn(k))+fileIcon(k) : I.J);
-    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(new Date(ago).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
+    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+(sel.has(k)?' hsel':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(new Date(ago).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
     return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
@@ -11312,7 +11315,7 @@ const Home=(()=>{
     if (e.key==='Enter') { e.preventDefault(); callMe(true); }
     else if (e.key==='Escape') { e.preventDefault(); callMe(false); }
   });
-  const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
+  const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Shift</kbd> or <kbd>Ctrl</kbd>+click picks several scratch pages · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
   /* the time capsule, some space under the journal tree */
   function capsule(){ try { if (Inbox.takeOpen()) { open.add('CAP'); open.delete('-CAP'); } return Inbox.homeHtml(open.has('CAP'), I.C); } catch(e){ return ''; } }
   /* task boards, just above the time capsule */
@@ -11352,7 +11355,7 @@ const Home=(()=>{
     for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
     const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
-  function hide(){ if (!on) return; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} }
+  function hide(){ if (!on) return; sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} }
   async function tile(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
@@ -11367,9 +11370,15 @@ const Home=(()=>{
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.parentNode; w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
     const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
     const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b);
-    const p=e.target.closest('[data-k]'); if (p) return page(p.dataset.k);
+    const p=e.target.closest('[data-k]');
+    /* Shift+click picks a run of scratch pages, Ctrl+click (Cmd on a Mac) one more or one less;
+       on a phone, once something is picked, a tap picks or drops a page */
+    if (p && inX(p) && (e.shiftKey || e.ctrlKey || e.metaKey || (pt!=='mouse' && sel.size))) { e.preventDefault(); if (e.shiftKey) selRange(p.dataset.k); else selToggle(p.dataset.k); p.focus({preventScroll:true}); return; }
+    if (p) return page(p.dataset.k);
     const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.show() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='BI' ? Boards.importPick() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : tile(n.dataset.a);
+    if (!e.target.closest('button,input,a,label')) selClear(); /* a click on empty space lets go */
   });
+  el.addEventListener('mousedown', e=>{ if ((e.shiftKey || e.ctrlKey || e.metaKey) && target(e)) e.preventDefault(); }); /* no text selection on Shift+click */
   /* keys: 1 2 pick a tile, arrows move, ESC or any letter goes to the command line */
   const focusables=()=>[...el.querySelectorAll('.htile,.hr')].filter(x=>x.offsetParent);
   function move(d, cross){
@@ -11388,6 +11397,13 @@ const Home=(()=>{
     if (a && a.id==='callme') return; /* typing a name */
     if (a && a.closest && a.closest('#srp')) return; /* typing in the search */
     if (dg) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Escape') dragEnd(false); return; }
+    if (e.key==='Escape' && sel.size) { e.preventDefault(); e.stopImmediatePropagation(); selClear(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='a') { e.preventDefault(); e.stopImmediatePropagation(); return selAll(); }
+    if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key==='ArrowDown' || e.key==='ArrowUp') && inX(a)) {
+      e.preventDefault(); e.stopImmediatePropagation(); move(e.key==='ArrowDown'?1:-1, false);
+      const b=document.activeElement; if (inX(b) && b!==a) { if (!anchor || !sel.size) anchor=a.dataset.k; selRange(b.dataset.k); }
+      return;
+    }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && rowKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); return openCmd(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -11505,6 +11521,85 @@ const Home=(()=>{
     if (was && !on) return show(); return refresh(false);
   }
   async function newHere(id){ const k=Scratch.newKey(); Folders.move(k, id); await withPage(k, null); }
+  /* ---- several scratch pages at once: picked with Shift (a run) or Ctrl/Cmd (one by one),
+     then moved, pinned, starred, locked or deleted together (right-click, drag or Delete) ---- */
+  const sel=new Set(); let anchor=null;
+  const inX=r=>!!(r && r.dataset && r.dataset.k && isScratch(r.dataset.k) && r.closest && r.closest('.htw[data-c="X"]'));
+  const xRows=()=>{ const tw=el.querySelector('.htw[data-c="X"]'); return tw ? [...tw.querySelectorAll('.hr[data-k]')].filter(r=>r.offsetParent && isScratch(r.dataset.k)) : []; };
+  /* the picked pages that still exist, in the order the tree shows them */
+  const picked=()=>{ const have=new Set(((data && data.X)||[]).map(x=>x[0])), R=[...el.querySelectorAll('.htw[data-c="X"] .hr[data-k]')].map(r=>r.dataset.k); return [...new Set([...R, ...sel])].filter(k=>sel.has(k) && have.has(k)); };
+  function selPaint(){
+    el.querySelectorAll('.hr[data-k]').forEach(r=>r.classList.toggle('hsel', sel.has(r.dataset.k)));
+    status(sel.size ? (sel.size===1 ? '1 PAGE PICKED' : sel.size+' PAGES PICKED')+(matchMedia('(pointer:coarse)').matches ? ' · HOLD ONE FOR WHAT TO DO' : ' · RIGHT-CLICK OR DRAG THEM · ESC LETS GO') : 'HOME');
+  }
+  function selClear(){ if (!sel.size) return false; sel.clear(); anchor=null; selPaint(); return true; }
+  function selRange(k){
+    const R=xRows().map(r=>r.dataset.k); let b=R.indexOf(k); if (b<0) return;
+    if (!anchor || R.indexOf(anchor)<0) { const f=document.activeElement; anchor = sel.size===1 ? [...sel][0] : inX(f) && f.dataset.k!==k ? f.dataset.k : k; } /* no start yet: the row you were on */
+    const a=R.indexOf(anchor); sel.clear(); for (let i=Math.min(a,b); i<=Math.max(a,b); i++) sel.add(R[i]); selPaint();
+  }
+  function selToggle(k){ if (sel.has(k)) sel.delete(k); else sel.add(k); anchor=k; selPaint(); }
+  function selAll(){ const R=xRows(); if (!R.length) return; sel.clear(); for (const r of R) sel.add(r.dataset.k); anchor=R[0].dataset.k; selPaint(); }
+  const nP=n=>n===1 ? '1 page' : n+' pages';
+  function moveMany(ks, id){
+    for (const k of ks) { if (id) Folders.d.in[k]=id; else delete Folders.d.in[k]; } Folders.save();
+    if (id) { open.add('F'+id); open.delete('-F'+id); } draw();
+    status(id ? 'MOVED '+nP(ks.length).toUpperCase()+' TO '+Folders.pathName(id).toUpperCase() : 'MOVED '+nP(ks.length).toUpperCase()+' OUT OF THEIR FOLDERS');
+  }
+  function newFolderFor(ks){ const f=Folders.add('X', null); for (const k of ks) Folders.d.in[k]=f.id; Folders.save(); open.add('F'+f.id); open.delete('-F'+f.id); draw(); renameFolder(f.id); }
+  async function pinMany(ks, on){
+    await Folders.load(); const P=Folders.d.pin=Folders.d.pin||{}; for (const k of ks) { if (on) P[k]=Date.now(); else delete P[k]; } await Folders.save();
+    await refresh(false); try { Side.reload(); } catch(e){} status((on ? 'PINNED ' : 'UNPINNED ')+nP(ks.length).toUpperCase());
+  }
+  async function starMany(ks, on){
+    await Folders.load(); const d=Folders.d; d.star=d.star||{}; for (const k of ks) { if (on) d.star[k]=d.star[k]||Date.now(); else delete d.star[k]; }
+    if (!Object.keys(d.star).length) delete d.star; await Folders.save(); try { starBtn(); Side.changed(); } catch(e){}
+    await refresh(false); status((on ? 'STARRED ' : 'STARS TAKEN OFF ')+nP(ks.length).toUpperCase());
+  }
+  async function lockMany(ks, on){
+    const T=new Map(((data && data.X)||[]).map(x=>[x[0], x[0]===cur ? ta.value : x[1]]));
+    const go=ks.filter(k=>on ? !Locks.has(k) && String(T.get(k)||'').trim() : Locks.mine(k)), empty=on ? ks.filter(k=>!Locks.has(k) && !String(T.get(k)||'').trim()).length : 0;
+    for (const k of go) await Locks.set(k, on);
+    await refresh(false);
+    status((on ? 'LOCKED ' : 'UNLOCKED ')+nP(go.length).toUpperCase());
+    toast((on ? 'Locked '+nP(go.length)+': no changes and no deleting until you unlock them.' : 'Unlocked '+nP(go.length)+': they can be changed again.')+(empty ? ' '+(empty===1 ? 'One page is empty, so it was left unlocked.' : empty+' pages are empty, so they were left unlocked.') : ''), 6);
+  }
+  async function delMany(ks){
+    const T=new Map(((data && data.X)||[]).map(x=>[x[0], x[0]===cur ? ta.value : x[1]])), lk=ks.filter(k=>Locks.has(k)), go=ks.filter(k=>!Locks.has(k));
+    if (!go.length) { toast((ks.length===1 ? 'This page is' : 'These pages are')+' locked, so '+(ks.length===1 ? 'it' : 'they')+' cannot be deleted. Unlock first.', 6); return; }
+    if (!Share.loaded && online && !localMode) await Share.loadMine().catch(()=>{});
+    const shared=go.filter(k=>Share.mine && Share.mine.has(k)).length, w=go.reduce((a,k)=>a+words(T.get(k)||''),0);
+    const one=go.length===1, L=[['Delete '+nP(go.length)+'?'], [w ? (one ? 'It has ' : 'Together they have ')+nOf(w,'word')+'.' : one ? 'It is empty.' : 'They are empty.', 'dim']];
+    if (lk.length) L.push([(lk.length===1 ? 'One picked page is' : lk.length+' picked pages are')+' locked and will stay.', 'dim']);
+    if (shared) L.push([one ? 'It is shared: its link stops working for everyone who has it, even after UNDELETE.' : (shared===1 ? 'One of them is shared: its link stops' : shared+' of them are shared: their links stop')+' working for everyone who has '+(shared===1 ? 'it' : 'them')+', even after UNDELETE.']);
+    L.push([(one ? 'It goes' : 'They go')+' from '+(localMode ? 'this device' : 'all your devices')+'. UNDELETE brings '+(one ? 'it' : 'them')+' back for '+TRASH_DAYS+' days.', 'dim']);
+    if (!await askPop('Delete '+nP(go.length), L, 'Delete '+nP(go.length))) return;
+    const was=on; await Trash.del(go); for (const k of go) sel.delete(k); if (!sel.size) anchor=null;
+    toast('Deleted '+nP(go.length)+'. UNDELETE brings '+(go.length===1 ? 'it' : 'them')+' back for '+TRASH_DAYS+' days.', 6);
+    if (was && !on) return show(); await refresh(false); if (sel.size) selPaint(); else status('HOME');
+  }
+  /* the right-click menu for the picked pages */
+  function groupItems(ks){
+    const n=ks.length, fs=Folders.all(), F=new Set(ks.map(k=>Folders.of(k)||'')), one=F.size===1 ? [...F][0] : undefined;
+    const nLk=ks.filter(k=>Locks.mine(k)).length, allPin=ks.every(k=>Folders.pinOwn(k)), allStar=ks.every(k=>Stars.has(k));
+    return [
+      {t:'Move '+nP(n)+' to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>one===f.id, dis:one===f.id, act:()=>moveMany(ks, f.id)})), ...(fs.length?['-']:[]),
+        {t:'No folder', on:()=>one==='', dis:one==='', act:()=>moveMany(ks, null)}, {t:'New folder', act:()=>newFolderFor(ks)}]},
+      {t:allPin ? 'Unpin '+nP(n) : 'Pin '+nP(n)+' to top', act:()=>pinMany(ks, !allPin)},
+      {t:allStar ? 'Take the stars off' : 'Star '+nP(n), act:()=>starMany(ks, !allStar)},
+      '-',
+      {t:nLk===n ? 'Unlock '+nP(n) : 'Lock '+nP(n), act:()=>lockMany(ks, nLk!==n)},
+      {t:'Delete '+nP(n), k:'Del', dng:1, dis:nLk===n, act:()=>delMany(ks)},
+      '-',
+      {t:'Clear selection', k:'Esc', act:()=>selClear()}];
+  }
+  /* a row's menu: the picked pages' menu when the row is one of several picked, else its own */
+  function rowMenu(r, x, y, keys){
+    const k=r.dataset.k;
+    if (k && sel.size>1 && sel.has(k)) { const ks=picked(); return Ctx.open(groupItems(ks), x, y, matchMedia('(pointer:coarse)').matches ? nP(ks.length) : '', keys); }
+    if (sel.size && !sel.has(k)) selClear();
+    return menu(oOf(r), x, y, false, keys);
+  }
   /* what the menu holds for a page (k) or a scratch folder (fid) */
   function items(o, t, dir){
     if (o.fid) return [
@@ -11520,6 +11615,7 @@ const Home=(()=>{
     const exp=how=>()=>exportPage(pctx(k,t), how), lk=Locks.has(k);
     const I=[{t:'Open', k:'Enter', act:()=>withPage(k)}];
     if (x) { const fs=Folders.all(), inF=Folders.of(k);
+      if (!dir && matchMedia('(pointer:coarse)').matches) I.push({t:'Select', act:()=>{ sel.add(k); anchor=k; selPaint(); }}); /* then taps pick more */
       I.push(pinItem(k, Folders.pinOwn(k)), {t:'Rename', k:'F2', dis:lk, act:()=>renamePage(k, t, dir)},
         {t:'Move to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>inF===f.id, dis:inF===f.id, act:()=>movePage(k, f.id, dir)})), ...(fs.length?['-']:[]),
           {t:'No folder', on:()=>!inF, dis:!inF, act:()=>movePage(k, null, dir)}, {t:'New folder', act:()=>newFolder(dir, k)}]},
@@ -11554,16 +11650,16 @@ const Home=(()=>{
   el.addEventListener('contextmenu', e=>{
     const r=target(e); if (!r) return; e.preventDefault();
     if (pt!=='mouse' || lpEat || dg) return; /* a finger: the hold below opens it */
-    r.focus({preventScroll:true}); ctxRow=r; menu(oOf(r), e.clientX, e.clientY, false);
+    r.focus({preventScroll:true}); ctxRow=r; rowMenu(r, e.clientX, e.clientY);
   });
   el.addEventListener('pointerdown', e=>{
     lpEat=false; pt=e.pointerType||'mouse'; if (dg) return;
     const r=target(e); if (!r || e.target.closest('input')) return;
-    if (pt==='mouse') { if (e.button===0 && canDrag(r)) armed={r, x:e.clientX, y:e.clientY}; return; }
+    if (pt==='mouse') { if (e.button===0 && !e.shiftKey && !e.ctrlKey && !e.metaKey && canDrag(r)) armed={r, x:e.clientX, y:e.clientY}; return; }
     lpAt=[e.clientX, e.clientY]; clearTimeout(lp);
     lp=setTimeout(()=>{ lpAt=null; lpEat=true; ctxRow=r; if (navigator.vibrate) navigator.vibrate(12); r.classList.add('held');
       if (canDrag(r)) armed={r, x:e.clientX, y:e.clientY, touch:1};
-      else menu(oOf(r), e.clientX, e.clientY, false).then(()=>r.classList.remove('held')); }, 500);
+      else Promise.resolve(rowMenu(r, e.clientX, e.clientY)).then(()=>r.classList.remove('held')); }, 500);
   });
   addEventListener('pointermove', e=>{
     if (!on) return;
@@ -11575,16 +11671,20 @@ const Home=(()=>{
     clearTimeout(lp); lpAt=null;
     if (dg) return dragEnd(true);
     const a=armed; armed=null;
-    if (a && a.touch) menu(oOf(a.r), e.clientX, e.clientY, false).then(()=>a.r.classList.remove('held')); /* held, let go without moving: the menu */
+    if (a && a.touch) Promise.resolve(rowMenu(a.r, e.clientX, e.clientY)).then(()=>a.r.classList.remove('held')); /* held, let go without moving: the menu */
   }, true);
   addEventListener('pointercancel', ()=>{ clearTimeout(lp); lpAt=null; if (dg) dragEnd(false); if (armed && armed.touch) armed.r.classList.remove('held'); armed=null; }, true);
   el.addEventListener('touchmove', e=>{ if ((armed && armed.touch) || dg) e.preventDefault(); }, {passive:false}); /* the finger drags, the screen stays */
   function dragStart(e){
     const r=armed.r, b=r.getBoundingClientRect(), touch=!!armed.touch; armed=null; lpEat=true;
-    const g=r.cloneNode(true); g.classList.remove('held','dragging'); g.classList.add('hghost'); g.removeAttribute('data-k'); g.style.width=Math.min(b.width, 300)+'px';
+    const many=sel.size>1 && sel.has(r.dataset.k) ? picked() : null; if (!many && sel.size) selClear();
+    const g=r.cloneNode(true); g.classList.remove('held','dragging','hsel'); g.classList.add('hghost'); g.removeAttribute('data-k'); g.style.width=Math.min(b.width, 300)+'px';
+    if (many) { const nm=g.querySelector('.nm'); if (nm) nm.textContent=nP(many.length); g.querySelectorAll('.wd,.lk').forEach(x=>x.remove()); }
     const line=hEl('div','hdl'); el.append(g, line);
-    dg={k:r.dataset.k, r, g, line, touch, x:e.clientX, y:e.clientY, drop:null, tick:setInterval(autoScroll, 16)};
-    r.classList.add('dragging'); r.classList.remove('held'); root.classList.add('hdrag');
+    const ks=many || [r.dataset.k];
+    dg={k:r.dataset.k, ks, r, g, line, touch, x:e.clientX, y:e.clientY, drop:null, tick:setInterval(autoScroll, 16)};
+    for (const x of el.querySelectorAll('.htw[data-c="X"] .hr[data-k]')) if (ks.includes(x.dataset.k)) x.classList.add('dragging');
+    r.classList.remove('held'); root.classList.add('hdrag');
     dragShow();
   }
   const twX=()=>el.querySelector('.htw[data-c="X"]');
@@ -11596,7 +11696,7 @@ const Home=(()=>{
     if (!tw.contains(h)) { const b=tw.getBoundingClientRect(); return x>=b.left && x<=b.right && y>b.top ? {end:1} : null; }
     const f=h.closest('[data-f^="F"]'); if (f) return {fid:f.dataset.f.slice(1), row:f};
     const p=h.closest('[data-k]');
-    if (p) { if (p.dataset.k===dg.k) return {same:1}; const b=p.getBoundingClientRect(); return {k:p.dataset.k, row:p, after:y>b.top+b.height/2}; }
+    if (p) { if (dg.ks.includes(p.dataset.k)) return {same:1}; const b=p.getBoundingClientRect(); return {k:p.dataset.k, row:p, after:y>b.top+b.height/2}; }
     const none=h.closest('.hnone'), hf=none && none.closest('.hf'); if (hf) { const fr=hf.querySelector(':scope>[data-f]'); return {fid:fr.dataset.f.slice(1), row:fr}; }
     return {end:1};
   }
@@ -11610,7 +11710,7 @@ const Home=(()=>{
     if (p.fid) return p.row.classList.add('dropin');
     /* pages keep last-edited order, so a drop only picks the folder: onto a page in a folder = that folder, else loose (line at the top) */
     if (p.k) { const hf=p.row.parentNode.closest('.hf'); if (hf) return hf.querySelector(':scope>[data-f]').classList.add('dropin'); }
-    const tw=twX(), loose=[...tw.querySelectorAll('.htree>.hr[data-k]')].filter(x=>x!==d.r), add=tw.querySelector('.hr.add');
+    const tw=twX(), loose=[...tw.querySelectorAll('.htree>.hr[data-k]')].filter(x=>!d.ks.includes(x.dataset.k)), add=tw.querySelector('.hr.add');
     loose.length ? lineAt(loose[0], false) : add && lineAt(add, false);
   }
   function autoScroll(){
@@ -11619,34 +11719,33 @@ const Home=(()=>{
     if (el.scrollTop!==s) dragShow();
   }
   function dragEnd(ok){
-    const d=dg; dg=null; clearInterval(d.tick); d.g.remove(); d.line.remove(); d.r.classList.remove('dragging'); root.classList.remove('hdrag');
+    const d=dg; dg=null; clearInterval(d.tick); d.g.remove(); d.line.remove(); el.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging')); root.classList.remove('hdrag');
     el.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin'));
-    if (ok && d.drop && !d.drop.same) putPage(d.k, d.drop);
+    if (ok && d.drop && !d.drop.same) putPage(d.ks, d.drop);
   }
-  /* put page k where d says: before or after a page (and in that page's folder), into a folder (at its top), or loose */
-  function putPage(k, d){
+  /* put the dragged pages (ks) where d says: into the folder of the page dropped on, into a folder, or loose */
+  function putPage(ks, d){
     const rows=[...twX().querySelectorAll('.hr[data-k]')];
     const fOf=r=>{ const hf=r.parentNode.closest('.hf'); return hf ? hf.querySelector(':scope>[data-f]').dataset.f.slice(1) : null; };
-    const F=new Map(rows.map(r=>[r.dataset.k, fOf(r)])), seq=rows.map(r=>r.dataset.k).filter(x=>x!==k);
-    let fid=null, at=seq.length;
-    if (d.k) { fid=F.get(d.k); at=seq.indexOf(d.k)+(d.after?1:0); }
-    else if (d.fid) { fid=d.fid; const i=seq.findIndex(x=>F.get(x)===fid); at=i<0 ? 0 : i; }
-    else if (d.top) { const i=seq.findIndex(x=>!F.get(x)); at=i<0 ? seq.length : i; }
-    seq.splice(at, 0, k);
-    const was=F.get(k)||null; if (fid===was) { draw(); return; } Folders.move(k, fid);
+    const F=new Map(rows.map(r=>[r.dataset.k, fOf(r)]));
+    const fid = d.k ? F.get(d.k)||null : d.fid ? d.fid : null, was=F.get(ks[0])||null;
+    const mv=ks.filter(k=>(F.get(k)||null)!==fid); if (!mv.length) { draw(); return; }
+    for (const k of mv) { if (fid) Folders.d.in[k]=fid; else delete Folders.d.in[k]; } Folders.save();
     if (fid) { open.add('F'+fid); open.delete('-F'+fid); }
     draw();
-    const b=el.querySelector(kSel(k)); if (b) { b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest'}); b.classList.add('landed'); setTimeout(()=>b.classList.remove('landed'), 800); }
+    ks.forEach((k,i)=>{ const b=el.querySelector(kSel(k)); if (!b) return; if (!i) { b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest'}); } b.classList.add('landed'); setTimeout(()=>b.classList.remove('landed'), 800); });
     const fn=id=>(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase();
-    status(fid!==was ? (fid ? 'MOVED TO '+fn(fid) : 'MOVED OUT OF '+fn(was)) : 'MOVED');
+    if (ks.length>1) return status(fid ? 'MOVED '+nP(mv.length).toUpperCase()+' TO '+fn(fid) : 'MOVED '+nP(mv.length).toUpperCase()+' OUT OF THEIR FOLDERS');
+    status(fid ? 'MOVED TO '+fn(fid) : 'MOVED OUT OF '+fn(was));
   }
   /* after a long press, the tap that ends it opens nothing */
   el.addEventListener('click', e=>{ if (lpEat) { lpEat=false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   /* the menu key, F2 and Delete on a row picked with the arrows */
   function rowKey(e){
+    if (e.key==='Delete' && sel.size>1) { delMany(picked()); return true; }
     const a=document.activeElement, r=a && el.contains(a) && a.matches && a.matches('[data-k],[data-f^="F"]') ? a : null; if (!r) return false;
     const o=oOf(r);
-    if (e.key==='ContextMenu') { const b=r.getBoundingClientRect(); menu(o, b.left+24, b.bottom, false, true); return true; }
+    if (e.key==='ContextMenu') { const b=r.getBoundingClientRect(); rowMenu(r, b.left+24, b.bottom, true); return true; }
     if (e.key==='F2') { if (o.fid) renameFolder(o.fid); else if (isScratch(o.k)) textOf(o.k).then(t=>renamePage(o.k, t)); else return false; return true; }
     if (e.key==='Delete') { if (o.fid) delFolder(o.fid); else textOf(o.k).then(t=>{ if (t.trim() || isScratch(o.k)) delPage(o.k, t); }); return true; }
     return false;
