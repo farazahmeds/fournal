@@ -3149,7 +3149,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [73,'pick several scratch pages', ['On the home screen, Shift+click picks a run of scratch pages, one after another, and','Ctrl+click (Cmd on a Mac) picks or drops one at a time. Ctrl+A picks them all, Esc lets','go. Then drag them into a folder together, or right-click for Move to folder, Pin, Star,','Lock or Delete for all of them. On a phone, hold a page and pick Select, then tap more.'], '2026-12-18'],
+ [73,'pick several scratch pages', ['On the home screen, Shift+click picks a run of scratch pages, one after another;','Shift+click a picked one again to drop it. Ctrl+click (Cmd on a Mac) picks or drops one','at a time, Ctrl+A picks them all, Esc lets go. Then drag them into a folder together, or','right-click for Move to folder, Pin, Star, Lock or Delete for all of them. On a phone,','hold a page and pick Select, then tap more.'], '2026-12-18'],
  [72,'pin folders and pages to the top', ['Right-click a scratch folder or page (hold it on a phone) and pick Pin to top: it','stays above the rest, with a small pin on its icon. Pin a folder deep inside others','and the folders around it come up with it. Unpin on a folder unpins everything in it.'], '2026-12-17'],
  [71,'folders inside folders', ['Right-click a scratch folder (hold it on a phone) and pick New subfolder: a folder','inside it, and inside that another, as deep as you like. Move to folder moves a whole','folder, with all that is in it, into another one. Deleting a folder asks about everything','inside it, subfolders too.'], '2026-12-17'],
  [70,'writing offline', ['If the connection drops, just keep writing: days, scratch pages, T0D0, boards, folders','and letters are all saved on this device, and OFFLINE shows at the end of the status line.','When the connection is back everything goes up by itself. If the same thing changed on','another device meanwhile, both sides are kept: lists are joined, and a page keeps the','newer version with the other saved as a scratch page.'], '2026-12-17'],
@@ -11373,7 +11373,7 @@ const Home=(()=>{
     const p=e.target.closest('[data-k]');
     /* Shift+click picks a run of scratch pages, Ctrl+click (Cmd on a Mac) one more or one less;
        on a phone, once something is picked, a tap picks or drops a page */
-    if (p && inX(p) && (e.shiftKey || e.ctrlKey || e.metaKey || (pt!=='mouse' && sel.size))) { e.preventDefault(); if (e.shiftKey) selRange(p.dataset.k); else selToggle(p.dataset.k); p.focus({preventScroll:true}); return; }
+    if (p && inX(p) && (e.shiftKey || e.ctrlKey || e.metaKey || (pt!=='mouse' && sel.size))) { e.preventDefault(); if (e.shiftKey) selShift(p.dataset.k); else selToggle(p.dataset.k); p.focus({preventScroll:true}); return; }
     if (p) return page(p.dataset.k);
     const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.show() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='BI' ? Boards.importPick() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : tile(n.dataset.a);
     if (!e.target.closest('button,input,a,label')) selClear(); /* a click on empty space lets go */
@@ -11537,6 +11537,14 @@ const Home=(()=>{
     const R=xRows().map(r=>r.dataset.k); let b=R.indexOf(k); if (b<0) return;
     if (!anchor || R.indexOf(anchor)<0) { const f=document.activeElement; anchor = sel.size===1 ? [...sel][0] : inX(f) && f.dataset.k!==k ? f.dataset.k : k; } /* no start yet: the row you were on */
     const a=R.indexOf(anchor); sel.clear(); for (let i=Math.min(a,b); i<=Math.max(a,b); i++) sel.add(R[i]); selPaint();
+  }
+  /* Shift+click: a page not picked yet adds the run from where you started to it; a picked one
+     is dropped again (Shift+click it a second time to undo), and the run keeps going from the nearest one left */
+  function selShift(k){
+    if (!sel.has(k)) { const keep=[...sel]; selRange(k); for (const x of keep) sel.add(x); return selPaint(); }
+    sel.delete(k);
+    if (anchor===k || !sel.has(anchor)) { const R=xRows().map(r=>r.dataset.k), i=R.indexOf(k); let best=null, d=1e9; for (const x of sel) { const j=R.indexOf(x); if (j>=0 && Math.abs(j-i)<d) { d=Math.abs(j-i); best=x; } } anchor=best; }
+    selPaint();
   }
   function selToggle(k){ if (sel.has(k)) sel.delete(k); else sel.add(k); anchor=k; selPaint(); }
   function selAll(){ const R=xRows(); if (!R.length) return; sel.clear(); for (const r of R) sel.add(r.dataset.k); anchor=R[0].dataset.k; selPaint(); }
