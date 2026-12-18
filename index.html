@@ -763,7 +763,6 @@ html.homeon #mbar{flex-shrink:0}
 #home .htile .tt{font-size:1.32em;font-weight:600;color:#e2e2e2;letter-spacing:-.01em}
 #home .htile .ta{color:#a9adb0;font-size:.86em}
 #home .htile .tm{color:#7b7f82;font-size:.78em}
-#home .htile .tk{position:absolute;top:.8em;right:.9em;font-size:.72em}
 #home .htile:active{transform:scale(.985)}
 /* the trees: chevrons, folder and page icons, guide lines, a count pill */
 #home .htree{font-size:.9em;line-height:1.25}
@@ -809,7 +808,7 @@ html.homeon #mbar{flex-shrink:0}
   #home .hcol{display:contents}
   #home .htile{grid-row:1;height:auto;aspect-ratio:1.35;padding:.7em .8em .65em;border-radius:10px}
   #home .htile .ti{font-size:1.5em;top:.45em;left:.45em}
-  #home .htile .tt{font-size:1.02em} #home .htile .ta,#home .htile .tk{display:none} #home .htile .tm{font-size:.7em;margin-top:.1em}
+  #home .htile .tt{font-size:1.02em} #home .htile .ta{display:none} #home .htile .tm{font-size:.7em;margin-top:.1em}
   #home .hcol:nth-child(1) .htile{grid-column:1} #home .hcol:nth-child(2) .htile{grid-column:2}
   #home .hlab,#home .htw{grid-column:1/-1} #home .htree{max-height:none;overflow:visible}
   #home .hhead{width:auto}
@@ -11263,7 +11262,7 @@ const Home=(()=>{
       ['J','Today','Write today’s page', cur===today() ? (tw ? tw+' words so far' : 'a blank page') : td],
       ['X','Scratch','A blank page, no date', n('X')===null ? '' : n('X') ? n('X')+' page'+(n('X')===1?'':'s') : 'none yet'],
     ];
-    return T.map(([c,tt,a,m],i)=>'<button class="htile'+''+'" data-t="'+c+'" aria-label="'+E(tt+'. '+a)+'"><span class="ti">'+I[c]+'</span><span class="tx"><span class="tt">'+tt+'</span><span class="ta">'+a+'</span><span class="tm">'+E(m||' ')+'</span></span><span class="tk"><kbd>'+(i+1)+'</kbd></span></button>');
+    return T.map(([c,tt,a,m],i)=>'<button class="htile'+''+'" data-t="'+c+'" aria-label="'+E(tt+'. '+a)+'"><span class="ti">'+I[c]+'</span><span class="tx"><span class="tt">'+tt+'</span><span class="ta">'+a+'</span><span class="tm">'+E(m||' ')+'</span></span></button>');
   }
   const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'</div>';
   /* ---- the greeting at the top right: a different one each visit, some by the time of day ---- */
