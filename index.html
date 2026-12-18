@@ -3149,7 +3149,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [73,'pick several scratch pages', ['On the home screen, Shift+click picks a run of scratch pages, one after another;','Shift+click a picked one again to drop it. Ctrl+click (Cmd on a Mac) picks or drops one','at a time, Ctrl+A picks them all, Esc lets go. Then drag them into a folder together, or','right-click for Move to folder, Pin, Star, Lock or Delete for all of them. On a phone,','hold a page and pick Select, then tap more.'], '2026-12-18'],
+ [73,'pick several scratch pages, and put pages where you like', ['On the home screen, Shift+click picks a run of scratch pages, one after another;','Shift+click a picked one again to drop it. Ctrl+click (Cmd on a Mac) picks or drops one','at a time, Ctrl+A picks them all, Esc lets go. Drag pages (one or all you picked) and a','line shows where they land: between two pages, or onto a folder. The order you make stays.','Right-click picked pages for Move to folder, Pin, Star, Lock or Delete for all of them.','On a phone, hold a page and pick Select, then tap more.'], '2026-12-18'],
  [72,'pin folders and pages to the top', ['Right-click a scratch folder or page (hold it on a phone) and pick Pin to top: it','stays above the rest, with a small pin on its icon. Pin a folder deep inside others','and the folders around it come up with it. Unpin on a folder unpins everything in it.'], '2026-12-17'],
  [71,'folders inside folders', ['Right-click a scratch folder (hold it on a phone) and pick New subfolder: a folder','inside it, and inside that another, as deep as you like. Move to folder moves a whole','folder, with all that is in it, into another one. Deleting a folder asks about everything','inside it, subfolders too.'], '2026-12-17'],
  [70,'writing offline', ['If the connection drops, just keep writing: days, scratch pages, T0D0, boards, folders','and letters are all saved on this device, and OFFLINE shows at the end of the status line.','When the connection is back everything goes up by itself. If the same thing changed on','another device meanwhile, both sides are kept: lists are joined, and a page keeps the','newer version with the other saved as a scratch page.'], '2026-12-17'],
@@ -8814,8 +8814,13 @@ function fileIcon(k){
   const inner=!lang ? FICONS.scratch : FICONS[lang] || FICPAGE+FPGT(FLABEL[lang] || ((CodeLex.L[lang]||{}).ext||[lang])[0].slice(0,3).toUpperCase());
   return '<svg viewBox="0 0 24 24"'+(lang?' class="lang" data-lang="'+htm(lang)+'"':'')+'>'+inner+'</svg>';
 }
-/* scratch pages, last edited first (in folders too); dragging only moves a page into or out of a folder */
-function xOrder(list){ return list.slice().sort((a,b)=>xEdited(b[0])-xEdited(a[0])); }
+/* scratch pages in the order you dragged them to on home (Folders.d.ord {pageKey: place}); pages never
+   placed by hand (new ones) come first, last edited first */
+function xOrder(list){
+  let R={}; try { R=(Folders.d && Folders.d.ord) || {}; } catch(e){}
+  return list.slice().sort((a,b)=>{ const ra=R[a[0]], rb=R[b[0]];
+    if (ra==null && rb==null) return xEdited(b[0])-xEdited(a[0]); if (ra==null) return -1; if (rb==null) return 1; return ra-rb; });
+}
 const Folders={
   d:{f:{S:[],X:[]}, in:{}, names:{}}, ok:false,
   async load(){ let d=null; try { await this.busy; } catch(e){} try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
@@ -11663,7 +11668,7 @@ const Home=(()=>{
   el.addEventListener('pointerdown', e=>{
     lpEat=false; pt=e.pointerType||'mouse'; if (dg) return;
     const r=target(e); if (!r || e.target.closest('input')) return;
-    if (pt==='mouse') { if (e.button===0 && !e.shiftKey && !e.ctrlKey && !e.metaKey && canDrag(r)) armed={r, x:e.clientX, y:e.clientY}; return; }
+    if (pt==='mouse') { if (e.button===0 && canDrag(r)) armed={r, x:e.clientX, y:e.clientY, mod:e.shiftKey || e.ctrlKey || e.metaKey}; return; }
     lpAt=[e.clientX, e.clientY]; clearTimeout(lp);
     lp=setTimeout(()=>{ lpAt=null; lpEat=true; ctxRow=r; if (navigator.vibrate) navigator.vibrate(12); r.classList.add('held');
       if (canDrag(r)) armed={r, x:e.clientX, y:e.clientY, touch:1};
@@ -11684,7 +11689,8 @@ const Home=(()=>{
   addEventListener('pointercancel', ()=>{ clearTimeout(lp); lpAt=null; if (dg) dragEnd(false); if (armed && armed.touch) armed.r.classList.remove('held'); armed=null; }, true);
   el.addEventListener('touchmove', e=>{ if ((armed && armed.touch) || dg) e.preventDefault(); }, {passive:false}); /* the finger drags, the screen stays */
   function dragStart(e){
-    const r=armed.r, b=r.getBoundingClientRect(), touch=!!armed.touch; armed=null; lpEat=true;
+    const r=armed.r, b=r.getBoundingClientRect(), touch=!!armed.touch, mod=!!armed.mod; armed=null; lpEat=true;
+    if (mod && sel.size && !sel.has(r.dataset.k)) { sel.add(r.dataset.k); selPaint(); } /* Shift or Ctrl held: the row you grab joins the picked ones */
     const many=sel.size>1 && sel.has(r.dataset.k) ? picked() : null; if (!many && sel.size) selClear();
     const g=r.cloneNode(true); g.classList.remove('held','dragging','hsel'); g.classList.add('hghost'); g.removeAttribute('data-k'); g.style.width=Math.min(b.width, 300)+'px';
     if (many) { const nm=g.querySelector('.nm'); if (nm) nm.textContent=nP(many.length); g.querySelectorAll('.wd,.lk').forEach(x=>x.remove()); }
@@ -11716,10 +11722,11 @@ const Home=(()=>{
     el.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
     if (!p || p.same) return;
     if (p.fid) return p.row.classList.add('dropin');
-    /* pages keep last-edited order, so a drop only picks the folder: onto a page in a folder = that folder, else loose (line at the top) */
-    if (p.k) { const hf=p.row.parentNode.closest('.hf'); if (hf) return hf.querySelector(':scope>[data-f]').classList.add('dropin'); }
+    /* a line just where the pages will land: above or below the page under the pointer (in its folder) */
+    if (p.k) return lineAt(p.row, p.after);
     const tw=twX(), loose=[...tw.querySelectorAll('.htree>.hr[data-k]')].filter(x=>!d.ks.includes(x.dataset.k)), add=tw.querySelector('.hr.add');
-    loose.length ? lineAt(loose[0], false) : add && lineAt(add, false);
+    if (p.top) return loose.length ? lineAt(loose[0], false) : add && lineAt(add, false);
+    loose.length ? lineAt(loose[loose.length-1], true) : add && lineAt(add, false);
   }
   function autoScroll(){
     if (!dg) return; const b=el.getBoundingClientRect(), m=48, s=el.scrollTop;
@@ -11731,20 +11738,25 @@ const Home=(()=>{
     el.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin'));
     if (ok && d.drop && !d.drop.same) putPage(d.ks, d.drop);
   }
-  /* put the dragged pages (ks) where d says: into the folder of the page dropped on, into a folder, or loose */
+  /* put the dragged pages (ks) where d says: just above or below the page dropped on (in its folder),
+     at the top of a folder, or loose at the top or the end. The order you make stays (Folders.d.ord). */
   function putPage(ks, d){
     const rows=[...twX().querySelectorAll('.hr[data-k]')];
     const fOf=r=>{ const hf=r.parentNode.closest('.hf'); return hf ? hf.querySelector(':scope>[data-f]').dataset.f.slice(1) : null; };
-    const F=new Map(rows.map(r=>[r.dataset.k, fOf(r)]));
-    const fid = d.k ? F.get(d.k)||null : d.fid ? d.fid : null, was=F.get(ks[0])||null;
-    const mv=ks.filter(k=>(F.get(k)||null)!==fid); if (!mv.length) { draw(); return; }
+    const F=new Map(rows.map(r=>[r.dataset.k, fOf(r)])), seq=rows.map(r=>r.dataset.k).filter(k=>!ks.includes(k));
+    let fid=null, at=seq.length;
+    if (d.k) { fid=F.get(d.k)||null; at=seq.indexOf(d.k)+(d.after?1:0); }
+    else if (d.fid) { fid=d.fid; const i=seq.findIndex(x=>F.get(x)===fid); at=i<0 ? 0 : i; }
+    else if (d.top) { const i=seq.findIndex(x=>!F.get(x)); at=i<0 ? seq.length : i; }
+    seq.splice(at, 0, ...ks);
+    const was=F.get(ks[0])||null, mv=ks.filter(k=>(F.get(k)||null)!==fid);
+    const ord={}; seq.forEach((k,i)=>{ ord[k]=i+1; }); Folders.d.ord=ord;
     for (const k of mv) { if (fid) Folders.d.in[k]=fid; else delete Folders.d.in[k]; } Folders.save();
     if (fid) { open.add('F'+fid); open.delete('-F'+fid); }
-    draw();
+    draw(); try { Side.reload(); } catch(e){}
     ks.forEach((k,i)=>{ const b=el.querySelector(kSel(k)); if (!b) return; if (!i) { b.focus({preventScroll:true}); b.scrollIntoView({block:'nearest'}); } b.classList.add('landed'); setTimeout(()=>b.classList.remove('landed'), 800); });
-    const fn=id=>(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase();
-    if (ks.length>1) return status(fid ? 'MOVED '+nP(mv.length).toUpperCase()+' TO '+fn(fid) : 'MOVED '+nP(mv.length).toUpperCase()+' OUT OF THEIR FOLDERS');
-    status(fid ? 'MOVED TO '+fn(fid) : 'MOVED OUT OF '+fn(was));
+    const fn=id=>(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase(), n=ks.length>1 ? nP(ks.length).toUpperCase()+' ' : '';
+    status(!mv.length ? 'MOVED '+n.trim() : fid ? 'MOVED '+n+'TO '+fn(fid) : ks.length>1 ? 'MOVED '+n+'OUT OF THEIR FOLDERS' : 'MOVED OUT OF '+fn(was));
   }
   /* after a long press, the tap that ends it opens nothing */
   el.addEventListener('click', e=>{ if (lpEat) { lpEat=false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
