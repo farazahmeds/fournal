@@ -520,6 +520,20 @@ html.modern #popb .sc.warn{color:#ff8a80;border-color:#7a4a46}
 html.modern #popb .sc:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
 html.modern #popb .slk{flex:1 1 20ch;min-width:0;font:inherit;font-size:.85em;color:var(--num);background:#2b2b2b;border:1px solid #555a5e;border-radius:4px;padding:.25em .8ch;outline:none}
 html.modern #popw.wide{width:min(100%,62ch)}
+/* Fournal MCP window */
+html.modern #popb .mcp p{margin:0 0 .8em}
+html.modern #popb .mcp .mcp-ml{color:#8c8c8c;font-size:.92em;margin:1.1em 0 .4em}
+html.modern #popb .mcp .mcp-mu{display:flex;align-items:center;gap:1ch;padding:.45em .5ch .45em 1.2ch;background:#2b2b2b;border:1px solid #4b4f52;border-radius:6px}
+html.modern #popb .mcp .mcp-mu code{flex:1;min-width:0;font:inherit;color:#d5dde6;overflow-wrap:anywhere;user-select:all}
+html.modern #popb .mcp .mcp-mb{flex:none;padding:.2em 1.2ch;border:1px solid #55595c;border-radius:5px;color:#bbbbbb;cursor:pointer;user-select:none;white-space:nowrap}
+html.modern #popb .mcp .mcp-mb:hover{border-color:var(--num);color:#e2e2e2}
+html.modern #popb .mcp .mcp-mb.warn{border-color:#b0605a;color:#e8a49e}
+html.modern #popb .mcp ol{margin:.2em 0 0;padding-left:2.6ch;color:#a9adb0} html.modern #popb .mcp li{margin:.2em 0}
+html.modern #popb .mcp .mcp-mr{display:flex;align-items:center;gap:1ch;padding:.5em 0;border-top:1px solid #45494c}
+html.modern #popb .mcp .mcp-mr:first-child{border-top:0}
+html.modern #popb .mcp .mcp-mr .mcp-mn{flex:1;min-width:0} html.modern #popb .mcp .mcp-mr .mcp-mn div:first-child{color:#d0d0d0}
+html.modern #popb .mcp .mcp-mr .mcp-mn div+div{color:#8c8c8c;font-size:.9em}
+html.modern #popb .mcp .mcp-ma{color:var(--num);cursor:pointer} html.modern #popb .mcp .mcp-ma:hover{text-decoration:underline}
 html.modern #popf{display:flex;justify-content:flex-end;gap:1ch;padding:0 1.6ch 1em}
 html.modern #popf span{padding:.2em 1.6ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0}
 html.modern #popf span.def{background:#365880;border-color:#365880;color:#fff}
@@ -3265,7 +3279,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [76,'connect an AI app (MCP)', ['Claude, ChatGPT, Gemini, Cursor and other AI apps can now search and read your journal,','scratch pages and to-dos, and add to-dos and scratch pages. Type MCP (or Tools > Connect','an AI app) for the address to add in the app; it asks for your Fournal password once.','MCP lists connected apps, and MCP REMOVE takes one away. /prompt (Ask Claude) is gone.'], '2026-12-20'],
+ [76,'connect an AI app (MCP)', ['Claude, ChatGPT, Gemini, Cursor and other AI apps can now search and read your journal,','scratch pages and to-dos, and add to-dos and scratch pages. Open Tools > Fournal MCP (or type MCP) for the address to add in','the app; it asks for your Fournal password once.','MCP lists connected apps, and MCP REMOVE takes one away. /prompt (Ask Claude) is gone.'], '2026-12-20'],
  [75,'a calendar page, and to-dos from any day', ['View > Calendar opens a calendar page: the month, big, with each day\'s to-dos and','board cards, and on the right everything coming up. Click a day to add a to-do: write','it, set the time and an inbox reminder right there. Right-click a day in the calendar','at the top right of home does the same. Back in the browser goes home.'], '2026-12-20'],
  [74,'see the days you wrote on, in the calendar', ['Open the calendar at the top right of home and switch on Daily, next to Boards: every','day you wrote on gets a small lilac bar. Hover one to read its first lines, and click','them to open that day. On a phone, tap the day: what you wrote shows under it.'], '2026-12-18'],
  [73,'pick several scratch pages, and put pages where you like', ['On the home screen, Shift+click picks a run of scratch pages, one after another;','Shift+click a picked one again to drop it. Ctrl+click (Cmd on a Mac) picks or drops one','at a time, Ctrl+A picks them all, Esc lets go. Drag pages (one or all you picked) and a','line shows where they land: between two pages, or onto a folder. The order you make stays.','Right-click picked pages for Move to folder, Pin, Star, Lock or Delete for all of them.','On a phone, hold a page and pick Select, then tap more.'], '2026-12-18'],
@@ -7830,6 +7844,7 @@ let mcpList=[];
 async function mcpCmd(a){
   const url=location.origin+'/mcp', when=t=>t ? new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : 'never';
   const W=screenCols()-1;
+  if (!a && document.documentElement.classList.contains('modern')) { if (mode==='cmd') closeCmd(); return mcpPop(); }
   if (localMode || !sb) return show(reflow([' CONNECT AN AI APP (MCP)','',' This journal is OFFLINE: it lives only on this device, so an AI app cannot reach it.',' Sign in with an online account to connect one.'], W));
   if (/^token$/i.test(a)) { window.open('/connect/?token', '_blank', 'noopener'); return show(reflow([' A new tab makes a token for apps that only take a pasted token.',' Type your password there; the token shows once.'], W)); }
   const rm=/^(?:remove|del|delete|off)\s+(\d+|all)$/i.exec(a);
@@ -7864,6 +7879,57 @@ async function mcpCmd(a){
   }
   L.push(' MCP TOKEN makes a token for apps that only take a pasted one.');
   return show(reflow(L, W));
+}
+/* the Fournal MCP window (MODERN; Tools > Fournal MCP, or MCP): the address to add in an AI
+   app with a Copy button, the apps connected now (Disconnect asks once, on the button itself),
+   and a token for apps that only take a pasted one */
+async function mcpPop(){
+  if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+  const url=location.origin+'/mcp', b=hEl('div','mcp'), when=t=>t ? new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : 'never';
+  b.append(hEl('p',null,'Let AI apps like Claude, ChatGPT, Gemini and Cursor search and read your journal, scratch pages and to-dos, and add to-dos and new scratch pages.'));
+  if (localMode || !sb) {
+    b.append(hEl('p','dim','This journal is OFFLINE: it lives only on this device, so an AI app cannot reach it. Sign in with an online account to connect one.'));
+    Pop.open('Fournal MCP', b, [{t:'Close', def:true}]); $('popw').classList.add('wide'); return;
+  }
+  b.append(hEl('div','mcp-ml','Server address'));
+  const u=hEl('div','mcp-mu'), code=hEl('code',null,url), cp=hEl('span','mcp-mb','Copy'); cp.setAttribute('role','button');
+  cp.onclick=async()=>{ try { await navigator.clipboard.writeText(url); cp.textContent='Copied'; } catch(e){ getSelection().selectAllChildren(code); cp.textContent='Selected'; } setTimeout(()=>{ cp.textContent='Copy'; }, 1600); };
+  u.append(code, cp); b.append(u);
+  b.append(hEl('div','mcp-ml','How to connect'));
+  const ol=hEl('ol'); ['In your AI app, add a custom connector (MCP server) with this address.','It opens a Fournal page: type your Fournal password there.','Ask the app about your journal.'].forEach(t=>ol.append(hEl('li',null,t))); b.append(ol);
+  b.append(hEl('div','mcp-ml','Connected apps'));
+  const list=hEl('div',null,'Loading…'); list.className='dim'; b.append(list);
+  const more=hEl('p'); more.style.marginTop='1.1em';
+  const tk=hEl('span','mcp-ma','Make a token'); tk.setAttribute('role','button'); tk.onclick=()=>window.open('/connect/?token','_blank','noopener');
+  more.append(hEl('span','dim','App only takes a pasted token? '), tk); b.append(more);
+  b.append(hEl('p','dim','While an app is connected, Fournal\'s server opens your pages in memory to answer it, and the app\'s company sees what it reads.'));
+  Pop.open('Fournal MCP', b, [{t:'Help page', act:()=>window.open('/connect/','_blank','noopener')}, {t:'Close', def:true}]);
+  $('popw').classList.add('wide');
+  async function fill(){
+    let rows=null, err='';
+    try { const r=await sb.from('mcp_grants').select('id,kind,client_name,can_write,created_at,last_used_at,token_expires,refresh_expires').order('created_at');
+      if (r.error) err=/does not exist|schema cache|permission/i.test(r.error.message) ? 'Connecting is not switched on for this site yet.' : 'Could not load them: '+r.error.message;
+      else rows=(r.data||[]).filter(g=>g.token_expires || g.refresh_expires); }
+    catch(e){ err='Could not load them: no connection.'; }
+    if (!document.contains(list)) return;
+    list.innerHTML=''; list.className=rows && rows.length ? '' : 'dim';
+    if (err) { list.textContent=err; return; }
+    mcpList=rows;
+    if (!rows.length) { list.textContent='None yet.'; return; }
+    for (const g of rows) {
+      const r=hEl('div','mcp-mr'), n=hEl('div','mcp-mn');
+      n.append(hEl('div',null,(g.client_name||'App')+(g.kind==='token' ? ' (token)' : '')), hEl('div',null,(g.can_write ? 'Reads and adds' : 'Reads only')+' · since '+when(g.created_at)+' · last used '+when(g.last_used_at)));
+      const x=hEl('span','mcp-mb','Disconnect'); x.setAttribute('role','button');
+      x.onclick=async()=>{
+        if (!x.classList.contains('warn')) { x.classList.add('warn'); x.textContent='Sure? Disconnect'; return; }
+        x.textContent='…'; const {error}=await sb.from('mcp_grants').delete().eq('id', g.id);
+        if (error) { x.classList.remove('warn'); x.textContent='Disconnect'; toast('Could not disconnect it: '+error.message, 6); return; }
+        fill();
+      };
+      r.append(n, x); list.append(r);
+    }
+  }
+  fill();
 }
 /* ---------- tables ----------
    A table is plain text drawn with box characters, so EXPORT, FIND and
@@ -10678,7 +10744,7 @@ const Menu=(()=>{
       {t:'Share and collaborate', doc:1, act:()=>sharePop()},
       {t:'Shared links', k:'SHARED', act:cmd('SHARED')},
       '-',
-      {t:'Connect an AI app', k:'MCP', act:cmd('MCP')}]},
+      {t:'Fournal MCP', k:'MCP', act:()=>mcpPop()}]},
     {t:'Help', items:[
       {t:'Help', k:'F1', act:cmd('HELP')},
       {t:'Questions (FAQ)', act:cmd('FAQ')},
