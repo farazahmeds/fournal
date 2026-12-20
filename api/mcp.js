@@ -240,6 +240,8 @@ async function handle(msg, J, req) {
   }
 }
 async function mcp(req, res) {
+  /* someone opening the address in a browser gets the page that explains how to connect */
+  if (req.method === 'GET' && /text\/html/.test(String(req.headers.accept || ''))) return send(res, 302, null, { Location: '/connect/' });
   if (req.method === 'GET') return send(res, 405, null, { Allow: 'POST' });
   if (req.method === 'DELETE') return send(res, 405, null, { Allow: 'POST' });
   if (req.method !== 'POST') return send(res, 405, null, { Allow: 'POST' });
