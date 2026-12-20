@@ -14464,7 +14464,8 @@ const Todo=(()=>{
   /* /todo buy milk or /timecapsule dear me on a page: the same calendar at the cursor.
      o={kind:'todo'|'cap', text, rect, at?, see?, done(v), cancel()}
      ask:true (right-click a day in the calendar) puts a box for the to-do's words at the top,
-     day presets the day; done then gets v.text too. */
+     day presets the day; done then gets v.text too. fixed:true (a day clicked in a calendar) keeps
+     that day: no month or quick days, only the day as text, the words, the time and the reminder. */
   function quickPick(o){
     if (!DEK) { toast('Unlock your journal first.', 5); return false; }
     if (P) closePick(false);
@@ -14487,17 +14488,18 @@ const Todo=(()=>{
     const at=cap ? capAt(P) : 0, ra=!cap && P.day ? remAt(P) : 0;
     const sum=P.note && !cap ? '<span class="tpbad">'+E(P.note)+'</span>' : cap ? (P.note ? '<span class="tpbad">'+E(P.note)+'</span>' : P.day ? 'Arrives '+E(dayName(P.day, true))+' at '+E(P.time||'09:00')+(P.see ? '' : ', sealed') : 'Pick the day it arrives.')
       : P.day ? 'Due '+E(dayName(P.day, true))+(P.time ? ' at '+E(P.time) : ', all day') : 'No date: it just waits in your list.';
-    PP.innerHTML='<div class="tpx">'+(cap ? Inbox.icon() : SV.note)+'<b>'+(cap ? 'Time capsule' : 'New to-do')+'</b>'+(q.ask ? '' : '<span>'+E(q.text)+'</span>')+'</div>'
+    const fx=!cap && q.fixed && P.day;
+    PP.innerHTML='<div class="tpx">'+(cap ? Inbox.icon() : SV.note)+'<b>'+(cap ? 'Time capsule' : 'New to-do')+'</b>'+(fx ? '<span>'+E(dayName(P.day, true))+'</span>' : q.ask ? '' : '<span>'+E(q.text)+'</span>')+'</div>'
       +(q.ask ? '<input id="tdpq" class="tpin" type="text" autocomplete="off" spellcheck="true" maxlength="500" placeholder="What to do (/stack puts it in one)" aria-label="What to do" value="'+E(P.text)+'">' : '')
-      +'<div class="tpq">'+Q.map(([k,n])=>'<button class="tq'+(k===P.day?' on':'')+'" data-pq2="'+k+'">'+n+'</button>').join('')+'</div>'
+      +(fx ? '' : '<div class="tpq">'+Q.map(([k,n])=>'<button class="tq'+(k===P.day?' on':'')+'" data-pq2="'+k+'">'+n+'</button>').join('')+'</div>'
       +'<div class="tpm"><button class="tbt tic" data-pm="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="tbt tic fl" data-pm="1" aria-label="Next month">'+SV.back+'</button></div>'
-      +'<div class="tpg"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>'+g+'</div>'
+      +'<div class="tpg"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>'+g+'</div>')
       +'<div class="tpt"><label for="tdpt">Time</label><input id="tdpt" type="time" value="'+E(P.time)+'"'+(P.day||cap?'':' disabled')+'>'+(cap ? '' : P.time?'<button class="tbt" data-pa="notime">all day</button>':'<span class="dim">'+(P.day?'all day':'pick a day first')+'</span>')+'</div>'
       +(cap ? '<div class="tpv" role="radiogroup" aria-label="Until it arrives">'
           +'<button class="tpo'+(P.see?' on':'')+'" data-ps="1" role="radio" aria-checked="'+P.see+'"><span class="rd"></span><span><b>Let me see it until then</b><small>It waits in Future me on home.</small></span></button>'
           +'<button class="tpo'+(!P.see?' on':'')+'" data-ps="0" role="radio" aria-checked="'+!P.see+'"><span class="rd"></span><span><b>Keep it a surprise</b><small>Sealed: only its day shows.</small></span></button></div>'
         : '<label class="tpr'+(P.day?'':' off')+'"><input type="checkbox" id="tdpr"'+(P.rem?' checked':'')+(P.day?'':' disabled')+'><span><b>'+SV.bell+'Remind me in the inbox</b><small>'+(P.rem && P.day ? 'At '+hm(ra)+(ra<Date.now()?' (passed, so at once)':'')+', labelled <span class="tlb">#t0d0</span>.' : 'At the due time (9:00 on an all-day one).')+'</small></span></label>')
-      +'<div class="tps" aria-live="polite">'+sum+'</div>'
+      +'<div class="tps" aria-live="polite">'+(fx && !P.note ? '' : sum)+'</div>'
       +'<div class="tpf"><button class="tbt" data-pa="cancel">Cancel</button><button class="tbt pri" data-pa="ok">'+(cap ? 'Send to future me' : 'Add to T0D0')+'</button></div>';
   }
   function drawPick(){
@@ -14852,7 +14854,7 @@ const Due=(()=>{
   const dShort=k=>ofDay(k).toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
   function addTodo(k){
     const cell=P.querySelector('.dcy[data-d="'+k+'"]'), r=(cell||P).getBoundingClientRect();
-    Todo.quickPick({kind:'todo', ask:true, text:'', day:k, rect:r, beside:P.querySelector('.dcc')||P,
+    Todo.quickPick({kind:'todo', ask:true, fixed:true, text:'', day:k, rect:r, beside:P.querySelector('.dcc')||P,
       cancel:()=>{ const b=on && P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); },
       done:async v=>{ await Todo.quick(v.text, v); try { CalPage.refresh(); } catch(e){} if (on && await gather() && on) { if (v.day) { const [y,m]=v.day.split('-').map(Number); M=[y, m-1]; selDay=v.day; } draw(); const b=P.querySelector('.dcy[data-d="'+(v.day||k)+'"]'); if (b) b.focus({preventScroll:true}); } }});
   }
@@ -15023,7 +15025,7 @@ const CalPage=(()=>{
   function month(v){ const now=new Date(); if (!v) { M=[now.getFullYear(), now.getMonth()]; focusK=today(); } else { M[1]+=v; if (M[1]<0) { M[1]=11; M[0]--; } if (M[1]>11) { M[1]=0; M[0]++; } focusK=''; } draw(); }
   function add(k){
     const cell=k && el.querySelector('.cday[data-d="'+k+'"]'), btn=el.querySelector('[data-ca="add"]'), r=(cell||btn||el).getBoundingClientRect();
-    Todo.quickPick({kind:'todo', ask:true, text:'', day:k||today(), rect:r, beside:cell||null,
+    Todo.quickPick({kind:'todo', ask:true, fixed:!!cell, text:'', day:k||today(), rect:r, beside:cell||null,
       cancel:()=>{ const b=on && el.querySelector('.cday[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); },
       done:async v=>{ await Todo.quick(v.text, v); if (v.day) { const [y,m]=v.day.split('-').map(Number); M=[y, m-1]; focusK=v.day; } await refresh(); const b=on && el.querySelector('.cday[data-d="'+(v.day||k)+'"]'); if (b) b.focus({preventScroll:true}); }});
   }
@@ -15033,7 +15035,7 @@ const CalPage=(()=>{
     const td=t.closest('[data-td]'); if (td) { const id=td.dataset.td; hide(); return Todo.go(id); }
     const bb=t.closest('[data-bb]'); if (bb) { const b=bb.dataset.bb, c=bb.dataset.bc; hide(); return Boards.open(b, c); }
     const m=t.closest('[data-cm]'); if (m) return month(+m.dataset.cm);
-    const a=t.closest('[data-ca]'); if (a) return a.dataset.ca==='home' ? Home.show() : add(focusK && focusK>=today() ? focusK : today());
+    const a=t.closest('[data-ca]'); if (a) return a.dataset.ca==='home' ? Home.show() : add('');
     const d=t.closest('.cday'); if (d) { focusK=d.dataset.d; return add(d.dataset.d); }
   });
   el.addEventListener('contextmenu', e=>{
