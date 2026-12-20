@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Fournal: Connect an AI app</title>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+@font-face{font-family:'JetBrains Mono NL';src:url(../fonts/JetBrainsMonoNL-Regular.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark}
+html{background:#2b2b2b}
+body{margin:0 auto;max-width:62ch;padding:40px 18px 56px;color:#a9b7c6;background:#2b2b2b;font:15px/1.5 'JetBrains Mono NL',ui-monospace,'SF Mono',Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased}
+@media (min-width:700px){body{font-size:16px;padding-top:72px}}
+h1{color:#d5dde6;font-size:1.25em;font-weight:normal;margin:0 0 1.1em}
+h1 b{color:#6897bb;font-weight:normal}
+h2{color:#d5dde6;font-size:1em;font-weight:normal;margin:1.8em 0 .5em}
+p{margin:.6em 0} a{color:#8fb3d3}
+.dim{color:#7d8389} .warn{color:#d8a27a} .bad{color:#d98d85} .ok{color:#8fb57f}
+.app{display:flex;align-items:center;gap:1ch;padding:.9em 1ch;border:1px solid #4b4f52;border-radius:8px;background:#313335;margin:1em 0}
+.app .n{color:#e2e6ea} .app .h{color:#7d8389;font-size:.9em;word-break:break-all}
+ul{padding-left:2.4ch;margin:.5em 0} li{margin:.25em 0}
+label.f{display:block;margin:.9em 0 .3em;color:#a9b7c6}
+input[type=email],input[type=password],input[type=text]{width:100%;box-sizing:border-box;font:inherit;color:#e2e6ea;background:#232425;border:1px solid #55595c;border-radius:6px;padding:.55em .9ch;outline:none}
+input:focus{border-color:#6897bb}
+.chk{display:flex;gap:1ch;align-items:flex-start;margin:1.1em 0;cursor:pointer}
+.chk input{margin:.3em 0 0;accent-color:#6897bb;width:1.05em;height:1.05em;flex:none}
+.row{display:flex;gap:1ch;flex-wrap:wrap;margin-top:1.4em}
+button{font:inherit;cursor:pointer;border-radius:7px;padding:.6em 2ch;border:1px solid #55595c;background:transparent;color:#a9b7c6}
+button.go{background:rgba(104,151,187,.18);border-color:rgba(104,151,187,.6);color:#d5e2ef}
+button:hover{border-color:#8fb3d3} button:disabled{opacity:.5;cursor:default}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:.65em;width:100%;height:48px;margin:1.3em 0 0;background:rgba(104,151,187,.10);border-color:rgba(104,151,187,.38);color:#a3b5cf}
+.gbtn svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:1ch;color:#6c7177;margin:1.1em 0 .2em;font-size:.9em}
+.or::before,.or::after{content:'';flex:1;border-top:1px solid #45494c}
+pre,code{font:inherit} pre{white-space:pre-wrap;word-break:break-all;background:#232425;border:1px solid #45494c;border-radius:6px;padding:.7em 1ch;color:#cfd6dd;margin:.5em 0}
+.msg{min-height:1.5em;margin-top:1em}
+.hide{display:none}
+</style></head>
+<body>
+<main id="m"><p class="dim">Opening…</p></main>
+<script src="../config.js"></script>
+<script src="../vendor/supabase.js"></script>
+<script>
+/* Connect an AI app to Fournal over MCP.
+   An app (Claude, ChatGPT, Gemini, Cursor ...) sends you here to sign in (OAuth 2.1 with PKCE).
+   Your Fournal password unlocks your journal key here, in this browser; the key is then wrapped
+   with a new random secret, and only the wrapped copy is stored (supabase/mcp.sql). The secret
+   goes back to the app as a one-time code it swaps for its token. Your password never leaves
+   this page except to sign in. With ?token, the same makes a token to paste into an app instead. */
+(async () => {
+const $ = s => document.querySelector(s), M = $('#m');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CFG = window.FOURNAL_CONFIG || {};
+const ORIGIN = location.origin, MCP_URL = ORIGIN + '/mcp';
+const te = new TextEncoder();
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64u = u8 => b64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const hex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
+const G_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+/* the request, kept across a Google sign-in (which comes back here without it) */
+let q = new URLSearchParams(location.search);
+try { const kept = sessionStorage.getItem('fournal:connect'); if (kept && !q.toString()) { q = new URLSearchParams(kept); history.replaceState(null, '', location.pathname + '?' + kept); } sessionStorage.removeItem('fournal:connect'); } catch (e) {}
+const P = Object.fromEntries(q);
+const oauth = P.response_type === 'code' || !!P.client_id;
+const tokenMode = !oauth && q.has('token');
+
+if (!CFG.supabaseUrl || !window.supabase) { M.innerHTML = '<h1>Connect an AI app</h1><p class="bad">Fournal\'s cloud is not set up on this site, so nothing can connect here.</p>'; return; }
+const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+
+/* where the app gets sent back, with the answer */
+const back = (o) => { const u = new URL(P.redirect_uri); for (const [k, v] of Object.entries(o)) if (v != null) u.searchParams.set(k, v); if (P.state != null) u.searchParams.set('state', P.state); u.searchParams.set('iss', ORIGIN); location.replace(u.href); };
+
+/* ---------- what is asking ---------- */
+let app = null;
+if (oauth) {
+  const bad = why => { M.innerHTML = '<h1>Connect an AI app</h1><p class="bad">' + esc(why) + '</p><p class="dim">Nothing was shared. Close this page and try connecting again from the app.</p>'; };
+  if (P.response_type !== 'code') return bad('This app asked for a kind of sign-in Fournal does not do.');
+  if (!P.code_challenge || (P.code_challenge_method || 'plain') !== 'S256') return bad('This app did not use a secure sign-in (PKCE with S256), so Fournal will not connect it.');
+  try {
+    const r = await fetch('/oauth/client?' + new URLSearchParams({ client_id: P.client_id || '', redirect_uri: P.redirect_uri || '' }));
+    app = await r.json();
+  } catch (e) { return bad('Could not check this app just now. Check your connection and try again.'); }
+  if (!app || !app.ok) return bad((app && app.why) || 'This app could not be checked.');
+}
+
+/* ---------- the page ---------- */
+let { data: { session } } = await sb.auth.getSession();
+const hadSession = !!session;
+function intro() {
+  if (oauth) return '<h1>Connect <b>' + esc(app.name) + '</b> to Fournal</h1>' +
+    '<div class="app"><div><div class="n">' + esc(app.name) + '</div><div class="h">will be sent back to ' + esc(app.host) + (app.id_host && app.id_host !== app.host ? ' · app from ' + esc(app.id_host) : '') + '</div></div></div>';
+  if (tokenMode) return '<h1>Make a token for an AI app</h1><p>For apps that ask for a server URL and a token (a header) instead of signing in.</p>';
+  return '';
+}
+const what = '<p>It will be able to:</p><ul><li>search and read your journal days and scratch pages</li><li>see your T0D0 to-dos</li></ul>' +
+  '<p class="dim">While it is connected, Fournal\'s server unlocks your pages in memory to answer the app, and the app\'s company sees what it reads. Remove it any time with <code>MCP</code> in Fournal.</p>';
+
+if (!oauth && !tokenMode) {
+  M.innerHTML = '<h1>Connect an AI app to <b>Fournal</b></h1>' +
+    '<p>Fournal works with any AI app that can add an MCP server (a "connector"): Claude, ChatGPT, Gemini, Cursor, VS Code and others.</p>' +
+    '<h2>1. Add this server URL in your AI app</h2><pre>' + esc(MCP_URL) + '</pre>' +
+    '<ul class="dim"><li>Claude: Settings > Connectors > Add custom connector</li><li>ChatGPT: Settings > Apps & Connectors > Create (developer mode)</li><li>Cursor, VS Code, Gemini CLI: add it as a remote (HTTP) MCP server</li></ul>' +
+    '<h2>2. Sign in when it asks</h2><p>The app sends you to a Fournal page like this one. Type your Fournal password there: it unlocks your journal for that app.</p>' +
+    '<h2>App only takes a token?</h2><p><a href="?token">Make a token</a> and paste it as the header <code>Authorization: Bearer &lt;token&gt;</code>.</p>' +
+    '<p class="dim">Offline journals live only on your device, so they cannot be connected.</p>';
+  return;
+}
+
+const user0 = session && session.user;
+M.innerHTML = intro() + what +
+  (tokenMode ? '<label class="f" for="nm">What is it for?</label><input id="nm" type="text" maxlength="60" placeholder="Cursor on my laptop" autocomplete="off">' : '') +
+  (user0 ? '<p>Signed in as <span class="n">' + esc(user0.email) + '</span>. <a href="#" id="sw">Not you?</a></p>'
+         : '<button class="gbtn" id="gg" type="button">' + G_ICON + 'Continue with Google</button><div class="or">or use email</div>' +
+           '<label class="f" for="em">Email</label><input id="em" type="email" autocomplete="username" spellcheck="false">') +
+  '<label class="f" for="pw">' + (user0 && user0.app_metadata && user0.app_metadata.provider === 'google' ? 'Journal password' : 'Fournal password') + '</label>' +
+  '<input id="pw" type="password" autocomplete="current-password">' +
+  '<label class="chk"><input type="checkbox" id="wr" checked><span>Also let it add to-dos and new scratch pages <span class="dim">(it never changes or deletes what you wrote)</span></span></label>' +
+  '<div class="row"><button class="go" id="ok" type="button">' + (tokenMode ? 'Make token' : 'Connect') + '</button>' + (oauth ? '<button id="no" type="button">Cancel</button>' : '') + '</div>' +
+  '<div class="msg" id="msg" role="status"></div>';
+const msg = (t, c) => { $('#msg').className = 'msg ' + (c || ''); $('#msg').textContent = t; };
+(user0 ? $('#pw') : $('#em')).focus();
+if ($('#sw')) $('#sw').onclick = async e => { e.preventDefault(); await sb.auth.signOut({ scope: 'local' }); location.reload(); };
+if ($('#no')) $('#no').onclick = () => back({ error: 'access_denied', error_description: 'The person said no.' });
+if ($('#gg')) $('#gg').onclick = async () => {
+  try { sessionStorage.setItem('fournal:connect', q.toString()); } catch (e) {}
+  const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: ORIGIN + '/connect/' } });
+  if (r && r.error) msg('Could not reach Google: ' + r.error.message, 'bad');
+};
+for (const id of ['#em', '#pw', '#nm']) { const i = $(id); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') $('#ok').click(); }); }
+
+/* ---------- unlock and grant ---------- */
+async function kek(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(salt), iterations: iter || 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['unwrapKey']);
+}
+async function wrapFor(raw, secret) {
+  const base = await crypto.subtle.importKey('raw', secret, 'HKDF', false, ['deriveKey']);
+  const k = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: te.encode('fournal-mcp-v1'), info: te.encode('dek-wrap') }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  const iv = rand(12), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, raw));
+  const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); return b64(out);
+}
+$('#ok').onclick = async () => {
+  const btn = $('#ok'), pw = $('#pw').value;
+  if (!pw) return msg('Type your password.', 'bad');
+  btn.disabled = true; msg('Unlocking…', 'dim');
+  let signedHere = false;
+  try {
+    let user;
+    if (session) { const r = await sb.auth.getUser(); if (r.error || !r.data.user) throw new Error('Your sign-in has ended. Reload this page and sign in again.'); user = r.data.user; }
+    else {
+      const em = ($('#em').value || '').trim();
+      if (!em) throw new Error('Type your email.');
+      const r = await sb.auth.signInWithPassword({ email: em, password: pw });
+      if (r.error) throw new Error(/invalid/i.test(r.error.message) ? 'That email and password do not match a Fournal account.' : r.error.message);
+      user = r.data.user; session = r.data.session; signedHere = true;
+    }
+    const md = user.user_metadata || {};
+    if (!md.fk_salt || !md.fk_wrapped) throw new Error('This account has no journal key yet. Open Fournal and sign in there once first.');
+    let dek;
+    try {
+      const d = unb64(md.fk_wrapped);
+      dek = await crypto.subtle.unwrapKey('raw', d.subarray(12), await kek(pw, md.fk_salt, md.fk_iter), { name: 'AES-GCM', iv: d.subarray(0, 12) }, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
+    } catch (e) { throw new Error('That password does not open your journal.'); }
+    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', dek));
+    const secret = rand(32), hash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', secret)));
+    const wrapped = await wrapFor(raw, secret); raw.fill(0);
+    const write = $('#wr').checked;
+    const name = oauth ? app.name : (($('#nm') && $('#nm').value.trim()) || 'Token');
+    const r = await sb.rpc('mcp_grant_new', { p_kind: oauth ? 'oauth' : 'token', p_client_id: oauth ? P.client_id : null, p_client_name: name,
+      p_client_host: oauth ? app.host : '', p_redirect: oauth ? P.redirect_uri : null, p_challenge: oauth ? P.code_challenge : null,
+      p_hash: hash, p_wrapped: wrapped, p_write: write });
+    if (r.error) throw new Error(/function|schema cache|does not exist/i.test(r.error.message) ? 'Fournal\'s MCP is not switched on yet (supabase/mcp.sql has not been run).' : r.error.message);
+    const id = String(r.data).replace(/-/g, '');
+    if (signedHere && !hadSession) { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} }
+    if (oauth) { msg('Connected. Taking you back to ' + app.name + '…', 'ok'); return back({ code: 'fc1_' + id + '_' + b64u(secret) }); }
+    const tok = 'fp1_' + id + '_' + b64u(secret);
+    M.innerHTML = '<h1>Your token is ready</h1><p>Copy it now: Fournal does not keep it, so it cannot show it again.</p>' +
+      '<pre id="tk">' + esc(tok) + '</pre><div class="row"><button class="go" id="cp" type="button">Copy token</button></div>' +
+      '<h2>In your AI app</h2><p>Server URL</p><pre>' + esc(MCP_URL) + '</pre><p>Header</p><pre>Authorization: Bearer ' + esc(tok) + '</pre>' +
+      '<p>For apps that read an <code>mcp.json</code> file (Cursor, VS Code and others):</p><pre>' + esc(JSON.stringify({ mcpServers: { fournal: { url: MCP_URL, headers: { Authorization: 'Bearer ' + tok } } } }, null, 2)) + '</pre>' +
+      '<p class="dim">It works for a year, or until you remove it with <code>MCP</code> in Fournal.' + (write ? '' : ' It can only read.') + '</p>';
+    $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(tok); $('#cp').textContent = 'Copied'; } catch (e) { getSelection().selectAllChildren($('#tk')); } };
+  } catch (e) {
+    if (signedHere && !hadSession) { try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {} session = null; }
+    btn.disabled = false; msg(e.message || 'Something went wrong.', 'bad');
+  }
+};
+})();
+</script>
+</body></html>

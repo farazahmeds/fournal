@@ -23,6 +23,8 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  /* the MCP server and its sign-in (the connect page) always go to the network, never the cache */
+  if (/^\/(mcp|oauth|api|connect|\.well-known)(\/|$)/.test(url.pathname)) return;
   const nav = req.mode === 'navigate';
   /* the app is one page: every navigation inside it is the same index.html,
      except the separate /privacy and /terms pages */
