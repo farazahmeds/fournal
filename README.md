@@ -144,9 +144,14 @@ In both modes every keystroke is cached in the browser first. If you have logged
 4. For `SHARE` (one page by link, and writing together): also run [`supabase/share.sql`](supabase/share.sql). The shared copy is encrypted with a key that lives only in the link's `#` part, so the database cannot read it. Live updates use Supabase Realtime broadcast (on by default).
 5. For `BOARDS` (task boards, alone or shared): also run [`supabase/boards.sql`](supabase/boards.sql). Every list, card and comment is encrypted with the board's own key, which travels only in the invite link's `#` part and, for each person on the board, sealed with their own journal key. The database sees who is on which board and, for cards with a reminder, the due time. Without it, boards stay on the device and go up once it is run.
 6. For board emails (reminders, finished tasks, new tasks and @mentions): make a [Resend](https://resend.com) account, verify your domain there, put its API key in the Supabase vault (`select vault.create_secret('re_...', 'resend_key');`, never in the repo), then run [`supabase/boards-email.sql`](supabase/boards-email.sql). It turns on pg_cron and pg_net and sends a batch every minute. Emails carry no task text unless a board's owner turns on "Task names in emails".
-7. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
+7. For `MCP` (connecting AI apps such as Claude, ChatGPT, Gemini or Cursor): run [`supabase/mcp.sql`](supabase/mcp.sql). See [AI apps (MCP)](#ai-apps-mcp).
+8. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
 
 The Supabase client is kept in `vendor/supabase.js` (supabase-js 2.119.2, MIT, see `vendor/SUPABASE-LICENSE`) and only loads in cloud mode.
+
+## AI apps (MCP)
+
+Fournal is an [MCP](https://modelcontextprotocol.io) server, so any AI app that can add a remote MCP server (a "custom connector") can use it: Claude, ChatGPT, Gemini, Cursor, VS Code and others. Add `https://www.fournal.net/mcp` in the app. It sends you to `/connect`, where you sign in and type your Fournal password; that unlocks your journal key in your browser, which wraps it with a fresh random secret for that app alone (only the wrapped copy and the secret's hash are stored, in `mcp_grants`). The app gets the secret back as its OAuth token, and on each request the server (`api/mcp.js`, a Vercel function) unwraps the key in memory, answers, and forgets it. Tools: `search`, `list_journal_days`, `read_journal`, `list_scratch_pages`, `read_scratch_page`, `list_todos`, and, if you allow it when connecting, `add_todo` and `create_scratch_page` (they never change or delete anything). `MCP` in Fournal lists connected apps; `MCP REMOVE n` cuts one off at once; `MCP TOKEN` makes a pasted token for apps without sign-in. OAuth: Dynamic Client Registration and Client ID Metadata Documents, PKCE (S256), refresh tokens that rotate. OFFLINE journals cannot connect.
 
 ## Owner view
 

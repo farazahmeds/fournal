@@ -2761,7 +2761,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('LOCKDOC UNLOCKDOC BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -3253,6 +3253,7 @@ async function unlock(){
   const prefs=(nn||badName ? prefStore().catch(()=>{}) : Promise.resolve()).then(()=>prefLoad()).catch(()=>{});
   prefs.then(()=>Home.ready());
   Share.start().catch(()=>{});
+  if (ls.get('aikey')) ls.set('aikey', null); /* /prompt (Ask Claude) was removed: forget its saved key */
   autoBackup();
   const welcome=!gget('welcomed:'+(uid||'local'));
   /* first sign-in lands on the home screen too (it explains itself; F1 and Help have the rest) */
@@ -3264,6 +3265,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [76,'connect an AI app (MCP)', ['Claude, ChatGPT, Gemini, Cursor and other AI apps can now search and read your journal,','scratch pages and to-dos, and add to-dos and scratch pages. Type MCP (or Tools > Connect','an AI app) for the address to add in the app; it asks for your Fournal password once.','MCP lists connected apps, and MCP REMOVE takes one away. /prompt (Ask Claude) is gone.'], '2026-12-20'],
  [75,'a calendar page, and to-dos from any day', ['View > Calendar opens a calendar page: the month, big, with each day\'s to-dos and','board cards, and on the right everything coming up. Click a day to add a to-do: write','it, set the time and an inbox reminder right there. Right-click a day in the calendar','at the top right of home does the same. Back in the browser goes home.'], '2026-12-20'],
  [74,'see the days you wrote on, in the calendar', ['Open the calendar at the top right of home and switch on Daily, next to Boards: every','day you wrote on gets a small lilac bar. Hover one to read its first lines, and click','them to open that day. On a phone, tap the day: what you wrote shows under it.'], '2026-12-18'],
  [73,'pick several scratch pages, and put pages where you like', ['On the home screen, Shift+click picks a run of scratch pages, one after another;','Shift+click a picked one again to drop it. Ctrl+click (Cmd on a Mac) picks or drops one','at a time, Ctrl+A picks them all, Esc lets go. Drag pages (one or all you picked) and a','line shows where they land: between two pages, or onto a folder. The order you make stays.','Right-click picked pages for Move to folder, Pin, Star, Lock or Delete for all of them.','On a phone, hold a page and pick Select, then tap more.'], '2026-12-18'],
@@ -3328,7 +3330,6 @@ const NEWS=[
  [13,'/lock while writing', ['Type /lock in your entry and press ENTER to lock the journal straight away.','The /lock itself is never saved. It works just like LOCK.']],
  [12,'offline journals with an email (OFFLINE)', ['Type OFFLINE at the first screen for a journal that never touches the internet:','an email and password that exist on this device only, encrypted. Several people','can keep one each on the same device. TRY is gone; OFFLINE replaces it.']],
  [11,'maths and /cite', ['Text between $ signs shows as a formula: $E=mc^2$. Put the cursor in it to see','and edit the source; /math starts one. /cite and a DOI or arXiv link adds a dim','reference line with authors, year and title. CITES lists every paper you cited.']],
- [10,'/prompt: ask Claude with your own key', ['/prompt and a question asks Claude, using your own Anthropic API key (add it','with KEY sk-ant-...). Only the words after /prompt are sent, never your','entries. KEEP puts the answer in your entry; ESC drops it.']],
  [9,'stays unlocked on your device', ['Fournal now opens straight onto today on your own device, with no password.','LOCK locks it until the password is typed again; SIGNOUT signs out. AUTOLOCK 15','locks by itself after 15 quiet minutes. Shared computer? REMEMBER OFF.']],
  [8,'install it as an app (INSTALL)', ['Fournal can be installed on your phone or computer and opens with no','connection. Writing done offline syncs once you are back online. Type INSTALL.']],
  [7,'/underline', ['/underline (or Ctrl+U) underlines what you type next. To stop any style, press','SPACE then BACKSPACE, or ENTER, or type the command again.']],
@@ -6168,8 +6169,6 @@ const SLASH={
   col:{help:'add a table column', run:()=>tblEdit(m=>{ m.rows.forEach(row=>row.splice(m.c+1,0,'')); m.c++; m.off=0; })},
   row:{help:'add a table row', run:()=>tblEdit(m=>{ m.rows.splice(m.r+1,0,[]); m.r++; m.c=0; m.off=0; })},
   install:{help:'install Fournal as an app', run:()=>{ openCmd(); run('INSTALL'); }},
-  prompt:{help:'ask Claude: /prompt your question, then ENTER', run:()=>ins('/prompt ')},
-  ask:{help:'ask Claude (same as /prompt)', run:()=>ins('/ask ')},
   help:{help:'show help', run:()=>{ openCmd(); show(reflow(HELP, screenCols()-1), 1); }},
 };
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
@@ -7822,106 +7821,49 @@ function slashHint(){
     const S=slashSet(); sl.textContent = h.hits.map(k=>'/'+k+(h.hits.length<3?' '+S[k].help:'')).join('   ') + '   ENTER=DO IT';
   } else if (hinting){ hinting=false; sl.textContent=lastStatus; }
 }
-/* ---------- /prompt: ask Claude, with your own Anthropic API key ----------
-   Optional and off until you add a key (KEY sk-ant-...). The key is kept in
-   this browser only, encrypted with your journal key like your entries, and
-   is never sent to Fournal's servers. Your browser talks to Anthropic directly.
-   Only the words typed after /prompt are sent, never your entries. */
-const AI_MODEL='claude-opus-5-5';
-const AI_SYS='You are a quiet helper inside Fournal, a plain-text journal that looks like an old DOS screen. Answer in plain text only: no Markdown headings, bold or tables, and no emoji. Use short paragraphs; a list may use "- " lines. Be brief unless asked for more.';
-let aiReq=null, aiLast=null;
-async function aiKey(){
-  const v=ls.get('aikey'); if (!v) return '';
-  try { return v.c ? await dec(v.c) : (v.k||''); } catch(e){ return ''; }
-}
-async function aiKeyCmd(a){
-  const s=a.trim();
-  if (/^(off|forget|delete|remove|clear)$/i.test(s)) { ls.set('aikey', null); return show(['Your Claude key is forgotten on this device.','','/prompt is off until you add one again with KEY.']); }
-  if (!s) {
-    const k=await aiKey();
-    return show(reflow(k ? [' A Claude key is set on this device: '+k.slice(0,10)+'...'+k.slice(-4),'',
-      ' /prompt your question   while writing, or PROMPT your question here.',' KEY OFF forgets the key.']
-      : [' No Claude key yet.','',
-      ' /prompt sends a question to Claude using your own Anthropic API key.',
-      ' Make one at console.anthropic.com (API keys), then type:','','   KEY sk-ant-...','',
-      ' It is kept in this browser only, encrypted, and never reaches Fournal.',
-      ' Anthropic bills your key for each question.'], screenCols()-1));
+/* ---------- MCP: connect an AI app ----------
+   Any AI app that takes MCP servers (Claude, ChatGPT, Gemini, Cursor, VS Code...) can add
+   <this site>/mcp. It sends you to /connect, where your password unlocks your journal key
+   for that app only (supabase/mcp.sql, api/mcp.js). Here: the address, the connected apps,
+   MCP REMOVE n to take one away, MCP TOKEN for apps that want a pasted token. */
+let mcpList=[];
+async function mcpCmd(a){
+  const url=location.origin+'/mcp', when=t=>t ? new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : 'never';
+  const W=screenCols()-1;
+  if (localMode || !sb) return show(reflow([' CONNECT AN AI APP (MCP)','',' This journal is OFFLINE: it lives only on this device, so an AI app cannot reach it.',' Sign in with an online account to connect one.'], W));
+  if (/^token$/i.test(a)) { window.open('/connect/?token', '_blank', 'noopener'); return show(reflow([' A new tab makes a token for apps that only take a pasted token.',' Type your password there; the token shows once.'], W)); }
+  const rm=/^(?:remove|del|delete|off)\s+(\d+|all)$/i.exec(a);
+  if (rm) {
+    if (!mcpList.length) return show([' Type MCP first to see the list.']);
+    const pick=/all/i.test(rm[1]) ? mcpList : [mcpList[+rm[1]-1]].filter(Boolean);
+    if (!pick.length) return show([' No app number '+rm[1]+'. Type MCP to see the list.']);
+    if (!(await askYN(pick.length>1 ? 'Disconnect all '+pick.length+' apps? (Y/N) ' : 'Disconnect '+(pick[0].client_name||'that app')+'? (Y/N) '))) return show([' Nothing changed.']);
+    for (const g of pick) { const {error}=await sb.from('mcp_grants').delete().eq('id', g.id); if (error) return show([' Could not remove it: '+error.message]); }
+    mcpList=[]; return mcpCmd('');
   }
-  if (!/^sk-ant-[\w-]{20,}$/.test(s)) return show(['That does not look like an Anthropic API key.','','Keys start with sk-ant-. Make one at console.anthropic.com.']);
-  ls.set('aikey', DEK ? {c: await enc(s)} : {k: s});
-  return show(reflow([' Key saved on this device, encrypted. It never reaches Fournal.','',
-    ' While writing, type /prompt and your question, then ENTER.',' Or press ESC and type PROMPT and your question.',' KEY OFF forgets the key.'], screenCols()-1));
-}
-/* runs from the command line (PROMPT ...) or from /prompt ... while writing */
-async function aiAsk(q){
-  q=(q||'').trim();
-  if (!q) return show([' Usage: /prompt your question   (or PROMPT your question here)','',' Only the words you type after /prompt are sent to Claude, never your entries.']);
-  const key=await aiKey();
-  if (!key) return aiKeyCmd('');
-  if (!navigator.onLine) return show([' No connection. /prompt needs to reach Claude.']);
-  if (aiReq) aiReq.abort();
-  const ctl=new AbortController(); aiReq=ctl;
-  const at={k:cur, p:ta.selectionStart}, head=[' > '+q, ''];
-  let text='';
-  const draw=(foot)=>{ if (aiReq!==ctl || mode!=='cmd') return; show(reflow([...head, ...(text ? text.split('\n').map(l=>' '+l) : [' Asking Claude...']), ...(foot||[])], screenCols()-1)); out.scrollTop=1e9; };
-  draw();
-  try {
-    const r=await fetch('https://api.anthropic.com/v1/messages', { method:'POST', signal:ctl.signal,
-      headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01',
-        'anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},
-      body: JSON.stringify({model:AI_MODEL, max_tokens:8000, stream:true, system:AI_SYS,
-        output_config:{effort:'low'}, fallbacks:'default', messages:[{role:'user', content:q}]}) });
-    if (!r.ok) {
-      let m=''; try { const j=await r.json(); m=(j.error&&j.error.message)||''; } catch(e){}
-      throw {status:r.status, message:m};
-    }
-    const rd=r.body.getReader(); let buf='', stop='';
-    for (;;) {
-      const {done, value}=await rd.read(); if (done) break;
-      buf+=td.decode(value, {stream:true});
-      let i; while ((i=buf.indexOf('\n'))>=0) {
-        const ln=buf.slice(0,i).trim(); buf=buf.slice(i+1);
-        if (!ln.startsWith('data:')) continue;
-        let ev; try { ev=JSON.parse(ln.slice(5)); } catch(e){ continue; }
-        if (ev.type==='content_block_delta' && ev.delta && ev.delta.type==='text_delta') { text+=ev.delta.text; draw(); }
-        else if (ev.type==='message_delta' && ev.delta && ev.delta.stop_reason) stop=ev.delta.stop_reason;
-        else if (ev.type==='error') throw {status:0, message:(ev.error&&ev.error.message)||'error', api:true};
-      }
-    }
-    if (aiReq!==ctl) return;
-    text=text.trim();
-    if (stop==='refusal' && !text) text='Claude declined to answer that one.';
-    if (!text) text='(no answer)';
-    aiLast={text, ...at};
-    aiReq=ctl; draw(['', ' KEEP puts this in your entry. ESC goes back without it.']); aiReq=null;
-  } catch(e){
-    if (aiReq!==ctl || (e && e.name==='AbortError')) return;
-    aiReq=null;
-    const s=e&&e.status, m=String((e&&e.message)||'').slice(0,200);
-    const why = s===401 ? 'Anthropic did not accept your key. Check it, or set a new one: KEY sk-ant-...'
-      : s===403 ? 'This key is not allowed to do that. '+m
-      : s===429 ? 'Too many questions for now (rate limit). Try again in a minute.'
-      : s===529 || s===503 ? 'Claude is busy right now. Try again in a moment.'
-      : s===400 && /credit|balance|billing/i.test(m) ? 'Your Anthropic account is out of credit. Add some at console.anthropic.com.'
-      : s || (e&&e.api) ? 'Claude could not answer: '+(m||'error '+s)
-      : 'Could not reach Claude. Check your connection.';
-    if (mode==='cmd') show(reflow([...head, ' '+why], screenCols()-1));
+  if (a) return show([' MCP          the address and your connected apps',' MCP REMOVE 2 disconnect app 2 (MCP REMOVE ALL: every one)',' MCP TOKEN    a token, for apps that only take a pasted one']);
+  const L=[' CONNECT AN AI APP (MCP)','',
+    ' Claude, ChatGPT, Gemini, Cursor and other AI apps can search and read your journal,',
+    ' scratch pages and to-dos, and add to-dos and scratch pages. In the app, add a custom',
+    ' connector (MCP server) with this address:','', '   '+url,'',
+    ' It sends you to a Fournal page: type your password there to unlock your journal',
+    ' for that app. While it is connected, Fournal\'s server opens your pages in memory to',
+    ' answer it, and the app\'s company sees what it reads.',''];
+  let rows=[], err='';
+  try { const r=await sb.from('mcp_grants').select('id,kind,client_name,client_host,can_write,created_at,last_used_at,token_expires,refresh_expires').order('created_at');
+    if (r.error) err=/does not exist|schema cache/i.test(r.error.message) ? 'not-set-up' : r.error.message; else rows=(r.data||[]).filter(g=>g.token_expires || g.refresh_expires); }
+  catch(e){ err='offline'; }
+  mcpList=rows;
+  if (err==='not-set-up') L.push(' (Connecting is not switched on for this site yet.)');
+  else if (err) L.push(' Could not load your connected apps'+(err==='offline' ? ': no connection.' : ': '+err));
+  else if (!rows.length) L.push(' No apps connected yet.');
+  else {
+    L.push(' Connected apps','');
+    rows.forEach((g,i)=>L.push('  '+String(i+1).padStart(2)+'  '+(g.client_name||'App')+(g.kind==='token' ? ' (token)' : '')+'  ·  '+(g.can_write ? 'reads and adds' : 'reads only')+'  ·  since '+when(g.created_at)+', last used '+when(g.last_used_at)));
+    L.push('',' MCP REMOVE 1 disconnects app 1.');
   }
-}
-function aiKeep(){
-  if (!aiLast) return show(['Nothing to keep. Ask something first: PROMPT your question']);
-  const a=aiLast; aiLast=null; closeCmd();
-  if (a.k!==cur) { status('THAT ANSWER WAS FOR ANOTHER PAGE'); return; }
-  const p=Math.min(a.p, ta.value.length), v=ta.value; ta.setSelectionRange(p,p);
-  ins((p && v[p-1]!=='\n' ? '\n' : '')+a.text+(v[p]==='\n' ? '' : '\n'));
-  status('KEPT');
-}
-function promptArgs(){
-  const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
-  const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
-  const m=/(^|\s)\/(?:prompt|ask)\b[ \t]*([^\n]*)$/i.exec(v.slice(ls,p)); if (!m) return false;
-  ta.setSelectionRange(ls+m.index+m[1].length, p); document.execCommand('delete');
-  openCmd(); aiAsk(m[2]); return true;
+  L.push(' MCP TOKEN makes a token for apps that only take a pasted one.');
+  return show(reflow(L, W));
 }
 /* ---------- tables ----------
    A table is plain text drawn with box characters, so EXPORT, FIND and
@@ -8844,7 +8786,7 @@ ta.addEventListener('keydown', e => {
   if (e.key==='Backspace' && prevKey===' ' && !e.ctrlKey && !e.metaKey && !e.altKey && backOut()) { e.preventDefault(); return; }
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length && !plugLine() && Sty.enter()) { e.preventDefault(); return; } /* splitting styled words keeps their styles */
   if (e.key==='Enter' && !e.shiftKey && !(slashAt()||{hits:[]}).hits.length) closeMarks(); /* a style never runs on to the next line */
-  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || futureArgs() || todoArgs() || linkArgs() || promptArgs() || plugArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
+  if (e.key==='Enter' && !e.shiftKey && (timeArgs() || futureArgs() || todoArgs() || linkArgs() || plugArgs() || citeArgs() || moodArgs() || labelArgs() || tableArgs() || bulletEnter() || numberEnter())) { e.preventDefault(); }
   else if (e.key==='Tab' && !e.shiftKey && moodTab()) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
@@ -8863,7 +8805,7 @@ ta.addEventListener('keydown', e => {
 
 /* ---------- command line (Esc) ---------- */
 function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); if (findOff) findOff(); homeOff(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
-function closeCmd(){ if (aiReq) { aiReq.abort(); aiReq=null; } if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
+function closeCmd(){ if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
 $('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); else if (mode==='cfg') closeConfig(); else if (mode==='hist') closeHist(); });
@@ -9388,13 +9330,14 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  logins, the owner can see account emails in the login service. Never",
  "  your words. OFFLINE users are not counted at all.",
  "",
- "What does /prompt send, and to whom?",
-  "  Only the words you type after /prompt (or PROMPT), and only once you",
-  "  have added your own Anthropic API key with KEY. Your browser sends",
-  "  them straight to Anthropic, the company that makes Claude; nothing",
-  "  goes through Fournal. Your entries are never sent. The key is kept",
-  "  in this browser only, encrypted like your entries, and never synced.",
-  "  Anthropic bills your key. KEY OFF forgets it.",
+ "If I connect an AI app (MCP), what can it see?",
+  "  Only what you allow, and only once you type your password on the",
+  "  connect page: it can search and read your journal, scratch pages and",
+  "  to-dos, and, if you tick the box, add to-dos and new scratch pages. It",
+  "  never changes or deletes what you wrote. While it is connected,",
+  "  Fournal's server unlocks your pages in memory to answer it (never",
+  "  stored), and the AI app's company sees what it reads. MCP lists your",
+  "  connected apps; MCP REMOVE cuts one off at once.",
   "",
  "Where are my moods kept? Can anyone see them?",
  "  A mood is a dim [mood] line in that day's own text, so it is encrypted",
@@ -9570,8 +9513,8 @@ const HELP=['FOURNAL HELP','',
  '  ABOUT            Why Fournal exists, and how to get in touch',
  '  INSTALL          Install Fournal as an app; it then opens offline too',
  '  CITES            Every paper you cited with /cite; OPEN 2 opens where',
- '  KEY sk-ant-...   Add your own Anthropic API key for /prompt (KEY OFF forgets it)',
- '  PROMPT question  Ask Claude; KEEP puts the answer in your entry',
+ '  MCP              Connect an AI app (Claude, ChatGPT, Gemini, Cursor...) to read',
+ '                   your journal; lists connected apps (MCP REMOVE n)',
  '  WHATSNEW         Recent additions',
  '  HELP             This list','',
  'ENTER on an empty line, or ESC, goes back to writing.','',
@@ -9648,8 +9591,6 @@ const HELP=['FOURNAL HELP','',
  '  /stopwatch       Start, and again to stop, a stopwatch',
  '  /timeme          Time spent writing and on screen (/timeme off stops counting)',
  '  /timers          What is running (/timers off stops all)',
- '  /prompt question Ask Claude (needs KEY). Only these words are sent;',
- '                   KEEP adds the answer to your entry, ESC drops it',
  '  /help            This help',
  '  # My title       A line starting with "# " is a heading; DIR shows it',
  '  #my title        A top line of a label and words is the title, too',
@@ -10183,9 +10124,6 @@ async function runCmd(v){
   if (c==='SHARE') return Share.cmd(a);
   if (c==='SHARED') return Share.list(a);
   if (c==='CONFIG'||c==='CONFIG.SYS'||c==='SETTINGS'||c==='SETUP') return openConfig();
-  if (c==='KEY'||c==='APIKEY') return aiKeyCmd(v.trim().slice(c0.length));
-  if (c==='PROMPT'||c==='ASK'||c==='CLAUDE') return aiAsk(v.trim().slice(c0.length));
-  if (c==='KEEP') return aiKeep();
   if (c==='INSTALL'||c==='APP'){
     const done=matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     if (done) return show(['Fournal is installed on this device.','','It opens with no connection, and new versions arrive by themselves.']);
@@ -10286,6 +10224,7 @@ async function runCmd(v){
     L.push(sep('└','┴','┘'), '', ' '+rows.length+' found'+(anyS?' (S = a scratch page)':'')+'. Type OPEN and a number to open one.');
     return show(L);
   }
+  if (c==='MCP') return mcpCmd(v.trim().slice(c0.length).trim());
   if (c==='USERS'||c==='OWNER'){
     const bad=()=>show(['Bad command or file name','','Type HELP for the list of commands.']);
     if (!online || !sb) return bad();
@@ -10739,7 +10678,7 @@ const Menu=(()=>{
       {t:'Share and collaborate', doc:1, act:()=>sharePop()},
       {t:'Shared links', k:'SHARED', act:cmd('SHARED')},
       '-',
-      {t:'Ask Claude', k:'/prompt', act:ask('PROMPT ', ['Type your question and press ENTER. (KEY sk-ant-... first, once: your own Anthropic key.)'])}]},
+      {t:'Connect an AI app', k:'MCP', act:cmd('MCP')}]},
     {t:'Help', items:[
       {t:'Help', k:'F1', act:cmd('HELP')},
       {t:'Questions (FAQ)', act:cmd('FAQ')},
