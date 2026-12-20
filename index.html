@@ -1298,6 +1298,9 @@ html.tdon #brd{display:none!important}
 #tdp .tpo.on .rd{border-color:#9fc3e0;background:radial-gradient(circle,#9fc3e0 0 32%,transparent 38%)}
 #tdp .tpo.on b{color:#fff}
 #tdp .tps{color:#a9adb0;font-size:.95em}
+#tdp .tpin{font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid #55595c;border-radius:6px;padding:.35em .9ch;width:100%;box-sizing:border-box;outline:none}
+#tdp .tpin:focus{border-color:#6897bb}
+#tdp .tpbad{color:#c98a80}
 #tdp .tpbad{color:#d38b7f}
 /* points */
 .tpts{display:flex;flex-direction:column;gap:.35em;min-width:min(30ch,80vw)}
@@ -1491,7 +1494,7 @@ html:not(.modern).brdon #ctx .ms{border-top:1px solid #444;margin:.2em 0}
 html.homeon #dcb:not([hidden]){display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;margin-left:auto;margin-right:-1.4ch;padding:.16em .35em;border-radius:5px;color:#a9adb0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 html.homeon #dcb:not([hidden])+#inb:not([hidden]){margin-left:0}
 #dcb svg{width:1.4em;height:1.4em;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
-#dcb .dn{position:absolute;left:0;right:0;top:.62em;text-align:center;font-size:.6em;font-weight:600;line-height:1;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;pointer-events:none;font-variant-numeric:tabular-nums}
+#dcb svg text{fill:currentColor;stroke:none;font-size:8.6px;font-weight:700;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #dcb.open{background:#4b4f52;color:#fff}
 @media (hover:hover){#dcb:hover{background:#3e4245;color:#e2e2e2}}
 #dcb:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
@@ -1587,6 +1590,90 @@ html:not(.modern) #dcp{color:var(--fg)}
 #dcv .vf{margin-top:.5em;padding-top:.4em;border-top:1px solid #45494c;color:#7b7f82;font-size:.92em}
 @media (hover:hover){#dcv:hover .vf{color:#9fc3e0}}
 html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;background:var(--bg);color:var(--fg)}
+/* Calendar page (View > Calendar): a big month on the left, what is coming up on the right.
+   Click a day to add a to-do on it; Back (or Esc) goes home. */
+#cpg{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--cpl:#3f4245;--cpt:#7fa66f;--cpb:#6897bb;--cpo:#c98a80;--cpj:#9b84c4}
+#cpg[hidden]{display:none}
+#cpg:focus{outline:none}
+#cpg button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+#cpg svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#cpg .chd{display:flex;align-items:center;gap:.6ch 1.2ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;border-bottom:1px solid var(--cpl);flex:none}
+#cpg .cbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:#8c8f91}
+#cpg .cti{display:inline-flex;align-items:center;gap:.7ch;color:var(--num,var(--hi))}
+#cpg .cti svg{width:1.15em;height:1.15em}
+#cpg .cti b{font-size:1.18em;font-weight:600;color:#ececec;letter-spacing:.04em}
+#cpg .csp{flex:1}
+#cpg .cnav{display:inline-flex;align-items:center;gap:.4ch}
+#cpg .cnav b{min-width:15ch;text-align:center;color:#e2e2e2;font-weight:600;font-size:1.05em}
+#cpg .cnb{width:1.9em;height:1.9em;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:#a9adb0}
+#cpg .cnb.fl svg{transform:scaleX(-1)}
+#cpg .ctd{padding:.2em 1.1ch;border-radius:99px;border:1px solid #4b4f52;color:#a9adb0}
+#cpg .cadd{display:inline-flex;align-items:center;gap:.6ch;padding:.28em 1.1ch;border-radius:6px;background:#365880;color:#fff}
+@media (hover:hover){#cpg .cbk:hover,#cpg .cnb:hover,#cpg .ctd:hover{background:#3e4245;color:#e2e2e2} #cpg .cadd:hover{background:#41699a}}
+#cpg .cbody{flex:1;min-height:0;display:flex;gap:max(14px,2vw);padding:.9em max(14px,2.5vw) 1em}
+#cpg .cmain{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+#cpg .cwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:none;margin-bottom:4px}
+#cpg .cwk span{color:#7b7f82;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;padding:0 .8ch}
+#cpg .cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(5.4em,1fr);gap:4px}
+#cpg .cday{position:relative;display:flex;flex-direction:column;gap:.2em;min-width:0;min-height:0;overflow:hidden;padding:.35em .7ch .3em;border-radius:7px;background:rgba(255,255,255,.025);border:1px solid #393c3f;cursor:pointer;box-sizing:border-box;font-size:.86em}
+#cpg .cday.out{opacity:.45}
+#cpg .cday.we{background:rgba(255,255,255,.012)}
+#cpg .cday.now{border-color:#6897bb;box-shadow:inset 0 0 0 1px #6897bb}
+#cpg .cday.past .cn{color:#7b7f82}
+#cpg .cday:focus-visible{outline:1px dotted #a9adb0;outline-offset:1px}
+@media (hover:hover){#cpg .cday:hover{background:#34373a;border-color:#4f5356} #cpg .cday:hover .cplus{opacity:1}}
+#cpg .ctop{display:flex;align-items:center;gap:.6ch;flex:none}
+#cpg .cn{font-weight:600;color:#d6d8da;font-variant-numeric:tabular-nums}
+#cpg .cday.now .cn{color:#fff;background:#365880;border-radius:99px;padding:0 .6ch;margin-left:-.3ch}
+#cpg .cday.ov .cn{color:var(--cpo)}
+#cpg .cj{width:1.2em;height:3px;border-radius:2px;background:var(--cpj)}
+#cpg .cplus{margin-left:auto;color:#8c8f91;opacity:0;transition:opacity .12s;display:inline-flex}
+#cpg .cit{display:flex;align-items:center;gap:.6ch;min-width:0;width:100%;padding:.06em .4ch;margin:0 -.4ch;border-radius:4px;color:#c9cbcd;line-height:1.3}
+#cpg .cit i{flex:none;width:.5em;height:.5em;border-radius:50%;background:var(--cpt)}
+#cpg .cit.b i{border-radius:1px;background:var(--cpb)}
+#cpg .cit span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#cpg .cit em{font-style:normal;color:#8c8f91;flex:none;font-variant-numeric:tabular-nums}
+#cpg .cit.ov span{color:var(--cpo)}
+@media (hover:hover){#cpg .cit:hover{background:rgba(255,255,255,.08)}}
+#cpg .cmore{color:#8c8f91;font-size:.92em;padding:0 .4ch}
+#cpg .cside{width:min(36ch,32vw);flex:none;display:flex;flex-direction:column;min-height:0;border:1px solid #393c3f;border-radius:8px;background:rgba(255,255,255,.02)}
+#cpg .csh{display:flex;align-items:center;gap:1ch;padding:.7em 1.4ch .55em;border-bottom:1px solid #393c3f;flex:none}
+#cpg .csh b{flex:1;color:#e2e2e2;font-weight:600}
+#cpg .csh .dim{color:#7b7f82;font-size:.88em}
+#cpg .clist{flex:1;min-height:0;overflow:auto;padding:.3em .6ch .8em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#cpg .cgh{display:flex;align-items:baseline;gap:1ch;padding:.7em 1ch .25em;color:#8c8f91;font-size:.8em;letter-spacing:.06em;text-transform:uppercase}
+#cpg .cgh.ov{color:var(--cpo)}
+#cpg .cgh .dim{letter-spacing:0;text-transform:none;color:#6f7376}
+#cpg .cr{display:flex;align-items:flex-start;gap:1.1ch;width:100%;padding:.45em 1ch;border-radius:6px;box-sizing:border-box}
+@media (hover:hover){#cpg .cr:hover{background:#3a3d40}}
+#cpg .cr i{flex:none;width:.62em;height:.62em;margin-top:.42em;border-radius:50%}
+#cpg .cr.b i{border-radius:2px}
+#cpg .crt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1em}
+#cpg .crt b{font-weight:normal;color:#dcdfe1;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+#cpg .crt small{color:#8c8f91;font-size:.88em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cpg .cr .cf{flex:none;color:#d9776f;margin-top:.2em}
+#cpg .cnone{padding:1.2em 1.4ch;color:#8c8f91;line-height:1.5}
+#cpg .cleg{display:flex;flex-wrap:wrap;gap:.4em 1.8ch;padding:.55em 0 0;color:#8c8f91;font-size:.82em;flex:none}
+#cpg .cleg span{display:inline-flex;align-items:center;gap:.6ch}
+#cpg .cleg i{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--cpt)}
+#cpg .cleg i.b{border-radius:1px;background:var(--cpb)}
+#cpg .cleg i.j{width:1.1em;height:3px;border-radius:2px;background:var(--cpj)}
+@media (max-width:760px){
+  #cpg .cbody{flex-direction:column;overflow:auto;padding-top:.6em}
+  #cpg .cmain{flex:none}
+  #cpg .cgrid{grid-auto-rows:3.6em;flex:none}
+  #cpg .cday{font-size:.8em;padding:.25em .5ch}
+  #cpg .cit span,#cpg .cit em,#cpg .cmore{display:none}
+  #cpg .cit{width:auto;display:inline-flex;margin:0;padding:0}
+  #cpg .citw{display:flex;flex-wrap:wrap;gap:3px}
+  #cpg .cside{width:auto;flex:none}
+  #cpg .clist{overflow:visible}
+  #cpg .cnav b{min-width:0}
+  #cpg .cadd span,#cpg .cbk span{display:none}
+  #cpg .cti,#cpg .cleg .chint{display:none}
+  #cpg .chd{gap:.6ch}
+}
+html:not(.modern) #cpg .cday,html:not(.modern) #cpg .cside{border-radius:0;border-color:var(--fg)}
 /* SEARCH (Search module): the magnifying glass #srb left of the calendar on home; #srp drops down
    under the top bar: the search bar with where to look and when, then the results, grouped by
    where they were found. Soft blue for what is picked and for the words that matched. */
@@ -2761,7 +2848,7 @@ boot.addEventListener('click', e=>{
   ki.focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd,#srp')) return; /* typing in a board window */
+  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd,#srp,#tdp')) return; /* typing in a board window, the search or the to-do picker */
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
@@ -3177,6 +3264,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [75,'a calendar page, and to-dos from any day', ['View > Calendar opens a calendar page: the month, big, with each day\'s to-dos and','board cards, and on the right everything coming up. Click a day to add a to-do: write','it, set the time and an inbox reminder right there. Right-click a day in the calendar','at the top right of home does the same. Back in the browser goes home.'], '2026-12-20'],
  [74,'see the days you wrote on, in the calendar', ['Open the calendar at the top right of home and switch on Daily, next to Boards: every','day you wrote on gets a small lilac bar. Hover one to read its first lines, and click','them to open that day. On a phone, tap the day: what you wrote shows under it.'], '2026-12-18'],
  [73,'pick several scratch pages, and put pages where you like', ['On the home screen, Shift+click picks a run of scratch pages, one after another;','Shift+click a picked one again to drop it. Ctrl+click (Cmd on a Mac) picks or drops one','at a time, Ctrl+A picks them all, Esc lets go. Drag pages (one or all you picked) and a','line shows where they land: between two pages, or onto a folder. The order you make stays.','Right-click picked pages for Move to folder, Pin, Star, Lock or Delete for all of them.','On a phone, hold a page and pick Select, then tap more.'], '2026-12-18'],
  [72,'pin folders and pages to the top', ['Right-click a scratch folder or page (hold it on a phone) and pick Pin to top: it','stays above the rest, with a small pin on its icon. Pin a folder deep inside others','and the folders around it come up with it. Unpin on a folder unpins everything in it.'], '2026-12-17'],
@@ -3262,7 +3350,7 @@ function stampIfNeeded(){
   ins(!v.trim() ? stamp : (v.endsWith('\n\n') ? '' : v.endsWith('\n') ? '\n' : '\n\n') + stamp);
 }
 async function openEntry(k, pre){
-  try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){}
+  try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
   await flush(); await Ver.snap(); await Share.leaving(k);
   /* a new scratch page stays even while it is empty (Faraz: it must not vanish when you go to another tab) */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
@@ -10618,7 +10706,7 @@ const Menu=(()=>{
       {t:'Citation', k:'/cite', act:write(()=>ins('/cite '))}]},
     {t:'View', items:[
       {t:'All pages', k:'DIR', act:cmd('DIR')},
-      {t:'Calendar', k:'CAL', act:cmd('CAL')},
+      {t:'Calendar', act:()=>{ leave(); return CalPage.show(); }},
       {t:'Labels', k:'LABELS', act:cmd('LABELS')},
       {t:'History of this page', doc:1, k:'HISTORY', act:cmd('HISTORY')},
       {t:'Starred pages', k:'STARS', act:()=>{ leave(); if (Side.on) { Side.setView('star'); ta.focus(); } else { openCmd(); return run('STARS'); } }},
@@ -11379,7 +11467,7 @@ const Home=(()=>{
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
     on=true; const g=++gen; data=null; backHome();
-    try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){}
+    try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
     if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('STAR'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
     root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
     el.focus({preventScroll:true});
@@ -11443,6 +11531,7 @@ const Home=(()=>{
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
     if (a && a.id==='callme') return; /* typing a name */
     if (a && a.closest && a.closest('#srp')) return; /* typing in the search */
+    if (a && a.closest && a.closest('#tdp')) return; /* a to-do added from the calendar */
     if (dg) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Escape') dragEnd(false); return; }
     if (e.key==='Escape' && sel.size) { e.preventDefault(); e.stopImmediatePropagation(); selClear(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='a') { e.preventDefault(); e.stopImmediatePropagation(); return selAll(); }
@@ -11820,7 +11909,7 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   return {show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false), delPage, delFolder, duplicate};
 })();
-function homeOff(){ try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
+function homeOff(){ try { CalPage.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
    A letter has a subject, words and pictures, the moment it arrives, and whether you can
    see it while it waits (Future me, under the journal on home) or it stays sealed. On its
@@ -12693,7 +12782,7 @@ const Boards=(()=>{
     if (!ed || ed.hidden || !DEK) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
-    try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     await loadList();
     const info=byId(id); if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.show(); }
     if (B && B.id!==id) leaveBoard();
@@ -13610,7 +13699,7 @@ const Boards=(()=>{
   });
   /* keys anywhere on the board: Esc steps back, F filters, N adds a card to the first list */
   addEventListener('keydown', e=>{
-    if (Pop.on() || Ctx.on()) return; const sa=document.activeElement; if (sa && sa.closest && sa.closest('#srp')) return; /* the search takes its own keys */
+    if (Pop.on() || Ctx.on()) return; const sa=document.activeElement; if (sa && sa.closest && sa.closest('#srp,#tdp')) return; /* the search (and the to-do picker) take their own keys */
     const a=document.activeElement, typing=a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
     if (e.key==='Escape') {
       if (VW && !VW.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return viewClose(); }
@@ -14134,7 +14223,7 @@ const Todo=(()=>{
     if (!ed || ed.hidden || !DEK) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
-    try { Boards.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     on=true; root.classList.add('homeon','brdon','tdon'); el.hidden=false; place(); ta.blur();
     if (!d) { el.innerHTML='<div class="twrap"><div class="tnone">Opening…</div></div>'; }
     await load(); if (!on) return;
@@ -14373,16 +14462,20 @@ const Todo=(()=>{
     PP.hidden=false; drawPick(); placePick(); PP.focus({preventScroll:true});
   }
   /* /todo buy milk or /timecapsule dear me on a page: the same calendar at the cursor.
-     o={kind:'todo'|'cap', text, rect, at?, see?, done(v), cancel()} */
+     o={kind:'todo'|'cap', text, rect, at?, see?, done(v), cancel()}
+     ask:true (right-click a day in the calendar) puts a box for the to-do's words at the top,
+     day presets the day; done then gets v.text too. fixed:true (a day clicked in a calendar) keeps
+     that day: no month or quick days, only the day as text, the words, the time and the reminder. */
   function quickPick(o){
     if (!DEK) { toast('Unlock your journal first.', 5); return false; }
     if (P) closePick(false);
     const t0=o.at ? new Date(o.at) : null, base=t0 || new Date(), r=o.rect;
-    P={q:o, id:'', day:t0 ? dayKey(t0) : '', time:t0 ? pd(t0.getHours())+':'+pd(t0.getMinutes()) : o.kind==='cap' ? '09:00' : '', rem:false, urg:false,
-      see:o.see==null ? ls.get('capsee')!==false : !!o.see, note:'', y:base.getFullYear(), m:base.getMonth(),
+    P={q:o, id:'', text:o.text||'', day:t0 ? dayKey(t0) : o.day||'', time:t0 ? pd(t0.getHours())+':'+pd(t0.getMinutes()) : o.kind==='cap' ? '09:00' : '', rem:false, urg:false,
+      see:o.see==null ? ls.get('capsee')!==false : !!o.see, note:'', y:(o.day&&!t0?ofDay(o.day):base).getFullYear(), m:(o.day&&!t0?ofDay(o.day):base).getMonth(),
       a:{isConnected:true, contains:()=>false, getBoundingClientRect:()=>r}};
     PP.setAttribute('aria-label', o.kind==='cap' ? 'When the letter arrives' : 'Due date');
-    PP.classList.toggle('tq2', true); PP.hidden=false; drawPick(); placePick(); PP.focus({preventScroll:true});
+    PP.classList.toggle('tq2', true); PP.hidden=false; drawPick(); placePick();
+    const qi=o.ask && $('tdpq'); (qi||PP).focus({preventScroll:true});
     return true;
   }
   const capAt=p=>{ if (!p.day) return 0; const x=ofDay(p.day); const [h,mi]=(p.time||'09:00').split(':').map(Number); x.setHours(h||0, mi||0, 0, 0); return +x; };
@@ -14393,18 +14486,20 @@ const Todo=(()=>{
     const nxt=addDays(t, 7-((new Date().getDay()+6)%7)), mo=n=>{ const x=new Date(); x.setMonth(x.getMonth()+n); return dayKey(x); }, yr=dayKey(new Date(new Date().getFullYear()+1, new Date().getMonth(), new Date().getDate()));
     const Q=cap ? [[addDays(t,1),'Tomorrow'],[nxt,'Next week'],[mo(1),'In a month'],[yr,'In a year']] : [[t,'Today'],[addDays(t,1),'Tomorrow'],[nxt,'Next week'],['','No date']];
     const at=cap ? capAt(P) : 0, ra=!cap && P.day ? remAt(P) : 0;
-    const sum=cap ? (P.note ? '<span class="tpbad">'+E(P.note)+'</span>' : P.day ? 'Arrives '+E(dayName(P.day, true))+' at '+E(P.time||'09:00')+(P.see ? '' : ', sealed') : 'Pick the day it arrives.')
+    const sum=P.note && !cap ? '<span class="tpbad">'+E(P.note)+'</span>' : cap ? (P.note ? '<span class="tpbad">'+E(P.note)+'</span>' : P.day ? 'Arrives '+E(dayName(P.day, true))+' at '+E(P.time||'09:00')+(P.see ? '' : ', sealed') : 'Pick the day it arrives.')
       : P.day ? 'Due '+E(dayName(P.day, true))+(P.time ? ' at '+E(P.time) : ', all day') : 'No date: it just waits in your list.';
-    PP.innerHTML='<div class="tpx">'+(cap ? Inbox.icon() : SV.note)+'<b>'+(cap ? 'Time capsule' : 'New to-do')+'</b><span>'+E(q.text)+'</span></div>'
-      +'<div class="tpq">'+Q.map(([k,n])=>'<button class="tq'+(k===P.day?' on':'')+'" data-pq2="'+k+'">'+n+'</button>').join('')+'</div>'
+    const fx=!cap && q.fixed && P.day;
+    PP.innerHTML='<div class="tpx">'+(cap ? Inbox.icon() : SV.note)+'<b>'+(cap ? 'Time capsule' : 'New to-do')+'</b>'+(fx ? '<span>'+E(dayName(P.day, true))+'</span>' : q.ask ? '' : '<span>'+E(q.text)+'</span>')+'</div>'
+      +(q.ask ? '<input id="tdpq" class="tpin" type="text" autocomplete="off" spellcheck="true" maxlength="500" placeholder="What to do (/stack puts it in one)" aria-label="What to do" value="'+E(P.text)+'">' : '')
+      +(fx ? '' : '<div class="tpq">'+Q.map(([k,n])=>'<button class="tq'+(k===P.day?' on':'')+'" data-pq2="'+k+'">'+n+'</button>').join('')+'</div>'
       +'<div class="tpm"><button class="tbt tic" data-pm="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="tbt tic fl" data-pm="1" aria-label="Next month">'+SV.back+'</button></div>'
-      +'<div class="tpg"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>'+g+'</div>'
+      +'<div class="tpg"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>'+g+'</div>')
       +'<div class="tpt"><label for="tdpt">Time</label><input id="tdpt" type="time" value="'+E(P.time)+'"'+(P.day||cap?'':' disabled')+'>'+(cap ? '' : P.time?'<button class="tbt" data-pa="notime">all day</button>':'<span class="dim">'+(P.day?'all day':'pick a day first')+'</span>')+'</div>'
       +(cap ? '<div class="tpv" role="radiogroup" aria-label="Until it arrives">'
           +'<button class="tpo'+(P.see?' on':'')+'" data-ps="1" role="radio" aria-checked="'+P.see+'"><span class="rd"></span><span><b>Let me see it until then</b><small>It waits in Future me on home.</small></span></button>'
           +'<button class="tpo'+(!P.see?' on':'')+'" data-ps="0" role="radio" aria-checked="'+!P.see+'"><span class="rd"></span><span><b>Keep it a surprise</b><small>Sealed: only its day shows.</small></span></button></div>'
         : '<label class="tpr'+(P.day?'':' off')+'"><input type="checkbox" id="tdpr"'+(P.rem?' checked':'')+(P.day?'':' disabled')+'><span><b>'+SV.bell+'Remind me in the inbox</b><small>'+(P.rem && P.day ? 'At '+hm(ra)+(ra<Date.now()?' (passed, so at once)':'')+', labelled <span class="tlb">#t0d0</span>.' : 'At the due time (9:00 on an all-day one).')+'</small></span></label>')
-      +'<div class="tps" aria-live="polite">'+sum+'</div>'
+      +'<div class="tps" aria-live="polite">'+(fx && !P.note ? '' : sum)+'</div>'
       +'<div class="tpf"><button class="tbt" data-pa="cancel">Cancel</button><button class="tbt pri" data-pa="ok">'+(cap ? 'Send to future me' : 'Add to T0D0')+'</button></div>';
   }
   function drawPick(){
@@ -14424,6 +14519,11 @@ const Todo=(()=>{
   function placePick(){
     if (!P || PP.hidden) return;
     const r=(P.a && P.a.isConnected ? P.a : el).getBoundingClientRect(), w=PP.offsetWidth, h=PP.offsetHeight;
+    if (P.q && P.q.beside) { /* beside the calendar, level with the day; under it when there is no room */
+      const b=P.q.beside.getBoundingClientRect(); let x=b.left-8-w, y=Math.min(Math.max(8, r.top-12), innerHeight-h-8);
+      if (x<8) x=b.right+8+w<=innerWidth-8 ? b.right+8 : NaN;
+      if (!isNaN(x)) { PP.style.left=Math.round(x)+'px'; PP.style.top=Math.round(Math.max(8,y))+'px'; return; }
+    }
     let x=P.q ? r.left : r.right-w, y=r.bottom+6; x=Math.max(8, Math.min(x, innerWidth-w-8)); if (y+h>innerHeight-8) y=Math.max(8, r.top-h-6); if (y+h>innerHeight-8) y=Math.max(8, innerHeight-h-8);
     PP.style.left=Math.round(x)+'px'; PP.style.top=Math.round(y)+'px';
   }
@@ -14431,10 +14531,11 @@ const Todo=(()=>{
     if (!P) return;
     if (P.q) {
       const p=P, q=p.q, tv=$('tdpt'); if (tv && !tv.disabled) p.time=tv.value||p.time;
+      if (q.ask) { const qi=$('tdpq'); if (qi) p.text=qi.value; if (ok && !p.text.trim()) { p.note='Write what to do first.'; drawPick(); placePick(); const n=$('tdpq'); if (n) n.focus({preventScroll:true}); return; } }
       if (ok && q.kind==='cap') { const at=capAt(p); p.note=!p.day ? 'Pick the day it arrives.' : at<=Date.now()+30e3 ? 'That moment has passed. Pick one in the future.' : '';
         if (p.note) { drawPick(); placePick(); PP.focus({preventScroll:true}); return; } }
       P=null; PP.hidden=true; PP.innerHTML=''; PP.classList.remove('tq2');
-      try { if (ok) await q.done(q.kind==='cap' ? {at:capAt(p), see:p.see} : {day:p.day, time:p.day ? p.time : '', rem:!!(p.rem && p.day)}); else if (q.cancel) q.cancel(); } catch(e){ toast(String(e&&e.message||e).slice(0,80), 6); }
+      try { if (ok) await q.done(q.kind==='cap' ? {at:capAt(p), see:p.see} : {day:p.day, time:p.day ? p.time : '', rem:!!(p.rem && p.day), text:p.text.trim()}); else if (q.cancel) q.cancel(); } catch(e){ toast(String(e&&e.message||e).slice(0,80), 6); }
       return;
     }
     const p=P; P=null; PP.hidden=true; PP.innerHTML='';
@@ -14454,7 +14555,7 @@ const Todo=(()=>{
     const pa=t.closest('[data-pa]'); if (pa) { const a=pa.dataset.pa; if (a==='notime') { P.time=''; return drawPick(); } return closePick(a==='ok'); }
   });
   PP.addEventListener('change', e=>{ if (!P) return; if (e.target.id==='tdpr') { P.rem=e.target.checked; drawPick(); } if (e.target.id==='tdpt') { P.time=e.target.value||''; drawPick(); const n=$('tdpt'); if (n && document.activeElement!==n) {} } });
-  PP.addEventListener('input', e=>{ if (P && e.target.id==='tdpt') P.time=e.target.value||''; });
+  PP.addEventListener('input', e=>{ if (P && e.target.id==='tdpt') P.time=e.target.value||''; if (P && e.target.id==='tdpq') { P.text=e.target.value; if (P.note) { P.note=''; const s=PP.querySelector('.tps'); if (s) s.textContent=P.day ? 'Due '+dayName(P.day, true)+(P.time ? ' at '+P.time : ', all day') : 'No date: it just waits in your list.'; } } });
   PP.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape') { e.preventDefault(); closePick(false); } else if (e.key==='Enter' && e.target.tagName!=='BUTTON') { e.preventDefault(); if (e.target.id==='tdpt') P.time=e.target.value||''; closePick(true); } });
   addEventListener('pointerdown', e=>{ if (P && !PP.contains(e.target) && !(P.a && P.a.contains && P.a.contains(e.target))) closePick(!P.q); }, true);
   addEventListener('resize', ()=>{ if (on) place(); placePick(); });
@@ -14629,7 +14730,8 @@ const Due=(()=>{
   const addDays=(k,n)=>{ const x=ofDay(k); x.setDate(x.getDate()+n); return dayKey(x); };
   function paint(){
     const n=new Date().getDate();
-    btn.innerHTML=SV.cal+'<span class="dn">'+n+'</span>'; btn.title='What is due: T0D0 and boards'; btn.hidden=!DEK;
+    /* the day number is drawn inside the icon, centred in the box under its top bar, so it sits right for 1 to 31 */
+    btn.innerHTML=SV.cal.replace('</svg>','<text x="12" y="15.2" text-anchor="middle" dominant-baseline="central">'+n+'</text></svg>'); btn.title='What is due: T0D0 and boards'; btn.hidden=!DEK;
   }
   /* the journal days, each day's text (the open day as it is on screen) */
   function readJ(){
@@ -14698,7 +14800,7 @@ const Due=(()=>{
     const nm=x.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', ...(x.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});
     let h='<div class="dcd" role="region" aria-label="Due on '+E(nm)+'"><div class="dcdh"><b>'+E(rel ? rel+' ' : '')+(rel?'<span class="dim">'+E(nm)+'</span>':E(nm))+'</b><button class="dcx" data-x="1" aria-label="Close the day" title="Close (Esc)">'+SV.x+'</button></div><div class="dcb2">';
     const jt=daily && J.get(selDay);
-    if (jt!=null && jt!==undefined) { const g=gist(jt, 2); h+='<div class="dcs"><i class="dci jb" style="margin:0"></i>Daily</div><button class="dcr" data-jk="'+E(selDay)+'"><i class="dci jb"></i><span class="dct"><span class="dct1 j">'+(g.title?'<b>'+E(g.title)+'</b> ':'')+E(g.L.join(' '))+'</span><span class="dct2">'+g.w+' word'+(g.w===1?'':'s')+'</span></span><span class="dcgo">open ›</span></button>'; }
+    if (typeof jt==='string') { const g=gist(jt, 2); h+='<div class="dcs"><i class="dci jb" style="margin:0"></i>Daily</div><button class="dcr" data-jk="'+E(selDay)+'"><i class="dci jb"></i><span class="dct"><span class="dct1 j">'+(g.title?'<b>'+E(g.title)+'</b> ':'')+E(g.L.join(' '))+'</span><span class="dct2">'+g.w+' word'+(g.w===1?'':'s')+'</span></span><span class="dcgo">open ›</span></button>'; }
     if (!o.t.length && !o.b.length) h+='<div class="dce">Nothing due on this day.</div>';
     if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'"><i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i><span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.sn ? '/'+it.sn : 'T0D0')+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
     if (o.b.length) h+='<div class="dcs"><span class="dcm"><i class="b"></i></span>Boards</div>'+o.b.map(c=>'<button class="dcr" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'"><i class="dci sq" style="background:'+E(c.bc)+'"></i><span class="dct"><span class="dct1">'+E(c.t||'(no title)')+'</span><span class="dct2">'+E(c.bn)+(c.ln?' › '+E(c.ln):'')+(c.tm?' · '+E(c.tm):'')+(c.over?' · <span class="ov">overdue</span>':'')+'</span></span><span class="dcgo">open ›</span></button>').join('');
@@ -14713,7 +14815,7 @@ const Due=(()=>{
   async function open(){
     if (!DEK) return;
     try { Inbox.close(); } catch(e){}
-    if (!Home.on && !Boards.on && !Todo.on) await Home.show();
+    if (!Home.on && !Boards.on && !Todo.on && !CalPage.on) await Home.show();
     on=true; M=null; selDay=''; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
     P.innerHTML='<div class="dcc"><div class="dce">Opening…</div></div>'; place();
     if (!(await gather()) || !on) return;
@@ -14747,8 +14849,25 @@ const Due=(()=>{
       const b=P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true});
     }
   });
-  addEventListener('keydown', e=>{ if (on && e.key==='Escape' && !P.contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
-  document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target) && !V.contains(e.target)) close(); }, true);
+  /* right-click a day (a long press on a phone that sends one): add a to-do on that day, with its
+     time, a reminder and its words right there, in T0D0's own picker beside the day */
+  const dShort=k=>ofDay(k).toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
+  function addTodo(k){
+    const cell=P.querySelector('.dcy[data-d="'+k+'"]'), r=(cell||P).getBoundingClientRect();
+    Todo.quickPick({kind:'todo', ask:true, fixed:true, text:'', day:k, rect:r, beside:P.querySelector('.dcc')||P,
+      cancel:()=>{ const b=on && P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); },
+      done:async v=>{ await Todo.quick(v.text, v); try { CalPage.refresh(); } catch(e){} if (on && await gather() && on) { if (v.day) { const [y,m]=v.day.split('-').map(Number); M=[y, m-1]; selDay=v.day; } draw(); const b=P.querySelector('.dcy[data-d="'+(v.day||k)+'"]'); if (b) b.focus({preventScroll:true}); } }});
+  }
+  P.addEventListener('contextmenu', e=>{
+    const c=e.target.closest && e.target.closest('.dcy[data-d]'); if (!c) return;
+    e.preventDefault(); unpeek(true); const k=c.dataset.d;
+    Ctx.open([{t:'Add a to-do on '+dShort(k)+'…', act:()=>addTodo(k)},
+      {t:'Show what is due', act:()=>{ if (selDay!==k) pickDay(k); }},
+      ...(J.has(k) && daily ? [{t:'Open what I wrote', act:()=>goDay(k)}] : [])], e.clientX, e.clientY, matchMedia('(pointer:coarse)').matches ? dShort(k) : '', !e.clientX && !e.clientY);
+  });
+  const busy=()=>{ try { if (Ctx.on()) return true; } catch(e){} const pp=$('tdp'); return !!(pp && !pp.hidden); };
+  addEventListener('keydown', e=>{ if (on && e.key==='Escape' && !P.contains(document.activeElement) && !busy()) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
+  document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target) && !V.contains(e.target) && !(e.target.closest && e.target.closest('#ctx,#tdp'))) close(); }, true);
   addEventListener('resize', ()=>{ place(); unpeek(true); });
   /* ---- Daily ---- */
   async function setDaily(v){
@@ -14795,6 +14914,152 @@ const Due=(()=>{
   V.addEventListener('pointerleave', ()=>unpeek());
   V.addEventListener('click', ()=>{ if (pk) goDay(pk); });
   return {paint, open, close, get on(){ return on; }, forget(){ close(); by=new Map(); btn.hidden=true; }};
+})();
+/* ---------- Calendar page: View > Calendar ----------
+   A big month on the left (each day lists its to-dos and board cards, a lilac bar on the days you
+   wrote), and on the right what is coming up: overdue first, then day by day. Click a day to add a
+   to-do on it, in T0D0's own picker (words, time, inbox reminder); click a to-do or card to go to
+   it. Right-click a day for the same and "Open what I wrote". Back in the browser, Esc or Home
+   go home. Nothing is stored: it reads Todo.due(), Boards.dueAll() and the journal each time. */
+const CalPage=(()=>{
+  const el=document.createElement('div'); el.id='cpg'; el.tabIndex=-1; el.hidden=true; el.setAttribute('aria-label','Calendar');
+  ($('tdo')||document.body).after(el);
+  const root=document.documentElement, E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
+  const SV={
+    cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>',
+    back:'<svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
+    plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    flag:'<svg viewBox="0 0 24 24"><path d="M5.5 21V4.5"/><path d="M5.5 4.5h11l-2.4 4 2.4 4h-11"/></svg>',
+  };
+  let on=false, M=null, by=new Map(), J=new Set(), gen=0, focusK='';
+  const ofDay=k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y, m-1, d); };
+  const addDays=(k,n)=>{ const x=ofDay(k); x.setDate(x.getDate()+n); return dayKey(x); };
+  function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
+  async function gather(){
+    const g=++gen, [td, bd, ents]=await Promise.all([Todo.due().catch(()=>[]), Boards.dueAll().catch(()=>[]), allEntries().catch(()=>[])]);
+    if (g!==gen) return false;
+    const m=new Map(), at=k=>{ let o=m.get(k); if (!o) m.set(k, o={t:[], b:[]}); return o; };
+    for (const x of td) at(x.day).t.push(x);
+    for (const x of bd) at(dayKey(new Date(x.due))).b.push(x);
+    for (const o of m.values()) { o.t.sort((a,b)=>(a.time||'99').localeCompare(b.time||'99') || (b.urg-a.urg)); o.b.sort((a,b)=>a.due-b.due); }
+    const j=new Set(); for (const [k,t] of ents) if (/^\d{4}-\d\d-\d\d$/.test(k) && words(t)) j.add(k);
+    if (cur && /^\d{4}-\d\d-\d\d$/.test(cur)) { if (words(ta.value)) j.add(cur); else j.delete(cur); }
+    by=m; J=j; return true;
+  }
+  const nm=(k, o)=>ofDay(k).toLocaleDateString('en-GB', o||{weekday:'long', day:'numeric', month:'long'});
+  function head(){
+    const [y,mo]=M, first=new Date(y,mo,1);
+    return '<div class="chd"><button class="cbk" data-ca="home" title="Home (Esc)">'+SV.back+'<span>Home</span></button>'
+      +'<span class="cti">'+SV.cal+'<b>Calendar</b></span><span class="csp"></span>'
+      +'<span class="cnav"><button class="cnb" data-cm="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="cnb fl" data-cm="1" aria-label="Next month">'+SV.back+'</button></span>'
+      +'<button class="ctd" data-cm="0">Today</button>'
+      +'<button class="cadd" data-ca="add" title="Add a to-do">'+SV.plus+'<span>To-do</span></button></div>';
+  }
+  function grid(){
+    const [y,mo]=M, first=new Date(y,mo,1), start=new Date(y,mo,1-((first.getDay()+6)%7)), t=today(), last=new Date(y,mo+1,0);
+    const weeks=Math.ceil((Math.round((last-start)/864e5)+1)/7), fk=focusK || (t.startsWith(y+'-'+pad(mo+1)) ? t : dayKey(first));
+    let h='';
+    for (let i=0;i<weeks*7;i++) {
+      const dd=new Date(start); dd.setDate(start.getDate()+i); const k=dayKey(dd), o=by.get(k)||{t:[], b:[]}, n=o.t.length+o.b.length;
+      const ov=o.t.some(x=>x.over) || o.b.some(x=>x.over), wd=(dd.getDay()+6)%7;
+      const its=[...o.t.map(x=>'<button class="cit'+(x.over?' ov':'')+'" data-td="'+E(x.id)+'" title="'+E(x.t)+'"><i'+(x.sc?' style="background:'+E(x.sc)+'"':'')+'></i>'+(x.time?'<em>'+E(x.time)+'</em>':'')+'<span>'+E(x.t)+'</span></button>'),
+        ...o.b.map(c=>'<button class="cit b'+(c.over?' ov':'')+'" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'" title="'+E((c.t||'(no title)')+' · '+c.bn)+'"><i style="background:'+E(c.bc)+'"></i>'+(c.tm?'<em>'+E(c.tm)+'</em>':'')+'<span>'+E(c.t||'(no title)')+'</span></button>')];
+      const lab=nm(k)+(n ? ': '+n+' due'+(ov?', overdue':'') : '')+(J.has(k)?', you wrote on this day':'')+'. Enter adds a to-do.';
+      h+='<div class="cday'+(dd.getMonth()!==mo?' out':'')+(wd>4?' we':'')+(k===t?' now':'')+(k<t?' past':'')+(ov?' ov':'')+'" data-d="'+k+'" role="gridcell" tabindex="'+(k===fk?'0':'-1')+'" aria-label="'+E(lab)+'">'
+        +'<span class="ctop"><span class="cn">'+dd.getDate()+'</span>'+(J.has(k)?'<i class="cj" title="You wrote on this day"></i>':'')+'<span class="cplus" aria-hidden="true">'+SV.plus+'</span></span>'
+        +'<span class="citw">'+its.slice(0, 3).join('')+'</span>'+(its.length>3?'<span class="cmore">+'+(its.length-3)+' more</span>':'')+'</div>';
+    }
+    return '<div class="cmain"><div class="cwk">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<span>'+w+'</span>').join('')+'</div>'
+      +'<div class="cgrid" role="grid">'+h+'</div>'
+      +'<div class="cleg"><span><i></i>T0D0</span><span><i class="b"></i>Boards</span><span><i class="j"></i>you wrote</span><span class="chint">Click a day to add a to-do · right-click for more</span></div></div>';
+  }
+  function side(){
+    const t=today(), rows=[], over=[];
+    for (const [k,o] of by) for (const x of [...o.t.map(v=>({...v, k:'t'})), ...o.b.map(v=>({...v, k:'b'}))]) (x.over ? over : k>=t ? rows : []).push({...x, day:k});
+    const row=x=>x.k==='t'
+      ? '<button class="cr" data-td="'+E(x.id)+'"><i style="background:'+E(x.sc||'#7fa66f')+'"></i><span class="crt"><b>'+E(x.t)+'</b><small>'+E(x.sn ? '/'+x.sn : 'T0D0')+(x.time?' · '+E(x.time):'')+'</small></span>'+(x.urg?'<span class="cf" title="Urgent">'+SV.flag+'</span>':'')+'</button>'
+      : '<button class="cr b" data-bb="'+E(x.b)+'" data-bc="'+E(x.c)+'"><i style="background:'+E(x.bc)+'"></i><span class="crt"><b>'+E(x.t||'(no title)')+'</b><small>'+E(x.bn)+(x.ln?' › '+E(x.ln):'')+(x.tm?' · '+E(x.tm):'')+'</small></span></button>';
+    const tm=x=>x.k==='t' ? (x.time||'99') : x.tm||'99';
+    rows.sort((a,b)=>a.day.localeCompare(b.day) || tm(a).localeCompare(tm(b)));
+    over.sort((a,b)=>a.day.localeCompare(b.day));
+    let h='', last='', n=0;
+    if (over.length) h+='<div class="cgh ov">Overdue</div>'+over.map(x=>row(x).replace('</small>', ' · '+E(nm(x.day,{day:'numeric',month:'short'}))+'</small>')).join('');
+    for (const x of rows) {
+      if (n>=80) break; n++;
+      if (x.day!==last) { last=x.day; const rel=x.day===t ? 'Today' : x.day===addDays(t,1) ? 'Tomorrow' : ''; h+='<div class="cgh">'+(rel ? E(rel)+' <span class="dim">'+E(nm(x.day,{weekday:'short',day:'numeric',month:'short'}))+'</span>' : E(nm(x.day,{weekday:'short',day:'numeric',month:'short', ...(ofDay(x.day).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})))+'</div>'; }
+      h+=row(x);
+    }
+    if (!h) h='<div class="cnone">Nothing coming up.<br>Click a day in the calendar to add a to-do on it.</div>';
+    return '<aside class="cside" aria-label="Upcoming"><div class="csh"><b>Upcoming</b><span class="dim">'+(rows.length+over.length ? rows.length+over.length+' open' : '')+'</span></div><div class="clist">'+h+'</div></aside>';
+  }
+  function draw(){
+    if (!on) return;
+    const a=document.activeElement, fk=a && el.contains(a) && a.dataset && a.dataset.d, st=(el.querySelector('.clist')||{}).scrollTop||0;
+    el.innerHTML=head()+'<div class="cbody">'+grid()+side()+'</div>';
+    const l=el.querySelector('.clist'); if (l) l.scrollTop=st;
+    if (fk) { const b=el.querySelector('.cday[data-d="'+fk+'"]'); if (b) b.focus({preventScroll:true}); }
+  }
+  async function show(){
+    if (!ed || ed.hidden || !DEK) return;
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    try { await flush(); } catch(e){}
+    try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    /* one history step, like leaving home: the browser's Back comes home */
+    if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
+    on=true; root.classList.add('homeon','brdon','cpon'); el.hidden=false; place(); ta.blur();
+    const now=new Date(); M=[now.getFullYear(), now.getMonth()]; focusK='';
+    el.innerHTML='<div class="chd"><span class="cti">'+SV.cal+'<b>Calendar</b></span></div><div class="cnone">Opening…</div>';
+    try { Inbox.paint(); } catch(e){}
+    status('CALENDAR');
+    if (!(await gather()) || !on) return;
+    draw(); const b=el.querySelector('.cday.now')||el.querySelector('.cday[tabindex="0"]'); (b||el).focus({preventScroll:true});
+  }
+  function hide(){
+    if (!on) return; gen++; try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on && !Todo.on) Due.close(); } catch(e){}
+    on=false; el.hidden=true; el.innerHTML=''; root.classList.remove('cpon');
+    if (!Boards.on && !Todo.on) root.classList.remove('brdon'); if (!Home.on && !Boards.on && !Todo.on) root.classList.remove('homeon');
+    try { Menu.fit(true); } catch(e){}
+  }
+  async function refresh(){ if (on && await gather() && on) draw(); }
+  function month(v){ const now=new Date(); if (!v) { M=[now.getFullYear(), now.getMonth()]; focusK=today(); } else { M[1]+=v; if (M[1]<0) { M[1]=11; M[0]--; } if (M[1]>11) { M[1]=0; M[0]++; } focusK=''; } draw(); }
+  function add(k){
+    const cell=k && el.querySelector('.cday[data-d="'+k+'"]'), btn=el.querySelector('[data-ca="add"]'), r=(cell||btn||el).getBoundingClientRect();
+    Todo.quickPick({kind:'todo', ask:true, fixed:!!cell, text:'', day:k||today(), rect:r, beside:cell||null,
+      cancel:()=>{ const b=on && el.querySelector('.cday[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); },
+      done:async v=>{ await Todo.quick(v.text, v); if (v.day) { const [y,m]=v.day.split('-').map(Number); M=[y, m-1]; focusK=v.day; } await refresh(); const b=on && el.querySelector('.cday[data-d="'+(v.day||k)+'"]'); if (b) b.focus({preventScroll:true}); }});
+  }
+  async function goDay(k){ hide(); homeOff(); if (k!==cur) await openEntry(k); else ta.focus(); }
+  el.addEventListener('click', e=>{
+    const t=e.target;
+    const td=t.closest('[data-td]'); if (td) { const id=td.dataset.td; hide(); return Todo.go(id); }
+    const bb=t.closest('[data-bb]'); if (bb) { const b=bb.dataset.bb, c=bb.dataset.bc; hide(); return Boards.open(b, c); }
+    const m=t.closest('[data-cm]'); if (m) return month(+m.dataset.cm);
+    const a=t.closest('[data-ca]'); if (a) return a.dataset.ca==='home' ? Home.show() : add('');
+    const d=t.closest('.cday'); if (d) { focusK=d.dataset.d; return add(d.dataset.d); }
+  });
+  el.addEventListener('contextmenu', e=>{
+    const d=e.target.closest && e.target.closest('.cday'); if (!d) return;
+    e.preventDefault(); const k=d.dataset.d, sh=nm(k,{weekday:'short', day:'numeric', month:'short'});
+    Ctx.open([{t:'Add a to-do on '+sh+'…', act:()=>add(k)}, ...(J.has(k) ? [{t:'Open what I wrote', act:()=>goDay(k)}] : [{t:'Write on this day', act:()=>goDay(k)}])],
+      e.clientX, e.clientY, matchMedia('(pointer:coarse)').matches ? sh : '', !e.clientX && !e.clientY);
+  });
+  el.addEventListener('keydown', e=>{
+    const a=document.activeElement;
+    if (a && a.dataset && a.dataset.d && a.classList.contains('cday')) {
+      if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.stopPropagation(); return add(a.dataset.d); }
+      const n={ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[e.key];
+      if (n) { e.preventDefault(); const k=addDays(a.dataset.d, n), [y,mo]=k.split('-').map(Number); focusK=k; if (M[0]!==y || M[1]!==mo-1) { M=[y, mo-1]; draw(); } const b=el.querySelector('.cday[data-d="'+k+'"]'); if (b) { el.querySelectorAll('.cday[tabindex="0"]').forEach(x=>x.tabIndex=-1); b.tabIndex=0; b.focus({preventScroll:true}); } }
+    }
+  });
+  addEventListener('keydown', e=>{
+    if (!on || e.key!=='Escape') return;
+    try { if (Ctx.on() || Pop.on()) return; } catch(e2){} const pp=$('tdp'); if (pp && !pp.hidden) return;
+    const dp=$('dcp'); if (dp && !dp.hidden) return; try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
+    e.preventDefault(); e.stopImmediatePropagation(); Home.show();
+  }, true);
+  addEventListener('resize', ()=>{ if (on) place(); });
+  return {show, hide, refresh, get on(){ return on; }};
 })();
 /* ---------- SEARCH: one search for all of Fournal ----------
    The magnifying glass left of the calendar on home (Ctrl+Shift+F anywhere once the journal is
