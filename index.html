@@ -1298,6 +1298,9 @@ html.tdon #brd{display:none!important}
 #tdp .tpo.on .rd{border-color:#9fc3e0;background:radial-gradient(circle,#9fc3e0 0 32%,transparent 38%)}
 #tdp .tpo.on b{color:#fff}
 #tdp .tps{color:#a9adb0;font-size:.95em}
+#tdp .tpin{font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid #55595c;border-radius:6px;padding:.35em .9ch;width:100%;box-sizing:border-box;outline:none}
+#tdp .tpin:focus{border-color:#6897bb}
+#tdp .tpbad{color:#c98a80}
 #tdp .tpbad{color:#d38b7f}
 /* points */
 .tpts{display:flex;flex-direction:column;gap:.35em;min-width:min(30ch,80vw)}
@@ -1491,7 +1494,7 @@ html:not(.modern).brdon #ctx .ms{border-top:1px solid #444;margin:.2em 0}
 html.homeon #dcb:not([hidden]){display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;margin-left:auto;margin-right:-1.4ch;padding:.16em .35em;border-radius:5px;color:#a9adb0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 html.homeon #dcb:not([hidden])+#inb:not([hidden]){margin-left:0}
 #dcb svg{width:1.4em;height:1.4em;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
-#dcb .dn{position:absolute;left:0;right:0;top:.62em;text-align:center;font-size:.6em;font-weight:600;line-height:1;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;pointer-events:none;font-variant-numeric:tabular-nums}
+#dcb svg text{fill:currentColor;stroke:none;font-size:8.6px;font-weight:700;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #dcb.open{background:#4b4f52;color:#fff}
 @media (hover:hover){#dcb:hover{background:#3e4245;color:#e2e2e2}}
 #dcb:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
@@ -2761,7 +2764,7 @@ boot.addEventListener('click', e=>{
   ki.focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd,#srp')) return; /* typing in a board window */
+  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd,#srp,#tdp')) return; /* typing in a board window, the search or the to-do picker */
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
@@ -3177,6 +3180,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [75,'add a to-do from the calendar', ['Right-click a day in the calendar (top right of home, or View > Calendar) and pick','Add a to-do: write it, set the time and an inbox reminder right there, and Add puts it','in T0D0 on that day. The day number on the calendar icon now sits in the middle too.'], '2026-12-20'],
  [74,'see the days you wrote on, in the calendar', ['Open the calendar at the top right of home and switch on Daily, next to Boards: every','day you wrote on gets a small lilac bar. Hover one to read its first lines, and click','them to open that day. On a phone, tap the day: what you wrote shows under it.'], '2026-12-18'],
  [73,'pick several scratch pages, and put pages where you like', ['On the home screen, Shift+click picks a run of scratch pages, one after another;','Shift+click a picked one again to drop it. Ctrl+click (Cmd on a Mac) picks or drops one','at a time, Ctrl+A picks them all, Esc lets go. Drag pages (one or all you picked) and a','line shows where they land: between two pages, or onto a folder. The order you make stays.','Right-click picked pages for Move to folder, Pin, Star, Lock or Delete for all of them.','On a phone, hold a page and pick Select, then tap more.'], '2026-12-18'],
  [72,'pin folders and pages to the top', ['Right-click a scratch folder or page (hold it on a phone) and pick Pin to top: it','stays above the rest, with a small pin on its icon. Pin a folder deep inside others','and the folders around it come up with it. Unpin on a folder unpins everything in it.'], '2026-12-17'],
@@ -10618,7 +10622,7 @@ const Menu=(()=>{
       {t:'Citation', k:'/cite', act:write(()=>ins('/cite '))}]},
     {t:'View', items:[
       {t:'All pages', k:'DIR', act:cmd('DIR')},
-      {t:'Calendar', k:'CAL', act:cmd('CAL')},
+      {t:'Calendar', act:()=>{ leave(); return Due.open(); }},
       {t:'Labels', k:'LABELS', act:cmd('LABELS')},
       {t:'History of this page', doc:1, k:'HISTORY', act:cmd('HISTORY')},
       {t:'Starred pages', k:'STARS', act:()=>{ leave(); if (Side.on) { Side.setView('star'); ta.focus(); } else { openCmd(); return run('STARS'); } }},
@@ -11443,6 +11447,7 @@ const Home=(()=>{
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
     if (a && a.id==='callme') return; /* typing a name */
     if (a && a.closest && a.closest('#srp')) return; /* typing in the search */
+    if (a && a.closest && a.closest('#tdp')) return; /* a to-do added from the calendar */
     if (dg) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Escape') dragEnd(false); return; }
     if (e.key==='Escape' && sel.size) { e.preventDefault(); e.stopImmediatePropagation(); selClear(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='a') { e.preventDefault(); e.stopImmediatePropagation(); return selAll(); }
@@ -13610,7 +13615,7 @@ const Boards=(()=>{
   });
   /* keys anywhere on the board: Esc steps back, F filters, N adds a card to the first list */
   addEventListener('keydown', e=>{
-    if (Pop.on() || Ctx.on()) return; const sa=document.activeElement; if (sa && sa.closest && sa.closest('#srp')) return; /* the search takes its own keys */
+    if (Pop.on() || Ctx.on()) return; const sa=document.activeElement; if (sa && sa.closest && sa.closest('#srp,#tdp')) return; /* the search (and the to-do picker) take their own keys */
     const a=document.activeElement, typing=a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
     if (e.key==='Escape') {
       if (VW && !VW.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return viewClose(); }
@@ -14373,16 +14378,19 @@ const Todo=(()=>{
     PP.hidden=false; drawPick(); placePick(); PP.focus({preventScroll:true});
   }
   /* /todo buy milk or /timecapsule dear me on a page: the same calendar at the cursor.
-     o={kind:'todo'|'cap', text, rect, at?, see?, done(v), cancel()} */
+     o={kind:'todo'|'cap', text, rect, at?, see?, done(v), cancel()}
+     ask:true (right-click a day in the calendar) puts a box for the to-do's words at the top,
+     day presets the day; done then gets v.text too. */
   function quickPick(o){
     if (!DEK) { toast('Unlock your journal first.', 5); return false; }
     if (P) closePick(false);
     const t0=o.at ? new Date(o.at) : null, base=t0 || new Date(), r=o.rect;
-    P={q:o, id:'', day:t0 ? dayKey(t0) : '', time:t0 ? pd(t0.getHours())+':'+pd(t0.getMinutes()) : o.kind==='cap' ? '09:00' : '', rem:false, urg:false,
-      see:o.see==null ? ls.get('capsee')!==false : !!o.see, note:'', y:base.getFullYear(), m:base.getMonth(),
+    P={q:o, id:'', text:o.text||'', day:t0 ? dayKey(t0) : o.day||'', time:t0 ? pd(t0.getHours())+':'+pd(t0.getMinutes()) : o.kind==='cap' ? '09:00' : '', rem:false, urg:false,
+      see:o.see==null ? ls.get('capsee')!==false : !!o.see, note:'', y:(o.day&&!t0?ofDay(o.day):base).getFullYear(), m:(o.day&&!t0?ofDay(o.day):base).getMonth(),
       a:{isConnected:true, contains:()=>false, getBoundingClientRect:()=>r}};
     PP.setAttribute('aria-label', o.kind==='cap' ? 'When the letter arrives' : 'Due date');
-    PP.classList.toggle('tq2', true); PP.hidden=false; drawPick(); placePick(); PP.focus({preventScroll:true});
+    PP.classList.toggle('tq2', true); PP.hidden=false; drawPick(); placePick();
+    const qi=o.ask && $('tdpq'); (qi||PP).focus({preventScroll:true});
     return true;
   }
   const capAt=p=>{ if (!p.day) return 0; const x=ofDay(p.day); const [h,mi]=(p.time||'09:00').split(':').map(Number); x.setHours(h||0, mi||0, 0, 0); return +x; };
@@ -14393,9 +14401,10 @@ const Todo=(()=>{
     const nxt=addDays(t, 7-((new Date().getDay()+6)%7)), mo=n=>{ const x=new Date(); x.setMonth(x.getMonth()+n); return dayKey(x); }, yr=dayKey(new Date(new Date().getFullYear()+1, new Date().getMonth(), new Date().getDate()));
     const Q=cap ? [[addDays(t,1),'Tomorrow'],[nxt,'Next week'],[mo(1),'In a month'],[yr,'In a year']] : [[t,'Today'],[addDays(t,1),'Tomorrow'],[nxt,'Next week'],['','No date']];
     const at=cap ? capAt(P) : 0, ra=!cap && P.day ? remAt(P) : 0;
-    const sum=cap ? (P.note ? '<span class="tpbad">'+E(P.note)+'</span>' : P.day ? 'Arrives '+E(dayName(P.day, true))+' at '+E(P.time||'09:00')+(P.see ? '' : ', sealed') : 'Pick the day it arrives.')
+    const sum=P.note && !cap ? '<span class="tpbad">'+E(P.note)+'</span>' : cap ? (P.note ? '<span class="tpbad">'+E(P.note)+'</span>' : P.day ? 'Arrives '+E(dayName(P.day, true))+' at '+E(P.time||'09:00')+(P.see ? '' : ', sealed') : 'Pick the day it arrives.')
       : P.day ? 'Due '+E(dayName(P.day, true))+(P.time ? ' at '+E(P.time) : ', all day') : 'No date: it just waits in your list.';
-    PP.innerHTML='<div class="tpx">'+(cap ? Inbox.icon() : SV.note)+'<b>'+(cap ? 'Time capsule' : 'New to-do')+'</b><span>'+E(q.text)+'</span></div>'
+    PP.innerHTML='<div class="tpx">'+(cap ? Inbox.icon() : SV.note)+'<b>'+(cap ? 'Time capsule' : 'New to-do')+'</b>'+(q.ask ? '' : '<span>'+E(q.text)+'</span>')+'</div>'
+      +(q.ask ? '<input id="tdpq" class="tpin" type="text" autocomplete="off" spellcheck="true" maxlength="500" placeholder="What to do (/stack puts it in one)" aria-label="What to do" value="'+E(P.text)+'">' : '')
       +'<div class="tpq">'+Q.map(([k,n])=>'<button class="tq'+(k===P.day?' on':'')+'" data-pq2="'+k+'">'+n+'</button>').join('')+'</div>'
       +'<div class="tpm"><button class="tbt tic" data-pm="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="tbt tic fl" data-pm="1" aria-label="Next month">'+SV.back+'</button></div>'
       +'<div class="tpg"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>'+g+'</div>'
@@ -14424,6 +14433,11 @@ const Todo=(()=>{
   function placePick(){
     if (!P || PP.hidden) return;
     const r=(P.a && P.a.isConnected ? P.a : el).getBoundingClientRect(), w=PP.offsetWidth, h=PP.offsetHeight;
+    if (P.q && P.q.beside) { /* beside the calendar, level with the day; under it when there is no room */
+      const b=P.q.beside.getBoundingClientRect(); let x=b.left-8-w, y=Math.min(Math.max(8, r.top-12), innerHeight-h-8);
+      if (x<8) x=b.right+8+w<=innerWidth-8 ? b.right+8 : NaN;
+      if (!isNaN(x)) { PP.style.left=Math.round(x)+'px'; PP.style.top=Math.round(Math.max(8,y))+'px'; return; }
+    }
     let x=P.q ? r.left : r.right-w, y=r.bottom+6; x=Math.max(8, Math.min(x, innerWidth-w-8)); if (y+h>innerHeight-8) y=Math.max(8, r.top-h-6); if (y+h>innerHeight-8) y=Math.max(8, innerHeight-h-8);
     PP.style.left=Math.round(x)+'px'; PP.style.top=Math.round(y)+'px';
   }
@@ -14431,10 +14445,11 @@ const Todo=(()=>{
     if (!P) return;
     if (P.q) {
       const p=P, q=p.q, tv=$('tdpt'); if (tv && !tv.disabled) p.time=tv.value||p.time;
+      if (q.ask) { const qi=$('tdpq'); if (qi) p.text=qi.value; if (ok && !p.text.trim()) { p.note='Write what to do first.'; drawPick(); placePick(); const n=$('tdpq'); if (n) n.focus({preventScroll:true}); return; } }
       if (ok && q.kind==='cap') { const at=capAt(p); p.note=!p.day ? 'Pick the day it arrives.' : at<=Date.now()+30e3 ? 'That moment has passed. Pick one in the future.' : '';
         if (p.note) { drawPick(); placePick(); PP.focus({preventScroll:true}); return; } }
       P=null; PP.hidden=true; PP.innerHTML=''; PP.classList.remove('tq2');
-      try { if (ok) await q.done(q.kind==='cap' ? {at:capAt(p), see:p.see} : {day:p.day, time:p.day ? p.time : '', rem:!!(p.rem && p.day)}); else if (q.cancel) q.cancel(); } catch(e){ toast(String(e&&e.message||e).slice(0,80), 6); }
+      try { if (ok) await q.done(q.kind==='cap' ? {at:capAt(p), see:p.see} : {day:p.day, time:p.day ? p.time : '', rem:!!(p.rem && p.day), text:p.text.trim()}); else if (q.cancel) q.cancel(); } catch(e){ toast(String(e&&e.message||e).slice(0,80), 6); }
       return;
     }
     const p=P; P=null; PP.hidden=true; PP.innerHTML='';
@@ -14454,7 +14469,7 @@ const Todo=(()=>{
     const pa=t.closest('[data-pa]'); if (pa) { const a=pa.dataset.pa; if (a==='notime') { P.time=''; return drawPick(); } return closePick(a==='ok'); }
   });
   PP.addEventListener('change', e=>{ if (!P) return; if (e.target.id==='tdpr') { P.rem=e.target.checked; drawPick(); } if (e.target.id==='tdpt') { P.time=e.target.value||''; drawPick(); const n=$('tdpt'); if (n && document.activeElement!==n) {} } });
-  PP.addEventListener('input', e=>{ if (P && e.target.id==='tdpt') P.time=e.target.value||''; });
+  PP.addEventListener('input', e=>{ if (P && e.target.id==='tdpt') P.time=e.target.value||''; if (P && e.target.id==='tdpq') { P.text=e.target.value; if (P.note) { P.note=''; const s=PP.querySelector('.tps'); if (s) s.textContent=P.day ? 'Due '+dayName(P.day, true)+(P.time ? ' at '+P.time : ', all day') : 'No date: it just waits in your list.'; } } });
   PP.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape') { e.preventDefault(); closePick(false); } else if (e.key==='Enter' && e.target.tagName!=='BUTTON') { e.preventDefault(); if (e.target.id==='tdpt') P.time=e.target.value||''; closePick(true); } });
   addEventListener('pointerdown', e=>{ if (P && !PP.contains(e.target) && !(P.a && P.a.contains && P.a.contains(e.target))) closePick(!P.q); }, true);
   addEventListener('resize', ()=>{ if (on) place(); placePick(); });
@@ -14629,7 +14644,8 @@ const Due=(()=>{
   const addDays=(k,n)=>{ const x=ofDay(k); x.setDate(x.getDate()+n); return dayKey(x); };
   function paint(){
     const n=new Date().getDate();
-    btn.innerHTML=SV.cal+'<span class="dn">'+n+'</span>'; btn.title='What is due: T0D0 and boards'; btn.hidden=!DEK;
+    /* the day number is drawn inside the icon, centred in the box under its top bar, so it sits right for 1 to 31 */
+    btn.innerHTML=SV.cal.replace('</svg>','<text x="12" y="15.2" text-anchor="middle" dominant-baseline="central">'+n+'</text></svg>'); btn.title='What is due: T0D0 and boards'; btn.hidden=!DEK;
   }
   /* the journal days, each day's text (the open day as it is on screen) */
   function readJ(){
@@ -14698,7 +14714,7 @@ const Due=(()=>{
     const nm=x.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', ...(x.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});
     let h='<div class="dcd" role="region" aria-label="Due on '+E(nm)+'"><div class="dcdh"><b>'+E(rel ? rel+' ' : '')+(rel?'<span class="dim">'+E(nm)+'</span>':E(nm))+'</b><button class="dcx" data-x="1" aria-label="Close the day" title="Close (Esc)">'+SV.x+'</button></div><div class="dcb2">';
     const jt=daily && J.get(selDay);
-    if (jt!=null && jt!==undefined) { const g=gist(jt, 2); h+='<div class="dcs"><i class="dci jb" style="margin:0"></i>Daily</div><button class="dcr" data-jk="'+E(selDay)+'"><i class="dci jb"></i><span class="dct"><span class="dct1 j">'+(g.title?'<b>'+E(g.title)+'</b> ':'')+E(g.L.join(' '))+'</span><span class="dct2">'+g.w+' word'+(g.w===1?'':'s')+'</span></span><span class="dcgo">open ›</span></button>'; }
+    if (typeof jt==='string') { const g=gist(jt, 2); h+='<div class="dcs"><i class="dci jb" style="margin:0"></i>Daily</div><button class="dcr" data-jk="'+E(selDay)+'"><i class="dci jb"></i><span class="dct"><span class="dct1 j">'+(g.title?'<b>'+E(g.title)+'</b> ':'')+E(g.L.join(' '))+'</span><span class="dct2">'+g.w+' word'+(g.w===1?'':'s')+'</span></span><span class="dcgo">open ›</span></button>'; }
     if (!o.t.length && !o.b.length) h+='<div class="dce">Nothing due on this day.</div>';
     if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'"><i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i><span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.sn ? '/'+it.sn : 'T0D0')+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
     if (o.b.length) h+='<div class="dcs"><span class="dcm"><i class="b"></i></span>Boards</div>'+o.b.map(c=>'<button class="dcr" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'"><i class="dci sq" style="background:'+E(c.bc)+'"></i><span class="dct"><span class="dct1">'+E(c.t||'(no title)')+'</span><span class="dct2">'+E(c.bn)+(c.ln?' › '+E(c.ln):'')+(c.tm?' · '+E(c.tm):'')+(c.over?' · <span class="ov">overdue</span>':'')+'</span></span><span class="dcgo">open ›</span></button>').join('');
@@ -14747,8 +14763,25 @@ const Due=(()=>{
       const b=P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true});
     }
   });
-  addEventListener('keydown', e=>{ if (on && e.key==='Escape' && !P.contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
-  document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target) && !V.contains(e.target)) close(); }, true);
+  /* right-click a day (a long press on a phone that sends one): add a to-do on that day, with its
+     time, a reminder and its words right there, in T0D0's own picker beside the day */
+  const dShort=k=>ofDay(k).toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
+  function addTodo(k){
+    const cell=P.querySelector('.dcy[data-d="'+k+'"]'), r=(cell||P).getBoundingClientRect();
+    Todo.quickPick({kind:'todo', ask:true, text:'', day:k, rect:r, beside:P.querySelector('.dcc')||P,
+      cancel:()=>{ const b=on && P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); },
+      done:async v=>{ await Todo.quick(v.text, v); if (on && await gather() && on) { if (v.day) { const [y,m]=v.day.split('-').map(Number); M=[y, m-1]; selDay=v.day; } draw(); const b=P.querySelector('.dcy[data-d="'+(v.day||k)+'"]'); if (b) b.focus({preventScroll:true}); } }});
+  }
+  P.addEventListener('contextmenu', e=>{
+    const c=e.target.closest && e.target.closest('.dcy[data-d]'); if (!c) return;
+    e.preventDefault(); unpeek(true); const k=c.dataset.d;
+    Ctx.open([{t:'Add a to-do on '+dShort(k)+'…', act:()=>addTodo(k)},
+      {t:'Show what is due', act:()=>{ if (selDay!==k) pickDay(k); }},
+      ...(J.has(k) && daily ? [{t:'Open what I wrote', act:()=>goDay(k)}] : [])], e.clientX, e.clientY, matchMedia('(pointer:coarse)').matches ? dShort(k) : '', !e.clientX && !e.clientY);
+  });
+  const busy=()=>{ try { if (Ctx.on()) return true; } catch(e){} const pp=$('tdp'); return !!(pp && !pp.hidden); };
+  addEventListener('keydown', e=>{ if (on && e.key==='Escape' && !P.contains(document.activeElement) && !busy()) { e.preventDefault(); e.stopPropagation(); close(true); } }, true);
+  document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target) && !V.contains(e.target) && !(e.target.closest && e.target.closest('#ctx,#tdp'))) close(); }, true);
   addEventListener('resize', ()=>{ place(); unpeek(true); });
   /* ---- Daily ---- */
   async function setDaily(v){
