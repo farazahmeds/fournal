@@ -433,15 +433,15 @@ html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
 @media (max-width:699px),(max-aspect-ratio:4/5){html.modern #hpanel{border-top:1px solid #323232;border-left:0}}
 /* the menu bar (THEME MODERN only): Fournal File Edit Insert View Tools Help at the
    top left, like a code editor. Every item does what a typed command does.
-   --mhi is the hover colour (orange, Faraz's pick), also DIR's selected page. */
+   The open menu and the item under the pointer are white on grey. --mhi (orange) is the
+   hover colour elsewhere, and DIR's selected page. */
 #mbar,#pop{display:none}
 html.modern{--mhi:#cc7832;--mhi-ink:#1e1f22}
 html.modern .top{justify-content:space-between;align-items:center;overflow:visible;position:relative;z-index:60}
 html.modern #mbar{display:flex;align-items:center;gap:.1ch;margin-left:-.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 html.modern #mbar .mt{position:relative;padding:.08em .7ch;border-radius:4px;cursor:default}
-html.modern #mbar .mt.open,html.modern #mbar .mt.kb{background:var(--mhi);color:var(--mhi-ink)}
+html.modern #mbar .mt.open,html.modern #mbar .mt.kb{background:#4b4f52;color:#ffffff}
 html.modern #mbar.idle .mt:hover{background:#4b4f52;color:#ffffff}
-html.modern #mbar .mt.open:hover{background:var(--mhi);color:var(--mhi-ink)}
 html.modern .mn{display:none;position:absolute;left:0;top:calc(100% + 3px);min-width:24ch;padding:.3em .3em;background:var(--panel);border:1px solid #555a5e;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#bbbbbb;z-index:61;white-space:nowrap;text-align:left}
 html.modern .mt.open>.mn,html.modern .mi.open>.mn{display:block}
 html.modern .mi{position:relative;display:flex;align-items:center;gap:3ch;padding:.18em .9ch .18em 2.4ch;border-radius:4px;cursor:default}
@@ -449,9 +449,9 @@ html.modern .mi .ml{flex:1}
 html.modern .mi .mk{color:#8c8c8c;font-size:.92em}
 html.modern .mi .ma{color:#8c8c8c;margin-right:-.3ch}
 html.modern .mi .mc{position:absolute;left:.7ch;color:var(--num)}
-html.modern .mi.hot{background:var(--mhi);color:var(--mhi-ink)}
+html.modern .mi.hot{background:#4b4f52;color:#ffffff}
 html.modern .mi.dis,html.modern .mi.dis.hot{background:transparent;color:var(--dim);font-style:italic;cursor:default}
-html.modern .mi.hot .mk,html.modern .mi.hot .ma,html.modern .mi.hot .mc{color:var(--mhi-ink)}
+html.modern .mi.hot .mk,html.modern .mi.hot .ma{color:#d0d0d0}
 html.modern .mi.off{color:#6f737a}
 html.modern .mi.off.hot{background:#45494a;color:#8c8c8c}
 html.modern .ms{height:1px;background:#4b4f52;margin:.3em .6ch}
@@ -737,7 +737,7 @@ html:has(#out:not([hidden])) #xpanes,html:has(#cfg:not([hidden])) #xpanes{displa
 html.xtdrag,html.xtdrag *{cursor:grabbing!important}
 /* HOME: the screen after unlocking (Home module): three tiles side by side, each
    with its tree of pages under it.
-   Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
+   Orange (--mhi) is the hover. Over the page, never instead of it. */
 #home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
 #home[hidden]{display:none} #home:focus{outline:none}
 /* LIGHT / DARK switch: a round sun (or moon) button at the bottom right of the home
@@ -839,16 +839,11 @@ html.homeon #mbar{flex-shrink:0}
 }
 
 /* ---------- time capsule (letters to future me) and the inbox ----------
-   Home: a "Time capsule" row under the journal tree, and the Future me tree of letters on
+   Home: a "Time capsule" row in the list on the left, and the Future me tree of letters on
    their way. Top right of home, left of the greeting: the envelope (#inb) with a red count,
    its drop-down (#inp) lists messages and reads one in place. #capo = the letter window. */
-#home .hcap{margin-top:2.6em}
-#home .hcap .hcapl .pg{color:var(--num,var(--hi));font-size:1em}
-#home .hcap .hcapl .nm{color:#d4d6d8;flex:none}
-#home .hcap .hcapl .wd{margin-left:1.4ch;color:#7b7f82}
-#home .hcap .hf{margin-top:.15em}
-#home .hcap .hk .hr .wd{font-variant-numeric:tabular-nums}
-#home .hcap .hk .hr.seal .pg{color:#b59a5c}
+#home .hr[data-l] .wd{font-variant-numeric:tabular-nums}
+#home .hr[data-l].seal .pg{color:#b59a5c}
 /* BOARDS (Boards module): #brd lies where #home does (between the menu bar and the status
    line) with html.homeon kept so the page stays hidden and the inbox envelope shows.
    --bc is the board's colour: a faint wash behind the lists, and the swatch by its name.
@@ -1167,7 +1162,7 @@ html.tdon #brd{display:none!important}
 #tdo{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--tline:#3f4245;--ttext:#d6d8da;--tdim:#8c8f91;--tok:#8fbf86;--turg:#d9776f;--tamb:#d0b060}
 #tdo:focus{outline:none}
 #tdo button,#tdp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
-#tdo svg,#tdp svg,#home .hpost svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#tdo svg,#tdp svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #tdo .twrap{display:flex;flex-direction:column;flex:1;min-height:0}
 #tdo .thd{display:flex;align-items:center;gap:.6ch 1.2ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;border-bottom:1px solid var(--tline)}
 #tdo .tbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:var(--tdim)}
@@ -1190,7 +1185,7 @@ html.tdon #brd{display:none!important}
 #tdo .tsn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #tdo .tsc{color:#7b7f82;font-size:.85em;font-variant-numeric:tabular-nums}
 #tdo .tsi{flex:1;min-width:0;font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid var(--num,#6897bb);border-radius:5px;padding:.1em .6ch;outline:none}
-#tdo .tdot,#tdp .tdot,#home .hpost .tdot{display:inline-block;width:.62em;height:.62em;border-radius:50%;flex:none}
+#tdo .tdot,#tdp .tdot{display:inline-block;width:.62em;height:.62em;border-radius:50%;flex:none}
 #tdo .tmain{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#55595c transparent}
 #tdo .tcol{width:min(100%,64em);margin:0 auto;padding:1.6em max(14px,2.5vw) 4em;box-sizing:border-box}
 #tdo .tin{position:relative;margin-bottom:1.4em}
@@ -1229,11 +1224,11 @@ html.tdon #brd{display:none!important}
 #tdo .trow.flash{animation:tdflash 1.4s ease-out}
 .trow.vanish,.hpr.vanish{opacity:0;max-height:0!important;padding-top:0!important;padding-bottom:0!important;border-bottom-color:transparent!important;overflow:hidden;transition:opacity .2s,max-height .3s ease-in,padding .3s ease-in}
 @keyframes tdflash{from{background:rgba(104,151,187,.16)}to{background:transparent}}
-.tck,.hpck{position:relative;flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:1.2em;height:1.2em;border:1.5px solid #6d7174!important;border-radius:4px!important;color:transparent;transition:background .12s,border-color .12s,color .12s}
-.tck svg,.hpck svg{width:.95em!important;height:.95em!important;stroke-width:2.4!important}
-#tdo .tck,#home .hpck{color:transparent}
-#tdo .done>.tck,#home .done>.hpck{background:rgba(143,191,134,.18)!important;border-color:#8fbf86!important;color:#8fbf86}
-.urg:not(.done)>.tck,.urg:not(.done)>.hpck{border-color:#b9685f!important}
+.tck{position:relative;flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:1.2em;height:1.2em;border:1.5px solid #6d7174!important;border-radius:4px!important;color:transparent;transition:background .12s,border-color .12s,color .12s}
+.tck svg{width:.95em!important;height:.95em!important;stroke-width:2.4!important}
+#tdo .tck{color:transparent}
+#tdo .done>.tck{background:rgba(143,191,134,.18)!important;border-color:#8fbf86!important;color:#8fbf86}
+.urg:not(.done)>.tck{border-color:#b9685f!important}
 .tkp{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);color:#8fbf86;font-size:.8em;font-weight:600;pointer-events:none;animation:tdpop .8s ease-out forwards}
 @keyframes tdpop{from{opacity:1;translate:0 .2em}to{opacity:0;translate:0 -1em}}
 #tdo .ttx{flex:1;min-width:0;line-height:1.4;color:var(--ttext);word-break:break-word;cursor:default}
@@ -1258,7 +1253,7 @@ html.tdon #brd{display:none!important}
   #tdo .tbk:hover,#tdo .tbt:hover,#tdp .tbt:not(.pri):hover,#tdo .tsr:not(.ren):hover,#tdo .tib:hover,#tdo .tmo:hover,#tdo .tdu:hover,#tdo .tch button:hover,#tdp .tq:hover,#tdp .tpd:hover{background:color-mix(in srgb,var(--mhi,#888) 22%,transparent);color:#fff}
   #tdp .tbt.pri:hover{background:#4a73a3}
   #tdo .trow:hover{background:rgba(255,255,255,.025)}
-  .tck:hover,.hpck:hover{border-color:#8fbf86!important}
+  .tck:hover{border-color:#8fbf86!important}
   #tdo .tmi:hover{background:color-mix(in srgb,var(--mhi,#888) 18%,transparent)}
   #tdo .tgh.fin:hover .tgf{color:#c9cbcd}
 }
@@ -1339,24 +1334,7 @@ html.tdon #brd{display:none!important}
 .tpts .tpbars span{flex:1;height:100%;display:flex;align-items:flex-end;background:rgba(255,255,255,.04);border-radius:3px}
 .tpts .tpbars i{display:block;width:100%;background:#6f9a6a;border-radius:3px;min-height:0}
 .tpts .tpn{margin-top:.6em;color:#7b7f82;font-size:.86em}
-/* home: the T0D0 row above Boards, the post-it under the time capsule */
-#home .hpost{position:relative;margin:2em 0 1em .4ch;width:min(100%,36ch);box-sizing:border-box;padding:1.3em 1.6ch 1.1em;background:color-mix(in srgb,#d0b060 7%,#313335);border:1px solid color-mix(in srgb,#d0b060 16%,#4b4f52);border-radius:3px 3px 3px 14px;box-shadow:0 10px 22px -12px rgba(0,0,0,.7);transform:rotate(-.6deg);font-size:.9em;color:#c9cbcd}
-#home .hpost::before{content:'';position:absolute;top:-.55em;left:50%;width:5.5em;height:1.1em;transform:translateX(-50%) rotate(1.5deg);background:rgba(169,183,198,.13);border-radius:2px}
-#home .hpost::after{content:'';position:absolute;left:-1px;bottom:-1px;width:14px;height:14px;background:linear-gradient(45deg,var(--bg) 50%,color-mix(in srgb,#d0b060 14%,#3c3f41) 50%);border-radius:0 0 0 3px}
-#home .hph{display:flex;align-items:center;gap:.8ch;color:#d0b060;margin-bottom:.5em;cursor:pointer}
-#home .hph b{color:#e2e2e2;font-weight:600;letter-spacing:.04em}
-#home .hph span{margin-left:auto;color:#8c8f91;font-size:.86em}
-#home .hpg{font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:#8c8f91;margin:.8em 0 .2em}
-#home .hpe{color:#6d7174;font-size:.88em;padding:.15em 0 .1em 2.6ch}
-#home .hpr{display:flex;align-items:center;gap:1.1ch;padding:.32em 0;border-bottom:1px dashed rgba(208,176,96,.14)}
-#home .hpr:last-child{border-bottom:0}
-#home .hpt{flex:1;min-width:0;line-height:1.35;cursor:pointer;word-break:break-word}
-#home .hpm{display:inline-flex;align-items:center;gap:.4ch;flex:none;color:#9aa7b4;font-size:.82em;font-variant-numeric:tabular-nums}
-#home .hpm svg{color:#d9776f}
-#home .hpm.over{color:#d9776f}
-#home .hpck{background:none;padding:0;margin:0;cursor:pointer}
 @media (max-width:699px){
-  #home .hpost{width:100%;margin:2em 0 1em}
   #tdo .tbody{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   #tdo .tside{flex-direction:row;border-right:0;border-bottom:1px solid var(--tline);padding:.45em max(10px,2vw);overflow-x:auto;overflow-y:hidden;gap:.4ch;scrollbar-width:none}
   #tdo .tsh{display:none}
@@ -1921,7 +1899,7 @@ html.modern #ctx{display:block;position:fixed;z-index:125;font-size:.9em;font-fa
 html.modern #ctx[hidden]{display:none}
 html.modern #ctx>.mn{display:block;position:static}
 html.modern #ctx .mh{padding:.2em .9ch .4em 2.4ch;margin:0 0 .3em;border-bottom:1px solid #4b4f52;color:#8c8c8c;font-size:.88em;max-width:34ch;overflow:hidden;text-overflow:ellipsis}
-html.modern #ctx .mi.dng .ml{color:#e0877f} html.modern #ctx .mi.dng.hot .ml{color:var(--mhi-ink)} html.modern #ctx .mi.dng.dis .ml{color:var(--dim)}
+html.modern #ctx .mi.dng .ml{color:#e0877f} html.modern #ctx .mi.dng.hot .ml{color:#ff9d95} html.modern #ctx .mi.dng.dis .ml{color:var(--dim)}
 html.modern #ctx.narrow{max-height:calc(100% - 8px);overflow-y:auto;border-radius:6px}
 html.modern #ctx.narrow .mn{min-width:min(30ch,calc(100vw - 8px))}
 html.modern #ctx.narrow .mk{display:none} html.modern #ctx.narrow .mh{max-width:none}
@@ -3337,7 +3315,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [77,'a new home screen, and a Settings window', ['Home now has a list down the left: Daily, New Scratch, T0D0 and Boards under Productivity,','and Settings. The two big tiles are gone, so your journal and scratch pages start at the top.','Settings (or type CONFIG) opens a window with every setting: Themes, Fonts, Writing, Sharing,','Connectivity, Privacy and more. A change takes at once, with nothing to save.'], '2026-12-22'],
+ [77,'a new home screen, and a Settings window', ['Home now has a list down the left: Daily, New Scratch, then T0D0, Boards, Calendar and','Time capsule under Productivity, and Settings. The two big tiles are gone, so your journal and scratch pages start at the top.','Settings (or type CONFIG) opens a window with every setting: Themes, Fonts, Writing, Sharing,','Connectivity, Privacy and more. A change takes at once, with nothing to save.'], '2026-12-22'],
  [76,'connect an AI app (MCP)', ['Claude, ChatGPT, Gemini, Cursor and other AI apps can now search and read your journal,','scratch pages and to-dos, and add to-dos and scratch pages. Open Tools > Fournal MCP (or type MCP) for the address to add in','the app; it asks for your Fournal password once.','MCP lists connected apps, and MCP REMOVE takes one away. /prompt (Ask Claude) is gone.'], '2026-12-20'],
  [75,'a calendar page, and to-dos from any day', ['View > Calendar opens a calendar page: the month, big, with each day\'s to-dos and','board cards, and on the right everything coming up. Click a day to add a to-do: write','it, set the time and an inbox reminder right there. Right-click a day in the calendar','at the top right of home does the same. Back in the browser goes home.'], '2026-12-20'],
  [74,'see the days you wrote on, in the calendar', ['Open the calendar at the top right of home and switch on Daily, next to Boards: every','day you wrote on gets a small lilac bar. Hover one to read its first lines, and click','them to open that day. On a phone, tap the day: what you wrote shows under it.'], '2026-12-18'],
@@ -9548,8 +9526,9 @@ const HELP=['FOURNAL HELP','',
  'In THEME MODERN the menus at the top left (or F10) do the same as the commands.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
- '  HOME             The home screen: Daily, New Scratch, T0D0, Boards and Settings',
- '                   on the left, your journal and scratch pages beside them.',
+ '  HOME             The home screen: Daily, New Scratch, T0D0, Boards, Calendar,',
+ '                   Time capsule and Settings on the left, your journal and',
+ '                   scratch pages beside them.',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
  '  INBOX            Letters from past you and news from Fournal (the envelope',
  '                   at the top right of home; a red number = something new)',
@@ -11435,8 +11414,8 @@ async function wordCount(){
 }
 
 /* ---------- HOME: the screen after unlocking ----------
-   Down the far left, what you can do: Daily (today's page), New Scratch, then T0D0 and
-   Boards under Productivity, and Settings. To its right the journal and scratch trees,
+   Down the far left, what you can do: Daily (today's page), New Scratch, then T0D0,
+   Boards, Calendar and Time capsule under Productivity, and Settings. To its right the journal and scratch trees,
    so you choose what to do instead of landing on today.
    HOME, /home or
    Fournal > Home comes back here; CONFIG HOME=OFF opens straight onto today.
@@ -11536,6 +11515,7 @@ const Home=(()=>{
     C:'<svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg>',
     Q:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
     N:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    K:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M3.5 15.2h17M9.2 10v10.5M14.8 10v10.5"/></svg>',
     G:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
   };
   const enabled=()=>ls.get('home')!=='OFF';
@@ -11582,7 +11562,7 @@ const Home=(()=>{
   const navRow=(a, ic, t, cls)=>'<button class="hr hsn'+(cls||'')+'" data-a="'+a+'"><span class="pg">'+ic+'</span><span class="nm">'+t+'</span></button>';
   function side(){
     return '<nav class="hside" aria-label="Home"><div class="hnav">'+navRow('J', I.J, 'Daily')+navRow('X', I.N, 'New Scratch')
-      +'<div class="hgrp">Productivity</div>'+todos()+boards()+navRow('S', I.G, 'Settings', ' hset')+'</div></nav>';
+      +'<div class="hgrp">Productivity</div>'+todos()+boards()+navRow('K', I.K, 'Calendar')+capsule()+navRow('S', I.G, 'Settings', ' hset')+'</div></nav>';
   }
   const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'</div>';
   /* ---- the greeting at the top right: a different one each visit, some by the time of day ---- */
@@ -11640,13 +11620,12 @@ const Home=(()=>{
     else if (e.key==='Escape') { e.preventDefault(); callMe(false); }
   });
   const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a page to open it. [ ESC ] for commands.' : '<kbd>1</kbd> today · <kbd>2</kbd> new scratch · arrows and <kbd>Enter</kbd> move and open · <kbd>Shift</kbd> or <kbd>Ctrl</kbd>+click picks several scratch pages · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
-  /* the time capsule, some space under the journal tree */
+  /* the time capsule, its waiting letters folded under it */
   function capsule(){ try { if (Inbox.takeOpen()) { open.add('CAP'); open.delete('-CAP'); } return Inbox.homeHtml(open.has('CAP'), I.C); } catch(e){ return ''; } }
-  /* T0D0 and the boards, in the list on the left; T0D0's post-it (due today and tomorrow) is under the time capsule */
+  /* T0D0 and the boards */
   function boards(){ try { return Boards.homeHtml(open.has('BRD'), I.C); } catch(e){ return ''; } }
   function todos(){ try { return Todo.homeHtml(); } catch(e){ return ''; } }
-  function postit(){ try { return Todo.postHtml(); } catch(e){ return ''; } }
-  /* starred scratch pages, under the scratch tree the way the time capsule sits under the journal:
+  /* starred scratch pages, under the scratch tree:
      newest star first; the header folds it away */
   function starred(){
     if (!data) return '';
@@ -11655,7 +11634,7 @@ const Home=(()=>{
       +(rows.length ? rows.map(([k,t])=>leaf({k,t})).join('') : '<div class="hnone">None yet. The star at the top of a page, or right-click > Star, keeps it here.</div>')+'</div></div></div>';
   }
   function draw(){
-    el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol"><div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='J' ? capsule()+postit() : starred())+'</section>').join('')+'</div>'+foot()+'</div></div></div>';
+    el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol"><div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='X' ? starred() : '')+'</section>').join('')+'</div>'+foot()+'</div></div></div>';
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
@@ -11700,8 +11679,6 @@ const Home=(()=>{
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
   el.addEventListener('click', e=>{
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
-    const tdc=e.target.closest('[data-tdc]'); if (tdc) return Todo.tick(tdc.dataset.tdc, tdc);
-    const tdo=e.target.closest('[data-tdo]'); if (tdo) return Todo.show(tdo.dataset.tdo);
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.closest('.hf'); w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
     const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
     const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b);
@@ -11710,7 +11687,7 @@ const Home=(()=>{
        on a phone, once something is picked, a tap picks or drops a page */
     if (p && inX(p) && (e.shiftKey || e.ctrlKey || e.metaKey || (pt!=='mouse' && sel.size))) { e.preventDefault(); if (e.shiftKey) selShift(p.dataset.k); else selToggle(p.dataset.k); p.focus({preventScroll:true}); return; }
     if (p) return page(p.dataset.k);
-    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.show() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : n.dataset.a==='S' ? Settings.open() : start(n.dataset.a);
+    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.show() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : n.dataset.a==='K' ? CalPage.show() : n.dataset.a==='S' ? Settings.open() : start(n.dataset.a);
     if (!e.target.closest('button,input,a,label')) selClear(); /* a click on empty space lets go */
   });
   el.addEventListener('mousedown', e=>{ if ((e.shiftKey || e.ctrlKey || e.metaKey) && target(e)) e.preventDefault(); }); /* no text selection on Shift+click */
@@ -12117,7 +12094,7 @@ const Home=(()=>{
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
    A letter has a subject, words and pictures, the moment it arrives, and whether you can
-   see it while it waits (Future me, under the journal on home) or it stays sealed. On its
+   see it while it waits (under Time capsule, on the left of home) or it stays sealed. On its
    day it lands in the inbox: the envelope left of the greeting on home, with a red count of
    what is unread. Fournal's own news lands there too (NEWS entries from 47 on, and a hello).
    Everything is one encrypted row, zinbox, in the shorts table like zfolders (no SQL):
@@ -12515,14 +12492,14 @@ const Inbox=(()=>{
       : '<div class="lb"><div class="lseal">'+SV.seal+'<div>Sealed until <b>'+E(dateLong(l.at))+'</b>, '+E(rel(l.at))+'.</div><div class="dim">Written '+E(dateMid(l.made))+'. What it says stays a surprise until then.</div></div></div>') + foot;
     pics(W); setTimeout(()=>{ const b=W.querySelector('.bt.pri'); if (b) b.focus(); }, 0);
   }
-  /* ---- on home: "Time capsule" under the journal, then Future me ---- */
+  /* ---- on home: "Time capsule" in the list on the left, letters on their way folded under it ---- */
   let homeOpen=false;
   function homeHtml(isOpen, chev){
     const L=pending();
-    let h='<div class="hcap"><button class="hr hcapl" data-a="C"><span class="pg">'+SV.cap+'</span><span class="nm">Time capsule</span><span class="wd">write to future me</span></button>';
-    if (L.length) h+='<div class="hf'+(isOpen?' open':'')+'"><button class="hr" data-f="CAP" aria-expanded="'+isOpen+'"><span class="ch">'+chev+'</span><span class="fo">'+SV.env+'</span><span class="nm">Future me</span><span class="ct">'+L.length+'</span></button><div class="hk">'
+    const row='<button class="hr hsn" data-a="C" title="Write to future me"><span class="pg">'+SV.cap+'</span><span class="nm">Time capsule</span></button>';
+    if (!L.length) return row;
+    return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="CAP" aria-expanded="'+isOpen+'" aria-label="Show letters on their way">'+chev+'</button></div><div class="hk">'
       +L.map(l=>'<button class="hr'+(l.see?'':' seal')+'" data-l="'+E(l.id)+'" title="'+E('Arrives '+dateLong(l.at)+' at '+hm(l.at))+'"><span class="pg">'+(l.see?SV.env:SV.seal)+'</span><span class="nm'+(l.see?'':' e')+'">'+E(l.see ? titleL(l) : 'sealed letter')+'</span><span class="wd">'+E(dateShort(l.at))+'</span></button>').join('')+'</div></div>';
-    return h+'</div>';
   }
   function forget(){ close(); draft=null; thumbs.clear(); if (!O.hidden) { O.hidden=true; mode2=null; shown=null; } d=null; btn.innerHTML=''; btn.hidden=true; }
   setInterval(()=>{ try { if (DEK && unlockedNow() && !(Share.L && Share.L.guest)) { if (!d) load().then(arrive).catch(()=>{}); else arrive(); } } catch(e){} }, 60e3);
@@ -14354,7 +14331,6 @@ const Boards=(()=>{
    between each. Ticking strikes a to-do out (a quick line left to right, a pencil sound) and
    earns a karma point; untick takes it back. The calendar button at the top right shows what
    is due on each day, the dots open the menu (Points, sound, finished ones).
-   A post-it on home, under the time capsule, lists what is due today and tomorrow.
    Everything is one encrypted row, ztodo, in the shorts table like zinbox (no SQL):
    {v, made, S:[{id,n,c}], T:{id:{id,t,s,day,time,rem,urg,done,made,gone}}, kb}
    (kb = karma kept from finished to-dos that were deleted). T0D0, TODO. */
@@ -14398,7 +14374,7 @@ const Todo=(()=>{
   }
   /* change it on the newest copy, so two devices do not undo each other; quiet = no redraw now */
   async function mut(f, quiet){ await load(); f(d); const s=save(); if (!quiet) redraw(); try { Inbox.paint(); } catch(e){} return s; }
-  function redraw(){ if (on) draw(); try { if (Home.on) postRedraw(); } catch(e){} }
+  function redraw(){ if (on) draw(); try { if (Home.on) homeRedraw(); } catch(e){} }
   /* ---- dates ---- */
   const pd=n=>String(n).padStart(2,'0');
   const dk=t=>dayKey(new Date(t));
@@ -14882,21 +14858,13 @@ const Todo=(()=>{
     try { Inbox.paint(); } catch(e){}
   }
   setInterval(()=>{ try { if (DEK && d && !document.hidden) arrive(); } catch(e){} }, 30e3);
-  /* ---- on home: the T0D0 row in the list on the left, and the post-it under the time capsule ---- */
+  /* ---- on home: the T0D0 row in the list on the left ---- */
   function homeHtml(){
     if (!DEK) return '';
     const t=today(), due=items().filter(x=>!x.done && x.day && x.day<=t).length;
     return '<button class="hr hsn htd" data-a="T"><span class="pg">'+SV.note+'</span><span class="nm">T0D0</span>'+(due ? '<span class="tdh" title="Due today or overdue">'+due+' due</span>' : '')+'</button>';
   }
-  function postHtml(){
-    if (!DEK || !d) return '';
-    const t=today(), tm=addDays(t,1), all=items().filter(x=>x.day && (x.day<=t || x.day===tm) && shown(x));
-    const td=all.filter(x=>x.day<=t).sort(order), tw=all.filter(x=>x.day===tm).sort(order);
-    const r=it=>'<div class="hpr'+(it.done?' done':'')+(it.urg?' urg':'')+'" data-tid="'+E(it.id)+'"><button class="hpck" data-tdc="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button><span class="hpt" data-tdo="'+E(it.id)+'" role="button" tabindex="-1"><span class="tt">'+E(it.t)+'</span></span><span class="hpm'+(isOver(it)?' over':'')+'">'+(it.urg?SV.flag:'')+E(it.day<t ? dayName(it.day).replace(/^(\w{3})\w*day$/,'$1') : it.time||'')+'</span></div>';
-    const sec=(n,xs)=>'<div class="hpg">'+n+'</div>'+(xs.length ? xs.map(r).join('') : '<div class="hpe">nothing</div>');
-    return '<div class="hpost" aria-label="Due today and tomorrow"><div class="hph" data-a="T" role="button" tabindex="-1">'+SV.note+'<b>T0D0</b><span>due soon</span></div>'+sec('Today', td)+sec('Tomorrow', tw)+'</div>';
-  }
-  function postRedraw(){ const p=document.querySelector('#home .hpost'); if (p) p.outerHTML=postHtml(); const h=document.querySelector('#home .htd'); if (h) h.outerHTML=homeHtml(); }
+  function homeRedraw(){ const h=document.querySelector('#home .htd'); if (h) h.outerHTML=homeHtml(); }
   async function cmd(arg){
     arg=String(arg||'').trim(); if (!DEK) return;
     if (arg) return quick(arg);
@@ -14909,7 +14877,7 @@ const Todo=(()=>{
   /* for SEARCH: every to-do, finished ones too */
   async function searchAll(){ if (!DEK) return []; await load(); return items().map(x=>{ const s=stack(x.s); return {id:x.id, t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
-  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, postHtml, msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
+  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
 })();
 /* ---------- due-date calendar: the calendar button left of the envelope (home, T0D0, Boards) ----------
    Click it and a month drops down. Days with an open T0D0 to-do get a round green dot, days
