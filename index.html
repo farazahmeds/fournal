@@ -433,15 +433,15 @@ html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
 @media (max-width:699px),(max-aspect-ratio:4/5){html.modern #hpanel{border-top:1px solid #323232;border-left:0}}
 /* the menu bar (THEME MODERN only): Fournal File Edit Insert View Tools Help at the
    top left, like a code editor. Every item does what a typed command does.
-   --mhi is the hover colour (orange, Faraz's pick), also DIR's selected page. */
+   The open menu and the item under the pointer are white on grey. --mhi (orange) is the
+   hover colour elsewhere, and DIR's selected page. */
 #mbar,#pop{display:none}
 html.modern{--mhi:#cc7832;--mhi-ink:#1e1f22}
 html.modern .top{justify-content:space-between;align-items:center;overflow:visible;position:relative;z-index:60}
 html.modern #mbar{display:flex;align-items:center;gap:.1ch;margin-left:-.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 html.modern #mbar .mt{position:relative;padding:.08em .7ch;border-radius:4px;cursor:default}
-html.modern #mbar .mt.open,html.modern #mbar .mt.kb{background:var(--mhi);color:var(--mhi-ink)}
+html.modern #mbar .mt.open,html.modern #mbar .mt.kb{background:#4b4f52;color:#ffffff}
 html.modern #mbar.idle .mt:hover{background:#4b4f52;color:#ffffff}
-html.modern #mbar .mt.open:hover{background:var(--mhi);color:var(--mhi-ink)}
 html.modern .mn{display:none;position:absolute;left:0;top:calc(100% + 3px);min-width:24ch;padding:.3em .3em;background:var(--panel);border:1px solid #555a5e;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#bbbbbb;z-index:61;white-space:nowrap;text-align:left}
 html.modern .mt.open>.mn,html.modern .mi.open>.mn{display:block}
 html.modern .mi{position:relative;display:flex;align-items:center;gap:3ch;padding:.18em .9ch .18em 2.4ch;border-radius:4px;cursor:default}
@@ -449,9 +449,9 @@ html.modern .mi .ml{flex:1}
 html.modern .mi .mk{color:#8c8c8c;font-size:.92em}
 html.modern .mi .ma{color:#8c8c8c;margin-right:-.3ch}
 html.modern .mi .mc{position:absolute;left:.7ch;color:var(--num)}
-html.modern .mi.hot{background:var(--mhi);color:var(--mhi-ink)}
+html.modern .mi.hot{background:#4b4f52;color:#ffffff}
 html.modern .mi.dis,html.modern .mi.dis.hot{background:transparent;color:var(--dim);font-style:italic;cursor:default}
-html.modern .mi.hot .mk,html.modern .mi.hot .ma,html.modern .mi.hot .mc{color:var(--mhi-ink)}
+html.modern .mi.hot .mk,html.modern .mi.hot .ma{color:#d0d0d0}
 html.modern .mi.off{color:#6f737a}
 html.modern .mi.off.hot{background:#45494a;color:#8c8c8c}
 html.modern .ms{height:1px;background:#4b4f52;margin:.3em .6ch}
@@ -521,19 +521,19 @@ html.modern #popb .sc:hover{background:var(--mhi);border-color:var(--mhi);color:
 html.modern #popb .slk{flex:1 1 20ch;min-width:0;font:inherit;font-size:.85em;color:var(--num);background:#2b2b2b;border:1px solid #555a5e;border-radius:4px;padding:.25em .8ch;outline:none}
 html.modern #popw.wide{width:min(100%,62ch)}
 /* Fournal MCP window */
-html.modern #popb .mcp p{margin:0 0 .8em}
-html.modern #popb .mcp .mcp-ml{color:#8c8c8c;font-size:.92em;margin:1.1em 0 .4em}
-html.modern #popb .mcp .mcp-mu{display:flex;align-items:center;gap:1ch;padding:.45em .5ch .45em 1.2ch;background:#2b2b2b;border:1px solid #4b4f52;border-radius:6px}
-html.modern #popb .mcp .mcp-mu code{flex:1;min-width:0;font:inherit;color:#d5dde6;overflow-wrap:anywhere;user-select:all}
-html.modern #popb .mcp .mcp-mb{flex:none;padding:.2em 1.2ch;border:1px solid #55595c;border-radius:5px;color:#bbbbbb;cursor:pointer;user-select:none;white-space:nowrap}
-html.modern #popb .mcp .mcp-mb:hover{border-color:var(--num);color:#e2e2e2}
-html.modern #popb .mcp .mcp-mb.warn{border-color:#b0605a;color:#e8a49e}
-html.modern #popb .mcp ol{margin:.2em 0 0;padding-left:2.6ch;color:#a9adb0} html.modern #popb .mcp li{margin:.2em 0}
-html.modern #popb .mcp .mcp-mr{display:flex;align-items:center;gap:1ch;padding:.5em 0;border-top:1px solid #45494c}
-html.modern #popb .mcp .mcp-mr:first-child{border-top:0}
-html.modern #popb .mcp .mcp-mr .mcp-mn{flex:1;min-width:0} html.modern #popb .mcp .mcp-mr .mcp-mn div:first-child{color:#d0d0d0}
-html.modern #popb .mcp .mcp-mr .mcp-mn div+div{color:#8c8c8c;font-size:.9em}
-html.modern #popb .mcp .mcp-ma{color:var(--num);cursor:pointer} html.modern #popb .mcp .mcp-ma:hover{text-decoration:underline}
+html .mcp p{margin:0 0 .8em}
+html .mcp .mcp-ml{color:#8c8c8c;font-size:.92em;margin:1.1em 0 .4em}
+html .mcp .mcp-mu{display:flex;align-items:center;gap:1ch;padding:.45em .5ch .45em 1.2ch;background:#2b2b2b;border:1px solid #4b4f52;border-radius:6px}
+html .mcp .mcp-mu code{flex:1;min-width:0;font:inherit;color:#d5dde6;overflow-wrap:anywhere;user-select:all}
+html .mcp .mcp-mb{flex:none;padding:.2em 1.2ch;border:1px solid #55595c;border-radius:5px;color:#bbbbbb;cursor:pointer;user-select:none;white-space:nowrap}
+html .mcp .mcp-mb:hover{border-color:var(--num);color:#e2e2e2}
+html .mcp .mcp-mb.warn{border-color:#b0605a;color:#e8a49e}
+html .mcp ol{margin:.2em 0 0;padding-left:2.6ch;color:#a9adb0} html .mcp li{margin:.2em 0}
+html .mcp .mcp-mr{display:flex;align-items:center;gap:1ch;padding:.5em 0;border-top:1px solid #45494c}
+html .mcp .mcp-mr:first-child{border-top:0}
+html .mcp .mcp-mr .mcp-mn{flex:1;min-width:0} html .mcp .mcp-mr .mcp-mn div:first-child{color:#d0d0d0}
+html .mcp .mcp-mr .mcp-mn div+div{color:#8c8c8c;font-size:.9em}
+html .mcp .mcp-ma{color:var(--num);cursor:pointer} html .mcp .mcp-ma:hover{text-decoration:underline}
 html.modern #popf{display:flex;justify-content:flex-end;gap:1ch;padding:0 1.6ch 1em}
 html.modern #popf span{padding:.2em 1.6ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0}
 html.modern #popf span.def{background:#365880;border-color:#365880;color:#fff}
@@ -737,7 +737,7 @@ html:has(#out:not([hidden])) #xpanes,html:has(#cfg:not([hidden])) #xpanes{displa
 html.xtdrag,html.xtdrag *{cursor:grabbing!important}
 /* HOME: the screen after unlocking (Home module): three tiles side by side, each
    with its tree of pages under it.
-   Orange (--mhi) is the hover, like the menus. Over the page, never instead of it. */
+   Orange (--mhi) is the hover. Over the page, never instead of it. */
 #home{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;overflow:auto;background:var(--bg);color:var(--fg);font-family:var(--font);scrollbar-width:thin;scrollbar-color:#55595c transparent;-webkit-tap-highlight-color:transparent}
 #home[hidden]{display:none} #home:focus{outline:none}
 /* LIGHT / DARK switch: a round sun (or moon) button at the bottom right of the home
@@ -766,18 +766,11 @@ html.homeon #mbar{flex-shrink:0}
 @media (max-width:699px){#home .hask{width:100%} #home .hask label{flex-basis:100%} #home .hask input{flex:1;min-width:8ch;width:auto}}
 #home button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
 #home svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#home .hwrap{box-sizing:border-box;min-height:100%;padding:clamp(.8em,3vh,2.4em) max(14px,2.5vw) 1.2em;display:flex;flex-direction:column}
+#home .hwrap{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column}
 #home .hhead{display:flex;align-items:baseline;justify-content:space-between;gap:2ch;margin:0 0 1.1em;color:#8c8f91;font-size:.86em}
 #home .hhead b{font-weight:normal;color:var(--num,var(--hi))}
 #home .hfoot{margin-top:auto;padding-top:1.2em;color:#6d7174;font-size:.78em;text-align:center}
 #home kbd{font:inherit;padding:0 .5ch;border:1px solid #55595c;border-bottom-width:2px;border-radius:4px;color:#a9adb0}
-/* tiles */
-#home .htile{position:relative;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid #4b4f52;border-radius:12px;background:#313335;transition:background .14s,border-color .14s,color .14s,transform .14s,box-shadow .14s;outline:none;overflow:hidden}
-#home .htile .ti{font-size:2.1em;color:var(--num,var(--hi))}
-#home .htile .tt{font-size:1.32em;font-weight:600;color:#e2e2e2;letter-spacing:-.01em}
-#home .htile .ta{color:#a9adb0;font-size:.86em}
-#home .htile .tm{color:#7b7f82;font-size:.78em}
-#home .htile:active{transform:scale(.985)}
 /* the trees: chevrons, folder and page icons, guide lines, a count pill */
 #home .htree{font-size:.9em;line-height:1.25}
 #home .hr{display:flex;align-items:center;gap:.7ch;width:100%;box-sizing:border-box;padding:.28em .7ch;border-radius:6px;white-space:nowrap;overflow:hidden;outline:none;color:#c9cbcd}
@@ -803,43 +796,54 @@ html.homeon #mbar{flex-shrink:0}
 @media (hover:hover){#home .hr:hover{background:color-mix(in srgb,var(--mhi) 16%,transparent);color:#f0d2b8} #home .hr:hover .ch,#home .hr:hover .pg,#home .hr:hover .fo{color:var(--mhi)}}
 #home .hr:focus-visible{background:var(--mhi);color:var(--mhi-ink,#1e1f22)} #home .hr:focus-visible *{color:var(--mhi-ink,#1e1f22)!important}
 
-/* two tiles side by side, each with its tree under it */
-#home .hcols{--tw:clamp(260px,38vw,560px);display:grid;grid-template-columns:repeat(2,var(--tw));gap:0 clamp(18px,3.5vw,64px);justify-content:center;align-items:start}
-#home .hhead{width:calc(2*var(--tw) + clamp(18px,3.5vw,64px));max-width:100%;margin-left:auto;margin-right:auto;--tw:clamp(260px,38vw,560px)}
+/* what you can do down the far left (.hside), the journal and scratch trees side by side to its
+   right (.hmain). Sizes go by container, so a bigger text size folds the same way a smaller
+   window does. The list stays put while the trees scroll. */
+#home .hwrap{container-type:inline-size;container-name:home}
+#home .hgrid{flex:1;display:grid;grid-template-columns:minmax(0,17.5em) minmax(0,1fr)}
+#home .hside{border-right:1px solid #383b3d;min-width:0}
+#home .hnav{position:sticky;top:0;box-sizing:border-box;max-height:var(--hh,100vh);overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;padding:clamp(.8em,3vh,2.4em) 1.1em 1.2em calc(max(14px,2.5vw) - .7ch)}
+#home .hmain{min-width:0;box-sizing:border-box;padding:clamp(.8em,3vh,2.4em) max(14px,2.5vw) 1.2em clamp(18px,3cqw,56px);display:flex;flex-direction:column}
+#home .hsn{padding-top:.42em;padding-bottom:.42em;gap:1.1ch;color:#d4d6d8}
+#home .hsn .pg{color:var(--num,var(--hi));font-size:1.12em;display:inline-flex}
+#home .hgrp{margin:1.7em .7ch .4em;color:#7b7f82;font-size:.74em;letter-spacing:.14em;text-transform:uppercase}
+#home .hsn.hset{margin-top:1.5em} #home .hsn.hset .pg{color:#8c8f91}
+#home .hsn .tdh{color:#d0b060;font-size:.8em;margin-left:auto;flex:none}
+#home .hsr{display:flex;align-items:center;gap:.2em}
+#home .hsr .hsn{flex:1;min-width:0;width:auto}
+#home .hsx{flex:none;padding:.42em .5em;border-radius:6px;color:#7b7f82;font-size:.86em;line-height:1} #home .hsx svg{display:block;transition:transform .15s}
+#home .hf.open>.hsr .hsx svg{transform:rotate(90deg)}
+#home .hside .hk{font-size:.88em;margin-left:1.45em}
+#home .hcols{display:grid;grid-template-columns:repeat(2,minmax(0,48em));gap:0 clamp(18px,4cqw,64px);align-items:start}
 #home .hcol{min-width:0}
-#home .htile{width:100%;height:clamp(140px,min(26vh,15vw),260px);padding:1.1em 1.2em 1.15em;justify-content:flex-end;gap:.15em}
-#home .htile .ti{position:absolute;top:.55em;left:.55em}
-#home .htile .tm{margin-top:.5em}
-@media (hover:hover){#home .htile:hover{background:var(--mhi);border-color:var(--mhi);transform:translateY(-3px);box-shadow:0 10px 28px -12px color-mix(in srgb,var(--mhi) 70%,transparent)}}
-#home .htile:focus-visible,#home .htile.kb{background:var(--mhi);border-color:var(--mhi)}
-@media (hover:hover){#home .htile:hover *{color:var(--mhi-ink,#1e1f22)!important;border-color:var(--mhi-ink,#1e1f22)}}
-#home .htile:focus-visible *,#home .htile.kb *{color:var(--mhi-ink,#1e1f22)!important;border-color:var(--mhi-ink,#1e1f22)}
-#home .hlab{display:flex;justify-content:space-between;align-items:baseline;margin:1.3em .7ch .45em;color:#7b7f82;font-size:.74em;letter-spacing:.14em;text-transform:uppercase}
+#home .hlab{display:flex;justify-content:space-between;align-items:baseline;margin:.3em .7ch .45em;color:#7b7f82;font-size:.74em;letter-spacing:.14em;text-transform:uppercase}
 #home .hlab span:last-child{letter-spacing:0;text-transform:none}
+#home .hhead{margin-left:.6ch}
+@media (hover:hover){#home .hsx:hover{color:var(--mhi,var(--fg));background:color-mix(in srgb,var(--mhi,var(--fg)) 16%,transparent)}}
+#home .hsx:focus-visible{outline:1px solid var(--mhi,var(--fg));outline-offset:-1px}
 /* the trees grow with their pages; the home screen scrolls as a whole, so nothing hides inside a small box */
-@media (max-width:699px){
-  #home .hcols{--tw:auto;grid-template-columns:repeat(2,1fr);gap:0 12px}
-  #home .hcol{display:contents}
-  #home .htile{grid-row:1;height:auto;aspect-ratio:1.35;padding:.7em .8em .65em;border-radius:10px}
-  #home .htile .ti{font-size:1.5em;top:.45em;left:.45em}
-  #home .htile .tt{font-size:1.02em} #home .htile .ta{display:none} #home .htile .tm{font-size:.7em;margin-top:.1em}
-  #home .hcol:nth-child(1) .htile{grid-column:1} #home .hcol:nth-child(2) .htile{grid-column:2}
-  #home .hlab,#home .htw{grid-column:1/-1} #home .htree{max-height:none;overflow:visible}
-  #home .hhead{width:auto}
+@container home (max-width:56em){ /* a small window: scratch goes under the journal */
+  #home .hgrid{grid-template-columns:minmax(0,14.5em) minmax(0,1fr)}
+  #home .hcols{grid-template-columns:minmax(0,1fr)}
+  #home .hcol+.hcol{margin-top:2.6em}
+}
+@container home (max-width:38em){ /* a phone: the list lies across the top, two by two */
+  #home .hgrid{display:block}
+  #home .hside{border-right:0;border-bottom:1px solid #383b3d}
+  #home .hnav{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:0 .8em;padding:.7em calc(max(14px,2.5vw) - .7ch) .8em}
+  #home .hsn{padding-top:.6em;padding-bottom:.6em}
+  #home .hgrp{grid-column:1/-1;margin-top:.9em;margin-bottom:.1em}
+  #home .hside .hf{display:contents} #home .hside .hk{grid-column:1/-1;margin-top:.2em}
+  #home .hsn.hset{margin-top:.3em;grid-column:1/-1}
+  #home .hmain{padding:1.1em max(14px,2.5vw) 1.2em}
 }
 
 /* ---------- time capsule (letters to future me) and the inbox ----------
-   Home: a "Time capsule" row under the journal tree, and the Future me tree of letters on
+   Home: a "Time capsule" row in the list on the left, and the Future me tree of letters on
    their way. Top right of home, left of the greeting: the envelope (#inb) with a red count,
    its drop-down (#inp) lists messages and reads one in place. #capo = the letter window. */
-#home .hcap{margin-top:2.6em}
-#home .hcap .hcapl .pg{color:var(--num,var(--hi));font-size:1em}
-#home .hcap .hcapl .nm{color:#d4d6d8;flex:none}
-#home .hcap .hcapl .wd{margin-left:1.4ch;color:#7b7f82}
-#home .hcap .hf{margin-top:.15em}
-#home .hcap .hk .hr .wd{font-variant-numeric:tabular-nums}
-#home .hcap .hk .hr.seal .pg{color:#b59a5c}
-@media (max-width:699px){#home .hcap{grid-column:1/-1;margin-top:1.8em}}
+#home .hr[data-l] .wd{font-variant-numeric:tabular-nums}
+#home .hr[data-l].seal .pg{color:#b59a5c}
 /* BOARDS (Boards module): #brd lies where #home does (between the menu bar and the status
    line) with html.homeon kept so the page stays hidden and the inbox envelope shows.
    --bc is the board's colour: a faint wash behind the lists, and the swatch by its name.
@@ -1145,14 +1149,12 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 @media (hover:hover){#bpp .bplr:hover{background:rgba(255,255,255,.05)}}
 /* home: Boards above the time capsule */
 #home .hbrd{margin-top:2.6em}
-#home .hbrd+.hcap{margin-top:1.6em}
 #home .hbrd .hcapl .pg{color:var(--num,var(--hi));font-size:1em}
 #home .hbrd .hcapl .nm{color:#d4d6d8;flex:none}
 #home .hbrd .hcapl .wd{margin-left:1.4ch;color:#7b7f82}
 #home .hbrd .hf{margin-top:.15em}
-#home .hbrd .bsq{width:.8em;height:.8em;border-radius:3px;display:inline-block;flex:none;margin:0 .1em}
-#home .hbrd .bdue{color:#d0b060!important;margin-right:.6ch}
-@media (max-width:699px){#home .hbrd{grid-column:1/-1;margin-top:1.8em}}
+#home .bsq{width:.8em;height:.8em;border-radius:3px;display:inline-block;flex:none;margin:0 .1em}
+#home .bdue{color:#d0b060!important;margin-right:.6ch}
 #home .hstar .hcapl .pg{color:#d0b060} #home .hstar .hcapl .pg svg{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
 #home .hstar .hcapl .ct{margin-left:auto} #home .hstar .hnone{white-space:normal}
 /* T0D0 (Todo module): #tdo lies where #home does, like #brd; stacks left, the bar and the list in the middle */
@@ -1160,7 +1162,7 @@ html.tdon #brd{display:none!important}
 #tdo{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--tline:#3f4245;--ttext:#d6d8da;--tdim:#8c8f91;--tok:#8fbf86;--turg:#d9776f;--tamb:#d0b060}
 #tdo:focus{outline:none}
 #tdo button,#tdp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
-#tdo svg,#tdp svg,#home .hpost svg,#home .htd svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#tdo svg,#tdp svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #tdo .twrap{display:flex;flex-direction:column;flex:1;min-height:0}
 #tdo .thd{display:flex;align-items:center;gap:.6ch 1.2ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;border-bottom:1px solid var(--tline)}
 #tdo .tbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:var(--tdim)}
@@ -1183,7 +1185,7 @@ html.tdon #brd{display:none!important}
 #tdo .tsn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #tdo .tsc{color:#7b7f82;font-size:.85em;font-variant-numeric:tabular-nums}
 #tdo .tsi{flex:1;min-width:0;font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid var(--num,#6897bb);border-radius:5px;padding:.1em .6ch;outline:none}
-#tdo .tdot,#tdp .tdot,#home .hpost .tdot{display:inline-block;width:.62em;height:.62em;border-radius:50%;flex:none}
+#tdo .tdot,#tdp .tdot{display:inline-block;width:.62em;height:.62em;border-radius:50%;flex:none}
 #tdo .tmain{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#55595c transparent}
 #tdo .tcol{width:min(100%,64em);margin:0 auto;padding:1.6em max(14px,2.5vw) 4em;box-sizing:border-box}
 #tdo .tin{position:relative;margin-bottom:1.4em}
@@ -1222,11 +1224,11 @@ html.tdon #brd{display:none!important}
 #tdo .trow.flash{animation:tdflash 1.4s ease-out}
 .trow.vanish,.hpr.vanish{opacity:0;max-height:0!important;padding-top:0!important;padding-bottom:0!important;border-bottom-color:transparent!important;overflow:hidden;transition:opacity .2s,max-height .3s ease-in,padding .3s ease-in}
 @keyframes tdflash{from{background:rgba(104,151,187,.16)}to{background:transparent}}
-.tck,.hpck{position:relative;flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:1.2em;height:1.2em;border:1.5px solid #6d7174!important;border-radius:4px!important;color:transparent;transition:background .12s,border-color .12s,color .12s}
-.tck svg,.hpck svg{width:.95em!important;height:.95em!important;stroke-width:2.4!important}
-#tdo .tck,#home .hpck{color:transparent}
-#tdo .done>.tck,#home .done>.hpck{background:rgba(143,191,134,.18)!important;border-color:#8fbf86!important;color:#8fbf86}
-.urg:not(.done)>.tck,.urg:not(.done)>.hpck{border-color:#b9685f!important}
+.tck{position:relative;flex:none;display:inline-flex!important;align-items:center;justify-content:center;width:1.2em;height:1.2em;border:1.5px solid #6d7174!important;border-radius:4px!important;color:transparent;transition:background .12s,border-color .12s,color .12s}
+.tck svg{width:.95em!important;height:.95em!important;stroke-width:2.4!important}
+#tdo .tck{color:transparent}
+#tdo .done>.tck{background:rgba(143,191,134,.18)!important;border-color:#8fbf86!important;color:#8fbf86}
+.urg:not(.done)>.tck{border-color:#b9685f!important}
 .tkp{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);color:#8fbf86;font-size:.8em;font-weight:600;pointer-events:none;animation:tdpop .8s ease-out forwards}
 @keyframes tdpop{from{opacity:1;translate:0 .2em}to{opacity:0;translate:0 -1em}}
 #tdo .ttx{flex:1;min-width:0;line-height:1.4;color:var(--ttext);word-break:break-word;cursor:default}
@@ -1251,7 +1253,7 @@ html.tdon #brd{display:none!important}
   #tdo .tbk:hover,#tdo .tbt:hover,#tdp .tbt:not(.pri):hover,#tdo .tsr:not(.ren):hover,#tdo .tib:hover,#tdo .tmo:hover,#tdo .tdu:hover,#tdo .tch button:hover,#tdp .tq:hover,#tdp .tpd:hover{background:color-mix(in srgb,var(--mhi,#888) 22%,transparent);color:#fff}
   #tdp .tbt.pri:hover{background:#4a73a3}
   #tdo .trow:hover{background:rgba(255,255,255,.025)}
-  .tck:hover,.hpck:hover{border-color:#8fbf86!important}
+  .tck:hover{border-color:#8fbf86!important}
   #tdo .tmi:hover{background:color-mix(in srgb,var(--mhi,#888) 18%,transparent)}
   #tdo .tgh.fin:hover .tgf{color:#c9cbcd}
 }
@@ -1332,27 +1334,7 @@ html.tdon #brd{display:none!important}
 .tpts .tpbars span{flex:1;height:100%;display:flex;align-items:flex-end;background:rgba(255,255,255,.04);border-radius:3px}
 .tpts .tpbars i{display:block;width:100%;background:#6f9a6a;border-radius:3px;min-height:0}
 .tpts .tpn{margin-top:.6em;color:#7b7f82;font-size:.86em}
-/* home: the T0D0 row above Boards, the post-it under the time capsule */
-#home .htd+.hbrd{margin-top:1.6em}
-#home .htd .tdh{color:#d0b060}
-#home .hpost{position:relative;margin:2em 0 1em .4ch;width:min(100%,36ch);box-sizing:border-box;padding:1.3em 1.6ch 1.1em;background:color-mix(in srgb,#d0b060 7%,#313335);border:1px solid color-mix(in srgb,#d0b060 16%,#4b4f52);border-radius:3px 3px 3px 14px;box-shadow:0 10px 22px -12px rgba(0,0,0,.7);transform:rotate(-.6deg);font-size:.9em;color:#c9cbcd}
-#home .hpost::before{content:'';position:absolute;top:-.55em;left:50%;width:5.5em;height:1.1em;transform:translateX(-50%) rotate(1.5deg);background:rgba(169,183,198,.13);border-radius:2px}
-#home .hpost::after{content:'';position:absolute;left:-1px;bottom:-1px;width:14px;height:14px;background:linear-gradient(45deg,var(--bg) 50%,color-mix(in srgb,#d0b060 14%,#3c3f41) 50%);border-radius:0 0 0 3px}
-#home .hph{display:flex;align-items:center;gap:.8ch;color:#d0b060;margin-bottom:.5em;cursor:pointer}
-#home .hph b{color:#e2e2e2;font-weight:600;letter-spacing:.04em}
-#home .hph span{margin-left:auto;color:#8c8f91;font-size:.86em}
-#home .hpg{font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:#8c8f91;margin:.8em 0 .2em}
-#home .hpe{color:#6d7174;font-size:.88em;padding:.15em 0 .1em 2.6ch}
-#home .hpr{display:flex;align-items:center;gap:1.1ch;padding:.32em 0;border-bottom:1px dashed rgba(208,176,96,.14)}
-#home .hpr:last-child{border-bottom:0}
-#home .hpt{flex:1;min-width:0;line-height:1.35;cursor:pointer;word-break:break-word}
-#home .hpm{display:inline-flex;align-items:center;gap:.4ch;flex:none;color:#9aa7b4;font-size:.82em;font-variant-numeric:tabular-nums}
-#home .hpm svg{color:#d9776f}
-#home .hpm.over{color:#d9776f}
-#home .hpck{background:none;padding:0;margin:0;cursor:pointer}
 @media (max-width:699px){
-  #home .htd{grid-column:1/-1;margin-top:1.8em}
-  #home .hpost{grid-column:1/-1;width:100%;margin:2em 0 1em}
   #tdo .tbody{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   #tdo .tside{flex-direction:row;border-right:0;border-bottom:1px solid var(--tline);padding:.45em max(10px,2vw);overflow-x:auto;overflow-y:hidden;gap:.4ch;scrollbar-width:none}
   #tdo .tsh{display:none}
@@ -1917,7 +1899,7 @@ html.modern #ctx{display:block;position:fixed;z-index:125;font-size:.9em;font-fa
 html.modern #ctx[hidden]{display:none}
 html.modern #ctx>.mn{display:block;position:static}
 html.modern #ctx .mh{padding:.2em .9ch .4em 2.4ch;margin:0 0 .3em;border-bottom:1px solid #4b4f52;color:#8c8c8c;font-size:.88em;max-width:34ch;overflow:hidden;text-overflow:ellipsis}
-html.modern #ctx .mi.dng .ml{color:#e0877f} html.modern #ctx .mi.dng.hot .ml{color:var(--mhi-ink)} html.modern #ctx .mi.dng.dis .ml{color:var(--dim)}
+html.modern #ctx .mi.dng .ml{color:#e0877f} html.modern #ctx .mi.dng.hot .ml{color:#ff9d95} html.modern #ctx .mi.dng.dis .ml{color:var(--dim)}
 html.modern #ctx.narrow{max-height:calc(100% - 8px);overflow-y:auto;border-radius:6px}
 html.modern #ctx.narrow .mn{min-width:min(30ch,calc(100vw - 8px))}
 html.modern #ctx.narrow .mk{display:none} html.modern #ctx.narrow .mh{max-width:none}
@@ -1943,13 +1925,66 @@ html.hdrag,html.hdrag *{cursor:grabbing!important}
 html.hdrag #home .hr:not(.dropin):hover{background:transparent;color:#c9cbcd} html.hdrag #home .hr:hover *{color:inherit}
 #home .hr.landed{animation:hland .8s ease-out}
 @keyframes hland{from{background:color-mix(in srgb,var(--mhi,var(--fg)) 45%,transparent)}}
+/* SETTINGS (Settings module): a big window over whatever is open. The kinds of setting are
+   plain words down the left; the picked one opens on the right. Narrow (a phone, or very big
+   text): the words fill it first, then the picked one with a way back. Works in both themes. */
+#seto{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
+#seto[hidden]{display:none}
+html:not(.modern) #seto{--sx:var(--fg);--sd:var(--fg);--sl:var(--fg);--sa:var(--hi);--sp:transparent;--sr:0px}
+#setw{container-type:inline-size;container-name:setw;box-sizing:border-box;width:min(100%,68em);height:min(100%,46em);background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;outline:none}
+html:not(.modern) #setw{border:3px double var(--fg);border-radius:0;box-shadow:none}
+#setw .sgr{height:100%;display:grid;grid-template-columns:15em minmax(0,1fr)}
+#setw button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#setw :focus-visible{outline:2px solid var(--sa);outline-offset:2px}
+#setw .snv{overflow:auto;padding:1.7em 1.2em 1.5em 1.8em;border-right:1px solid var(--sl);box-sizing:border-box}
+#setw .snv h2{margin:0 0 1.1em;font-size:1.15em;font-weight:600;color:var(--sx)}
+#setw .snv button{display:block;width:100%;padding:.42em 0;color:var(--sd)}
+#setw .snv button.on{color:var(--sa)}
+html:not(.modern) #setw .snv button.on{background:var(--fg);color:var(--bg)}
+#setw .spn{overflow:auto;padding:1.7em 2.4em 2em;box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#setw .sph{display:flex;align-items:center;gap:1ch;margin:0 0 .5em}
+#setw .sph h3{flex:1;margin:0;font-size:1.15em;font-weight:600;color:var(--sx)}
+#setw .sbk{display:none}
+#setw .sph .sxx{color:var(--sd);padding:.1em .6ch;border-radius:4px}
+#setw .sit{display:flex;align-items:center;justify-content:space-between;gap:.7em 2.4em;padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)}
+#setw .sph+.sit{border-top:0}
+#setw .sit:not(.one){flex-wrap:wrap}
+#setw .sit.col{display:block} #setw .sit.col>.sct{margin-top:.8em}
+#setw .stx{min-width:0;flex:1 1 16em} #setw .stx small{display:block;margin-top:.2em;color:var(--sd);font-size:.86em;line-height:1.4}
+#setw .sct{flex:none;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1.8ch}
+#setw .sop{color:var(--sd);padding:.15em 0;border-bottom:2px solid transparent}
+#setw .sop.on{color:var(--sa);border-bottom-color:var(--sa)}
+#setw .ssw{width:2.7em;height:1.5em;border-radius:1em;background:#4b4f52;position:relative;transition:background .15s}
+#setw .ssw::after{content:'';position:absolute;left:.2em;top:.2em;width:1.1em;height:1.1em;border-radius:50%;background:#a9adb0;transition:transform .15s}
+#setw .ssw[aria-checked=true]{background:#365880} #setw .ssw[aria-checked=true]::after{transform:translateX(1.2em);background:#e2e2e2}
+html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:none} html:not(.modern) #setw .ssw::after{content:'[ OFF ]';position:static;width:auto;height:auto;background:none;transform:none} html:not(.modern) #setw .ssw[aria-checked=true]::after{content:'[ ON ]';background:none;color:var(--hi);transform:none}
+#setw .sbt{padding:.3em 1.5ch;border:1px solid var(--sl);border-radius:var(--sr);color:var(--sx);white-space:nowrap}
+#setw .sbt.sq{padding:.3em 1.1ch}
+#setw .svl{min-width:6ch;text-align:center;color:var(--sx)}
+#setw .sin{font:inherit;color:var(--sx);background:var(--sp);border:1px solid var(--sl);border-radius:var(--sr);padding:.35em 1ch;width:22ch;max-width:100%;box-sizing:border-box;outline:none} #setw .sin:focus{border-color:var(--sa)}
+#setw .sth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1em;align-items:start}
+#setw .sit.col>.sth{display:grid}
+#setw .sth button{color:var(--sd);text-align:center;font-size:.9em}
+#setw .sth svg{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:.55em;outline:1px solid var(--sl)}
+#setw .sth .on{color:var(--sa)} #setw .sth .on svg{outline:2px solid var(--sa);outline-offset:2px}
+#setw .ssm{margin-top:.4em;padding:1em 1.2em;background:var(--sp);border-radius:var(--sr);color:var(--fg);line-height:var(--lh);overflow:hidden}
+#setw .smc{padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)} #setw .sph+.smc{border-top:0} #setw .smc p{line-height:1.45}
+#setw .dim{color:var(--sd)}
+@media (hover:hover){#setw .snv button:not(.on):hover,#setw .sop:not(.on):hover,#setw .sth button:not(.on):hover{color:var(--mhi,var(--hi))} #setw .sbt:hover,#setw .sph .sxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}}
+@container setw (max-width:42em){
+  #setw .sgr{display:block} #setw .snv,#setw .spn{height:100%;border:0;padding:1.3em 1.4em}
+  #setw .sgr:not(.in) .spn,#setw .sgr.in .snv{display:none}
+  #setw .snv button{padding:.7em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent);color:var(--sx)}
+  #setw .snv button.on{color:var(--sx)}
+  #setw .sbk{display:block;color:var(--sa);padding:.2em 1ch .2em 0}
+  #setw .sit:not(.one){display:block} #setw .sit:not(.one)>.sct{margin-top:.7em}
+  #setw .sth{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#setw .snv .sxn{display:none}
+@container setw (max-width:42em){#setw .snh{display:flex;align-items:baseline;justify-content:space-between} #setw .snv .sxn{display:block;width:auto;border:0;padding:.1em .6ch;color:var(--sd)}}
 /* THEME DOS: the same screens, in text-mode clothes */
-html:not(.modern) #home .htile{border-radius:0;background:transparent;border:2px double var(--fg)}
-html:not(.modern) #home .htile *{color:var(--fg)!important}
-html:not(.modern) #home .htile:hover,html:not(.modern) #home .htile:focus-visible{background:var(--fg)!important;transform:none;box-shadow:none}
-html:not(.modern) #home .htile:hover *,html:not(.modern) #home .htile:focus-visible *{color:var(--bg)!important}
-html:not(.modern) #home .hr{border-radius:0}
-#home .htile .tx{display:flex;flex-direction:column;gap:.12em;min-width:0}
+html:not(.modern) #home .hr,html:not(.modern) #home .hsx{border-radius:0}
+html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern) #home .hr:focus-visible *{color:var(--bg)!important}
 /* /print: only the open page goes to paper (filled in by printFill) */
 #printv{display:none}
 /* the fonts PDFs and printing share (fonts/pdf), loaded only when a page is printed */
@@ -2019,6 +2054,7 @@ html:not(.modern) #home .hr{border-radius:0}
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
+<div id="seto" hidden><div id="setw" role="dialog" aria-modal="true" aria-label="Settings" tabindex="-1"></div></div>
 <div id="capo" hidden><div id="capw" role="dialog" aria-modal="true" aria-label="Time capsule" tabindex="-1"></div></div>
 <div id="bdo" hidden><div id="bdw" role="dialog" aria-modal="true" aria-label="Board" tabindex="-1"></div></div>
 <div id="pop" aria-hidden="true"><div id="popw" role="dialog" tabindex="-1"><div id="poph"><span id="popt"></span><span id="popx" role="button" aria-label="Close">✕</span></div><div id="popb"></div><div id="popf"></div></div></div>
@@ -3279,6 +3315,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [77,'a new home screen, and a Settings window', ['Home now has a list down the left: Daily, New Scratch, then T0D0, Boards, Calendar and','Time capsule under Productivity, and Settings. The two big tiles are gone, so your journal and scratch pages start at the top.','Settings (or type CONFIG) opens a window with every setting: Themes, Fonts, Writing, Sharing,','Connectivity, Privacy and more. A change takes at once, with nothing to save.'], '2026-12-22'],
  [76,'connect an AI app (MCP)', ['Claude, ChatGPT, Gemini, Cursor and other AI apps can now search and read your journal,','scratch pages and to-dos, and add to-dos and scratch pages. Open Tools > Fournal MCP (or type MCP) for the address to add in','the app; it asks for your Fournal password once.','MCP lists connected apps, and MCP REMOVE takes one away. /prompt (Ask Claude) is gone.'], '2026-12-20'],
  [75,'a calendar page, and to-dos from any day', ['View > Calendar opens a calendar page: the month, big, with each day\'s to-dos and','board cards, and on the right everything coming up. Click a day to add a to-do: write','it, set the time and an inbox reminder right there. Right-click a day in the calendar','at the top right of home does the same. Back in the browser goes home.'], '2026-12-20'],
  [74,'see the days you wrote on, in the calendar', ['Open the calendar at the top right of home and switch on Daily, next to Boards: every','day you wrote on gets a small lilac bar. Hover one to read its first lines, and click','them to open that day. On a phone, tap the day: what you wrote shows under it.'], '2026-12-18'],
@@ -6164,7 +6201,7 @@ const SLASH={
   delete:{help:'delete this page (asks first; UNDELETE brings it back)', run:()=>{ openCmd(); return delCmd(''); }},
   lockdoc:{help:'lock this page: nothing added, changed or deleted', run:()=>lockToggle(cur, true)},
   unlockdoc:{help:'unlock this page', run:()=>lockToggle(cur, false)},
-  config:{help:'all your settings on one page', run:()=>openConfig()},
+  config:{help:'all your settings', run:()=>openConfig()},
   title:{help:'give this day a title', run:()=>setTitle()},
   end:{help:'finish the scratch page and go back', run:()=>endPage()},
   scratch:{help:'a new blank scratch page (no date)', run:()=>Scratch.start()},
@@ -7885,11 +7922,16 @@ async function mcpCmd(a){
    and a token for apps that only take a pasted one */
 async function mcpPop(){
   if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+  Pop.open('Fournal MCP', mcpBody(), localMode || !sb ? [{t:'Close', def:true}] : [{t:'Help page', act:()=>window.open('/connect/','_blank','noopener')}, {t:'Close', def:true}]);
+  $('popw').classList.add('wide');
+}
+/* what the window shows; Settings > Connectivity shows it too */
+function mcpBody(){
   const url=location.origin+'/mcp', b=hEl('div','mcp'), when=t=>t ? new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : 'never';
   b.append(hEl('p',null,'Let AI apps like Claude, ChatGPT, Gemini and Cursor search and read your journal, scratch pages and to-dos, and add to-dos and new scratch pages.'));
   if (localMode || !sb) {
     b.append(hEl('p','dim','This journal is OFFLINE: it lives only on this device, so an AI app cannot reach it. Sign in with an online account to connect one.'));
-    Pop.open('Fournal MCP', b, [{t:'Close', def:true}]); $('popw').classList.add('wide'); return;
+    return b;
   }
   b.append(hEl('div','mcp-ml','Server address'));
   const u=hEl('div','mcp-mu'), code=hEl('code',null,url), cp=hEl('span','mcp-mb','Copy'); cp.setAttribute('role','button');
@@ -7903,8 +7945,6 @@ async function mcpPop(){
   const tk=hEl('span','mcp-ma','Make a token'); tk.setAttribute('role','button'); tk.onclick=()=>window.open('/connect/?token','_blank','noopener');
   more.append(hEl('span','dim','App only takes a pasted token? '), tk); b.append(more);
   b.append(hEl('p','dim','While an app is connected, Fournal\'s server opens your pages in memory to answer it, and the app\'s company sees what it reads.'));
-  Pop.open('Fournal MCP', b, [{t:'Help page', act:()=>window.open('/connect/','_blank','noopener')}, {t:'Close', def:true}]);
-  $('popw').classList.add('wide');
   async function fill(){
     let rows=null, err='';
     try { const r=await sb.from('mcp_grants').select('id,kind,client_name,can_write,created_at,last_used_at,token_expires,refresh_expires').order('created_at');
@@ -7929,7 +7969,8 @@ async function mcpPop(){
       r.append(n, x); list.append(r);
     }
   }
-  fill();
+  setTimeout(fill); /* once it is in the window */
+  return b;
 }
 /* ---------- tables ----------
    A table is plain text drawn with box characters, so EXPORT, FIND and
@@ -9485,11 +9526,13 @@ const HELP=['FOURNAL HELP','',
  'In THEME MODERN the menus at the top left (or F10) do the same as the commands.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
- '  HOME             The home screen: Today and Scratch tiles and your pages.',
+ '  HOME             The home screen: Daily, New Scratch, T0D0, Boards, Calendar,',
+ '                   Time capsule and Settings on the left, your journal and',
+ '                   scratch pages beside them.',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
  '  INBOX            Letters from past you and news from Fournal (the envelope',
  '                   at the top right of home; a red number = something new)',
- '  T0D0             Your to-do list (also on home, above Boards): type a to-do,',
+ '  T0D0             Your to-do list (also on home, on the left): type a to-do,',
  '                   / picks a stack (Home, Work, your own), the calendar a day,',
  '                   a time and a reminder in the inbox (#t0d0), the flag = urgent.',
  '                   Tick it off for a karma point. TODO buy milk /home adds one.',
@@ -9522,7 +9565,8 @@ const HELP=['FOURNAL HELP','',
  '                   links turn read only (or the L box at the top). UNLOCKDOC undoes',
  '  UNDELETE         Deleted pages, kept 30 days; UNDELETE 1 brings one back',
  '  YESTERDAY        Open yesterday\'s entry',
- '  CONFIG           All your settings on one page: change a value, ESC saves',
+ '  CONFIG           All your settings in one window (SETTINGS works too). In THEME',
+ '                   DOS, one text page: change a value, ESC saves',
  '  HISTORY          Earlier versions of this page, in a panel on the right.',
  '                   Pick one to see what it added and removed; L labels it,',
  '                   R restores it (the text now is kept first), ESC closes',
@@ -9616,7 +9660,7 @@ const HELP=['FOURNAL HELP','',
  '  /lock            Save and lock now (same as LOCK)',
  '  /delete          Delete this page, after Y/N (UNDELETE brings it back)',
  '  /lockdoc         Lock this page: nothing added, changed or deleted (/unlockdoc)',
- '  /config          Your settings page (same as CONFIG)',
+ '  /config          Your settings (same as CONFIG)',
  '  /history         Earlier versions of this page (same as HISTORY)',
  '  /title           Give this day a title (shown in DIR)',
  '  /export pdf      Download this page as a PDF, ready to print. /export txt',
@@ -9665,6 +9709,7 @@ const HELP=['FOURNAL HELP','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
 async function lock(msg){
+  Settings.close(true);
   if (findOff) findOff(); homeOff();
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
@@ -10110,7 +10155,9 @@ function cfgPaint(){
   frag.append('\n'); cmir.replaceChildren(frag); cmir.scrollTop=cta.scrollTop;
 }
 function cfgStatus(s){ sl.textContent = s || 'CONFIG.SYS'; }
+/* CONFIG, /config and Fournal > Settings open the Settings window; only THEME DOS keeps the text page */
 function openConfig(){
+  if (isModern()) return Settings.open();
   if (findOff) findOff(); homeOff();
   cfgFrom = mode==='cmd' ? 'cmd' : 'edit';
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
@@ -10163,6 +10210,137 @@ cta.addEventListener('keydown', async e=>{
   if (e.key==='F1'){ e.preventDefault(); }
 });
 
+/* ---------- SETTINGS: every setting in one big window ----------
+   Kinds of setting down the left as plain words, the picked one on the right. A change
+   takes at once (nothing to save) and is kept the same way CONFIG keeps it: each row uses
+   its CFG_ITEMS entry, then prefStore(). A new setting = an entry there and a row here. */
+const Settings=(()=>{
+  const O=$('seto'), W=$('setw'); let on=false, at='General', back=null, inside=false, nav=null, pane=null, grid=null;
+  const it=k=>CFG_ITEMS.find(x=>x.k===k), now=k=>it(k).now();
+  async function put(k, v){
+    try { await it(k).set(v); } catch(e){ toast('That could not be set.', 5); }
+    repaint(); if (PREF_KEYS.includes(k)) prefStore().catch(()=>{});
+    try { Home.fit(); if (Home.on) Home.hello(); } catch(e){}
+    if (on) draw();
+  }
+  /* run a typed command from here: the window goes, the command line shows what it says */
+  const cmd=v=>()=>{ close(true); if (mode==='hist') closeHist(); openCmd(); return run(v); };
+  /* ---- the pieces a row is made of ---- */
+  const btn=(cls, t, f, id)=>{ const b=hEl('button', cls, t); b.type='button'; b.dataset.id=id||t; b.onclick=f; return b; };
+  function row(t, d, ctl, cls){
+    const r=hEl('div','sit'+(cls?' '+cls:'')), x=hEl('div','stx',t); if (d) x.append(hEl('small',null,d));
+    r.append(x); if (ctl) { if (!ctl.classList.contains('ssw')) ctl.classList.add('sct'); r.append(ctl); } return r;
+  }
+  const sw=(t, d, k)=>{ const b=btn('ssw','',()=>put(k, now(k)==='ON'?'OFF':'ON'), k); b.setAttribute('role','switch'); b.setAttribute('aria-checked', now(k)==='ON'); b.setAttribute('aria-label', t); return row(t, d, b, 'one'); };
+  /* a few words to pick from; a value set by hand (AUTOLOCK 45) joins them */
+  function pick(t, d, k, opts, say){
+    const c=hEl('div'), v=now(k), L=opts.some(o=>o[0]===v) ? opts : [...opts, [v, say ? say(v) : v]];
+    c.setAttribute('role','group'); c.setAttribute('aria-label', t);
+    L.forEach(([x,l])=>{ const b=btn('sop'+(x===v?' on':''), l, ()=>put(k, x), k+x); b.setAttribute('aria-pressed', x===v); c.append(b); });
+    return row(t, d, c);
+  }
+  /* smaller, the value, bigger, and Automatic */
+  function step(t, d, k, unit, less, more){
+    const c=hEl('div'), v=now(k), auto=v==='AUTO', a=btn('sop'+(auto?' on':''), 'Automatic', ()=>put(k,'AUTO'), k+'A'), m=btn('sbt sq','−',()=>put(k, less()), k+'-'), p=btn('sbt sq','+',()=>put(k, more()), k+'+');
+    a.setAttribute('aria-pressed', auto); m.setAttribute('aria-label', t+': less'); p.setAttribute('aria-label', t+': more');
+    c.append(m, hEl('span','svl', auto ? (k==='SIZE' ? curSize()+unit : 'full') : v+unit), p, a); return row(t, d, c);
+  }
+  const acts=(t, d, L)=>{ const c=hEl('div'); L.forEach(([l,f])=>c.append(btn('sbt', l, f))); return row(t, d, c); };
+  /* ---- themes, as small pictures ---- */
+  const art=(bg, bar, ink, ac, half)=>'<svg class="gg" viewBox="0 0 120 76" aria-hidden="true"><rect width="120" height="76" fill="'+bg+'"/>'+(half ? '<path d="M120 0v76H42z" fill="'+half[0]+'"/>' : '')
+    +'<rect width="120" height="9" fill="'+bar+'"/><rect x="9" y="19" width="16" height="3" rx="1.5" fill="'+ac+'"/><rect x="9" y="28" width="19" height="3" rx="1.5" fill="'+ink+'"/><rect x="9" y="37" width="14" height="3" rx="1.5" fill="'+ink+'"/>'
+    +[[19,52],[28,40],[37,58],[46,34],[55,48]].map(([y,w])=>'<rect x="42" y="'+y+'" width="'+w+'" height="3" rx="1.5" fill="'+(half ? half[1] : ink)+'"/>').join('')+'</svg>';
+  function themes(){
+    const g=hEl('div','sth'), sel=!isModern() ? 'DOS' : Light.pref(), box=hEl('div','sit col');
+    [['LIGHT','Light',art('#f5f2ea','#ebe6da','#a9a59a','#2f6496')],['DARK','Dark',art('#2b2b2b','#3c3f41','#7d8790','#6897bb')],
+     ['AUTO','Same as computer',art('#f5f2ea','#8c8f91','#a9a59a','#2f6496',['#2b2b2b','#8f9499'])],['DOS','DOS',art('#000000','#aaaaaa','#aaaaaa','#ffffff')]].forEach(([v,l,s])=>{
+      const b=btn(sel===v?'on':'', '', async()=>{ if (v==='DOS') return put('THEME','DOS'); Light.set(v); await put('THEME','MODERN'); }, 'T'+v);
+      b.innerHTML=s; b.append(hEl('span',null,l)); b.setAttribute('aria-pressed', sel===v); g.append(b); });
+    box.append(g); return box;
+  }
+  const stepIn=(L, v, d)=>d>0 ? L.find(x=>x>v)||L[L.length-1] : [...L].reverse().find(x=>x<v)||L[0];
+  const WID=[30,40,50,60,70,80,90,100,110,120], wNow=()=>+now('WIDTH')||0;
+  /* ---- the kinds of setting: [name, () => rows] ---- */
+  const S=[
+    ['General', ()=>{
+      const i=hEl('input','sin'), c=hEl('div'); i.value=now('NAME'); i.maxLength=40; i.placeholder='Your name'; i.spellcheck=false; i.autocomplete='off'; i.dataset.id='NAME'; i.setAttribute('aria-label','Your name');
+      i.onchange=()=>{ const v=it('NAME').ok(i.value); if (v===null) { toast('That word is a Fournal command, so it cannot be a name.', 6); i.value=now('NAME'); return; } if (v!==now('NAME')) put('NAME', v); };
+      c.append(i);
+      return [row('Your name','In the greeting on home, in page history, and for people you write with.', c),
+        sw('Start on the home screen','Off: unlocking opens today\'s page.','HOME'),
+        acts('Fournal as an app','Its own window and icon on this device.',[['Install',cmd('INSTALL')]])]; }],
+    ['Themes', ()=>[themes(), ...(isModern() ? [] : [pick('Screen colour','For the DOS theme.','COLOR',Object.keys(COLORS).map(c=>[c, c==='BRIGHTGREEN' ? 'Bright green' : c==='CRT' ? 'CRT' : c[0]+c.slice(1).toLowerCase()]))])]],
+    ['Fonts', ()=>{ const b=hEl('div','sit col'); b.append(hEl('div','ssm','The quick brown fox jumps over the lazy dog. 0123456789'));
+      return [step('Text size','Everywhere in Fournal.','SIZE',' px',()=>String(stepIn(SIZES,curSize(),-1)),()=>String(stepIn(SIZES,curSize(),1))),
+        step('Text width','How many characters fit on a line of a page.','WIDTH','',()=>String(stepIn(WID,wNow()||130,-1)),()=>wNow()>=120||!wNow() ? 'AUTO' : String(stepIn(WID,wNow(),1))), b]; }],
+    ['Writing', ()=>[pick('Cursor','','CURSOR',[['LINE','Underscore'],['BLOCK','Block']]),
+      sw('Focus mode','The line you write stays in the middle of the screen.','FOCUS'),
+      sw('Line numbers','In the left margin of a page.','LINENUMBERS'),
+      sw('Typewriter sound','A soft click for each key.','SOUND'),
+      sw('Past days are read only','Days before today can be read but not changed.','PASTLOCK')]],
+    ['Sharing', ()=>[pick('Public links work for','New links only. Each link can also have its own time.','LINKEXPIRY',[['1D','1 day'],['7D','7 days'],['30D','30 days'],['NEVER','No end']], expWords),
+      acts('Shared links','Every page you share, and pages shared with you.',[['Show them',cmd('SHARED')]])]],
+    ['Connectivity', ()=>{
+      const m=hEl('div','smc'); m.append(hEl('div',null,'AI apps (Fournal MCP)')); const b=mcpBody(); b.style.marginTop='.6em'; m.append(b); const L=[m];
+      if (GID) { const st=gget(dKey())||{};
+        L.push(acts('Google Drive','An encrypted copy of your journal in your own Drive. '+(st.last ? 'Last backup '+new Date(st.last).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'.' : 'No backup yet.'),[['Back up now',cmd('BACKUP')]]));
+        if (st.last) L.push(sw('Back up every day','When you open Fournal on this device.','BACKUP')); }
+      return L; }],
+    ['Privacy', ()=>[pick('Lock by itself','After this many quiet minutes. Unlocking asks for your password.','AUTOLOCK',[['OFF','Never'],['5','5'],['10','10'],['30','30'],['60','60']]),
+      sw('Stay unlocked on this device','Turn it off on a shared computer.','REMEMBER'),
+      pick('Lock screen','What moves on the screen while locked.','SAVER',SAVERS.map(s=>[s, s[0]+s.slice(1).toLowerCase()])),
+      acts('Lock now','',[['Lock',()=>{ close(true); lock('Journal locked.'); }]])]],
+    ['Your data', ()=>[acts('Journal file','Everything in one file, sealed with a password you choose.',[['Save',cmd('FOURNAL_OUT')],['Load',cmd('FOURNAL_IN')]]),
+      acts('Plain text','Every page as text anyone can read.',[['Export',cmd('EXPORT')]]),
+      acts('Deleted pages','Kept for '+TRASH_DAYS+' days.',[['Show them',cmd('UNDELETE')]])]],
+    ['Account', ()=>[acts(localMode ? 'Offline journal' : 'Signed in', (localMode ? (offEmail ? offEmail+'. ' : '')+'It lives only on this device.' : email||''),[['Sign out',()=>{ close(true); signOut(); }]])]],
+  ];
+  function draw(){
+    const f=W.contains(document.activeElement) && document.activeElement.dataset.id, top=pane ? pane.scrollTop : 0;
+    grid.classList.toggle('in', inside);
+    nav.querySelectorAll('[data-s]').forEach(b=>{ const x=b.dataset.s===at; b.classList.toggle('on', x); if (x) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+    const h=hEl('div','sph'), bk=btn('sbk','‹',()=>{ inside=false; draw(); focusNav(); },'back'), x=btn('sxx','✕',()=>close(),'x'); bk.setAttribute('aria-label','All settings'); x.setAttribute('aria-label','Close settings');
+    h.append(bk, hEl('h3',null,at), x); pane.replaceChildren(h, ...S.find(s=>s[0]===at)[1]()); pane.scrollTop=top;
+    if (f) { const b=[...W.querySelectorAll('[data-id]')].find(e=>e.dataset.id===f); if (b) b.focus({preventScroll:true}); else W.focus({preventScroll:true}); }
+  }
+  const focusNav=()=>{ const b=nav.querySelector('.on'); if (b) b.focus({preventScroll:true}); };
+  function go(n, deep){ at=n; inside=!!deep; pane.scrollTop=0; draw(); }
+  function open(which){
+    if (!DEK || !unlockedNow()) return;
+    if (mode==='cfg') return closeConfig().then(()=>open(which)); if (mode==='cmd') closeCmd();
+    if (!on) back=document.activeElement;
+    if (S.some(s=>s[0]===which)) at=which; inside=!!which; on=true;
+    grid=hEl('div','sgr'); nav=hEl('nav','snv'); pane=hEl('div','spn');
+    const h=hEl('div','snh'), x=btn('sxn','✕',()=>close(),'xn'); x.setAttribute('aria-label','Close settings'); h.append(hEl('h2',null,'Settings'), x); nav.append(h);
+    S.forEach(([n])=>{ const b=btn('', n, ()=>go(n, true), 'n'+n); b.dataset.s=n; nav.append(b); });
+    grid.append(nav, pane); W.replaceChildren(grid); O.hidden=false; draw(); focusNav();
+  }
+  /* quiet: something else opens next, so the focus is not given back */
+  function close(quiet){
+    if (!on) return; const a=document.activeElement; if (a && W.contains(a)) a.blur(); /* a name being typed is kept */
+    on=false; O.hidden=true; W.replaceChildren(); pane=null;
+    if (quiet) return;
+    if (Home.on) { const b=$('home').querySelector('.hset'); (b||$('home')).focus({preventScroll:true}); }
+    else (back && document.contains(back) && back!==document.body ? back : ta).focus({preventScroll:true});
+  }
+  O.addEventListener('pointerdown', e=>{ if (e.target===O) { e.preventDefault(); close(); } });
+  /* its keys stay here: nothing under the window hears them */
+  addEventListener('keydown', e=>{
+    if (!on || sv) return;
+    e.stopImmediatePropagation(); armLock(); const a=document.activeElement, typing=a && a.tagName==='INPUT';
+    if (e.key==='Escape') { e.preventDefault(); if (inside && getComputedStyle(nav).display==='none') { inside=false; draw(); focusNav(); } else close(); return; }
+    if (typing && e.key==='Enter') { e.preventDefault(); a.blur(); W.focus({preventScroll:true}); return; }
+    if ((e.key==='ArrowDown' || e.key==='ArrowUp') && a && a.dataset.s) {
+      e.preventDefault(); const i=S.findIndex(s=>s[0]===a.dataset.s)+(e.key==='ArrowDown'?1:-1); if (S[i]) { go(S[i][0], false); focusNav(); } return;
+    }
+    if (e.key==='Tab') {
+      const F=[...W.querySelectorAll('button,input,[tabindex="0"]')].filter(x=>x.offsetParent), i=F.indexOf(a), n=e.shiftKey ? i-1 : i+1;
+      if (i<0 || n<0 || n>=F.length) { e.preventDefault(); F[e.shiftKey ? F.length-1 : 0].focus(); } return;
+    }
+    if (/^F\d+$/.test(e.key) || ((e.ctrlKey||e.metaKey) && /^[sfhkp]$/i.test(e.key))) e.preventDefault();
+  }, true);
+  return {open, close, get on(){ return on; }};
+})();
 /* a setting changed by its own command (SIZE 24...) is kept for this journal too */
 const PREF_CMDS=['NAME','MYNAME','THEME','COLOR','COLOUR','SIZE','FONT','WIDTH','CURSOR','FOCUS','SOUND','SAVER','SCREENSAVER','AUTOLOCK'];
 async function run(v){
@@ -10629,7 +10807,7 @@ const Menu=(()=>{
       {t:'About Fournal', act:()=>about()},
       {t:"What's new", act:cmd('NEWS')},
       '-',
-      {t:'Settings', act:cmd('CONFIG')},
+      {t:'Settings', k:'CONFIG', act:()=>Settings.open()},
       {t:'Screen saver', sub:['BIRDS','STARS','LOGO','OFF'].map(s=>({t:s[0]+s.slice(1).toLowerCase(), on:()=>saverKind()===s, act:cmd('SAVER '+s)}))},
       {t:'Install as an app', act:cmd('INSTALL')},
       '-',
@@ -11236,8 +11414,9 @@ async function wordCount(){
 }
 
 /* ---------- HOME: the screen after unlocking ----------
-   Two tiles (today's page, a new scratch page) and the pages of each
-   kind as trees under them, so you choose what to do instead of landing on today.
+   Down the far left, what you can do: Daily (today's page), New Scratch, then T0D0,
+   Boards, Calendar and Time capsule under Productivity, and Settings. To its right the journal and scratch trees,
+   so you choose what to do instead of landing on today.
    HOME, /home or
    Fournal > Home comes back here; CONFIG HOME=OFF opens straight onto today.
    Typing still works: ESC or any letter goes to the command line. Renaming,
@@ -11336,6 +11515,8 @@ const Home=(()=>{
     C:'<svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg>',
     Q:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
     N:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    K:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M3.5 15.2h17M9.2 10v10.5M14.8 10v10.5"/></svg>',
+    G:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
   };
   const enabled=()=>ls.get('home')!=='OFF';
   const E=s=>htm(String(s)).replace(/"/g,'&quot;');
@@ -11345,7 +11526,7 @@ const Home=(()=>{
   const mon=(y,m)=>new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long'});
   /* where #home sits: between the menu bar and the status line */
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
-    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); el.style.setProperty('--hh', el.clientHeight+'px'); }
   async function load(){
     const [all]=await Promise.all([loadItems(), Folders.load(), Inbox.load().catch(()=>null), Boards.refresh().catch(()=>null), Todo.load().catch(()=>null)]), D=[], X=[];
     for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (typeof t==='string') X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
@@ -11377,15 +11558,11 @@ const Home=(()=>{
   /* every tree ends with a row that starts a new page of its kind, so even an empty one has something to click */
   const ADD={J:'open today', X:'new scratch page'};
   function treeOf(c){ const ns=nodes(c); if (!ns) return '<div class="hnone">Reading…</div>'; return '<div class="htree">'+tree(ns)+'<button class="hr add" data-a="'+c+'"><span class="pg">'+I.N+'</span><span class="nm">'+ADD[c]+'</span></button>'+(c==='X' ? '<button class="hr add" data-a="F"><span class="pg">'+I.N+'</span><span class="nm">new folder</span></button>' : '')+'</div>'; }
-  /* ---- tiles ---- */
-  function tiles(){
-    const n=c=>data ? data.X.length : null, tw=words(cur===today()?ta.value:'');
-    const td=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-    const T=[
-      ['J','Today','Write today’s page', cur===today() ? (tw ? tw+' words so far' : 'a blank page') : td],
-      ['X','Scratch','A blank page, no date', n('X')===null ? '' : n('X') ? n('X')+' page'+(n('X')===1?'':'s') : 'none yet'],
-    ];
-    return T.map(([c,tt,a,m],i)=>'<button class="htile'+''+'" data-t="'+c+'" aria-label="'+E(tt+'. '+a)+'"><span class="ti">'+I[c]+'</span><span class="tx"><span class="tt">'+tt+'</span><span class="ta">'+a+'</span><span class="tm">'+E(m||' ')+'</span></span></button>');
+  /* ---- the list down the far left ---- */
+  const navRow=(a, ic, t, cls)=>'<button class="hr hsn'+(cls||'')+'" data-a="'+a+'"><span class="pg">'+ic+'</span><span class="nm">'+t+'</span></button>';
+  function side(){
+    return '<nav class="hside" aria-label="Home"><div class="hnav">'+navRow('J', I.J, 'Daily')+navRow('X', I.N, 'New Scratch')
+      +'<div class="hgrp">Productivity</div>'+todos()+boards()+navRow('K', I.K, 'Calendar')+capsule()+navRow('S', I.G, 'Settings', ' hset')+'</div></nav>';
   }
   const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'</div>';
   /* ---- the greeting at the top right: a different one each visit, some by the time of day ---- */
@@ -11442,15 +11619,13 @@ const Home=(()=>{
     if (e.key==='Enter') { e.preventDefault(); callMe(true); }
     else if (e.key==='Escape') { e.preventDefault(); callMe(false); }
   });
-  const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a tile or a page. [ ESC ] for commands.' : '<kbd>1</kbd> <kbd>2</kbd> pick a tile · arrows and <kbd>Enter</kbd> move and open · <kbd>Shift</kbd> or <kbd>Ctrl</kbd>+click picks several scratch pages · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
-  /* the time capsule, some space under the journal tree */
+  const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a page to open it. [ ESC ] for commands.' : '<kbd>1</kbd> today · <kbd>2</kbd> new scratch · arrows and <kbd>Enter</kbd> move and open · <kbd>Shift</kbd> or <kbd>Ctrl</kbd>+click picks several scratch pages · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
+  /* the time capsule, its waiting letters folded under it */
   function capsule(){ try { if (Inbox.takeOpen()) { open.add('CAP'); open.delete('-CAP'); } return Inbox.homeHtml(open.has('CAP'), I.C); } catch(e){ return ''; } }
-  /* task boards, just above the time capsule */
+  /* T0D0 and the boards */
   function boards(){ try { return Boards.homeHtml(open.has('BRD'), I.C); } catch(e){ return ''; } }
-  /* T0D0 just above Boards, and its post-it (due today and tomorrow) under the time capsule */
   function todos(){ try { return Todo.homeHtml(); } catch(e){ return ''; } }
-  function postit(){ try { return Todo.postHtml(); } catch(e){ return ''; } }
-  /* starred scratch pages, under the scratch tree the way Boards sit under the journal:
+  /* starred scratch pages, under the scratch tree:
      newest star first; the header folds it away */
   function starred(){
     if (!data) return '';
@@ -11459,8 +11634,7 @@ const Home=(()=>{
       +(rows.length ? rows.map(([k,t])=>leaf({k,t})).join('') : '<div class="hnone">None yet. The star at the top of a page, or right-click > Star, keeps it here.</div>')+'</div></div></div>';
   }
   function draw(){
-    const tl=tiles();
-    el.innerHTML='<div class="hwrap">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol">'+tl[i]+'<div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='J' ? todos()+boards()+capsule()+postit() : starred())+'</section>').join('')+'</div>'+foot()+'</div>';
+    el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol"><div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='X' ? starred() : '')+'</section>').join('')+'</div>'+foot()+'</div></div></div>';
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
@@ -11480,7 +11654,7 @@ const Home=(()=>{
     if (!on || g!==gen) return;
     try { Inbox.arrive(); } catch(e){} try { Todo.arrive(); } catch(e){}
     for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
-    const fe=document.activeElement, ft=fe && fe.dataset && fe.dataset.t, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.htile[data-t="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
+    const fe=document.activeElement, ft=fe && el.contains(fe) && fe.closest('.hside') && fe.dataset.a, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.hside [data-a="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
   function hide(){ if (!on) return; sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} away(); }
   /* the browser's Back button: leaving home adds one history step, so Back comes home and Forward goes to the page again.
@@ -11496,7 +11670,8 @@ const Home=(()=>{
     /* Forward, back to the page Back left */
     if (on) { const k=fwdK; fwdK=null; hide(); if (k && k!==cur) openEntry(k); else ta.focus(); }
   });
-  async function tile(c){
+  /* J: today's page; X: a new scratch page */
+  async function start(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
     return Scratch.start();
@@ -11504,10 +11679,7 @@ const Home=(()=>{
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
   el.addEventListener('click', e=>{
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
-    const tdc=e.target.closest('[data-tdc]'); if (tdc) return Todo.tick(tdc.dataset.tdc, tdc);
-    const tdo=e.target.closest('[data-tdo]'); if (tdo) return Todo.show(tdo.dataset.tdo);
-    const t=e.target.closest('.htile'); if (t) return tile(t.dataset.t);
-    const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.parentNode; w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
+    const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.closest('.hf'); w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
     const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
     const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b);
     const p=e.target.closest('[data-k]');
@@ -11515,19 +11687,23 @@ const Home=(()=>{
        on a phone, once something is picked, a tap picks or drops a page */
     if (p && inX(p) && (e.shiftKey || e.ctrlKey || e.metaKey || (pt!=='mouse' && sel.size))) { e.preventDefault(); if (e.shiftKey) selShift(p.dataset.k); else selToggle(p.dataset.k); p.focus({preventScroll:true}); return; }
     if (p) return page(p.dataset.k);
-    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.show() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='BI' ? Boards.importPick() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : tile(n.dataset.a);
+    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.show() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : n.dataset.a==='K' ? CalPage.show() : n.dataset.a==='S' ? Settings.open() : start(n.dataset.a);
     if (!e.target.closest('button,input,a,label')) selClear(); /* a click on empty space lets go */
   });
   el.addEventListener('mousedown', e=>{ if ((e.shiftKey || e.ctrlKey || e.metaKey) && target(e)) e.preventDefault(); }); /* no text selection on Shift+click */
-  /* keys: 1 2 pick a tile, arrows move, ESC or any letter goes to the command line */
-  const focusables=()=>[...el.querySelectorAll('.htile,.hr')].filter(x=>x.offsetParent);
-  function move(d, cross){
+  /* keys: 1 today, 2 a new scratch page, arrows move (left and right between the list, the journal and scratch), ESC or any letter goes to the command line */
+  const focusables=()=>[...el.querySelectorAll('.hr')].filter(x=>x.offsetParent);
+  const colOf=a=>a.closest('.hcol,.hside');
+  function move(d){
     const a=document.activeElement, F=focusables(); if (!F.length) return;
-    if (!el.contains(a)) return F[0].focus();
-    if (a.classList.contains('htile') && cross) { const T=[...el.querySelectorAll('.htile')], i=T.indexOf(a); return (T[i+d]||a).focus(); }
-    /* within a column: its tile, then its tree */
-    const box=a.closest('.hcol') || el, pool=F.filter(x=>box.contains(x));
-    const i=pool.indexOf(a); const n=pool[i+d]; if (n) n.focus(); else if (d<0) { const t=a.closest('.hcol') && a.closest('.hcol').querySelector('.htile'); if (t) t.focus(); }
+    if (!el.contains(a) || a===el) return F[0].focus();
+    const box=colOf(a) || el, pool=F.filter(x=>box.contains(x)), n=pool[pool.indexOf(a)+d]; if (n) n.focus();
+  }
+  /* to the column beside this one: the row at about the same height */
+  function hop(d){
+    const a=document.activeElement, C=[...el.querySelectorAll('.hside,.hcol')], c=C[C.indexOf(colOf(a))+d]; if (!c) return;
+    const y=a.getBoundingClientRect().top, R=focusables().filter(x=>c.contains(x)); if (!R.length) return;
+    R.reduce((p,x)=>Math.abs(x.getBoundingClientRect().top-y)<Math.abs(p.getBoundingClientRect().top-y) ? x : p).focus();
   }
   addEventListener('keydown', e=>{
     if (!on || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
@@ -11541,24 +11717,23 @@ const Home=(()=>{
     if (e.key==='Escape' && sel.size) { e.preventDefault(); e.stopImmediatePropagation(); selClear(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='a') { e.preventDefault(); e.stopImmediatePropagation(); return selAll(); }
     if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key==='ArrowDown' || e.key==='ArrowUp') && inX(a)) {
-      e.preventDefault(); e.stopImmediatePropagation(); move(e.key==='ArrowDown'?1:-1, false);
+      e.preventDefault(); e.stopImmediatePropagation(); move(e.key==='ArrowDown'?1:-1);
       const b=document.activeElement; if (inX(b) && b!==a) { if (!anchor || !sel.size) anchor=a.dataset.k; selRange(b.dataset.k); }
       return;
     }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && rowKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); return openCmd(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[12]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); return tile('JX'[+e.key-1]); }
-    const isT=a && a.classList && a.classList.contains('htile');
-    if (e.key==='ArrowDown'||e.key==='ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); return move(e.key==='ArrowDown'?1:-1, false); }
+    if (/^[12]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); return start('JX'[+e.key-1]); }
+    if (e.key==='ArrowDown'||e.key==='ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); return move(e.key==='ArrowDown'?1:-1); }
     if (e.key==='ArrowLeft'||e.key==='ArrowRight') {
       e.preventDefault(); e.stopImmediatePropagation(); const r=e.key==='ArrowRight';
-      if (isT) return move(r?1:-1, true);
+      if (!a || !el.contains(a) || a===el) return move(1);
       const f=a && a.dataset && a.dataset.f; if (f && r!==open.has(f)) return a.click();
-      if (!r && a && a.closest) { const up=a.closest('.hk'); const fb=up && up.previousElementSibling; if (fb) fb.focus(); }
-      return;
+      if (!r && a && a.closest) { const up=a.closest('.hcol .hk'); const fb=up && up.previousElementSibling; if (fb) { fb.focus(); return; } }
+      hop(r?1:-1); return;
     }
-    if (e.key==='Enter'||e.key===' ') { if (a && el.contains(a) && a.tagName==='BUTTON') return; e.preventDefault(); return tile('J'); }
+    if (e.key==='Enter'||e.key===' ') { if (a && el.contains(a) && a.tagName==='BUTTON') return; e.preventDefault(); return start('J'); }
     if (e.key.length===1 && e.key!==' ') { e.preventDefault(); e.stopImmediatePropagation(); hide(); openCmd(); ki.value=e.key; renderKi(); }
   }, true);
   /* ---- the right-click menu (a long press on a phone) on pages and folders; DIR uses it too ---- */
@@ -11912,12 +12087,14 @@ const Home=(()=>{
   /* unlock: wait(true) before the settings arrive, then ready() once they have */
   const wait=()=>{ prefsIn=false; asking=false; typed=''; };
   const ready=()=>{ prefsIn=true; hello(); };
-  return {show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false), delPage, delFolder, duplicate};
+  /* the text size changed: measure again */
+  const fit=()=>{ if (on) place(); };
+  return {fit, show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false), delPage, delFolder, duplicate};
 })();
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
    A letter has a subject, words and pictures, the moment it arrives, and whether you can
-   see it while it waits (Future me, under the journal on home) or it stays sealed. On its
+   see it while it waits (under Time capsule, on the left of home) or it stays sealed. On its
    day it lands in the inbox: the envelope left of the greeting on home, with a red count of
    what is unread. Fournal's own news lands there too (NEWS entries from 47 on, and a hello).
    Everything is one encrypted row, zinbox, in the shorts table like zfolders (no SQL):
@@ -12315,14 +12492,14 @@ const Inbox=(()=>{
       : '<div class="lb"><div class="lseal">'+SV.seal+'<div>Sealed until <b>'+E(dateLong(l.at))+'</b>, '+E(rel(l.at))+'.</div><div class="dim">Written '+E(dateMid(l.made))+'. What it says stays a surprise until then.</div></div></div>') + foot;
     pics(W); setTimeout(()=>{ const b=W.querySelector('.bt.pri'); if (b) b.focus(); }, 0);
   }
-  /* ---- on home: "Time capsule" under the journal, then Future me ---- */
+  /* ---- on home: "Time capsule" in the list on the left, letters on their way folded under it ---- */
   let homeOpen=false;
   function homeHtml(isOpen, chev){
     const L=pending();
-    let h='<div class="hcap"><button class="hr hcapl" data-a="C"><span class="pg">'+SV.cap+'</span><span class="nm">Time capsule</span><span class="wd">write to future me</span></button>';
-    if (L.length) h+='<div class="hf'+(isOpen?' open':'')+'"><button class="hr" data-f="CAP" aria-expanded="'+isOpen+'"><span class="ch">'+chev+'</span><span class="fo">'+SV.env+'</span><span class="nm">Future me</span><span class="ct">'+L.length+'</span></button><div class="hk">'
+    const row='<button class="hr hsn" data-a="C" title="Write to future me"><span class="pg">'+SV.cap+'</span><span class="nm">Time capsule</span></button>';
+    if (!L.length) return row;
+    return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="CAP" aria-expanded="'+isOpen+'" aria-label="Show letters on their way">'+chev+'</button></div><div class="hk">'
       +L.map(l=>'<button class="hr'+(l.see?'':' seal')+'" data-l="'+E(l.id)+'" title="'+E('Arrives '+dateLong(l.at)+' at '+hm(l.at))+'"><span class="pg">'+(l.see?SV.env:SV.seal)+'</span><span class="nm'+(l.see?'':' e')+'">'+E(l.see ? titleL(l) : 'sealed letter')+'</span><span class="wd">'+E(dateShort(l.at))+'</span></button>').join('')+'</div></div>';
-    return h+'</div>';
   }
   function forget(){ close(); draft=null; thumbs.clear(); if (!O.hidden) { O.hidden=true; mode2=null; shown=null; } d=null; btn.innerHTML=''; btn.hidden=true; }
   setInterval(()=>{ try { if (DEK && unlockedNow() && !(Share.L && Share.L.guest)) { if (!d) load().then(arrive).catch(()=>{}); else arrive(); } } catch(e){} }, 60e3);
@@ -13207,15 +13384,15 @@ const Boards=(()=>{
     }
     return o;
   }
-  /* ---- on home: Boards, above the time capsule ---- */
+  /* ---- on home: Boards in the list on the left, your boards folded under it ---- */
   function homeHtml(isOpen, chev){
     if (!DEK) return '';
-    const bs=(L||[]).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))), ld=ls.get('lastboard');
-    let h='<div class="hbrd"><button class="hr hcapl" data-a="B"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span><span class="wd">tasks, alone or together</span></button>';
-    if (bs.length) h+='<div class="hf'+(isOpen?' open':'')+'"><button class="hr" data-f="BRD" aria-expanded="'+isOpen+'"><span class="ch">'+chev+'</span><span class="fo">'+SV.brd+'</span><span class="nm">My boards</span><span class="ct">'+bs.length+'</span></button><div class="hk">'
-      +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'"><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'<span class="wd">'+(b.n>1?'shared · '+b.n:b.cloud||localMode?'':'this device')+'</span></button>'; }).join('')
-      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button><button class="hr add" data-a="BI"><span class="pg">'+SV.up+'</span><span class="nm">import a board</span></button></div></div>';
-    return h+'</div>';
+    const bs=(L||[]).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+    const row='<button class="hr hsn" data-a="B" title="Tasks, alone or together"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span></button>';
+    if (!bs.length) return row;
+    return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="BRD" aria-expanded="'+isOpen+'" aria-label="Show your boards">'+chev+'</button></div><div class="hk">'
+      +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'"'+(b.n>1?' title="Shared by '+b.n+' people"':'')+'><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
+      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button></div></div>';
   }
   /* ---- new board window ---- */
   function newBoard(){
@@ -14154,7 +14331,6 @@ const Boards=(()=>{
    between each. Ticking strikes a to-do out (a quick line left to right, a pencil sound) and
    earns a karma point; untick takes it back. The calendar button at the top right shows what
    is due on each day, the dots open the menu (Points, sound, finished ones).
-   A post-it on home, under the time capsule, lists what is due today and tomorrow.
    Everything is one encrypted row, ztodo, in the shorts table like zinbox (no SQL):
    {v, made, S:[{id,n,c}], T:{id:{id,t,s,day,time,rem,urg,done,made,gone}}, kb}
    (kb = karma kept from finished to-dos that were deleted). T0D0, TODO. */
@@ -14198,7 +14374,7 @@ const Todo=(()=>{
   }
   /* change it on the newest copy, so two devices do not undo each other; quiet = no redraw now */
   async function mut(f, quiet){ await load(); f(d); const s=save(); if (!quiet) redraw(); try { Inbox.paint(); } catch(e){} return s; }
-  function redraw(){ if (on) draw(); try { if (Home.on) postRedraw(); } catch(e){} }
+  function redraw(){ if (on) draw(); try { if (Home.on) homeRedraw(); } catch(e){} }
   /* ---- dates ---- */
   const pd=n=>String(n).padStart(2,'0');
   const dk=t=>dayKey(new Date(t));
@@ -14682,21 +14858,13 @@ const Todo=(()=>{
     try { Inbox.paint(); } catch(e){}
   }
   setInterval(()=>{ try { if (DEK && d && !document.hidden) arrive(); } catch(e){} }, 30e3);
-  /* ---- on home: the T0D0 row above Boards, and the post-it under the time capsule ---- */
+  /* ---- on home: the T0D0 row in the list on the left ---- */
   function homeHtml(){
     if (!DEK) return '';
     const t=today(), due=items().filter(x=>!x.done && x.day && x.day<=t).length;
-    return '<div class="hbrd htd"><button class="hr hcapl" data-a="T"><span class="pg">'+SV.note+'</span><span class="nm">T0D0</span><span class="wd">'+(due ? '<span class="tdh">'+due+' due today</span>' : 'things to do')+'</span></button></div>';
+    return '<button class="hr hsn htd" data-a="T"><span class="pg">'+SV.note+'</span><span class="nm">T0D0</span>'+(due ? '<span class="tdh" title="Due today or overdue">'+due+' due</span>' : '')+'</button>';
   }
-  function postHtml(){
-    if (!DEK || !d) return '';
-    const t=today(), tm=addDays(t,1), all=items().filter(x=>x.day && (x.day<=t || x.day===tm) && shown(x));
-    const td=all.filter(x=>x.day<=t).sort(order), tw=all.filter(x=>x.day===tm).sort(order);
-    const r=it=>'<div class="hpr'+(it.done?' done':'')+(it.urg?' urg':'')+'" data-tid="'+E(it.id)+'"><button class="hpck" data-tdc="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button><span class="hpt" data-tdo="'+E(it.id)+'" role="button" tabindex="-1"><span class="tt">'+E(it.t)+'</span></span><span class="hpm'+(isOver(it)?' over':'')+'">'+(it.urg?SV.flag:'')+E(it.day<t ? dayName(it.day).replace(/^(\w{3})\w*day$/,'$1') : it.time||'')+'</span></div>';
-    const sec=(n,xs)=>'<div class="hpg">'+n+'</div>'+(xs.length ? xs.map(r).join('') : '<div class="hpe">nothing</div>');
-    return '<div class="hpost" aria-label="Due today and tomorrow"><div class="hph" data-a="T" role="button" tabindex="-1">'+SV.note+'<b>T0D0</b><span>due soon</span></div>'+sec('Today', td)+sec('Tomorrow', tw)+'</div>';
-  }
-  function postRedraw(){ const p=document.querySelector('#home .hpost'); if (p) p.outerHTML=postHtml(); const h=document.querySelector('#home .htd'); if (h) h.outerHTML=homeHtml(); }
+  function homeRedraw(){ const h=document.querySelector('#home .htd'); if (h) h.outerHTML=homeHtml(); }
   async function cmd(arg){
     arg=String(arg||'').trim(); if (!DEK) return;
     if (arg) return quick(arg);
@@ -14709,7 +14877,7 @@ const Todo=(()=>{
   /* for SEARCH: every to-do, finished ones too */
   async function searchAll(){ if (!DEK) return []; await load(); return items().map(x=>{ const s=stack(x.s); return {id:x.id, t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
-  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, postHtml, msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
+  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
 })();
 /* ---------- due-date calendar: the calendar button left of the envelope (home, T0D0, Boards) ----------
    Click it and a month drops down. Days with an open T0D0 to-do get a round green dot, days
