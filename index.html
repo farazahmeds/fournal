@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Fournal">
 <link rel="preload" href="fonts/JetBrainsMonoNL-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* the look (THEME) before anything is drawn: MODERN unless DOS was chosen; light or dark as picked, else as the computer is set */ try{ if (localStorage.getItem('fournal:theme')!=='DOS') { document.documentElement.classList.add('modern'); const m=localStorage.getItem('fournal:mode'); if (m==='LIGHT' || (m!=='DARK' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.classList.add('light'); } }catch(e){ document.documentElement.classList.add('modern'); }</script>
+<script>/* the look (THEME) before anything is drawn: MODERN unless DOS was chosen; light or dark as picked, else as the computer is set */ try{ if (localStorage.getItem('fournal:theme')!=='DOS') { document.documentElement.classList.add('modern'); const m=localStorage.getItem('fournal:mode'); if (m==='LIGHT' || (m!=='DARK' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.classList.add('light'); const f=localStorage.getItem('fournal:sysfont'); if (f && /^[^"'\\;{}<>]{1,80}$/.test(f)) { document.documentElement.classList.add('sysf'); document.documentElement.style.setProperty('--font', (f==='system-ui' ? f : '"'+f+'"')+',var(--mono)'); } } }catch(e){ document.documentElement.classList.add('modern'); }</script>
 <script>/* a shared page's link: keep the login screen hidden while the page opens */ if (/^#p\//.test(location.hash)) document.documentElement.classList.add('opening');</script>
 <style>
 html.opening #boot{visibility:hidden}
@@ -276,12 +276,19 @@ html.light .gbtn{background:rgba(46,100,150,.07);border-color:rgba(46,100,150,.3
 /* a picture's blank cells must be exactly one character wide: this font's characters are .6em, not .5em */
 @font-face{font-family:'PicCellM';src:url(data:font/woff;base64,d09GRgABAAAAAAIwAAoAAAAAAlwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABXAAAACwAAABgbN9rlGNtYXAAAAGQAAAAKgAAADQADChTZ2x5ZgAAAcQAAAABAAAAAQAAAABoZWFkAAAA9AAAADYAAAA2LZD4nmhoZWEAAAEsAAAAGwAAACQDIgEuaG10eAAAAYgAAAAGAAAABgH0AABsb2NhAAABvAAAAAYAAAAGAAAAAG1heHAAAAFIAAAAEwAAACAAAwACbmFtZQAAAcgAAABPAAAAYEgwh6Vwb3N0AAACGAAAABYAAAAsbWdzzQABAAAAAQAA+z2Kzl8PPPUAAwPoAAAAAOc9W98AAAAA5z1b3wAAAAAAAAAAAAAAAwACAAAAAAAAeJxjYGRgYFb4b8HAwPiFAQIYGVABIwBAwQJTAHicY2BkYGBgYoABBAsKAACXAAYAeJxjYGb8wjiBgZWBhYFYAFVpDwQMDBpAyKzw34IBSDKcQFOpwMAAAPSiBUgB9AAAAAAAAHicY2BgYGJgYGAGYhEgyQimWRgUgDQLEAL5Ggz//0PIG4xgeQYASboFhQAAAAAAAAAAAAAAAAAAeJwliMEJwCAQBEcjSD6pIHWkARsQOxA5RLiXYP85kx3YHRYIPDh2HPHrHW8eOXDhtOcyfvdmdx4tiWqRvrROMoNGQlCj2HaWWWW+OkMLnAB4nGNgYsAPgPKMTKxJOYl52QAG0AIVAAA=) format('woff');unicode-range:U+2800;size-adjust:120%}
 html.modern{--bg:#2b2b2b;--ink:#2b2b2b;--panel:#3c3f41;--line:#4b4f52;--str:#6a8759;--num:#6897bb;--fn:#ffc66d;--lh:1.32;--fs:15px;--glow:0px;
-  --font:'JetBrains Mono NL','JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+  --mono:'JetBrains Mono NL','JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;--font:var(--mono)}
 @media (min-width:700px){html.modern{--fs:17px}}
 @media (min-width:1500px){html.modern{--fs:21px}}
 html.modern body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-shadow:none;letter-spacing:0}
 html.modern .page,html.modern #htext{font-family:'StyleZero','CodeFold','PicCellM',var(--font)}
 html.modern.picnarrow .page,html.modern #htext.picnarrow{font-family:'StyleZero','CodeFold','PicZero',var(--font)}
+/* a system font (Settings > Themes): every letter keeps its own width, so the text and its mirror
+   must not kern or join letters; what is drawn in columns (DIR, HELP, a page with a table, code, a
+   picture or text placed with spaces) stays in the even font */
+html.sysf .page,html.sysf #htext{font-kerning:none;font-variant-ligatures:none}
+html.sysf .page.pgmono,html.sysf #htext.pgmono{font-family:'StyleZero','CodeFold','PicCellM',var(--mono)}
+html.sysf.picnarrow .page.pgmono,html.sysf #htext.pgmono.picnarrow{font-family:'StyleZero','CodeFold','PicZero',var(--mono)}
+html.sysf #out,html.sysf #boot{font-family:var(--mono)}
 /* the caret: a thin bar (LINE) or a soft block (BLOCK), fading rather than snapping */
 html.modern .cur,html.modern #mir .cur,html.modern #cmir .cur{animation:mblink 1.1s ease-in-out infinite;border-radius:1px}
 html.modern #mir .cur,html.modern #cmir .cur{background:color-mix(in srgb,var(--fg) 55%,transparent);color:var(--bg)}
@@ -1398,7 +1405,7 @@ html.tdon #brd{display:none!important}
 #bdw .bat.code{flex-direction:column;gap:.3em;width:100%}
 #bdw .bath{display:flex;align-items:center;gap:1ch;min-width:0;flex-wrap:wrap}
 #bdw .bath svg{color:var(--num,#6897bb)}
-#bdw .bpre{margin:0;width:100%;box-sizing:border-box;max-height:12.5em;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid #45494c;border-radius:6px;padding:.5em 1.2ch;font-family:var(--font);font-size:.9em;line-height:1.38;color:#c9d4dc;white-space:pre;cursor:pointer;tab-size:4}
+#bdw .bpre{margin:0;width:100%;box-sizing:border-box;max-height:12.5em;overflow:hidden;background:rgba(0,0,0,.35);border:1px solid #45494c;border-radius:6px;padding:.5em 1.2ch;font-family:var(--mono,var(--font));font-size:.9em;line-height:1.38;color:#c9d4dc;white-space:pre;cursor:pointer;tab-size:4}
 #bdw .bats.sm{margin-top:.4em}
 #bdw .bats.sm .batp{width:5.5em;height:3.7em}
 #bdw .bdrop{border:1px dashed #55595c;border-radius:8px;padding:.7em 1.4ch;margin-top:.5em;cursor:pointer}
@@ -1430,7 +1437,7 @@ html.tdon #brd{display:none!important}
 #bdw .blkp input{width:100%}
 #bdw .warn{color:#d9b25a}
 #bdw .bir .bpf{margin:0}
-#bpp textarea.mono{display:block;width:100%;box-sizing:border-box;margin-top:.5em;font-family:var(--font);font-size:.92em;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.4em 1ch;outline:none;resize:vertical;white-space:pre;tab-size:4}
+#bpp textarea.mono{display:block;width:100%;box-sizing:border-box;margin-top:.5em;font-family:var(--mono,var(--font));font-size:.92em;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.4em 1ch;outline:none;resize:vertical;white-space:pre;tab-size:4}
 #bpp:has(textarea.mono){width:min(calc(100vw - 12px),70ch)}
 #bpp.wide{width:min(calc(100vw - 12px),48ch)}
 #bpp .bpms{max-height:min(46vh,26em);overflow-y:auto;display:flex;flex-direction:column;gap:.55em;margin:-.1em -.4ch .6em;padding:0 .4ch;scrollbar-width:thin;scrollbar-color:#55595c transparent}
@@ -1465,7 +1472,7 @@ html.tdon #brd{display:none!important}
 #bview .bvb{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:2vh 2vw;overflow:auto}
 #bview .bvb img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #bview .bvb iframe{width:min(100%,110ch);height:100%;border:0;background:#fff;border-radius:4px}
-#bview .bvc{align-self:stretch;width:min(100%,120ch);margin:0 auto;overflow:auto;background:#1b1c1e;border:1px solid #3a3d40;border-radius:8px;padding:1em 2ch;font-family:var(--font);font-size:.9em;line-height:1.45;color:#d4dbe0;white-space:pre;tab-size:4;box-sizing:border-box}
+#bview .bvc{align-self:stretch;width:min(100%,120ch);margin:0 auto;overflow:auto;background:#1b1c1e;border:1px solid #3a3d40;border-radius:8px;padding:1em 2ch;font-family:var(--mono,var(--font));font-size:.9em;line-height:1.45;color:#d4dbe0;white-space:pre;tab-size:4;box-sizing:border-box}
 #bview .bvf{display:flex;flex-direction:column;align-items:center;gap:.8em;text-align:center}
 #bview .bvf>svg{width:3em;height:3em}
 #bview .dim{color:#999}
@@ -1972,6 +1979,10 @@ html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:n
 #setw .sth button{color:var(--sd);text-align:center;font-size:.9em}
 #setw .sth svg{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:.55em;outline:1px solid var(--sl)}
 #setw .sth .on{color:var(--sa)} #setw .sth .on svg{outline:2px solid var(--sa);outline-offset:2px}
+#setw .sfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5em,1fr));gap:.1em 1.6em;margin-top:.8em}
+#setw .sfl .sop{padding:.3em 0;font-size:1.05em;line-height:1.35;border:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#setw .sfl .sop.on::before{content:'✓ ';font-family:var(--mono)}
+#setw .sfm{margin-top:.9em;display:flex;flex-wrap:wrap;align-items:center;gap:.6em 1.4ch}
 #setw .ssm{margin-top:.4em;padding:1em 1.2em;background:var(--sp);border-radius:var(--sr);color:var(--fg);line-height:var(--lh);overflow:hidden}
 #setw .smc{padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)} #setw .sph+.smc{border-top:0} #setw .smc p{line-height:1.45}
 #setw .dim{color:var(--sd)}
@@ -2146,11 +2157,39 @@ function applyTheme(t, keep){
   t = t==='MODERN' ? 'MODERN' : 'DOS';
   document.documentElement.classList.toggle('modern', t==='MODERN');
   if (keep) try{ localStorage.setItem('fournal:theme', t); }catch(e){}
+  try{ SysFont.sync(); }catch(e){}
   let c='GREY'; try{ c=localStorage.getItem('fournal:color')||'GREY'; }catch(e){}
   applyColor(c);
   try{ Light.sync(); }catch(e){}
   try{ Side.sync(); }catch(e){}
 }
+/* the typeface of THEME MODERN: JetBrains Mono, or a font that is already on this device
+   (Settings > Themes > System fonts; ls fournal:sysfont, this device only, since the next one has other fonts) */
+const SysFont=(()=>{
+  const root=document.documentElement, OKN=/^[^"'\\;{}<>]{1,80}$/, KEY='fournal:sysfont';
+  /* common ones on Windows, Mac, iPhone, Android and Linux; only those found here are listed */
+  const NAMES=['Segoe UI','Helvetica Neue','Arial','Verdana','Tahoma','Trebuchet MS','Calibri','Candara','Corbel','Bahnschrift','Avenir Next','Avenir','Futura','Gill Sans','Optima','Lucida Grande','Roboto','Ubuntu','Cantarell','Noto Sans','DejaVu Sans','Liberation Sans',
+    'Georgia','Times New Roman','Cambria','Constantia','Palatino','Palatino Linotype','Book Antiqua','Garamond','Baskerville','Charter','Didot','Hoefler Text','Iowan Old Style','Sitka Text','Noto Serif','DejaVu Serif','Liberation Serif',
+    'Menlo','Monaco','SF Mono','Consolas','Cascadia Code','Cascadia Mono','Courier New','Lucida Console','American Typewriter','Ubuntu Mono','DejaVu Sans Mono','Liberation Mono','Noto Sans Mono',
+    'Comic Sans MS','Segoe Print','Segoe Script','Ink Free','Bradley Hand','Noteworthy','Marker Felt','Chalkboard SE','Chalkboard'];
+  let list=null, every=null;
+  const get=()=>{ let f=''; try{ f=localStorage.getItem(KEY)||''; }catch(e){} return OKN.test(f) ? f : ''; };
+  const css=f=>(f==='system-ui' ? f : '"'+f+'"')+',var(--mono)';
+  const on=()=>root.classList.contains('sysf');
+  function sync(){ const f=root.classList.contains('modern') ? get() : ''; root.classList.toggle('sysf', !!f); if (f) root.style.setProperty('--font', css(f)); else root.style.removeProperty('--font'); }
+  function set(f){ try{ if (f && OKN.test(f)) localStorage.setItem(KEY, f); else localStorage.removeItem(KEY); }catch(e){} sync(); }
+  /* a font is here if text in it is not as wide as in all of the plain ones it would fall back to */
+  function found(){
+    if (list) return list; const c=document.createElement('canvas').getContext('2d'), T='mmMWwlli@Qgf&019', w=f=>{ c.font='64px '+f; return c.measureText(T).width; }, B=['monospace','serif','sans-serif'], b=B.map(w);
+    return list=NAMES.filter(n=>B.some((g,i)=>w('"'+n+'",'+g)!==b[i]));
+  }
+  /* every font on the computer: Chrome and Edge can list them, once allowed */
+  async function all(){ const L=await queryLocalFonts(); return every=[...new Set(L.map(x=>x.family))].filter(n=>OKN.test(n) && n[0]!=='.').sort((a,b)=>a.localeCompare(b)); }
+  /* what only lines up in the even font: tables, code blocks, pictures, text placed with spaces */
+  const COLS=/^(?:[┌│├└]|```|\[img | {6,}\S)|\S {4,}\S/m;
+  const mark=(el, v)=>{ if (el) el.classList.toggle('pgmono', on() && COLS.test(v)); };
+  return {get, set, sync, found, all, css, on, mark, get every(){ return every; }, can:typeof queryLocalFonts==='function'};
+})();
 const themeNow=()=>{ try{ return localStorage.getItem('fournal:theme')==='DOS'?'DOS':'MODERN'; }catch(e){ return 'MODERN'; } }; /* MODERN unless DOS was chosen */
 /* LIGHT and DARK (THEME MODERN only). The dark look stays the one written in the
    CSS; light is made from it by turning every colour's lightness around (OKLCH:
@@ -3352,6 +3391,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [81,'system fonts', ['Settings > Themes lists the fonts already on your device. Pick one and all of Fournal is','set in it; Fournal default brings the usual one back. Pages with a table, code or a picture','keep the default, so their columns line up. (THEME MODERN)'], '2026-12-22'],
  [80,'Home, at the top left', ['On any page, in T0D0, on a board or in the calendar, Home at the top left takes you back','to the home screen. It is not there when you are already home. (THEME MODERN)'], '2026-12-22'],
  [79,'a Collaborate window', ['Collaborate, on the left of home, now opens a window of its own over a new scratch page:','name the page, copy an invite link or email it, and see who joined. Nothing is shared until','you invite someone. Tools > Collaborate opens it on the page you are on.'], '2026-12-22'],
  [78,'Collaborate, on the home screen', ['Collaborate, under New Scratch on the left of home, opens a new scratch page with its share','panel already open. Pick who can open it: nothing is shared until you do.'], '2026-12-22'],
@@ -4234,17 +4274,20 @@ const Sty=(()=>{
     return false;
   }
   const wid=(w, fam)=>{ const k=fam+'|'+w; let x=wm.get(k); if (x==null){ cx.font=fsz+'px "'+fam+'"'; try { cx.fontKerning='none'; } catch(e){} x=cx.measureText(w).width; if (wm.size>4000) wm.clear(); wm.set(k,x); } return x; };
+  /* the same for the page's own font when it is a system font: its letters differ in width, so a word is fitted to what it takes there, not to cells */
+  const widP=(w, it)=>{ const k='\u0001'+it+w; let x=wm.get(k); if (x==null){ const f=cwKey.slice(cwKey.indexOf('|')+1); cx.font=(it?'italic ':'')+fsz+'px '+f; try { cx.fontKerning='none'; } catch(e){} try { cx.textRendering='optimizeSpeed'; } catch(e){} x=cx.measureText(w).width; try { cx.textRendering='auto'; } catch(e){} if (wm.size>4000) wm.clear(); wm.set(k,x); } return x; };
   function node(t, c){
+    const own=SysFont.on() && !mir.parentNode.classList.contains('pgmono'), sl=own && /(^|\s)i(\s|$)/.test(c||'');
     const I=info(c), cur=/\bcur\b/.test(c||'');
     const mk=x=>{ const e=document.createElement('span'); e.className=c; e.textContent=x;
       if (I && !cur) { if (I.c) { const y=color(I.c,0,0); if (y) e.style.color=y; } if (I.g) { const y=color(I.g,1,0); if (y) e.style.background=y; } }
       return e; };
     const F=I && I.f && !I.k && font(I.f);
-    if (!F || !F.fam || !cell() || !loaded(F.fam)) return mk(t);
+    const fam=F && F.fam && cell() && loaded(F.fam) ? F.fam : ''; if (!fam && !(sl && cell())) return mk(t);
     const frag=document.createDocumentFragment();
     for (const x of t.split(/(\s+)/)){ if (!x) continue; const e=mk(x);
       if (/\S/.test(x)) { /* room left over goes mostly after the word, a little between its letters; too wide a word is drawn tighter */
-        const n=[...x].length, sp=n*cw-wid(x,F.fam); e.style.fontFamily="'"+F.fam+"'"; e.style.fontKerning='none';
+        const n=[...x].length, sp=(own ? widP(x,false) : n*cw)-(fam ? wid(x,fam) : widP(x,true)); if (fam) e.style.fontFamily="'"+fam+"'"; e.style.fontKerning='none';
         if (sp<0) e.style.letterSpacing=(sp/n).toFixed(3)+'px'; else { const ls=sp*.3/n; e.style.letterSpacing=ls.toFixed(3)+'px'; e.style.paddingRight=(sp-ls*n).toFixed(3)+'px'; } }
       frag.append(e); }
     return frag;
@@ -5244,7 +5287,7 @@ const Code=(()=>{
 let findHook=null, findShow=null, findOff=null; /* set by Find (find and replace box) */
 function paint(){
   if (ed.hidden) return;
-  const v=ta.value, frag=document.createDocumentFragment(); let p=ta.selectionEnd;
+  const v=ta.value, frag=document.createDocumentFragment(); let p=ta.selectionEnd; SysFont.mark(mir.parentNode, v); const own=SysFont.on() && !mir.parentNode.classList.contains('pgmono');
   let off=0, done = ta.selectionStart!==ta.selectionEnd || document.activeElement!==ta;
   /* a heading line is drawn big over its own cells, unless the cursor is on it (then its plain text shows) */
   const foc=document.activeElement===ta, la=v.lastIndexOf('\n',ta.selectionStart-1)+1, lb0=v.indexOf('\n',ta.selectionEnd), lb=lb0<0?v.length:lb0;
@@ -5257,7 +5300,7 @@ function paint(){
       const e=document.createElement('span'); e.className=c+' hs'; e.textContent=t; hx.append(e); hxP.push([t,c]); return; }
     hxEnd();
     if (!c) { frag.append(t); return; }
-    if (/\bs[cgfkh]|\bzm\b/.test(c)) { frag.append(Sty.node(t,c)); return; }
+    if (/\bs[cgfkh]|\bzm\b/.test(c) || (own && /(^|\s)i(\s|$)/.test(c))) { frag.append(Sty.node(t,c)); return; }
     const e=document.createElement('span'); e.className=c; e.textContent=t; if (/\btag\b/.test(c)) e.style.background=chipColor(tagNow); frag.append(e); };
   let tagNow='';
   const caret=(ch,c)=>{ hxEnd(); frag.append(Sty.node(ch, 'cur'+(c?' '+c:''))); };
@@ -5979,7 +6022,7 @@ async function picPick(c, a){
    [ PICTURE ] line that opens it */
 let picNarrow=false, picKey='';
 function picFit(){
-  const k=ta.clientWidth+'/'+curSize(); if (k===picKey || !ta.clientWidth) return; picKey=k;
+  const k=ta.clientWidth+'/'+curSize()+(SysFont.on() ? '/'+SysFont.get()+mir.parentNode.classList.contains('pgmono') : ''); if (k===picKey || !ta.clientWidth) return; picKey=k;
   const n=textCols()<PIC_COLS; if (n!==picNarrow) { picNarrow=n; document.documentElement.classList.toggle('picnarrow', n); }
 }
 function picView(h){
@@ -6882,7 +6925,7 @@ function hView(scroll){
   const older=all[H.sel+1];
   let html, n=0;
   if (older) [html, n]=vMarks(older.text, e); else html=htm(e.text);
-  htext.innerHTML=html; { const nw=colsIn(htext)<PIC_COLS; htext.classList.toggle('picnarrow', nw); picHtml(htext, nw); }
+  htext.innerHTML=html; SysFont.mark(htext, htext.textContent); { const nw=colsIn(htext)<PIC_COLS; htext.classList.toggle('picnarrow', nw); picHtml(htext, nw); }
   const left = e.now ? '<b>THE PAGE NOW</b>' : 'VIEWING <b>'+htm(vWhen(e.t).toUpperCase())+'</b>';
   const right = !older ? 'OLDEST VERSION KEPT' : n ? nOf(n,'CHANGE','CHANGES')+(e.now?' SINCE '+hm(older.t):'') : 'NO CHANGES';
   hhead.innerHTML='<span>'+left+'</span><span>'+htm(right)+'</span>';
@@ -8958,7 +9001,7 @@ ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
 $('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); else if (mode==='cfg') closeConfig(); else if (mode==='hist') closeHist(); });
 $('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') closeCmd(); });
-function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; out.append(p); let w=p.getBoundingClientRect().width/20; p.remove(); if (!w) { /* #out still hidden: measure the same type in the page instead (the old 8px guess only fits the VGA font at 16px) */ p.style.cssText='visibility:hidden;position:absolute;white-space:pre'; document.querySelector('.page').append(p); w=p.getBoundingClientRect().width/20; p.remove(); } const cs=getComputedStyle(out), box=out.getBoundingClientRect().width || (innerWidth-out.getBoundingClientRect().left); /* reserve the right padding and the scroll bar, so text wraps the same whether or not the bar is showing */ return Math.max(20, Math.floor((box-parseFloat(cs.paddingRight||0)-10)/(w||8))); }
+function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; if (SysFont.on()) p.style.fontFamily='var(--mono)'; out.append(p); let w=p.getBoundingClientRect().width/20; p.remove(); if (!w) { /* #out still hidden: measure the same type in the page instead (the old 8px guess only fits the VGA font at 16px) */ p.style.cssText='visibility:hidden;position:absolute;white-space:pre'+(SysFont.on() ? ';font-family:var(--mono)' : ''); document.querySelector('.page').append(p); w=p.getBoundingClientRect().width/20; p.remove(); } const cs=getComputedStyle(out), box=out.getBoundingClientRect().width || (innerWidth-out.getBoundingClientRect().left); /* reserve the right padding and the scroll bar, so text wraps the same whether or not the bar is showing */ return Math.max(20, Math.floor((box-parseFloat(cs.paddingRight||0)-10)/(w||8))); }
 /* FIND #label: just the labelled paragraphs. A label tags the paragraph it sits in;
    a paragraph of nothing but labels tags the whole day. */
 function showLabelled(a, rows, rxs){
@@ -10303,6 +10346,20 @@ const Settings=(()=>{
       b.innerHTML=s; b.append(hEl('span',null,l)); b.setAttribute('aria-pressed', sel===v); g.append(b); });
     box.append(g); return box;
   }
+  /* ---- system fonts: each name in its own letters ---- */
+  let sfq='';
+  function fonts(){
+    const box=hEl('div','sit col'), g=hEl('div','sfl'), sel=SysFont.get(), m=hEl('div','sfm'), L=SysFont.every||SysFont.found();
+    const set=f=>()=>{ SysFont.set(f); repaint(); try { Menu.fit(true); } catch(e){} draw(); };
+    const add=(f, n)=>{ const b=btn('sop'+(sel===f?' on':''), n, set(f), 'F'+f); b.style.fontFamily=f ? SysFont.css(f) : 'var(--mono)'; b.title=n; b.setAttribute('aria-pressed', sel===f); g.append(b); };
+    const fill=()=>{ g.replaceChildren(); const q=sfq.trim().toLowerCase();
+      if (!q) { add('','Fournal default'); add('system-ui','System default'); if (sel && sel!=='system-ui' && !L.includes(sel)) add(sel, sel); }
+      const M=L.filter(f=>!q || f.toLowerCase().includes(q)); M.forEach(f=>add(f, f)); if (q && !M.length) g.append(hEl('span','dim','No font with that name.')); };
+    const x=hEl('div','stx','System fonts'); x.append(hEl('small',null,'Fonts already on this device, for all of Fournal. A page with a table, code or a picture keeps the default, so its columns line up. This choice stays on this device.')); fill();
+    if (SysFont.every) { const i=hEl('input','sin'); i.value=sfq; i.placeholder='Search '+L.length+' fonts'; i.spellcheck=false; i.autocomplete='off'; i.dataset.id='sfq'; i.setAttribute('aria-label','Search fonts'); i.oninput=()=>{ sfq=i.value; fill(); }; m.append(i); }
+    else if (SysFont.can) m.append(btn('sbt','Show every font on this computer', async()=>{ try { const A=await SysFont.all(); if (!A.length) throw 0; } catch(e){ toast('The browser did not allow it. Allow fonts for this site in its settings to see them all.', 7); return; } if (on) draw(); }, 'sfall'));
+    box.append(x, ...(SysFont.every ? [m, g] : m.firstChild ? [g, m] : [g])); return box;
+  }
   const stepIn=(L, v, d)=>d>0 ? L.find(x=>x>v)||L[L.length-1] : [...L].reverse().find(x=>x<v)||L[0];
   const WID=[30,40,50,60,70,80,90,100,110,120], wNow=()=>+now('WIDTH')||0;
   /* ---- the kinds of setting: [name, () => rows] ---- */
@@ -10314,7 +10371,7 @@ const Settings=(()=>{
       return [row('Your name','In the greeting on home, in page history, and for people you write with.', c),
         sw('Start on the home screen','Off: unlocking opens today\'s page.','HOME'),
         acts('Fournal as an app','Its own window and icon on this device.',[['Install',cmd('INSTALL')]])]; }],
-    ['Themes', ()=>[themes(), ...(isModern() ? [] : [pick('Screen colour','For the DOS theme.','COLOR',Object.keys(COLORS).map(c=>[c, c==='BRIGHTGREEN' ? 'Bright green' : c==='CRT' ? 'CRT' : c[0]+c.slice(1).toLowerCase()]))])]],
+    ['Themes', ()=>[themes(), ...(isModern() ? [fonts()] : [pick('Screen colour','For the DOS theme.','COLOR',Object.keys(COLORS).map(c=>[c, c==='BRIGHTGREEN' ? 'Bright green' : c==='CRT' ? 'CRT' : c[0]+c.slice(1).toLowerCase()]))])]],
     ['Fonts', ()=>{ const b=hEl('div','sit col'); b.append(hEl('div','ssm','The quick brown fox jumps over the lazy dog. 0123456789'));
       return [step('Text size','Everywhere in Fournal.','SIZE',' px',()=>String(stepIn(SIZES,curSize(),-1)),()=>String(stepIn(SIZES,curSize(),1))),
         step('Text width','How many characters fit on a line of a page.','WIDTH','',()=>String(stepIn(WID,wNow()||130,-1)),()=>wNow()>=120||!wNow() ? 'AUTO' : String(stepIn(WID,wNow(),1))), b]; }],
