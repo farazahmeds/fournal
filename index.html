@@ -826,7 +826,10 @@ html.homeon #mbar{flex-shrink:0}
 #home .hsx{flex:none;padding:.42em .5em;border-radius:6px;color:#7b7f82;font-size:.86em;line-height:1} #home .hsx svg{display:block;transition:transform .15s}
 #home .hf.open>.hsr .hsx svg{transform:rotate(90deg)}
 #home .hside .hk{font-size:.94em;margin-left:1.45em}
-#home .hcols{display:grid;grid-template-columns:repeat(2,minmax(0,48em));gap:0 clamp(18px,4cqw,64px);align-items:start}
+/* the parts picked in Settings > Home page: .hstk is a column of them, so a long tree never pushes its neighbours down */
+#home .hcols{display:grid;grid-template-columns:repeat(2,minmax(0,48em));gap:2.6em clamp(18px,4cqw,64px);align-items:start}
+#home .hcols.hc1{grid-template-columns:minmax(0,60em)}
+#home .hstk{min-width:0;display:grid;gap:2.6em}
 #home .hcol{min-width:0}
 #home .hlab{display:flex;justify-content:space-between;align-items:baseline;margin:.3em .7ch .45em;color:#7b7f82;font-size:.74em;letter-spacing:.14em;text-transform:uppercase}
 #home .hlab span:last-child{letter-spacing:0;text-transform:none}
@@ -837,8 +840,19 @@ html.homeon #mbar{flex-shrink:0}
 @container home (max-width:56em){ /* a small window: scratch goes under the journal */
   #home .hgrid{grid-template-columns:minmax(0,13.5em) minmax(0,1fr)}
   #home .hcols{grid-template-columns:minmax(0,1fr)}
-  #home .hcol+.hcol{margin-top:2.6em}
+  #home .hstk{display:contents}
 }
+@container home (min-width:76em){ #home .hcols.hc3{grid-template-columns:repeat(3,minmax(0,48em));column-gap:clamp(18px,2.6cqw,56px)} }
+/* T0D0, boards and letters in the middle of home */
+#home .hpl{font-size:.9em;line-height:1.25}
+#home .hpr{display:flex;align-items:center;gap:.2ch;padding-left:.7ch}
+#home .hpr .hr{flex:1;min-width:0;width:auto}
+#home .hpr .tck{font-size:.92em;color:transparent;margin-left:.2ch} #home .hpr .tck svg{width:.95em;height:.95em} #home .hpr.done .tck{background:rgba(143,191,134,.18);border-color:#8fbf86!important;color:#8fbf86}
+#home .hpl .over{color:#d9776f}
+#home .hpl .bsq{align-self:center} #home .hpl .hnone{white-space:normal}
+#home .hpn{display:flex;align-items:center;gap:.7ch;padding:.28em .7ch;color:#7b7f82;font-size:.9em;line-height:1.25}
+#home .hpn input{font:inherit;flex:1;min-width:0;color:#e2e2e2;background:none;border:0;border-bottom:1px solid transparent;padding:.05em 0;outline:none} #home .hpn input:focus{border-bottom-color:var(--mhi,var(--fg))}
+#home .hpn input::placeholder{color:#7b7f82;opacity:1}
 @container home (max-width:38em){ /* a phone: the list lies across the top, two by two */
   #home .hgrid{display:block}
   #home .hside{border-right:0;border-bottom:1px solid #383b3d}
@@ -1979,6 +1993,15 @@ html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:n
 #setw .sth button{color:var(--sd);text-align:center;font-size:.9em}
 #setw .sth svg{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:.55em;outline:1px solid var(--sl)}
 #setw .sth .on{color:var(--sa)} #setw .sth .on svg{outline:2px solid var(--sa);outline-offset:2px}
+/* Settings > Home page: home as a picture, the parts to pick, ready layouts */
+#setw .shp{display:grid;grid-template-columns:22% minmax(0,1fr);max-width:40em;min-height:15em;margin-top:.9em;border:1px solid var(--sl);border-radius:8px;overflow:hidden;background:var(--sp)}
+#setw .shl{border-right:1px solid var(--sl);padding:1.1em .9em;display:flex;flex-direction:column;gap:.75em} #setw .shl i{height:.3em;border-radius:1em;background:var(--sl)}
+#setw .shg{display:flex;gap:.7em;padding:.8em;min-width:0} #setw .shg>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:.7em}
+#setw .shb{flex:1;min-width:0;min-height:4.6em;box-sizing:border-box;border:1px solid var(--sl);border-radius:6px;padding:.6em .7em;background:var(--bg);color:var(--sx);font-size:.86em;overflow:hidden}
+#setw .shb svg{display:block;width:100%;max-width:9em;height:auto;margin-top:.6em}
+#setw .shk{display:flex;flex-wrap:wrap;gap:.5em .7em;margin-top:.9em}
+#setw .shk button{padding:.35em 1.3ch;border:1px solid var(--sl);border-radius:var(--sr);color:var(--sd)} #setw .shk .on{color:var(--sa);border-color:var(--sa)} #setw .shk .on::before{content:'✓ '}
+#setw .sit.col>.sth.shr{margin-top:.9em}
 #setw .sfl{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5em,1fr));gap:.1em 1.6em;margin-top:.8em}
 #setw .sfl .sop{padding:.3em 0;font-size:1.05em;line-height:1.35;border:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #setw .sfl .sop.on::before{content:'✓ ';font-family:var(--mono)}
@@ -1986,7 +2009,7 @@ html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:n
 #setw .ssm{margin-top:.4em;padding:1em 1.2em;background:var(--sp);border-radius:var(--sr);color:var(--fg);line-height:var(--lh);overflow:hidden}
 #setw .smc{padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)} #setw .sph+.smc{border-top:0} #setw .smc p{line-height:1.45}
 #setw .dim{color:var(--sd)}
-@media (hover:hover){#setw .snv button:not(.on):hover,#setw .sop:not(.on):hover,#setw .sth button:not(.on):hover{color:var(--mhi,var(--hi))} #setw .sbt:hover,#setw .sph .sxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}}
+@media (hover:hover){#setw .snv button:not(.on):hover,#setw .sop:not(.on):hover,#setw .sth button:not(.on):hover,#setw .shk button:not(.on):hover{color:var(--mhi,var(--hi))} #setw .sbt:hover,#setw .sph .sxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}}
 @container setw (max-width:42em){
   #setw .sgr{display:block} #setw .snv,#setw .spn{height:100%;border:0;padding:1.3em 1.4em}
   #setw .sgr:not(.in) .spn,#setw .sgr.in .snv{display:none}
@@ -2277,6 +2300,7 @@ const Light=(()=>{
           const el=r.target, keep=JSON.parse(el.getAttribute('data-dk')), w=wrote.get(el)||{}; let ch=false;
           for (const p in keep){ const v=el.style.getPropertyValue(p); if (v && v!==w[p] && /#[0-9a-f]{3}|rgb/i.test(v)) { keep[p]=v; ch=true; } }
           if (ch) put(el, keep);
+        } else if (ATTRS.includes(r.attributeName) && r.target.hasAttribute('data-dk-'+r.attributeName) && r.target.getAttribute(r.attributeName)===value(r.target.getAttribute('data-dk-'+r.attributeName))) { continue; /* our own writing: turning it again would never end */
         } else if (r.attributeName==='style' || ATTRS.includes(r.attributeName)) { if (r.attributeName!=='style') r.target.removeAttribute('data-dk-'+r.attributeName); fix(r.target); }
       } });
       mo.observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['style',...ATTRS]});
@@ -3391,6 +3415,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [82,'your own home page', ['Settings > Home page picks what home shows beside its list: Daily, Scratch, T0D0, Boards,','Time capsule, or any mix of them, with pictures of the layouts. T0D0 on home can be','ticked off and added to right there.'], '2026-12-22'],
  [81,'system fonts', ['Settings > Themes lists the fonts already on your device. Pick one and all of Fournal is','set in it; Fournal default brings the usual one back. Pages with a table, code or a picture','keep the default, so their columns line up. (THEME MODERN)'], '2026-12-22'],
  [80,'Home, at the top left', ['On any page, in T0D0, on a board or in the calendar, Home at the top left takes you back','to the home screen. It is not there when you are already home. (THEME MODERN)'], '2026-12-22'],
  [79,'a Collaborate window', ['Collaborate, on the left of home, now opens a window of its own over a new scratch page:','name the page, copy an invite link or email it, and see who joined. Nothing is shared until','you invite someone. Tools > Collaborate opens it on the page you are on.'], '2026-12-22'],
@@ -9613,7 +9638,9 @@ const HELP=['FOURNAL HELP','',
  '  HOME             The home screen: Daily, New Scratch, Collaborate (a new',
  '                   scratch page: name it and invite people), T0D0, Boards, Calendar,',
  '                   Time capsule and Settings on the left, your journal and',
- '                   scratch pages beside them.',
+ '                   scratch pages beside them. Settings > Home page (or',
+ '                   HOMEPAGE in CONFIG) picks what is shown beside the list:',
+ '                   DAILY SCRATCH T0D0 BOARDS CAPSULE, any mix of them.',
  '                   Keys there: 1 today, 2 a new scratch page, arrows and ENTER',
  '                   move and open, Shift or Ctrl+click picks several scratch',
  '                   pages, ESC or just typing goes to the command line',
@@ -10108,6 +10135,18 @@ let calYM=null;
    on this device and, for cloud accounts, in the account itself, so they
    follow you to another device. REMEMBER and BACKUP stay with this device. */
 const onOff = v => v==='ON'||v==='OFF' ? v : null;
+/* what the middle of home shows, in this order: [the word kept, its name, the letter Home knows it by] */
+const HOME_PARTS=[['DAILY','Daily','J'],['SCRATCH','Scratch','X'],['T0D0','T0D0','T'],['BOARDS','Boards','B'],['CAPSULE','Time capsule','C']];
+const HOME_USUAL='DAILY SCRATCH';
+/* 'daily, boards' -> 'DAILY BOARDS'; null when a word is not a part */
+function homePartsOk(v){
+  const AKA={JOURNAL:'DAILY',TODO:'T0D0',TODOS:'T0D0',BOARD:'BOARDS',TIMECAPSULE:'CAPSULE',DEFAULT:HOME_USUAL};
+  const L=String(v||'').toUpperCase().replace(/TIME\s+CAPSULE/g,'CAPSULE').split(/[\s,+]+/).filter(Boolean).flatMap(x=>(AKA[x]||x).split(' '));
+  return L.length && L.every(x=>HOME_PARTS.some(p=>p[0]===x)) ? [...new Set(L)].join(' ') : null;
+}
+const homeParts=()=>homePartsOk(ls.get('homeparts'))||HOME_USUAL;
+/* the parts as columns: one, two or three of them, the rest under those */
+const homeStacks=L=>{ const n=L.length<3 ? L.length : L.length===4 ? 2 : 3, S=Array.from({length:n},()=>[]); L.forEach((x,i)=>S[i%n].push(x)); return S; };
 const CFG_ITEMS=[
  {k:'THEME', d:'Look', vals:'MODERN (a calm code-editor look) or DOS (the text screen)',
   now:themeNow, ok:v=>THEMES.includes(v)?v:v==='CLASSIC'||v==='RETRO'?'DOS':v==='EDITOR'||v==='SLEEK'?'MODERN':null, set:v=>applyTheme(v, true)},
@@ -10131,6 +10170,8 @@ const CFG_ITEMS=[
   now:()=>pastLockOn()?'ON':'OFF', ok:onOff, set:v=>{ ls.set('pastlock', v); try { lockK=null; lockApply(); } catch(e){} }},
  {k:'HOME', d:'Home screen after unlocking (OFF: straight to today)', vals:'ON or OFF',
   now:()=>ls.get('home')==='OFF'?'OFF':'ON', ok:onOff, set:v=>ls.set('home', v)},
+ {k:'HOMEPAGE', d:'What home shows beside its list, in this order', vals:'any of DAILY SCRATCH T0D0 BOARDS CAPSULE',
+  now:homeParts, ok:homePartsOk, set:v=>{ ls.set('homeparts', v); try { Home.relayout(); } catch(e){} }},
  {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
   now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
  {k:'SOUND', d:'Typewriter clicks', vals:'ON or OFF',
@@ -10150,7 +10191,7 @@ const CFG_ITEMS=[
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
+const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -10360,6 +10401,34 @@ const Settings=(()=>{
     else if (SysFont.can) m.append(btn('sbt','Show every font on this computer', async()=>{ try { const A=await SysFont.all(); if (!A.length) throw 0; } catch(e){ toast('The browser did not allow it. Allow fonts for this site in its settings to see them all.', 7); return; } if (on) draw(); }, 'sfall'));
     box.append(x, ...(SysFont.every ? [m, g] : m.firstChild ? [g, m] : [g])); return box;
   }
+  /* ---- home page: a picture of home with the parts picked, and ready layouts ---- */
+  const PT={ /* one part, drawn in a w x 30 box at x, y */
+    bar:(x,y,w,c)=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(2,w)+'" height="2.6" rx="1.3" fill="'+(c||'var(--sd)')+'"/>',
+    DAILY:(x,y,w)=>[.8,.6,.72,.5].map((k,i)=>'<rect x="'+x+'" y="'+(y+i*7)+'" width="3.4" height="3.4" rx=".8" fill="var(--sa)"/>'+PT.bar(x+6,y+.4+i*7,(w-6)*k)).join(''),
+    SCRATCH:(x,y,w)=>[.7,.95,.55,.8].map((k,i)=>PT.bar(x,y+.4+i*7,w*k)).join(''),
+    T0D0:(x,y,w)=>[.75,.5,.65,.4].map((k,i)=>'<circle cx="'+(x+1.9)+'" cy="'+(y+1.7+i*7)+'" r="1.6" fill="none" stroke="#8fbf86"/>'+PT.bar(x+6,y+.4+i*7,(w-6)*k)).join(''),
+    BOARDS:(x,y,w)=>[[0,22],[1,14],[2,18]].map(([i,h])=>'<rect x="'+(x+i*w/3)+'" y="'+y+'" width="'+(w/3-2)+'" height="'+h+'" rx="1.4" fill="'+['#6897bb','#c9a95c','#7fa66f'][i]+'" opacity=".75"/>').join(''),
+    CAPSULE:(x,y,w)=>{ const m=x+Math.min(w,26)/2; return '<path d="M'+(m-6)+' '+y+'h12M'+(m-6)+' '+(y+22)+'h12M'+(m-4.5)+' '+y+'c0 7 4.5 8 4.5 11s-4.5 4-4.5 11M'+(m+4.5)+' '+y+'c0 7-4.5 8-4.5 11s4.5 4 4.5 11" fill="none" stroke="#d0b060" stroke-width="1.4" stroke-linecap="round"/>'; },
+  };
+  const homeArt=L=>{ const C=homeStacks(L), cw=86/C.length;
+    return '<svg viewBox="0 0 120 76" aria-hidden="true"><rect width="120" height="76" fill="var(--sp)"/><path d="M26.5 0v76" stroke="var(--sl)"/>'+[12,19,26,37,44,51].map((y,i)=>PT.bar(6,y,[13,15,11,14,12,15][i],'var(--sl)')).join('')
+      +C.map((c,i)=>c.map((k,j)=>PT[k](32+i*cw, (c.length>1 ? 8 : 12)+j*34, cw-6)).join('')).join('')+'</svg>'; };
+  const partName=k=>HOME_PARTS.find(p=>p[0]===k)[1];
+  function homePage(){
+    const box=hEl('div','sit col'), L=now('HOMEPAGE').split(' '), x=hEl('div','stx','What home shows'), pic=hEl('div','shp'), l=hEl('div','shl'), g=hEl('div','shg'), ks=hEl('div','shk');
+    x.append(hEl('small',null,'Pick one or several. They take their places in the order you pick them. The list on the left always stays.'));
+    pic.setAttribute('role','img'); pic.setAttribute('aria-label','Home shows '+L.map(partName).join(', '));
+    [70,90,60,80,55,75].forEach(w=>{ const i=hEl('i'); i.style.width=w+'%'; l.append(i); });
+    homeStacks(L).forEach(c=>{ const d=hEl('div'); c.forEach(k=>{ const b=hEl('div','shb',partName(k)), a=hEl('div'); a.innerHTML='<svg viewBox="0 0 70 26" aria-hidden="true">'+PT[k](1,1,66)+'</svg>'; b.append(a.firstChild); d.append(b); }); g.append(d); });
+    pic.append(l, g);
+    HOME_PARTS.forEach(([k,n])=>{ const has=L.includes(k), b=btn(has?'on':'', n, ()=>{ const M=has ? L.filter(y=>y!==k) : [...L, k]; if (!M.length) return toast('Home needs at least one of them.', 4); put('HOMEPAGE', M.join(' ')); }, 'H'+k); b.setAttribute('aria-pressed', has); ks.append(b); });
+    box.append(x, pic, ks);
+    const ready=hEl('div','sit col'), t=hEl('div','sth shr'), all=HOME_PARTS.map(p=>p[0]).join(' ');
+    [[HOME_USUAL,'Daily and Scratch'],...HOME_PARTS.map(p=>[p[0],'Just '+p[1]]),['T0D0 DAILY SCRATCH','T0D0, Daily, Scratch'],[all,'Everything']].forEach(([v,n])=>{
+      const b=btn(L.join(' ')===v?'on':'', '', ()=>put('HOMEPAGE', v), 'R'+v); b.innerHTML=homeArt(v.split(' ')); b.append(hEl('span',null,n)); b.setAttribute('aria-pressed', L.join(' ')===v); t.append(b); });
+    ready.append(hEl('div','stx','Ready layouts'), t);
+    return [box, ready, sw('Start on the home screen','Off: unlocking opens today\'s page.','HOME')];
+  }
   const stepIn=(L, v, d)=>d>0 ? L.find(x=>x>v)||L[L.length-1] : [...L].reverse().find(x=>x<v)||L[0];
   const WID=[30,40,50,60,70,80,90,100,110,120], wNow=()=>+now('WIDTH')||0;
   /* ---- the kinds of setting: [name, () => rows] ---- */
@@ -10369,8 +10438,8 @@ const Settings=(()=>{
       i.onchange=()=>{ const v=it('NAME').ok(i.value); if (v===null) { toast('That word is a Fournal command, so it cannot be a name.', 6); i.value=now('NAME'); return; } if (v!==now('NAME')) put('NAME', v); };
       c.append(i);
       return [row('Your name','In the greeting on home, in page history, and for people you write with.', c),
-        sw('Start on the home screen','Off: unlocking opens today\'s page.','HOME'),
         acts('Fournal as an app','Its own window and icon on this device.',[['Install',cmd('INSTALL')]])]; }],
+    ['Home page', homePage],
     ['Themes', ()=>[themes(), ...(isModern() ? [fonts()] : [pick('Screen colour','For the DOS theme.','COLOR',Object.keys(COLORS).map(c=>[c, c==='BRIGHTGREEN' ? 'Bright green' : c==='CRT' ? 'CRT' : c[0]+c.slice(1).toLowerCase()]))])]],
     ['Fonts', ()=>{ const b=hEl('div','sit col'); b.append(hEl('div','ssm','The quick brown fox jumps over the lazy dog. 0123456789'));
       return [step('Text size','Everywhere in Fournal.','SIZE',' px',()=>String(stepIn(SIZES,curSize(),-1)),()=>String(stepIn(SIZES,curSize(),1))),
@@ -11798,6 +11867,7 @@ const Home=(()=>{
     if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
     if (isScratch(cur) && !X.some(([k])=>k===cur)) X.push([cur, ta.value]); /* the blank scratch you are on, like today's blank page */
     D.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xEdited(b[0])-xEdited(a[0]));
+    if (homeParts().includes('BOARDS')) bdue=await Boards.dueAll().catch(()=>[]);
     return {D, X};
   }
   /* ---- trees ---- */
@@ -11897,8 +11967,33 @@ const Home=(()=>{
     return '<div class="hbrd hstar"><div class="hf'+(o?' open':'')+'"><button class="hr hcapl" data-f="STAR" aria-expanded="'+o+'" title="'+(o?'Fold away':'Show them')+'"><span class="pg">'+STAR_SVG+'</span><span class="nm">Starred</span><span class="wd">pages you keep close</span>'+(rows.length?'<span class="ct">'+rows.length+'</span>':'')+'</button><div class="hk">'
       +(rows.length ? rows.map(([k,t])=>leaf({k,t})).join('') : '<div class="hnone">None yet. The star at the top of a page, or right-click > Star, keeps it here.</div>')+'</div></div></div>';
   }
+  /* ---- the parts in the middle, as picked in Settings > Home page ---- */
+  let bdue=null; /* open board cards with a due date, read when Boards is one of them */
+  const parts=()=>homeParts().split(' ').map(k=>HOME_PARTS.find(p=>p[0]===k)[2]);
+  const PART={
+    J:['Journal', ()=>data?data.D.length:'', ()=>'<div class="htw" data-c="J">'+treeOf('J')+'</div>'],
+    X:['Scratch', ()=>data?data.X.length:'', ()=>'<div class="htw" data-c="X">'+treeOf('X')+'</div>'+starred()],
+    T:['T0D0', ()=>Todo.homeCount(), ()=>'<div class="hpl">'+Todo.homeList()+'</div><label class="hpn"><span class="pg">'+I.N+'</span><input id="htn" maxlength="300" autocomplete="off" placeholder="new to-do" aria-label="New to-do"></label>'],
+    B:['Boards', ()=>data?Boards.list().length||'':'', ()=>'<div class="hpl">'+(data ? Boards.homeList(bdue||[]) : '<div class="hnone">Reading…</div>')+'</div>'],
+    C:['Time capsule', ()=>Inbox.homeCount(), ()=>'<div class="hpl">'+Inbox.homeList()+'</div>'],
+  };
+  function part(c, i){
+    const [n, ct, f]=PART[c]; let h='', k=''; try { k=ct(); h=f(); } catch(e){}
+    return '<section class="hcol" data-p="'+c+'" style="order:'+i+'"><div class="hlab"><span>'+n+'</span><span>'+k+'</span></div>'+h+'</section>';
+  }
+  function cols(){ const L=parts(), S=homeStacks(L); return '<div class="hcols hc'+S.length+'">'+S.map(s=>'<div class="hstk">'+s.map(c=>part(c, L.indexOf(c))).join('')+'</div>').join('')+'</div>'; }
+  /* Settings changed what home shows */
+  function relayout(){ if (!on) return; if (!parts().includes('X')) { sel.clear(); anchor=null; } draw(); if (parts().includes('B') && !bdue) refresh(false); }
+  /* a to-do typed right on home */
+  el.addEventListener('keydown', e=>{
+    if (e.target.id!=='htn' || e.isComposing) return;
+    if (e.key==='Enter') { e.preventDefault(); const v=e.target.value.trim(); if (v) { e.target.value=''; Todo.quick(v, {quiet:1}); } }
+    else if (e.key==='Escape') { e.preventDefault(); e.target.value=''; el.focus({preventScroll:true}); }
+  });
   function draw(){
-    el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol"><div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='X' ? starred() : '')+'</section>').join('')+'</div></div></div></div>';
+    const o=$('htn'), was=o && [o.value, document.activeElement===o];
+    el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+''+cols()+'</div></div></div>';
+    const n=$('htn'); if (n && was) { n.value=was[0]; if (was[1]) n.focus({preventScroll:true}); }
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
@@ -11909,7 +12004,7 @@ const Home=(()=>{
     if (!ed || ed.hidden) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
-    on=true; const g=++gen; data=null; backHome();
+    on=true; const g=++gen; data=bdue=null; backHome();
     try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
     if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('STAR'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
     root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
@@ -11946,7 +12041,9 @@ const Home=(()=>{
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.closest('.hf'); w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
     const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
-    const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b);
+    const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b, bb.dataset.bk);
+    const tk=e.target.closest('[data-tck]'); if (tk) return Todo.tick(tk.dataset.tck, tk);
+    const tg=e.target.closest('[data-td]'); if (tg) return Todo.go(tg.dataset.td);
     const p=e.target.closest('[data-k]');
     /* Shift+click picks a run of scratch pages, Ctrl+click (Cmd on a Mac) one more or one less;
        on a phone, once something is picked, a tap picks or drops a page */
@@ -11958,16 +12055,18 @@ const Home=(()=>{
   el.addEventListener('mousedown', e=>{ if ((e.shiftKey || e.ctrlKey || e.metaKey) && target(e)) e.preventDefault(); }); /* no text selection on Shift+click */
   /* keys: 1 today, 2 a new scratch page, arrows move (left and right between the list, the journal and scratch), ESC or any letter goes to the command line */
   const focusables=()=>[...el.querySelectorAll('.hr')].filter(x=>x.offsetParent);
-  const colOf=a=>a.closest('.hcol,.hside');
+  const colOf=a=>a.closest('.hcol,.hside'), leftOf=x=>x.getBoundingClientRect().left, topOf=x=>x.getBoundingClientRect().top;
   function move(d){
     const a=document.activeElement, F=focusables(); if (!F.length) return;
     if (!el.contains(a) || a===el) return F[0].focus();
-    const box=colOf(a) || el, pool=F.filter(x=>box.contains(x)), n=pool[pool.indexOf(a)+d]; if (n) n.focus();
+    const box=colOf(a) || el, X=leftOf(box);
+    const pool=box.matches('.hcol') ? F.filter(x=>x.closest('.hcol') && Math.abs(leftOf(colOf(x))-X)<20).sort((p,q)=>topOf(p)-topOf(q)) : F.filter(x=>box.contains(x)), n=pool[pool.indexOf(a)+d]; if (n) n.focus();
   }
   /* to the column beside this one: the row at about the same height */
   function hop(d){
-    const a=document.activeElement, C=[...el.querySelectorAll('.hside,.hcol')], c=C[C.indexOf(colOf(a))+d]; if (!c) return;
-    const y=a.getBoundingClientRect().top, R=focusables().filter(x=>c.contains(x)); if (!R.length) return;
+    const a=document.activeElement, box=colOf(a); if (!box) return;
+    const X=leftOf(box), C=[...el.querySelectorAll('.hside,.hcol')].filter(c=>(leftOf(c)-X)*d>20); if (!C.length) return;
+    const L=C.map(leftOf).reduce((p,x)=>Math.abs(x-X)<Math.abs(p-X) ? x : p), y=topOf(a), R=focusables().filter(x=>C.some(c=>Math.abs(leftOf(c)-L)<20 && c.contains(x))); if (!R.length) return;
     R.reduce((p,x)=>Math.abs(x.getBoundingClientRect().top-y)<Math.abs(p.getBoundingClientRect().top-y) ? x : p).focus();
   }
   addEventListener('keydown', e=>{
@@ -11975,7 +12074,7 @@ const Home=(()=>{
     if (!$('bdo').hidden || !$('bpp').hidden) return; /* a board window (new board) is open over home: its fields take the keys */
     const a=document.activeElement;
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
-    if (a && a.id==='callme') return; /* typing a name */
+    if (a && (a.id==='callme' || a.id==='htn')) return; /* typing a name, or a to-do */
     if (a && a.closest && a.closest('#srp')) return; /* typing in the search */
     if (a && a.closest && a.closest('#tdp')) return; /* a to-do added from the calendar */
     if (dg) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Escape') dragEnd(false); return; }
@@ -12355,7 +12454,7 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   /* the text size changed: measure again */
   const fit=()=>{ if (on) place(); };
-  return {fit, show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false), delPage, delFolder, duplicate};
+  return {fit, show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
 })();
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
@@ -12767,6 +12866,14 @@ const Inbox=(()=>{
     return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="CAP" aria-expanded="'+isOpen+'" aria-label="Show letters on their way">'+chev+'</button></div><div class="hk">'
       +L.map(l=>'<button class="hr'+(l.see?'':' seal')+'" data-l="'+E(l.id)+'" title="'+E('Arrives '+dateLong(l.at)+' at '+hm(l.at))+'"><span class="pg">'+(l.see?SV.env:SV.seal)+'</span><span class="nm'+(l.see?'':' e')+'">'+E(l.see ? titleL(l) : 'sealed letter')+'</span><span class="wd">'+E(dateShort(l.at))+'</span></button>').join('')+'</div></div>';
   }
+  /* the time capsule in the middle of home: letters on their way, then the ones that came */
+  function homeList(){
+    if (!d) return '<div class="hnone">Reading…</div>';
+    const P=pending(), A=msgs().filter(m=>m.l && !m.st.d);
+    const row=(l, t, seal)=>'<button class="hr" data-l="'+E(l.id)+'" title="'+E(t+' '+dateLong(l.at))+'"><span class="pg">'+(seal?SV.seal:SV.env)+'</span><span class="nm'+(seal?' e':'')+'">'+E(seal ? 'sealed letter' : titleL(l))+'</span><span class="wd">'+E(t.toLowerCase()+' '+dateShort(l.at))+'</span></button>';
+    return (P.map(l=>row(l,'Arrives',!l.see)).join('')+A.map(m=>row(m.l,'Arrived')).join('') || '<div class="hnone">No letters yet. Write one and it comes back to you on the day you pick.</div>')
+      +'<button class="hr add" data-a="C"><span class="pg">'+SV.pen+'</span><span class="nm">write to future me</span></button>';
+  }
   function forget(){ close(); draft=null; thumbs.clear(); if (!O.hidden) { O.hidden=true; mode2=null; shown=null; } d=null; btn.innerHTML=''; btn.hidden=true; }
   setInterval(()=>{ try { if (DEK && unlockedNow() && !(Share.L && Share.L.guest)) { if (!d) load().then(arrive).catch(()=>{}); else arrive(); } } catch(e){} }, 60e3);
   /* for SEARCH: letters that have arrived or that you can see while they wait (sealed ones stay
@@ -12777,7 +12884,7 @@ const Inbox=(()=>{
     const M=msgs().filter(m=>!m.l).map(m=>({id:m.id, s:String(m.subj||''), b:String(m.body||''), at:m.at||0, del:!!m.st.d, kind:m.f?'f':m.td?'t':m.bd?'b':''}));
     return {L:Ls, M};
   }
-  return {load, paint, arrive, open, close, compose, cmd, letter, homeHtml, forget, parse, modal, send, searchAll, icon:()=>SV.cap, busy:()=>modal()||on, takeOpen(){ const o=homeOpen; homeOpen=false; return o; }};
+  return {load, paint, arrive, open, close, compose, cmd, letter, homeHtml, homeList, homeCount:()=>d ? pending().length||'' : '', forget, parse, modal, send, searchAll, icon:()=>SV.cap, busy:()=>modal()||on, takeOpen(){ const o=homeOpen; homeOpen=false; return o; }};
 })();
 /* ---------- BOARDS: task boards, alone or with other people ----------
    A board is lists side by side (To do, Doing, Done...) holding cards. Cards drag
@@ -13659,6 +13766,15 @@ const Boards=(()=>{
     return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="BRD" aria-expanded="'+isOpen+'" aria-label="Show your boards">'+chev+'</button></div><div class="hk">'
       +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'"'+(b.n>1?' title="Shared by '+b.n+' people"':'')+'><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
       +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button></div></div>';
+  }
+  /* Boards in the middle of home: each board with its cards that have a due date (D, from dueAll) */
+  function homeList(D){
+    const bs=(L||[]).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+    const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    return bs.map(b=>{ const cs=D.filter(c=>c.b===b.id).sort((x,y)=>x.due-y.due), more=cs.length-6;
+      return '<button class="hr" data-b="'+E(b.id)+'"><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(b.n>1?'<span class="wd">'+b.n+' people</span>':'')+'</button>'
+        +(cs.length ? '<div class="hk">'+cs.slice(0,6).map(c=>'<button class="hr" data-b="'+E(b.id)+'" data-bk="'+E(c.c)+'"><span class="nm">'+E(c.t||'(no title)')+'</span><span class="wd'+(c.over?' over':'')+'">'+E(day(c.due)+(c.tm?', '+c.tm:''))+'</span></button>').join('')+(more>0 ? '<div class="hnone">'+more+' more with a due date</div>' : '')+'</div>' : ''); }).join('')
+      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button>';
   }
   /* ---- new board window ---- */
   function newBoard(){
@@ -14586,7 +14702,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:()=>L||[], open:(b,c)=>show(b,c), dueAll, searchAll};
+  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:()=>L||[], open:(b,c)=>show(b,c), dueAll, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -14787,7 +14903,7 @@ const Todo=(()=>{
     status(made.length ? 'NEW STACK '+made.map(x=>x.n).join(', ').toUpperCase() : 'ADDED'+(it.s ? ' TO '+String((stack(it.s)||{}).n||'').toUpperCase() : ''));
   }
   /* quick add from the command line: TODO buy milk /home */
-  async function quick(txt, v){ await load(); const keep=draft; v=v||{}; draft={t:txt, s:'', day:v.day||'', time:v.day?v.time||'':'', rem:!!(v.rem && v.day), urg:false}; const s0=sel; if (!on) sel=''; await add(txt); if (!on) { sel=s0; draft=keep; toast('Added to T0D0: '+txt.replace(TOK,'$1').trim().slice(0,60)+(v.day ? ' · '+dayName(v.day)+(v.time ? ', '+v.time : '') : ''), 6); } }
+  async function quick(txt, v){ await load(); const keep=draft; v=v||{}; draft={t:txt, s:'', day:v.day||'', time:v.day?v.time||'':'', rem:!!(v.rem && v.day), urg:false}; const s0=sel; if (!on) sel=''; await add(txt); if (!on) { sel=s0; draft=keep; if (!v.quiet) toast('Added to T0D0: '+txt.replace(TOK,'$1').trim().slice(0,60)+(v.day ? ' · '+dayName(v.day)+(v.time ? ', '+v.time : '') : ''), 6); } }
   /* ---- ticking off: a quick line left to right, a pencil on paper, a karma point ---- */
   function scratch(){
     if (ls.get('tdsound')===false) return;
@@ -15130,7 +15246,24 @@ const Todo=(()=>{
     const t=today(), due=items().filter(x=>!x.done && x.day && x.day<=t).length;
     return '<button class="hr hsn htd" data-a="T"><span class="pg">'+SV.note+'</span><span class="nm">T0D0</span>'+(due ? '<span class="tdh" title="Due today or overdue">'+due+' due</span>' : '')+'</button>';
   }
-  function homeRedraw(){ const h=document.querySelector('#home .htd'); if (h) h.outerHTML=homeHtml(); }
+  /* ---- T0D0 in the middle of home, when picked in Settings > Home page: what is still open, soonest first ---- */
+  const openN=()=>items().filter(x=>!x.done).length;
+  function homeList(){
+    if (!d) return '<div class="hnone">Reading…</div>';
+    const L=items().filter(shown).sort(order), MAX=60;
+    if (!L.length) return '<div class="hnone">Nothing to do.</div>';
+    return L.slice(0,MAX).map(it=>{ const s=stack(it.s), over=isOver(it);
+      return '<div class="hpr'+(it.done?' done':'')+(it.urg?' urg':'')+'" data-tid="'+E(it.id)+'"><button class="tck" data-tck="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done: '+E(it.t)+'">'+SV.tick+'</button><button class="hr" data-td="'+E(it.id)+'"><span class="nm"><span class="tt">'+E(it.t)+'</span></span>'
+        +(it.day ? '<span class="wd'+(over?' over':'')+'">'+E(dueText(it))+'</span>' : s ? '<span class="wd">'+E(s.n)+'</span>' : '')+'</button></div>'; }).join('')
+      +(L.length>MAX ? '<button class="hr add" data-a="T"><span class="nm">'+(L.length-MAX)+' more in T0D0</span></button>' : '');
+  }
+  function homeRedraw(){
+    const h=document.querySelector('#home .htd'); if (h) h.outerHTML=homeHtml();
+    const c=document.querySelector('#home .hcol[data-p="T"]'); if (!c) return;
+    const p=c.querySelector('.hpl'), a=document.activeElement, w=p.contains(a) && (a.dataset.td ? '[data-td="'+CSS.escape(a.dataset.td)+'"]' : a.dataset.tck ? '[data-tck="'+CSS.escape(a.dataset.tck)+'"]' : '');
+    p.innerHTML=homeList(); c.querySelector('.hlab span:last-child').textContent=openN();
+    if (w) { const n=p.querySelector(w) || p.querySelector('.hr') || $('home'); n.focus({preventScroll:true}); }
+  }
   async function cmd(arg){
     arg=String(arg||'').trim(); if (!DEK) return;
     if (arg) return quick(arg);
@@ -15143,7 +15276,7 @@ const Todo=(()=>{
   /* for SEARCH: every to-do, finished ones too */
   async function searchAll(){ if (!DEK) return []; await load(); return items().map(x=>{ const s=stack(x.s); return {id:x.id, t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
-  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
+  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
 })();
 /* ---------- due-date calendar: the calendar button left of the envelope (home, T0D0, Boards) ----------
    Click it and a month drops down. Days with an open T0D0 to-do get a round green dot, days
