@@ -744,7 +744,6 @@ html.xtdrag,html.xtdrag *{cursor:grabbing!important}
    screen, THEME MODERN only. Its colours come from the dark ones, like everything else. */
 #lmb{display:none}
 html.modern.homeon:not(.brdon) #lmb{display:flex;align-items:center;justify-content:center;position:absolute;right:max(14px,2.5vw);bottom:calc(var(--hbot,2em) + .9em);z-index:41;font-size:var(--fs);width:2.3em;height:2.3em;padding:0;margin:0;border-radius:50%;border:1px solid #4b4f52;background:#313335;color:#a9adb0;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent;transition:color .15s,border-color .15s}
-html.modern.homeon #home .hfoot{padding-left:3.4em;padding-right:3.4em} /* the footer line keeps clear of the switch */
 #lmb svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:hover){html.modern #lmb:hover{color:var(--fn);border-color:var(--fn)}}
 html.modern #lmb:focus-visible{outline:2px solid var(--num);outline-offset:2px}
@@ -769,8 +768,6 @@ html.homeon #mbar{flex-shrink:0}
 #home .hwrap{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column}
 #home .hhead{display:flex;align-items:baseline;justify-content:space-between;gap:2ch;margin:0 0 1.1em;color:#8c8f91;font-size:.86em}
 #home .hhead b{font-weight:normal;color:var(--num,var(--hi))}
-#home .hfoot{margin-top:auto;padding-top:1.2em;color:#6d7174;font-size:.78em;text-align:center}
-#home kbd{font:inherit;padding:0 .5ch;border:1px solid #55595c;border-bottom-width:2px;border-radius:4px;color:#a9adb0}
 /* the trees: chevrons, folder and page icons, guide lines, a count pill */
 #home .htree{font-size:.9em;line-height:1.25}
 #home .hr{display:flex;align-items:center;gap:.7ch;width:100%;box-sizing:border-box;padding:.28em .7ch;border-radius:6px;white-space:nowrap;overflow:hidden;outline:none;color:#c9cbcd}
@@ -9566,6 +9563,9 @@ const HELP=['FOURNAL HELP','',
  '                   scratch page: name it and invite people), T0D0, Boards, Calendar,',
  '                   Time capsule and Settings on the left, your journal and',
  '                   scratch pages beside them.',
+ '                   Keys there: 1 today, 2 a new scratch page, arrows and ENTER',
+ '                   move and open, Shift or Ctrl+click picks several scratch',
+ '                   pages, ESC or just typing goes to the command line',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
  '  INBOX            Letters from past you and news from Fournal (the envelope',
  '                   at the top right of home; a red number = something new)',
@@ -11816,7 +11816,6 @@ const Home=(()=>{
     if (e.key==='Enter') { e.preventDefault(); callMe(true); }
     else if (e.key==='Escape') { e.preventDefault(); callMe(false); }
   });
-  const foot=()=>'<div class="hfoot">'+(matchMedia('(pointer:coarse)').matches ? 'Tap a page to open it. [ ESC ] for commands.' : '<kbd>1</kbd> today · <kbd>2</kbd> new scratch · arrows and <kbd>Enter</kbd> move and open · <kbd>Shift</kbd> or <kbd>Ctrl</kbd>+click picks several scratch pages · <kbd>Esc</kbd> or just type for commands · HOME comes back here')+'</div>';
   /* the time capsule, its waiting letters folded under it */
   function capsule(){ try { if (Inbox.takeOpen()) { open.add('CAP'); open.delete('-CAP'); } return Inbox.homeHtml(open.has('CAP'), I.C); } catch(e){ return ''; } }
   /* T0D0 and the boards */
@@ -11831,7 +11830,7 @@ const Home=(()=>{
       +(rows.length ? rows.map(([k,t])=>leaf({k,t})).join('') : '<div class="hnone">None yet. The star at the top of a page, or right-click > Star, keeps it here.</div>')+'</div></div></div>';
   }
   function draw(){
-    el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol"><div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='X' ? starred() : '')+'</section>').join('')+'</div>'+foot()+'</div></div></div>';
+    el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+'<div class="hcols">'+['J','X'].map((c,i)=>'<section class="hcol"><div class="hlab"><span>'+['Journal','Scratch'][i]+'</span><span>'+(data?(c==='J'?data.D:data.X).length:'')+'</span></div><div class="htw" data-c="'+c+'">'+treeOf(c)+'</div>'+(c==='X' ? starred() : '')+'</section>').join('')+'</div></div></div></div>';
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
