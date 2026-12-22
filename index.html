@@ -807,6 +807,7 @@ html.homeon #mbar{flex-shrink:0}
 #home .hsn{padding-top:.42em;padding-bottom:.42em;gap:1.1ch;color:#d4d6d8}
 #home .hsn .pg{color:var(--num,var(--hi));font-size:1.12em;display:inline-flex}
 #home .hgrp{margin:1.7em .7ch .4em;color:#7b7f82;font-size:.82em;letter-spacing:.14em;text-transform:uppercase}
+#home .hsn.hcob{margin-top:1.5em} #home .hcob+.hgrp{margin-top:2.1em}
 #home .hsn.hset{margin-top:1.5em} #home .hsn.hset .pg{color:#8c8f91}
 #home .hsn .tdh{color:#d0b060;font-size:.8em;margin-left:auto;flex:none}
 #home .hsr{display:flex;align-items:center;gap:.2em}
@@ -834,7 +835,7 @@ html.homeon #mbar{flex-shrink:0}
   #home .hsn{padding-top:.6em;padding-bottom:.6em}
   #home .hgrp{grid-column:1/-1;margin-top:.9em;margin-bottom:.1em}
   #home .hside .hf{display:contents} #home .hside .hk{grid-column:1/-1;margin-top:.2em}
-  #home .hsn.hset{margin-top:.3em;grid-column:1/-1}
+  #home .hsn.hcob,#home .hsn.hset{margin-top:.3em;grid-column:1/-1} #home .hcob+.hgrp{margin-top:.9em}
   #home .hmain{padding:1.1em max(14px,2.5vw) 1.2em}
 }
 
@@ -3315,6 +3316,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [78,'Collaborate, on the home screen', ['Collaborate, under New Scratch on the left of home, opens a new scratch page with its share','panel already open. Pick who can open it: nothing is shared until you do.'], '2026-12-22'],
  [77,'a new home screen, and a Settings window', ['Home now has a list down the left: Daily, New Scratch, then T0D0, Boards, Calendar and','Time capsule under Productivity, and Settings. The two big tiles are gone, so your journal and scratch pages start at the top.','Settings (or type CONFIG) opens a window with every setting: Themes, Fonts, Writing, Sharing,','Connectivity, Privacy and more. A change takes at once, with nothing to save.'], '2026-12-22'],
  [76,'connect an AI app (MCP)', ['Claude, ChatGPT, Gemini, Cursor and other AI apps can now search and read your journal,','scratch pages and to-dos, and add to-dos and scratch pages. Open Tools > Fournal MCP (or type MCP) for the address to add in','the app; it asks for your Fournal password once.','MCP lists connected apps, and MCP REMOVE takes one away. /prompt (Ask Claude) is gone.'], '2026-12-20'],
  [75,'a calendar page, and to-dos from any day', ['View > Calendar opens a calendar page: the month, big, with each day\'s to-dos and','board cards, and on the right everything coming up. Click a day to add a to-do: write','it, set the time and an inbox reminder right there. Right-click a day in the calendar','at the top right of home does the same. Back in the browser goes home.'], '2026-12-20'],
@@ -3608,9 +3610,10 @@ const Scratch={
   name(k, text){ return Folders.named(k) || this.auto(k, text); },
   /* without a name given by hand: the name it was made with. What you write on the page never renames it (Faraz's call) */
   auto(k, text){ const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
-  async start(name){
+  /* fresh: a new page even when the open one is blank (it is shared or locked) */
+  async start(name, fresh){
     homeOff();
-    if (isScratch(cur) && !ta.value.trim() && !name) { ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
+    if (isScratch(cur) && !ta.value.trim() && !name && !fresh) { ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
     const k=this.newKey(name); await openEntry(k, {text:'', t:0});
     if (cur===k) { await cachePut(k, '', Date.now(), 'edit'); dirty=true; flush(); } /* saved at once, so it is in the tree and tabs before a word is typed */
   },
@@ -9526,7 +9529,8 @@ const HELP=['FOURNAL HELP','',
  'In THEME MODERN the menus at the top left (or F10) do the same as the commands.',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
- '  HOME             The home screen: Daily, New Scratch, T0D0, Boards, Calendar,',
+ '  HOME             The home screen: Daily, New Scratch, Collaborate (a new',
+ '                   scratch page with its share panel open), T0D0, Boards, Calendar,',
  '                   Time capsule and Settings on the left, your journal and',
  '                   scratch pages beside them.',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
@@ -11414,7 +11418,7 @@ async function wordCount(){
 }
 
 /* ---------- HOME: the screen after unlocking ----------
-   Down the far left, what you can do: Daily (today's page), New Scratch, then T0D0,
+   Down the far left, what you can do: Daily (today's page), New Scratch, Collaborate, then T0D0,
    Boards, Calendar and Time capsule under Productivity, and Settings. To its right the journal and scratch trees,
    so you choose what to do instead of landing on today.
    HOME, /home or
@@ -11516,6 +11520,7 @@ const Home=(()=>{
     Q:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>',
     N:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
     K:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M3.5 15.2h17M9.2 10v10.5M14.8 10v10.5"/></svg>',
+    W:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 19.5c.4-3.6 2.9-5.5 6.2-5.5s5.8 1.9 6.2 5.5M15.8 5.3a3.5 3.5 0 0 1 0 6.4M18 14.6c1.9.8 3 2.5 3.2 4.9"/></svg>',
     G:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
   };
   const enabled=()=>ls.get('home')!=='OFF';
@@ -11561,7 +11566,7 @@ const Home=(()=>{
   /* ---- the list down the far left ---- */
   const navRow=(a, ic, t, cls)=>'<button class="hr hsn'+(cls||'')+'" data-a="'+a+'"><span class="pg">'+ic+'</span><span class="nm">'+t+'</span></button>';
   function side(){
-    return '<nav class="hside" aria-label="Home"><div class="hnav">'+navRow('J', I.J, 'Daily')+navRow('X', I.N, 'New Scratch')
+    return '<nav class="hside" aria-label="Home"><div class="hnav">'+navRow('J', I.J, 'Daily')+navRow('X', I.N, 'New Scratch')+navRow('W', I.W, 'Collaborate', ' hcob')
       +'<div class="hgrp">Productivity</div>'+todos()+boards()+navRow('K', I.K, 'Calendar')+capsule()+navRow('S', I.G, 'Settings', ' hset')+'</div></nav>';
   }
   const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'</div>';
@@ -11670,10 +11675,11 @@ const Home=(()=>{
     /* Forward, back to the page Back left */
     if (on) { const k=fwdK; fwdK=null; hide(); if (k && k!==cur) openEntry(k); else ta.focus(); }
   });
-  /* J: today's page; X: a new scratch page */
+  /* J: today's page; X: a new scratch page; W: a new scratch page with its share panel open */
   async function start(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
+    if (c==='W') { await Scratch.start('', !!Share.mine.get(cur) || Locks.has(cur)); return sharePop(); }
     return Scratch.start();
   }
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
