@@ -11007,7 +11007,7 @@ const Menu=(()=>{
   addEventListener('keydown', e=>{
     if (e.key==='F10' && isModern() && !$('ed').hidden && unlockedNow() && !Pop.on()) { e.preventDefault(); e.stopPropagation(); return open>=0 ? close() : show_(0, true); }
     if (open<0) return;
-    e.preventDefault(); e.stopPropagation(); kb=true;
+    e.preventDefault(); e.stopImmediatePropagation(); kb=true; /* the key is the menu's alone: Esc closes it, and home (or a board) under it stays */
     let d=path.length-1; if (path[d]===-1) { path.pop(); d--; }
     const items=itemsAt(Math.max(d,0)), it=d>=0 ? items[path[d]] : null;
     if (e.key==='Escape') { if (d>0) { path.pop(); return hot(); } return close(); }
