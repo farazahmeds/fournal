@@ -64,11 +64,11 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 | `LABELS` / `TAGS` | List your labels with counts |
 | `TODAY` / `YESTERDAY` | Open that day's entry |
 | `OPEN 12-01` / `OPEN 3` | Open an entry by date or by its number in `DIR /N`/`FIND` |
-| `CONFIG` / `/config` | Every setting in one window (also Settings on the home screen): Themes, Fonts, Writing, Sharing, Connectivity, Privacy and more; a change takes at once. In `THEME DOS`, one text page like a DOS `CONFIG.SYS`: `COLOR`, `SIZE`, `WIDTH`, `CURSOR`, `FOCUS`, `SOUND`, `SAVER`, `AUTOLOCK`, plus `REMEMBER` and `BACKUP` for this device. Each has a dim `REM` note with its allowed values; change one and press ESC to save (Ctrl+S saves and stays). Lines it doesn't understand are underlined and skipped. Your settings are kept per journal and, for cloud accounts, in the account, so they follow you to other devices |
+| `CONFIG` / `/config` | Every setting in one window (also Settings on the home screen): Themes, Fonts, Writing, Sharing, Connectivity, Auto-lock and more; a change takes at once. In `THEME DOS`, one text page like a DOS `CONFIG.SYS`: `COLOR`, `SIZE`, `WIDTH`, `CURSOR`, `FOCUS`, `SOUND`, `SAVER`, `AUTOLOCK`, plus `REMEMBER` and `BACKUP` for this device. Each has a dim `REM` note with its allowed values; change one and press ESC to save (Ctrl+S saves and stays). Lines it doesn't understand are underlined and skipped. Your settings are kept per journal and, for cloud accounts, in the account, so they follow you to other devices |
 | `COPY` | Copy the entry to the clipboard |
 | `COLOR GREEN` | Screen colour: `GREEN`, `BRIGHTGREEN`, `AMBER`, `GREY`, `WHITE`, `CRT` (soft blue-grey with a faint phosphor glow, like an old monitor) (or DOS codes `02 0A 0E 07 0F`) |
 | `LOCK` | Lock the journal |
-| `AUTOLOCK 10` | Lock after 10 quiet minutes (the default); `AUTOLOCK 0` turns it off |
+| `AUTOLOCK 10` | Lock after 10 quiet minutes, with the screen saver (also Settings > Auto-lock). Off by default: once logged in, Fournal never locks by itself. `AUTOLOCK OFF` turns it off again. With `REMEMBER OFF` it starts at 10 minutes |
 | `/pom` / `/pomodoro` | Pomodoro: 25 min work, then a quiet see-through "take a 5 min break" note, on repeat (`/pom 50 10` for your own lengths). `/pomoff` stops it. Nothing ticks on screen; `/timers` shows the time left |
 | `/remindme 10 tea` | A quiet note after 10 minutes. On the lock screen it only says a reminder is waiting |
 | `/stopwatch` | Start, and again to stop, a stopwatch |

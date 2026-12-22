@@ -31,7 +31,7 @@ html.opening #boot{visibility:hidden}
 html,body{height:100%;margin:0;background:var(--bg)}
 #toast{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);max-width:min(90vw,60ch);text-align:center;white-space:pre-wrap;color:var(--hi);opacity:0;transition:opacity 1.2s;pointer-events:none;z-index:100}
 #toast.on{opacity:.55}
-#saver{position:fixed;inset:0;z-index:99;background:var(--bg);cursor:none}
+#saver{position:fixed;inset:0;z-index:130;background:var(--bg);cursor:none}
 body{color:var(--fg);font:var(--fs)/var(--lh) var(--font);overflow:hidden;-webkit-font-smoothing:none}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,2.5vw) max(8px,env(safe-area-inset-bottom))}
 #boot{overflow-y:auto;white-space:pre-wrap;cursor:text}
@@ -2406,6 +2406,8 @@ const ready = (async () => {
   sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
 })().catch(()=>{ line('Could not load the login library. Using this browser only.'); });
 const gget = k => { try { return JSON.parse(localStorage.getItem('fournal:'+k)); } catch(e){ return null; } };
+/* first of all the key and tap handlers, so the one that ends the screen saver does nothing else */
+['keydown','pointerdown'].forEach(ev=>addEventListener(ev, e=>{ if (sv) saverEnd(e); }, true));
 const gset = (k,v) => { try { localStorage.setItem('fournal:'+k, JSON.stringify(v)); } catch(e){} };
 const lk = k => (uid||'local')+':'+k;
 const ls = { get: k => gget(lk(k)), set: (k,v) => gset(lk(k),v) };
@@ -2840,7 +2842,7 @@ if ('serviceWorker' in navigator && (location.protocol==='https:' || location.ho
    cannot copy it out, and the password itself is never stored. Next time
    Fournal opens straight onto today. LOCK forgets it (as does REMEMBER OFF),
    and then the password is needed again. */
-let remembered=false;
+let remembered=false, awayLock='';
 const idb=()=>new Promise((res,rej)=>{ const r=indexedDB.open('fournal',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
 async function kv(op, k, v){
   const db=await idb();
@@ -2860,6 +2862,8 @@ async function resume(){
   if (!rememberOn() || !window.indexedDB) return false;
   let r=null; try { r=await kv('get', 'unlocked'); } catch(e){}
   if (!r || !r.key) return false;
+  /* closed for longer than the auto-lock time: that is a lock too */
+  if (quietTooLong()) { awayLock='Locked after '+lockSpan(lockMins())+'.'; await forget(); return false; }
   if (r.kind==='local') {
     offEmail=r.email||''; let m=offAcct();
     if (!m && !r.uid) { offEmail=''; m=gget('local:meta'); } /* remembered before offline emails */
@@ -2973,6 +2977,7 @@ ready.then(async()=>{
   /* a lock that loaded a newer version: show the lock message and saver as before */
   let m=null; try { m=sessionStorage.getItem('fournal:relock'); sessionStorage.removeItem('fournal:relock'); } catch(e){}
   if (m && mode==='pw') { line(m); line(); wasLocked=true; saverOn(); saverArm(); }
+  else if (awayLock && mode==='pw') { line(awayLock); line(); }
 });
 function renderKi(){ if (mode==='cmd' && secretQ && secretQ.yn) cv.textContent=' '+ki.value; else if (mode==='cmd' && secretQ) cv.textContent=' '+'*'.repeat(ki.value.length); else if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email'||mode==='nick' ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', ()=>{ /* Y/N on a phone keyboard, which names no key */
@@ -3415,6 +3420,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [83,'no auto-lock unless you want it', ['Once you are logged in, Fournal opens on home and stays open: it does not lock by itself and','no longer covers a quiet page. Settings > Auto-lock has the times, from 5 minutes to 4 hours,','and the screensaver that comes with the lock.'], '2026-12-22'],
  [82,'your own home page', ['Settings > Home page picks what home shows beside its list: Daily, Scratch, T0D0, Boards,','Time capsule, or any mix of them, with pictures of the layouts. T0D0 on home can be','ticked off and added to right there.'], '2026-12-22'],
  [81,'system fonts', ['Settings > Themes lists the fonts already on your device. Pick one and all of Fournal is','set in it; Fournal default brings the usual one back. Pages with a table, code or a picture','keep the default, so their columns line up. (THEME MODERN)'], '2026-12-22'],
  [80,'Home, at the top left', ['On any page, in T0D0, on a board or in the calendar, Home at the top left takes you back','to the home screen. It is not there when you are already home. (THEME MODERN)'], '2026-12-22'],
@@ -9472,8 +9478,8 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  On your own device it stays unlocked until you type LOCK. The opened",
  "  key is kept in this browser in a form that can be used but not copied",
  "  out; your password is never stored. LOCK forgets it, and SIGNOUT also",
- "  forgets your email. AUTOLOCK 15 locks it by itself after 15 quiet",
- "  minutes (AUTOLOCK OFF: only when you type LOCK). On a shared computer,",
+ "  forgets your email. It never locks by itself unless you pick a time in",
+ "  Settings > Auto-lock (or type AUTOLOCK 15). On a shared computer,",
  "  type REMEMBER OFF, or SIGNOUT before you leave.",
  "",
  "Can I install it, and use it offline?",
@@ -9708,7 +9714,7 @@ const HELP=['FOURNAL HELP','',
  '  LOCK             Lock the journal; the password is needed again',
  '  SIGNOUT          Sign out: this device asks for email and password again',
  '  REMEMBER OFF     Ask for the password every time (for shared computers)',
- '  AUTOLOCK 15      Lock after 15 quiet minutes (AUTOLOCK OFF: only LOCK locks)',
+ '  AUTOLOCK 15      Lock after 15 quiet minutes (it never does until you pick a time)',
  '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
  '  STATS            A plot of the days you wrote, a grid of words each day',
@@ -9860,7 +9866,9 @@ document.addEventListener('keydown', e=>{
 const SAVERS=['BIRDS','STARS','LOGO','OFF'];
 const saverKind=()=>{ const v=gget('saver'); return SAVERS.includes(v)?v:'BIRDS'; };
 let sv=null, svIdle=0, wasLocked=false;
-function saverOn(){
+/* look: only a preview from Settings, nothing is locked */
+function saverOn(look){
+  if (sv && sv.look && !look) saverOff(); /* it locked during a preview */
   const kind=saverKind(); if (kind==='OFF' || sv) return;
   const c=document.createElement('canvas'); c.id='saver'; document.body.append(c);
   const x=c.getContext('2d'), cs=getComputedStyle(document.documentElement);
@@ -9896,36 +9904,50 @@ function saverOn(){
       logo.x=Math.max(0,Math.min(W-w,logo.x)); logo.y=Math.max(0,Math.min(H-fs,logo.y));
       x.globalAlpha=.35; x.fillStyle=fg; x.fillText('FOURNAL', logo.x, logo.y+fs*.85);
     }
-    x.globalAlpha=.5; x.fillStyle=dim; x.font='14px '+fam; x.fillText('LOCKED - press a key or tap', 16, H-16);
+    x.globalAlpha=.5; x.fillStyle=dim; x.font='14px '+fam; x.fillText(look ? 'Preview - press a key or tap' : 'LOCKED - press a key or tap', 16, H-16);
     x.globalAlpha=1;
   };
-  sv={c, raf:requestAnimationFrame(frame), size}; addEventListener('resize', size);
+  sv={c, raf:requestAnimationFrame(frame), size, look}; addEventListener('resize', size);
 }
 function saverOff(){ if (!sv) return; cancelAnimationFrame(sv.raf); removeEventListener('resize', sv.size); sv.c.remove(); sv=null; }
 function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && mode==='pw') svIdle=setTimeout(()=>{ if (wasLocked && !boot.hidden && mode==='pw') saverOn(); }, 60000); }
-['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, e=>{
-  if (sv){ saverOff(); e.preventDefault(); e.stopPropagation(); (mode==='edit' ? ta : mode==='cfg' ? cta : mode==='hist' ? hbox : ki).focus(); }
+function saverEnd(e){
+  const look=sv.look; saverOff(); e.preventDefault(); e.stopImmediatePropagation();
+  /* the tap that ends it must not also press what is underneath */
+  if (e.type!=='keydown') { const eat=c=>{ c.preventDefault(); c.stopImmediatePropagation(); }; addEventListener('click', eat, {capture:true, once:true}); setTimeout(()=>removeEventListener('click', eat, true), 500); }
+  if (!look) (mode==='edit' ? ta : mode==='cfg' ? cta : mode==='hist' ? hbox : ki).focus();
   saverArm();
-}, true));
-/* auto-lock: after N quiet minutes (default 10) the journal locks itself */
-let lockT=0;
-const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : (remembered ? 0 : 10); };
-/* AUTOLOCK n locks for real after n quiet minutes, even on a remembered device.
-   Without a choice it is 10 minutes, except on a remembered device, where it is
-   off and quiet minutes only bring the screen saver. */
+}
+['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, saverArm, true));
+/* ---------- auto-lock ----------
+   Off until a time is picked (Settings > Auto-lock, or AUTOLOCK 15): once logged in,
+   nothing asks for the password again. Only REMEMBER OFF, for a shared computer, starts
+   at 10 minutes. After the picked time without a key, click, tap or scroll the journal
+   locks and the screen saver comes on. The last use is kept in localStorage, so other
+   tabs count, and so does time spent closed or asleep. */
+let lockT=0, usedAt=0, usedSaved=0;
+const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? v : rememberOn() ? 0 : 10; };
+const lockSpan = m => m%60 ? m+' quiet minute'+(m===1?'':'s') : m/60+' quiet hour'+(m===60?'':'s');
+const lastUse = () => Math.max(usedAt, gget('used')||0);
+const quietTooLong = () => { const m=lockMins(), t=lastUse(); return !!m && !!t && Date.now()-t>=m*60000; };
+const lockQuiet = () => lock('Locked after '+lockSpan(lockMins())+'.');
 function armLock(){
-  clearTimeout(lockT); if (!unlockedNow()) return;
-  const m=lockMins();
-  if (m) lockT=setTimeout(()=>lock('Locked after '+m+' quiet minutes.'), m*60000);
-  else if (remembered) lockT=setTimeout(idle, 10*60000);
+  clearTimeout(lockT); if (!DEK || !unlockedNow()) return;
+  const m=lockMins(); usedAt=Date.now();
+  if (m) { if (usedAt-usedSaved>5000) { usedSaved=usedAt; gset('used', usedAt); } waitLock(m*60000); }
+  else lockT=setTimeout(freshen10, 10*60000);
 }
-/* a remembered device that goes quiet: the screen saver covers the page (any key
-   brings it back), and a waiting new version of Fournal loads now */
-async function idle(){
-  if (updateReady) { await flush(); return location.reload(); }
-  saverOn();
+function waitLock(ms){
+  lockT=setTimeout(()=>{ if (!DEK || !unlockedNow()) return; const left=lockMins()*60000-(Date.now()-lastUse()); if (left>0) waitLock(left); else lockQuiet(); }, ms);
 }
-['keydown','mousedown','touchstart'].forEach(ev=>document.addEventListener(ev, ()=>{ if (unlockedNow()) armLock(); }, true));
+/* never locked: a waiting new version of Fournal loads in a quiet moment instead */
+async function freshen10(){ if (updateReady && remembered) { await flush(); location.reload(); } }
+['keydown','mousedown','touchstart','wheel'].forEach(ev=>document.addEventListener(ev, e=>{
+  if (!DEK || !unlockedNow()) return;
+  if (quietTooLong()) { if (e.type==='keydown' || e.type==='mousedown') e.preventDefault(); e.stopPropagation(); lockQuiet(); } /* back from sleep */
+  else armLock();
+}, true));
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && DEK && unlockedNow() && quietTooLong()) lockQuiet(); });
 const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* ---------- MOOD: a year of moods, and what goes with them ---------- */
 let moodYear=null;
@@ -10178,7 +10200,7 @@ const CFG_ITEMS=[
   now:()=>soundOn?'ON':'OFF', ok:onOff, set:v=>applySound(v==='ON')},
  {k:'SAVER', d:'Lock screen saver', vals:'BIRDS STARS LOGO or OFF',
   now:()=>saverKind(), ok:v=>SAVERS.includes(v)?v:null, set:v=>gset('saver', v)},
- {k:'AUTOLOCK', d:'Lock after quiet minutes', vals:'1 to 999, or OFF',
+ {k:'AUTOLOCK', d:'Lock after quiet minutes, with the screen saver', vals:'1 to 999, or OFF (never)',
   now:()=>lockMins() ? String(lockMins()) : 'OFF',
   ok:v=>v==='OFF'||v==='0' ? 'OFF' : /^\d{1,3}$/.test(v) ? String(+v) : null, set:v=>{ gset('autolock', v==='OFF'?0:+v); armLock(); }},
  {k:'NAME', raw:1, d:'What we call you (home greeting, HISTORY, people you write with)', vals:'any name, or blank for your email',
@@ -10186,7 +10208,7 @@ const CFG_ITEMS=[
  {k:'LINKEXPIRY', d:'PUBLIC share links work for', vals:'12H 1D 7D 2W 30D 3M ..., or NEVER',
   now:()=>expDefault(), ok:expParse, set:v=>ls.set('pubexp', v)},
  {k:'REMEMBER', dev:1, d:'Stay unlocked here', vals:'ON, or OFF on a shared computer',
-  now:()=>rememberOn()?'ON':'OFF', ok:onOff, set:async v=>{ gset('remember', v==='ON'); if (v==='ON') await rememberNow(); else await forget(); }},
+  now:()=>rememberOn()?'ON':'OFF', ok:onOff, set:async v=>{ gset('remember', v==='ON'); if (v==='ON') await rememberNow(); else await forget(); armLock(); }},
  {k:'BACKUP', dev:1, gd:1, d:'Daily Drive backup', vals:'ON or OFF (type BACKUP once first)',
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
@@ -10457,10 +10479,13 @@ const Settings=(()=>{
         L.push(acts('Google Drive','An encrypted copy of your journal in your own Drive. '+(st.last ? 'Last backup '+new Date(st.last).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'.' : 'No backup yet.'),[['Back up now',cmd('BACKUP')]]));
         if (st.last) L.push(sw('Back up every day','When you open Fournal on this device.','BACKUP')); }
       return L; }],
-    ['Privacy', ()=>[pick('Lock by itself','After this many quiet minutes. Unlocking asks for your password.','AUTOLOCK',[['OFF','Never'],['5','5'],['10','10'],['30','30'],['60','60']]),
-      sw('Stay unlocked on this device','Turn it off on a shared computer.','REMEMBER'),
-      pick('Lock screen','What moves on the screen while locked.','SAVER',SAVERS.map(s=>[s, s[0]+s.slice(1).toLowerCase()])),
-      acts('Lock now','',[['Lock',()=>{ close(true); lock('Journal locked.'); }]])]],
+    ['Auto-lock', ()=>{
+      const sav=pick('Screensaver','Covers the screen when Fournal locks. It never shows your writing.','SAVER',SAVERS.map(s=>[s, s[0]+s.slice(1).toLowerCase()]));
+      if (saverKind()!=='OFF') sav.querySelector('.sct').append(btn('sbt','Preview',()=>saverOn(true)));
+      return [pick('Auto-lock','After this long without a key, click or scroll. Opening it again takes your password.','AUTOLOCK',[['OFF','Never'],['5','5 min'],['15','15 min'],['30','30 min'],['60','1 hour'],['240','4 hours']], v=>v+' min'),
+        sav,
+        sw('Stay logged in on this device','Off, for a shared computer: asks for your password each time, and auto-lock starts at 10 minutes.','REMEMBER'),
+        acts('Lock now','',[['Lock',()=>{ close(true); lock('Journal locked.'); }]])]; }],
     ['Your data', ()=>[acts('Journal file','Everything in one file, sealed with a password you choose.',[['Save',cmd('FOURNAL_OUT')],['Load',cmd('FOURNAL_IN')]]),
       acts('Plain text','Every page as text anyone can read.',[['Export',cmd('EXPORT')]]),
       acts('Deleted pages','Kept for '+TRASH_DAYS+' days.',[['Show them',cmd('UNDELETE')]])]],
@@ -11092,7 +11117,7 @@ async function runCmd(v){
   if (c==='SIGNOUT'||c==='LOGOUT'||c==='LOGOFF'||c==='SIGNOFF') return signOut();
   if (c==='REMEMBER'){
     const w=(a||'').toUpperCase();
-    if (w==='OFF') { gset('remember', false); await forget(); return show(['This device will ask for the password every time Fournal opens,','and the journal locks itself after quiet minutes (AUTOLOCK).','REMEMBER ON turns it back.']); }
+    if (w==='OFF') { gset('remember', false); await forget(); armLock(); return show(['This device will ask for the password every time Fournal opens,',lockMins() ? 'and the journal locks itself after '+lockSpan(lockMins())+' (AUTOLOCK).' : 'but the journal does not lock by itself (AUTOLOCK is off).','REMEMBER ON turns it back.']); }
     if (w==='ON') { gset('remember', true); await rememberNow(); }
     return show(rememberOn()
       ? ['This device stays unlocked: Fournal opens straight onto today.','LOCK locks it and forgets, until the password is typed again.','On a shared computer, type REMEMBER OFF.']
@@ -11105,9 +11130,9 @@ async function runCmd(v){
   }
   if (c==='AUTOLOCK'){
     const w=(a||'').toUpperCase(), n = w==='OFF' ? 0 : /^\d{1,3}$/.test(w) ? +w : null;
-    if (n===null) return show([(lockMins() ? 'Auto-lock is on: Fournal locks after '+lockMins()+' minutes without typing,' : 'Auto-lock is off.'), ...(lockMins() ? ['and the password is needed again.'] : remembered ? ['Quiet minutes only bring the screen saver; LOCK locks.'] : []),'','AUTOLOCK 15    lock after 15 quiet minutes','AUTOLOCK OFF   never lock by itself']);
+    if (n===null) return show([(lockMins() ? 'Auto-lock is on: Fournal locks after '+lockSpan(lockMins())+',' : 'Auto-lock is off.'), ...(lockMins() ? ['with the screen saver, and the password is needed again.'] : ['Fournal only locks when you type LOCK.']),'','AUTOLOCK 15    lock after 15 quiet minutes','AUTOLOCK OFF   never lock by itself']);
     gset('autolock', n); armLock();
-    return show([n ? 'Fournal will lock after '+n+' minutes without typing. The password is then needed again.' : 'Auto-lock is off. Fournal only locks when you type LOCK.']);
+    return show([n ? 'Fournal will lock after '+lockSpan(n)+', with the screen saver. The password is then needed again.' : 'Auto-lock is off. Fournal only locks when you type LOCK.']);
   }
   show(['Bad command or file name','','Type HELP for the list of commands.']);
 }
