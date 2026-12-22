@@ -11249,7 +11249,7 @@ function shareState(){
 function shareBtn(){
   const b=$('shb'); if (!b) return;
   const show=!!cur && unlockedNow() && (isShared(cur) || (!localMode && !!sb) || Share.mine.has(cur));
-  if (b.hidden===show) b.hidden=!show; if (!show || SharePanel.page()!==cur) SharePanel.close(); if (!show) return;
+  if (b.hidden===show) b.hidden=!show; if (!unlockedNow() || SharePanel.page()!==cur) SharePanel.close(); if (!show) return; /* an offline journal has no button, but the panel (from a menu or home) stays to say why */
   const st=shareState(), key=(st.on?1:0)+(st.got?'g':'')+(st.s?st.s.mode:'');
   if (b._k===key) return; b._k=key;
   b.classList.toggle('shared', st.on);
