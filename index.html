@@ -384,7 +384,7 @@ html.modern #schr{background:var(--panel);border-color:#555a5e;border-radius:8px
 /* header: a quiet tab line */
 html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em;border-bottom:1px solid #323232}
 html.modern #day{color:var(--num)}
-html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #inb,html.guestview #inp,html.guestview #dcb,html.guestview #dcp,html.guestview #srb,html.guestview #srp,html.guestview #hi{display:none!important}
+html.guestview #hmb,html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #inb,html.guestview #inp,html.guestview #dcb,html.guestview #dcp,html.guestview #srb,html.guestview #srp,html.guestview #hi{display:none!important}
 #escb .gkey{display:none} html.guestview #escb .key{display:none!important} html.guestview #escb .gkey{display:inline} html.modern #escb .gkey{color:var(--dim)} @media (pointer:coarse){html.guestview #escb .gkey{display:none}}
 html.guestview #day{flex:1;display:flex;justify-content:space-between;gap:2ch;margin:0!important;min-width:0}
 html.guestview #day .gtt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -435,7 +435,14 @@ html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
    top left, like a code editor. Every item does what a typed command does.
    The open menu and the item under the pointer are white on grey. --mhi (orange) is the
    hover colour elsewhere, and DIR's selected page. */
-#mbar,#pop{display:none}
+#mbar,#pop,#hmb{display:none}
+/* Home, at the top left: on every screen but home itself (boards, T0D0 and the calendar set .homeon too, with .brdon) */
+html.modern:not(.homeon) #hmb,html.modern.brdon #hmb{display:inline-flex;align-items:center;gap:.7ch;flex:none;margin:0 -1ch 0 -.7ch;padding:.08em .8ch;border-radius:4px;font-size:.9em;color:var(--num);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#hmb svg{width:1.05em;height:1.05em;flex:none}
+@media (hover:hover){html.modern #hmb:hover{background:#4b4f52;color:#ffffff}}
+html.modern #hmb:focus-visible{outline:2px solid var(--num);outline-offset:1px}
+html.modern .bbk[data-a="home"],html.modern .cbk[data-ca="home"],html.modern .tbk[data-ta="home"]{display:none!important} /* the one at the top left does it */
+@media (max-width:560px){#hmb>span{display:none} html.modern #hmb svg{width:1.25em;height:1.25em}}
 html.modern{--mhi:#cc7832;--mhi-ink:#1e1f22}
 html.modern .top{justify-content:space-between;align-items:center;overflow:visible;position:relative;z-index:60}
 html.modern #mbar{display:flex;align-items:center;gap:.1ch;margin-left:-.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -1354,7 +1361,7 @@ html.tdon #brd{display:none!important}
   #brd .bbk span,#brd .bbt span{display:none}
   #brd .bbt{padding:.32em .6ch}
   #brd .bnm{max-width:calc(100vw - 9em)}
-  #brd .bviews button{padding:.22em .8ch}
+  #brd .bviews button{padding:.22em .8ch} #brd .bviews{order:1} /* on their own line, the menu stays up with the rest */
   #brd .bcan{padding:.7em 12px 3em;gap:10px}
   #brd .bl{width:var(--blw,min(20em,calc(100vw - 48px)))}
   #brd .bl.fold{width:2.6em}
@@ -2057,7 +2064,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="srb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Search everything" hidden></span><span id="dcb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="What is due" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span></div>
+  <div class="bar top"><span id="hmb" role="button" tabindex="0" aria-label="Home" title="Back to home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.6 8 2.4l6 5.2M3.6 6.4v7h8.8v-7M6.6 13.4V9.6h2.8v3.8"/></svg><span>Home</span></span><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="srb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Search everything" hidden></span><span id="dcb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="What is due" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span></div>
   <div id="shp" role="dialog" aria-label="Share" tabindex="-1" hidden></div>
   <div id="inp" role="dialog" aria-label="Inbox" tabindex="-1" hidden></div>
   <div id="dcp" role="dialog" aria-label="What is due" tabindex="-1" hidden></div>
@@ -3345,6 +3352,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [80,'Home, at the top left', ['On any page, in T0D0, on a board or in the calendar, Home at the top left takes you back','to the home screen. It is not there when you are already home. (THEME MODERN)'], '2026-12-22'],
  [79,'a Collaborate window', ['Collaborate, on the left of home, now opens a window of its own over a new scratch page:','name the page, copy an invite link or email it, and see who joined. Nothing is shared until','you invite someone. Tools > Collaborate opens it on the page you are on.'], '2026-12-22'],
  [78,'Collaborate, on the home screen', ['Collaborate, under New Scratch on the left of home, opens a new scratch page with its share','panel already open. Pick who can open it: nothing is shared until you do.'], '2026-12-22'],
  [77,'a new home screen, and a Settings window', ['Home now has a list down the left: Daily, New Scratch, then T0D0, Boards, Calendar and','Time capsule under Productivity, and Settings. The two big tiles are gone, so your journal and scratch pages start at the top.','Settings (or type CONFIG) opens a window with every setting: Themes, Fonts, Writing, Sharing,','Connectivity, Privacy and more. A change takes at once, with nothing to save.'], '2026-12-22'],
@@ -11219,8 +11227,11 @@ const Menu=(()=>{
     const was=narrow; narrow=false; if (was) draw();
     /* on the home screen the greeting stands where the date was */
     bar.style.flex='none'; const bw=bar.scrollWidth; bar.style.flex=''; /* its full width, not squeezed (the top bar can be nearly empty now) */
-    narrow = bw+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('dcb').scrollWidth+$('srb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    narrow = bw+$('hmb').offsetWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('dcb').scrollWidth+$('srb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
   }
+  { const h=$('hmb'), go=()=>{ if (!unlockedNow()) return; close(); leave(); Home.show(); };
+    h.addEventListener('mousedown', e=>e.preventDefault()); h.addEventListener('click', go);
+    h.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.stopPropagation(); go(); } }); }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
   return {fit, close, items:M};
 })();
