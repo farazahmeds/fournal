@@ -1929,9 +1929,9 @@ html.hdrag #home .hr:not(.dropin):hover{background:transparent;color:#c9cbcd} ht
 /* SETTINGS (Settings module): a big window over whatever is open. The kinds of setting are
    plain words down the left; the picked one opens on the right. Narrow (a phone, or very big
    text): the words fill it first, then the picked one with a way back. Works in both themes. */
-#seto{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
-#seto[hidden]{display:none}
-html:not(.modern) #seto{--sx:var(--fg);--sd:var(--fg);--sl:var(--fg);--sa:var(--hi);--sp:transparent;--sr:0px}
+#seto,#colo{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
+#seto[hidden],#colo[hidden]{display:none}
+html:not(.modern) #seto,html:not(.modern) #colo{--sx:var(--fg);--sd:var(--fg);--sl:var(--fg);--sa:var(--hi);--sp:transparent;--sr:0px}
 #setw{container-type:inline-size;container-name:setw;box-sizing:border-box;width:min(100%,68em);height:min(100%,46em);background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;outline:none}
 html:not(.modern) #setw{border:3px double var(--fg);border-radius:0;box-shadow:none}
 #setw .sgr{height:100%;display:grid;grid-template-columns:15em minmax(0,1fr)}
@@ -1983,6 +1983,37 @@ html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:n
 }
 #setw .snv .sxn{display:none}
 @container setw (max-width:42em){#setw .snh{display:flex;align-items:baseline;justify-content:space-between} #setw .snv .sxn{display:block;width:auto;border:0;padding:.1em .6ch;color:var(--sd)}}
+/* the Collaborate window (home > Collaborate, Tools > Collaborate): name the page, invite people, see who is on it */
+#colo{z-index:117}
+#colw{container-type:inline-size;container-name:colw;box-sizing:border-box;width:min(100%,40em);max-height:100%;overflow:auto;background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);outline:none;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+html:not(.modern) #colw{border:3px double var(--fg);border-radius:0;box-shadow:none}
+#colw .cin{padding:1.6em 2em 1.5em}
+#colw button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#colw :focus-visible{outline:2px solid var(--sa);outline-offset:2px}
+#colw .chd{display:flex;align-items:flex-start;gap:1ch} #colw .chd h2{flex:1;margin:0;font-size:1.25em;font-weight:600}
+#colw .chd .cxx{color:var(--sd);padding:.1em .6ch;border-radius:4px}
+#colw .csb,#colw .dim{color:var(--sd)} #colw .csb{margin:.25em 0 0}
+#colw .sml{font-size:.86em;line-height:1.45}
+#colw section{margin-top:1.5em}
+#colw .clb{display:block;margin:0 0 .5em;color:var(--sx);font-weight:600}
+#colw .crw{display:flex;flex-wrap:wrap;gap:.6em 1ch} #colw .crw+.crw{margin-top:.6em} #colw section>.sml{margin-top:.6em}
+#colw input{flex:1 1 14em;min-width:0;width:100%;box-sizing:border-box;font:inherit;color:var(--sx);background:var(--sp);border:1px solid var(--sl);border-radius:var(--sr);padding:.5em 1.1ch;outline:none} #colw input:focus{border-color:var(--sa);outline:none}
+#colw input::placeholder{color:var(--sd);opacity:1}
+#colw .cnm{font-size:1.1em}
+#colw .cwb{flex:none;padding:.5em 1.6ch;border:1px solid var(--sl);border-radius:var(--sr);color:var(--sx);white-space:nowrap;text-align:center}
+#colw .cwb.pri{background:#365880;border-color:#365880;color:#fff}
+#colw .cwb.sm{padding:.2em 1.1ch;font-size:.9em}
+#colw .warn,#colw .cwb.warn{color:#ff8a80}
+html:not(.modern) #colw .cwb.pri{background:var(--fg);border-color:var(--fg);color:var(--bg)} html:not(.modern) #colw .warn{color:var(--hi)}
+#colw .cnt{margin-top:1em;padding:.5em 1.2ch;border-left:2px solid var(--sa);background:var(--sp)}
+#colw .cpl{display:flex;align-items:center;gap:1.2ch;padding:.5em 0;min-height:2.2em} #colw .cpl+.cpl{border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)}
+#colw .cav{flex:none;display:flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;border-radius:50%;background:var(--av,#6f9fd0);color:#1e1f21;font-weight:600}
+#colw .cpn{flex:1;min-width:0} #colw .cpn b{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #colw .cpn small{display:block;color:var(--sd);font-size:.86em}
+#colw .cpn small.here{color:var(--ok,#7fbf86)} #colw .cpl.out{opacity:.6}
+#colw .cft{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.8em 2ch;margin-top:1.7em} #colw .cft .cst{margin-right:auto;color:var(--sd)} #colw .cft .cst.warn{color:#ff8a80}
+#colw.busy .cwb{opacity:.6;pointer-events:none}
+@media (hover:hover){#colw .cwb:hover,#colw .cxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))} #colw .cst:hover{color:var(--sx)}}
+@container colw (max-width:30em){#colw .cin{padding:1.2em 1.2em 1.2em} #colw .crw .cwb{flex:1 1 auto}}
 /* THEME DOS: the same screens, in text-mode clothes */
 html:not(.modern) #home .hr,html:not(.modern) #home .hsx{border-radius:0}
 html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern) #home .hr:focus-visible *{color:var(--bg)!important}
@@ -2055,6 +2086,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
+<div id="colo" hidden><div id="colw" role="dialog" aria-modal="true" aria-label="Collaborate" tabindex="-1"></div></div>
 <div id="seto" hidden><div id="setw" role="dialog" aria-modal="true" aria-label="Settings" tabindex="-1"></div></div>
 <div id="capo" hidden><div id="capw" role="dialog" aria-modal="true" aria-label="Time capsule" tabindex="-1"></div></div>
 <div id="bdo" hidden><div id="bdw" role="dialog" aria-modal="true" aria-label="Board" tabindex="-1"></div></div>
@@ -3316,6 +3348,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [79,'a Collaborate window', ['Collaborate, on the left of home, now opens a window of its own over a new scratch page:','name the page, copy an invite link or email it, and see who joined. Nothing is shared until','you invite someone. Tools > Collaborate opens it on the page you are on.'], '2026-12-22'],
  [78,'Collaborate, on the home screen', ['Collaborate, under New Scratch on the left of home, opens a new scratch page with its share','panel already open. Pick who can open it: nothing is shared until you do.'], '2026-12-22'],
  [77,'a new home screen, and a Settings window', ['Home now has a list down the left: Daily, New Scratch, then T0D0, Boards, Calendar and','Time capsule under Productivity, and Settings. The two big tiles are gone, so your journal and scratch pages start at the top.','Settings (or type CONFIG) opens a window with every setting: Themes, Fonts, Writing, Sharing,','Connectivity, Privacy and more. A change takes at once, with nothing to save.'], '2026-12-22'],
  [76,'connect an AI app (MCP)', ['Claude, ChatGPT, Gemini, Cursor and other AI apps can now search and read your journal,','scratch pages and to-dos, and add to-dos and scratch pages. Open Tools > Fournal MCP (or type MCP) for the address to add in','the app; it asks for your Fournal password once.','MCP lists connected apps, and MCP REMOVE takes one away. /prompt (Ask Claude) is gone.'], '2026-12-20'],
@@ -9530,7 +9563,7 @@ const HELP=['FOURNAL HELP','',
  'On a phone, tap [ ESC ] at the bottom of the screen instead.','',
  'COMMANDS (press ESC first, type one, press ENTER)','',
  '  HOME             The home screen: Daily, New Scratch, Collaborate (a new',
- '                   scratch page with its share panel open), T0D0, Boards, Calendar,',
+ '                   scratch page: name it and invite people), T0D0, Boards, Calendar,',
  '                   Time capsule and Settings on the left, your journal and',
  '                   scratch pages beside them.',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
@@ -9713,7 +9746,7 @@ const HELP=['FOURNAL HELP','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
 async function lock(msg){
-  Settings.close(true);
+  Settings.close(true); Collab.close(true);
   if (findOff) findOff(); homeOff();
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
@@ -10345,6 +10378,163 @@ const Settings=(()=>{
   }, true);
   return {open, close, get on(){ return on; }};
 })();
+/* ---- Collaborate: its own window over the page (home > Collaborate opens it on a new
+   scratch page; Tools, File and a right-click open it on any page). Name the page,
+   invite people by link or email, see who joined. Nothing is shared until an invite
+   is made. Underneath it is a COLAB link, so SHARE and the Share button show the same. */
+const Collab=(()=>{
+  const O=$('colo'), W=$('colw'); let on=false, k=null, busy=false, msg='', dead='', sure='', naming=false, saving=null, tick=0, sig='';
+  const S=()=>{ const s=Share.mine.get(k); return s && s.mode==='colab' ? s : null; };
+  const el=(...a)=>hEl(...a), btn=(cls, t, f, id)=>{ const b=el('button', cls, t); b.type='button'; b.dataset.id=id||t; b.onclick=f; return b; };
+  const label=(t, i)=>{ const l=el('label','clb',t); l.htmlFor=i.id; return l; };
+  const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}), short=n=>String(n||'').split('@')[0].trim();
+  const pageName=()=>isScratch(k) ? Scratch.name(k, ta.value) : titleOf(ta.value) || kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  async function open(){
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    if (!cur || mode!=='edit' || !unlockedNow()) return;
+    if (isShared(cur)) return sharePop(); /* someone else's page: they invite */
+    k=cur; on=true; msg=dead=sure=''; naming=false; busy=true; O.hidden=false; draw();
+    const i=$('colname'); if (i && !matchMedia('(pointer:coarse)').matches) { i.focus({preventScroll:true}); i.select(); } else W.focus({preventScroll:true});
+    const r=await shareRun(()=>Share.cmd('')); busy=false;
+    if (!on || k!==cur) return close(true);
+    if (!r.ok) dead=r.msg||'Collaborating is not available on this page.';
+    draw(); clearInterval(tick); tick=setInterval(look, 5000);
+  }
+  /* who joined, looked up while the window is open */
+  async function look(){
+    if (!on) return clearInterval(tick);
+    if (k!==cur || !unlockedNow()) return close(true);
+    if (busy || document.hidden || !S()) return;
+    await Share.loadPeople(); if (on && !busy) people();
+  }
+  /* the name typed so far is kept before anything else happens */
+  function saveName(){
+    const i=$('colname'); if (!i || !isScratch(k) || k!==cur) return saving;
+    const v=i.value.trim().replace(/\s+/g,' ').slice(0,80), auto=Scratch.auto(k, ta.value), to=v===auto ? '' : v;
+    if (to===(Folders.named(k)||'')) return saving;
+    const key=k;
+    return saving=(async()=>{ await saving; await Folders.setName(key, to); if (key!==cur) return; showDay();
+      const L=Share.L; if (L && L.own && L.k===key) { L.force=true; Share.kick(L, 0); } })().catch(()=>{});
+  }
+  async function act(f){
+    if (busy) return; busy=true; sure=''; W.classList.add('busy'); let r;
+    try { await saveName(); r=await shareRun(f); } finally { busy=false; W.classList.remove('busy'); }
+    return r;
+  }
+  const said=r=>(r && (r.note||r.msg)) || 'That did not work. Try again in a moment.';
+  /* a link that lets people join; made the first time one is needed */
+  async function link(){
+    if (!S()) {
+      const s=Share.mine.get(k), r=await act(()=>s ? Share.setMode(s, 'colab', null) : Share.make('colab', null));
+      if (!on || !r) return ''; if (!S()) { msg=said(r); draw(); return ''; }
+    }
+    return Share.link(S().id, S().raw);
+  }
+  async function copy(){
+    const l=await link(); if (!l || !on) return;
+    let ok=false; try { await navigator.clipboard.writeText(l); ok=true; } catch(e){}
+    msg=ok ? 'Invite link copied. Send it to whoever should write here with you.' : 'The browser blocked copying: select the link and copy it.'; draw();
+    if (!ok) { const i=$('collink'); if (i) { i.focus(); i.select(); } }
+  }
+  async function mail(){
+    const i=$('colmail'), to=i.value.trim();
+    if (!to || !i.checkValidity()) { msg=to ? 'That does not look like an email address.' : 'Type their email address first.'; draw(); $('colmail').focus(); return; }
+    const l=await link(); if (!l || !on) return;
+    const a=document.createElement('a'); a.href='mailto:'+encodeURIComponent(to).replace(/%40/g,'@').replace(/%2C/gi,',')+'?subject='+encodeURIComponent('Write with me on Fournal: '+pageName())+'&body='+encodeURIComponent('Open this link to join my page "'+pageName()+'" on Fournal and write on it with me:\n\n'+l+'\n\nYou need a free Fournal account to join.\n');
+    $('colmail').value=''; a.click();
+    msg='Your email app opens with the invite to '+to+' ready to send. If nothing opened, copy the link and send it yourself.'; draw();
+  }
+  async function send(){ const l=await link(); if (!l) return; draw(); try { await navigator.share({title:pageName(), text:'Write with me on Fournal', url:l}); } catch(e){} }
+  async function stop(){
+    if (sure!=='stop') { sure='stop'; return foot(); }
+    const s=S(); if (!s) return; const r=await act(()=>Share.off(s)); if (!on) return;
+    msg=S() ? said(r) : 'Stopped. The link is dead and only you can open this page now. Your page stays as it is.'; draw();
+  }
+  async function person(i, out1){
+    const s=S(), p=(Share.people.get(s.id)||[])[i]; if (!p) return;
+    if (out1 && sure!=='p'+p.uid) { sure='p'+p.uid; return people(); }
+    const r=await act(()=>Share.person(s, out1 ? 'REMOVE' : 'BACK', i+1, n=>Share.screen(s, n))); if (!on) return;
+    const q=(Share.people.get(s.id)||[]).find(x=>x.uid===p.uid), done=out1 ? q && q.state==='out' : !q;
+    msg=!done ? said(r) : (short(p.name)||'They')+(out1 ? ' can no longer open this page.' : ' can join again with the link.'); draw();
+  }
+  async function myNameSet(v){
+    const c=CFG_ITEMS.find(x=>x.k==='NAME'), n=c.ok(v); naming=false;
+    if (n==null) msg='That name cannot be used. Pick another, up to 40 letters.';
+    else if (n!==c.now()) { await c.set(n); prefStore().catch(()=>{}); try { Home.hello(); } catch(e){} const L=Share.L; if (L && L.k===k) { L.force=true; Share.kick(L, 0); Share.caretSoon(true); } }
+    if (on) draw();
+  }
+  /* ---- the parts that change by themselves ---- */
+  function people(){
+    const box=$('colppl'); if (!box) return; const s=S(), ps=s ? Share.people.get(s.id)||[] : [], L=Share.L && Share.L.k===k ? Share.L : null, here=b=>!!(b && L && L.people && L.people.has(String(b)));
+    const now=JSON.stringify([!!s, naming, sure, myName(), Share.noPeople, ps.map(p=>[p.uid, p.name, p.state, here(p.b)])]); if (now===sig && box.firstChild) return; sig=now;
+    const f=box.contains(document.activeElement) && document.activeElement.dataset.id, rows=[];
+    const row=(n, b, sub, cls, ...ctl)=>{ const r=el('div','cpl'+(cls?' '+cls:'')), a=el('span','cav',(Array.from(n)[0]||'?').toUpperCase()), t=el('div','cpn'); if (b) a.style.setProperty('--av', Share.color(b)); a.setAttribute('aria-hidden','true'); t.append(el('b',null,n), sub); r.append(a, t, ...ctl); return r; };
+    if (naming) {
+      const i=el('input'); i.id='colme'; i.dataset.id='me'; i.value=String(ls.get('name')||''); i.maxLength=40; i.placeholder='Your name'; i.autocomplete='off'; i.setAttribute('aria-label','Your name, as others see it');
+      const r=el('div','cpl'); r.append(i, btn('cwb sm','Save',()=>myNameSet(i.value),'mesave')); rows.push(r);
+    } else {
+      const nm=String(ls.get('name')||'').trim();
+      rows.push(row(nm || myName(), Share.me(), el('small',null, nm ? 'You, the owner' : 'You, the owner. Others see your email'), '', btn('cwb sm', nm ? 'Change name' : 'Add name', ()=>{ naming=true; people(); const i=$('colme'); i.focus(); i.select(); }, 'mename')));
+    }
+    ps.forEach((p,i)=>{
+      const h=p.state!=='out' && here(p.b), ask=sure==='p'+p.uid;
+      rows.push(row(short(p.name)||'Someone', p.b, el('small', h?'here':'', p.state==='out' ? 'Removed' : h ? 'Here now' : 'Joined '+day(p.joined)+(p.seen-p.joined>864e5 ? ', last here '+day(p.seen) : '')), p.state==='out'?'out':'',
+        p.state==='out' ? btn('cwb sm','Let back',()=>person(i,false),'b'+p.uid) : btn('cwb sm'+(ask?' warn':''), ask ? 'Sure? Remove' : 'Remove', ()=>person(i,true),'r'+p.uid)));
+    });
+    if (Share.noPeople) rows.push(el('div','dim sml','To see who joined, run the newest supabase/share.sql once more in Supabase.'));
+    else if (!ps.length) rows.push(el('div','dim sml', s ? 'Nobody has joined yet. People show up here once they open the link.' : 'Just you for now. Whoever you invite shows up here once they join.'));
+    box.replaceChildren(...rows);
+    if (f) { const b=[...box.querySelectorAll('[data-id]')].find(e=>e.dataset.id===f); (b||W).focus({preventScroll:true}); }
+  }
+  function foot(){
+    const f=$('colft'); if (!f) return; const had=f.contains(document.activeElement) && document.activeElement.dataset.id;
+    f.replaceChildren(...(S() ? [btn('cst'+(sure==='stop'?' warn':''), sure==='stop' ? 'Sure? The link stops working for everyone' : 'Stop collaborating', stop, 'stop')] : []), btn('cwb'+(dead?' pri':''), dead ? 'Close' : 'Start writing', ()=>close(), 'done'));
+    if (had) { const b=[...f.children].find(e=>e.dataset.id===had); (b||W).focus({preventScroll:true}); }
+  }
+  function draw(){
+    if (!on) return;
+    const was=W.contains(document.activeElement) && document.activeElement.dataset.id, typed={}; W.querySelectorAll('input[data-id]').forEach(i=>{ typed[i.dataset.id]=i.value; }); const sel=was && document.activeElement.tagName==='INPUT' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null, top=W.scrollTop;
+    const s=S(), inp=(id, v, ph, type)=>{ const i=el('input'); i.id=id; i.dataset.id=id; i.value=v; if (ph) i.placeholder=ph; if (type) i.type=type; i.autocomplete='off'; i.spellcheck=false; return i; };
+    const x=btn('cxx','✕',()=>close(),'x'), h=el('div','chd'); x.setAttribute('aria-label','Close'); h.append(el('h2',null,'Collaborate'), x);
+    const box=el('div','cin'); box.append(h, el('p','csb','Write on this page together, at the same time.'));
+    if (isScratch(k)) {
+      const sec=el('section'), i=inp('colname', typed.colname!=null ? typed.colname : Scratch.name(k, ta.value), Scratch.auto(k, ta.value)); i.className='cnm'; i.maxLength=80;
+      if (Locks.has(k)) i.disabled=true; i.onblur=()=>{ if (!i.value.trim()) i.value=Scratch.auto(k, ta.value); saveName(); }; sec.append(label('Page name', i), i); box.append(sec);
+    } else { const sec=el('section'); sec.append(el('span','clb','Page'), el('div',null,pageName())); box.append(sec); }
+    if (msg) { const n=el('div','cnt',msg); n.setAttribute('role','status'); box.append(n); }
+    if (dead) { box.append(el('div','cnt',dead)); }
+    else {
+      const sec=el('section'), i=inp('colmail', typed.colmail||'', 'friend@example.com', 'email'), r=el('div','crw'), r2=el('div','crw'); i.multiple=true;
+      if (s) { const l=inp('collink', Share.link(s.id, s.raw)); l.readOnly=true; l.setAttribute('aria-label','Invite link'); l.onfocus=()=>l.select(); r2.append(l, btn('cwb pri','Copy link',copy,'copy')); }
+      else r2.append(btn('cwb pri','Copy invite link',copy,'copy'));
+      if (navigator.share && matchMedia('(pointer:coarse)').matches) r2.append(btn('cwb','Send link',send,'send'));
+      r.append(i, btn('cwb','Email invite',mail,'mail'));
+      const lb=label('Invite people', i); sec.append(lb, r2, r, el('div','dim sml','Anyone who opens the link joins this page and can write on it. They need a free Fournal account.'+(s ? '' : Share.mine.get(k) ? ' This page is already shared as '+SHARE_NAMES[Share.mine.get(k).mode]+': inviting turns it into Collaborate, with the same link.' : ' Nothing is shared until you invite someone.')));
+      const pp=el('section'), pb=el('div'); pb.id='colppl'; pp.append(el('span','clb','People on this page'), pb); box.append(sec, pp);
+    }
+    const f=el('div','cft'); f.id='colft'; box.append(f); W.replaceChildren(box); sig=''; people(); foot(); W.scrollTop=top;
+    if (was) { const b=[...W.querySelectorAll('[data-id]')].find(e=>e.dataset.id===was); if (b) { b.focus({preventScroll:true}); if (sel && b.tagName==='INPUT' && !b.readOnly) try { b.setSelectionRange(...sel); } catch(e){} } else W.focus({preventScroll:true}); }
+  }
+  function close(quiet){
+    if (!on) return; if (!quiet) saveName();
+    on=false; clearInterval(tick); O.hidden=true; W.replaceChildren(); shareBtn();
+    if (!quiet && mode==='edit') ta.focus();
+  }
+  O.addEventListener('pointerdown', e=>{ if (e.target===O) { e.preventDefault(); close(); } });
+  addEventListener('keydown', e=>{
+    if (!on || sv) return;
+    e.stopImmediatePropagation(); armLock(); const a=document.activeElement, id=a && a.dataset ? a.dataset.id : '';
+    if (e.key==='Escape') { e.preventDefault(); if (naming) { naming=false; people(); W.focus({preventScroll:true}); } else close(); return; }
+    if (e.key==='Enter' && !e.isComposing && a && a.tagName==='INPUT') { e.preventDefault();
+      if (id==='colname') { const n=$('colmail'); saveName(); (n||W).focus(); } else if (id==='colmail') mail(); else if (id==='me') myNameSet(a.value); else if (id==='collink') copy(); return; }
+    if (e.key==='Tab') {
+      const F=[...W.querySelectorAll('button,input:not(:disabled)')].filter(x=>x.offsetParent), i=F.indexOf(a), n=e.shiftKey ? i-1 : i+1;
+      if (i<0 || n<0 || n>=F.length) { e.preventDefault(); F[e.shiftKey ? F.length-1 : 0].focus(); } return;
+    }
+    if (/^F\d+$/.test(e.key) || ((e.ctrlKey||e.metaKey) && /^[sfhkp]$/i.test(e.key))) e.preventDefault();
+  }, true);
+  return {open, close, get on(){ return on; }};
+})();
 /* a setting changed by its own command (SIZE 24...) is kept for this journal too */
 const PREF_CMDS=['NAME','MYNAME','THEME','COLOR','COLOUR','SIZE','FONT','WIDTH','CURSOR','FOCUS','SOUND','SAVER','SCREENSAVER','AUTOLOCK'];
 async function run(v){
@@ -10841,7 +11031,8 @@ const Menu=(()=>{
         {t:'Encrypted (.'+FPAGE+')', act:plug('export','locked')}]},
       {t:'Upload into page', doc:1, act:plug('upload')},
       {t:'Print', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
-      {t:'Share and collaborate', doc:1, act:()=>sharePop()},
+      {t:'Collaborate', doc:1, act:()=>Collab.open()},
+      {t:'Share', doc:1, act:()=>sharePop()},
       {t:'Lock page', doc:1, k:'LOCKDOC', on:()=>Locks.has(cur), act:()=>{ leave(); if (!isShared(cur)) lockToggle(cur); }},
       {t:'Star page', doc:1, k:'STAR', on:()=>Stars.has(cur), act:()=>{ leave(); if (!isShared(cur)) starToggle(cur); }},
       '-',
@@ -10923,7 +11114,8 @@ const Menu=(()=>{
         {t:'Time spent writing', k:'/timeme', act:write(()=>SLASH.timeme.run())},
         {t:'What is running', k:'/timers', act:write(()=>SLASH.timers.run())}]},
       '-',
-      {t:'Share and collaborate', doc:1, act:()=>sharePop()},
+      {t:'Collaborate', doc:1, act:()=>Collab.open()},
+      {t:'Share', doc:1, act:()=>sharePop()},
       {t:'Shared links', k:'SHARED', act:cmd('SHARED')},
       '-',
       {t:'Fournal MCP', k:'MCP', act:()=>mcpPop()}]},
@@ -11221,7 +11413,7 @@ function about(){
     hEl('div','dim','Questions, ideas or bugs: hello@fournal.net'), hEl('div','dim','(C) 2026 Fournal'));
   Pop.open('About Fournal', b, [{t:"What's new", act:()=>{ openCmd(); run('NEWS'); }}, {t:'OK', def:true}]);
 }
-/* Share (top bar button, Tools > Share and collaborate, right-click > Share): a small
+/* Share (top bar button, Tools > Share, right-click > Share): a small
    panel under the Share button. Every choice runs the same Share code as the typed
    SHARE command; its answer shows as a note at the top of the panel. */
 const SHARE_NAMES={public:'Public', private:'Private', edit:'Edit together', colab:'Collaborate'};
@@ -11675,11 +11867,11 @@ const Home=(()=>{
     /* Forward, back to the page Back left */
     if (on) { const k=fwdK; fwdK=null; hide(); if (k && k!==cur) openEntry(k); else ta.focus(); }
   });
-  /* J: today's page; X: a new scratch page; W: a new scratch page with its share panel open */
+  /* J: today's page; X: a new scratch page; W: a new scratch page with the Collaborate window over it */
   async function start(c){
     hide();
     if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
-    if (c==='W') { await Scratch.start('', !!Share.mine.get(cur) || Locks.has(cur)); return sharePop(); }
+    if (c==='W') { await Scratch.start('', !!Share.mine.get(cur) || Locks.has(cur)); return Collab.open(); }
     return Scratch.start();
   }
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
@@ -11955,7 +12147,8 @@ const Home=(()=>{
       {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')', act:()=>withPage(k, lockedOut)}]},
       ...(x ? [{t:'Download encrypted', dis:!has, act:()=>withPage(k, lockedOut)}] : []),
       {t:'Print', dis:!has, act:()=>withPage(k, ()=>printPage(k))},
-      {t:'Share and collaborate', dis:!has, act:()=>withPage(k, ()=>sharePop())},
+      {t:'Collaborate', dis:!has, act:()=>withPage(k, ()=>Collab.open())},
+      {t:'Share', dis:!has, act:()=>withPage(k, ()=>sharePop())},
       {t:'History', dis:!has, act:()=>withPage(k, ()=>{ openCmd(); return run('HISTORY'); })},
       {t:'Copy text', dis:!has, act:async()=>{ try { await navigator.clipboard.writeText(t); status('COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }},
       '-',
