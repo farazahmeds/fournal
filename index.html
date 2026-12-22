@@ -11041,7 +11041,7 @@ const Pop=(()=>{
   function close(){ if (!box.classList.contains('on')) return; box.classList.remove('on'); box.setAttribute('aria-hidden','true'); (back && document.contains(back) ? back : ta).focus(); }
   box.addEventListener('pointerdown', e=>{ if (e.target===box) { e.preventDefault(); close(); } });
   $('popx').addEventListener('click', close);
-  addEventListener('keydown', e=>{ if (!box.classList.contains('on')) return; if (e.key==='Escape'||e.key==='Enter') { e.preventDefault(); e.stopPropagation(); close(); } else if (!e.ctrlKey && !e.metaKey && e.key!=='Tab') { e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener('keydown', e=>{ if (!box.classList.contains('on')) return; if (e.key==='Escape'||e.key==='Enter') { e.preventDefault(); e.stopImmediatePropagation(); close(); } else if (!e.ctrlKey && !e.metaKey && e.key!=='Tab') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   return {open, close, on:()=>box.classList.contains('on')};
 })();
 /* Find and replace (Edit > Find, Ctrl+F; Edit > Replace, Ctrl+H): a small box at the
