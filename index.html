@@ -3422,6 +3422,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [84,'double-click a folder to rename it', ['On home, double-click a scratch folder\'s name and type the new one right there. Enter or','clicking away keeps it, Esc puts the old name back.'], '2026-12-23'],
  [83,'no auto-lock unless you want it', ['Once you are logged in, Fournal opens on home and stays open: it does not lock by itself and','no longer covers a quiet page. Settings > Auto-lock has the times, from 5 minutes to 4 hours,','and the screensaver that comes with the lock.'], '2026-12-22'],
  [82,'your own home page', ['Settings > Home page picks what home shows beside its list: Daily, Scratch, T0D0, Boards,','Time capsule, or any mix of them, with pictures of the layouts. T0D0 on home can be','ticked off and added to right there.'], '2026-12-22'],
  [81,'system fonts', ['Settings > Themes lists the fonts already on your device. Pick one and all of Fournal is','set in it; Fournal default brings the usual one back. Pages with a table, code or a picture','keep the default, so their columns line up. (THEME MODERN)'], '2026-12-22'],
@@ -9651,7 +9652,8 @@ const HELP=['FOURNAL HELP','',
  '                   DAILY SCRATCH T0D0 BOARDS CAPSULE, any mix of them.',
  '                   Keys there: 1 today, 2 a new scratch page, arrows and ENTER',
  '                   move and open, Shift or Ctrl+click picks several scratch',
- '                   pages, ESC or just typing goes to the command line',
+ '                   pages, a double-click on a scratch folder renames it,',
+ '                   ESC or just typing goes to the command line',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
  '  INBOX            Letters from past you and news from Fournal (the envelope',
  '                   at the top right of home; a red number = something new)',
@@ -12086,6 +12088,12 @@ const Home=(()=>{
     if (p) return page(p.dataset.k);
     const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.show() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : n.dataset.a==='K' ? CalPage.show() : n.dataset.a==='S' ? Settings.open() : start(n.dataset.a);
     if (!e.target.closest('button,input,a,label')) selClear(); /* a click on empty space lets go */
+  });
+  /* double-click a scratch folder's name (mouse) renames it right there. The two clicks before it fold and
+     unfold the folder, so it stays as it was; two quick clicks on the arrow only do that */
+  el.addEventListener('dblclick', e=>{
+    const f=e.target.closest('[data-f^="F"]'); if (!f || pt!=='mouse' || e.target.closest('.ch') || e.shiftKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); renameFolder(f.dataset.f.slice(1));
   });
   el.addEventListener('mousedown', e=>{ if ((e.shiftKey || e.ctrlKey || e.metaKey) && target(e)) e.preventDefault(); }); /* no text selection on Shift+click */
   /* keys: 1 today, 2 a new scratch page, arrows move (left and right between the list, the journal and scratch), ESC or any letter goes to the command line */
