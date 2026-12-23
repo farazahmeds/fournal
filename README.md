@@ -168,3 +168,16 @@ Fournal is an [MCP](https://modelcontextprotocol.io) server, so any AI app that 
 
 - Font: "Px437 IBM VGA 8x16" (WebPlus build) from [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) by VileR, licensed [CC BY-SA 4.0](fonts/oldschool-pc-fonts-LICENSE.txt).
 - [supabase-js](https://github.com/supabase/supabase-js), MIT.
+
+## Package Manager
+
+Open **Package Manager** at the bottom left of Home or enter `PACKAGES`.
+Install Alarm Clock, select a time and choose **Set alarm**. Keep Fournal
+open and unlocked for delivery. Packages and alarm messages stay in this
+browser in unencrypted storage. Use **Tools → Installed packages** to reopen a tool.
+Follow a GitHub collection under **Manage update sites**. GitHub requests
+only happen when reviewing an import, following a site or checking for updates. See the [package project](packages/README.md) for
+the JSON format, Python example and publishing rules.
+
+To run the browser test, serve the repository on 127.0.0.1 port 3000
+and run `python tests/packages.py` with Playwright and Chromium installed.

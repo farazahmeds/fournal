@@ -2161,6 +2161,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   @page{margin:16mm 18mm}
 }
 </style>
+<link rel="stylesheet" href="packages.css">
 </head>
 <body>
 
@@ -2206,6 +2207,33 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
 
 <div id="printv"></div>
+<dialog id="packages" aria-labelledby="pkgTitle">
+  <div class="row"><h2 id="pkgTitle">Package Manager</h2><button id="pkgClose">Close</button></div>
+  <p>Install tools for this browser. Packages have no access to journal entries.</p>
+  <div class="row">
+    <input class="grow" id="pkgSearch" type="search" aria-label="Search packages" placeholder="Search packages or publishers">
+    <select id="pkgFilter" aria-label="Package filter"><option>All</option><option>Official</option><option>Community</option><option>Personal</option><option>Installed</option><option>Updates</option></select>
+    <select id="pkgType" aria-label="Package type"><option value="">All types</option></select>
+  </div>
+  <details id="pkgImport"><summary>Import from GitHub</summary>
+    <p>Use a public repository or folder containing fournal.json. GitHub will receive the request.</p>
+    <div class="row"><input class="grow" id="pkgUrl" aria-label="GitHub URL" placeholder="https://github.com/owner/repo"><button id="pkgFetch">Review</button></div>
+  </details>
+  <details id="pkgSites"><summary>Manage update sites</summary>
+    <p>Follow a GitHub collection to browse its tools. Only Follow and Check for updates contact GitHub. Installing and updating are separate choices.</p>
+    <div class="row"><input class="grow" id="pkgSiteUrl" aria-label="GitHub update site" placeholder="https://github.com/owner/repo"><button id="pkgFollow">Follow</button></div>
+    <div id="pkgSources"></div>
+  </details>
+  <details id="pkgBuild"><summary>Create or edit a package</summary>
+    <p>Choose Edit a copy on any tool to start from its example. Give your copy a unique ID. Export as fournal.json for GitHub. Keep private information out of package files.</p>
+    <textarea id="pkgCode" aria-label="Package JSON" spellcheck="false"></textarea>
+    <div class="row"><button id="pkgReview">Review package</button><button id="pkgExport">Export JSON</button></div>
+  </details>
+  <div role="status" id="pkgStatus"></div>
+  <div id="pkgList"></div>
+  <div class="row" id="pkgPages"></div>
+</dialog>
+<script src="packages.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -3482,6 +3510,7 @@ ta.addEventListener('keydown', e=>{
   lockSay();
 }, true);
 async function unlock(){
+  if (typeof Packages !== 'undefined') Packages.start(uid || offEmail || 'local');
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
   /* a name given at signup becomes NAME now that the journal is open */
@@ -9952,6 +9981,7 @@ const HELP=['FOURNAL HELP','',
  '                   and whether you can see it until then (alone: Time capsule)',
  '  /todo buy milk   A to-do: a calendar opens to pick its day and time',
  '  /t0d0  /boards   Go to T0D0 or your boards (/todo alone goes to T0D0 too)',
+ '  PACKAGES         Browse tools. PACKAGES id opens an installed tool',
  '  /stopwatch       Start, and again to stop, a stopwatch',
  '  /timeme          Time spent writing and on screen (/timeme off stops counting)',
  '  /timers          What is running (/timers off stops all)',
@@ -9964,6 +9994,7 @@ const HELP=['FOURNAL HELP','',
 let lastDir=[];
 async function lock(msg){
   Settings.close(true); Collab.close(true);
+  if (typeof Packages !== 'undefined') Packages.stop();
   if (findOff) findOff(); homeOff();
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
@@ -10842,10 +10873,15 @@ async function run(v){
   if (PREF_CMDS.includes((v.split(/\s+/)[0]||'').toUpperCase()) && unlockedNow()) prefStore().catch(()=>{});
   return r;
 }
+function openPackages(id){
+  if (typeof Packages === 'undefined') return toast('Package Manager unavailable. Reload when online.');
+  return Packages.open(id);
+}
 async function runCmd(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
   if (c==='KEEP' && lockedHere()) return showW(['This page is locked, so it stays as it is. '+unlockHow(cur)]);
+  if (c==='PACKAGES') { closeCmd(); return openPackages(a.trim().toLowerCase()); }
   if ((c==='FIND'||c==='SEARCH') && /^mood:\S+$/i.test(a)) return moodScreen(a.slice(5));
   if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1), 1);
   if (c==='WHATSNEW'||c==='NEWS'||c==='NEW?') {
@@ -11403,6 +11439,7 @@ const Menu=(()=>{
         {t:'As my computer is set', on:()=>isModern()&&Light.pref()==='AUTO', act:cmd('THEME AUTO')},
         {t:'DOS (no menu bar)', on:()=>!isModern(), act:cmd('THEME DOS')}]}]},
     {t:'Tools', items:[
+      {t:'Package Manager', k:'PACKAGES', act:()=>openPackages()},
       {t:'Word count', doc:1, act:()=>wordCount()},
       {t:'Stats', k:'STATS', act:cmd('STATS')},
       {t:'Moods', k:'MOOD', act:cmd('MOOD')},
@@ -11449,7 +11486,16 @@ const Menu=(()=>{
     while (o[o.length-1]==='-') o.pop(); return o;
   }
   const NOPAGE={t:'Open a page to use these', dis:1};
-  function shown(){ return M.map(m=>{ const items=m.doc && !inDoc() ? [NOPAGE] : vis(m.items); return items===m.items ? m : {...m, items}; }); }
+  function shown(){
+    return M.map(m=>{
+      const items=m.doc && !inDoc() ? [NOPAGE] : vis(m.items);
+      if (m.t==='Tools' && typeof Packages!=='undefined') {
+        const sub=Packages.installed().map(p=>({t:p.name, k:p.id, act:()=>openPackages(p.id)}));
+        if (sub.length) items.splice(1,0,{t:'Installed packages',sub});
+      }
+      return {...m,items};
+    });
+  }
   function top(){ const V=shown(); return narrow ? [{t:'☰  Menu', items:V.map(m=>({t:m.t, sub:m.items}))}] : V; }
   function draw(){
     bar.innerHTML=''; bar.classList.toggle('narrow', narrow); bar.classList.toggle('idle', open<0);
@@ -12080,7 +12126,8 @@ const Home=(()=>{
   const navRow=(a, ic, t, cls)=>'<button class="hr hsn'+(cls||'')+'" data-a="'+a+'"><span class="pg">'+ic+'</span><span class="nm">'+t+'</span></button>';
   function side(){
     return '<nav class="hside" aria-label="Home"><div class="hnav">'+navRow('J', I.J, 'Daily')+navRow('X', I.N, 'New Scratch')+navRow('W', I.W, 'Collaborate', ' hcob')
-      +'<div class="hgrp">Productivity</div>'+todos()+boards()+navRow('K', I.K, 'Calendar')+capsule()+navRow('S', I.G, 'Settings', ' hset')+'</div></nav>';
+      +'<div class="hgrp">Productivity</div>'+todos()+boards()+navRow('K', I.K, 'Calendar')+capsule()+navRow('S', I.G, 'Settings', ' hset')
+      +navRow('PKG', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg>', 'Package Manager', ' pkgLaunch')+'</div></nav>';
   }
   const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'</div>';
   /* ---- the greeting at the top right: a different one each visit, some by the time of day ---- */
@@ -12225,6 +12272,7 @@ const Home=(()=>{
   }
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
   el.addEventListener('click', e=>{
+    if (e.target.closest('.pkgLaunch')) return openPackages();
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
     const fo=e.target.closest('[data-fo]'); if (fo) return Fld.show(fo.dataset.fo);
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.closest('.hf'); w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
