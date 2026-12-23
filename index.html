@@ -1699,14 +1699,11 @@ html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;ba
 }
 html:not(.modern) #cpg .cday,html:not(.modern) #cpg .cside{border-radius:0;border-color:var(--fg)}
 /* ---------- a scratch folder's own screen (Fld): pages and to-dos on the left, its board on the right ---------- */
-#home .hr .has{display:inline-flex;gap:.7ch;color:var(--num,var(--hi));flex:none;font-size:.95em}
-#home .hr .has span{display:inline-flex} #home .hf.open>.hr .has{display:none} #home .hf.open>.hr:not(:hover):not(:focus-visible) .hop.own{opacity:0} /* open: they have rows of their own */
 #home .hr.hown .pg{color:var(--num,var(--hi))}
-#home .hr .nm:has(+.has){flex:0 1 auto}
 #home .hr .hop{flex:none;margin-left:auto;padding:.05em 1.2ch;border-radius:5px;background:rgba(255,255,255,.08);color:#d4d6d8;font-size:.86em;opacity:0}
 #home .hr .hop+.ct{margin-left:.2ch}
-#home .hr:hover .hop,#home .hr:focus-visible .hop,#home .hr .hop.own{opacity:1}
-@media (pointer:coarse){#home .hr .hop,#home .hf.open>.hr .hop.own.own{opacity:1!important;padding:.3em 1.6ch}}
+#home .hr:hover .hop,#home .hr:focus-visible .hop{opacity:1}
+@media (pointer:coarse){#home .hr .hop{opacity:1;padding:.3em 1.6ch}}
 @media (hover:hover){#home .hr .hop:hover{background:color-mix(in srgb,var(--mhi) 40%,transparent);color:#fff}}
 #fld{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent}
 #fld[hidden],#fld [hidden]{display:none!important}
@@ -15526,12 +15523,8 @@ const Fld=(()=>{
   const get=()=>Folders.get(fid);
   el.innerHTML='<div class="fhd"></div><div class="fbody"><div class="fleft"><section class="fpg"></section><section class="ftd"><div class="flab">To-dos</div><div class="fslot"></div></section><section class="fadds"></section></div><div class="fbrd"></div></div>';
   const part=c=>el.querySelector('.'+c);
-  /* ---- on home: what the folder's row shows after its name ---- */
-  function marks(id){
-    const f=Folders.get(id), b=boardName(id)!==null; if (!f) return '';
-    return (b||f.td ? '<span class="has">'+(b?'<span title="Has a board">'+SV.brd+'</span>':'')+(f.td?'<span title="Has to-dos">'+SV.note+'</span>':'')+'</span>' : '')
-      +'<span class="hop'+(b||f.td?' own':'')+'" data-fo="'+E(id)+'" role="button" title="Open the folder">open</span>';
-  }
+  /* on a folder's row: only the button that opens it, shown on hover */
+  const marks=id=>Folders.get(id) ? '<span class="hop" data-fo="'+E(id)+'" role="button" title="Open the folder">open</span>' : '';
   /* a board being made: its name until it is there */
   const making=new Map();
   /* the folder's board: its name, or null without one (or one this device does not have) */
