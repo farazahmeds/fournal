@@ -8,8 +8,8 @@ or import individual files. Nothing is published automatically.
 ## Use a tool
 
 Open **Package Manager** on Home or under **Tools**. Search by name, ID,
-publisher or type. Choose Install, then use the controls on the card.
-Reopen a tool from **Tools → Installed packages** or enter
+publisher or type. Choose Install, then click Open or use the Installed Plugins button in the status bar.
+Reopen a tool from **Tools → Installed Plugins** or enter
 `PACKAGES weekly-review` with its ID.
 
 - [Alarm Clock](alarm-clock/fournal.json) schedules the next occurrence of

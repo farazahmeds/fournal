@@ -172,9 +172,9 @@ Fournal is an [MCP](https://modelcontextprotocol.io) server, so any AI app that 
 ## Package Manager
 
 Open **Package Manager** at the bottom left of Home or enter `PACKAGES`.
-Install Alarm Clock, select a time and choose **Set alarm**. Keep Fournal
+Install Alarm Clock, open it from **Installed Plugins**, select a time and choose **Set alarm**. Keep Fournal
 open and unlocked for delivery. Packages and alarm messages stay in this
-browser in unencrypted storage. Use **Tools → Installed packages** to reopen a tool.
+browser in unencrypted storage. Use **Tools → Installed Plugins** to reopen a tool.
 Follow a GitHub collection under **Manage update sites**. GitHub requests
 only happen when reviewing an import, following a site or checking for updates. See the [package project](packages/README.md) for
 the JSON format, Python example and publishing rules.

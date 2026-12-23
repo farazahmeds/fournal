@@ -2194,7 +2194,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   <div id="tdo" tabindex="-1" hidden></div>
   <div id="fld" tabindex="-1" hidden></div>
   <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Search all of Fournal (Ctrl+Shift+F)" aria-label="Search all of Fournal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
-  <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="gkey">ESC=LOG IN</span><span class="tap">[ ESC ]</span></span></div>
+  <div class="bar st" id="st"><span id="sl">READY</span><button id="pkgLauncher" aria-label="Installed Plugins" aria-haspopup="dialog" title="Installed Plugins"><span>Installed </span>Plugins</button><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="gkey">ESC=LOG IN</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
@@ -2207,6 +2207,12 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
 
 <div id="printv"></div>
+<dialog id="pkgRunner" aria-labelledby="pkgHeading">
+  <div class="row"><h2 id="pkgHeading">Installed Plugins</h2><button id="pkgDone">Close</button></div>
+  <div id="pkgBody"></div>
+  <div role="status" id="pkgFeedback"></div>
+  <button id="pkgBack">All installed plugins</button>
+</dialog>
 <dialog id="packages" aria-labelledby="pkgTitle">
   <div class="row"><h2 id="pkgTitle">Package Manager</h2><button id="pkgClose">Close</button></div>
   <div role="tablist" aria-label="Package Manager">
@@ -2214,6 +2220,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
     <button role="tab" aria-selected="false" aria-controls="pkgGuide" id="pkgDocsTab" tabindex="-1">Documentation</button>
   </div>
   <section id="pkgBrowse" role="tabpanel" aria-labelledby="pkgBrowseTab">
+  <button id="pkgInstalled">Installed Plugins</button>
   <p>Install tools for this browser. Packages have no access to journal entries.</p>
   <div class="row">
     <input class="grow" id="pkgSearch" type="search" aria-label="Search packages" placeholder="Search packages or publishers">
@@ -2249,8 +2256,8 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
         <li>Change <code>id</code> to <code>stretch-break</code> and <code>name</code> to <code>Stretch Break</code>. The ID identifies your package. The name is what appears in Tools.</li>
         <li>Set <code>time</code> to <code>15:30</code> and write a short <code>message</code>. Keep the double quotes around these values. Section 3 has a complete working example.</li>
         <li>Choose <strong>Review package</strong>. Check the Personal card at the top of the list. Choose <strong>Install</strong> to save it or <strong>Discard</strong> to dismiss the preview.</li>
-        <li>For a quick test, choose a time two minutes ahead on the installed card and press <strong>Set alarm</strong>. Check the date shown. Leave Fournal open and unlocked until the alert appears, then dismiss it.</li>
-        <li>Reopen it under <strong>Tools → Installed packages</strong> or enter <code>PACKAGES stretch-break</code> on the command line.</li>
+        <li>Choose <strong>Open</strong> or select your tool from the <strong>Installed Plugins</strong> button beneath Scratch or a journal page. For a quick test, choose a time two minutes ahead and press <strong>Set alarm</strong>. Check the date shown. Leave Fournal open and unlocked until the alert appears, then dismiss it.</li>
+        <li>Reopen it under <strong>Tools → Installed Plugins</strong> or enter <code>PACKAGES stretch-break</code> on the command line.</li>
       </ol>
       <button id="pkgToEditor">Go to editor</button>
     </details>
@@ -11013,6 +11020,7 @@ async function runCmd(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
   if (!c) return closeCmd();
   if (c==='KEEP' && lockedHere()) return showW(['This page is locked, so it stays as it is. '+unlockHow(cur)]);
+  if (c==='PLUGINS') { closeCmd(); return $('pkgLauncher').click(); }
   if (c==='PACKAGES') { closeCmd(); return openPackages(a.trim().toLowerCase()); }
   if ((c==='FIND'||c==='SEARCH') && /^mood:\S+$/i.test(a)) return moodScreen(a.slice(5));
   if (c==='HELP'||c==='?'||c==='H') return show(reflow(HELP, screenCols()-1), 1);
@@ -11623,7 +11631,7 @@ const Menu=(()=>{
       const items=m.doc && !inDoc() ? [NOPAGE] : vis(m.items);
       if (m.t==='Tools' && typeof Packages!=='undefined') {
         const sub=Packages.installed().map(p=>({t:p.name, k:p.id, act:()=>openPackages(p.id)}));
-        if (sub.length) items.splice(1,0,{t:'Installed packages',sub});
+        if (sub.length) items.splice(1,0,{t:'Installed Plugins',sub});
       }
       return {...m,items};
     });

@@ -3,7 +3,7 @@ const Packages = (() => {
   const get = id => document.getElementById('pkg' + id);
   const dialog = document.getElementById('packages');
   const search = get('Search'), filter = get('Filter'), code = get('Code');
-  const list = get('List'), status = message => get('Status').textContent = message;
+  const list = get('List'), status = message => get(runner.open ? 'Feedback' : 'Status').textContent = message;
   let key, catalog = [], preview, generation = 0, audio;
   const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
   // Each action owns its schema and UI. Manifests never supply executable code.
@@ -81,7 +81,8 @@ const Packages = (() => {
   function save(items) {
     localStorage.setItem(key, JSON.stringify(items));
     schedule(items);
-    render();
+    if (dialog.open) render();
+    if (runner.open) launch(running);
   }
   function run(fn) {
     try { fn(); } catch (error) { status(error.message); }
@@ -129,10 +130,56 @@ const Packages = (() => {
     if (active.at) node(card, 'small', 'Next alarm · ' + new Date(active.at).toLocaleString());
     node(card, 'small', 'Keep Fournal open and unlocked. Sleeping tabs can delay alarms. Sound depends on browser settings.');
   }
-  let page = 0, target = '';
+  const runner = get('Runner'), body = get('Body');
+  let running = '', selection;
+  function launch(id = '') {
+    if (!key) return;
+    const editor = document.getElementById('ta');
+    if (!runner.open && !dialog.open && document.activeElement === editor)
+      selection = [editor.selectionStart, editor.selectionEnd, editor.selectionDirection];
+    running = id;
+    body.replaceChildren();
+    get('Feedback').textContent = '';
+    get('Back').hidden = !id;
+    const items = read();
+    const item = items.find(x => x.p.id === id);
+    get('Heading').textContent = item ? item.p.name : 'Installed Plugins';
+    if (item) {
+      const {p} = item;
+      node(body,'p',p.action === 'alarm' ? 'Alarm message · ' + p.message : p.description);
+      actions.get(p.action).mount(body,node(body,'div','','row'),item);
+    } else {
+      if (id) node(body,'p','This plugin is no longer installed.');
+      if (!items.length) node(body,'p','Install your first plugin in Package Manager.');
+      for (const {p} of items) {
+        button(body,p.name,() => launch(p.id));
+        node(body,'small',p.id + ' · ' + p.description);
+      }
+      button(body,'Package Manager',() => {
+        runner.close();
+        if (!dialog.open) open();
+      },true);
+    }
+    if (!runner.open) runner.showModal();
+    runner.scrollTop = 0;
+    (body.querySelector('input,button') || get('Done')).focus({preventScroll:true});
+  }
+  get('Launcher').onmousedown = e => e.preventDefault();
+  get('Launcher').onclick = get('Back').onclick = get('Installed').onclick = () => launch();
+  get('Done').onclick = () => runner.close();
+  runner.onclose = () => {
+    if (runner.open) return;
+    const editor = document.getElementById('ta');
+    if (selection && document.activeElement === editor) editor.setSelectionRange(...selection);
+    selection = null;
+    running = '';
+    body.replaceChildren();
+    get('Feedback').textContent = '';
+    get('Heading').textContent = '';
+  };
+  let page = 0;
   function resetFilters() {
     page = 0;
-    target = '';
     search.value = get('Type').value = '';
     filter.value = 'All';
   }
@@ -165,7 +212,6 @@ const Packages = (() => {
     }
     const query = search.value.trim().toLowerCase();
     const results = rows.filter(({p,source,publisher,active,update}) => {
-      if (target) return active && p.id === target;
       if (filter.value === 'Installed' ? !active : filter.value === 'Updates' ? !update :
           !['All',source].includes(filter.value)) return false;
       if (get('Type').value && get('Type').value !== p.action) return false;
@@ -212,7 +258,7 @@ const Packages = (() => {
     }
     const controls = node(card,'div','','row');
     if (active) {
-      type.mount(card,controls,active);
+      button(controls,'Open',() => launch(p.id),true);
       button(controls,'Remove',() => {
         save(read().filter(x => x.p.id !== p.id));
         status(p.name + ' removed.' + (active.at ? ' Alarm cancelled.' : ''));
@@ -333,7 +379,7 @@ const Packages = (() => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
-  search.oninput = filter.onchange = get('Type').onchange = () => { target = ''; page = 0; run(render); };
+  search.oninput = filter.onchange = get('Type').onchange = () => { page = 0; run(render); };
   get('Close').onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) generation++; };
   const tabs = [get('BrowseTab'), get('DocsTab')];
@@ -384,13 +430,13 @@ const Packages = (() => {
       e.preventDefault();
       switchTab(e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1-tabs.indexOf(e.target));
     }
-    if (dialog.open || document.querySelector('.pkgRing')) e.stopImmediatePropagation();
+    if (runner.open || dialog.open || document.querySelector('.pkgRing')) e.stopImmediatePropagation();
   }, true);
 
   async function open(id) {
     if (!key || dialog.open) return;
     resetFilters();
-    if (id) { target = id; search.value = id; filter.value = 'Installed'; }
+    if (id) return launch(id);
     get('Sites').open = get('Build').open = get('Import').open = false;
     list.replaceChildren();
     get('Sources').replaceChildren();
@@ -434,7 +480,7 @@ const Packages = (() => {
     for (const item of due) item.at = null;
     localStorage.setItem(key, JSON.stringify(items));
     schedule(items);
-    if (dialog.open) render();
+    if (runner.open && due.some(x => x.p.id === running)) launch(running);
     const message = due.map(x => x.p.name + ' · ' + x.p.message).join('\n');
     const ring = document.createElement('dialog');
     ring.className = 'pkgRing';
@@ -454,6 +500,7 @@ const Packages = (() => {
   }
   setInterval(() => run(tick), 1000);
   function stop() {
+    runner.close();
     dialog.close();
     document.querySelectorAll('.pkgRing').forEach(r => r.remove());
     key = preview = null;
