@@ -2623,7 +2623,7 @@ async function getEntry(k){
             const theirs=await dec(data.body);
             if (theirs===l.text) { l.t=t; cacheFlag(k, {p:0, s:t}); }
             else if (isMeta(k)) { /* folders, to-dos, inbox, trash: both sides' changes are put together */
-              const m=mergeMeta(k, l.text, theirs, (l.t||0) > t);
+              const m=mergeMeta(k, l.text, theirs, (l.t||0) > t, k==='zfolders' && Folders.cl && Folders.cl.s===o.s ? Folders.cl.text : '');
               if (m===theirs) { l={text:theirs, t}; await cachePut(k, theirs, t, t); }
               else { l={text:m, t:Date.now(), push:true}; await cachePut(k, m, l.t, 'edit'); cacheFlag(k, {s:t}); }
             }
@@ -2631,7 +2631,7 @@ async function getEntry(k){
             else { await keepCopy(k, l.text); l = {text:theirs, t, other:true}; await cachePut(k, theirs, t, t); }
           } else l.push = true;
         }
-        else if (!l || t >= (l.t||0)) { l = {text:await dec(data.body), t}; cachePut(k, l.text, t, t); }
+        else if (!l || t >= (l.t||0)) { l = {text:await dec(data.body), t}; const w=cachePut(k, l.text, t, t); if (k==='zfolders') await w; }
         else l.push = true;
       } else if (l && l.text && !o.p && o.s) { ls.set('e:'+k, null); l=null; } /* it was in the cloud and has gone: deleted on another device */
       else if (l && l.text) l.push = true;
@@ -2666,7 +2666,17 @@ function mergeJ(a, b){
   if (obj(a) && obj(b)) { const o={...b, ...a}; for (const k in a) if (k in b) o[k]=mergeJ(a[k], b[k]); return o; }
   return a===undefined ? b : a;
 }
-function mergeMeta(k, mine, theirs, mineNewer){
+/* the same with the copy both sides started from (z): only what a side really changed counts, so a
+   list that is merely old never undoes anything, and what one side took out stays out */
+function merge3(z, a, b){
+  const J=x=>JSON.stringify(x), obj=x=>x && typeof x==='object' && !Array.isArray(x), ids=x=>Array.isArray(x) && x.every(y=>obj(y) && 'id' in y);
+  if (J(a)===J(b) || J(b)===J(z)) return a; if (J(a)===J(z)) return b;
+  if (obj(a) && obj(b)) { const o={}; z=obj(z) ? z : {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const v=merge3(z[k], a[k], b[k]); if (v!==undefined) o[k]=v; } return o; }
+  if (ids(a) && ids(b)) { z=ids(z) ? z : []; const at=(L,i)=>L.find(x=>x.id===i); return [...new Set([...a, ...b].map(x=>x.id))].map(i=>merge3(at(z,i), at(a,i), at(b,i))).filter(x=>x!==undefined); }
+  return a===undefined ? b : a;
+}
+function mergeMeta(k, mine, theirs, mineNewer, z){
+  if (z) { try { const t=JSON.stringify(merge3(JSON.parse(z), JSON.parse(mine), JSON.parse(theirs))); return t===JSON.stringify(JSON.parse(theirs)) ? theirs : t; } catch(e){} }
   let A, B; try { A=JSON.parse(mine); B=JSON.parse(theirs); } catch(e){ return mineNewer ? mine : theirs; }
   const [n, o] = mineNewer ? [A, B] : [B, A];
   const m = k==='ztrash' ? {...n, d:Trash.merge(o.d||{}, n.d||{})} : mergeJ(n, o);
@@ -3495,6 +3505,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [88,'a folder keeps its board', ['A folder\'s board stays in its folder, also with Fournal open in another tab or on another','device. Deleting a folder now deletes its board and to-dos with it, and UNDELETE brings','them back for 30 days. Right-click a board under Boards to move it into a folder.'], '2026-12-23'],
  [87,'new page and new folder at the top of Scratch', ['On home, two small buttons beside the word Scratch make a new scratch page or a new folder,','so there is no need to go down to the end of the list. Type the name right there; left empty,','it gets one.'], '2026-12-23'],
  [86,'folders with their own board and to-dos', ['Right-click a scratch folder on home to add a board or to-dos that belong only to it: they sit','in that folder, not in Boards or T0D0. Anything new in the tree (a page, a folder, a board) is','named right there; leave the name empty and it gets one. Open shows a folder on one screen.'], '2026-12-23'],
  [85,'stacks and boards in the list on home', ['In the list on the left of home, your T0D0 stacks are now under T0D0: click one to see just','its to-dos, or T0D0 for all of them. Boards is only a name now; click one of your boards','under it, or new board. The small arrows fold them away.'], '2026-12-23'],
@@ -3637,11 +3648,15 @@ const Trash={
     if (online && shortsDb!==false) { try { const {data}=await sb.from('shorts').select('body').eq('id','ztrash').maybeSingle(); if (data && data.body) d=this.merge(d, parse(await dec(data.body))); } catch(e){} }
     const old=Date.now()-TRASH_DAYS*864e5;
     for (const k in d) if (isShort(k) && !d[k].p) { const nk=shortToKey(k, d[k].text||''); if (!d[nk]) d[nk]=d[k]; delete d[k]; } /* shorts are scratch pages now */
-    for (const k in d) if (Math.max(d[k].at||0, d[k].back||0)<old && !d[k].p) { if (this.gone(k) && !ls.get('e:'+k)) Ver.drop(k).catch(()=>{}); delete d[k]; }
+    for (const k in d) if (Math.max(d[k].at||0, d[k].back||0)<old && !d[k].p) { if (d[k].fo && !(d[k].back>d[k].at)) { Boards.purge(d[k].fo.B).then(ok=>{ if (ok) delete this.d[k]; }, ()=>{}); continue; } /* its boards go for good first */ if (this.gone(k) && !ls.get('e:'+k)) Ver.drop(k).catch(()=>{}); delete d[k]; }
     return this.d=d;
   },
   async save(){ await this.read(); const t=JSON.stringify({d:this.d}); await cachePut('ztrash', t, Date.now(), 'edit'); try { const ts=await cloudPut('ztrash', t); if (ts) cacheFlag('ztrash', {p:0, s:ts}); } catch(e){} },
-  list(){ return Object.entries(this.d).filter(([k,r])=>this.gone(k) && r.text).sort((a,b)=>b[1].at-a[1].at); },
+  /* a deleted folder that had a board or to-dos: key 'zf:'+its id, fo {F: the folders, B: their boards, T: their to-dos, P: pages deleted with it} */
+  async delFolder(id, fo){ await this.read(); this.d['zf:'+id]={at:Date.now(), fo}; await this.save(); },
+  /* is this board in a deleted folder? */
+  away(b){ for (const k in this.d) if (this.d[k].fo && this.gone(k) && this.d[k].fo.B.some(x=>x.id===b)) return true; return false; },
+  list(){ return Object.entries(this.d).filter(([k,r])=>this.gone(k) && (r.text || (r.fo && r.at>Date.now()-TRASH_DAYS*864e5))).sort((a,b)=>b[1].at-a[1].at); },
   /* delete pages (keys); the one you are on closes and you land where you came from */
   async del(keys){
     await this.read(); await Folders.load();
@@ -3668,6 +3683,11 @@ const Trash={
   },
   async restore(k){
     await this.read(); const r=this.d[k]; if (!r || !this.gone(k)) return false;
+    if (r.fo) { const {F, B, T, P}=r.fo; await Folders.load();
+      for (const f of F) if (!Folders.get(f.id)) Folders.d.f.X.push({...f}); await Folders.save();
+      this.d[k]={at:r.at, back:Date.now()}; await this.save(); await Boards.putBack(B); await Todo.putBack(T);
+      for (const p of P||[]) if (this.gone(p)) await this.restore(p);
+      return true; }
     const have = k===cur ? ta.value : ((await getEntry(k))||{}).text||'';
     const text = have.trim() && have.trim()!==r.text.trim() ? have.replace(/\s+$/,'')+'\n\n── undeleted ──\n'+r.text : r.text;
     this.d[k]={at:r.at, back:Date.now(), ...(r.f?{f:r.f}:{})}; await this.save();
@@ -3751,11 +3771,11 @@ async function undeleteCmd(a){
   const rows=Trash.list(), w=a.trim();
   if (/^\d+$/.test(w)) {
     const x=rows[+w-1]; if (!x) return showW([rows.length ? 'There is no '+w+'. UNDELETE lists 1 to '+rows.length+'.' : 'Nothing has been deleted in the last '+TRASH_DAYS+' days.']);
-    await Trash.restore(x[0]); closeCmd(); if (x[0]!==cur) await openEntry(x[0]); status('UNDELETED'); return;
+    await Trash.restore(x[0]); closeCmd(); if (x[1].fo) { status('UNDELETED'); try { Side.reload(); } catch(e){} return Home.show(); } if (x[0]!==cur) await openEntry(x[0]); status('UNDELETED'); return;
   }
   if (!rows.length) return showW(['Nothing has been deleted in the last '+TRASH_DAYS+' days.']);
-  const W=screenCols()-1, nw=String(rows.length).length, L=[' Deleted pages (kept '+TRASH_DAYS+' days)',''];
-  rows.forEach(([k,r],i)=>{ const left=Math.max(1, Math.ceil((r.at+TRASH_DAYS*864e5-Date.now())/864e5)); L.push(' '+String(i+1).padStart(nw)+'  '+pageWhat(k, r.text)+', '+nOf(words(r.text),'word')+'. Deleted '+new Date(r.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hm(r.at)+', '+nOf(left,'day')+' left.'); });
+  const W=screenCols()-1, nw=String(rows.length).length, L=[rows.some(x=>x[1].fo) ? ' Deleted pages and folders (kept '+TRASH_DAYS+' days)' : ' Deleted pages (kept '+TRASH_DAYS+' days)',''];
+  rows.forEach(([k,r],i)=>{ const left=Math.max(1, Math.ceil((r.at+TRASH_DAYS*864e5-Date.now())/864e5)); L.push(' '+String(i+1).padStart(nw)+'  '+(r.fo ? 'the folder "'+r.fo.F[0].name+'" with '+Fld.what(r.fo.B.length, r.fo.T.length, (r.fo.P||[]).length) : pageWhat(k, r.text)+', '+nOf(words(r.text),'word'))+'. Deleted '+new Date(r.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+hm(r.at)+', '+nOf(left,'day')+' left.'); });
   L.push('', ' Type UNDELETE and a number to bring one back (UNDELETE 1).');
   return show(reflow(L, W));
 }
@@ -9183,16 +9203,38 @@ function xOrder(list){
 }
 const Folders={
   d:{f:{S:[],X:[]}, in:{}, names:{}}, ok:false, rev:0,
-  async load(){ let d=null; try { await this.busy; } catch(e){} const rev=this.rev; try { const e=await getEntry('zfolders'); d=e && e.text ? JSON.parse(e.text) : null; } catch(e){} if (rev!==this.rev) return this.load(); /* changed here while it was read */ this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
+  /* seen: the list as this tab last read or wrote it on this device. cl {s, text}: the cloud copy it goes back to.
+     Another tab or device may have saved since, so a save puts both sides' changes together (merge3) and
+     never writes an older list over a newer one: that lost new folders, pages' places and folders' boards. */
+  seen:null, cl:null,
+  async load(){ let d=null; try { await this.busy; } catch(e){} if (this.up) await Promise.race([this.up, new Promise(r=>setTimeout(r, 4000))]); const rev=this.rev; let tx=null; try { const e=await getEntry('zfolders'); tx=e && e.text || null; d=tx ? JSON.parse(tx) : null; } catch(e){} if (rev!==this.rev) return this.load(); /* changed here while it was read */ this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
+    this.seen=tx; const o=ls.get('e:zfolders'); if (tx && o && !o.p && o.s) this.cl={s:o.s, text:tx};
     if ((this.d.f.S||[]).length) { for (const f of this.d.f.S) if (f && f.id && !this.d.f.X.some(x=>x.id===f.id)) this.d.f.X.push(f); this.d.f.S=[]; this.save(); }
     this.d.f.S=[]; this.ok=uid||true; return this.d; },
   /* scratch pages renamed by hand: {pageKey: name}; without one, the name it was made with (in its key) */
   named(k){ return (this.d.names||{})[k]||''; },
   async setName(k,v){ await this.load(); if (Locks.has(k)) return false; if (v) this.d.names[k]=String(v).slice(0,80); else delete this.d.names[k]; await this.save(); },
   /* saves run one after another, and a load waits for them, so it never reads back an older list */
-  save(){ const t=JSON.stringify(this.d), rev=++this.rev; const w=this.busy=(this.busy||Promise.resolve()).catch(()=>{}).then(()=>cachePut('zfolders', t, Date.now(), 'edit'));
+  save(){ const rev=++this.rev, one=f=>navigator.locks ? navigator.locks.request('fournal:zfolders', f) : f();
+    const w=this.busy=(this.busy||Promise.resolve()).catch(()=>{}).then(()=>one(()=>this.keep()));
     /* to the cloud one after another too, and only the newest: two quick changes never land the wrong way round */
-    return this.up=(this.up||Promise.resolve()).then(()=>w).then(async()=>{ if (rev!==this.rev) return; try { const ts=await cloudPut('zfolders', t); if (ts) cacheFlag('zfolders', rev===this.rev ? {p:0, s:ts} : {s:ts}); } catch(e){} }); },
+    return this.up=(this.up||Promise.resolve()).then(()=>w).then(async()=>{ if (rev!==this.rev) return; try { await this.send(rev); } catch(e){} }).catch(()=>{}); },
+  fix(d){ d.f=d.f||{}; d.f.X=d.f.X||[]; d.f.S=d.f.S||[]; d.in=d.in||{}; d.names=d.names||{}; return d; },
+  /* on this device, with what another tab saved meanwhile */
+  async keep(){
+    const o=ls.get('e:zfolders'), c=await cacheRead(o);
+    if (c && c.text && c.text!==this.seen) { try { this.d=this.fix(this.seen ? merge3(JSON.parse(this.seen), this.d, JSON.parse(c.text)) : JSON.parse(mergeMeta('zfolders', JSON.stringify(this.d), c.text, true))); } catch(e){} if (!o.p && o.s) this.cl={s:o.s, text:c.text}; }
+    const t=JSON.stringify(this.d); await cachePut('zfolders', t, Date.now(), 'edit'); this.seen=t; },
+  /* and in the cloud, with what another device saved meanwhile */
+  async send(rev){
+    if (online && !localMode && shortsDb!==false) {
+      const {data}=await sb.from('shorts').select('body,updated_at').eq('id','zfolders').maybeSingle(), o=ls.get('e:zfolders')||{}, t=data ? Date.parse(data.updated_at)||0 : 0;
+      if (data && data.body && t!==o.s) { const theirs=await dec(data.body);
+        this.d=this.fix(JSON.parse(mergeMeta('zfolders', JSON.stringify(this.d), theirs, true, this.cl && this.cl.s===o.s ? this.cl.text : '')));
+        const m=JSON.stringify(this.d); await cachePut('zfolders', m, Date.now(), 'edit'); this.seen=m; cacheFlag('zfolders', {s:t}); this.cl={s:t, text:theirs}; }
+    }
+    const x=this.seen, raw=JSON.stringify((ls.get('e:zfolders')||{}).c||''), ts=await cloudPut('zfolders', x);
+    if (ts) { this.cl={s:ts, text:x}; const same=JSON.stringify((ls.get('e:zfolders')||{}).c||'')===raw; cacheFlag('zfolders', rev===this.rev && same ? {p:0, s:ts} : {s:ts}); } },
   list(c){ return this.d.f[c].slice().sort((a,b)=>a.name.localeCompare(b.name)); },
   of(k){ const id=this.d.in[k]; return id && this.d.f.X.some(f=>f.id===id) ? id : null; },
   /* folders inside folders, as deep as you like: f.p is the folder it sits in (none: the top).
@@ -12007,6 +12049,7 @@ const Home=(()=>{
     if (isScratch(cur) && !X.some(([k])=>k===cur)) X.push([cur, ta.value]); /* the blank scratch you are on, like today's blank page */
     for (const k of made) if (!X.some(x=>x[0]===k) && !Trash.gone(k)) X.push([k,'']); /* made here a moment ago */
     D.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xEdited(b[0])-xEdited(a[0]));
+    try { Fld.heal(); } catch(e){}
     if (homeParts().includes('BOARDS')) bdue=await Boards.dueAll().catch(()=>[]);
     return {D, X};
   }
@@ -12345,20 +12388,21 @@ const Home=(()=>{
     const f=Folders.d.f.X.find(x=>x.id===id); if (!f) return;
     const list=xs || (dir ? (tree && tree.xs)||[] : (data && data.X)||[]), inside=Folders.under(id), ks=list.map(x=>x[0]).filter(k=>inside.has(Folders.of(k)));
     const nsub=inside.size-1, up=Folders.parent(id), upName=up ? '"'+Folders.pathName(up)+'"' : 'Scratch';
-    let how=true; const own=Fld.owns([...inside]), stay=Fld.staying([...inside]);
+    let how=true; const own=Fld.owns([...inside]), stay=Fld.going([...inside]);
     if (!ks.length && own && !await askPop('Delete folder', [['Delete the folder "'+f.name+'"'+(nsub ? ' and its '+nOf(nsub,'subfolder') : '')+'?'], [stay, 'dim']], 'Delete')) return;
     if (ks.length) {
       const what=nsub ? nOf(ks.length,'page')+' in it and its '+nOf(nsub,'subfolder') : nOf(ks.length,'page');
       how=await askPop('Delete folder', [['Delete the folder "'+f.name+'"?'], ['It has '+what+'. What should happen to '+(ks.length===1?'it':'them')+'?'],
-        ['Keep: '+(nsub ? 'everything in it moves up into '+upName+', subfolders as they are' : (ks.length===1?'it moves':'they move')+' out to '+upName)+'. Delete: '+(ks.length===1?'it goes':'they go')+' too'+(nsub ? ', with the subfolders' : '')+', and UNDELETE brings '+(ks.length===1?'it':'them')+' back for '+TRASH_DAYS+' days.', 'dim'], ...(own ? [[stay, 'dim']] : [])],
+        ['Keep: '+(nsub ? 'everything in it moves up into '+upName+', subfolders as they are' : (ks.length===1?'it moves':'they move')+' out to '+upName)+'. Delete: '+(ks.length===1?'it goes':'they go')+' too'+(nsub ? ', with the subfolders' : '')+', and UNDELETE brings '+(ks.length===1?'it':'them')+' back for '+TRASH_DAYS+' days.', 'dim'], ...(!own ? [] : !nsub || !Fld.owns([...inside].filter(i=>i!==id)) ? [[Fld.going([id]), 'dim']] : [...(Fld.owns([id]) ? [[Fld.going([id]), 'dim']] : []), ['Delete also takes the boards and to-dos in the subfolders; Keep leaves them there.', 'dim']])],
         'Keep '+(ks.length===1?'it':'them'), [{t:'Delete '+(ks.length===1?'it':'them'), v:'del'}]);
       if (!how) return;
     }
     const was=on;
+    await Folders.load(); const all=how==='del' || !ks.length; await Fld.trash(all ? [...Folders.under(id)] : [id], how==='del' ? ks : []);
     if (how==='del') await Trash.del(ks);
-    await Folders.load(); const all=how==='del' || !ks.length; await Todo.fromFolders((all ? [...Folders.under(id)] : [id]).map(Folders.get, Folders));
     if (all) Folders.removeAll(id); else Folders.remove('X', id);
     status(how==='del' ? 'FOLDER AND '+nOf(ks.length,'PAGE')+' DELETED' : 'FOLDER DELETED'+(ks.length ? ', PAGES KEPT' : ''));
+    if (own) toast('Folder deleted. UNDELETE brings it back for '+TRASH_DAYS+' days.', 6);
     if (dir && treeOn()) { tree.sel=null; return showTree(); }
     if (was && !on) return show(); return refresh(false);
   }
@@ -12461,6 +12505,7 @@ const Home=(()=>{
   }
   /* what the menu holds for a page (k) or a scratch folder (fid) */
   function items(o, t, dir){
+    if (o.board) return Boards.rowItems(o.board);
     if (o.own) return Fld.ownItems(o, ()=>inlineRename('.hr[data-bf="'+CSS.escape(o.own)+'"]', Fld.boardName(o.own), v=>Boards.setName(Folders.get(o.own).b, v)));
     if (o.fid) return [
       {t:'Open', act:()=>Fld.show(o.fid)},
@@ -12496,15 +12541,15 @@ const Home=(()=>{
       {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk || (!has && !x), act:()=>delPage(k, t, dir)});
     return I;
   }
-  const titleFor=(o,t)=>o.own ? (o.b ? Fld.boardName(o.own) : 'To-dos') : o.fid ? Folders.pathName(o.fid) : isScratch(o.k) ? Scratch.name(o.k,t) : isShared(o.k) ? 'Shared page' : longDate(o.k);
+  const titleFor=(o,t)=>o.board ? (Boards.info(o.board)||{}).name||'Board' : o.own ? (o.b ? Fld.boardName(o.own) : 'To-dos') : o.fid ? Folders.pathName(o.fid) : isScratch(o.k) ? Scratch.name(o.k,t) : isShared(o.k) ? 'Shared page' : longDate(o.k);
   async function menu(o, x, y, dir, keys){
     if (!isModern() || !unlockedNow()) return;
     const t = o.k ? (dir && o.text!=null ? o.text : await textOf(o.k)) : '';
     return Ctx.open(items(o, t, dir), x, y, matchMedia('(pointer:coarse)').matches ? titleFor(o,t) : '', keys);
   }
   /* which row: a page (data-k) or a scratch folder (data-f="F...") */
-  const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-f^="F"],[data-bf],[data-tf]'); return r && el.contains(r) ? r : null; };
-  const oOf=r=>r.dataset.k ? {k:r.dataset.k} : r.dataset.bf ? {own:r.dataset.bf, b:1} : r.dataset.tf ? {own:r.dataset.tf} : {fid:r.dataset.f.slice(1)};
+  const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-f^="F"],[data-bf],[data-tf],.hside [data-b]'); return r && el.contains(r) ? r : null; };
+  const oOf=r=>r.dataset.k ? {k:r.dataset.k} : r.dataset.bf ? {own:r.dataset.bf, b:1} : r.dataset.tf ? {own:r.dataset.tf} : r.dataset.b ? {board:r.dataset.b} : {fid:r.dataset.f.slice(1)};
   /* ---- holding and dragging. Right-click (or hold a row on a phone and let go) opens the menu.
      Scratch pages also drag: into or out of a folder (the list itself stays last edited first)
      A mouse drags at once; a finger holds still a moment, then moves. ---- */
@@ -13169,15 +13214,35 @@ const Boards=(()=>{
   let L=null, listP=null;
   const byId=id=>(L||[]).find(b=>b.id===id);
   /* the boards of Boards itself: a scratch folder's own board opens from the folder only */
-  const mainL=()=>(L||[]).filter(b=>!Folders.ofBoard(b.id));
-  async function listSave(){ if (!L) return; try { ls.set('boards', await enc(JSON.stringify(L.map(b=>{ const o={...b}; delete o.key; delete o._pn; return o; })))); } catch(e){} }
+  const mainL=()=>(L||[]).filter(b=>!Folders.ofBoard(b.id) && !Trash.away(b.id) && !lost(b));
+  /* b.fo (kept in the board itself, in its 'meta'): the folder it was made in; '' once it was moved to Boards.
+     lost: its folder is there but does not know it any more, so it is not a board of Boards (Fld.heal gives it back) */
+  const lost=b=>{ const f=b.own && b.fo && Folders.get(b.fo); return !!f && !(f.b && byId(f.b)); };
+  /* change the 'meta' of a board that may not be open, or was never opened on this device */
+  async function metaOf(info, f){
+    if (B && B.id===info.id) return edit('meta', f);
+    const c=await cacheGet(info.id); let m=(await build(info, c)).get('meta');
+    if (!m && info.cloud && cloud()) { try { const {data}=await sb.from('board_items').select('body').eq('board_id', info.id).eq('id','meta').maybeSingle(); m=data && await unseal(info, 'meta', data.body); } catch(e){} }
+    if (!m) return; m={...m}; f(m); c.items.meta={b:await seal(info, 'meta', m), t:Date.now(), p:1}; await kv('put', ck(info.id), c); if (info.cloud && cloud()) await push({id:info.id, info, c});
+  }
+  async function setFo(id, fo){ await loadList(); const b=byId(id); if (!b || !b.own || b.fo===fo) return; b.fo=fo; await metaOf(b, o=>{ o.fo=fo; }); b.fo=fo; await listSave(); }
+  /* boards of a deleted folder: out of sight (and no emails about them), but whole until the 30 days are over */
+  async function putAway(ids){
+    await loadList(); for (const id of ids) { const b=byId(id); if (!b) continue; if (B && B.id===id) hide(); L=L.filter(x=>x.id!==id); mailSet(b, {due:false, done:'off', assign:false}); }
+    await listSave();
+  }
+  const mailSet=(b, m)=>{ if (b.cloud && cloud()) sb.rpc('board_me', {p_id:b.id, p_label:null, p_due:m.due, p_done:m.done, p_assign:m.assign, p_tz:tzName()}).then(()=>{},()=>{}); };
+  const bare=b=>{ const o={...b}; delete o.key; delete o._pn; return o; };
+  async function putBack(bs){ await loadList(); for (const b of bs) { if (!byId(b.id)) L.push(...await withKeys([{...b}])); else byId(b.id).mail=b.mail; mailSet(b, b.mail||{due:true, done:'mine', assign:true}); } await listSave(); }
+  async function purge(bs){ for (const b of bs) { if (b.cloud) { if (!cloud()) return false; const {error}=await sb.from('boards').delete().eq('id', b.id); if (error) return false; } kv('del', ck(b.id)).catch(()=>{}); } return true; }
+  async function listSave(){ if (!L) return; try { ls.set('boards', await enc(JSON.stringify(L.map(bare)))); } catch(e){} }
   async function listRead(){ const s=ls.get('boards'); if (!s) return []; try { const a=JSON.parse(await dec(s)); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   async function withKeys(a){ for (const b of a) if (!b.key && b.raw) { try { b.key=await keyOf(b.raw); } catch(e){} } return a.filter(b=>b.key); }
   function loadList(fresh){
     if (listP && !fresh) return listP;
     return listP=(async()=>{
       if (!DEK) { L=[]; return L; }
-      if (!L) L=await withKeys(await listRead());
+      if (!L) { L=await withKeys(await listRead()); try { await Trash.read(); } catch(e){} }
       if (sb && uid && online && !localMode) {
         try {
           const had=new Set(L.filter(b=>b.cloud).map(b=>b.id)); /* one made while we ask is not missing */
@@ -13185,7 +13250,7 @@ const Boards=(()=>{
           if (error) { if (noFn(error)) dbOk=false; throw error; }
           dbOk=true; const rows=Array.isArray(data) ? data : [], seen=new Set();
           for (const r of rows) {
-            seen.add(r.id); let b=byId(r.id);
+            seen.add(r.id); if (Trash.away(r.id)) continue; let b=byId(r.id);
             if (!b) { let raw=''; try { raw=await dec(r.seal); } catch(e){} if (!/^[A-Za-z0-9_-]{43}$/.test(raw)) continue; b={id:r.id, raw, name:'', color:PAL[1][1]}; try { b.key=await keyOf(raw); } catch(e){ continue; } L.push(b); }
             Object.assign(b, {role:r.role, own:r.role==='owner', cloud:1, invite:r.invite, mailNames:!!r.mail_names, mail:{due:r.mail_due!==false, done:r.mail_done||'mine', assign:r.mail_assign!==false}, n:+r.n||1});
           }
@@ -13196,6 +13261,7 @@ const Boards=(()=>{
           await names(rows.map(r=>r.id));
         } catch(e){}
       }
+      if (L.some(b=>Trash.away(b.id))) L=L.filter(b=>!Trash.away(b.id)); /* its folder was deleted on another device */
       await listSave();
       return L;
     })().finally(()=>{ setTimeout(()=>{ listP=null; }, 0); });
@@ -13205,7 +13271,7 @@ const Boards=(()=>{
     if (!ids.length) return;
     try {
       const {data}=await sb.from('board_items').select('board_id,body').in('board_id', ids).eq('id','meta');
-      for (const r of data||[]) { const b=byId(r.board_id); if (!b) continue; const m=await unseal(b, 'meta', r.body); if (m) { b.name=String(m.name||''); b.color=m.color||b.color; } }
+      for (const r of data||[]) { const b=byId(r.board_id); if (!b) continue; const m=await unseal(b, 'meta', r.body); if (m) { b.name=String(m.name||''); b.color=m.color||b.color; if (b.own) b.fo=m.fo; } }
     } catch(e){}
   }
   /* ---- the cache of one board on this device ---- */
@@ -13485,12 +13551,12 @@ const Boards=(()=>{
   function unlisten(bd){ if (!bd) return; clearInterval(bd.poll); if (bd.ch) { try { sb.removeChannel(bd.ch); } catch(e){} bd.ch=null; } }
   /* ---- making a board ---- */
   const newId=()=>b64u(rand(16));
-  async function create(name, tpl, color, id){
+  async function create(name, tpl, color, id, fo){
     await loadList(); id=id||newId();
-    const raw=b64u(rand(32)), info={id, raw, key:await keyOf(raw), role:'owner', own:true, cloud:0, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:1, name, color};
+    const raw=b64u(rand(32)), info={id, raw, key:await keyOf(raw), role:'owner', own:true, cloud:0, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:1, name, color, fo:fo||''};
     const c={items:{}, since:'', ev:[]}, bd={id, info, c, items:new Map(), people:new Map()};
     const now=Date.now(), set=async(iid,o)=>{ bd.items.set(iid,o); c.items[iid]={b:await seal(info, iid, o), t:now, p:1}; };
-    await set('meta', {name, color, labels:DLAB.map(x=>({...x})), made:now, by:me()});
+    await set('meta', {name, color, fo:fo||'', labels:DLAB.map(x=>({...x})), made:now, by:me()});
     const T=(TPL.find(t=>t[0]===tpl)||TPL[0])[3];
     for (let i=0;i<T.length;i++) await set('l'+uid8(), {name:T[i].replace('*',''), pos:(i+1)*1024, done:T[i].endsWith('*')||undefined});
     L.push(info);
@@ -13563,8 +13629,7 @@ const Boards=(()=>{
   async function setName(id, name, was){
     await loadList(); const info=byId(id); if (!info || (was!=null && info.name!==was) || !name || info.role==='view' || info.name===name) return;
     info.name=name;
-    if (B && B.id===id) await edit('meta', o=>{ o.name=name; });
-    else { const c=await cacheGet(id), m=(await build(info, c)).get('meta'); if (m) { c.items.meta={b:await seal(info, 'meta', {...m, name}), t:Date.now(), p:1}; await kv('put', ck(id), c); if (info.cloud && cloud()) await push({id, info, c}); } }
+    await metaOf(info, o=>{ o.name=name; });
     await listSave(); if (info.mailNames && info.own && cloud()) sb.from('boards').update({name_plain:name.slice(0,200)}).eq('id', id).then(()=>{},()=>{});
   }
   /* ---- filters ---- */
@@ -14230,7 +14295,7 @@ const Boards=(()=>{
     const m=JSON.parse(JSON.stringify(its.meta)), n0=String(m.name||o.name||'Board').slice(0,70)||'Board', name=(L||[]).some(b=>b.name===n0) ? n0+' (imported)' : n0, color=/^#[0-9a-f]{6}$/i.test(m.color||'') ? m.color : PAL[(L||[]).length%PAL.length][1];
     const ppl={...(m.ppl&&typeof m.ppl==='object'?m.ppl:{})};
     for (const [u,p] of Object.entries(o.people&&typeof o.people==='object'?o.people:{})) if (p && typeof p==='object' && u!==me()) ppl[u]={n:String(p.n||'').slice(0,60), c:okCol(p.c)||undefined, i:okIni(p.i)||undefined, b:typeof p.b==='string'?p.b.slice(0,60):undefined};
-    delete ppl[me()]; m.ppl=Object.keys(ppl).length ? ppl : undefined; m.name=name; m.color=color;
+    delete ppl[me()]; m.ppl=Object.keys(ppl).length ? ppl : undefined; m.name=name; m.color=color; m.fo='';
     const id=b64u(rand(16)), raw=b64u(rand(32)), info={id, raw, key:await keyOf(raw), role:'owner', own:true, cloud:0, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:1, name, color};
     const c={items:{}, since:'', ev:Array.isArray(o.ev) ? o.ev.filter(x=>x&&typeof x==='object').slice(-300) : []}, now=Date.now(), ID=/^[A-Za-z0-9_-]{1,60}$/;
     toast('Importing '+name+'…', 4); let nc=0;
@@ -14246,6 +14311,10 @@ const Boards=(()=>{
   }
   function closeSheet(){ O.hidden=true; W.innerHTML=''; W.className=''; W._nb=null; W._pts=0; W._bi=null; if (on) el.focus({preventScroll:true}); else if (Home.on) $('home').focus({preventScroll:true}); else ta.focus(); }
   /* ---- menus ---- */
+  /* a board of Boards into a scratch folder that has none */
+  const toFolder=id=>({t:'Move to folder', dis:!Folders.all().length, sub:Folders.all().map(f=>({t:Folders.pathName(f.id), dis:Fld.boardName(f.id)!==null, act:()=>Fld.take(f.id, id)}))});
+  /* its menu in the list on the left of home */
+  const rowItems=id=>{ const b=byId(id); return !b ? [] : [{t:'Open', act:()=>show(id)}, ...(b.own ? [toFolder(id), '-', {t:'Delete board', dng:1, act:()=>delBoard(id)}] : [])]; };
   function boardMenu(x, y){
     const i=B.info, m=meta();
     Ctx.open([
@@ -14264,6 +14333,7 @@ const Boards=(()=>{
       {t:'Copy board link', dis:!i.cloud, act:()=>copy(location.origin+location.pathname+'#b/'+i.id, 'LINK COPIED (IT OPENS THE BOARD FOR PEOPLE ON IT)')},
       {t:'Export board', act:()=>exportSheet()},
       {t:'Import a board', act:()=>importPick()},
+      ...(i.own && !Folders.ofBoard(i.id) ? [toFolder(i.id)] : []),
       ...(i.own ? [{t:'Delete board', dng:1, act:()=>delBoard()}] : [{t:'Leave board', dng:1, act:()=>leave()}]),
     ], x, y, coarse() ? (m.name||'Board') : '');
   }
@@ -14899,7 +14969,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, searchAll};
+  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -15011,6 +15081,10 @@ const Todo=(()=>{
     await load(); const go=fs.filter(f=>f && alive().some(x=>x.f===f.id)); if (!go.length) return;
     await mut(D=>{ for (const f of go) { const s=newStack(f.name); for (const x of Object.values(D.T)) if (x && !x.gone && x.f===f.id) { x.s=s ? s.id : ''; delete x.f; } } });
   }
+  /* the to-dos of deleted folders: copies for the trash, then out; and back (as new ones, so an old delete never wins) */
+  const inFolders=async ids=>{ await load(); return alive().filter(x=>ids.includes(x.f)).map(x=>({...x})); };
+  const dropAll=T=>T.length ? mut(D=>{ for (const x of T) D.T[x.id]={id:x.id, gone:Date.now()}; }) : null;
+  const putBack=T=>T.length ? mut(D=>{ for (const x of T) { const id=id8(); D.T[id]={...x, id}; } }) : null;
   const countIn=f=>alive().filter(x=>x.f===f).length, doneIn=f=>alive().filter(x=>x.f===f && !shown(x)).length;
   function hide(){
     if (!on) return; closePick(); menHide(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on) Due.close(); } catch(e){}
@@ -15517,7 +15591,7 @@ const Todo=(()=>{
   async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
   /* a folder's screen counts as T0D0 for every other screen: what asks if T0D0 is showing, or puts it away, means the folder too */
-  return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll};
+  return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll};
 })();
 /* ---------- a scratch folder's own screen: its pages, its to-dos and its board ----------
    "open" on a folder in the scratch tree on home (or Open in its menu) shows #fld: the pages and
@@ -15551,7 +15625,7 @@ const Fld=(()=>{
   function makeBoard(id){
     const f=Folders.get(id); if (!f || boardName(id)!==null) return null;
     const b=Boards.newId(); f.b=b; making.set(b, f.name); Folders.save();
-    const done=Boards.create(f.name, 'simple', '#6897bb', b); let named=null;
+    const done=Boards.create(f.name, 'simple', '#6897bb', b, id); let named=null;
     const ready=done.then(()=>{ if (!named) making.delete(b); }, e=>{ making.delete(b); throw e; });
     return {b, ready, name:v=>{ named=v; making.set(b, v); done.then(()=>Boards.setName(b, v)).then(()=>{ making.delete(b); if (Home.on) Home.redraw(); }, ()=>making.delete(b)); }};
   }
@@ -15569,11 +15643,26 @@ const Fld=(()=>{
       : [{t:'Open', act:()=>show(id, {td:1})}, {t:'Move to T0D0', act:()=>todosOut(id)}];
   }
   const addItems=(id, b, t)=>{ const f=Folders.get(id); return !f ? [] : [...(boardName(id)!==null ? [] : [{t:'Add a board', act:()=>b ? b(id) : show(id, {add:'b'})}]), ...(f.td || Todo.countIn(id) ? [] : [{t:'Add to-dos', act:()=>t ? t(id) : show(id, {add:'t'})}])]; };
-  /* ---- before folders are deleted: do they hold anything, and where it goes ---- */
-  const holds=ids=>{ const F=ids.map(id=>Folders.get(id)).filter(Boolean); return {b:F.filter(f=>f.b).length, t:F.reduce((n,f)=>n+Todo.countIn(f.id), 0)}; };
-  const owns=ids=>{ const h=holds(ids); return !!(h.b||h.t); };
-  const staying=ids=>{ if (owns(ids.slice(1))) return 'Boards and to-dos are kept: those of a deleted folder move to Boards and T0D0.'; const h=holds(ids), b=h.b && (h.b===1 ? 'Its board moves to Boards' : 'Its '+h.b+' boards move to Boards'), t=h.t && (h.t===1 ? 'its to-do moves to T0D0' : 'its '+h.t+' to-dos move to T0D0');
-    return !b ? t ? t[0].toUpperCase()+t.slice(1)+'.' : '' : b+(t ? ' and '+t : '')+'.'; };
+  /* ---- when folders are deleted: what they hold goes with them, into the trash ---- */
+  const holds=ids=>{ const F=ids.map(id=>Folders.get(id)).filter(Boolean), B=F.map(f=>f.b && Boards.info(f.b)).filter(Boolean); return {B, t:F.reduce((n,f)=>n+Todo.countIn(f.id), 0)}; };
+  const owns=ids=>{ const h=holds(ids); return !!(h.B.length||h.t); };
+  const what=(b, t, p)=>{ const L=[...(b ? [b===1 ? 'its board' : 'its '+b+' boards'] : []), ...(t ? [t===1 ? 'its to-do' : 'its '+t+' to-dos'] : []), ...(p ? [nOf(p,'page')] : [])]; return L.length>1 ? L.slice(0,-1).join(', ')+' and '+L[L.length-1] : L[0]||''; };
+  const going=ids=>{ const h=holds(ids), w=what(h.B.length, h.t), sh=h.B.some(b=>b.n>1); return !w ? '' : w[0].toUpperCase()+w.slice(1)+(h.B.length+h.t>1 ? ' go' : ' goes')+' with '+(ids.length>1 ? 'the folders' : 'the folder')+'. UNDELETE brings everything back for '+TRASH_DAYS+' days.'+(sh ? ' People you share a board with keep it until then.' : ''); };
+  async function trash(ids, pages){
+    const F=ids.map(id=>Folders.get(id)).filter(Boolean).map(f=>({...f})), h=holds(ids), T=await Todo.inFolders(ids); if (!h.B.length && !T.length) return;
+    await Trash.delFolder(ids[0], {F, B:h.B.map(Boards.bare), T, P:pages}); await Todo.dropAll(T); await Boards.putAway(h.B.map(b=>b.id));
+  }
+  /* a board of Boards goes into a folder */
+  async function take(id, b){ await Boards.setFo(b, id); await Folders.set(id, x=>{ x.b=b; }); toast('The board is in the folder '+Folders.pathName(id)+' now.', 5); Boards.hide(); return show(id); }
+  /* boards and folders that lost sight of each other. The folder list can lose the link (an older Fournal still open
+     somewhere saves the list it knows); the board remembers its folder, so it goes back. Boards from before that are marked. */
+  function heal(){
+    let ch=false;
+    for (const b of Boards.own()) { const at=Folders.ofBoard(b.id);
+      if (at) { if (b.fo===undefined) Boards.setFo(b.id, at).catch(()=>{}); continue; }
+      const f=b.fo && Folders.get(b.fo); if (f && !(f.b && Boards.info(f.b))) { f.b=b.id; ch=true; } }
+    if (ch) Folders.save();
+  }
   /* ---- the screen ---- */
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
@@ -15643,7 +15732,7 @@ const Fld=(()=>{
   /* also from the rows on home, with no folder open */
   const redo=()=>{ if (on) draw(); else if (Home.on) Home.redraw(); };
   async function noBoard(b){ const id=Folders.ofBoard(b); if (on && id===fid) hasB=false; if (id) await Folders.set(id, x=>{ delete x.b; }); redo(); }
-  async function boardOut(id){ const f=Folders.get(id); if (on) Boards.hide(); await noBoard(f.b); toast('The board is in Boards now.', 5); }
+  async function boardOut(id){ const f=Folders.get(id); const b=f.b; if (on) Boards.hide(); await Boards.setFo(b, ''); await noBoard(b); toast('The board is in Boards now.', 5); }
   async function todosOut(id){ const f=Folders.get(id), n=Todo.countIn(id); if (on) Todo.unhost(); await Todo.fromFolders([f]); await Folders.set(id, x=>{ delete x.td; }); redo(); if (n) toast('The to-dos are in T0D0 now, in the stack '+f.name+'.', 5); }
   function menu(x, y){
     const f=get(), id=fid, td=!part('ftd').hidden, fin=Todo.doneIn(id);
@@ -15704,7 +15793,7 @@ const Fld=(()=>{
     if (a===ta) { e.preventDefault(); e.stopImmediatePropagation(); el.focus({preventScroll:true}); return; }
     if (e.key.length===1 && e.key!==' ') e.stopImmediatePropagation();
   }, true);
-  return {show, hide, get on(){ return on; }, marks, addItems, rows, ownItems, boardName, makeBoard, owns, staying, noBoard};
+  return {show, hide, get on(){ return on; }, marks, addItems, rows, ownItems, boardName, makeBoard, owns, going, what, trash, take, heal, noBoard};
 })();
 /* ---------- due-date calendar: the calendar button left of the envelope (home, T0D0, Boards) ----------
    Click it and a month drops down. Days with an open T0D0 to-do get a round green dot, days
