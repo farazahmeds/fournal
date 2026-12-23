@@ -336,8 +336,54 @@ const Packages = (() => {
   search.oninput = filter.onchange = get('Type').onchange = () => { target = ''; page = 0; run(render); };
   get('Close').onclick = () => dialog.close();
   dialog.onclose = () => { if (!dialog.open) generation++; };
+  const tabs = [get('BrowseTab'), get('DocsTab')];
+  const guide = get('Guide'), browse = get('Browse');
+  const scroll = [0, 0];
+  function switchTab(index, focus = true) {
+    scroll[guide.hidden ? 0 : 1] = dialog.scrollTop;
+    tabs.forEach((tab,i) => {
+      tab.tabIndex = i === index ? 0 : -1;
+      tab.setAttribute('aria-selected',String(i === index));
+    });
+    guide.hidden = index !== 1;
+    browse.hidden = index !== 0;
+    if (focus) tabs[index].focus({preventScroll:true});
+    dialog.scrollTop = scroll[index];
+  }
+  tabs.forEach((tab,i) => tab.onclick = () => switchTab(i));
+  get('Help').onclick = () => switchTab(1);
+  get('ToEditor').onclick = () => {
+    switchTab(0);
+    get('Build').open = true;
+    code.focus();
+    code.scrollIntoView({block:'center'});
+  };
+  for (const example of guide.querySelectorAll('pre[data-example]')) {
+    const copy = document.createElement('button');
+    copy.textContent = 'Copy example';
+    example.after(copy);
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(example.textContent);
+        copy.textContent = 'Copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(example);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copy.textContent = 'Selected · use Copy';
+      }
+      setTimeout(() => { copy.textContent = 'Copy example'; }, 2500);
+    };
+  }
   // Keep Fournal's global command shortcuts out of native dialog controls.
   for (const event of ['keydown','keypress','keyup']) window.addEventListener(event, e => {
+    if (event === 'keydown' && tabs.includes(e.target) &&
+        ['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) {
+      e.preventDefault();
+      switchTab(e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1-tabs.indexOf(e.target));
+    }
     if (dialog.open || document.querySelector('.pkgRing')) e.stopImmediatePropagation();
   }, true);
 
@@ -348,6 +394,8 @@ const Packages = (() => {
     get('Sites').open = get('Build').open = get('Import').open = false;
     list.replaceChildren();
     get('Sources').replaceChildren();
+    switchTab(0,false);
+    scroll.fill(0);
     dialog.showModal();
     dialog.scrollTop = 0;
     search.focus();

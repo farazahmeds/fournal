@@ -23,14 +23,14 @@ with sync_playwright() as playwright:
     p.keyboard.type("zzz")
     assert not p.locator('article').count()
     p.fill('#pkgSearch','clock')
-    p.get_by_text('Install',exact=True).click()
+    p.get_by_role('button',name='Install',exact=True).click()
     p.fill('#packages input[type=time]', '23:59')
-    p.get_by_text('Set alarm').click()
+    p.get_by_role('button',name='Set alarm').click()
     assert 'Next alarm' in p.inner_text('#pkgList')
     p.evaluate("window.realNow = Date.now; Date.now = () => window.realNow() + 86400000")
     p.click('.pkgRing button')
     p.evaluate('Date.now = window.realNow')
-    p.get_by_text('Remove',exact=True).click()
+    p.get_by_role('button',name='Remove',exact=True).click()
     p.click('#pkgBuild summary')
     with p.expect_download() as dl: p.click('#pkgExport')
     assert dl.value.suggested_filename=='fournal.json'
@@ -62,13 +62,13 @@ with sync_playwright() as playwright:
     assert p.eval_on_selector('#packages','el => el.scrollWidth <= el.clientWidth')
     p.select_option('#pkgFilter','All')
     p.select_option('#pkgType','prompt')
-    p.get_by_text('Install',exact=True).click()
+    p.get_by_role('button',name='Install',exact=True).click()
     prompt = p.locator('article textarea')
     first = prompt.input_value()
-    p.get_by_text('Another prompt').click()
+    p.get_by_role('button',name='Another prompt').click()
     assert prompt.input_value() != first
     p.select_option('#pkgType','template')
-    p.get_by_text('Install',exact=True).click()
+    p.get_by_role('button',name='Install',exact=True).click()
     assert '{{date}}' not in prompt.input_value()
     p.click('#pkgSites summary')
     p.fill('#pkgSiteUrl','https://github.com/example/tools')
@@ -80,7 +80,7 @@ with sync_playwright() as playwright:
     study = p.locator('article').filter(has_text='Study')
     study.get_by_text('Install',exact=True).click()
     remote['version'] = '1.10.0'
-    p.get_by_text('Check for updates',exact=True).click()
+    p.get_by_role('button',name='Check for updates',exact=True).click()
     study.locator('summary').wait_for()
     p.select_option('#pkgFilter','Updates')
     assert p.locator('article').count() == 1
@@ -88,22 +88,49 @@ with sync_playwright() as playwright:
     study.get_by_text('Apply update').click()
     assert not p.locator('article').count()
     site['packages'].append(remote)
-    p.get_by_text('Check for updates',exact=True).click()
+    p.get_by_role('button',name='Check for updates',exact=True).click()
     p.get_by_text('Duplicate package IDs',exact=False).wait_for()
     site['packages'] = [remote] + [dict(manifest,id=f'tool-{i}', name=f'Tool {i}') for i in range(25)]
-    p.get_by_text('Check for updates',exact=True).click()
-    p.get_by_text('Next',exact=True).click()
+    p.get_by_role('button',name='Check for updates',exact=True).click()
+    p.get_by_role('button',name='Next',exact=True).click()
     assert p.locator('article').count() == 12
     p.fill('#pkgSearch','tool-24')
     assert p.locator('article').count() == 1
-    p.get_by_text('Unfollow',exact=True).click()
+    p.get_by_role('button',name='Unfollow',exact=True).click()
     assert '1.10.0' in study.inner_text()
     p.click('#pkgClose')
     p.set_viewport_size({'width':1440,'height':900})
     p.locator('#mbar .mt').filter(has_text='Tools').first.click()
-    p.get_by_text('Installed packages',exact=True).hover()
+    p.locator('#mbar').get_by_text('Installed packages',exact=True).hover()
     p.locator('#mbar').get_by_text('Study',exact=True).first.click(timeout=1500)
     study.wait_for()
     assert p.locator('article').count() == 1
+    p.click('#pkgBuild summary')
+    p.fill('#pkgCode', 'unfinished draft')
+    p.click('#pkgHelp')
+    p.keyboard.press('ArrowLeft')
+    assert p.input_value('#pkgCode') == 'unfinished draft'
+    p.keyboard.press('ArrowRight')
+    p.click('#pkgToEditor')
+    assert p.input_value('#pkgCode') == 'unfinished draft'
+    p.set_viewport_size({'width':360,'height':740})
+    p.click('#pkgDocsTab')
+    p.get_by_text('3. Working examples',exact=False).click()
+    assert p.eval_on_selector('#packages','el => el.scrollWidth <= el.clientWidth')
+    examples = p.locator('#pkgGuide pre[data-example]').all_text_contents()
+    assert len(examples) == 3
+    p.context.grant_permissions(['clipboard-read','clipboard-write'])
+    p.get_by_text('Copy example',exact=True).first.click()
+    p.get_by_text('Copied',exact=True).wait_for()
+    assert p.evaluate('navigator.clipboard.readText()') == examples[0]
+    p.click('#pkgBrowseTab')
+    for example in examples:
+        if not p.locator('#pkgCode').is_visible():
+            p.click('#pkgBuild summary')
+        p.fill('#pkgCode', example)
+        p.click('#pkgReview')
+        example_card = p.locator('article').filter(has_text=json.loads(example)['id'])
+        example_card.get_by_text('Install',exact=True).click()
+        example_card.get_by_text('Remove',exact=True).click()
     assert not errors, errors
     browser.close()

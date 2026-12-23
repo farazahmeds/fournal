@@ -46,3 +46,22 @@ html.light :is( #packages, .pkgRing) {
 #packages ::selection {background:var(--fill);color:var(--hi)}
 #packages button:hover,.pkgRing button:hover {background:var(--hover)}
 #packages ::placeholder {color:var(--muted)}
+
+#packages [role=tablist] {
+  display:flex;position:sticky;top:0;z-index:1;background:var(--bg);
+  margin:.7em 0 1em;border-bottom:1px solid var(--line);
+  box-shadow:0 -.55em var(--bg);
+}
+#packages [role=tab] {border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted)}
+#packages [aria-selected=true] {border-bottom-color:var(--hi);color:var(--hi);font-weight:bold}
+#packages :is(input,textarea,button,summary) {scroll-margin-top:4em}
+#pkgGuide {line-height:1.6;user-select:text}
+#pkgGuide h3,#pkgGuide h4 {color:var(--hi);margin:1em 0 .3em}
+#pkgGuide details {border-top:1px solid var(--line);padding:.9em 0;margin:0}
+#pkgGuide summary,#pkgGuide dt {font-weight:bold;color:var(--hi)}
+#pkgGuide ol {padding-left:1.8em}
+#pkgGuide li,#pkgGuide dd {margin:0 0 .8em}
+#pkgGuide code,#pkgGuide pre {font:inherit;color:var(--hi);background:color-mix(in srgb,var(--bg),var(--fg) 9%);border-radius:4px}
+#pkgGuide pre {padding:.9em;white-space:pre-wrap;font-size:.92em;user-select:text}
+#pkgGuide code {padding:.05em .2em}
+@media(max-width:440px){#packages [role=tab] {padding:.6em .4em;font-size:.9em}}

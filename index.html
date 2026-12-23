@@ -2209,6 +2209,11 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 <div id="printv"></div>
 <dialog id="packages" aria-labelledby="pkgTitle">
   <div class="row"><h2 id="pkgTitle">Package Manager</h2><button id="pkgClose">Close</button></div>
+  <div role="tablist" aria-label="Package Manager">
+    <button role="tab" aria-selected="true" aria-controls="pkgBrowse" id="pkgBrowseTab">Packages</button>
+    <button role="tab" aria-selected="false" aria-controls="pkgGuide" id="pkgDocsTab" tabindex="-1">Documentation</button>
+  </div>
+  <section id="pkgBrowse" role="tabpanel" aria-labelledby="pkgBrowseTab">
   <p>Install tools for this browser. Packages have no access to journal entries.</p>
   <div class="row">
     <input class="grow" id="pkgSearch" type="search" aria-label="Search packages" placeholder="Search packages or publishers">
@@ -2226,12 +2231,139 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   </details>
   <details id="pkgBuild"><summary>Create or edit a package</summary>
     <p>Choose Edit a copy on any tool to start from its example. Give your copy a unique ID. Export as fournal.json for GitHub. Keep private information out of package files.</p>
+    <button id="pkgHelp">Read the author guide</button>
     <textarea id="pkgCode" aria-label="Package JSON" spellcheck="false"></textarea>
     <div class="row"><button id="pkgReview">Review package</button><button id="pkgExport">Export JSON</button></div>
   </details>
   <div role="status" id="pkgStatus"></div>
   <div id="pkgList"></div>
   <div class="row" id="pkgPages"></div>
+  </section>
+  <section id="pkgGuide" role="tabpanel" aria-labelledby="pkgDocsTab" tabindex="0" hidden>
+    <h3>Build your first package</h3>
+    <p>A package is a small JSON file named <code>fournal.json</code>. It tells Fournal which tool to run and what to show. You can make one entirely in this window, even offline.</p>
+    <details open>
+      <summary>1. Create and test a break alarm</summary>
+      <ol>
+        <li>On the <strong>Packages</strong> tab, find Alarm Clock and choose <strong>Edit a copy</strong>. This opens the editor with a separate draft. Export any previous draft first.</li>
+        <li>Change <code>id</code> to <code>stretch-break</code> and <code>name</code> to <code>Stretch Break</code>. The ID identifies your package. The name is what appears in Tools.</li>
+        <li>Set <code>time</code> to <code>15:30</code> and write a short <code>message</code>. Keep the double quotes around these values. Section 3 has a complete working example.</li>
+        <li>Choose <strong>Review package</strong>. Check the Personal card at the top of the list. Choose <strong>Install</strong> to save it or <strong>Discard</strong> to dismiss the preview.</li>
+        <li>For a quick test, choose a time two minutes ahead on the installed card and press <strong>Set alarm</strong>. Check the date shown. Leave Fournal open and unlocked until the alert appears, then dismiss it.</li>
+        <li>Reopen it under <strong>Tools → Installed packages</strong> or enter <code>PACKAGES stretch-break</code> on the command line.</li>
+      </ol>
+      <button id="pkgToEditor">Go to editor</button>
+    </details>
+    <details>
+      <summary>2. Edit, save or replace a package</summary>
+      <p><strong>Edit a copy</strong> adds <code>-copy</code> to the ID and leaves the original alone. Pick another unused ID if that copy already exists. Switch tabs freely as you work. Locking or reloading clears the editor.</p>
+      <p><strong>Export JSON</strong> checks the format and downloads the draft. Keep this file as your backup. To restore it, open it in a text editor, paste the entire contents into the package editor and review it.</p>
+      <p>To replace a personal installation, export a backup first. Prepare the new file with the original ID and a higher version. Remove the old installation, paste the new file, review and install again. Removal cancels pending alarms. For a package from an update site, see section 6.</p>
+      <p>Installations stay in this browser for the current journal. Package files, messages and settings are stored unencrypted. Keep passwords, keys and private journal text out of them.</p>
+    </details>
+    <details>
+      <summary>3. Working examples and action fields</summary>
+      <p>Copy one example, then replace the entire editor contents with it. Change the ID if you have used it before. Each file uses exactly one action.</p>
+      <h4>Alarm · one local reminder</h4>
+      <p><code>time</code> is a 24-hour default from 00:00 to 23:59. <code>message</code> allows 120 characters. Set alarm schedules the next occurrence, tomorrow if the time has passed. Setting another time replaces the pending alarm for that package.</p>
+      <pre data-example>{
+  "api": 1,
+  "id": "stretch-break",
+  "name": "Stretch Break",
+  "version": "1.0.0",
+  "description": "Take a short afternoon break.",
+  "action": "alarm",
+  "time": "15:30",
+  "message": "Stand up and stretch."
+}</pre>
+      <h4>Prompt · a random question</h4>
+      <p><code>choices</code> is a list of 1–100 strings, each up to 400 characters. Add a comma between questions. With two or more, <strong>Another prompt</strong> draws a different item. Copy the result and paste it into your entry.</p>
+      <pre data-example>{
+  "api": 1,
+  "id": "lab-questions",
+  "name": "Lab Questions",
+  "version": "1.0.0",
+  "description": "Reflect on an experiment.",
+  "action": "prompt",
+  "choices": [
+    "What surprised me today?",
+    "What should I test next?"
+  ]
+}</pre>
+      <h4>Template · reusable journal text</h4>
+      <p><code>text</code> allows 4,000 characters. Use <code>\n</code> for a line break and <code>{{date}}</code> for today's date in your browser's local format. This is the only supported placeholder. Copy the generated text into your journal to fill it in.</p>
+      <pre data-example>{
+  "api": 1,
+  "id": "friday-notes",
+  "name": "Friday Notes",
+  "version": "1.0.0",
+  "description": "Wrap up the week.",
+  "action": "template",
+  "text": "# Review {{date}}\n\nWins\n- \n\nNext week\n- "
+}</pre>
+    </details>
+    <details>
+      <summary>4. Required fields and JSON rules</summary>
+      <p>Include these six fields, plus only the fields for your action in section 3. The whole file must fit within 8 KiB in UTF-8, so the total limit may be reached before individual field limits.</p>
+      <dl>
+        <dt>api</dt><dd>Use the number <code>1</code> without quotes. This is the file format supported by Fournal.</dd>
+        <dt>id</dt><dd>Start with a lowercase English letter. Use only lowercase English letters, digits and hyphens, up to 48 characters. Keep it stable across releases.</dd>
+        <dt>name</dt><dd>A display name up to 60 characters. Spaces are fine.</dd>
+        <dt>version</dt><dd>Three numbers separated by dots, in quotes, up to 24 characters. Start with <code>"1.0.0"</code>. Use <code>"1.0.1"</code> for a correction.</dd>
+        <dt>description</dt><dd>Up to 240 characters telling users what the tool does. Search includes this text.</dd>
+        <dt>action</dt><dd>Choose <code>alarm</code>, <code>prompt</code> or <code>template</code>. Changing the action also requires replacing its action fields.</dd>
+      </dl>
+      <p>Use double quotes for keys and strings. Separate fields with commas and omit the last comma. Write <code>\"</code> for a quote inside a string and <code>\\</code> for a backslash. Avoid comments, empty strings, control characters and invisible formatting marks.</p>
+      <p>Fournal supplies the behavior. A package cannot execute Python or JavaScript, read entries or fetch data. A new action requires a change to Fournal itself.</p>
+    </details>
+    <details>
+      <summary>5. Share one package through GitHub</summary>
+      <ol>
+        <li>Export your file. Check its name is exactly <code>fournal.json</code>, even if your browser added a number.</li>
+        <li>Upload and commit it to a public GitHub repository at the root or inside a folder. Everything in a public repository is visible to others.</li>
+        <li>Share the repository or folder URL. Replace the example owner, repository and path below with yours.</li>
+      </ol>
+      <pre>https://github.com/owner/tools
+https://github.com/owner/tools/tree/main/stretch-break</pre>
+      <p>In Packages, open <strong>Import from GitHub</strong>, paste the URL, choose <strong>Review</strong>, then <strong>Install</strong>. This saves a snapshot. Use a commit SHA instead of <code>main</code> to pin a folder version. Branch names with slashes are unsupported.</p>
+      <p>Downloads contact GitHub, which receives your IP address and the requested path. Direct imports stay Personal. Only the reviewed Fournal catalog can assign Official or Community badges and publisher handles.</p>
+    </details>
+    <details>
+      <summary>6. Publish a collection and release updates</summary>
+      <p>Create <code>fournal-site.json</code> with a numeric <code>format</code> of 1 and a <code>packages</code> array of complete package objects. Include 1–500 unique IDs within 512 KiB. A single invalid item rejects the refresh and leaves the previous collection available.</p>
+      <p>For example, put the files in this layout and run the Python 3 script below from the directory containing the folders. Python runs on your computer to assemble the file.</p>
+      <pre>stretch-break/fournal.json
+friday-notes/fournal.json</pre>
+      <pre>import json
+from pathlib import Path
+
+files = sorted(Path(".").glob("*/fournal.json"))
+items = [json.loads(f.read_text(encoding="utf-8"))
+         for f in files]
+site = {"format": 1, "packages": items}
+Path("fournal-site.json").write_text(
+    json.dumps(site, ensure_ascii=False, indent=2),
+    encoding="utf-8"
+)</pre>
+      <ol>
+        <li>Commit the generated site file to a public GitHub repository. In <strong>Manage update sites</strong>, paste the URL of the repository or folder containing it and choose <strong>Follow</strong>.</li>
+        <li>Install a tool from that collection. Following caches the list. Each installation is a separate choice.</li>
+        <li>For a release, keep the same source, ID and action. Increase the version, regenerate the site file and commit it at the same path.</li>
+        <li>Choose <strong>Check for updates</strong> beside the site. Select <strong>Updates</strong>, expand <strong>Review update</strong>, inspect the new file and choose <strong>Apply update</strong>. Checks are manual. Unfollowing keeps installed copies.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>7. Troubleshooting</summary>
+      <dl>
+        <dt>Review reports a JSON error</dt><dd>Check for missing quotes, trailing commas and raw line breaks inside strings. Paste only the object from the opening brace through the closing brace.</dd>
+        <dt>Invalid package</dt><dd>Compare your keys with the matching example. Check spelling, field lengths, version and time. Remove extra keys such as author, source or permissions.</dd>
+        <dt>ID already in use</dt><dd>Search All for the ID. Give your copy a unique ID. Changing the display name alone will not resolve a conflict.</dd>
+        <dt>Import failed</dt><dd>Check your connection, public visibility and filename. Use a folder URL instead of a link to an individual file. Follow expects fournal-site.json. Review expects fournal.json.</dd>
+        <dt>No update appears</dt><dd>Check that you installed from the followed collection and refreshed it. A single-file import has no update subscription. A pinned commit stays fixed.</dd>
+        <dt>Alarm arrived late or silently</dt><dd>Check the next date and your device volume. Keep the tab awake and unlocked. Sleeping tabs delay alerts. After reloading, set the alarm again to enable browser audio.</dd>
+      </dl>
+    </details>
+  </section>
 </dialog>
 <script src="packages.js"></script>
 <script src="config.js"></script>
