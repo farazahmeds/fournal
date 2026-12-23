@@ -834,6 +834,18 @@ html.homeon #mbar{flex-shrink:0}
 #home .hstk{min-width:0;display:grid;gap:2.6em}
 #home .hcol{min-width:0}
 #home .hlab{display:flex;justify-content:space-between;align-items:baseline;margin:.3em .7ch .45em;color:#7b7f82;font-size:.74em;letter-spacing:.14em;text-transform:uppercase}
+#home .hlab {align-items:center}
+#home button.hmove {cursor:grab;touch-action:none;user-select:none;text-transform:inherit;letter-spacing:inherit;padding:.4em 0;margin:-.4em 0}
+#home button.hremove {opacity:0;font-size:1.35em;line-height:1;padding:.2em .4em;margin:-.2em auto -.2em .15em;border-radius:4px}
+#home .hlab:has(.hnew) .hremove {margin-right:0}
+#home .hlab:hover .hremove,#home .hlab:focus-within .hremove {opacity:1}
+#home button.hcustom {font-size:.94em;padding:.35em .65em;border:1px solid currentColor;border-radius:5px}
+#home :is(.hcustom,.hmove,.hremove):is(:hover,:focus-visible),#home .hswap .hlab {color:var(--mhi)}
+#home .hremove:hover,#home .hswap {background:color-mix(in srgb,var(--mhi) 10%,transparent)}
+#home .hswap {outline:1px dashed var(--mhi);outline-offset:5px;border-radius:4px}
+#home .hdragging .hlab {opacity:.5}
+#home .hghost {position:fixed;pointer-events:none;z-index:5;transform:translate(10px,10px);padding:.4em .8em;font-size:.85em;background:var(--bg);color:var(--fg);border:1px solid currentColor;border-radius:5px}
+@media (hover:none),(pointer:coarse){#home button.hremove{opacity:1;padding:.45em .6em;margin-block:-.45em}}
 #home .hlab span:last-child{letter-spacing:0;text-transform:none}
 /* the two buttons right after the word Scratch: a new page, a new folder. Their size never makes the heading taller */
 #home .hnew{display:flex;align-self:center;gap:.25em;margin:-.5em auto -.5em 1ch;font-size:1.351em}
@@ -10473,6 +10485,7 @@ const HOME_PARTS=[['DAILY','Daily','J'],['SCRATCH','Scratch','X'],['T0D0','T0D0'
 const HOME_USUAL='DAILY SCRATCH';
 /* 'daily, boards' -> 'DAILY BOARDS'; null when a word is not a part */
 function homePartsOk(v){
+  if (String(v).trim().toUpperCase()==='NONE') return 'NONE';
   const AKA={JOURNAL:'DAILY',TODO:'T0D0',TODOS:'T0D0',BOARD:'BOARDS',TIMECAPSULE:'CAPSULE',DEFAULT:HOME_USUAL};
   const L=String(v||'').toUpperCase().replace(/TIME\s+CAPSULE/g,'CAPSULE').split(/[\s,+]+/).filter(Boolean).flatMap(x=>(AKA[x]||x).split(' '));
   return L.length && L.every(x=>HOME_PARTS.some(p=>p[0]===x)) ? [...new Set(L)].join(' ') : null;
@@ -10503,7 +10516,7 @@ const CFG_ITEMS=[
   now:()=>pastLockOn()?'ON':'OFF', ok:onOff, set:v=>{ ls.set('pastlock', v); try { lockK=null; lockApply(); } catch(e){} }},
  {k:'HOME', d:'Home screen after unlocking (OFF: straight to today)', vals:'ON or OFF',
   now:()=>ls.get('home')==='OFF'?'OFF':'ON', ok:onOff, set:v=>ls.set('home', v)},
- {k:'HOMEPAGE', d:'What home shows beside its list, in this order', vals:'any of DAILY SCRATCH T0D0 BOARDS CAPSULE',
+ {k:'HOMEPAGE', d:'What home shows beside its list, in this order', vals:'any of DAILY SCRATCH T0D0 BOARDS CAPSULE, or NONE',
   now:homeParts, ok:homePartsOk, set:v=>{ ls.set('homeparts', v); try { Home.relayout(); } catch(e){} }},
  {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
   now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
@@ -10748,13 +10761,13 @@ const Settings=(()=>{
       +C.map((c,i)=>c.map((k,j)=>PT[k](32+i*cw, (c.length>1 ? 8 : 12)+j*34, cw-6)).join('')).join('')+'</svg>'; };
   const partName=k=>HOME_PARTS.find(p=>p[0]===k)[1];
   function homePage(){
-    const box=hEl('div','sit col'), L=now('HOMEPAGE').split(' '), x=hEl('div','stx','What home shows'), pic=hEl('div','shp'), l=hEl('div','shl'), g=hEl('div','shg'), ks=hEl('div','shk');
-    x.append(hEl('small',null,'Pick one or several. They take their places in the order you pick them. The list on the left always stays.'));
-    pic.setAttribute('role','img'); pic.setAttribute('aria-label','Home shows '+L.map(partName).join(', '));
+    const box=hEl('div','sit col'), L=now('HOMEPAGE').split(' ').filter(k=>k!=='NONE'), x=hEl('div','stx','What home shows'), pic=hEl('div','shp'), l=hEl('div','shl'), g=hEl('div','shg'), ks=hEl('div','shk');
+    x.append(hEl('small',null,'Pick sections here or drag their headings on Home to swap them. The × hides a section without deleting anything. The list on the left always stays.'));
+    pic.setAttribute('role','img'); pic.setAttribute('aria-label',L.length ? 'Home shows '+L.map(partName).join(', ') : 'Home shows only the sidebar');
     [70,90,60,80,55,75].forEach(w=>{ const i=hEl('i'); i.style.width=w+'%'; l.append(i); });
     homeStacks(L).forEach(c=>{ const d=hEl('div'); c.forEach(k=>{ const b=hEl('div','shb',partName(k)), a=hEl('div'); a.innerHTML='<svg viewBox="0 0 70 26" aria-hidden="true">'+PT[k](1,1,66)+'</svg>'; b.append(a.firstChild); d.append(b); }); g.append(d); });
     pic.append(l, g);
-    HOME_PARTS.forEach(([k,n])=>{ const has=L.includes(k), b=btn(has?'on':'', n, ()=>{ const M=has ? L.filter(y=>y!==k) : [...L, k]; if (!M.length) return toast('Home needs at least one of them.', 4); put('HOMEPAGE', M.join(' ')); }, 'H'+k); b.setAttribute('aria-pressed', has); ks.append(b); });
+    HOME_PARTS.forEach(([k,n])=>{ const has=L.includes(k), b=btn(has?'on':'', n, ()=>{ const M=has ? L.filter(y=>y!==k) : [...L, k]; put('HOMEPAGE', M.join(' ') || 'NONE'); }, 'H'+k); b.setAttribute('aria-pressed', has); ks.append(b); });
     box.append(x, pic, ks);
     const ready=hEl('div','sit col'), t=hEl('div','sth shr'), all=HOME_PARTS.map(p=>p[0]).join(' ');
     [[HOME_USUAL,'Daily and Scratch'],...HOME_PARTS.map(p=>[p[0],'Just '+p[1]]),['T0D0 DAILY SCRATCH','T0D0, Daily, Scratch'],[all,'Everything']].forEach(([v,n])=>{
@@ -12269,7 +12282,7 @@ const Home=(()=>{
       +'<div class="hgrp">Productivity</div>'+todos()+boards()+navRow('K', I.K, 'Calendar')+capsule()+navRow('S', I.G, 'Settings', ' hset')
       +navRow('PKG', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg>', 'Package Manager', ' pkgLaunch')+'</div></nav>';
   }
-  const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'</div>';
+  const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'<button class="hcustom" aria-haspopup="menu">Customize Home</button></div>';
   /* ---- the greeting at the top right: a different one each visit, some by the time of day ---- */
   const HELLO={
     any:['Hey, {n}','Hi, {n}','Hello, {n}','Howdy, {n}','Hiya, {n}','Hey there, {n}','Welcome back, {n}','Good to see you, {n}','Nice to see you, {n}','Ahoy, {n}','Oh hi, {n}','Greetings, {n}'],
@@ -12339,7 +12352,7 @@ const Home=(()=>{
   }
   /* ---- the parts in the middle, as picked in Settings > Home page ---- */
   let bdue=null; /* open board cards with a due date, read when Boards is one of them */
-  const parts=()=>homeParts().split(' ').map(k=>HOME_PARTS.find(p=>p[0]===k)[2]);
+  const parts=()=>homeParts().split(' ').filter(k=>k!=='NONE').map(k=>HOME_PARTS.find(p=>p[0]===k)[2]);
   const NEWX='<span class="hnew"><button data-a="NX" title="New scratch page" aria-label="New scratch page">'+I.NP+'</button><button data-a="NF" title="New folder" aria-label="New folder">'+I.NF+'</button></span>';
   const PART={
     J:['Journal', ()=>data?data.D.length:'', ()=>'<div class="htw" data-c="J">'+treeOf('J')+'</div>'],
@@ -12350,9 +12363,89 @@ const Home=(()=>{
   };
   function part(c, i){
     const [n, ct, f]=PART[c]; let h='', k=''; try { k=ct(); h=f(); } catch(e){}
-    return '<section class="hcol" data-p="'+c+'" style="order:'+i+'"><div class="hlab"><span>'+n+'</span>'+(c==='X' && data ? NEWX : '')+'<span>'+k+'</span></div>'+h+'</section>';
+    return '<section class="hcol" data-p="'+c+'" style="order:'+i+'"><div class="hlab"><button class="hmove" aria-haspopup="menu" title="Drag to swap or click for options">'+n+'</button><button class="hremove" title="Hide from Home" aria-label="Hide '+n+' from Home">×</button>'+(c==='X' && data ? NEWX : '')+'<span>'+k+'</span></div>'+h+'</section>';
   }
-  function cols(){ const L=parts(), S=homeStacks(L); return '<div class="hcols hc'+S.length+'">'+S.map(s=>'<div class="hstk">'+s.map(c=>part(c, L.indexOf(c))).join('')+'</div>').join('')+'</div>'; }
+  // Use the same ordered preference as Settings → Home page.
+  function setLayout(order, focus){
+    if (!order.includes('T') && $('htn')?.value.trim()) {
+      $('htn').focus();
+      return toast('Finish or clear the new to-do before hiding T0D0.', 4);
+    }
+    const value=order.map(c=>HOME_PARTS.find(p=>p[2]===c)[0]).join(' ') || 'NONE';
+    CFG_ITEMS.find(x=>x.k==='HOMEPAGE').set(value);
+    prefStore().catch(()=>{});
+    const next=focus && el.querySelector('[data-p="'+focus+'"] .hmove');
+    (next || el.querySelector('.hcustom'))?.focus({preventScroll:true});
+    next?.scrollIntoView({block:'nearest'});
+  }
+  function togglePart(c){
+    const L=parts();
+    if (L.includes(c)) setLayout(L.filter(k=>k!==c));
+    else setLayout([...L,c],c);
+  }
+  function swapParts(a,b){
+    const L=parts(), i=L.indexOf(a), j=L.indexOf(b);
+    if (i<0 || j<0 || i===j) return;
+    [L[i],L[j]]=[L[j],L[i]];
+    setLayout(L,a);
+  }
+  function layoutMenu(btn,keys){
+    const c=btn.closest('.hcol')?.dataset.p, L=parts();
+    const items=c ? [
+      ...L.filter(k=>k!==c).map(k=>({t:'Swap with '+PART[k][0],act:()=>swapParts(c,k)})),
+      {t:'Hide from Home',act:()=>togglePart(c)}
+    ] : [
+      ...Object.keys(PART).map(k=>({t:PART[k][0],on:()=>L.includes(k),act:()=>togglePart(k)})),
+      '-',{t:'Restore default layout',act:()=>setLayout(['J','X'])}
+    ];
+    const r=btn.getBoundingClientRect();
+    Ctx.open(items,r.left,r.bottom,c ? PART[c][0] : 'Show on Home',keys);
+  }
+  let moving=null, suppressClick=false;
+  function finishMove(commit){
+    if (!moving) return;
+    const {from,to,handle,ghost,id}=moving;
+    moving=null;
+    from.classList.remove('hdragging');
+    to?.classList.remove('hswap');
+    ghost?.remove();
+    if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
+    if (ghost) suppressClick=true;
+    if (commit && to) swapParts(from.dataset.p,to.dataset.p);
+  }
+  el.addEventListener('pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0) return;
+    suppressClick=false;
+    const handle=e.target.closest('.hmove');
+    if (!handle || moving) return;
+    handle.setPointerCapture(e.pointerId);
+    moving={handle,from:handle.closest('.hcol'),id:e.pointerId,x:e.clientX,y:e.clientY};
+  });
+  el.addEventListener('pointermove',e=>{
+    const m=moving;
+    if (!m || m.id!==e.pointerId) return;
+    const x=e.clientX,y=e.clientY;
+    if (!m.ghost){
+      if (Math.hypot(x-m.x,y-m.y)<6) return;
+      m.ghost=document.createElement('div');
+      m.ghost.className='hghost';
+      m.ghost.textContent=m.handle.textContent;
+      el.append(m.ghost);
+      m.from.classList.add('hdragging');
+    }
+    m.ghost.style.left=x+'px'; m.ghost.style.top=y+'px';
+    const hit=document.elementFromPoint(x,y)?.closest('#home .hcol');
+    m.to?.classList.remove('hswap');
+    m.to=hit && hit!==m.from ? hit : null;
+    m.to?.classList.add('hswap');
+  });
+  for (const type of ['pointerup','pointercancel','lostpointercapture'])
+    el.addEventListener(type,e=>{ if (moving?.id===e.pointerId) finishMove(type==='pointerup'); });
+  addEventListener('blur',()=>finishMove(false));
+  function cols(){
+    const L=parts(), S=homeStacks(L);
+    if (!L.length) return '<p class="hnone">Choose Customize Home to add sections.</p>';
+    return '<div class="hcols hc'+S.length+'">'+S.map(s=>'<div class="hstk">'+s.map(c=>part(c, L.indexOf(c))).join('')+'</div>').join('')+'</div>'; }
   /* Settings changed what home shows */
   function relayout(){ if (!on) return; if (!parts().includes('X')) { sel.clear(); anchor=null; } draw(); if (parts().includes('B') && !bdue) refresh(false); }
   /* a to-do typed right on home */
@@ -12364,6 +12457,7 @@ const Home=(()=>{
   let naming=null; /* ends the name being typed in the tree; nothing is redrawn under it meanwhile */
   function draw(){
     if (naming) return;
+    finishMove(false);
     const o=$('htn'), was=o && [o.value, document.activeElement===o];
     el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+''+cols()+'</div></div></div>';
     const n=$('htn'); if (n && was) { n.value=was[0]; if (was[1]) n.focus({preventScroll:true}); }
@@ -12389,7 +12483,7 @@ const Home=(()=>{
     for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
     const fe=document.activeElement, ft=fe && el.contains(fe) && fe.closest('.hside') && fe.dataset.a, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.hside [data-a="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
   }
-  function hide(){ if (!on) return; if (naming) naming(true); sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} away(); }
+  function hide(){ if (!on) return; finishMove(false); if (naming) naming(true); sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} away(); }
   /* the browser's Back button: leaving home adds one history step, so Back comes home and Forward goes to the page again.
      Only ever one step: coming home any other way (HOME, Esc, the menu) quietly takes that step back */
   const AWAY='fournal-away', isAway=()=>!!(history.state && history.state.fk===AWAY);
@@ -12412,6 +12506,12 @@ const Home=(()=>{
   }
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
   el.addEventListener('click', e=>{
+    if (e.target.closest('.hremove')) return togglePart(e.target.closest('.hcol').dataset.p);
+    const layout=e.target.closest('.hcustom,.hmove');
+    if (layout) {
+      if (suppressClick && e.detail) { suppressClick=false; return; }
+      return layoutMenu(layout,!e.detail);
+    }
     if (e.target.closest('.pkgLaunch')) return openPackages();
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
     const fo=e.target.closest('[data-fo]'); if (fo) return Fld.show(fo.dataset.fo);
@@ -12457,6 +12557,7 @@ const Home=(()=>{
     if (!on || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
     if (!$('bdo').hidden || !$('bpp').hidden) return; /* a board window (new board) is open over home: its fields take the keys */
     const a=document.activeElement;
+    if (moving && e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return finishMove(false); }
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
     if (a && (a.id==='callme' || a.id==='htn')) return; /* typing a name, or a to-do */
     if (a && a.closest && a.closest('#srp')) return; /* typing in the search */
