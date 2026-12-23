@@ -1696,6 +1696,70 @@ html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;ba
   #cpg .chd{gap:.6ch}
 }
 html:not(.modern) #cpg .cday,html:not(.modern) #cpg .cside{border-radius:0;border-color:var(--fg)}
+/* ---------- a scratch folder's own screen (Fld): pages and to-dos on the left, its board on the right ---------- */
+#home .hr .has{display:inline-flex;gap:.7ch;color:var(--num,var(--hi));flex:none;font-size:.95em}
+#home .hr .has span{display:inline-flex}
+#home .hr .nm:has(+.has){flex:0 1 auto}
+#home .hr .hop{flex:none;margin-left:auto;padding:.05em 1.2ch;border-radius:5px;background:rgba(255,255,255,.08);color:#d4d6d8;font-size:.86em;opacity:0}
+#home .hr .hop+.ct{margin-left:.2ch}
+#home .hr:hover .hop,#home .hr:focus-visible .hop,#home .hr .hop.own{opacity:1}
+@media (pointer:coarse){#home .hr .hop{opacity:1;padding:.3em 1.6ch}}
+@media (hover:hover){#home .hr .hop:hover{background:color-mix(in srgb,var(--mhi) 40%,transparent);color:#fff}}
+#fld{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+#fld[hidden],#fld [hidden]{display:none!important}
+#fld:focus{outline:none}
+#fld .fhd button,#fld .fpg button,#fld .fadds button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+#fld .fhd svg,#fld .fpg svg,#fld .fadds svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#fld .fhd{display:flex;align-items:center;gap:1ch;padding:.55em max(14px,2.5vw) .5em;border-bottom:1px solid #3f4245;flex:none;min-width:0}
+#fld .fic{color:var(--num,var(--hi));display:inline-flex;font-size:1.1em}
+#fld .fnm{font-size:1.06em;font-weight:600;color:#ececec;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fld .fhd .fup{color:#8c8f91;max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px} #fld .fsl{color:#6d7174}
+#fld .fhd .fdt{display:inline-flex;color:#8c8f91;padding:.25em .45ch;border-radius:6px}
+#fld .hin{font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid var(--num,#6897bb);border-radius:5px;padding:.05em .6ch;outline:none;flex:1;min-width:0;max-width:40ch}
+#fld .fbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(17em,25em) minmax(0,1fr)}
+#fld .fbody.nob{grid-template-columns:minmax(0,36em)}
+#fld .fleft{overflow:auto;padding:1.3em 1.4em 2em max(14px,2.5vw);display:flex;flex-direction:column;gap:2.1em;border-right:1px solid #383b3d;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#fld .nob .fleft{border:0}
+#fld .flab{display:flex;justify-content:space-between;color:#8c8f91;font-size:.74em;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.6em}
+#fld .flab span{letter-spacing:0}
+#fld .hr{display:flex;align-items:center;gap:1ch;width:calc(100% + 1.4ch);box-sizing:border-box;margin:0 -.7ch!important;padding:.34em .7ch!important;border-radius:6px;font-size:.92em;color:#d6d8da}
+#fld .hr .pg{color:#8c8f91;display:inline-flex} #fld .hr .lk{color:#8c8f91;display:inline-flex}
+#fld .hr .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fld .hr .wd{color:#8c8f91;font-size:.82em;flex:none}
+#fld .hr.add{color:#8c8f91} #fld .hnone{color:#8c8f91;font-size:.9em;padding:.3em 0}
+#fld .fadds{display:grid;gap:.6em}
+#fld .fadds .fadd{display:flex;align-items:center;gap:1.4ch;padding:.7em 1.4ch;border:1px dashed #55595c;border-radius:9px;color:#c9cbcd;font-size:.94em}
+#fld .fadd svg{color:var(--num,var(--hi));font-size:1.2em} #fld .fadd b{display:block;font-weight:normal} #fld .fadd small{color:#8c8f91;font-size:.84em}
+#fld :is(.fhd,.fpg,.fadds) button:focus-visible{outline:1px solid var(--mhi,var(--fg));outline-offset:-1px}
+@media (hover:hover){#fld .hr:is(button):hover,#fld .fadds .fadd:hover,#fld .fhd button:hover{background:color-mix(in srgb,var(--mhi,#888) 22%,transparent);color:#fff}}
+/* T0D0's own list, slim */
+#fld #tdo{position:relative;top:auto;bottom:auto;left:auto;right:auto;z-index:auto;display:block;background:none}
+#fld #tdo .trow{flex-wrap:nowrap;gap:1.1ch;padding:.42em 0;border:0;font-size:.92em}
+#fld #tdo .tme{order:0;flex-basis:auto;padding:0;gap:.6ch}
+#fld #tdo .tdu{padding:.05em 0!important;color:#8c8f91} #fld #tdo .tdu.over{color:var(--turg)}
+#fld #tdo .tmo{order:1} #fld #tdo .trow .tme{order:2}
+#fld #tdo .tin{margin:0} #fld #tdo .tbox{background:none;border:0;border-radius:0;padding:0;gap:.2ch;font-size:.92em}
+#fld #tdo .tbox>svg{color:#8c8f91;width:1.2em;margin-right:.8ch}
+#fld #tdo #tdi{padding:.42em 0;border-bottom:1px solid transparent} #fld #tdo #tdi:focus{border-bottom-color:var(--num,#6897bb)} #fld #tdo #tdi::placeholder{color:#8c8f91}
+#fld #tdo .tib{opacity:0} #fld #tdo .tin:focus-within .tib,#fld #tdo .tin:hover .tib,#fld #tdo .tib.on,#fld #tdo .tib.urg{opacity:1}
+@media (pointer:coarse){#fld #tdo .tib{opacity:1}}
+#fld #tdo .tfin{color:#8c8f91;font-size:.82em;padding:.5em 0}
+@media (hover:hover){#fld #tdo .tfin:hover{color:var(--mhi,var(--fg))}}
+/* the board itself: its name is the folder's, so the bar holds only its buttons */
+#fld .fbrd{display:flex;min-width:0;min-height:0}
+#fld #brd{position:relative;top:auto;bottom:auto;left:auto;right:auto;z-index:auto;flex:1;min-width:0;min-height:0}
+#fld #brd .bbk,#fld #brd .bsw,#fld #brd .bnm{display:none}
+#fld #brd .bhd{padding-left:1.4em;padding-right:1.4em;border-bottom:0}
+#fld #brd .bhd::before{content:'Board';color:#8c8f91;font-size:.82em;letter-spacing:.14em;text-transform:uppercase}
+#fld #brd .bfb{padding-left:1.4em;padding-right:1.4em} #fld #brd .bcan{padding-left:1.4em;padding-right:1.4em}
+@media (max-width:820px){ /* a phone: pages, to-dos, then the board, in one scroll */
+  #fld .fbody,#fld .fbody.nob{display:block;overflow:auto}
+  #fld .fleft{border:0;overflow:visible;padding:1.2em 16px 1.8em}
+  #fld .fbrd,#fld #brd,#fld #brd .bwrap,#fld #brd .bbody{display:block} #fld #brd .blists{overflow:auto hidden;overscroll-behavior:auto}
+  #fld #brd .bhd,#fld #brd .bfb,#fld #brd .bcan{padding-left:16px;padding-right:16px}
+  #fld .hr{padding-top:.55em!important;padding-bottom:.55em!important} #fld #tdo .trow{padding:.6em 0}
+}
+html:not(.modern) #fld .hr,html:not(.modern) #fld .fadds .fadd{border-radius:0}
 /* SEARCH (Search module): the magnifying glass #srb left of the calendar on home; #srp drops down
    under the top bar: the search bar with where to look and when, then the results, grouped by
    where they were found. Soft blue for what is picked and for the words that matched. */
@@ -2119,6 +2183,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   <button id="lmb" type="button"></button>
   <div id="brd" tabindex="-1" hidden></div>
   <div id="tdo" tabindex="-1" hidden></div>
+  <div id="fld" tabindex="-1" hidden></div>
   <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Search all of Fournal (Ctrl+Shift+F)" aria-label="Search all of Fournal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
   <div class="bar st" id="st"><span id="sl">READY</span><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="gkey">ESC=LOG IN</span><span class="tap">[ ESC ]</span></span></div>
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
@@ -3004,7 +3069,7 @@ boot.addEventListener('click', e=>{
   ki.focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd,#srp,#tdp')) return; /* typing in a board window, the search or the to-do picker */
+  if (e.target && e.target.closest && e.target.closest('#bdo,#bpp,#brd,#srp,#tdp,#fld')) return; /* typing in a board window, a folder, the search or the to-do picker */
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
@@ -3422,6 +3487,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [86,'folders with their own board and to-dos', ['Open a scratch folder on home (the open button, or right-click > Open) to see its pages','together, and give it a board and to-dos that belong only to that folder. They stay out of','Boards and T0D0; anything with a due date still shows in the calendar.'], '2026-12-23'],
  [84,'double-click a folder to rename it', ['On home, double-click a scratch folder\'s name and type the new one right there. Enter or','clicking away keeps it, Esc puts the old name back.'], '2026-12-23'],
  [83,'no auto-lock unless you want it', ['Once you are logged in, Fournal opens on home and stays open: it does not lock by itself and','no longer covers a quiet page. Settings > Auto-lock has the times, from 5 minutes to 4 hours,','and the screensaver that comes with the lock.'], '2026-12-22'],
  [82,'your own home page', ['Settings > Home page picks what home shows beside its list: Daily, Scratch, T0D0, Boards,','Time capsule, or any mix of them, with pictures of the layouts. T0D0 on home can be','ticked off and added to right there.'], '2026-12-22'],
@@ -9134,7 +9200,12 @@ const Folders={
   add(c, p){ p=p && this.d.f.X.some(f=>f.id===p) ? p : null; const have=new Set(this.kids(p).map(f=>f.name)); let n='New folder', i=2; while (have.has(n)) n='New folder '+i++;
     let id=Date.now().toString(36); while (this.d.f.X.some(f=>f.id===id)) id+='x';
     const f={id, name:n, ...(p?{p}:{})}; this.d.f[c].push(f); this.save(); return f; },
-  rename(c,id,name){ const f=this.d.f[c].find(f=>f.id===id); if (f) { f.name=name.slice(0,60); this.save(); } },
+  rename(c,id,name){ const f=this.d.f[c].find(f=>f.id===id); if (f) { f.name=name.slice(0,60); this.save(); if (f.b) try { Boards.setName(f.b, f.name); } catch(e){} } },
+  /* a folder can hold a board (f.b, its id) and to-dos of its own (f.td; each to-do carries f:folderId) */
+  get(id){ return this.d.f.X.find(f=>f.id===id)||null; },
+  ofBoard(b){ const f=b && this.d.f.X.find(x=>x.b===b); return f ? f.id : ''; },
+  async ready(){ if (this.ok!==(uid||true)) await this.load(); },
+  async set(id, f){ await this.load(); const x=this.get(id); if (!x) return null; f(x); await this.save(); return x; },
   /* put folder id inside folder p (null: the top); never inside itself or one of its own */
   setParent(id, p){ const f=this.d.f.X.find(x=>x.id===id); if (!f || (p && this.under(id).has(p))) return false; if (p) f.p=p; else delete f.p; this.save(); return true; },
   /* the folder goes; its pages and the folders inside it move up to where it was */
@@ -9653,6 +9724,8 @@ const HELP=['FOURNAL HELP','',
  '                   Keys there: 1 today, 2 a new scratch page, arrows and ENTER',
  '                   move and open, Shift or Ctrl+click picks several scratch',
  '                   pages, a double-click on a scratch folder renames it,',
+ '                   open on a scratch folder shows its pages with a board and',
+ '                   to-dos of its own, kept out of Boards and T0D0,',
  '                   ESC or just typing goes to the command line',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
  '  INBOX            Letters from past you and news from Fournal (the envelope',
@@ -11925,7 +11998,7 @@ const Home=(()=>{
     return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+(sel.has(k)?' hsel':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(new Date(ago).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
-    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span><span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
+    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span>'+(n.fold?Fld.marks(n.id.slice(1)):'')+'<span class="ct">'+n.n+'</span></button><div class="hk">'+(n.kids.length?tree(n.kids):'<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
   }
   /* every tree ends with a row that starts a new page of its kind, so even an empty one has something to click */
   const ADD={J:'open today', X:'new scratch page'};
@@ -12076,6 +12149,7 @@ const Home=(()=>{
   async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
   el.addEventListener('click', e=>{
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
+    const fo=e.target.closest('[data-fo]'); if (fo) return Fld.show(fo.dataset.fo);
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.closest('.hf'); w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
     const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
     const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b, bb.dataset.bk);
@@ -12092,7 +12166,7 @@ const Home=(()=>{
   /* double-click a scratch folder's name (mouse) renames it right there. The two clicks before it fold and
      unfold the folder, so it stays as it was; two quick clicks on the arrow only do that */
   el.addEventListener('dblclick', e=>{
-    const f=e.target.closest('[data-f^="F"]'); if (!f || pt!=='mouse' || e.target.closest('.ch') || e.shiftKey || e.ctrlKey || e.metaKey) return;
+    const f=e.target.closest('[data-f^="F"]'); if (!f || pt!=='mouse' || e.target.closest('.ch,.hop') || e.shiftKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault(); renameFolder(f.dataset.f.slice(1));
   });
   el.addEventListener('mousedown', e=>{ if ((e.shiftKey || e.ctrlKey || e.metaKey) && target(e)) e.preventDefault(); }); /* no text selection on Shift+click */
@@ -12228,17 +12302,19 @@ const Home=(()=>{
     const f=Folders.d.f.X.find(x=>x.id===id); if (!f) return;
     const list=xs || (dir ? (tree && tree.xs)||[] : (data && data.X)||[]), inside=Folders.under(id), ks=list.map(x=>x[0]).filter(k=>inside.has(Folders.of(k)));
     const nsub=inside.size-1, up=Folders.parent(id), upName=up ? '"'+Folders.pathName(up)+'"' : 'Scratch';
-    let how=true;
+    let how=true; const own=Fld.owns([...inside]), stay=Fld.staying([...inside]);
+    if (!ks.length && own && !await askPop('Delete folder', [['Delete the folder "'+f.name+'"'+(nsub ? ' and its '+nOf(nsub,'subfolder') : '')+'?'], [stay, 'dim']], 'Delete')) return;
     if (ks.length) {
       const what=nsub ? nOf(ks.length,'page')+' in it and its '+nOf(nsub,'subfolder') : nOf(ks.length,'page');
       how=await askPop('Delete folder', [['Delete the folder "'+f.name+'"?'], ['It has '+what+'. What should happen to '+(ks.length===1?'it':'them')+'?'],
-        ['Keep: '+(nsub ? 'everything in it moves up into '+upName+', subfolders as they are' : (ks.length===1?'it moves':'they move')+' out to '+upName)+'. Delete: '+(ks.length===1?'it goes':'they go')+' too'+(nsub ? ', with the subfolders' : '')+', and UNDELETE brings '+(ks.length===1?'it':'them')+' back for '+TRASH_DAYS+' days.', 'dim']],
+        ['Keep: '+(nsub ? 'everything in it moves up into '+upName+', subfolders as they are' : (ks.length===1?'it moves':'they move')+' out to '+upName)+'. Delete: '+(ks.length===1?'it goes':'they go')+' too'+(nsub ? ', with the subfolders' : '')+', and UNDELETE brings '+(ks.length===1?'it':'them')+' back for '+TRASH_DAYS+' days.', 'dim'], ...(own ? [[stay, 'dim']] : [])],
         'Keep '+(ks.length===1?'it':'them'), [{t:'Delete '+(ks.length===1?'it':'them'), v:'del'}]);
       if (!how) return;
     }
     const was=on;
     if (how==='del') await Trash.del(ks);
-    await Folders.load(); if (how==='del' || !ks.length) Folders.removeAll(id); else Folders.remove('X', id);
+    await Folders.load(); const all=how==='del' || !ks.length; await Todo.fromFolders((all ? [...Folders.under(id)] : [id]).map(Folders.get, Folders));
+    if (all) Folders.removeAll(id); else Folders.remove('X', id);
     status(how==='del' ? 'FOLDER AND '+nOf(ks.length,'PAGE')+' DELETED' : 'FOLDER DELETED'+(ks.length ? ', PAGES KEPT' : ''));
     if (dir && treeOn()) { tree.sel=null; return showTree(); }
     if (was && !on) return show(); return refresh(false);
@@ -12334,8 +12410,10 @@ const Home=(()=>{
   /* what the menu holds for a page (k) or a scratch folder (fid) */
   function items(o, t, dir){
     if (o.fid) return [
+      {t:'Open', act:()=>Fld.show(o.fid)},
       {t:'New page here', act:()=>newHere(o.fid)},
       {t:'New subfolder', act:()=>newFolder(dir, null, o.fid)},
+      ...Fld.addItems(o.fid),
       pinItem('F'+o.fid, Folders.pinLit(o.fid)),
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid, dir)},
       folderMoveItem(o.fid, (id,p)=>moveFolder(id, p, dir)),
@@ -13036,6 +13114,8 @@ const Boards=(()=>{
   /* the list of my boards: [{id, raw, role, own, cloud, invite, mailNames, mail:{due,done,assign}, n, name, color, due:[...]}] (sealed with DEK, per journal) */
   let L=null, listP=null;
   const byId=id=>(L||[]).find(b=>b.id===id);
+  /* the boards of Boards itself: a scratch folder's own board opens from the folder only */
+  const mainL=()=>(L||[]).filter(b=>!Folders.ofBoard(b.id));
   async function listSave(){ if (!L) return; try { ls.set('boards', await enc(JSON.stringify(L.map(b=>{ const o={...b}; delete o.key; delete o._pn; return o; })))); } catch(e){} }
   async function listRead(){ const s=ls.get('boards'); if (!s) return []; try { const a=JSON.parse(await dec(s)); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   async function withKeys(a){ for (const b of a) if (!b.key && b.raw) { try { b.key=await keyOf(b.raw); } catch(e){} } return a.filter(b=>b.key); }
@@ -13378,18 +13458,25 @@ const Boards=(()=>{
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
   async function show(id, cid){
     if (!ed || ed.hidden || !DEK) return;
+    await Folders.ready(); const fo=Folders.ofBoard(id); if (fo) return Fld.show(fo, {card:cid});
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
     try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     await loadList();
     const info=byId(id); if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.show(); }
+    return start(info, cid);
+  }
+  /* inside a scratch folder's screen (Fld), which has moved #brd into itself; ok() = still that folder */
+  async function host(id, cid, ok){ await loadList(); const info=byId(id); if (!info || !ok()) return false; await start(info, cid, ok); return true; }
+  async function start(info, cid, ok){
+    const id=info.id, inF=!!ok;
     if (B && B.id!==id) leaveBoard();
     if (!B) { const c=await cacheGet(id); await lookLoad(); B={id, info, c, items:await build(info, c), people:new Map([[me(), {n:myName(), b:authorId(), role:info.role, c:okCol(look.c), i:okIni(look.i), p:okPic(look.p), state:'in'}]]), here:new Map()}; card=null; F.q=''; F.lb.clear(); F.mb.clear(); F.due=''; F.pr.clear(); fOpen=false; showArch=false; view=ls.get('bview:'+id)||'board'; }
-    on=true; root.classList.add('homeon','brdon'); el.hidden=false; place(); ta.blur();
+    if (ok && !ok()) return leaveBoard();
+    on=true; root.classList.add('homeon','brdon'); el.hidden=false; if (!inF) { place(); ta.blur(); }
     try { Inbox.paint(); } catch(e){}
-    draw(); status('BOARD  '+(meta().name||info.name||'').toUpperCase());
-    if (!cid) el.focus({preventScroll:true});
-    const bd=B; ls.set('lastboard', id);
+    draw(); if (!inF) { status('BOARD  '+(meta().name||info.name||'').toUpperCase()); if (!cid) el.focus({preventScroll:true}); ls.set('lastboard', id); }
+    const bd=B;
     if (cloud() && info.cloud) { await Promise.all([pull(bd).catch(()=>{}), people(bd).catch(()=>{})]); if (B===bd) { draw(); push(bd); listen(bd); } }
     else if (!info.cloud && sb && uid && online && !localMode && dbOk!==false) { upload(info).then(ok=>{ if (ok && B===bd) { draw(); listen(bd); } }).catch(()=>{}); }
     if (B===bd) noteDue(bd);
@@ -13410,10 +13497,20 @@ const Boards=(()=>{
   function leaveBoard(){ if (!B) return; clearTimeout(saveT); kv('put', ck(B.id), B.c).catch(()=>{}); push(B); unlisten(B); noteDue(B); B=null; card=null; }
   function hide(){
     if (!on) return; closeCard(); closePop(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Todo.on) Due.close(); } catch(e){}
-    on=false; el.hidden=true; root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon'); leaveBoard();
+    on=false; el.hidden=true; if (!Fld.on) { root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon'); } leaveBoard();
     try { Menu.fit(true); } catch(e){}
   }
-  function gone(msg){ if (!B) return; const id=B.id; hide(); L=(L||[]).filter(b=>b.id!==id); listSave(); kv('del', ck(id)).catch(()=>{}); toast(msg, 8); Home.show(); }
+  function gone(msg){ if (!B) return; const id=B.id; hide(); L=(L||[]).filter(b=>b.id!==id); listSave(); kv('del', ck(id)).catch(()=>{}); toast(msg, 8); after(id); }
+  /* the open board went: back to home, or on in its folder, now without a board */
+  function after(id){ return Fld.on ? Fld.noBoard(id) : Home.show(); }
+  /* the board of a scratch folder is called what the folder is called */
+  async function setName(id, name){
+    await loadList(); const info=byId(id); if (!info || !name || info.role==='view' || info.name===name) return;
+    info.name=name;
+    if (B && B.id===id) await edit('meta', o=>{ o.name=name; });
+    else { const c=await cacheGet(id), m=(await build(info, c)).get('meta'); if (m) { c.items.meta={b:await seal(info, 'meta', {...m, name}), t:Date.now(), p:1}; await kv('put', ck(id), c); if (info.cloud && cloud()) await push({id, info, c}); } }
+    await listSave(); if (info.mailNames && info.own && cloud()) sb.from('boards').update({name_plain:name.slice(0,200)}).eq('id', id).then(()=>{},()=>{});
+  }
   /* ---- filters ---- */
   function dueKind(c){
     if (!c.due) return 'none'; if (c.done) return 'done';
@@ -13803,7 +13900,7 @@ const Boards=(()=>{
   /* ---- on home: Boards in the list on the left, your boards folded under it ---- */
   function homeHtml(isOpen, chev){
     if (!DEK) return '';
-    const bs=(L||[]).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+    const bs=mainL().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
     const row='<button class="hr hsn" data-a="B" title="Tasks, alone or together"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span></button>';
     if (!bs.length) return row;
     return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="BRD" aria-expanded="'+isOpen+'" aria-label="Show your boards">'+chev+'</button></div><div class="hk">'
@@ -13812,7 +13909,7 @@ const Boards=(()=>{
   }
   /* Boards in the middle of home: each board with its cards that have a due date (D, from dueAll) */
   function homeList(D){
-    const bs=(L||[]).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+    const bs=mainL().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
     const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
     return bs.map(b=>{ const cs=D.filter(c=>c.b===b.id).sort((x,y)=>x.due-y.due), more=cs.length-6;
       return '<button class="hr" data-b="'+E(b.id)+'"><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(b.n>1?'<span class="wd">'+b.n+' people</span>':'')+'</button>'
@@ -14097,7 +14194,7 @@ const Boards=(()=>{
   function boardMenu(x, y){
     const i=B.info, m=meta();
     Ctx.open([
-      {t:'Rename board', dis:!can(), act:()=>rename()},
+      ...(Fld.on ? [] : [{t:'Rename board', dis:!can(), act:()=>rename()}]),
       {t:'Colour', dis:!can(), sub:PAL.map(([n,c])=>({t:n, on:()=>(m.color||i.color)===c, act:()=>edit('meta', o=>{ o.color=c; }).then(()=>{ i.color=c; listSave(); })}))},
       {t:'Labels', act:()=>labelSheet()},
       {t:'Label names on cards', on:()=>!!m.lbText, dis:!can(), act:()=>edit('meta', o=>{ o.lbText=!o.lbText||undefined; })},
@@ -14211,13 +14308,13 @@ const Boards=(()=>{
     const i=B.info, n=meta().name||'this board';
     if (!await ask('Delete board', ['Delete “'+n+'”, all its lists, cards and comments'+(i.n>1?', for everyone on it':'')+'?', 'This cannot be undone.'], 'Delete board')) return;
     if (i.cloud && cloud()) { const {error}=await sb.from('boards').delete().eq('id', i.id); if (error) return toast('Could not delete: '+(error.message||'error'), 6); }
-    const id=i.id; hide(); L=L.filter(b=>b.id!==id); await listSave(); kv('del', ck(id)).catch(()=>{}); toast('Board deleted.', 5); Home.show();
+    const id=i.id; hide(); L=L.filter(b=>b.id!==id); await listSave(); kv('del', ck(id)).catch(()=>{}); toast('Board deleted.', 5); after(id);
   }
   async function leave(){
     const i=B.info;
     if (!await ask('Leave board', ['Leave “'+(meta().name||'')+'”? It goes from your Fournal. The owner can let you back with the link.'], 'Leave')) return;
     const {error}=await sb.rpc('board_leave', {p_id:i.id}); if (error) return toast('Could not leave: '+(error.message||'error'), 6);
-    const id=i.id; closeSheet(); hide(); L=L.filter(b=>b.id!==id); await listSave(); kv('del', ck(id)).catch(()=>{}); Home.show();
+    const id=i.id; closeSheet(); hide(); L=L.filter(b=>b.id!==id); await listSave(); kv('del', ck(id)).catch(()=>{}); after(id);
   }
   async function copy(t, say){ try { await navigator.clipboard.writeText(t); status(say||'COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }
   /* ---- joining from an invite link (#b/<id>.<key>), or opening #b/<id> from an email ---- */
@@ -14315,11 +14412,12 @@ const Boards=(()=>{
       if (!O.hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (card) closeCard(); else closeSheet(); return; }
       if (!on || typing) return;
       if (Inbox.busy && Inbox.busy()) return;
-      e.preventDefault(); e.stopImmediatePropagation(); hide(); return Home.show();
+      e.preventDefault(); e.stopImmediatePropagation(); if (!Fld.on) hide(); return Home.show();
     }
     /* a board window over a page or home: its keys stay in it (the editor and the command line keep out) */
     if (!O.hidden || !PP.hidden) return;
     if (!on || typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (Fld.on && !el.contains(a)) return; /* in a folder: only when you are on its board */
     if (e.key==='f' || e.key==='F') { e.preventDefault(); e.stopImmediatePropagation(); fOpen=true; draw(); const i=$('bfq'); if (i) i.focus(); return; }
     if ((e.key==='n'||e.key==='N') && can() && view==='board') { const l=lists()[0]; if (l) { e.preventDefault(); e.stopImmediatePropagation(); adding={l:l.id}; draw(); } return; }
     if (e.key.length===1 && !/\s/.test(e.key)) e.stopImmediatePropagation(); /* letters stay on the board */
@@ -14710,7 +14808,7 @@ const Boards=(()=>{
     if (/^new\b/i.test(arg)) { const n=arg.slice(3).trim(); if (n) { const id=await create(n.slice(0,80), 'simple', PAL[L.length%PAL.length][1]); return show(id); } return newBoard(); }
     if (arg) { const q=arg.toLowerCase(), b=L.find(x=>String(x.name||'').toLowerCase()===q) || L.find(x=>String(x.name||'').toLowerCase().startsWith(q)) || L.find(x=>String(x.name||'').toLowerCase().includes(q)); if (b) return show(b.id); toast('No board called '+arg+'. BOARD NEW '+arg+' makes one.', 7); return; }
     const last=ls.get('lastboard'); if (last && byId(last)) return show(last);
-    if (L.length) return show(L[0].id);
+    const M=mainL(); if (M.length) return show(M[0].id);
     return newBoard();
   }
   function forget(){ hide(); L=null; listP=null; news=null; dbOk=null; look=null; if (VW) viewClose(); }
@@ -14745,7 +14843,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:()=>L||[], open:(b,c)=>show(b,c), dueAll, searchAll};
+  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, setName, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -14789,6 +14887,7 @@ const Todo=(()=>{
     return loading=(async()=>{
       try { await saving; } catch(e){}
       let x=null, had=false; try { const e=await getEntry(K); had=!!(e && e.text); x=had ? JSON.parse(e.text) : null; } catch(e){}
+      try { await Folders.ready(); } catch(e){}
       if (x && x.T && x.S) d=x; else if (!d) { d=blank(); if (!had && DEK) save(); }
       return d;
     })().finally(()=>{ loading=null; });
@@ -14816,12 +14915,18 @@ const Todo=(()=>{
   const dueText=it=>it.day ? dayName(it.day)+(it.time ? ', '+it.time : '') : '';
   const isOver=it=>!it.done && it.day && (it.time ? dueMs(it)<Date.now() : it.day<today());
   /* ---- what there is ---- */
-  const items=()=>d ? Object.values(d.T).filter(x=>x && !x.gone) : [];
+  /* a scratch folder's own to-dos carry f:folderId. They are on show in that folder only (Fld), never in T0D0
+     or on home; the calendar, search, points and reminders count every one. A folder that is gone gives its to-dos back. */
+  let fold='', kept=null;
+  const alive=()=>d ? Object.values(d.T).filter(x=>x && !x.gone) : [];
+  const foldOf=it=>it.f && Folders.get(it.f) ? it.f : '', foldName=it=>{ const f=foldOf(it); return f ? Folders.get(f).name : ''; };
+  const items=()=>alive().filter(x=>!foldOf(x));
+  const here=()=>fold ? alive().filter(x=>x.f===fold) : items();
   const stack=id=>d && d.S.find(s=>s.id===id);
   const order=(a,b)=>(dueMs(a)-dueMs(b)) || ((b.urg?1:0)-(a.urg?1:0)) || (a.made-b.made);
   const shown=it=>!it.done || fading.has(it.id); /* in the list (not in Finished) */
   const finOpen=()=>ls.get('tdfin')===true; /* Finished is folded away unless opened */
-  const karma=()=>(d ? (d.kb||0) : 0)+items().filter(x=>x.done).length;
+  const karma=()=>(d ? (d.kb||0) : 0)+alive().filter(x=>x.done).length;
   /* ---- the page ---- */
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
@@ -14829,7 +14934,7 @@ const Todo=(()=>{
     if (!ed || ed.hidden || !DEK) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await flush(); } catch(e){}
-    try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    try { Fld.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     on=true; root.classList.add('homeon','brdon','tdon'); el.hidden=false; place(); ta.blur();
     if (!d) { el.innerHTML='<div class="twrap"><div class="tnone">Opening…</div></div>'; }
     await load(); if (!on) return;
@@ -14838,6 +14943,19 @@ const Todo=(()=>{
     const i=$('tdi'); if (i && !matchMedia('(pointer:coarse)').matches) i.focus({preventScroll:true}); else el.focus({preventScroll:true});
     if (focusId) { const r=el.querySelector('.trow[data-id="'+CSS.escape(focusId)+'"]'); if (r) r.scrollIntoView({block:'center'}); }
   }
+  /* a folder's to-dos, inside its screen (Fld), which has moved #tdo into itself; T0D0's half-typed line waits in kept */
+  const none=()=>({t:'', s:'', day:'', time:'', rem:false, urg:false});
+  async function host(f, ok){
+    if (!kept) kept={draft, sel}; fold=f; sel=''; draft=none(); await load(); if (!ok() || fold!==f) return;
+    on=true; el.hidden=false; draw();
+  }
+  function unhost(){ if (!fold) return; closePick(); menHide(); fold=''; on=false; el.hidden=true; el.innerHTML=''; if (kept) { ({draft, sel}=kept); kept=null; } }
+  /* from a folder into T0D0, in a stack named after the folder */
+  async function fromFolders(fs){
+    await load(); const go=fs.filter(f=>f && alive().some(x=>x.f===f.id)); if (!go.length) return;
+    await mut(D=>{ for (const f of go) { const s=newStack(f.name); for (const x of Object.values(D.T)) if (x && !x.gone && x.f===f.id) { x.s=s ? s.id : ''; delete x.f; } } });
+  }
+  const countIn=f=>alive().filter(x=>x.f===f).length, doneIn=f=>alive().filter(x=>x.f===f && !shown(x)).length;
   function hide(){
     if (!on) return; closePick(); menHide(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; root.classList.remove('tdon'); if (!Boards.on) root.classList.remove('brdon'); if (!Home.on && !Boards.on) root.classList.remove('homeon');
@@ -14874,7 +14992,7 @@ const Todo=(()=>{
       +'</div><div class="tmen" hidden></div><div class="tchs">'+chips()+'</div></div>';
   }
   function row(it){
-    const s=!sel && stack(it.s), over=isOver(it);
+    const s=!sel && !fold && stack(it.s), over=isOver(it);
     return '<div class="trow'+(it.done?' done':'')+(it.done && !fading.has(it.id)?' infin':'')+(it.urg?' urg':'')+(flash===it.id?' flash':'')+'" data-id="'+E(it.id)+'">'
       +'<button class="tck" data-tck="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button>'
       +'<span class="ttx"><span class="tt">'+E(it.t)+'</span></span>'
@@ -14882,7 +15000,7 @@ const Todo=(()=>{
         +(s ? '<span class="tsg"><i class="tdot" style="background:'+E(s.c)+'"></i>'+E(s.n)+'</span>' : '')
         +(it.rem && it.day ? '<span class="tbl" title="A reminder goes to your inbox (#t0d0)">'+SV.bell+'</span>' : '')
         +(it.urg ? '<span class="tfl" title="Urgent">'+SV.flag+'</span>' : '')
-        +(it.day ? '<button class="tdu'+(over?' over':'')+'" data-tdu="'+E(it.id)+'" title="Change the date">'+E(it.time||'')+'</button>' : '')
+        +(it.day ? '<button class="tdu'+(over?' over':'')+'" data-tdu="'+E(it.id)+'" title="Change the date">'+E(fold ? dueText(it) : it.time||'')+'</button>' : '')
       +'</span>'
       +'<button class="tmo" data-tmo="'+E(it.id)+'" aria-label="More">'+SV.dots+'</button></div>';
   }
@@ -14904,6 +15022,15 @@ const Todo=(()=>{
     }
     return h+'</div>';
   }
+  /* in a folder: just the to-dos, soonest first with the day at the right, and a line to add one */
+  function foldList(){
+    const all=here(), live=all.filter(shown).sort(order), old=all.filter(x=>!shown(x)).sort((a,b)=>b.done-a.done), sh=finOpen();
+    return '<div class="tlist">'+live.map(row).join('')+'</div>'
+      +'<div class="tin"><div class="tbox">'+SV.plus+'<input id="tdi" autocomplete="off" spellcheck="true" maxlength="300" placeholder="new to-do" aria-label="New to-do" value="'+E(draft.t)+'">'
+      +'<button class="tib'+(draft.day?' on':'')+'" data-ta="cal" title="Due date, time and reminder" aria-label="Due date">'+SV.cal+'</button>'
+      +'<button class="tib'+(draft.urg?' urg':'')+'" data-ta="urg" title="Urgent" aria-label="Urgent" aria-pressed="'+draft.urg+'">'+SV.flag+'</button></div><div class="tchs">'+chips()+'</div></div>'
+      +(old.length ? '<button class="tfin" data-ta="fin" aria-expanded="'+sh+'">'+old.length+' finished, '+(sh?'hide':'show')+'</button>'+(sh ? '<div class="tlist">'+old.slice(0,200).map(row).join('')+'</div>' : '') : '');
+  }
   let calM=null;
   function cal(){
     const now=new Date(); if (!calM) calM=[now.getFullYear(), now.getMonth()];
@@ -14920,7 +15047,8 @@ const Todo=(()=>{
   function draw(){
     if (!on || !d) return;
     const fa=document.activeElement, fi=fa && fa.id==='tdi', fs=fi ? fa.selectionStart : 0, sc=el.querySelector('.tmain'), st=sc ? sc.scrollTop : 0;
-    el.innerHTML='<div class="twrap">'+head()+'<div class="tbody">'+side()+'<div class="tmain"><div class="tcol">'+bar()+(view==='cal' ? cal() : list())+'</div></div></div></div>';
+    if (fold) el.innerHTML=foldList();
+    else el.innerHTML='<div class="twrap">'+head()+'<div class="tbody">'+side()+'<div class="tmain"><div class="tcol">'+bar()+(view==='cal' ? cal() : list())+'</div></div></div></div>';
     const n=el.querySelector('.tmain'); if (n) n.scrollTop=st;
     if (fi) { const i=$('tdi'); i.focus({preventScroll:true}); i.setSelectionRange(fs, fs); }
     flash=null;
@@ -14935,18 +15063,19 @@ const Todo=(()=>{
     const ex=findStack(n); if (ex) return ex;
     const s={id:id8(), n:n[0].toUpperCase()+n.slice(1), c:SCOL[d.S.length%SCOL.length]}; d.S.push(s); return s;
   }
-  async function add(txt){
-    const i=$('tdi'); let t=(txt!=null ? txt : i ? i.value : draft.t)||''; await load();
+  async function add(txt, main){
+    const i=$('tdi'), fo=main ? '' : fold; let t=(txt!=null ? txt : i ? i.value : draft.t)||''; await load();
     let sid=draft.s||sel, made=[];
-    t=t.replace(TOK, (m0, sp, w)=>{ let s=findStack(w); if (!s) { s=newStack(w); made.push(s); } sid=s.id; return sp; }).replace(/\s+/g,' ').trim();
+    if (!fo) t=t.replace(TOK, (m0, sp, w)=>{ let s=findStack(w); if (!s) { s=newStack(w); made.push(s); } sid=s.id; return sp; });
+    t=t.replace(/\s+/g,' ').trim();
     if (!t) { if (made.length) { await save(); sel=made[made.length-1].id; draft.t=''; draw(); } return; }
-    const it={id:id8(), t:t.slice(0,300), s:sid||'', day:draft.day||'', time:draft.day?draft.time||'':'', rem:!!(draft.rem && draft.day), urg:!!draft.urg, done:0, made:Date.now()};
-    draft={t:'', s:'', day:'', time:'', rem:false, urg:false}; flash=it.id; menHide();
+    const it={id:id8(), t:t.slice(0,300), s:fo ? '' : sid||'', ...(fo ? {f:fo} : {}), day:draft.day||'', time:draft.day?draft.time||'':'', rem:!!(draft.rem && draft.day), urg:!!draft.urg, done:0, made:Date.now()};
+    draft=none(); flash=it.id; menHide();
     await mut(D=>{ for (const ns of made) if (!D.S.some(s=>s.id===ns.id)) D.S.push(ns); D.T[it.id]=it; });
     status(made.length ? 'NEW STACK '+made.map(x=>x.n).join(', ').toUpperCase() : 'ADDED'+(it.s ? ' TO '+String((stack(it.s)||{}).n||'').toUpperCase() : ''));
   }
   /* quick add from the command line: TODO buy milk /home */
-  async function quick(txt, v){ await load(); const keep=draft; v=v||{}; draft={t:txt, s:'', day:v.day||'', time:v.day?v.time||'':'', rem:!!(v.rem && v.day), urg:false}; const s0=sel; if (!on) sel=''; await add(txt); if (!on) { sel=s0; draft=keep; if (!v.quiet) toast('Added to T0D0: '+txt.replace(TOK,'$1').trim().slice(0,60)+(v.day ? ' · '+dayName(v.day)+(v.time ? ', '+v.time : '') : ''), 6); } }
+  async function quick(txt, v){ await load(); const keep=draft; v=v||{}; draft={t:txt, s:'', day:v.day||'', time:v.day?v.time||'':'', rem:!!(v.rem && v.day), urg:false}; const s0=sel, off=!on || !!fold; if (off) sel=''; await add(txt, true); if (off) { sel=s0; draft=keep; if (!v.quiet) toast('Added to T0D0: '+txt.replace(TOK,'$1').trim().slice(0,60)+(v.day ? ' · '+dayName(v.day)+(v.time ? ', '+v.time : '') : ''), 6); } }
   /* ---- ticking off: a quick line left to right, a pencil on paper, a karma point ---- */
   function scratch(){
     if (ls.get('tdsound')===false) return;
@@ -15001,7 +15130,7 @@ const Todo=(()=>{
       {t:'Due date', act:()=>pick(id, el.querySelector('.trow[data-id="'+CSS.escape(id)+'"] .tmo') || el)},
       {t:'Urgent', on:()=>!!it.urg, act:()=>edit(id, o=>{ o.urg=!o.urg; })},
       {t:'Remind me in the inbox', on:()=>!!it.rem, dis:!it.day, act:()=>edit(id, o=>{ o.rem=!o.rem; })},
-      {t:'Move to stack', sub:[{t:'No stack', on:()=>!it.s, act:()=>edit(id, o=>{ o.s=''; })}, ...d.S.map(s=>({t:s.n, on:()=>it.s===s.id, act:()=>edit(id, o=>{ o.s=s.id; })}))]},
+      it.f && fold ? {t:'Move to T0D0', act:()=>edit(id, o=>{ delete o.f; })} : {t:'Move to stack', sub:[{t:'No stack', on:()=>!it.s, act:()=>edit(id, o=>{ o.s=''; })}, ...d.S.map(s=>({t:s.n, on:()=>it.s===s.id, act:()=>edit(id, o=>{ o.s=s.id; })}))]},
       '-',
       {t:'Delete', dng:1, act:()=>del(id)},
     ], x, y, matchMedia('(pointer:coarse)').matches ? it.t.slice(0,40) : '');
@@ -15042,12 +15171,17 @@ const Todo=(()=>{
       {t:'Pencil sound', on:()=>ls.get('tdsound')!==false, act:()=>{ ls.set('tdsound', ls.get('tdsound')===false); if (ls.get('tdsound')!==false) scratch(); }},
       {t:'New stack', act:()=>stackRename('', true)},
       '-',
-      {t:'Clear finished'+(fin?' ('+fin+')':''), dis:!fin, act:()=>{ const b=hEl('div','cxq'); b.append(hEl('div',null,'Finished to-dos go for good. Their karma points stay.'));
-        Pop.open('Clear '+fin+' finished?', b, [{t:'Cancel'}, {t:'Clear', def:true, act:()=>mut(D=>{ for (const z of Object.values(D.T)) if (z && !z.gone && z.done && !fading.has(z.id)) { D.kb=(D.kb||0)+1; D.T[z.id]={id:z.id, gone:Date.now()}; } })}]); }},
+      {t:'Clear finished'+(fin?' ('+fin+')':''), dis:!fin, act:clearFin},
     ], x, y, matchMedia('(pointer:coarse)').matches ? 'T0D0' : '');
   }
+  /* the finished ones on show here: T0D0's own, or the open folder's */
+  function clearFin(){
+    const ids=here().filter(x=>!shown(x)).map(x=>x.id); if (!ids.length) return;
+    const b=hEl('div','cxq'); b.append(hEl('div',null,'Finished to-dos go for good. Their karma points stay.'));
+    Pop.open('Clear '+ids.length+' finished?', b, [{t:'Cancel'}, {t:'Clear', def:true, act:()=>mut(D=>{ for (const id of ids) { const z=D.T[id]; if (z && !z.gone && z.done) { D.kb=(D.kb||0)+1; D.T[id]={id, gone:Date.now()}; } } })}]);
+  }
   function points(){
-    const all=items(), dn=all.filter(x=>x.done), t=today(), wk=addDays(t,-6);
+    const all=alive(), dn=all.filter(x=>x.done), t=today(), wk=addDays(t,-6);
     const box=hEl('div','tpts'), days=[]; for (let i=13;i>=0;i--) { const k=addDays(t,-i); days.push([k, dn.filter(x=>dk(x.done)===k).length]); }
     const mx=Math.max(1, ...days.map(x=>x[1]));
     box.innerHTML='<div class="tpbig">'+SV.pts+'<b>'+karma()+'</b><span>karma</span></div>'
@@ -15167,7 +15301,7 @@ const Todo=(()=>{
   addEventListener('resize', ()=>{ if (on) place(); placePick(); });
   /* ---- "/" in the bar: the stacks to pick from ---- */
   function menShow(){
-    const i=$('tdi'), box=el.querySelector('.tmen'); if (!i || !box) return;
+    const i=$('tdi'), box=el.querySelector('.tmen'); if (!i || !box) return; /* no stacks in a folder */
     const m=/(^|\s)\/([\p{L}\p{N}_-]*)$/u.exec(i.value.slice(0, i.selectionStart));
     if (!m) return menHide();
     const q=m[2].toLowerCase(), S=d.S.filter(s=>!q || s.n.toLowerCase().startsWith(q) || s.n.toLowerCase().split(/\s+/).some(w=>w.startsWith(q)));
@@ -15254,21 +15388,21 @@ const Todo=(()=>{
   /* keys anywhere on the page: Esc goes home, a letter goes to the bar */
   addEventListener('keydown', e=>{
     if (!on) return;
-    if (Pop.on() || Ctx.on() || P) return; const sa=document.activeElement; if (sa && sa.closest && sa.closest('#srp')) return; /* the search takes its own keys */
+    if (Pop.on() || Ctx.on() || P || !$('bdo').hidden || !$('bpp').hidden) return; const sa=document.activeElement; if (sa && sa.closest && sa.closest('#srp')) return; /* the search takes its own keys */
     try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
     const a=document.activeElement, typing=a && a!==ta && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); return Home.show(); }
+    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!fold) hide(); return Home.show(); }
     if (a===ta) { e.stopImmediatePropagation(); if (e.key.length===1 && e.key!==' ' && $('tdi')) $('tdi').focus({preventScroll:true}); else { e.preventDefault(); el.focus({preventScroll:true}); } return; }
     if (e.key.length===1 && e.key!==' ') { const i=$('tdi'); if (i) { e.stopImmediatePropagation(); i.focus({preventScroll:true}); } else e.stopImmediatePropagation(); }
   }, true);
   /* ---- reminders in the inbox (labelled #t0d0) ---- */
   function msgs(){
     const o=[]; if (!d || !DEK) return o; const now=Date.now();
-    for (const it of items()) {
+    for (const it of alive()) {
       if (!it.rem || !it.day) continue; const at=remAt(it);
       if (at>now || at<now-60*DAY || (it.done && it.done<at)) continue;
-      o.push({id:'td'+it.id+'-'+it.day+(it.time||''), td:1, lb:'t0d0', subj:'Reminder: '+it.t, body:'“'+it.t+'” is due '+dayName(it.day, true).replace(/^(Today|Tomorrow|Yesterday)$/, w=>w.toLowerCase())+(it.time ? ' at '+it.time : '')+(isOver(it) ? '. It is overdue.' : '.')+((stack(it.s)||{}).n ? ' Stack: '+stack(it.s).n+'.' : '')+(it.urg ? ' Marked urgent.' : '')+'\n\n#t0d0', at, go:{td:it.id}});
+      o.push({id:'td'+it.id+'-'+it.day+(it.time||''), td:1, lb:'t0d0', subj:'Reminder: '+it.t, body:'“'+it.t+'” is due '+dayName(it.day, true).replace(/^(Today|Tomorrow|Yesterday)$/, w=>w.toLowerCase())+(it.time ? ' at '+it.time : '')+(isOver(it) ? '. It is overdue.' : '.')+(foldName(it) ? ' Folder: '+foldName(it)+'.' : (stack(it.s)||{}).n ? ' Stack: '+stack(it.s).n+'.' : '')+(it.urg ? ' Marked urgent.' : '')+'\n\n#t0d0', at, go:{td:it.id}});
     }
     return o;
   }
@@ -15312,14 +15446,179 @@ const Todo=(()=>{
     if (arg) return quick(arg);
     return show();
   }
-  function forget(){ hide(); d=null; sel=''; draft={t:'', s:'', day:'', time:'', rem:false, urg:false}; }
+  /* light one up in the open folder */
+  function lit(id){ flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); }
+  function forget(){ hide(); d=null; sel=''; draft=none(); }
   view=ls.get('tdview')==='cal' ? 'cal' : 'list';
   /* for the due-date calendar on home: open to-dos with a day, and going to one */
-  async function due(){ if (!DEK) return []; await load(); return items().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, t:x.t, day:x.day, time:x.time||'', urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:''}; }); }
+  async function due(){ if (!DEK) return []; await load(); return alive().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:x.t, day:x.day, time:x.time||'', urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:''}; }); }
   /* for SEARCH: every to-do, finished ones too */
-  async function searchAll(){ if (!DEK) return []; await load(); return items().map(x=>{ const s=stack(x.s); return {id:x.id, t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
-  async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
-  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
+  async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
+  async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
+  /* a folder's screen counts as T0D0 for every other screen: what asks if T0D0 is showing, or puts it away, means the folder too */
+  return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
+})();
+/* ---------- a scratch folder's own screen: its pages, its to-dos and its board ----------
+   "open" on a folder in the scratch tree on home (or Open in its menu) shows #fld: the pages and
+   to-dos on the left, the board on the right, all in one column on a phone. The board and the
+   to-dos belong to that folder only: they are not in Boards or T0D0 (their due dates are in the
+   calendar). They are the real thing, not a copy: while a folder is open, #brd and #tdo themselves
+   sit in its slots (Boards.host, Todo.host), and go back to #ed when it closes.
+   Kept in zfolders: f.b = the board's id, f.td = 1 with to-dos; each to-do has f:folderId (ztodo).
+   Deleting the folder gives the board back to Boards and the to-dos to T0D0, in a stack of its name. */
+const Fld=(()=>{
+  const el=$('fld'), brd=$('brd'), tdo=$('tdo'), root=document.documentElement;
+  const E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
+  const SV={
+    fo:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>',
+    plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    brd:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M9.2 4v16M14.8 4v16"/></svg>',
+    note:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.3l2.7 2.7 5.3-5.8"/></svg>',
+    dots:'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>',
+  };
+  let on=false, fid='', gen=0, pages=null, hasB=false, pt='mouse';
+  const get=()=>Folders.get(fid);
+  el.innerHTML='<div class="fhd"></div><div class="fbody"><div class="fleft"><section class="fpg"></section><section class="ftd"><div class="flab">To-dos</div><div class="fslot"></div></section><section class="fadds"></section></div><div class="fbrd"></div></div>';
+  const part=c=>el.querySelector('.'+c);
+  /* ---- on home: what the folder's row shows after its name ---- */
+  function marks(id){
+    const f=Folders.get(id); if (!f) return '';
+    return (f.b||f.td ? '<span class="has">'+(f.b?'<span title="Has a board">'+SV.brd+'</span>':'')+(f.td?'<span title="Has to-dos">'+SV.note+'</span>':'')+'</span>' : '')
+      +'<span class="hop'+(f.b||f.td?' own':'')+'" data-fo="'+E(id)+'" role="button" title="Open the folder">open</span>';
+  }
+  const addItems=id=>{ const f=Folders.get(id); return !f ? [] : [...(f.b ? [] : [{t:'Add a board', act:()=>show(id, {add:'b'})}]), ...(f.td ? [] : [{t:'Add to-dos', act:()=>show(id, {add:'t'})}])]; };
+  /* ---- before folders are deleted: do they hold anything, and where it goes ---- */
+  const holds=ids=>{ const F=ids.map(id=>Folders.get(id)).filter(Boolean); return {b:F.filter(f=>f.b).length, t:F.reduce((n,f)=>n+Todo.countIn(f.id), 0)}; };
+  const owns=ids=>{ const h=holds(ids); return !!(h.b||h.t); };
+  const staying=ids=>{ if (owns(ids.slice(1))) return 'Boards and to-dos are kept: those of a deleted folder move to Boards and T0D0.'; const h=holds(ids), b=h.b && (h.b===1 ? 'Its board moves to Boards' : 'Its '+h.b+' boards move to Boards'), t=h.t && (h.t===1 ? 'its to-do moves to T0D0' : 'its '+h.t+' to-dos move to T0D0');
+    return !b ? t ? t[0].toUpperCase()+t.slice(1)+'.' : '' : b+(t ? ' and '+t : '')+'.'; };
+  /* ---- the screen ---- */
+  function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
+  /* o: {card} or {td} = go to that card or to-do, {add:'b'|'t'} = give the folder a board or to-dos */
+  async function show(id, o){
+    o=o||{}; if (!ed || ed.hidden || !DEK) return;
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    try { await flush(); } catch(e){}
+    await Folders.ready();
+    if (!Folders.get(id)) { toast('That folder is gone.', 5); return Home.show(); }
+    if (on) empty();
+    else { try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+      /* one history step, like leaving home: the browser's Back comes home */
+      if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } }
+    const g=++gen, ok=()=>on && g===gen; on=true; fid=id; pages=null; hasB=false;
+    part('fslot').append(tdo); part('fbrd').append(brd);
+    root.classList.add('homeon','brdon','fldon'); el.hidden=false; part('fbody').scrollTop=0; place(); ta.blur();
+    try { Inbox.paint(); } catch(e){}
+    draw(); status('FOLDER  '+get().name.toUpperCase()); el.focus({preventScroll:true});
+    if (o.add) await add(o.add, ok); else await fill(ok, o);
+    if (ok()) await load(ok);
+  }
+  async function load(ok){
+    const X=[]; try { for (const [k,t] of await loadItems()) if (isScratch(k) && typeof t==='string') X.push([k, k===cur ? ta.value : t]); } catch(e){}
+    if (!ok()) return; if (isScratch(cur) && !X.some(x=>x[0]===cur)) X.push([cur, ta.value]);
+    pages=xOrder(X); drawPages();
+  }
+  /* the folder's board and to-dos into their slots */
+  async function fill(ok, o){
+    const f=get(); hasB=!!(f && f.b && await Boards.has(f.b)); if (!ok()) return; draw();
+    if (f.td || Todo.countIn(fid)) { await Todo.host(fid, ok); if (!ok()) return; if (o && o.td) Todo.lit(o.td); }
+    if (hasB) await Boards.host(f.b, o && o.card, ok);
+  }
+  /* the board and T0D0 let go of the folder */
+  function empty(){ Boards.hide(); Todo.unhost(); }
+  function hide(){
+    if (!on) return; gen++; empty(); try { Ctx.close(); } catch(e){}
+    el.before(brd, tdo); on=false; fid=''; el.hidden=true; root.classList.remove('fldon','brdon'); if (!Home.on) { root.classList.remove('homeon'); try { Due.close(); } catch(e){} }
+    try { Menu.fit(true); } catch(e){}
+  }
+  function draw(){
+    const f=get(); if (!on || !f) return;
+    const up=Folders.parent(fid), td=!!(f.td || Todo.countIn(fid));
+    part('fhd').innerHTML='<span class="fic">'+SV.fo+'</span>'+(up ? '<button class="fup" data-fo="'+E(up)+'">'+E(Folders.get(up).name)+'</button><span class="fsl">/</span>' : '')+'<b class="fnm">'+E(f.name)+'</b><button class="fdt" data-fa="menu" aria-label="Folder menu" title="Folder menu">'+SV.dots+'</button>';
+    part('fbody').classList.toggle('nob', !hasB); part('fbrd').hidden=!hasB; part('ftd').hidden=!td;
+    const row=(a, ic, t)=>'<button class="fadd" data-fa="'+a+'">'+ic+'<span><b>'+t+'</b><small>Only for '+E(f.name)+'</small></span></button>';
+    part('fadds').innerHTML=(td ? '' : row('t', SV.note, 'Add to-dos'))+(hasB ? '' : row('b', SV.brd, 'Add a board')); part('fadds').hidden=td && hasB;
+    drawPages();
+  }
+  function drawPages(){
+    const f=get(); if (!on || !f) return;
+    const L=pages ? Folders.level(fid, pages) : [], n=L.filter(x=>x.p).length;
+    part('fpg').innerHTML='<div class="flab">Pages<span>'+(n||'')+'</span></div>'
+      +(pages ? L.map(x=>x.f ? '<button class="hr" data-fo="'+E(x.f.id)+'"><span class="pg">'+SV.fo+'</span><span class="nm">'+E(x.f.name)+'</span></button>'
+        : '<button class="hr" data-k="'+E(x.p[0])+'"><span class="pg">'+fileIcon(x.p[0])+'</span><span class="nm">'+E(Scratch.name(x.p[0], x.p[1]))+'</span>'+(Locks.mine(x.p[0])?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+'<span class="wd">'+E(agoText(xEdited(x.p[0])))+'</span></button>').join('') : '<div class="hnone">Reading…</div>')
+      +'<button class="hr add" data-fa="page"><span class="pg">'+SV.plus+'</span><span class="nm">new page in '+E(f.name)+'</span></button>';
+  }
+  /* ---- giving it a board or to-dos, and taking them out again ---- */
+  async function add(what, ok){
+    const id=fid, f=get(); if (!f) return; ok=ok || (g=>()=>on && g===gen)(gen);
+    if (what==='b' && !(f.b && await Boards.has(f.b))) { const b=await Boards.create(f.name, 'simple', '#6897bb'); await Folders.set(id, x=>{ x.b=b; }); }
+    if (what==='t') await Folders.set(id, x=>{ x.td=1; });
+    if (!ok()) return; await fill(ok); if (!ok()) return;
+    if (what==='t') { const i=$('tdi'); if (i) i.focus({preventScroll:true}); part('ftd').scrollIntoView({block:'nearest'}); }
+    else part('fbrd').scrollIntoView({block:'nearest'});
+  }
+  async function noBoard(b){ const f=get(); hasB=false; if (f && f.b===b) await Folders.set(fid, x=>{ delete x.b; }); draw(); }
+  async function boardOut(){ const f=get(); Boards.hide(); await noBoard(f.b); toast('The board is in Boards now.', 5); }
+  async function todosOut(){ const f=get(), n=Todo.countIn(fid); Todo.unhost(); await Todo.fromFolders([f]); await Folders.set(fid, x=>{ delete x.td; }); draw(); if (n) toast('The to-dos are in T0D0 now, in the stack '+f.name+'.', 5); }
+  function menu(x, y){
+    const f=get(), id=fid, td=!part('ftd').hidden, fin=Todo.doneIn(id);
+    Ctx.open([
+      {t:'Rename', act:rename},
+      ...(hasB ? [{t:'Move the board to Boards', act:boardOut}] : [{t:'Add a board', act:()=>add('b')}]),
+      ...(td ? [{t:'Move the to-dos to T0D0', act:todosOut}, {t:'Clear finished to-dos'+(fin?' ('+fin+')':''), dis:!fin, act:Todo.clearFin}] : [{t:'Add to-dos', act:()=>add('t')}]),
+      '-',
+      {t:'Delete folder', dng:1, act:async()=>{ await Home.delFolder(id, false, pages||[]); if (!Folders.get(id)) return Home.show(); }},
+    ], x, y, matchMedia('(pointer:coarse)').matches ? f.name : '');
+  }
+  /* a name typed in place: Enter or a click away keeps it, Esc does not */
+  function typeName(node, val, save){
+    const i=document.createElement('input'); i.className='hin'; i.value=val; i.maxLength=60; i.spellcheck=false; i.setAttribute('aria-label','New name'); node.replaceWith(i); i.focus(); i.select(); let fin=false;
+    const end=async ok=>{ if (fin) return; fin=true; const v=i.value.trim().replace(/\s+/g,' '); if (ok && v && v!==val) await save(v); draw(); };
+    i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') { e.preventDefault(); end(true); } else if (e.key==='Escape') { e.preventDefault(); end(false); } });
+    i.addEventListener('blur', ()=>end(true));
+  }
+  function rename(){ const f=get(), b=part('fnm'); if (f && b) typeName(b, f.name, async v=>{ await Folders.load(); Folders.rename('X', f.id, v); }); }
+  /* ---- pages ---- */
+  async function page(k){ hide(); if (k===cur) return ta.focus(); await openEntry(k); }
+  async function newPage(){ const k=Scratch.newKey(); Folders.move(k, fid); hide(); await openEntry(k); ta.focus(); }
+  function pageMenu(k, x, y){
+    const t=((pages||[]).find(p=>p[0]===k)||[])[1]||'', nm=Scratch.name(k, t), lk=Locks.has(k), g=gen;
+    Ctx.open([
+      {t:'Open', act:()=>page(k)},
+      {t:'Rename', dis:lk, act:()=>{ const b=el.querySelector('.hr[data-k="'+CSS.escape(k)+'"] .nm'); if (b) { const r=hEl('div','hr'), h=b.parentNode; r.append(h.querySelector('.pg'), b); h.replaceWith(r); typeName(b, nm, v=>Folders.setName(k, v)); } }},
+      {t:'Move to folder', sub:[...Folders.all().map(f=>({t:Folders.pathName(f.id), on:()=>f.id===fid, dis:f.id===fid, act:()=>{ Folders.move(k, f.id); draw(); }})), '-', {t:'No folder', act:()=>{ Folders.move(k, null); draw(); }}]},
+      '-',
+      {t:'Delete page', dng:1, dis:lk, act:async()=>{ const id=fid; await Home.delPage(k, t, false); if (!on && gen===g+1) return show(id); /* it was the open page: the app moved to another one */ const ok=()=>on && g===gen; if (ok()) await load(ok); }},
+    ], x, y, matchMedia('(pointer:coarse)').matches ? nm : '');
+  }
+  el.addEventListener('click', e=>{
+    if (brd.contains(e.target) || tdo.contains(e.target)) return;
+    if (lpEat) { lpEat=false; return; }
+    const o=e.target.closest('[data-fo]'); if (o) return show(o.dataset.fo);
+    const k=e.target.closest('[data-k]'); if (k) return page(k.dataset.k);
+    const a=e.target.closest('[data-fa]'); if (!a) return; const act=a.dataset.fa;
+    if (act==='page') return newPage();
+    if (act==='menu') { const r=a.getBoundingClientRect(); return menu(r.left, r.bottom+4); }
+    return add(act);
+  });
+  el.addEventListener('dblclick', e=>{ if (e.target.closest('.fnm')) { e.preventDefault(); rename(); } });
+  el.addEventListener('contextmenu', e=>{ const r=e.target.closest('.fpg [data-k]'); if (!r) return; e.preventDefault(); if (pt==='mouse') pageMenu(r.dataset.k, e.clientX, e.clientY); });
+  /* hold a page on a phone: the same menu */
+  let lp=0, lpEat=false;
+  el.addEventListener('pointerdown', e=>{ pt=e.pointerType||'mouse'; lpEat=false; const r=e.target.closest('.fpg [data-k]'); if (!r || pt==='mouse') return; clearTimeout(lp); lp=setTimeout(()=>{ lpEat=true; pageMenu(r.dataset.k, e.clientX, e.clientY); }, 520); });
+  for (const n of ['pointerup','pointercancel','pointermove']) el.addEventListener(n, e=>{ if (n!=='pointermove' || Math.abs(e.movementX)+Math.abs(e.movementY)>4) clearTimeout(lp); });
+  addEventListener('resize', ()=>{ if (on) place(); });
+  /* the keys its board and to-dos did not take: Esc goes home, letters stay here */
+  addEventListener('keydown', e=>{
+    if (!on || Pop.on() || Ctx.on() || !$('bdo').hidden || !$('bpp').hidden) return; const a=document.activeElement;
+    if (a && a.closest && a.closest('#srp,#tdp,#dcp,#inp,#mbar')) return; try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
+    if (a && a!==ta && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return Home.show(); }
+    if (a===ta) { e.preventDefault(); e.stopImmediatePropagation(); el.focus({preventScroll:true}); return; }
+    if (e.key.length===1 && e.key!==' ') e.stopImmediatePropagation();
+  }, true);
+  return {show, hide, get on(){ return on; }, marks, addItems, owns, staying, noBoard};
 })();
 /* ---------- due-date calendar: the calendar button left of the envelope (home, T0D0, Boards) ----------
    Click it and a month drops down. Days with an open T0D0 to-do get a round green dot, days
@@ -15417,7 +15716,7 @@ const Due=(()=>{
     const jt=daily && J.get(selDay);
     if (typeof jt==='string') { const g=gist(jt, 2); h+='<div class="dcs"><i class="dci jb" style="margin:0"></i>Daily</div><button class="dcr" data-jk="'+E(selDay)+'"><i class="dci jb"></i><span class="dct"><span class="dct1 j">'+(g.title?'<b>'+E(g.title)+'</b> ':'')+E(g.L.join(' '))+'</span><span class="dct2">'+g.w+' word'+(g.w===1?'':'s')+'</span></span><span class="dcgo">open ›</span></button>'; }
     if (!o.t.length && !o.b.length) h+='<div class="dce">Nothing due on this day.</div>';
-    if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'"><i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i><span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.sn ? '/'+it.sn : 'T0D0')+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
+    if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'"><i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i><span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.fn || (it.sn ? '/'+it.sn : 'T0D0'))+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
     if (o.b.length) h+='<div class="dcs"><span class="dcm"><i class="b"></i></span>Boards</div>'+o.b.map(c=>'<button class="dcr" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'"><i class="dci sq" style="background:'+E(c.bc)+'"></i><span class="dct"><span class="dct1">'+E(c.t||'(no title)')+'</span><span class="dct2">'+E(c.bn)+(c.ln?' › '+E(c.ln):'')+(c.tm?' · '+E(c.tm):'')+(c.over?' · <span class="ov">overdue</span>':'')+'</span></span><span class="dcgo">open ›</span></button>').join('');
     return h+'</div></div>';
   }
@@ -15593,7 +15892,7 @@ const CalPage=(()=>{
     const t=today(), rows=[], over=[];
     for (const [k,o] of by) for (const x of [...o.t.map(v=>({...v, k:'t'})), ...o.b.map(v=>({...v, k:'b'}))]) (x.over ? over : k>=t ? rows : []).push({...x, day:k});
     const row=x=>x.k==='t'
-      ? '<button class="cr" data-td="'+E(x.id)+'"><i style="background:'+E(x.sc||'#7fa66f')+'"></i><span class="crt"><b>'+E(x.t)+'</b><small>'+E(x.sn ? '/'+x.sn : 'T0D0')+(x.time?' · '+E(x.time):'')+'</small></span>'+(x.urg?'<span class="cf" title="Urgent">'+SV.flag+'</span>':'')+'</button>'
+      ? '<button class="cr" data-td="'+E(x.id)+'"><i style="background:'+E(x.sc||'#7fa66f')+'"></i><span class="crt"><b>'+E(x.t)+'</b><small>'+E(x.fn || (x.sn ? '/'+x.sn : 'T0D0'))+(x.time?' · '+E(x.time):'')+'</small></span>'+(x.urg?'<span class="cf" title="Urgent">'+SV.flag+'</span>':'')+'</button>'
       : '<button class="cr b" data-bb="'+E(x.b)+'" data-bc="'+E(x.c)+'"><i style="background:'+E(x.bc)+'"></i><span class="crt"><b>'+E(x.t||'(no title)')+'</b><small>'+E(x.bn)+(x.ln?' › '+E(x.ln):'')+(x.tm?' · '+E(x.tm):'')+'</small></span></button>';
     const tm=x=>x.k==='t' ? (x.time||'99') : x.tm||'99';
     rows.sort((a,b)=>a.day.localeCompare(b.day) || tm(a).localeCompare(tm(b)));
@@ -15779,7 +16078,7 @@ const Search=(()=>{
         else { const ti=titleOf(raw); out.push({src:'day', k, title:ti || longDate(k).replace(/\b(\w)(\w*)/g,(a,b,c)=>b+c.toLowerCase()), date:ti ? kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'') : '', text:raw, at:+kDate(k), days:[k]}); }
       }
       for (const x of td) out.push({src:'todo', id:x.id, title:x.t, text:'', at:x.made||0, days:[x.day, x.made && dayKey(new Date(x.made)), x.done>1 && dayKey(new Date(x.done))].filter(Boolean), done:!!x.done, urg:x.urg, sc:x.sc,
-        sub:[x.sn ? '/'+x.sn : 'T0D0', x.day ? 'due '+dayName(x.day)+(x.time?' '+x.time:'') : '', x.done ? 'finished' : ''].filter(Boolean).join(' · ')});
+        sub:[x.fn || (x.sn ? '/'+x.sn : 'T0D0'), x.day ? 'due '+dayName(x.day)+(x.time?' '+x.time:'') : '', x.done ? 'finished' : ''].filter(Boolean).join(' · ')});
       for (const c of bd) out.push({src:'brd', b:c.b, c:c.c, bc:c.bc, title:c.title||'(no title)', text:c.text, at:c.at, days:c.days, done:c.done,
         sub:[c.bn+(c.ln?' › '+c.ln:''), c.due ? 'due '+new Date(c.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '', c.done ? 'finished' : '', c.arch ? 'archived' : ''].filter(Boolean).join(' · ')});
       for (const l of ib.L) out.push({src:'cap', id:l.id, title:l.s, text:l.b, at:l.came ? l.at : l.made, days:[l.made && dayKey(new Date(l.made)), l.came && dayKey(new Date(l.at))].filter(Boolean),
@@ -16254,6 +16553,7 @@ const Side=(()=>{
   const textOf=async k=>k===cur ? ta.value : ((all().find(x=>x[0]===k)||[])[1]) ?? (((await getEntry(k).catch(()=>null))||{}).text||'');
   async function items4(o){
     if (o.fid) return [
+      {t:'Open folder', act:()=>Fld.show(o.fid)},
       {t:'New page here', act:()=>{ const k=Scratch.newKey(); Folders.move(k, o.fid); shut.delete(o.fid); return go(k, {text:'', t:0}); }},
       {t:'New subfolder', act:()=>newFolder(null, o.fid)},
       pinItem('F'+o.fid, Folders.pinLit(o.fid)),

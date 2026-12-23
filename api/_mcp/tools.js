@@ -63,7 +63,7 @@ const TOOLS = [
   {
     name: 'list_todos',
     title: 'List to-dos',
-    description: 'List the person\'s T0D0 to-dos with their stack (group), due date and whether they are urgent; open ones first, soonest due first.',
+    description: 'List the person\'s T0D0 to-dos with their stack (group) or the scratch folder they belong to, due date and whether they are urgent; open ones first, soonest due first.',
     inputSchema: { type: 'object', properties: {
       include_finished: { type: 'boolean', description: 'Also list finished to-dos (default false)' },
       stack: { type: 'string', description: 'Only this stack, by name' },
@@ -177,12 +177,13 @@ async function call(name, a, J) {
     const T = await J.todo();
     if (!T) return { text: 'No to-dos yet.', data: { todos: [] } };
     const sn = id => ((T.S.find(s => s.id === id) || {}).n) || '';
+    const F = await J.folders(), fn = it => it.f ? Journal.folderPath(F, it.f) : ''; /* a scratch folder's own to-dos */
     let L = Object.values(T.T).filter(it => it && !it.gone && it.t && (a.include_finished || !it.done));
     if (a.stack) L = L.filter(it => fold(sn(it.s)) === fold(a.stack));
     L.sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0) || dueMs(x) - dueMs(y) || (y.urg ? 1 : 0) - (x.urg ? 1 : 0) || (x.made || 0) - (y.made || 0));
     const text = !L.length ? 'No ' + (a.include_finished ? '' : 'open ') + 'to-dos' + (a.stack ? ' in ' + a.stack : '') + '.' :
-      L.map(it => (it.done ? '[x] ' : '[ ] ') + it.t + (it.day ? '  (due ' + due(it) + ')' : '') + (it.urg ? '  !urgent' : '') + (sn(it.s) ? '  [' + sn(it.s) + ']' : '')).join('\n');
-    return { text, data: { todos: L.map(it => ({ id: it.id, text: it.t, done: !!it.done, due_date: it.day || null, due_time: it.time || null, urgent: !!it.urg, stack: sn(it.s) })) } };
+      L.map(it => (it.done ? '[x] ' : '[ ] ') + it.t + (it.day ? '  (due ' + due(it) + ')' : '') + (it.urg ? '  !urgent' : '') + (fn(it) ? '  [folder ' + fn(it) + ']' : sn(it.s) ? '  [' + sn(it.s) + ']' : '')).join('\n');
+    return { text, data: { todos: L.map(it => ({ id: it.id, text: it.t, done: !!it.done, due_date: it.day || null, due_time: it.time || null, urgent: !!it.urg, stack: sn(it.s), folder: fn(it) })) } };
   }
   if (name === 'add_todo') {
     need(J.canWrite, 'This connection can only read. Reconnect and tick "add to-dos and scratch pages" to let it add.');
