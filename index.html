@@ -823,6 +823,8 @@ html.homeon #mbar{flex-shrink:0}
 #home .hsn .tdh{color:#d0b060;font-size:.8em;margin-left:auto;flex:none}
 #home .hsr{display:flex;align-items:center;gap:.2em}
 #home .hsr .hsn{flex:1;min-width:0;width:auto}
+/* Boards is only a name over your boards: nothing to click, so no hover and no hand */
+#home .hsl{display:flex;align-items:center;box-sizing:border-box;padding-left:.7ch;padding-right:.7ch;white-space:nowrap;cursor:default} #home .hsl .nm{flex:1;min-width:0}
 #home .hsx{flex:none;padding:.42em .5em;border-radius:6px;color:#7b7f82;font-size:.86em;line-height:1} #home .hsx svg{display:block;transition:transform .15s}
 #home .hf.open>.hsr .hsx svg{transform:rotate(90deg)}
 #home .hside .hk{font-size:.94em;margin-left:1.45em}
@@ -3422,6 +3424,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [85,'stacks and boards in the list on home', ['In the list on the left of home, your T0D0 stacks are now under T0D0: click one to see just','its to-dos, or T0D0 for all of them. Boards is only a name now; click one of your boards','under it, or new board. The small arrows fold them away.'], '2026-12-23'],
  [84,'double-click a folder to rename it', ['On home, double-click a scratch folder\'s name and type the new one right there. Enter or','clicking away keeps it, Esc puts the old name back.'], '2026-12-23'],
  [83,'no auto-lock unless you want it', ['Once you are logged in, Fournal opens on home and stays open: it does not lock by itself and','no longer covers a quiet page. Settings > Auto-lock has the times, from 5 minutes to 4 hours,','and the screensaver that comes with the lock.'], '2026-12-22'],
  [82,'your own home page', ['Settings > Home page picks what home shows beside its list: Daily, Scratch, T0D0, Boards,','Time capsule, or any mix of them, with pictures of the layouts. T0D0 on home can be','ticked off and added to right there.'], '2026-12-22'],
@@ -9661,6 +9664,7 @@ const HELP=['FOURNAL HELP','',
  '                   / picks a stack (Home, Work, your own), the calendar a day,',
  '                   a time and a reminder in the inbox (#t0d0), the flag = urgent.',
  '                   Tick it off for a karma point. TODO buy milk /home adds one.',
+ '                   Your stacks are under T0D0 on home: click one to see just it.',
  '  BOARDS           Task boards: lists of cards you drag along (To do, Doing,',
  '                   Done), with people, due dates, reminders, priority flags,',
  '                   labels, checklists and comments. BOARD NEW Launch makes one;',
@@ -11995,7 +11999,7 @@ const Home=(()=>{
   function capsule(){ try { if (Inbox.takeOpen()) { open.add('CAP'); open.delete('-CAP'); } return Inbox.homeHtml(open.has('CAP'), I.C); } catch(e){ return ''; } }
   /* T0D0 and the boards */
   function boards(){ try { return Boards.homeHtml(open.has('BRD'), I.C); } catch(e){ return ''; } }
-  function todos(){ try { return Todo.homeHtml(); } catch(e){ return ''; } }
+  function todos(){ try { return Todo.homeHtml(open.has('TDO'), I.C); } catch(e){ return ''; } }
   /* starred scratch pages, under the scratch tree:
      newest star first; the header folds it away */
   function starred(){
@@ -12043,7 +12047,7 @@ const Home=(()=>{
     try { await flush(); } catch(e){}
     on=true; const g=++gen; data=bdue=null; backHome();
     try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
-    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('STAR'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
+    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('TDO'); open.add('STAR'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
     root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
     el.focus({preventScroll:true});
     try { data=await load(); } catch(e){ data={D:[],X:[]}; }
@@ -12080,13 +12084,14 @@ const Home=(()=>{
     const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
     const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b, bb.dataset.bk);
     const tk=e.target.closest('[data-tck]'); if (tk) return Todo.tick(tk.dataset.tck, tk);
+    const sk=e.target.closest('[data-st]'); if (sk) return Todo.openStack(sk.dataset.st);
     const tg=e.target.closest('[data-td]'); if (tg) return Todo.go(tg.dataset.td);
     const p=e.target.closest('[data-k]');
     /* Shift+click picks a run of scratch pages, Ctrl+click (Cmd on a Mac) one more or one less;
        on a phone, once something is picked, a tap picks or drops a page */
     if (p && inX(p) && (e.shiftKey || e.ctrlKey || e.metaKey || (pt!=='mouse' && sel.size))) { e.preventDefault(); if (e.shiftKey) selShift(p.dataset.k); else selToggle(p.dataset.k); p.focus({preventScroll:true}); return; }
     if (p) return page(p.dataset.k);
-    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.show() : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='B' ? (Boards.list().length ? Boards.cmd('') : Boards.newBoard()) : n.dataset.a==='K' ? CalPage.show() : n.dataset.a==='S' ? Settings.open() : start(n.dataset.a);
+    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.openStack('') : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='K' ? CalPage.show() : n.dataset.a==='S' ? Settings.open() : start(n.dataset.a);
     if (!e.target.closest('button,input,a,label')) selClear(); /* a click on empty space lets go */
   });
   /* double-click a scratch folder's name (mouse) renames it right there. The two clicks before it fold and
@@ -12497,7 +12502,7 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   /* the text size changed: measure again */
   const fit=()=>{ if (on) place(); };
-  return {fit, show, hide, get on(){ return on; }, enabled, menu, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
+  return {fit, show, hide, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
 })();
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
@@ -13800,12 +13805,11 @@ const Boards=(()=>{
     }
     return o;
   }
-  /* ---- on home: Boards in the list on the left, your boards folded under it ---- */
+  /* ---- on home: Boards in the list on the left, only a name; your boards and "new board" are folded under it ---- */
   function homeHtml(isOpen, chev){
     if (!DEK) return '';
     const bs=(L||[]).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
-    const row='<button class="hr hsn" data-a="B" title="Tasks, alone or together"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span></button>';
-    if (!bs.length) return row;
+    const row='<div class="hsn hsl"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span></div>';
     return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="BRD" aria-expanded="'+isOpen+'" aria-label="Show your boards">'+chev+'</button></div><div class="hk">'
       +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'"'+(b.n>1?' title="Shared by '+b.n+' people"':'')+'><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
       +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button></div></div>';
@@ -15283,12 +15287,17 @@ const Todo=(()=>{
     try { Inbox.paint(); } catch(e){}
   }
   setInterval(()=>{ try { if (DEK && d && !document.hidden) arrive(); } catch(e){} }, 30e3);
-  /* ---- on home: the T0D0 row in the list on the left ---- */
-  function homeHtml(){
+  /* ---- on home: the T0D0 row in the list on the left, your stacks folded under it ---- */
+  function homeHtml(isOpen, chev){
     if (!DEK) return '';
-    const t=today(), due=items().filter(x=>!x.done && x.day && x.day<=t).length;
-    return '<button class="hr hsn htd" data-a="T"><span class="pg">'+SV.note+'</span><span class="nm">T0D0</span>'+(due ? '<span class="tdh" title="Due today or overdue">'+due+' due</span>' : '')+'</button>';
+    const t=today(), left=items().filter(x=>!x.done), due=left.filter(x=>x.day && x.day<=t).length;
+    const row='<button class="hr hsn" data-a="T"><span class="pg">'+SV.note+'</span><span class="nm">T0D0</span>'+(due ? '<span class="tdh" title="Due today or overdue">'+due+' due</span>' : '')+'</button>', S=d ? d.S : [];
+    if (!S.length) return '<div class="htd">'+row+'</div>';
+    return '<div class="hf htd'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="TDO" aria-expanded="'+isOpen+'" aria-label="Show your stacks">'+chev+'</button></div><div class="hk">'
+      +S.map(s=>{ const n=left.filter(x=>x.s===s.id).length; return '<button class="hr" data-st="'+E(s.id)+'"><span class="pg bsq" style="background:'+E(s.c)+';border-radius:50%"></span><span class="nm">'+E(s.n)+'</span>'+(n?'<span class="wd" title="Still to do">'+n+'</span>':'')+'</button>'; }).join('')+'</div></div>';
   }
+  /* T0D0 with one stack showing, or all of them ('') */
+  function openStack(id){ sel=stack(id) ? id : ''; draft.s=''; if (sel && view!=='list') { view='list'; ls.set('tdview', view); } return show(); }
   /* ---- T0D0 in the middle of home, when picked in Settings > Home page: what is still open, soonest first ---- */
   const openN=()=>items().filter(x=>!x.done).length;
   function homeList(){
@@ -15301,7 +15310,7 @@ const Todo=(()=>{
       +(L.length>MAX ? '<button class="hr add" data-a="T"><span class="nm">'+(L.length-MAX)+' more in T0D0</span></button>' : '');
   }
   function homeRedraw(){
-    const h=document.querySelector('#home .htd'); if (h) h.outerHTML=homeHtml();
+    const h=document.querySelector('#home .htd'); if (h) h.outerHTML=Home.todos();
     const c=document.querySelector('#home .hcol[data-p="T"]'); if (!c) return;
     const p=c.querySelector('.hpl'), a=document.activeElement, w=p.contains(a) && (a.dataset.td ? '[data-td="'+CSS.escape(a.dataset.td)+'"]' : a.dataset.tck ? '[data-tck="'+CSS.escape(a.dataset.tck)+'"]' : '');
     p.innerHTML=homeList(); c.querySelector('.hlab span:last-child').textContent=openN();
@@ -15319,7 +15328,7 @@ const Todo=(()=>{
   /* for SEARCH: every to-do, finished ones too */
   async function searchAll(){ if (!DEK) return []; await load(); return items().map(x=>{ const s=stack(x.s); return {id:x.id, t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
-  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, quick, quickPick, searchAll};
+  return {show, hide, get on(){ return on; }, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll};
 })();
 /* ---------- due-date calendar: the calendar button left of the envelope (home, T0D0, Boards) ----------
    Click it and a month drops down. Days with an open T0D0 to-do get a round green dot, days
