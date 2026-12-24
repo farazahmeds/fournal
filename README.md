@@ -86,7 +86,7 @@ the heading opens a menu with the same moves. **Restore default layout** brings 
 | `CAL` | Month calendar with the days you wrote marked; type a day number to open it (`CAL 11`, `CAL PREV`, `CAL NEXT`) |
 | `STATS` | A small plot of how many days you wrote each month, a month × day grid of words written each day (the stronger the square, the more you wrote; five steps based on your own days, click one to open it), plus a few plain numbers (words, longest day, busiest month, top tags, moods). `STATS 2025` shows that year's grid. Only when you type it. |
 | `MOOD` | Your year of moods: a month-by-day grid of coloured squares (click a day to open it), a smoothed line of lighter and heavier days through the year, the moods you note most, month by month (which way each month moved), by day of the week, words written on lighter and heavier days, how moods line up with your `#labels`, moods that come together, and the last 30 days next to the 30 before. `MOOD 2025` another year, `MOOD calm` the days you felt calm, `MOOD LOW` a whole kind. Only when you type it |
-| `SIZE 24` | Font size in pixels; `SIZE +` / `SIZE -` step it, `SIZE AUTO` fits the screen again. Remembered in this browser |
+| `SIZE 24` | Font size in pixels; `SIZE +` / `SIZE -` change it by 1, `SIZE AUTO` fits the screen again. Remembered in this browser |
 | `THEN` | What you wrote on this date in past months and years |
 | `STAR` / `STARS` | Star the open day (adds a `#star` tag, so it stays encrypted) / list starred days. `UNSTAR` removes it |
 | `FOCUS` | Keeps the line you're on in the middle of the screen and dims the other paragraphs. `FOCUS` again turns it off |
