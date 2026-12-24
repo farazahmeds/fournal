@@ -843,8 +843,10 @@ html.homeon #mbar{flex-shrink:0}
 #home :is(.hcustom,.hmove,.hremove):is(:hover,:focus-visible),#home .hswap .hlab {color:var(--mhi)}
 #home .hremove:hover,#home .hswap {background:color-mix(in srgb,var(--mhi) 10%,transparent)}
 #home .hswap {outline:1px dashed var(--mhi);outline-offset:5px;border-radius:4px}
-#home .hdragging .hlab {opacity:.5}
-#home .hghost {position:fixed;pointer-events:none;z-index:5;transform:translate(10px,10px);padding:.4em .8em;font-size:.85em;background:var(--bg);color:var(--fg);border:1px solid currentColor;border-radius:5px}
+#home .hdragging {opacity:.45}
+#home .hdrop {position:fixed;pointer-events:none;z-index:4;background:var(--mhi);border-radius:2px}
+#home .hghost {position:fixed;pointer-events:none;z-index:5;white-space:nowrap;padding:.4em .8em;font-size:.85em;background:var(--bg);color:var(--fg);border:1px solid currentColor;border-radius:5px}
+#home .hghost span {color:var(--mhi);margin-left:1ch}
 @media (hover:none),(pointer:coarse){#home button.hremove{opacity:1;padding:.45em .6em;margin-block:-.45em}}
 #home .hlab span:last-child{letter-spacing:0;text-transform:none}
 /* the two buttons right after the word Scratch: a new page, a new folder. Their size never makes the heading taller */
@@ -3705,6 +3707,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [90,'home sections below each other', ['Drag a section on home by its heading and drop it on another to put it below that one. A line','shows where it will land. Drop it at the side of a column for a column of its own, or on','another heading to swap the two. Click a heading for the same in a menu.'], '2026-12-24'],
  [89,'an off-white theme', ['Settings > Themes has Off-white: a cream page, soft brown ink and quieter colours, easy on','the eyes for long reading and writing. Also View > Theme, or THEME OFFWHITE. The look you','pick now also stays picked after you log in again.'], '2026-12-24'],
  [88,'a folder keeps its board', ['A folder\'s board stays in its folder, also with Fournal open in another tab or on another','device. Deleting a folder now deletes its board and to-dos with it, and UNDELETE brings','them back for 30 days. Right-click a board under Boards to move it into a folder.'], '2026-12-23'],
  [87,'new page and new folder at the top of Scratch', ['On home, two small buttons beside the word Scratch make a new scratch page or a new folder,','so there is no need to go down to the end of the list. Type the name right there; left empty,','it gets one.'], '2026-12-23'],
@@ -9975,6 +9978,8 @@ const HELP=['FOURNAL HELP','',
  '                   scratch pages beside them. Settings > Home page (or',
  '                   HOMEPAGE in CONFIG) picks what is shown beside the list:',
  '                   DAILY SCRATCH T0D0 BOARDS CAPSULE, any mix of them.',
+ '                   Drag a section there by its heading to put it below,',
+ '                   above or beside another (or click the heading).',
  '                   Keys there: 1 today, 2 a new scratch page, arrows and ENTER',
  '                   move and open, Shift or Ctrl+click picks several scratch',
  '                   pages, a double-click on a scratch folder renames it,',
@@ -10505,16 +10510,30 @@ const onOff = v => v==='ON'||v==='OFF' ? v : null;
 /* what the middle of home shows, in this order: [the word kept, its name, the letter Home knows it by] */
 const HOME_PARTS=[['DAILY','Daily','J'],['SCRATCH','Scratch','X'],['T0D0','T0D0','T'],['BOARDS','Boards','B'],['CAPSULE','Time capsule','C']];
 const HOME_USUAL='DAILY SCRATCH';
-/* 'daily, boards' -> 'DAILY BOARDS'; null when a word is not a part */
-function homePartsOk(v){
-  if (String(v).trim().toUpperCase()==='NONE') return 'NONE';
-  const AKA={JOURNAL:'DAILY',TODO:'T0D0',TODOS:'T0D0',BOARD:'BOARDS',TIMECAPSULE:'CAPSULE',DEFAULT:HOME_USUAL};
-  const L=String(v||'').toUpperCase().replace(/TIME\s+CAPSULE/g,'CAPSULE').split(/[\s,+]+/).filter(Boolean).flatMap(x=>(AKA[x]||x).split(' '));
-  return L.length && L.every(x=>HOME_PARTS.some(p=>p[0]===x)) ? [...new Set(L)].join(' ') : null;
+/* the setting as columns: a space starts the next column, a slash puts a part under the one before it.
+   'daily/boards scratch' -> [[DAILY,BOARDS],[SCRATCH]]; null when a word is not a part.
+   Three columns at most: longer lists (as kept before there were slashes) wrap under the first ones */
+function homeCols(v){
+  const AKA={JOURNAL:'DAILY',TODO:'T0D0',TODOS:'T0D0',BOARD:'BOARDS',TIMECAPSULE:'CAPSULE'}, had=new Set();
+  const s=String(v||'').trim().toUpperCase().replace(/TIME\s+CAPSULE/g,'CAPSULE').replace(/\bDEFAULT\b/g,HOME_USUAL).replace(/\s*\/\s*/g,'/');
+  if (s==='NONE') return [];
+  const C=s.split(/[\s,+]+/).map(c=>c.split('/').filter(Boolean).map(x=>AKA[x]||x));
+  if (C.flat().some(x=>!HOME_PARTS.some(p=>p[0]===x))) return null;
+  const L=C.map(c=>c.filter(x=>!had.has(x) && had.add(x))).filter(c=>c.length);
+  if (!L.length) return null;
+  if (L.length<4) return L;
+  const S=Array.from({length:had.size===4 ? 2 : 3},()=>[]); L.forEach((c,i)=>S[i%S.length].push(...c)); return S;
 }
+const homeVal=C=>C.filter(c=>c.length).map(c=>c.join('/')).join(' ')||'NONE';
+const homePartsOk=v=>{ const C=homeCols(v); return C && homeVal(C); };
 const homeParts=()=>homePartsOk(ls.get('homeparts'))||HOME_USUAL;
-/* the parts as columns: one, two or three of them, the rest under those */
-const homeStacks=L=>{ const n=L.length<3 ? L.length : L.length===4 ? 2 : 3, S=Array.from({length:n},()=>[]); L.forEach((x,i)=>S[i%n].push(x)); return S; };
+/* one part more or less; the others stay where they are. A new one gets its own column while nothing is stacked, else the shortest */
+const homeDrop=(C, k)=>C.map(c=>c.filter(x=>x!==k)).filter(c=>c.length);
+function homeAdd(C, k){
+  if (C.length<3 && C.every(c=>c.length===1)) return [...C, [k]];
+  const m=Math.min(...C.map(c=>c.length)), i=C.findIndex(c=>c.length===m);
+  return C.map((c,j)=>j===i ? [...c, k] : c);
+}
 const CFG_ITEMS=[
  {k:'THEME', d:'Look', vals:'MODERN (a calm code-editor look) or DOS (the text screen)',
   now:themeNow, ok:v=>THEMES.includes(v)?v:v==='CLASSIC'||v==='RETRO'?'DOS':v==='EDITOR'||v==='SLEEK'?'MODERN':null, set:v=>applyTheme(v, true)},
@@ -10538,7 +10557,7 @@ const CFG_ITEMS=[
   now:()=>pastLockOn()?'ON':'OFF', ok:onOff, set:v=>{ ls.set('pastlock', v); try { lockK=null; lockApply(); } catch(e){} }},
  {k:'HOME', d:'Home screen after unlocking (OFF: straight to today)', vals:'ON or OFF',
   now:()=>ls.get('home')==='OFF'?'OFF':'ON', ok:onOff, set:v=>ls.set('home', v)},
- {k:'HOMEPAGE', d:'What home shows beside its list, in this order', vals:'any of DAILY SCRATCH T0D0 BOARDS CAPSULE, or NONE',
+ {k:'HOMEPAGE', d:'What home shows beside its list, in this order', vals:'any of DAILY SCRATCH T0D0 BOARDS CAPSULE, or NONE (DAILY/T0D0 puts T0D0 below Daily)',
   now:homeParts, ok:homePartsOk, set:v=>{ ls.set('homeparts', v); try { Home.relayout(); } catch(e){} }},
  {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
   now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
@@ -10778,22 +10797,22 @@ const Settings=(()=>{
     BOARDS:(x,y,w)=>[[0,22],[1,14],[2,18]].map(([i,h])=>'<rect x="'+(x+i*w/3)+'" y="'+y+'" width="'+(w/3-2)+'" height="'+h+'" rx="1.4" fill="'+['#6897bb','#c9a95c','#7fa66f'][i]+'" opacity=".75"/>').join(''),
     CAPSULE:(x,y,w)=>{ const m=x+Math.min(w,26)/2; return '<path d="M'+(m-6)+' '+y+'h12M'+(m-6)+' '+(y+22)+'h12M'+(m-4.5)+' '+y+'c0 7 4.5 8 4.5 11s-4.5 4-4.5 11M'+(m+4.5)+' '+y+'c0 7-4.5 8-4.5 11s4.5 4 4.5 11" fill="none" stroke="#d0b060" stroke-width="1.4" stroke-linecap="round"/>'; },
   };
-  const homeArt=L=>{ const C=homeStacks(L), cw=86/C.length;
+  const homeArt=v=>{ const C=homeCols(v), cw=86/C.length;
     return '<svg viewBox="0 0 120 76" aria-hidden="true"><rect width="120" height="76" fill="var(--sp)"/><path d="M26.5 0v76" stroke="var(--sl)"/>'+[12,19,26,37,44,51].map((y,i)=>PT.bar(6,y,[13,15,11,14,12,15][i],'var(--sl)')).join('')
       +C.map((c,i)=>c.map((k,j)=>PT[k](32+i*cw, (c.length>1 ? 8 : 12)+j*34, cw-6)).join('')).join('')+'</svg>'; };
   const partName=k=>HOME_PARTS.find(p=>p[0]===k)[1];
   function homePage(){
-    const box=hEl('div','sit col'), L=now('HOMEPAGE').split(' ').filter(k=>k!=='NONE'), x=hEl('div','stx','What home shows'), pic=hEl('div','shp'), l=hEl('div','shl'), g=hEl('div','shg'), ks=hEl('div','shk');
-    x.append(hEl('small',null,'Pick sections here or drag their headings on Home to swap them. The × hides a section without deleting anything. The list on the left always stays.'));
+    const box=hEl('div','sit col'), cur=now('HOMEPAGE'), C=homeCols(cur), L=C.flat(), x=hEl('div','stx','What home shows'), pic=hEl('div','shp'), l=hEl('div','shl'), g=hEl('div','shg'), ks=hEl('div','shk');
+    x.append(hEl('small',null,'Pick sections here. On Home, drag a section by its heading to put it below, above or beside another. The × hides a section without deleting anything. The list on the left always stays.'));
     pic.setAttribute('role','img'); pic.setAttribute('aria-label',L.length ? 'Home shows '+L.map(partName).join(', ') : 'Home shows only the sidebar');
     [70,90,60,80,55,75].forEach(w=>{ const i=hEl('i'); i.style.width=w+'%'; l.append(i); });
-    homeStacks(L).forEach(c=>{ const d=hEl('div'); c.forEach(k=>{ const b=hEl('div','shb',partName(k)), a=hEl('div'); a.innerHTML='<svg viewBox="0 0 70 26" aria-hidden="true">'+PT[k](1,1,66)+'</svg>'; b.append(a.firstChild); d.append(b); }); g.append(d); });
+    C.forEach(c=>{ const d=hEl('div'); c.forEach(k=>{ const b=hEl('div','shb',partName(k)), a=hEl('div'); a.innerHTML='<svg viewBox="0 0 70 26" aria-hidden="true">'+PT[k](1,1,66)+'</svg>'; b.append(a.firstChild); d.append(b); }); g.append(d); });
     pic.append(l, g);
-    HOME_PARTS.forEach(([k,n])=>{ const has=L.includes(k), b=btn(has?'on':'', n, ()=>{ const M=has ? L.filter(y=>y!==k) : [...L, k]; put('HOMEPAGE', M.join(' ') || 'NONE'); }, 'H'+k); b.setAttribute('aria-pressed', has); ks.append(b); });
+    HOME_PARTS.forEach(([k,n])=>{ const has=L.includes(k), b=btn(has?'on':'', n, ()=>put('HOMEPAGE', homeVal(has ? homeDrop(C, k) : homeAdd(C, k))), 'H'+k); b.setAttribute('aria-pressed', has); ks.append(b); });
     box.append(x, pic, ks);
     const ready=hEl('div','sit col'), t=hEl('div','sth shr'), all=HOME_PARTS.map(p=>p[0]).join(' ');
     [[HOME_USUAL,'Daily and Scratch'],...HOME_PARTS.map(p=>[p[0],'Just '+p[1]]),['T0D0 DAILY SCRATCH','T0D0, Daily, Scratch'],[all,'Everything']].forEach(([v,n])=>{
-      const b=btn(L.join(' ')===v?'on':'', '', ()=>put('HOMEPAGE', v), 'R'+v); b.innerHTML=homeArt(v.split(' ')); b.append(hEl('span',null,n)); b.setAttribute('aria-pressed', L.join(' ')===v); t.append(b); });
+      const has=homePartsOk(v)===cur, b=btn(has?'on':'', '', ()=>put('HOMEPAGE', v), 'R'+v); b.innerHTML=homeArt(v); b.append(hEl('span',null,n)); b.setAttribute('aria-pressed', has); t.append(b); });
     ready.append(hEl('div','stx','Ready layouts'), t);
     return [box, ready, sw('Start on the home screen','Off: unlocking opens today\'s page.','HOME')];
   }
@@ -12377,7 +12396,8 @@ const Home=(()=>{
   }
   /* ---- the parts in the middle, as picked in Settings > Home page ---- */
   let bdue=null; /* open board cards with a due date, read when Boards is one of them */
-  const parts=()=>homeParts().split(' ').filter(k=>k!=='NONE').map(k=>HOME_PARTS.find(p=>p[0]===k)[2]);
+  const layout=()=>homeCols(homeParts()).map(c=>c.map(k=>HOME_PARTS.find(p=>p[0]===k)[2])); /* the columns, by letter */
+  const parts=()=>layout().flat();
   const NEWX='<span class="hnew"><button data-a="NX" title="New scratch page" aria-label="New scratch page">'+I.NP+'</button><button data-a="NF" title="New folder" aria-label="New folder">'+I.NF+'</button></span>';
   const PART={
     J:['Journal', ()=>data?data.D.length:'', ()=>'<div class="htw" data-c="J">'+treeOf('J')+'</div>'],
@@ -12386,17 +12406,17 @@ const Home=(()=>{
     B:['Boards', ()=>data?Boards.list().length||'':'', ()=>'<div class="hpl">'+(data ? Boards.homeList(bdue||[]) : '<div class="hnone">Reading…</div>')+'</div>'],
     C:['Time capsule', ()=>Inbox.homeCount(), ()=>'<div class="hpl">'+Inbox.homeList()+'</div>'],
   };
-  function part(c, i){
+  function part(c){
     const [n, ct, f]=PART[c]; let h='', k=''; try { k=ct(); h=f(); } catch(e){}
-    return '<section class="hcol" data-p="'+c+'" style="order:'+i+'"><div class="hlab"><button class="hmove" aria-haspopup="menu" title="Drag to swap or click for options">'+n+'</button><button class="hremove" title="Hide from Home" aria-label="Hide '+n+' from Home">×</button>'+(c==='X' && data ? NEWX : '')+'<span>'+k+'</span></div>'+h+'</section>';
+    return '<section class="hcol" data-p="'+c+'"><div class="hlab"><button class="hmove" aria-haspopup="menu" title="Drag to move or click for options">'+n+'</button><button class="hremove" title="Hide from Home" aria-label="Hide '+n+' from Home">×</button>'+(c==='X' && data ? NEWX : '')+'<span>'+k+'</span></div>'+h+'</section>';
   }
   // Use the same ordered preference as Settings → Home page.
-  function setLayout(order, focus){
-    if (!order.includes('T') && $('htn')?.value.trim()) {
+  function setLayout(cols, focus){
+    if (!cols.flat().includes('T') && $('htn')?.value.trim()) {
       $('htn').focus();
       return toast('Finish or clear the new to-do before hiding T0D0.', 4);
     }
-    const value=order.map(c=>HOME_PARTS.find(p=>p[2]===c)[0]).join(' ') || 'NONE';
+    const value=homeVal(cols.map(c=>c.map(k=>HOME_PARTS.find(p=>p[2]===k)[0])));
     CFG_ITEMS.find(x=>x.k==='HOMEPAGE').set(value);
     prefStore().catch(()=>{});
     const next=focus && el.querySelector('[data-p="'+focus+'"] .hmove');
@@ -12404,39 +12424,91 @@ const Home=(()=>{
     next?.scrollIntoView({block:'nearest'});
   }
   function togglePart(c){
-    const L=parts();
-    if (L.includes(c)) setLayout(L.filter(k=>k!==c));
-    else setLayout([...L,c],c);
+    const C=layout();
+    if (C.flat().includes(c)) setLayout(homeDrop(C,c));
+    else setLayout(homeAdd(C,c),c);
   }
-  function swapParts(a,b){
-    const L=parts(), i=L.indexOf(a), j=L.indexOf(b);
-    if (i<0 || j<0 || i===j) return;
-    [L[i],L[j]]=[L[j],L[i]];
-    setLayout(L,a);
+  const swapped=(C,a,b)=>C.map(c=>c.map(k=>k===a ? b : k===b ? a : k));
+  /* a taken out and put right below (d=1) or above (d=0) b, in b's column */
+  const stacked=(C,a,b,d)=>homeDrop(C,a).map(c=>{ const i=c.indexOf(b); return i<0 ? c : [...c.slice(0,i+d),a,...c.slice(i+d)]; });
+  /* a as a column of its own, before column i */
+  const alone=(C,a,i)=>[...C.slice(0,i),null,...C.slice(i)].map(c=>c ? c.filter(k=>k!==a) : [a]).filter(c=>c.length);
+  /* how many columns fit beside each other: the same widths as the container queries of .hcols */
+  function colsFit(){
+    const w=el.querySelector('.hwrap'), n=w.clientWidth/parseFloat(getComputedStyle(w).fontSize);
+    return n>=76 ? 3 : n>56 ? 2 : 1;
   }
   function layoutMenu(btn,keys){
-    const c=btn.closest('.hcol')?.dataset.p, L=parts();
+    const c=btn.closest('.hcol')?.dataset.p, C=layout(), L=C.flat(), others=L.filter(k=>k!==c), i=C.findIndex(x=>x.includes(c));
     const items=c ? [
-      ...L.filter(k=>k!==c).map(k=>({t:'Swap with '+PART[k][0],act:()=>swapParts(c,k)})),
+      ...(others.length ? [{t:'Move below',sub:others.map(k=>({t:PART[k][0],dis:homeVal(stacked(C,c,k,1))===homeVal(C),act:()=>setLayout(stacked(C,c,k,1),c)}))}] : []),
+      ...(C[i].length>1 && C.length<colsFit() ? [{t:'Move to its own column',act:()=>setLayout(alone(C,c,i+1),c)}] : []),
+      ...others.map(k=>({t:'Swap with '+PART[k][0],act:()=>setLayout(swapped(C,c,k),c)})),
+      ...(others.length ? ['-'] : []),
       {t:'Hide from Home',act:()=>togglePart(c)}
     ] : [
       ...Object.keys(PART).map(k=>({t:PART[k][0],on:()=>L.includes(k),act:()=>togglePart(k)})),
-      '-',{t:'Restore default layout',act:()=>setLayout(['J','X'])}
+      '-',{t:'Restore default layout',act:()=>setLayout([['J'],['X']])}
     ];
     const r=btn.getBoundingClientRect();
     Ctx.open(items,r.left,r.bottom,c ? PART[c][0] : 'Show on Home',keys);
   }
+  /* ---- dragging a part by its heading ----
+     Over another part it goes below it; on the heading of a part in another column the two swap; past the
+     side of a column (or on its right edge) it gets a column of its own. Inside one column, and on a phone
+     where all are one column, it goes above what it is dragged up over and below what it is dragged down over. */
   let moving=null, suppressClick=false;
+  /* what letting go at x,y does: {cols, say, line:[x,y,w,h]} or {cols, say, on: the part it swaps with}; null = nothing */
+  function dropAt(from,x,y){
+    const C=layout(), fit=colsFit(), G=fit>1 ? C : [C.flat()], same=D=>homeVal(D)===homeVal(C) || fit===1 && D.flat().join()===C.flat().join();
+    const rect=k=>el.querySelector('.hcol[data-p="'+k+'"]').getBoundingClientRect(), H=el.getBoundingClientRect(), gap=parseFloat(getComputedStyle(el.querySelector('.hcols')).rowGap)||30;
+    const clamp=(v,a,b)=>Math.max(a, Math.min(b, v)), off=(v,a,b)=>Math.max(a-v, v-b, 0);
+    const B=G.map((c,i)=>{ const R=c.map(rect); return {i, l:R[0].left, r:R[0].right, t:R[0].top, b:R[R.length-1].bottom}; });
+    const b=B.reduce((p,q)=>(off(x,q.l,q.r)-off(x,p.l,p.r) || off(y,q.t,q.b)-off(y,p.t,p.b))<0 ? q : p), g=G[b.i];
+    const left=x<b.l-14, right=x>b.r-(b.r-b.l)*.15;
+    if (fit>1 && (left || right) && (C.length<fit || C.some(c=>c.length===1 && c[0]===from))) {
+      const D=alone(C,from,b.i+(right ? 1 : 0)); if (same(D)) return null;
+      const n=g.find(k=>k!==from) || g[0], t=clamp(b.t,H.top+4,H.bottom-40), cg=parseFloat(getComputedStyle(el.querySelector('.hcols')).columnGap)||30;
+      return {cols:D, say:(right ? 'right of ' : 'left of ')+PART[n][0], line:[clamp(right ? b.r+cg/2 : b.l-cg/2, H.left+3, H.right-18)-1, t, 3, clamp(b.b,t+36,H.bottom-4)-t]};
+    }
+    const head=k=>el.querySelector('.hcol[data-p="'+k+'"] .hlab').getBoundingClientRect();
+    const j=g.findLastIndex(k=>head(k).top-6<=y), k=g[Math.max(j,0)]; if (k===from) return null;
+    const f=g.indexOf(from), r=rect(k), onHead=j>=0 && y<=head(k).bottom+6;
+    if (f<0 && onHead) return {cols:swapped(C,from,k), say:'swap with '+PART[k][0], on:k};
+    const mid=(Math.max(r.top,H.top)+Math.min(r.bottom,H.bottom))/2, below=j>=0 && (f<0 || f<j || !onHead && y>=mid);
+    const D=stacked(C,from,k,below ? 1 : 0); if (same(D)) return null;
+    return {cols:D, say:(below ? 'below ' : 'above ')+PART[k][0], line:[b.l, clamp(below ? r.bottom+gap/2 : r.top-(j>0 ? gap/2 : 6), H.top+4, H.bottom-7)-1, b.r-b.l, 3]};
+  }
+  function aim(){
+    const m=moving, d=m.drop=dropAt(m.from.dataset.p,m.x,m.y), l=m.line, g=m.ghost;
+    m.on?.classList.remove('hswap');
+    m.on=d?.on ? el.querySelector('.hcol[data-p="'+d.on+'"]') : null;
+    m.on?.classList.add('hswap');
+    l.hidden=!d?.line;
+    if (d?.line) ['left','top','width','height'].forEach((k,i)=>{ l.style[k]=d.line[i]+'px'; });
+    g.lastChild.textContent=d ? d.say : '';
+    g.style.left=Math.max(4,Math.min(m.x+12,innerWidth-g.offsetWidth-4))+'px';
+    g.style.top=Math.max(4,Math.min(m.y+12,innerHeight-g.offsetHeight-4))+'px';
+  }
+  /* near the top or bottom edge home scrolls along, so a part can go below a long tree */
+  function edgeScroll(){
+    const m=moving; if (!m) return;
+    const H=el.getBoundingClientRect(), up=H.top+48-m.y, dn=m.y-H.bottom+48, was=el.scrollTop;
+    if (up>0 || dn>0) { el.scrollTop+=up>0 ? -Math.min(up,48)/3 : Math.min(dn,48)/3; if (el.scrollTop!==was) aim(); }
+    m.raf=requestAnimationFrame(edgeScroll);
+  }
+  el.addEventListener('scroll',()=>{ if (moving?.ghost) aim(); });
   function finishMove(commit){
     if (!moving) return;
-    const {from,to,handle,ghost,id}=moving;
+    const {from,on,drop,handle,ghost,line,raf,id}=moving;
     moving=null;
+    cancelAnimationFrame(raf);
     from.classList.remove('hdragging');
-    to?.classList.remove('hswap');
-    ghost?.remove();
+    on?.classList.remove('hswap');
+    ghost?.remove(); line?.remove();
     if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
     if (ghost) suppressClick=true;
-    if (commit && to) swapParts(from.dataset.p,to.dataset.p);
+    if (commit && drop) setLayout(drop.cols,from.dataset.p);
   }
   el.addEventListener('pointerdown',e=>{
     if (!e.isPrimary || e.button!==0) return;
@@ -12452,25 +12524,23 @@ const Home=(()=>{
     const x=e.clientX,y=e.clientY;
     if (!m.ghost){
       if (Math.hypot(x-m.x,y-m.y)<6) return;
-      m.ghost=document.createElement('div');
-      m.ghost.className='hghost';
-      m.ghost.textContent=m.handle.textContent;
-      el.append(m.ghost);
+      m.ghost=hEl('div','hghost',m.handle.textContent);
+      m.ghost.append(hEl('span'));
+      m.line=hEl('div','hdrop');
+      el.append(m.line,m.ghost);
       m.from.classList.add('hdragging');
+      m.raf=requestAnimationFrame(edgeScroll);
     }
-    m.ghost.style.left=x+'px'; m.ghost.style.top=y+'px';
-    const hit=document.elementFromPoint(x,y)?.closest('#home .hcol');
-    m.to?.classList.remove('hswap');
-    m.to=hit && hit!==m.from ? hit : null;
-    m.to?.classList.add('hswap');
+    m.x=x; m.y=y;
+    aim();
   });
   for (const type of ['pointerup','pointercancel','lostpointercapture'])
     el.addEventListener(type,e=>{ if (moving?.id===e.pointerId) finishMove(type==='pointerup'); });
   addEventListener('blur',()=>finishMove(false));
   function cols(){
-    const L=parts(), S=homeStacks(L);
-    if (!L.length) return '<p class="hnone">Choose Customize Home to add sections.</p>';
-    return '<div class="hcols hc'+S.length+'">'+S.map(s=>'<div class="hstk">'+s.map(c=>part(c, L.indexOf(c))).join('')+'</div>').join('')+'</div>'; }
+    const C=layout();
+    if (!C.length) return '<p class="hnone">Choose Customize Home to add sections.</p>';
+    return '<div class="hcols hc'+C.length+'">'+C.map(s=>'<div class="hstk">'+s.map(part).join('')+'</div>').join('')+'</div>'; }
   /* Settings changed what home shows */
   function relayout(){ if (!on) return; if (!parts().includes('X')) { sel.clear(); anchor=null; } draw(); if (parts().includes('B') && !bdue) refresh(false); }
   /* a to-do typed right on home */
