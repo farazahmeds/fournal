@@ -1,5 +1,5 @@
 """Typing while a save is on its way must not make "Other version of ..." pages; a real
-change on two devices still must. Runs its own server with a small in-memory Supabase.
+change of a day on two devices keeps the other version in that day's History. Runs its own server with a small in-memory Supabase.
 Run: python tests/own_saves.py (Python Playwright and Chromium). CHROMIUM=path picks a browser."""
 import base64, json, os, threading, time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -149,8 +149,17 @@ with sync_playwright() as playwright:
     b.wait_for_timeout(2000)
     a.context.set_offline(False)
     a.wait_for_timeout(3000)
-    assert len(copies()) == 1, f'a real change on two devices keeps one copy, not {len(copies())}'
+    assert not copies(), "a journal day's other version stays out of Scratch"
     assert 'Written on B.' in text(a), 'the newer one stays'
+    for page in (a, b):  # the other one is in the day's History, on both devices
+        page.keyboard.press('Escape')
+        page.keyboard.type('HISTORY LABELS')
+        page.keyboard.press('Enter')
+        page.wait_for_selector('#hlist .lb')
+        assert [t.rstrip('×').strip() for t in page.locator('#hlist .lb').all_inner_texts()] == ['other version']
+        assert 'Written on A.' in page.inner_text('#htext')
+    if os.environ.get('SHOT'):
+        a.screenshot(path=os.environ['SHOT'])
     assert not errors, errors
     browser.close()
 print('own saves: all passed')

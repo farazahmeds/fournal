@@ -2850,13 +2850,16 @@ async function getEntry(k){
   }
   return l;
 }
-/* both versions of a page changed: the newer stays, the other is kept as a scratch
-   page, so nothing is lost and nothing is merged by guesswork */
+/* both versions of a page changed: the newer stays and the other is kept, so nothing is
+   lost and nothing is merged by guesswork. A journal day's other version goes in that day's
+   HISTORY, labelled so it is never thinned out: the journal does not spill into Scratch.
+   A scratch page's becomes a scratch page beside it (as does a day's if HISTORY cannot be saved). */
 const otherTitle = (k, text) => '# Other version of '+(isScratch(k) ? Scratch.name(k, text) : longDate(k));
 const slugOf = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40);
 async function keepCopy(k, text){
   if (isMeta(k)) return;
   if (!String(text||'').trim()) return;
+  if (!isScratch(k) && await Ver.keepOther(k, text)) { toast('This day was changed on two devices. The newer is kept; the other is in this day\'s History (View > History of this page).', 10); return; }
   const title=otherTitle(k, text), slug=slugOf(title.slice(2)); let n=0, key;
   do { key='x'+(Date.now()+n++).toString(36)+'-'+slug; } while (ls.get('e:'+key) && n<60);
   const body=title+'\n\n'+text;
@@ -3036,7 +3039,7 @@ async function saveColor(name){
    Writing never waits for the network: each change is saved here, encrypted,
    first. When the connection returns, everything changed here is sent up.
    If the cloud copy also changed meanwhile, the newer one wins and the other
-   is kept as a scratch page (see keepCopy). */
+   is kept: a day's in its HISTORY, a scratch page's beside it (see keepCopy). */
 let syncing=null;
 function syncPending(){
   return syncing || (syncing=(async()=>{
@@ -3717,6 +3720,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [91,'no more "Other version" pages from your journal', ['Writing while Fournal was saving could leave half-typed copies of the day in Scratch. That is','fixed. When a day really did change on two devices, the newer stays and the other is in that','day\'s History, labelled "other version".'], '2026-12-24'],
  [90,'home sections below each other', ['Drag a section on home by its heading and drop it on another to put it below that one. A line','shows where it will land. Drop it at the side of a column for a column of its own, or on','another heading to swap the two. Click a heading for the same in a menu.'], '2026-12-24'],
  [89,'an off-white theme', ['Settings > Themes has Off-white: a cream page, soft brown ink and quieter colours, easy on','the eyes for long reading and writing. Also View > Theme, or THEME OFFWHITE. The look you','pick now also stays picked after you log in again.'], '2026-12-24'],
  [88,'a folder keeps its board', ['A folder\'s board stays in its folder, also with Fournal open in another tab or on another','device. Deleting a folder now deletes its board and to-dos with it, and UNDELETE brings','them back for 30 days. Right-click a board under Boards to move it into a folder.'], '2026-12-23'],
@@ -7121,6 +7125,20 @@ const Ver={
       await this.keep(k, this.prune([{t:t||Date.now(), text, ...(why?{why}:{}), ...who}, ...list]));
       this.sync(k, true).catch(()=>{});
       return true;
+    });
+  },
+  /* the other version of a page changed on two devices: labelled, so it stays. True once it is safely stored */
+  keepOther(k, text){
+    return this.run(async()=>{
+      if (!DEK) return false;
+      const list=[...await this.local(k)], t=Date.now(), lb={id:hash36(t+':'+Math.random()), n:'other version', t, bid:authorId(), by:myName()};
+      const i=list.findIndex(v=>v.text===text);
+      if (i<0) list.unshift({t, text, why:'Changed on two devices', by:myName(), bid:authorId(), lb:[lb]});
+      else if (!liveLb(list[i]).length) list[i]={...list[i], lb:[...(list[i].lb||[]), lb]};
+      await this.keep(k, this.prune(list));
+      let kept=null; try { kept=await this.open(await kv('get', this.ik(k))); } catch(e){}
+      this.sync(k, true).catch(()=>{});
+      return !!kept && kept.some(v=>v.text===text);
     });
   },
   opened(k){ clearTimeout(this.timer); this.base={k, text:ta.value, t:lastEdit||Date.now()}; this.prev=ta.value; this.since=false; this.last=Date.now(); },

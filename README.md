@@ -42,7 +42,7 @@ Your entries can't be recovered. Nobody holds a spare key, which is the point. P
 A copy of your entries is kept in your browser so you can write offline. That copy is encrypted too.
 
 **Can I install it and use it offline?**
-Yes. Type `INSTALL` for the steps (Chrome or Edge: the install icon in the address bar; Android: menu, Install app; iPhone: Share, Add to Home Screen). Installed, it opens with no connection after one online login. Writing done offline is saved on the device, encrypted, and sent up when the connection is back. If the same day also changed elsewhere meanwhile, the newer version is kept and the other is saved as a scratch page. The service worker (`sw.js`) always fetches the newest version first, so every update to the site reaches installed apps on their next open; a window left open loads it at its next lock.
+Yes. Type `INSTALL` for the steps (Chrome or Edge: the install icon in the address bar; Android: menu, Install app; iPhone: Share, Add to Home Screen). Installed, it opens with no connection after one online login. Writing done offline is saved on the device, encrypted, and sent up when the connection is back. If the same day also changed elsewhere meanwhile, the newer version is kept and the other is in that day's History (a scratch page's other version is saved as a scratch page beside it). The service worker (`sw.js`) always fetches the newest version first, so every update to the site reaches installed apps on their next open; a window left open loads it at its next lock.
 
 **Can I check what the server sees?**
 Yes. Open your browser's developer tools, go to the Network tab, and write a few words. The saved `body` starts with `enc1:` followed by unreadable text.
