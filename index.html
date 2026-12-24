@@ -2792,6 +2792,8 @@ async function openLocalKey(pw, m){
 /* Each copy also remembers p (changed here, not yet in the cloud) and s (the
    cloud's time for the version it was based on), so a day changed on two
    devices while one was offline can be spotted instead of overwritten.
+   w: the times this browser itself last sent it up, so a save that arrived while you
+   were already typing on is known as ours and never taken for another device's.
    how: undefined keeps the flags, 'edit' marks it changed here, a number = in sync at that cloud time */
 const cacheSeq={};
 async function cachePut(k, text, t, how){
@@ -2799,9 +2801,10 @@ async function cachePut(k, text, t, how){
   const n=(cacheSeq[k]=(cacheSeq[k]||0)+1), c=DEK ? await enc(text) : null;
   if (n!==cacheSeq[k]) return;
   const o=ls.get('e:'+k)||{}, f = how==='edit' ? {p:1, s:o.s} : typeof how==='number' ? {p:0, s:how} : {p:o.p, s:o.s};
-  ls.set('e:'+k, {...(c ? {c, t} : {text, t}), ...f});
+  ls.set('e:'+k, {...(c ? {c, t} : {text, t}), ...f, ...(o.w ? {w:o.w} : {})});
 }
 const cacheFlag = (k, f) => { const o=ls.get('e:'+k); if (o) ls.set('e:'+k, {...o, ...f}); };
+const noteSent = (k, t) => { const o=ls.get('e:'+k); if (o) cacheFlag(k, {w:[...(o.w||[]), t].slice(-12)}); };
 async function cacheRead(v){
   if (!v) return null;
   if (v.c) { try { return {text:await dec(v.c), t:v.t||0}; } catch(e){ return null; } }
@@ -2826,7 +2829,8 @@ async function getEntry(k){
       if (data) {
         const t = Date.parse(data.updated_at)||0;
         if (l && o.p && o.s!=null) { /* changed here while away */
-          if (t > o.s) { /* ...and in the cloud meanwhile */
+          if (!isMeta(k) && (o.w||[]).includes(t)) { cacheFlag(k, {s:t}); l.push=true; } /* the cloud has our own earlier save: just send the rest */
+          else if (t > o.s) { /* ...and in the cloud meanwhile */
             const theirs=await dec(data.body);
             if (theirs===l.text) { l.t=t; cacheFlag(k, {p:0, s:t}); }
             else if (isMeta(k)) { /* folders, to-dos, inbox, trash: both sides' changes are put together */
@@ -2898,12 +2902,12 @@ async function cloudPut(k,text){
   if (!online) return false;
   if (inShorts(k)) {
     if (shortsDb===false) return false;
-    const at=new Date();
+    const at=new Date(); noteSent(k, at.getTime());
     const {error} = await sb.from('shorts').upsert({user_id:uid, id:k, body:await enc(text), words:words(text), created_at:(isMeta(k) ? at : kDate(k)).toISOString(), updated_at:at.toISOString()});
     if (error) { if (noTable(error)) { shortsDb=false; return false; } if (isNet(error)) { wentOffline(); return false; } throw error; }
     shortsDb=true; return at.getTime();
   }
-  const at=new Date();
+  const at=new Date(); noteSent(k, at.getTime());
   const {error} = await sb.from('entries').upsert({user_id:uid, day:k, body:await enc(text), words:words(text), updated_at:at.toISOString()});
   if (error) { if (isNet(error)) { wentOffline(); return false; } throw error; }
   return at.getTime();
@@ -4477,7 +4481,7 @@ async function flush(){
   if (lockK===cur && lockTx!=null && ta.value!==lockTx) { ta.value=lockTx; dirty=false; repaint(); return; } /* a locked page is never saved changed */
   dirty=false; const k=cur, text=ta.value, sent=Date.now();
   inflight = cloudPut(k,text)
-    .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o && (o.t||0)<=sent) cacheFlag(k, {p:0, s:ok}); }
+    .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o) cacheFlag(k, (o.t||0)<=sent ? {p:0, s:ok} : {s:ok}); /* typed on meanwhile: still to send, but based on this save */ }
       if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
     .catch(e=>{ if (isNet(e)) { wentOffline(); if (k===cur) status('SAVED '+hm(Date.now())); return; } /* kept here; it goes up when the connection is back */
       dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
