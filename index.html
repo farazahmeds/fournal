@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Fournal">
 <link rel="preload" href="fonts/JetBrainsMonoNL-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* the look (THEME) before anything is drawn: MODERN unless DOS was chosen; light or dark as picked, else as the computer is set */ try{ if (localStorage.getItem('fournal:theme')!=='DOS') { document.documentElement.classList.add('modern'); const m=localStorage.getItem('fournal:mode'); if (m==='LIGHT' || (m!=='DARK' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.classList.add('light'); const f=localStorage.getItem('fournal:sysfont'); if (f && /^[^"'\\;{}<>]{1,80}$/.test(f)) { document.documentElement.classList.add('sysf'); document.documentElement.style.setProperty('--font', (f==='system-ui' ? f : '"'+f+'"')+',var(--mono)'); } } }catch(e){ document.documentElement.classList.add('modern'); }</script>
+<script>/* the look (THEME) before anything is drawn: MODERN unless DOS was chosen; light or dark as picked, else as the computer is set */ try{ if (localStorage.getItem('fournal:theme')!=='DOS') { document.documentElement.classList.add('modern'); let m=localStorage.getItem('fournal:look'); if (!m) { const o=localStorage.getItem('fournal:mode'); if (o==='LIGHT' || o==='DARK') { localStorage.setItem('fournal:look', m=o); localStorage.removeItem('fournal:mode'); } } /* the pick once shared a key with the login, which wiped it */ if (m==='OFFWHITE') document.documentElement.classList.add('light','offwhite'); else if (m==='LIGHT' || (m!=='DARK' && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.classList.add('light'); const f=localStorage.getItem('fournal:sysfont'); if (f && /^[^"'\\;{}<>]{1,80}$/.test(f)) { document.documentElement.classList.add('sysf'); document.documentElement.style.setProperty('--font', (f==='system-ui' ? f : '"'+f+'"')+',var(--mono)'); } } }catch(e){ document.documentElement.classList.add('modern'); }</script>
 <script>/* a shared page's link: keep the login screen hidden while the page opens */ if (/^#p\//.test(location.hash)) document.documentElement.classList.add('opening');</script>
 <style>
 html.opening #boot{visibility:hidden}
@@ -761,7 +761,7 @@ html.modern.homeon:not(.brdon) #lmb{display:flex;align-items:center;justify-cont
 #lmb svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:hover){html.modern #lmb:hover{color:var(--fn);border-color:var(--fn)}}
 html.modern #lmb:focus-visible{outline:2px solid var(--num);outline-offset:2px}
-html.modern.light body{background:#f5f2ea}
+html.modern.light body{background:#f5f2ea} html.modern.light.offwhite body{background:#ece6d8}
 html.modern.light .chip,html.modern.light #mir .tag:not(.cur){color:#262a30}
 html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who,html.homeon #stb,html.homeon #lkb,html.homeon #shb,html.homeon #shp{display:none!important}
 /* the greeting at the top right of the home screen; the name in the accent */
@@ -2074,6 +2074,7 @@ html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:n
 #setw .sin{font:inherit;color:var(--sx);background:var(--sp);border:1px solid var(--sl);border-radius:var(--sr);padding:.35em 1ch;width:22ch;max-width:100%;box-sizing:border-box;outline:none} #setw .sin:focus{border-color:var(--sa)}
 #setw .sth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.1em;align-items:start}
 #setw .sit.col>.sth{display:grid}
+#setw .sth.st5{grid-template-columns:repeat(5,minmax(0,1fr))}
 #setw .sth button{color:var(--sd);text-align:center;font-size:.9em}
 #setw .sth svg{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:.55em;outline:1px solid var(--sl)}
 #setw .sth .on{color:var(--sa)} #setw .sth .on svg{outline:2px solid var(--sa);outline-offset:2px}
@@ -2101,7 +2102,7 @@ html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:n
   #setw .snv button.on{color:var(--sx)}
   #setw .sbk{display:block;color:var(--sa);padding:.2em 1ch .2em 0}
   #setw .sit:not(.one){display:block} #setw .sit:not(.one)>.sct{margin-top:.7em}
-  #setw .sth{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #setw .sth,#setw .sth.st5{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 #setw .snv .sxn{display:none}
 @container setw (max-width:42em){#setw .snh{display:flex;align-items:baseline;justify-content:space-between} #setw .snv .sxn{display:block;width:auto;border:0;padding:.1em .6ch;color:var(--sd)}}
@@ -2470,8 +2471,9 @@ const themeNow=()=>{ try{ return localStorage.getItem('fournal:theme')==='DOS'?'
    CSS; light is made from it by turning every colour's lightness around (OKLCH:
    dark background -> soft paper, light ink -> dark ink, the same hues), then a few
    colours are picked by hand (LIGHT_PICK). Nothing is written twice, so a colour
-   added later turns light by itself. Until LIGHT or DARK is picked it follows the
-   computer's own light/dark setting (ls fournal:mode: LIGHT, DARK or none). */
+   added later turns light by itself. OFFWHITE is light once more, dimmer and warmer
+   (tone): a cream page, brown-grey ink, quieter colours. Until one is picked it follows
+   the computer's own light/dark setting (ls fournal:look: LIGHT, OFFWHITE, DARK or none). */
 const Light=(()=>{
   const LIGHT_PICK={ /* dark colour -> its light partner, by hand */
     '#2b2b2b':'#f5f2ea', /* the page: warm paper, not white */
@@ -2480,7 +2482,11 @@ const Light=(()=>{
     '#1e1f22':'#fbf9f4', '#2b2d30':'#fbf9f4', '#000':'#f5f2ea', '#000000':'#f5f2ea',
     '#6897bb':'#2f6496', '#6a8759':'#3f7a2c', '#ffc66d':'#9a6a10', '#9876aa':'#7c4f96', '#cc7832':'#c06a26',
     '#214283':'#c5d8ef', '#ffffff':'#26292e', '#fff':'#26292e'};
-  const css=[], q=v=>v==null?'':v; let on=false, osq=null;
+  const OFFWHITE_PICK={ /* light colour -> its off-white partner, by hand; the rest go through tone() */
+    '#f5f2ea':'#ece6d8', /* the page: cream, no glare */
+    '#3b4552':'#4a453c', /* the ink: brown-grey, softer than black */
+    '#8a8577':'#706858', '#c06a26':'#a0531a'};
+  const css=[], q=v=>v==null?'':v; let on=false, off=false, osq=null; /* off: the light look is OFFWHITE */
   const hex=h=>{ h=h.slice(1); if (h.length<6) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h.slice(0,6),16); return [n>>16&255,n>>8&255,n&255,h.length>6?parseInt(h.slice(6,8),16)/255:1]; };
   const lin=c=>(c/=255)<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4), unlin=c=>Math.round(255*Math.min(1,Math.max(0,c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055)));
   const toLab=(r,g,b)=>{ r=lin(r); g=lin(g); b=lin(b);
@@ -2499,12 +2505,21 @@ const Light=(()=>{
     return [...rgb, a];
   }
   const out=c=>c[3]>=1 ? '#'+c.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('') : 'rgba('+c.slice(0,3).join(',')+','+(+c[3].toFixed(3))+')';
-  const memo=new Map();
+  /* a light colour made easier on the eyes: backgrounds dimmer and creamier, inks warm, accents quieter */
+  function tone(t){
+    if (OFFWHITE_PICK[t]) return OFFWHITE_PICK[t];
+    const c=t[0]==='#' ? hex(t) : t.match(/[\d.]+/g).map(parseFloat); let [L,A,B]=toLab(c[0],c[1],c[2]); const C=Math.hypot(A,B), grey=C<.035;
+    if (c[3]<1 && L<.05) return t; /* shadows */
+    if (L>.76) { L-=.036; if (C<.02) { A=0; B=.02; } } else { L-=grey && L>.5 ? .1 : .03; /* faint words stay readable */ if (grey) { A=.003; B=.014; } else { A*=.88; B*=.88; } }
+    return out([...toRgb(L,A,B), c[3]==null ? 1 : c[3]]);
+  }
+  const memos=[new Map(), new Map()];
   function color(t){
-    const k=t.toLowerCase().replace(/\s+/g,''); if (memo.has(k)) return memo.get(k);
+    const memo=memos[+off], k=t.toLowerCase().replace(/\s+/g,''); if (memo.has(k)) return memo.get(k);
     let r; if (LIGHT_PICK[k]) r=LIGHT_PICK[k];
     else if (k[0]==='#') r=out(turn(...hex(k)));
     else { const n=k.match(/[\d.]+%?/g).map(parseFloat); r=out(turn(n[0],n[1],n[2],n[3]==null?1:n[3])); }
+    if (off) r=tone(r);
     memo.set(k,r); return r;
   }
   const RX=/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/g;
@@ -2517,9 +2532,9 @@ const Light=(()=>{
       if (r.cssRules) walk(r.cssRules);
       for (let i=0;i<r.style.length;i++){
         const p=r.style[i], v=r.style.getPropertyValue(p);
-        if (p==='color-scheme') { if (/dark/.test(v)) css.push([r.style,p,v,r.style.getPropertyPriority(p),'light']); continue; }
+        if (p==='color-scheme') { if (/dark/.test(v)) css.push([r.style,p,v,r.style.getPropertyPriority(p)]); continue; }
         if (!/#[0-9a-f]{3}|rgb|white|black/i.test(v) || /url\(/.test(v)) continue;
-        const n=value(v); if (n!==v) css.push([r.style,p,v,r.style.getPropertyPriority(p),n]);
+        css.push([r.style,p,v,r.style.getPropertyPriority(p)]);
       }
     }
   }
@@ -2565,32 +2580,37 @@ const Light=(()=>{
   }
   let found=false;
   const find=()=>{ if (found) return; found=true; for (const sh of document.styleSheets){ try{ walk(sh.cssRules); }catch(e){} } };
-  const pref=()=>{ try{ const m=localStorage.getItem('fournal:mode'); return m==='LIGHT'||m==='DARK'?m:'AUTO'; }catch(e){ return 'AUTO'; } };
+  const pref=()=>{ try{ const m=localStorage.getItem('fournal:look'); return m==='LIGHT'||m==='OFFWHITE'||m==='DARK'?m:'AUTO'; }catch(e){ return 'AUTO'; } };
   const os=()=>{ try{ return matchMedia('(prefers-color-scheme: light)').matches; }catch(e){ return false; } };
-  const want=()=>{ const p=pref(); return p==='LIGHT' || (p==='AUTO' && os()); };
+  const want=()=>{ const p=pref(); return p==='LIGHT' || p==='OFFWHITE' || (p==='AUTO' && os()); };
+  const day=()=>{ try{ return localStorage.getItem('fournal:daylook')==='OFFWHITE'?'OFFWHITE':'LIGHT'; }catch(e){ return 'LIGHT'; } }; /* the light look the sun goes back to */
   function sync(){
-    const l=isModern() && want(), html=document.documentElement;
-    html.classList.toggle('light', l);
-    if (l!==on){ find(); on=l; for (const [st,p,v,pr,n] of css) st.setProperty(p, l?n:v, pr); }
+    const l=isModern() && want(), o=l && pref()==='OFFWHITE', html=document.documentElement;
+    html.classList.toggle('light', l); html.classList.toggle('offwhite', o);
+    if (l!==on || o!==off){
+      find(); if (on && l) watch(false); /* light to off-white or back: script colours start again from the dark ones */
+      on=l; off=o; for (const [st,p,v,pr] of css) st.setProperty(p, !l ? v : p==='color-scheme' ? 'light' : value(v), pr);
+    }
     if (document.body) watch(l);
     applyColor((()=>{ try{ return localStorage.getItem('fournal:color')||'GREY'; }catch(e){ return 'GREY'; } })(), true);
-    const m=document.querySelector('meta[name=theme-color]'); if (m) m.content = !isModern() ? '#000000' : l ? '#f5f2ea' : '#2b2b2b';
+    const m=document.querySelector('meta[name=theme-color]'); if (m) m.content = !isModern() ? '#000000' : o ? '#ece6d8' : l ? '#f5f2ea' : '#2b2b2b';
     const b=document.getElementById('lmb'); if (b){ b.innerHTML=l?MOON:SUN; const t=l?'Switch to dark mode':'Switch to light mode'; b.title=t; b.setAttribute('aria-label',t); }
     if (typeof picKey!=='undefined') { picKey=''; try{ picFit(); repaint(); }catch(e){} }
   }
-  function set(m){ /* m: LIGHT, DARK or AUTO; kept on this device only, as each computer has its own setting */
-    try{ if (m==='AUTO') localStorage.removeItem('fournal:mode'); else localStorage.setItem('fournal:mode', m); }catch(e){}
+  function set(m){ /* m: LIGHT, OFFWHITE, DARK or AUTO; kept on this device only, as each computer has its own setting */
+    try{ if (m==='AUTO') localStorage.removeItem('fournal:look'); else localStorage.setItem('fournal:look', m); if (m!=='DARK') localStorage.setItem('fournal:daylook', m==='OFFWHITE'?m:'LIGHT'); }catch(e){}
     sync();
   }
+  const flip=()=>{ if (!isModern()) applyTheme('MODERN', true); set(on?'DARK':day()); };
   const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
   const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.3 8.3 0 0 1 9.4 4a8.3 8.3 0 1 0 10.6 10.6z"/></svg>';
-  document.getElementById('lmb').addEventListener('click', e=>{ e.preventDefault(); const f=()=>{ if (!isModern()) applyTheme('MODERN', true); set(on?'DARK':'LIGHT'); }; f(); try{ status(on?'Light mode. The moon switches back.':'Dark mode. The sun switches to light.'); }catch(x){} });
+  document.getElementById('lmb').addEventListener('click', e=>{ e.preventDefault(); flip(); try{ status(on?(off?'Off-white.':'Light mode.')+' The moon switches back.':'Dark mode. The sun switches to light.'); }catch(x){} });
   try{ osq=matchMedia('(prefers-color-scheme: light)'); osq.addEventListener('change', ()=>{ if (pref()==='AUTO') sync(); }); }catch(e){}
-  return {sync, set, pref, on:()=>on, flip:()=>{ if (!isModern()) applyTheme('MODERN', true); set(on?'DARK':'LIGHT'); }, color, SUN, MOON};
+  return {sync, set, pref, on:()=>on, off:()=>off, flip, color, SUN, MOON};
 })();
-const MODERN_LIGHT={fg:'#3b4552',hi:'#c06a26',dim:'#8a8577',glow:'0px'};
+const MODERN_LIGHT={fg:'#3b4552',hi:'#c06a26',dim:'#8a8577',glow:'0px'}, MODERN_OFFWHITE={fg:'#4a453c',hi:'#a0531a',dim:'#706858',glow:'0px'};
 function applyColor(n){
-  const c=isModern() ? (document.documentElement.classList.contains('light') ? MODERN_LIGHT : MODERN) : COLORS[n]||COLORS.GREY, st=document.documentElement.style;
+  const k=document.documentElement.classList, c=isModern() ? (k.contains('offwhite') ? MODERN_OFFWHITE : k.contains('light') ? MODERN_LIGHT : MODERN) : COLORS[n]||COLORS.GREY, st=document.documentElement.style;
   st.setProperty('--fg',c.fg); st.setProperty('--hi',c.hi); st.setProperty('--dim',c.dim); st.setProperty('--glow',c.glow);
   try{ localStorage.setItem('fournal:color', COLORS[n]?n:'GREY'); }catch(e){}
 }
@@ -3685,6 +3705,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [89,'an off-white theme', ['Settings > Themes has Off-white: a cream page, soft brown ink and quieter colours, easy on','the eyes for long reading and writing. Also View > Theme, or THEME OFFWHITE. The look you','pick now also stays picked after you log in again.'], '2026-12-24'],
  [88,'a folder keeps its board', ['A folder\'s board stays in its folder, also with Fournal open in another tab or on another','device. Deleting a folder now deletes its board and to-dos with it, and UNDELETE brings','them back for 30 days. Right-click a board under Boards to move it into a folder.'], '2026-12-23'],
  [87,'new page and new folder at the top of Scratch', ['On home, two small buttons beside the word Scratch make a new scratch page or a new folder,','so there is no need to go down to the end of the list. Type the name right there; left empty,','it gets one.'], '2026-12-23'],
  [86,'folders with their own board and to-dos', ['Right-click a scratch folder on home to add a board or to-dos that belong only to it: they sit','in that folder, not in Boards or T0D0. Anything new in the tree (a page, a folder, a board) is','named right there; leave the name empty and it gets one. Open shows a folder on one screen.'], '2026-12-23'],
@@ -10021,6 +10042,7 @@ const HELP=['FOURNAL HELP','',
  '                   the calm code-editor look)',
  '  THEME LIGHT      Soft paper and dark ink (THEME DARK for charcoal, THEME AUTO',
  '                   to follow your computer, as it does until you pick)',
+ '  THEME OFFWHITE   Cream page and soft brown ink, easy on the eyes',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
@@ -10496,8 +10518,8 @@ const homeStacks=L=>{ const n=L.length<3 ? L.length : L.length===4 ? 2 : 3, S=Ar
 const CFG_ITEMS=[
  {k:'THEME', d:'Look', vals:'MODERN (a calm code-editor look) or DOS (the text screen)',
   now:themeNow, ok:v=>THEMES.includes(v)?v:v==='CLASSIC'||v==='RETRO'?'DOS':v==='EDITOR'||v==='SLEEK'?'MODERN':null, set:v=>applyTheme(v, true)},
- {k:'MODE', d:'Light or dark, in THEME MODERN', vals:'AUTO (as your computer is set), LIGHT or DARK',
-  now:()=>Light.pref(), ok:v=>v==='AUTO'||v==='LIGHT'||v==='DARK'?v:v==='DAY'?'LIGHT':v==='NIGHT'?'DARK':v==='OS'||v==='SYSTEM'?'AUTO':null, set:v=>Light.set(v)},
+ {k:'MODE', d:'Light or dark, in THEME MODERN', vals:'AUTO (as your computer is set), LIGHT, OFFWHITE or DARK',
+  now:()=>Light.pref(), ok:v=>v==='AUTO'||v==='LIGHT'||v==='OFFWHITE'||v==='DARK'?v:/^(OFF[- ]WHITE|CREAM|SEPIA)$/.test(v)?'OFFWHITE':v==='DAY'?'LIGHT':v==='NIGHT'?'DARK':v==='OS'||v==='SYSTEM'?'AUTO':null, set:v=>Light.set(v)},
  {k:'COLOR', d:'Screen colour in THEME DOS', vals:'GREY GREEN BRIGHTGREEN AMBER WHITE CRT',
   now:()=>{ const c=localStorage.getItem('fournal:color'); return COLORS[c]?c:'GREY'; },
   ok:v=>COLORS[v]?v:CODES[v]||null, set:v=>{ applyColor(v); saveColor(v); }},
@@ -10726,8 +10748,8 @@ const Settings=(()=>{
     +'<rect width="120" height="9" fill="'+bar+'"/><rect x="9" y="19" width="16" height="3" rx="1.5" fill="'+ac+'"/><rect x="9" y="28" width="19" height="3" rx="1.5" fill="'+ink+'"/><rect x="9" y="37" width="14" height="3" rx="1.5" fill="'+ink+'"/>'
     +[[19,52],[28,40],[37,58],[46,34],[55,48]].map(([y,w])=>'<rect x="42" y="'+y+'" width="'+w+'" height="3" rx="1.5" fill="'+(half ? half[1] : ink)+'"/>').join('')+'</svg>';
   function themes(){
-    const g=hEl('div','sth'), sel=!isModern() ? 'DOS' : Light.pref(), box=hEl('div','sit col');
-    [['LIGHT','Light',art('#f5f2ea','#ebe6da','#a9a59a','#2f6496')],['DARK','Dark',art('#2b2b2b','#3c3f41','#7d8790','#6897bb')],
+    const g=hEl('div','sth st5'), sel=!isModern() ? 'DOS' : Light.pref(), box=hEl('div','sit col');
+    [['LIGHT','Light',art('#f5f2ea','#ebe6da','#a9a59a','#2f6496')],['OFFWHITE','Off-white',art('#ece6d8','#e0d8c6','#a39b89','#a0531a')],['DARK','Dark',art('#2b2b2b','#3c3f41','#7d8790','#6897bb')],
      ['AUTO','Same as computer',art('#f5f2ea','#8c8f91','#a9a59a','#2f6496',['#2b2b2b','#8f9499'])],['DOS','DOS',art('#000000','#aaaaaa','#aaaaaa','#ffffff')]].forEach(([v,l,s])=>{
       const b=btn(sel===v?'on':'', '', async()=>{ if (v==='DOS') return put('THEME','DOS'); Light.set(v); await put('THEME','MODERN'); }, 'T'+v);
       b.innerHTML=s; b.append(hEl('span',null,l)); b.setAttribute('aria-pressed', sel===v); g.append(b); });
@@ -11433,10 +11455,12 @@ async function runCmd(v){
   }
   if (c==='THEME'){
     const v=a.toUpperCase(), it=CFG_ITEMS.find(x=>x.k==='THEME'), t=v ? it.ok(v) : null;
-    if (v==='LIGHT'||v==='DARK'||v==='AUTO') { if (!isModern()) it.set('MODERN'); Light.set(v); return closeCmd(); }
-    if (!t) return show(['Theme now: '+themeNow()+(isModern() ? ', '+(Light.on()?'light':'dark')+(Light.pref()==='AUTO'?' (as your computer is set)':'') : ''),'',
+    const m=v ? CFG_ITEMS.find(x=>x.k==='MODE').ok(v) : null;
+    if (m) { if (!isModern()) it.set('MODERN'); Light.set(m); return closeCmd(); }
+    if (!t) return show(['Theme now: '+themeNow()+(isModern() ? ', '+(Light.off()?'off-white':Light.on()?'light':'dark')+(Light.pref()==='AUTO'?' (as your computer is set)':'') : ''),'',
       'Usage: THEME MODERN   a calm code-editor look: smooth type, soft colours',
       '       THEME LIGHT    MODERN on soft paper',
+      '       THEME OFFWHITE MODERN on cream, easy on the eyes',
       '       THEME DARK     MODERN in charcoal',
       '       THEME AUTO     light or dark, as your computer is set (until you pick)',
       '       THEME DOS      the text screen (COLOR picks its colour)']);
@@ -11587,7 +11611,8 @@ const Menu=(()=>{
         {t:'Smaller', act:size(-1)},
         {t:'Automatic', on:()=>!localStorage.getItem('fournal:size'), act:size('auto')}]},
       {t:'Theme', sub:[
-        {t:'Modern, light', on:()=>isModern()&&Light.on(), act:cmd('THEME LIGHT')},
+        {t:'Modern, light', on:()=>isModern()&&Light.on()&&!Light.off(), act:cmd('THEME LIGHT')},
+        {t:'Modern, off-white', on:()=>isModern()&&Light.off(), act:cmd('THEME OFFWHITE')},
         {t:'Modern, dark', on:()=>isModern()&&!Light.on(), act:cmd('THEME DARK')},
         {t:'As my computer is set', on:()=>isModern()&&Light.pref()==='AUTO', act:cmd('THEME AUTO')},
         {t:'DOS (no menu bar)', on:()=>!isModern(), act:cmd('THEME DOS')}]}]},
