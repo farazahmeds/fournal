@@ -1654,17 +1654,20 @@ html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;ba
 #cpg .ctd{padding:.2em 1.1ch;border-radius:99px;border:1px solid #4b4f52;color:#a9adb0}
 #cpg .cadd{display:inline-flex;align-items:center;gap:.6ch;padding:.28em 1.1ch;border-radius:6px;background:#365880;color:#fff}
 @media (hover:hover){#cpg .cbk:hover,#cpg .cnb:hover,#cpg .ctd:hover{background:#3e4245;color:#e2e2e2} #cpg .cadd:hover{background:#41699a}}
-#cpg .cbody{flex:1;min-height:0;display:flex;gap:max(14px,2vw);padding:.9em max(14px,2.5vw) 1em}
-#cpg .cmain{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-#cpg .cwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:none;margin-bottom:4px}
+#cpg .cbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;display:flex;gap:max(14px,2vw);padding:.9em max(14px,2.5vw) 1em}
+#cpg .cmain{flex:1;min-width:0;display:flex;flex-direction:column;min-height:13em}
+/* the weeks share the height; when they cannot get smaller (big text, low window) they scroll here, above the legend */
+#cpg .cscr{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#cpg .cwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:none;padding-bottom:4px;position:sticky;top:0;z-index:1;background:var(--bg)}
 #cpg .cwk span{color:#7b7f82;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;padding:0 .8ch}
-#cpg .cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(5.4em,1fr);gap:4px}
+#cpg .cgrid{flex:1 0 calc(var(--wks,6)*(4.4em + 4px) - 4px);min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(4.4em,1fr);gap:4px}
 #cpg .cday{position:relative;display:flex;flex-direction:column;gap:.2em;min-width:0;min-height:0;overflow:hidden;padding:.35em .7ch .3em;border-radius:7px;background:rgba(255,255,255,.025);border:1px solid #393c3f;cursor:pointer;box-sizing:border-box;font-size:.86em}
 #cpg .cday.out{opacity:.45}
 #cpg .cday.we{background:rgba(255,255,255,.012)}
 #cpg .cday.now{border-color:#6897bb;box-shadow:inset 0 0 0 1px #6897bb}
 #cpg .cday.past .cn{color:#7b7f82}
-#cpg .cday:focus-visible{outline:1px dotted #a9adb0;outline-offset:1px}
+#cpg .cday{scroll-margin-top:2em}
+#cpg .cday:focus-visible{outline:1px dotted #a9adb0;outline-offset:-4px}
 @media (hover:hover){#cpg .cday:hover{background:#34373a;border-color:#4f5356} #cpg .cday:hover .cplus{opacity:1}}
 #cpg .ctop{display:flex;align-items:center;gap:.6ch;flex:none}
 #cpg .cn{font-weight:600;color:#d6d8da;font-variant-numeric:tabular-nums}
@@ -1679,7 +1682,8 @@ html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;ba
 #cpg .cit em{font-style:normal;color:#8c8f91;flex:none;font-variant-numeric:tabular-nums}
 #cpg .cit.ov span{color:var(--cpo)}
 @media (hover:hover){#cpg .cit:hover{background:rgba(255,255,255,.08)}}
-#cpg .cmore{color:#8c8f91;font-size:.92em;padding:0 .4ch}
+#cpg .cit[hidden],#cpg .cmore[hidden]{display:none}
+#cpg .cmore{color:#8c8f91;white-space:nowrap;font-size:.92em;padding:0 .4ch}
 #cpg .cside{width:min(36ch,32vw);flex:none;display:flex;flex-direction:column;min-height:0;border:1px solid #393c3f;border-radius:8px;background:rgba(255,255,255,.02)}
 #cpg .csh{display:flex;align-items:center;gap:1ch;padding:.7em 1.4ch .55em;border-bottom:1px solid #393c3f;flex:none}
 #cpg .csh b{flex:1;color:#e2e2e2;font-weight:600}
@@ -1704,7 +1708,9 @@ html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;ba
 #cpg .cleg i.j{width:1.1em;height:3px;border-radius:2px;background:var(--cpj)}
 @media (max-width:760px){
   #cpg .cbody{flex-direction:column;overflow:auto;padding-top:.6em}
-  #cpg .cmain{flex:none}
+  #cpg .cmain{flex:none;min-height:0}
+  #cpg .cscr{flex:none;overflow:visible}
+  #cpg .cwk{position:static}
   #cpg .cgrid{grid-auto-rows:3.6em;flex:none}
   #cpg .cday{font-size:.8em;padding:.25em .5ch}
   #cpg .cit span,#cpg .cit em,#cpg .cmore{display:none}
@@ -2620,7 +2626,7 @@ try{ applyTheme(themeNow()); }catch(e){ applyColor('GREY'); }
 /* the editor font arrives a moment later: measure the columns again once it has */
 try{ document.fonts && document.fonts.ready.then(()=>{ if (isModern() && typeof picKey!=='undefined') { picKey=''; try{ picFit(); repaint(); }catch(e){} } }); }catch(e){}
 const SIZES=[12,14,16,20,24,28,32,40,48];
-function applySize(n){ const st=document.documentElement.style; if (n) st.setProperty('--fs', n+'px'); else st.removeProperty('--fs'); try{ n ? localStorage.setItem('fournal:size', n) : localStorage.removeItem('fournal:size'); }catch(e){} }
+function applySize(n){ const st=document.documentElement.style; if (n) st.setProperty('--fs', n+'px'); else st.removeProperty('--fs'); try{ n ? localStorage.setItem('fournal:size', n) : localStorage.removeItem('fournal:size'); }catch(e){} dispatchEvent(new Event('resize')); /* the open screen measures its place again */ }
 const curSize=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))||16;
 try{ const z=+localStorage.getItem('fournal:size'); if (z) applySize(z); }catch(e){}
 try{ const w=+localStorage.getItem('fournal:width'); if (w) applyWidth(w); }catch(e){}
@@ -16441,10 +16447,10 @@ const CalPage=(()=>{
       const lab=nm(k)+(n ? ': '+n+' due'+(ov?', overdue':'') : '')+(J.has(k)?', you wrote on this day':'')+'. Enter adds a to-do.';
       h+='<div class="cday'+(dd.getMonth()!==mo?' out':'')+(wd>4?' we':'')+(k===t?' now':'')+(k<t?' past':'')+(ov?' ov':'')+'" data-d="'+k+'" role="gridcell" tabindex="'+(k===fk?'0':'-1')+'" aria-label="'+E(lab)+'">'
         +'<span class="ctop"><span class="cn">'+dd.getDate()+'</span>'+(J.has(k)?'<i class="cj" title="You wrote on this day"></i>':'')+'<span class="cplus" aria-hidden="true">'+SV.plus+'</span></span>'
-        +'<span class="citw">'+its.slice(0, 3).join('')+'</span>'+(its.length>3?'<span class="cmore">+'+(its.length-3)+' more</span>':'')+'</div>';
+        +'<span class="citw">'+its.slice(0, 3).join('')+'</span>'+(its.length>1?'<span class="cmore" data-n="'+its.length+'"'+(its.length>3?'':' hidden')+'>+'+(its.length-3)+' more</span>':'')+'</div>';
     }
-    return '<div class="cmain"><div class="cwk">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<span>'+w+'</span>').join('')+'</div>'
-      +'<div class="cgrid" role="grid">'+h+'</div>'
+    return '<div class="cmain"><div class="cscr"><div class="cwk">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<span>'+w+'</span>').join('')+'</div>'
+      +'<div class="cgrid" role="grid" style="--wks:'+weeks+'">'+h+'</div></div>'
       +'<div class="cleg"><span><i></i>T0D0</span><span><i class="b"></i>Boards</span><span><i class="j"></i>you wrote</span><span class="chint">Click a day to add a to-do · right-click for more</span></div></div>';
   }
   function side(){
@@ -16466,11 +16472,23 @@ const CalPage=(()=>{
     if (!h) h='<div class="cnone">Nothing coming up.<br>Click a day in the calendar to add a to-do on it.</div>';
     return '<aside class="cside" aria-label="Upcoming"><div class="csh"><b>Upcoming</b><span class="dim">'+(rows.length+over.length ? rows.length+over.length+' open' : '')+'</span></div><div class="clist">'+h+'</div></aside>';
   }
+  /* a day shows up to three things; where the row is too low for them, fewer and "+2 more" */
+  function fit(){
+    for (const m of el.querySelectorAll('.cmore')) {
+      const d=m.parentNode, its=[...d.querySelectorAll('.cit')], n=+m.dataset.n;
+      for (let c=its.length; ; c--) {
+        its.forEach((x,i)=>x.hidden=i>=c); m.hidden=c>=n; m.textContent='+'+(n-c)+' more';
+        if (c<=1 || narrow.matches || d.scrollHeight<=d.clientHeight) break;
+      }
+    }
+  }
+  const narrow=matchMedia('(max-width:760px)');
+  const focusDay=b=>{ b.focus({preventScroll:true}); if (!narrow.matches) b.scrollIntoView({block:'nearest'}); };
   function draw(){
     if (!on) return;
-    const a=document.activeElement, fk=a && el.contains(a) && a.dataset && a.dataset.d, st=(el.querySelector('.clist')||{}).scrollTop||0;
+    const a=document.activeElement, fk=a && el.contains(a) && a.dataset && a.dataset.d, top=q=>(el.querySelector(q)||{}).scrollTop||0, st=top('.clist'), gt=top('.cscr');
     el.innerHTML=head()+'<div class="cbody">'+grid()+side()+'</div>';
-    const l=el.querySelector('.clist'); if (l) l.scrollTop=st;
+    el.querySelector('.clist').scrollTop=st; el.querySelector('.cscr').scrollTop=gt; fit();
     if (fk) { const b=el.querySelector('.cday[data-d="'+fk+'"]'); if (b) b.focus({preventScroll:true}); }
   }
   async function show(){
@@ -16486,7 +16504,7 @@ const CalPage=(()=>{
     try { Inbox.paint(); } catch(e){}
     status('CALENDAR');
     if (!(await gather()) || !on) return;
-    draw(); const b=el.querySelector('.cday.now')||el.querySelector('.cday[tabindex="0"]'); (b||el).focus({preventScroll:true});
+    draw(); const b=el.querySelector('.cday.now')||el.querySelector('.cday[tabindex="0"]'); if (b) focusDay(b); else el.focus({preventScroll:true});
   }
   function hide(){
     if (!on) return; gen++; try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on && !Todo.on) Due.close(); } catch(e){}
@@ -16522,7 +16540,7 @@ const CalPage=(()=>{
     if (a && a.dataset && a.dataset.d && a.classList.contains('cday')) {
       if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.stopPropagation(); return add(a.dataset.d); }
       const n={ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[e.key];
-      if (n) { e.preventDefault(); const k=addDays(a.dataset.d, n), [y,mo]=k.split('-').map(Number); focusK=k; if (M[0]!==y || M[1]!==mo-1) { M=[y, mo-1]; draw(); } const b=el.querySelector('.cday[data-d="'+k+'"]'); if (b) { el.querySelectorAll('.cday[tabindex="0"]').forEach(x=>x.tabIndex=-1); b.tabIndex=0; b.focus({preventScroll:true}); } }
+      if (n) { e.preventDefault(); const k=addDays(a.dataset.d, n), [y,mo]=k.split('-').map(Number); focusK=k; if (M[0]!==y || M[1]!==mo-1) { M=[y, mo-1]; draw(); } const b=el.querySelector('.cday[data-d="'+k+'"]'); if (b) { el.querySelectorAll('.cday[tabindex="0"]').forEach(x=>x.tabIndex=-1); b.tabIndex=0; focusDay(b); } }
     }
   });
   addEventListener('keydown', e=>{
@@ -16531,7 +16549,7 @@ const CalPage=(()=>{
     const dp=$('dcp'); if (dp && !dp.hidden) return; try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
     e.preventDefault(); e.stopImmediatePropagation(); Home.show();
   }, true);
-  addEventListener('resize', ()=>{ if (on) place(); });
+  addEventListener('resize', ()=>{ if (on) { place(); fit(); } });
   return {show, hide, refresh, get on(){ return on; }};
 })();
 /* ---------- SEARCH: one search for all of Fournal ----------
