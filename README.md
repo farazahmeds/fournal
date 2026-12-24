@@ -53,9 +53,11 @@ Full policy: [www.fournal.net/privacy](https://www.fournal.net/privacy) · Terms
 
 On Home, choose **Customize Home** beside the date to show or hide Journal,
 Scratch, T0D0, Boards and Time capsule. Hover over a heading and choose **×**
-to hide that section without deleting its contents. Drag a heading onto
-another section to swap them, or click or tap the heading and pick a swap
-from its menu. **Restore default layout** brings back Journal and Scratch.
+to hide that section without deleting its contents. Drag a section by
+its heading and drop it on another section to put it below that one, at the
+side of a column to give it a column of its own, or on a heading in another
+column to swap the two. A line shows where it will land. Clicking or tapping
+the heading opens a menu with the same moves. **Restore default layout** brings back Journal and Scratch.
 
 - First visit: type `NEW` (account, synced) or `OFFLINE` (this device only, with an email and password that never leave it), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
 - **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
