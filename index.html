@@ -811,10 +811,11 @@ html.homeon #mbar{flex-shrink:0}
    right (.hmain). Sizes go by container, so a bigger text size folds the same way a smaller
    window does. The list stays put while the trees scroll. */
 #home .hwrap{container-type:inline-size;container-name:home}
-#home .hgrid{flex:1;display:grid;grid-template-columns:minmax(0,15.5em) minmax(0,1fr)}
+/* the list is as wide as its longest fixed row, in any font; the names of stacks and boards don't count (.hk), so opening them never moves it */
+#home .hgrid{flex:1;display:grid;grid-template-columns:fit-content(15.5em) minmax(0,1fr)}
 /* the list has a colour of its own instead of a line beside it: --side, one for each theme (light and off-white: Light module) */
 #home .hside{--bg:var(--side);background:var(--side);min-width:0}
-#home .hnav{font-size:.85em;position:sticky;top:0;box-sizing:border-box;max-height:var(--hh,100vh);overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;padding:clamp(.8em,3vh,2.4em) 1.1em 1.2em calc(max(14px,2.5vw) - .7ch)}
+#home .hnav{font-size:.85em;position:sticky;top:0;box-sizing:border-box;max-height:var(--hh,100vh);overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;padding:clamp(.8em,3vh,2.4em) .7em 1.2em calc(max(14px,2.5vw) - .7ch)}
 #home .hmain{min-width:0;box-sizing:border-box;padding:clamp(.8em,3vh,2.4em) max(14px,2.5vw) 1.2em clamp(18px,3cqw,56px);display:flex;flex-direction:column}
 #home .hsn{padding-top:.42em;padding-bottom:.42em;gap:1.1ch;color:#d4d6d8}
 #home .hsn .pg{color:var(--num,var(--hi));font-size:1.12em;display:inline-flex}
@@ -828,7 +829,7 @@ html.homeon #mbar{flex-shrink:0}
 #home .hsl{display:flex;align-items:center;box-sizing:border-box;padding-left:.7ch;padding-right:.7ch;white-space:nowrap;cursor:default} #home .hsl .nm{flex:1;min-width:0}
 #home .hsx{flex:none;padding:.42em .5em;border-radius:6px;color:#7b7f82;font-size:.86em;line-height:1} #home .hsx svg{display:block;transition:transform .15s}
 #home .hf.open>.hsr .hsx svg{transform:rotate(90deg)}
-#home .hside .hk{font-size:.94em;margin-left:1.45em}
+#home .hside .hk{font-size:.94em;margin-left:1.45em;contain:inline-size} #home .hsn .nm{padding-right:.4em}
 /* the parts picked in Settings > Home page: .hstk is a column of them, so a long tree never pushes its neighbours down */
 #home .hcols{display:grid;grid-template-columns:repeat(2,minmax(0,48em));gap:2.6em clamp(18px,4cqw,64px);align-items:start}
 #home .hcols.hc1{grid-template-columns:minmax(0,60em)}
@@ -861,7 +862,7 @@ html.homeon #mbar{flex-shrink:0}
 #home .hsx:focus-visible{outline:1px solid var(--mhi,var(--fg));outline-offset:-1px}
 /* the trees grow with their pages; the home screen scrolls as a whole, so nothing hides inside a small box */
 @container home (max-width:56em){ /* a small window: scratch goes under the journal */
-  #home .hgrid{grid-template-columns:minmax(0,13.5em) minmax(0,1fr)}
+  #home .hgrid{grid-template-columns:fit-content(13.5em) minmax(0,1fr)}
   #home .hcols{grid-template-columns:minmax(0,1fr)}
   #home .hstk{display:contents}
 }
@@ -14441,7 +14442,7 @@ const Boards=(()=>{
     const bs=mainL().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
     const row='<div class="hsn hsl"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span></div>';
     return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="BRD" aria-expanded="'+isOpen+'" aria-label="Show your boards">'+chev+'</button></div><div class="hk">'
-      +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'"'+(b.n>1?' title="Shared by '+b.n+' people"':'')+'><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
+      +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'" title="'+E(b.name||'Board')+(b.n>1?', shared by '+b.n+' people':'')+'"><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
       +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button></div></div>';
   }
   /* Boards in the middle of home: each board with its cards that have a due date (D, from dueAll) */
