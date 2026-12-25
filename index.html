@@ -811,10 +811,14 @@ html.homeon #mbar{flex-shrink:0}
    right (.hmain). Sizes go by container, so a bigger text size folds the same way a smaller
    window does. The list stays put while the trees scroll. */
 #home .hwrap{container-type:inline-size;container-name:home}
-/* the list is as wide as its longest fixed row and a little room, in any font; the names of stacks and boards don't count (.hk), so opening them never moves it */
-#home .hgrid{flex:1;display:grid;grid-template-columns:fit-content(15.5em) minmax(0,1fr)}
+/* the list is as wide as its longest fixed row and a little room, in any font; the names of stacks and boards don't count (.hk), so opening them never moves it.
+   Dragged by its edge (.hgrip) it keeps that width instead: --hsw, in em, so it follows the text size */
+#home .hgrid{flex:1;display:grid;grid-template-columns:var(--hsw,fit-content(15.5em)) minmax(0,1fr)}
 /* the list has a colour of its own instead of a line beside it: --side, one for each theme (light and off-white: Light module) */
-#home .hside{--bg:var(--side);background:var(--side);min-width:0}
+#home .hside{--bg:var(--side);background:var(--side);min-width:0;position:relative;z-index:1}
+#home .hgrip{position:absolute;top:0;bottom:0;right:-5px;width:10px;cursor:col-resize;touch-action:none;outline:none}
+#home .hgrip:hover,#home .hgrip:focus-visible,html.xsize #home .hgrip{background:linear-gradient(to right,transparent 4px,#8c8f91 4px 6px,transparent 6px)}
+@media (pointer:coarse){#home .hgrip{right:-11px;width:22px} #home .hgrip:hover,html.xsize #home .hgrip{background:linear-gradient(to right,transparent 10px,#8c8f91 10px 12px,transparent 12px)}}
 #home .hnav{font-size:.85em;position:sticky;top:0;box-sizing:border-box;max-height:var(--hh,100vh);overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;padding:clamp(.8em,3vh,2.4em) .7em 1.2em calc(max(14px,2.5vw) - .7ch)}
 #home .hmain{min-width:0;box-sizing:border-box;padding:clamp(.8em,3vh,2.4em) max(14px,2.5vw) 1.2em clamp(18px,3cqw,56px);display:flex;flex-direction:column}
 #home .hsn{padding-top:.42em;padding-bottom:.42em;gap:1.1ch;color:#d4d6d8}
@@ -825,11 +829,13 @@ html.homeon #mbar{flex-shrink:0}
 #home .hsn .tdh{color:#d0b060;font-size:.8em;margin-left:auto;flex:none}
 #home .hsr{display:flex;align-items:center;gap:.2em}
 #home .hsr .hsn{flex:1;min-width:0;width:auto}
+/* T0D0's highlight runs under its arrow too, as wide as every other row's */
+@media (hover:hover){#home .hsr:has(>.hr:hover){background:color-mix(in srgb,var(--mhi) 16%,transparent);border-radius:6px} #home .hsr>.hr:hover{background:none} html:not(.modern) #home .hsr{border-radius:0}}
 /* Boards is only a name over your boards: nothing to click, so no hover and no hand */
 #home .hsl{display:flex;align-items:center;box-sizing:border-box;padding-left:.7ch;padding-right:.7ch;white-space:nowrap;cursor:default} #home .hsl .nm{flex:1;min-width:0}
 #home .hsx{flex:none;padding:.42em .5em;border-radius:6px;color:#7b7f82;font-size:.86em;line-height:1} #home .hsx svg{display:block;transition:transform .15s}
 #home .hf.open>.hsr .hsx svg{transform:rotate(90deg)}
-#home .hside .hk{font-size:.94em;margin-left:1.45em;contain:inline-size} #home .hsn .nm{padding-right:2.4em}
+#home .hside .hk{font-size:.94em;margin-left:1.45em;contain:inline-size} #home .hsn .nm{padding-right:2.4em} #home.hsized .hsn .nm{padding-right:0}
 /* the parts picked in Settings > Home page: .hstk is a column of them, so a long tree never pushes its neighbours down */
 #home .hcols{display:grid;grid-template-columns:repeat(2,minmax(0,48em));gap:2.6em clamp(18px,4cqw,64px);align-items:start}
 #home .hcols.hc1{grid-template-columns:minmax(0,60em)}
@@ -862,7 +868,7 @@ html.homeon #mbar{flex-shrink:0}
 #home .hsx:focus-visible{outline:1px solid var(--mhi,var(--fg));outline-offset:-1px}
 /* the trees grow with their pages; the home screen scrolls as a whole, so nothing hides inside a small box */
 @container home (max-width:56em){ /* a small window: scratch goes under the journal */
-  #home .hgrid{grid-template-columns:fit-content(13.5em) minmax(0,1fr)}
+  #home .hgrid{grid-template-columns:var(--hsw,fit-content(13.5em)) minmax(0,1fr)}
   #home .hcols{grid-template-columns:minmax(0,1fr)}
   #home .hstk{display:contents}
 }
@@ -878,7 +884,7 @@ html.homeon #mbar{flex-shrink:0}
 #home .hpn input{font:inherit;flex:1;min-width:0;color:#e2e2e2;background:none;border:0;border-bottom:1px solid transparent;padding:.05em 0;outline:none} #home .hpn input:focus{border-bottom-color:var(--mhi,var(--fg))}
 #home .hpn input::placeholder{color:#7b7f82;opacity:1}
 @container home (max-width:38em){ /* a phone: the list lies across the top, two by two */
-  #home .hgrid{display:block}
+  #home .hgrid{display:block} #home .hgrip{display:none}
   #home .hnav{font-size:.92em;position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:0 .8em;padding:.7em calc(max(14px,2.5vw) - .7ch) .8em}
   #home .hsn{padding-top:.6em;padding-bottom:.6em} #home .hsn .nm{padding-right:0}
   #home .hgrp{grid-column:1/-1;margin-top:.9em;margin-bottom:.1em}
@@ -3724,6 +3730,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [94,'drag the list on home to any width', ['Drag the edge between the list and your pages, left or right. A double click on it brings the','usual width back. It is remembered on this device and follows your text size.'], '2026-12-25'],
  [93,'the top bar as it was', ['The bar at the top is back in the colour of the page. The list on the left of home and T0D0','keeps its own colour.'], '2026-12-25'],
  [92,'a colour for the list on home', ['The list on the left of home now has a colour of its own instead of a line beside it, one that','goes with each theme: grey in Dark, pale blue-grey in Light, sand in Off-white, and a tint of','the screen colour in DOS.'], '2026-12-25'],
  [91,'no more "Other version" pages from your journal', ['Writing while Fournal was saving could leave half-typed copies of the day in Scratch. That is','fixed. When a day really did change on two devices, the newer stays and the other is in that','day\'s History, labelled "other version".'], '2026-12-24'],
@@ -12358,8 +12365,22 @@ const Home=(()=>{
   function side(){
     return '<nav class="hside" aria-label="Home"><div class="hnav">'+navRow('J', I.J, 'Daily')+navRow('X', I.N, 'New Scratch')+navRow('W', I.W, 'Collaborate', ' hcob')
       +'<div class="hgrp">Productivity</div>'+todos()+boards()+navRow('K', I.K, 'Calendar')+capsule()+navRow('S', I.G, 'Settings', ' hset')
-      +navRow('PKG', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg>', 'Package Manager', ' pkgLaunch')+'</div></nav>';
+      +navRow('PKG', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 2 7v10l10 5 10-5V7L12 2ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5"/></svg>', 'Package Manager', ' pkgLaunch')+'</div><div class="hgrip" role="separator" aria-orientation="vertical" aria-label="Width of the list" tabindex="0" title="Drag to change the width. Double-click for the usual width."></div></nav>';
   }
+  /* its width: drag the edge, or the arrow keys on it; a double click (or Enter) puts it back. Kept per journal on this device (ls hsw, in em) */
+  const HSW_MIN=9;
+  function sized(w){ const ok=w>0; el.classList.toggle('hsized', ok); if (ok) el.style.setProperty('--hsw', 'clamp('+HSW_MIN+'em,'+w+'em,50cqw)'); else el.style.removeProperty('--hsw'); }
+  const sideNow=()=>{ const s=el.querySelector('.hside'); return {w:s.getBoundingClientRect().width, em:parseFloat(getComputedStyle(s).fontSize), max:s.parentNode.clientWidth/2}; };
+  function sizeTo(px, n){ const w=Math.round(Math.max(HSW_MIN, Math.min(n.max, px)/n.em)*100)/100; sized(w); return w; }
+  const sizeKeep=w=>{ ls.set('hsw', w); sized(w); };
+  el.addEventListener('pointerdown', e=>{
+    if (!e.target.closest('.hgrip')) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.button!==0) return;
+    const n=sideNow(), x0=e.clientX, id=e.pointerId; let w=0; root.classList.add('xsize'); /* listens on the window: home may redraw under the pointer */
+    const mv=ev=>{ if (ev.pointerId===id && (w || Math.abs(ev.clientX-x0)>2)) w=sizeTo(n.w+ev.clientX-x0, n); };
+    const up=ev=>{ if (ev.pointerId!==id) return; removeEventListener('pointermove', mv, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true); root.classList.remove('xsize'); if (w) sizeKeep(w); };
+    addEventListener('pointermove', mv, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+  }, true);
+  el.addEventListener('dblclick', e=>{ if (e.target.closest('.hgrip')) sizeKeep(0); });
   const head=()=>'<div class="hhead"><span><b>'+E(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</b></span>'+(asking ? '<span class="hask"><label for="callme">What should we call you?</label><input id="callme" maxlength="40" autocomplete="nickname" spellcheck="false" value="'+E(typed)+'"><button class="ok" data-cm="1">OK</button><button data-cm="0">Not now</button></span>' : '')+'<button class="hcustom" aria-haspopup="menu">Customize Home</button></div>';
   /* ---- the greeting at the top right: a different one each visit, some by the time of day ---- */
   const HELLO={
@@ -12588,6 +12609,7 @@ const Home=(()=>{
     if (naming) return;
     finishMove(false);
     const o=$('htn'), was=o && [o.value, document.activeElement===o];
+    if (!root.classList.contains('xsize')) sized(+ls.get('hsw'));
     el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+''+cols()+'</div></div></div>';
     const n=$('htn'); if (n && was) { n.value=was[0]; if (was[1]) n.focus({preventScroll:true}); }
   }
@@ -12687,6 +12709,9 @@ const Home=(()=>{
     if (!$('bdo').hidden || !$('bpp').hidden) return; /* a board window (new board) is open over home: its fields take the keys */
     const a=document.activeElement;
     if (moving && e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return finishMove(false); }
+    if (a && a.classList && a.classList.contains('hgrip') && /^(ArrowLeft|ArrowRight|Enter)$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { /* the edge of the list */
+      e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Enter') return sizeKeep(0);
+      const n=sideNow(); return sizeKeep(sizeTo(n.w+(e.key==='ArrowLeft'?-1:1)*n.em/2, n)); }
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
     if (a && (a.id==='callme' || a.id==='htn')) return; /* typing a name, or a to-do */
     if (a && a.closest && a.closest('#srp')) return; /* typing in the search */
