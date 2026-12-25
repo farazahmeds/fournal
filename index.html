@@ -3095,8 +3095,9 @@ async function reconnect(quiet){
   if (online) return syncPending().catch(()=>{});
   reconnecting=true;
   try {
-    let user=null;
-    try { const {data}=await sb.auth.getSession(); user=data && data.session && data.session.user; } catch(e){}
+    let user=null, ended=false;
+    try { const {data, error}=await sb.auth.getSession(); user=data && data.session && data.session.user; ended=!user && !(error && (isNet(error) || error.name==='AuthRetryableFetchError' || error.status>=500)); } catch(e){}
+    if (ended && !offPw) return loginEnded();
     if (!user && offPw) {
       const r=await sb.auth.signInWithPassword({email, password:offPw});
       if (r.error) { if (!isNet(r.error)) offPw=null; return; }
@@ -3112,6 +3113,14 @@ async function reconnect(quiet){
     Share.online().catch(()=>{});
     if (cur && !quiet && !document.documentElement.classList.contains('homeon')) status('BACK ONLINE, SAVED '+hm(Date.now()));
   } catch(e){} finally { reconnecting=false; }
+}
+/* the journal is open here but the server no longer knows this login (it ended or was
+   taken back): say so once, or new pages would quietly stay on this device only */
+let endedSaid=false;
+function loginEnded(){
+  if (endedSaid || !DEK || !unlockedNow() || Pop.on()) return; endedSaid=true;
+  const b=document.createElement('div'); b.textContent='Your login to the server has ended. What you write is saved on this device, but does not sync until you log in again.';
+  Pop.open('Log in again to sync', b, [{t:'Later'}, {t:'Log in', def:true, act:async()=>{ const g=viaGoogle(); await lock('Log in again to sync.'); saverOff(); if (g) googleGo(); else ki.focus(); }}]);
 }
 addEventListener('online', ()=>reconnect());
 setInterval(()=>reconnect(), 60000);
@@ -3161,7 +3170,7 @@ const rememberOn = () => gget('remember')!==false;
 async function rememberNow(){
   if (!DEK || !rememberOn()) return;
   try { remembered = !!(await kv('put', 'unlocked', localMode ? {kind:'local', email:offEmail, uid, key:DEK} : {kind:'cloud', email, uid, key:DEK})); } catch(e){ remembered=false; }
-  armLock();
+  gset('why', remembered ? 'kept' : 'unsaved'); armLock();
 }
 async function forget(){ remembered=false; try { await kv('del', 'unlocked'); } catch(e){} }
 /* at start: open straight onto today if this device was left unlocked */
@@ -3286,6 +3295,9 @@ ready.then(async()=>{
   if (m && mode==='pw') { line(m); line(); wasLocked=true; saverOn(); saverArm(); }
   else if (awayLock && mode==='pw') { line(awayLock); line(); }
   else if (!rememberOn() && mode==='pw') { line('Stay logged in is off on this device, so it asks every time (Settings > Auto-lock).','dim'); line(); }
+  else if (mode==='pw' && !confirmBack && gget('why')) { /* why the password is needed this time */
+    const w=gget('why'); line(w==='kept' ? 'This browser no longer has your saved login, so the password is needed once.' : w==='unsaved' ? 'This browser could not save your login last time.' : w,'dim'); line();
+  }
 });
 function renderKi(){ if (mode==='cmd' && secretQ && secretQ.yn) cv.textContent=' '+ki.value; else if (mode==='cmd' && secretQ) cv.textContent=' '+'*'.repeat(ki.value.length); else if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email'||mode==='nick' ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', ()=>{ /* Y/N on a phone keyboard, which names no key */
@@ -3530,7 +3542,7 @@ async function loggedIn(user, pw){
   line('Unlocking...');
   try { await openKey(user, pw); }
   catch(e){ line(e.message); line(); try { await sb.auth.signOut({scope:'local'}); } catch(_){} return; }
-  uid=user.id; online=true; gset('email', email);
+  uid=user.id; online=true; endedSaid=false; gset('email', email);
   /* the signup name rides along in the account only until the first login (the
      confirmation link may be opened on another device); then it is sealed in
      the settings like the rest, and the plain copy is removed */
@@ -10221,7 +10233,7 @@ async function lock(msg){
   clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
-  uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
+  uid=null; online=false; DEK=null; offPw=null; gset('why', msg); line(msg); line(); ki.focus();
   wasLocked=true;
   if (updateReady) { try { sessionStorage.setItem('fournal:relock', msg); } catch(e){} return location.reload(); }
   saverOn(); saverArm();
