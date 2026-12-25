@@ -389,10 +389,7 @@ html.modern #schr{background:var(--panel);border-color:#555a5e;border-radius:8px
 #schr .ft{display:flex;justify-content:space-between;gap:1ch;margin-top:.45em;color:#888;font-size:.85em;min-height:1.3em} #schr .ft .nm{color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #schr .ft .dim{white-space:nowrap}
 @media (max-width:520px){ #schr .ft .dim{display:none} }
 /* header: a quiet tab line */
-html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em}
-/* the bar at the top is one frame with the list on the left: the same colour, up to the edge of the window */
-#ed>.top{background:var(--side);box-shadow:0 -1em var(--side),0 -2em var(--side),0 -3em var(--side),0 -4em var(--side)}
-html:not(.modern) #ed>.top{opacity:1;margin-left:calc(-1 * max(14px,2.5vw));margin-right:calc(-1 * max(14px,2.5vw));padding:0 max(14px,2.5vw) .3em} html:not(.modern) #ed>.top>*{opacity:.6}
+html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em;border-bottom:1px solid #323232}
 html.modern #day{color:var(--num)}
 html.guestview #hmb,html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #inb,html.guestview #inp,html.guestview #dcb,html.guestview #dcp,html.guestview #srb,html.guestview #srp,html.guestview #hi{display:none!important}
 #escb .gkey{display:none} html.guestview #escb .key{display:none!important} html.guestview #escb .gkey{display:inline} html.modern #escb .gkey{color:var(--dim)} @media (pointer:coarse){html.guestview #escb .gkey{display:none}}
@@ -644,8 +641,8 @@ html.modern #shp .busy{opacity:.55;pointer-events:none}
 /* SCRATCH SIDE STRIP AND TABS (Side module, MODERN only, on scratch pages): a thin strip down
    the left edge with "Scratch" (folder tree) and "Starred" written sideways; either opens a
    panel that pushes the text right (over it on a phone), its width dragged at its right edge.
-   Tabs across the top for the scratch pages you have open. No orange here: the strip,
-   the panel and the tab row are the frame's colour (--side), the tab you are on is the page's. */
+   Tabs across the top for the scratch pages you have open. Quiet greys, no orange here:
+   tabs are lighter, the one you are on is as dark as the page it joins. */
 #xtabs,#xside{display:none}
 #xtabs input.xti2{font:inherit;color:#ececec;background:#313335;border:0;border-radius:3px;padding:0 .4ch;margin:0;outline:none;box-shadow:inset 0 -2px 0 #8c8f91;max-width:24ch;min-width:6ch;box-sizing:content-box}
 #xtabs input.xti2::selection{background:rgba(33,66,131,.85);color:#ddd}
@@ -659,14 +656,14 @@ html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) -
 #xside{position:absolute;left:0;top:var(--xt,3em);bottom:var(--xb,2em);z-index:30;font-family:var(--font);-webkit-tap-highlight-color:transparent}
 #xside button,#xtabs button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer}
 #xside svg,#xtabs svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#xstrip{width:var(--xs,28px);flex:none;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:.35em 0;background:var(--side)}
+#xstrip{width:var(--xs,28px);flex:none;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:.35em 0;background:#2e3032;border-right:1px solid #393c3f}
 #xstrip button{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;gap:.6em;width:calc(var(--xs,28px) - 6px);box-sizing:border-box;padding:.8em 0;border-radius:5px;font-size:.78em;letter-spacing:.03em;color:#9da1a4;user-select:none;-webkit-user-select:none}
 #xstrip button svg{transform:rotate(180deg);width:1.2em;height:1.2em}
-#xstrip button.on{background:color-mix(in srgb,var(--side),var(--fg) 20%);color:#ececec}
+#xstrip button.on{background:#45494c;color:#ececec}
 @media (hover:hover){#xstrip button:not(.on):hover{background:#393c3f;color:#d6d8da}}
 #xstrip button:focus-visible{outline:1px solid #8c8f91;outline-offset:-1px}
 #xstrip .star.on svg{color:#d0b060}
-#xpanel{position:relative;width:var(--xpw,260px);flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:var(--side)}
+#xpanel{position:relative;width:var(--xpw,260px);flex:none;box-sizing:border-box;display:flex;flex-direction:column;min-height:0;background:#303234;border-right:1px solid #393c3f}
 #xpanel[hidden]{display:none}
 #xpin{flex:1;display:flex;flex-direction:column;min-height:0}
 #xside .xph{display:flex;align-items:center;justify-content:space-between;gap:1ch;padding:.3em .5ch .3em 1.1ch;font-size:.8em;color:#a9adb0;border-bottom:1px solid #393c3f;flex:none;white-space:nowrap}
@@ -686,7 +683,7 @@ html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) -
 #xside .xr .dt{flex:none;color:#6f7376;font-size:.82em}
 #xside .xr .mk{flex:none;display:inline-flex;color:#8c8f91}
 #xside .xr .mk.s{color:#d0b060}
-#xside .xr.xc{background:color-mix(in srgb,var(--side),var(--fg) 20%);color:#f0f0f0}
+#xside .xr.xc{background:#45494c;color:#f0f0f0}
 #xside .xr.xc .ic{color:#b9bcbf}
 @media (hover:hover){#xside .xr:not(.xc):hover{background:#393c3f;color:#e2e2e2}}
 #xside .xr:focus-visible{box-shadow:inset 0 0 0 1px #8c8f91}
@@ -708,10 +705,10 @@ html.xsize,html.xsize *{cursor:col-resize!important;user-select:none!important}
 #xgrip{position:absolute;top:0;bottom:0;right:-4px;width:7px;cursor:col-resize;z-index:2;touch-action:none}
 #xgrip:hover,html.xsize #xgrip{background:linear-gradient(to right,transparent 3px,#6d7174 3px 5px,transparent 5px)}
 /* the tabs */
-#xtabs{align-items:flex-end;margin:0 var(--xtr,calc(-1 * max(14px,2.5vw))) .5em var(--xtl,0px);background:var(--side);border-bottom:1px solid transparent;font-size:.8em;font-family:var(--font);flex:none;min-width:0;user-select:none;-webkit-user-select:none}
+#xtabs{align-items:flex-end;margin:0 var(--xtr,calc(-1 * max(14px,2.5vw))) .5em var(--xtl,0px);background:#2e3032;border-bottom:1px solid #393c3f;font-size:.8em;font-family:var(--font);flex:none;min-width:0;user-select:none;-webkit-user-select:none}
 :is(#xtabs,.xps) .xtl{position:relative;display:flex;align-items:flex-end;gap:2px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:.35em .6ch 0}
 :is(#xtabs,.xps) .xtl::-webkit-scrollbar{display:none}
-:is(#xtabs,.xps) .xt{position:relative;display:flex;align-items:center;gap:.4ch;flex:none;min-width:7ch;max-width:26ch;box-sizing:border-box;padding:.36em .45ch .36em 1.2ch;margin-bottom:-1px;border:1px solid transparent;border-bottom:0;border-radius:7px 7px 0 0;background:color-mix(in srgb,var(--side),var(--fg) 11%);color:#a3a7aa;cursor:pointer;white-space:nowrap}
+:is(#xtabs,.xps) .xt{position:relative;display:flex;align-items:center;gap:.4ch;flex:none;min-width:7ch;max-width:26ch;box-sizing:border-box;padding:.36em .45ch .36em 1.2ch;margin-bottom:-1px;border:1px solid transparent;border-bottom:0;border-radius:7px 7px 0 0;background:#3a3d40;color:#a3a7aa;cursor:pointer;white-space:nowrap}
 :is(#xtabs,.xps) .xt .xtn{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 :is(#xtabs,.xps) .xt .xti{display:inline-flex;color:#8c8f91;margin-right:.2ch}
 :is(#xtabs,.xps) .xt .xti.s{color:#d0b060}
@@ -738,7 +735,7 @@ html.xsize,html.xsize *{cursor:col-resize!important;user-select:none!important}
 html.xon.xsplit:not(.homeon):not(.histon) #xpanes{display:block}
 html:has(#out:not([hidden])) #xpanes,html:has(#cfg:not([hidden])) #xpanes{display:none!important}
 .xpane{position:absolute;display:flex;flex-direction:column;min-width:0;z-index:5;background:var(--bg)}
-.xps{display:flex;align-items:flex-end;flex:none;background:var(--side);border-bottom:1px solid transparent;font-size:.8em;font-family:var(--font);min-width:0;user-select:none;-webkit-user-select:none}
+.xps{display:flex;align-items:flex-end;flex:none;background:#2e3032;border-bottom:1px solid #393c3f;font-size:.8em;font-family:var(--font);min-width:0;user-select:none;-webkit-user-select:none}
 .xps button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer}
 .xps svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .xps .xt.act{box-shadow:none!important;color:#b8bbbd!important}
@@ -1215,7 +1212,7 @@ html.tdon #brd{display:none!important}
 #tdo button,#tdp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
 #tdo svg,#tdp svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #tdo .twrap{display:flex;flex-direction:column;flex:1;min-height:0}
-#tdo .thd{display:flex;align-items:center;gap:.6ch 1.2ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;background:var(--side)}
+#tdo .thd{display:flex;align-items:center;gap:.6ch 1.2ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;border-bottom:1px solid var(--tline)}
 #tdo .tbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:var(--tdim)}
 #tdo .tti{display:inline-flex;align-items:center;gap:.7ch;color:var(--num,var(--hi))}
 #tdo .tti svg{width:1.15em;height:1.15em}
@@ -3726,7 +3723,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [93,'one colour around your pages', ['The bar at the top now has the same colour as the list on the left, in every theme, so the','two make one frame around your pages. So do the tabs and side strip in Scratch, and the top','of T0D0.'], '2026-12-25'],
+ [93,'the top bar as it was', ['The bar at the top is back in the colour of the page. The list on the left of home and T0D0','keeps its own colour.'], '2026-12-25'],
  [92,'a colour for the list on home', ['The list on the left of home now has a colour of its own instead of a line beside it, one that','goes with each theme: grey in Dark, pale blue-grey in Light, sand in Off-white, and a tint of','the screen colour in DOS.'], '2026-12-25'],
  [91,'no more "Other version" pages from your journal', ['Writing while Fournal was saving could leave half-typed copies of the day in Scratch. That is','fixed. When a day really did change on two devices, the newer stays and the other is in that','day\'s History, labelled "other version".'], '2026-12-24'],
  [90,'home sections below each other', ['Drag a section on home by its heading and drop it on another to put it below that one. A line','shows where it will land. Drop it at the side of a column for a column of its own, or on','another heading to swap the two. Click a heading for the same in a menu.'], '2026-12-24'],
