@@ -167,10 +167,7 @@ Fournal is an [MCP](https://modelcontextprotocol.io) server, so any AI app that 
 
 ## Roadmap
 
-1. Host the static page (Vercel or Cloudflare Pages, both deploy from a private repo).
-2. ~~Real accounts and storage~~ done: Supabase Auth + Postgres with row-level security.
-3. Optional Google Drive backup: Google OAuth + a scheduled export of entries as `.txt` files.
-4. ~~Self-hosted IBM VGA font~~ done.
+What's next is in [ROADMAP.md](ROADMAP.md): the v2 milestone (offline and installable, import from other journals, writing prompts, mood, encrypted photos), each with its goal and checklist, tracked as issues in the [v2 milestone](https://github.com/farazahmeds/fournal/milestone/1).
 
 ## Credits
 
