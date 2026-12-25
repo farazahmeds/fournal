@@ -23,7 +23,7 @@ html.opening #boot{visibility:hidden}
    PICTURE: the screen itself, grey glyphs on black and one blinking block
    COLOUR and TYPE: VGA black #000, grey #aaa, bright #fff, dim #555; VT323
    LAYOUT: path line, the page (80 columns), inverted status line */
-:root{color-scheme:dark;--fg:#aaa;--hi:#fff;--dim:#555;--glow:0px;--fs:16px;--bg:#000;--ink:#000;--lh:1;--font:'IBM VGA','Lucida Console','Courier New',ui-monospace,monospace}
+:root{color-scheme:dark;--fg:#aaa;--hi:#fff;--dim:#555;--glow:0px;--fs:16px;--bg:#000;--side:color-mix(in srgb,var(--fg) 13%,var(--bg));--ink:#000;--lh:1;--font:'IBM VGA','Lucida Console','Courier New',ui-monospace,monospace}
 @media (min-width:700px){:root{--fs:24px}}
 @media (min-width:1500px){:root{--fs:32px}}
 *{box-sizing:border-box;min-width:0}
@@ -275,7 +275,7 @@ html.light .gbtn{background:rgba(46,100,150,.07);border-color:rgba(46,100,150,.3
 @font-face{font-family:'JetBrains Mono NL';src:url(fonts/JetBrainsMonoNL-Italic.woff2) format('woff2');font-style:italic;font-display:swap}
 /* a picture's blank cells must be exactly one character wide: this font's characters are .6em, not .5em */
 @font-face{font-family:'PicCellM';src:url(data:font/woff;base64,d09GRgABAAAAAAIwAAoAAAAAAlwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABXAAAACwAAABgbN9rlGNtYXAAAAGQAAAAKgAAADQADChTZ2x5ZgAAAcQAAAABAAAAAQAAAABoZWFkAAAA9AAAADYAAAA2LZD4nmhoZWEAAAEsAAAAGwAAACQDIgEuaG10eAAAAYgAAAAGAAAABgH0AABsb2NhAAABvAAAAAYAAAAGAAAAAG1heHAAAAFIAAAAEwAAACAAAwACbmFtZQAAAcgAAABPAAAAYEgwh6Vwb3N0AAACGAAAABYAAAAsbWdzzQABAAAAAQAA+z2Kzl8PPPUAAwPoAAAAAOc9W98AAAAA5z1b3wAAAAAAAAAAAAAAAwACAAAAAAAAeJxjYGRgYFb4b8HAwPiFAQIYGVABIwBAwQJTAHicY2BkYGBgYoABBAsKAACXAAYAeJxjYGb8wjiBgZWBhYFYAFVpDwQMDBpAyKzw34IBSDKcQFOpwMAAAPSiBUgB9AAAAAAAAHicY2BgYGJgYGAGYhEgyQimWRgUgDQLEAL5Ggz//0PIG4xgeQYASboFhQAAAAAAAAAAAAAAAAAAeJwliMEJwCAQBEcjSD6pIHWkARsQOxA5RLiXYP85kx3YHRYIPDh2HPHrHW8eOXDhtOcyfvdmdx4tiWqRvrROMoNGQlCj2HaWWWW+OkMLnAB4nGNgYsAPgPKMTKxJOYl52QAG0AIVAAA=) format('woff');unicode-range:U+2800;size-adjust:120%}
-html.modern{--bg:#2b2b2b;--ink:#2b2b2b;--panel:#3c3f41;--line:#4b4f52;--str:#6a8759;--num:#6897bb;--fn:#ffc66d;--lh:1.32;--fs:15px;--glow:0px;
+html.modern{--bg:#2b2b2b;--ink:#2b2b2b;--panel:#3c3f41;--side:#22272d;--line:#4b4f52;--str:#6a8759;--num:#6897bb;--fn:#ffc66d;--lh:1.32;--fs:15px;--glow:0px;
   --mono:'JetBrains Mono NL','JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;--font:var(--mono)}
 @media (min-width:700px){html.modern{--fs:17px}}
 @media (min-width:1500px){html.modern{--fs:21px}}
@@ -812,7 +812,8 @@ html.homeon #mbar{flex-shrink:0}
    window does. The list stays put while the trees scroll. */
 #home .hwrap{container-type:inline-size;container-name:home}
 #home .hgrid{flex:1;display:grid;grid-template-columns:minmax(0,15.5em) minmax(0,1fr)}
-#home .hside{border-right:1px solid #383b3d;min-width:0}
+/* the list has a colour of its own instead of a line beside it: --side, one for each theme (light and off-white: Light module) */
+#home .hside{--bg:var(--side);background:var(--side);min-width:0}
 #home .hnav{font-size:.85em;position:sticky;top:0;box-sizing:border-box;max-height:var(--hh,100vh);overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;padding:clamp(.8em,3vh,2.4em) 1.1em 1.2em calc(max(14px,2.5vw) - .7ch)}
 #home .hmain{min-width:0;box-sizing:border-box;padding:clamp(.8em,3vh,2.4em) max(14px,2.5vw) 1.2em clamp(18px,3cqw,56px);display:flex;flex-direction:column}
 #home .hsn{padding-top:.42em;padding-bottom:.42em;gap:1.1ch;color:#d4d6d8}
@@ -877,7 +878,6 @@ html.homeon #mbar{flex-shrink:0}
 #home .hpn input::placeholder{color:#7b7f82;opacity:1}
 @container home (max-width:38em){ /* a phone: the list lies across the top, two by two */
   #home .hgrid{display:block}
-  #home .hside{border-right:0;border-bottom:1px solid #383b3d}
   #home .hnav{font-size:.92em;position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:0 .8em;padding:.7em calc(max(14px,2.5vw) - .7ch) .8em}
   #home .hsn{padding-top:.6em;padding-bottom:.6em}
   #home .hgrp{grid-column:1/-1;margin-top:.9em;margin-bottom:.1em}
@@ -2485,6 +2485,7 @@ const themeNow=()=>{ try{ return localStorage.getItem('fournal:theme')==='DOS'?'
 const Light=(()=>{
   const LIGHT_PICK={ /* dark colour -> its light partner, by hand */
     '#2b2b2b':'#f5f2ea', /* the page: warm paper, not white */
+    '#22272d':'#e4e8e8', /* the list on the left of home: a cool grey-blue beside the warm paper */
     '#a9b7c6':'#3b4552', /* the ink */
     '#808080':'#8a8577', '#3c3f41':'#ebe6da', '#313335':'#eee9de', '#323232':'#e0dacb', '#4b4f52':'#d6cfbf',
     '#1e1f22':'#fbf9f4', '#2b2d30':'#fbf9f4', '#000':'#f5f2ea', '#000000':'#f5f2ea',
@@ -2492,6 +2493,7 @@ const Light=(()=>{
     '#214283':'#c5d8ef', '#ffffff':'#26292e', '#fff':'#26292e'};
   const OFFWHITE_PICK={ /* light colour -> its off-white partner, by hand; the rest go through tone() */
     '#f5f2ea':'#ece6d8', /* the page: cream, no glare */
+    '#e4e8e8':'#dfd6c2', /* the list on the left of home: a deeper sand */
     '#3b4552':'#4a453c', /* the ink: brown-grey, softer than black */
     '#8a8577':'#706858', '#c06a26':'#a0531a'};
   const css=[], q=v=>v==null?'':v; let on=false, off=false, osq=null; /* off: the light look is OFFWHITE */
@@ -3721,6 +3723,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [92,'a colour for the list on home', ['The list on the left of home now has a colour of its own instead of a line beside it, one that','goes with each theme: slate in Dark, pale blue-grey in Light, sand in Off-white, and a tint of','the screen colour in DOS.'], '2026-12-25'],
  [91,'no more "Other version" pages from your journal', ['Writing while Fournal was saving could leave half-typed copies of the day in Scratch. That is','fixed. When a day really did change on two devices, the newer stays and the other is in that','day\'s History, labelled "other version".'], '2026-12-24'],
  [90,'home sections below each other', ['Drag a section on home by its heading and drop it on another to put it below that one. A line','shows where it will land. Drop it at the side of a column for a column of its own, or on','another heading to swap the two. Click a heading for the same in a menu.'], '2026-12-24'],
  [89,'an off-white theme', ['Settings > Themes has Off-white: a cream page, soft brown ink and quieter colours, easy on','the eyes for long reading and writing. Also View > Theme, or THEME OFFWHITE. The look you','pick now also stays picked after you log in again.'], '2026-12-24'],
@@ -12313,7 +12316,7 @@ const Home=(()=>{
   const mon=(y,m)=>new Date(+y,+m-1,1).toLocaleDateString('en-GB',{month:'long'});
   /* where #home sits: between the menu bar and the status line */
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
-    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); el.style.setProperty('--hh', el.clientHeight+'px'); }
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top)+'px'); el.style.setProperty('--hh', el.clientHeight+'px'); }
   async function load(){
     const [all]=await Promise.all([loadItems(), Folders.load(), Inbox.load().catch(()=>null), Boards.refresh().catch(()=>null), Todo.load().catch(()=>null)]), D=[], X=[];
     for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (typeof t==='string') X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
