@@ -811,7 +811,7 @@ html.homeon #mbar{flex-shrink:0}
    right (.hmain). Sizes go by container, so a bigger text size folds the same way a smaller
    window does. The list stays put while the trees scroll. */
 #home .hwrap{container-type:inline-size;container-name:home}
-/* the list is as wide as its longest fixed row, in any font; the names of stacks and boards don't count (.hk), so opening them never moves it */
+/* the list is as wide as its longest fixed row and a little room, in any font; the names of stacks and boards don't count (.hk), so opening them never moves it */
 #home .hgrid{flex:1;display:grid;grid-template-columns:fit-content(15.5em) minmax(0,1fr)}
 /* the list has a colour of its own instead of a line beside it: --side, one for each theme (light and off-white: Light module) */
 #home .hside{--bg:var(--side);background:var(--side);min-width:0}
@@ -829,7 +829,7 @@ html.homeon #mbar{flex-shrink:0}
 #home .hsl{display:flex;align-items:center;box-sizing:border-box;padding-left:.7ch;padding-right:.7ch;white-space:nowrap;cursor:default} #home .hsl .nm{flex:1;min-width:0}
 #home .hsx{flex:none;padding:.42em .5em;border-radius:6px;color:#7b7f82;font-size:.86em;line-height:1} #home .hsx svg{display:block;transition:transform .15s}
 #home .hf.open>.hsr .hsx svg{transform:rotate(90deg)}
-#home .hside .hk{font-size:.94em;margin-left:1.45em;contain:inline-size} #home .hsn .nm{padding-right:.4em}
+#home .hside .hk{font-size:.94em;margin-left:1.45em;contain:inline-size} #home .hsn .nm{padding-right:2.4em}
 /* the parts picked in Settings > Home page: .hstk is a column of them, so a long tree never pushes its neighbours down */
 #home .hcols{display:grid;grid-template-columns:repeat(2,minmax(0,48em));gap:2.6em clamp(18px,4cqw,64px);align-items:start}
 #home .hcols.hc1{grid-template-columns:minmax(0,60em)}
@@ -880,7 +880,7 @@ html.homeon #mbar{flex-shrink:0}
 @container home (max-width:38em){ /* a phone: the list lies across the top, two by two */
   #home .hgrid{display:block}
   #home .hnav{font-size:.92em;position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:0 .8em;padding:.7em calc(max(14px,2.5vw) - .7ch) .8em}
-  #home .hsn{padding-top:.6em;padding-bottom:.6em}
+  #home .hsn{padding-top:.6em;padding-bottom:.6em} #home .hsn .nm{padding-right:0}
   #home .hgrp{grid-column:1/-1;margin-top:.9em;margin-bottom:.1em}
   #home .hside .hf{display:contents} #home .hside .hk{grid-column:1/-1;margin-top:.2em}
   #home .hsn.hcob,#home .hsn.hset{margin-top:.3em;grid-column:1/-1} #home .hcob+.hgrp{margin-top:.9em}
