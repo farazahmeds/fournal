@@ -1224,7 +1224,7 @@ html.tdon #brd{display:none!important}
 #tdp .tbt.pri{background:#365880;color:#fff}
 #tdo .fl svg,#tdp .fl svg{transform:rotate(180deg)}
 #tdo .tbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(13em,17em) 1fr}
-#tdo .tside{border-right:1px solid var(--tline);padding:.9em .9ch;overflow:auto;font-size:.9em;display:flex;flex-direction:column;gap:.1em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#tdo .tside{--bg:var(--side);background:var(--side);padding:.9em .9ch;overflow:auto;font-size:.9em;display:flex;flex-direction:column;gap:.1em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
 #tdo .tsh{font-size:.78em;letter-spacing:.14em;text-transform:uppercase;color:#7b7f82;padding:0 .8ch .5em}
 #tdo .tsr{display:flex;align-items:center;gap:.9ch;width:100%;box-sizing:border-box;padding:.32em .8ch;border-radius:6px;color:#c9cbcd;white-space:nowrap}
 #tdo .tsr.on{background:rgba(104,151,187,.18);color:#e6eef5}
@@ -1384,7 +1384,7 @@ html.tdon #brd{display:none!important}
 .tpts .tpn{margin-top:.6em;color:#7b7f82;font-size:.86em}
 @media (max-width:699px){
   #tdo .tbody{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  #tdo .tside{flex-direction:row;border-right:0;border-bottom:1px solid var(--tline);padding:.45em max(10px,2vw);overflow-x:auto;overflow-y:hidden;gap:.4ch;scrollbar-width:none}
+  #tdo .tside{flex-direction:row;padding:.45em max(10px,2vw);overflow-x:auto;overflow-y:hidden;gap:.4ch;scrollbar-width:none}
   #tdo .tsh{display:none}
   #tdo .tsr{width:auto;flex:none;padding:.3em 1.1ch;background:rgba(255,255,255,.05);border-radius:99px}
   #tdo .tsr.add{margin-top:0}
@@ -15471,7 +15471,7 @@ const Todo=(()=>{
   const karma=()=>(d ? (d.kb||0) : 0)+alive().filter(x=>x.done).length;
   /* ---- the page ---- */
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
-    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top)+'px'); }
   async function show(focusId){
     if (!ed || ed.hidden || !DEK) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
