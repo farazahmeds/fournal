@@ -11475,10 +11475,19 @@ function saverOn(look){
   };
   sv={c, raf:requestAnimationFrame(frame), size, look}; addEventListener('resize', size);
 }
+/* picked in the menu or typed: it plays right away over whatever is open, and any key or
+   click goes back there with one fading line */
+function saverPick(k){
+  gset('saver', k);
+  if (k==='OFF') return toast('Screen saver off.', 4);
+  saverOff(); saverOn(true); sv.then=()=>toast('Screen saver: '+saverName(k)+'. It shows when Fournal locks.', 5);
+}
 function saverOff(){ if (!sv) return; cancelAnimationFrame(sv.raf); removeEventListener('resize', sv.size); sv.c.remove(); sv=null; }
 function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && atPw()) svIdle=setTimeout(()=>{ if (wasLocked && !boot.hidden && atPw()) saverOn(); }, 60000); }
 function saverEnd(e){
-  const look=sv.look; saverOff(); e.preventDefault(); e.stopImmediatePropagation();
+  e.preventDefault(); e.stopImmediatePropagation();
+  const {look, then}=sv; if (look && e.repeat) return; /* the ENTER that picked it, still held down */
+  saverOff(); if (then) then();
   /* the tap that ends it must not also press what is underneath */
   if (e.type!=='keydown') { const eat=c=>{ c.preventDefault(); c.stopImmediatePropagation(); }; addEventListener('click', eat, {capture:true, once:true}); setTimeout(()=>removeEventListener('click', eat, true), 500); }
   if (!look) (mode==='edit' ? ta : mode==='cfg' ? cta : mode==='hist' ? hbox : mode==='gl' ? hint.querySelector('.gbtn')||ki : ki).focus();
@@ -12905,7 +12914,7 @@ async function runCmd(v){
   if (c==='SAVER'||c==='SCREENSAVER'){
     const k=a.toUpperCase();
     if (!SAVERS.includes(k)) return show(['Screen saver: '+saverKind(),'','Usage: SAVER BIRDS, SAVER STARS, SAVER MATRIX, SAVER LOGO or SAVER OFF','It shows when the journal locks. Any key brings back the password.']);
-    gset('saver',k); return show([k==='OFF'?'Screen saver off.':'Screen saver: '+k+'. It shows when the journal locks (try LOCK).']);
+    await escOut(); return saverPick(k);
   }
   if (c==='AUTOLOCK'){
     const w=(a||'').toUpperCase(), n = w==='OFF' ? 0 : /^\d{1,3}$/.test(w) ? +w : null;
@@ -12940,7 +12949,7 @@ const Menu=(()=>{
       {t:"What's new", act:cmd('NEWS')},
       '-',
       {t:'Settings', act:()=>Settings.open()},
-      {t:'Screen saver', sub:SAVERS.map(s=>({t:saverName(s), on:()=>saverKind()===s, act:cmd('SAVER '+s)}))},
+      {t:'Screen saver', sub:SAVERS.map(s=>({t:saverName(s), on:()=>saverKind()===s, act:()=>{ if (mode==='cfg') leave(); saverPick(s); prefStore().catch(()=>{}); }}))},
       {t:'Install as an app', act:cmd('INSTALL')},
       '-',
       {t:'Lock', act:()=>{ leave(); lock('Journal locked.'); }},
