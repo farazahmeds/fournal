@@ -3534,6 +3534,8 @@ const CFG = window.FOURNAL_CONFIG || {};
    then; Fournal still needs the password to open the journal key, so it only
    says so, puts the email in, and drops the tokens from the address bar. */
 const confirmBack = (() => {
+  const g=GKey.back(); /* straight from Google (gkey.js) */
+  if (g) return {ok:g.ok, why:g.why||'', desc:'', google:true, direct:g};
   const h=location.hash.slice(1); if (!/(^|&)(access_token|error_description|error_code)=/.test(h)) return null;
   const q=new URLSearchParams(h); let mail='';
   try { const t=q.get('access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); mail=String(JSON.parse(decodeURIComponent(escape(atob(t)))).email||'').toLowerCase(); } catch(e){}
@@ -4114,7 +4116,9 @@ function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.
 const REC_Q='RECOVERY KEY: ';
 /* the way in on a known device: Google where it opens the journal by itself, else the password */
 const atPw = () => mode==='pw' || mode==='gl';
-function askOpen(){ if (gkeyOn()) { ask('gl',''); glHint(); } else ask('pw','PASSWORD: '); }
+/* also for a Google journal that still has its password: that way it is typed one last time. Not for
+   someone who said no to the Drive permission (gno). */
+function askOpen(){ if (gkeyOn() || (!localMode && viaGoogle() && gget('gno:'+email)!==true)) { ask('gl',''); glHint(); } else ask('pw','PASSWORD: '); }
 const focusAsk = () => { const b=mode==='gl' && hint.querySelector('.gbtn'); (b || ki).focus(); };
 const offMode = () => gget('mode')==='local' || gget('mode')==='offline';
 function greet(){
@@ -4387,10 +4391,13 @@ async function cloudStep(v){
 let gUser=null, gDrive='', gWhy='', recAsk=false; /* gDrive: Google's pass for the hidden folder, from this sign-in; gWhy: why it could not be used */
 const viaGoogle = () => !!email && gget('google:'+email)===true;
 const gkeyOn = () => !localMode && viaGoogle() && gget('gkey:'+email)===true;
-async function googleGo(again){
+async function googleGo(again, viaSb){
   if (navigator.onLine===false && !onLanding()) { line('No connection. Google needs one.'); line(); return; }
   if (!onLanding()) line('Going to Google...');
   if (newName && gUser) keepCallMe(); /* not asked again on the way back */
+  if (CFG.googleDirect && GID && !viaSb) {
+    try { return await GKey.go(GID, '/', {hint:viaGoogle() ? email : '', consent:again}); } catch(e){} /* no session storage: the other way */
+  }
   try { sessionStorage.setItem('fournal:google', '1'); } catch(e){}
   const queryParams={...(viaGoogle() ? {login_hint:email} : {}), ...(again ? {prompt:'consent'} : {})};
   let r; try { r=await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+'/', scopes:GKey.SCOPE, queryParams}}); } catch(e){ r={error:e}; }
@@ -4398,12 +4405,17 @@ async function googleGo(again){
 }
 async function googleBack(c){
   localMode=false; gset('mode', null);
-  if (!c.ok || !c.at) {
+  if (!c.ok || !(c.at || c.direct)) {
     return toLanding(c.why==='access_denied'||/denied|cancel/i.test(c.desc) ? 'Google sign-in was cancelled.' : 'Google sign-in did not work'+(c.desc ? ': '+c.desc.slice(0,120) : '.'));
   }
   line('Signing in with Google...');
   let user=null;
-  try { const {data,error}=await sb.auth.setSession({access_token:c.at, refresh_token:c.rt}); if (!error) user=data.user || (data.session && data.session.user); } catch(e){}
+  if (c.direct) {
+    const x=await GKey.session(sb, c.direct); user=x.user;
+    /* Supabase did not take Google's answer (a setting there, or a change on their side): sign in through Supabase instead */
+    if (!user && !x.net) return googleGo(false, true);
+    c.pt=c.direct.pass; c.direct=null;
+  } else try { const {data,error}=await sb.auth.setSession({access_token:c.at, refresh_token:c.rt}); if (!error) user=data.user || (data.session && data.session.user); } catch(e){}
   if (!user) { return toLanding('Google sign-in did not work. Please try again.'); }
   gDrive=c.pt||''; c.pt='';
   return googleIn(user);
@@ -4421,8 +4433,8 @@ async function googleIn(user){
   if (md.fk_g && !gWhy) { gUser=null; gDrive=''; passed(); noteKey(user); return enterCloud(user); }
   if (md.fk_wrapped) {
     line();
-    if (gWhy) line(WHY[gWhy]); else line('Type your journal password one last time. After this, Google alone opens it, on every device.');
-    if (gWhy) line(md.fk_nopw ? 'Your recovery key opens it too.' : 'Your journal password opens it too.');
+    if (gWhy) line(WHY[gWhy]); else { line('This journal still has a password from before Google could open it.'); line('Type it one last time. From then on Google alone opens it, on every device.'); }
+    if (gWhy) line(md.fk_nopw ? 'Your recovery key opens it too.' : gWhy==='refused' ? 'Until then, your journal password opens it, once on each device.' : 'Your journal password opens it for now.');
     ask('gpw', md.fk_nopw ? REC_Q : 'JOURNAL PASSWORD: '); return googleAgain();
   }
   line();
@@ -4454,7 +4466,7 @@ async function googleNew(user){
 /* puts the key of a journal just opened with typed text in the person's Drive. When that fails
    nothing has changed, and the next Google sign-in tries again. */
 async function linkGoogle(typed){
-  const tok=gDrive; gDrive=''; if (!tok || gWhy==='refused') return false;
+  const tok=gDrive; gDrive=''; if (!tok || gWhy==='refused') return null;
   try {
     const {data:now, error:e0}=await sb.auth.getUser(); if (e0 || !now || !now.user) return false;
     const user=now.user, md=user.user_metadata||{}, {key}=await fitKey(typed, md, true), d={fk_g:await GKey.save(tok, user.id, key)};
@@ -4512,8 +4524,10 @@ async function loggedIn(user, pw){
   line('Unlocking...');
   try { await openKey(user, pw); }
   catch(e){ line(e.message); line(); try { await sb.auth.signOut({scope:'local'}); } catch(_){} return; }
+  if (viaGoogle()) gset('gno:'+email, gWhy==='refused');
   const linked=await linkGoogle(pw);
   await enterCloud(user);
+  if (linked===false) toast('Google Drive did not take your key this time, so Fournal asks for your password once more at the next Google sign-in.', 9);
   if (linked) toast('Done. From now on Google alone opens your journal, on every device. '+((user.user_metadata||{}).fk_nopw ? '' : 'Your journal password still works too.'), 9);
 }
 async function enterCloud(user){
@@ -10852,9 +10866,9 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  kept in a hidden folder in your own Google Drive that only Fournal in",
  "  your browser reads. Fournal's database has the locked key but not the",
  "  secret; Google has the secret but not your entries. The person who",
- "  runs Fournal can only reach the locked key. Our login service (Supabase) hands",
- "  your browser Google's pass for that folder when you sign in. The pass",
- "  lasts about an hour and Fournal does not keep it. Whoever can get into",
+ "  runs Fournal can only reach the locked key. When you sign in, Google",
+ "  gives your browser a pass for that folder. It lasts about an hour and",
+ "  Fournal does not keep it. Whoever can get into",
  "  your Google account can open your journal, so look after that one.",
  "",
  "What if I remove Fournal from my Google account?",
@@ -11268,7 +11282,7 @@ async function lock(msg){
 async function signOut(){
   if (localMode) gset('offemail', null);
   else {
-    try { localStorage.removeItem('fournal:key:'+email); localStorage.removeItem('fournal:google:'+email); localStorage.removeItem('fournal:gkey:'+email); } catch(e){}
+    try { localStorage.removeItem('fournal:key:'+email); localStorage.removeItem('fournal:google:'+email); localStorage.removeItem('fournal:gkey:'+email); localStorage.removeItem('fournal:gno:'+email); } catch(e){}
     gset('email', null);
     if (sb) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   }
