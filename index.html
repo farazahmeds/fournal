@@ -186,6 +186,73 @@ html.histon .page{display:none}
 #msug .on{color:var(--fg)}
 #msug .t{display:block;cursor:default;font-size:.8em;margin-top:.15em}
 #out .md{cursor:pointer} #out .tl{display:inline-block;height:.9em;vertical-align:-.05em}
+/* STATS: tiles, charts and the year grid. Plain boxes, so they follow the window, the text size and the theme */
+.statx{--sl:var(--dim);--sm:var(--fg);--sc:transparent;--sr:0px;--sb:0px;container-type:inline-size;max-width:76em;margin:.3em auto 1em;white-space:normal;line-height:1.35;color:var(--fg)}
+html.modern .statx{--sl:#3d4043;--sm:#9b9fa2;--sc:rgba(255,255,255,.022);--sr:10px;--sb:4px}
+.statx button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.statx .sk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7em;margin-bottom:.7em}
+.statx .scard{border:1px solid var(--sl);border-radius:var(--sr);background:var(--sc);padding:.85em 1em .9em;min-width:0;margin-bottom:.7em}
+.statx .sk .scard{margin:0;display:flex;flex-direction:column;gap:.12em}
+.statx .sk small,.statx .sk em{font-size:.76em;font-style:normal;color:var(--sm)}
+.statx .sk b{font-size:1.5em;font-weight:600;line-height:1.2;color:var(--fg);overflow-wrap:anywhere}
+.statx .sk b i{font-size:.55em;font-style:normal;font-weight:400;color:var(--sm)}
+.statx .sk [data-day],.statx .sv[data-day]{cursor:pointer}
+.statx .shd{display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1.2ch;margin-bottom:.9em}
+.statx .shd b{font-weight:600}
+.statx .shd span{font-size:.8em;color:var(--sm)}
+.statx .sgo{margin-left:auto;display:inline-flex;align-items:center;gap:.3ch;font-size:.82em}
+.statx .sgo button{white-space:nowrap;padding:.22em 1.1ch;border-radius:calc(var(--sr)*.6);color:var(--sm)}
+.statx .sgo button.on{background:color-mix(in srgb,var(--fg) 16%,transparent);color:var(--fg)}
+.statx .sgo button:disabled{opacity:.3;cursor:default}
+.statx .sgo strong{min-width:5ch;text-align:center;font-weight:600}
+/* columns */
+.statx .sp{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:1ch;padding-top:1.1em}
+.statx .sy{display:flex;flex-direction:column;justify-content:space-between;height:10em;text-align:right;color:var(--sm)}
+.statx .sy span{height:0;display:flex;align-items:center;justify-content:flex-end;font-size:.72em;font-variant-numeric:tabular-nums}
+.statx .sa{position:relative;height:10em;display:flex}
+.statx .sa>u{position:absolute;left:0;right:0;height:1px;background:var(--sl);opacity:.55;pointer-events:none}
+.statx .sa>u:first-child{opacity:1}
+.statx .sv{position:relative;flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center}
+.statx .sv i{position:relative;display:block;width:62%;max-width:24px;background:var(--hi);border-radius:var(--sb) var(--sb) 0 0}
+.statx .sv i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:.15em;font-style:normal;font-weight:400;font-size:.76em;white-space:nowrap;color:var(--fg)}
+.statx .sx{grid-column:2;display:flex;margin-top:.4em;color:var(--sm)}
+.statx .sx span{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;white-space:nowrap;font-size:.72em;line-height:1.3}
+.statx .sx em{font-style:normal;opacity:.75}
+.statx .swk .sy{display:none} .statx .swk .sp{grid-template-columns:minmax(0,1fr)} .statx .swk .sx{grid-column:1} .statx .swk .sa,.statx .swk .sy{height:6.5em}
+/* the year, a row a month */
+.statx .sg{display:grid;grid-template-columns:3.4ch repeat(31,minmax(0,1fr)) minmax(5ch,auto);gap:3px;align-items:center}
+.statx .sg>span{font-size:.72em;color:var(--sm);white-space:nowrap}
+.statx .sg>.sr{justify-self:center;width:0;display:flex;justify-content:center}
+.statx .sg>.ssum{justify-self:end;padding-left:.8ch;font-variant-numeric:tabular-nums}
+.statx .sg>i,.statx .slg i{display:block;height:1.2em;border-radius:var(--sb);background:color-mix(in srgb,var(--fg) 9%,var(--bg))}
+.statx .sg>i.fu{opacity:.4}
+.statx .sg>i.td{box-shadow:0 0 0 1.5px var(--fg)}
+.statx .sg>i[data-day]{cursor:pointer}
+.statx .l0{--l:30%} .statx .l1{--l:47%} .statx .l2{--l:64%} .statx .l3{--l:82%} .statx .l4{--l:100%}
+.statx .sg>i[class*=l],.statx .slg i[class*=l]{background:color-mix(in srgb,var(--hi) var(--l),var(--bg))}
+.statx .slg{display:flex;flex-wrap:wrap;gap:.3em 1.8ch;margin-top:1em;color:var(--sm)}
+.statx .slg span{display:inline-flex;align-items:center;gap:.7ch;font-size:.76em;white-space:nowrap}
+.statx .slg i{width:1.2em;height:1em}
+.statx .slg span:last-child{margin-left:auto;white-space:normal}
+/* weekdays, tags, moods */
+.statx .s3{display:flex;flex-wrap:wrap;gap:.7em}
+.statx .s3 .scard{margin:0;flex:1 1 min(100%,18em)}
+html.light .statx .sh>u i{opacity:.72}
+.statx .sh{display:grid;grid-template-columns:minmax(0,max-content) minmax(3em,1fr) auto;gap:.6em 1.2ch;align-items:center;font-size:.88em}
+.statx .sh>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.statx .sh>u{display:block;height:.6em;text-decoration:none}
+.statx .sh>u i{display:block;height:100%;min-width:3px;background:var(--hi);border-radius:0 var(--sb) var(--sb) 0}
+.statx .sh>em{font-style:normal;text-align:right;color:var(--sm);font-variant-numeric:tabular-nums}
+@media (hover:hover){.statx .sv:hover{background:color-mix(in srgb,var(--fg) 7%,transparent)} .statx .sg>i[data-day]:hover{box-shadow:0 0 0 1.5px var(--fg)} .statx .sgo button:not(.on):not(:disabled):hover,.statx .sh>span:hover{color:var(--fg);text-decoration:underline} .statx .sk [data-day]:hover{border-color:var(--sm)}}
+@container (max-width:58em){.statx .sk{grid-template-columns:repeat(6,minmax(0,1fr))} .statx .sk .scard{grid-column:span 2} .statx .sk .scard:nth-child(-n+2){grid-column:span 3}}
+@container (max-width:38em){.statx .scard{padding:.7em .8em .75em} .statx .sg{gap:2px;grid-template-columns:3.4ch repeat(31,minmax(0,1fr))} .statx .sg>.ssum{display:none} .statx .sg>i{border-radius:calc(var(--sb)*.5)} .statx .slg{column-gap:1.2ch} .statx .slg span:last-child{margin-left:0;flex-basis:100%}
+  .statx .sk .scard:nth-child(n){grid-column:span 3} .statx .sk .scard:last-child{grid-column:1/-1}
+  .statx #stm .sv:nth-of-type(-n+2) i b{left:0;transform:none} .statx #stm .sv:nth-last-of-type(-n+2) i b{left:auto;right:0;transform:none}}
+@container (max-width:22em){.statx .sx .alt{visibility:hidden} .statx #stm .sgo{margin:0;font-size:.72em} .statx #stm .sgo button{padding-inline:.8ch}}
+@container (max-width:17em){.statx .sk .scard:nth-child(n){grid-column:1/-1}}
+#sttip{position:fixed;z-index:60;left:0;top:0;pointer-events:none;max-width:min(90vw,40ch);padding:.4em .9em;border:1px solid var(--dim);background:var(--bg);color:var(--sm,var(--fg));font-size:.8em;line-height:1.35;text-shadow:none}
+html.modern #sttip{border-color:#55595c;border-radius:7px;background:#1e1f22;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#sttip b{display:block;font-weight:600;color:var(--fg)}
 #out .mline{display:inline-flex;gap:1ch;vertical-align:top} #out .ml{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;flex:none} #out .mline svg{display:block;flex:none;overflow:visible}
 #out .tree.cols{display:flex;align-items:flex-start;padding-left:1ch;overflow:hidden} #out .tc{flex:none;white-space:pre} #out .tc+.tc{padding-left:1ch} #out .tb{overflow-y:scroll;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) var(--bg)} #out .tb::-webkit-scrollbar{width:10px;background:var(--bg)} #out .tb::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid var(--bg)} #out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm,#out .del{text-decoration:underline;text-underline-offset:.15em} #out .yn,#out .delo{cursor:pointer;color:var(--hi)} #out .yn:hover,#out .delo:hover{text-decoration:underline} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:var(--ink);text-shadow:none} #out .tr.sel .n{color:var(--ink)} #out .shl{opacity:.8}
 #mir .cur.b,#mir .cur.tag{background:var(--hi);color:var(--ink)}
@@ -3732,6 +3799,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [96,'Stats, redrawn', ['Tools > Stats has proper charts now: your last 30 days, the days or words of each month, a tile','for every day of the year (the arrows turn to other years, a click opens the day), your days of','the week, top tags and moods. Point at anything for its number.'], '2026-12-26'],
  [95,'right-click the empty space beside a scratch page', ['In the Scratch list on the left of a scratch page, right-click anywhere in the empty space (hold','it on a phone) for New scratch page or New folder, and type the name right there. In the empty','space of a folder you get that folder\'s menu. The browser\'s own menu no longer opens on','Fournal\'s bars, lists and empty space.'], '2026-12-26'],
  [94,'drag the list on home to any width', ['Drag the edge between the list and your pages, left or right. A double click on it brings the','usual width back. It is remembered on this device and follows your text size.'], '2026-12-25'],
  [93,'the top bar as it was', ['The bar at the top is back in the colour of the page. The list on the left of home and T0D0','keeps its own colour.'], '2026-12-25'],
@@ -10103,8 +10171,8 @@ const HELP=['FOURNAL HELP','',
  '  AUTOLOCK 15      Lock after 15 quiet minutes (it never does until you pick a time)',
  '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
- '  STATS            A plot of the days you wrote, a grid of words each day',
- '                   (stronger = more), and a few numbers. STATS 2025 for that year',
+ '  STATS            Charts of the days and words you wrote, a grid of words each',
+ '                   day (stronger = more), tags and moods. STATS 2025 for that year',
  '  MOOD             Your year of moods, month by month, and what goes with them',
  '                   (MOOD 2025 another year, MOOD calm the days you felt calm)',
  '  SIZE 24          Font size (SIZE +, SIZE -, SIZE AUTO)',
@@ -10348,7 +10416,7 @@ const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* ---------- MOOD: a year of moods, and what goes with them ---------- */
 let moodYear=null;
 /* a year as a grid: one row a month, one cell a day. cell(k) returns null (no entry: a dim dot),
-   {k} (written: a dim ring) or {k, color, opacity, title} (a coloured tile). Shared by MOOD and STATS. */
+   {k} (written: a dim ring) or {k, color, opacity, title} (a coloured tile). Drawn by MOOD. */
 function yearGrid(y, cols, cell, tail){
   const now=new Date(), td=today(), MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], D=t=>'<span class="n">'+htm(t)+'</span>';
   const cw=Math.max(1, Math.min(3, Math.floor((cols-8)/31))), side=cols-(5+31*cw)-3, G = cw>=3 ? '██' : cw===2 ? '█' : '■', L=[];
@@ -10373,6 +10441,125 @@ function yearGrid(y, cols, cell, tail){
   }
   return {lines:L, endM, G, tile};
 }
+/* ---------- STATS: how much you wrote and when, as tiles and charts ---------- */
+const Stats=(()=>{
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const Q=t=>htm(String(t)).replace(/"/g,'&quot;'), num=n=>n.toLocaleString('en-GB'), many=(n,w)=>num(n)+' '+w+(n===1?'':'s');
+  const nice=k=>kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const full=k=>kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const tip=(big,small)=>' data-tip="'+Q(big)+'" data-sub="'+Q(small)+'" role="img" aria-label="'+Q(small+': '+big)+'"';
+  const short=n=>n>=10000 ? +(n/1000).toFixed(1)+'K' : num(n);
+  let D=null, view='days', year=0;
+  /* clean steps for the scale: 1, 2, 5, 10, 20, 50... and at most five lines */
+  function scale(max){ let st=1; for (let p=1; ; p*=10) { const f=[1,2,5].find(x=>x*p*4>=max); if (f) { st=f*p; break; } } const n=Math.max(1, Math.ceil(max/st)); return {top:n*st, ticks:Array.from({length:n+1},(_,i)=>i*st)}; }
+  /* xs: [{v, tip, sub, x, x2}]; caps: which columns carry their number */
+  function columns(xs, caps){
+    const {top,ticks}=scale(Math.max(1,...xs.map(x=>x.v)));
+    return '<div class="sp"><div class="sy">'+[...ticks].reverse().map(t=>'<span>'+short(t)+'</span>').join('')+'</div>'
+      +'<div class="sa">'+ticks.map(t=>'<u style="bottom:'+(t/top*100)+'%"></u>').join('')
+      +xs.map((x,i)=>'<div class="sv"'+(x.day?' data-day="'+x.day+'"':'')+tip(x.tip,x.sub)+'>'+(x.v ? '<i style="height:max(2px,'+(x.v/top*100).toFixed(2)+'%)">'+(caps(x,i)?'<b>'+short(x.v)+'</b>':'')+'</i>' : '')+'</div>').join('')+'</div>'
+      +'<div class="sx">'+xs.map(x=>'<span'+(x.alt?' class="alt"':'')+'>'+(x.x||'')+(x.x2?'<em>'+x.x2+'</em>':'')+'</span>').join('')+'</div></div>';
+  }
+  /* the last 30 days one by one, or month by month (days written, or words) */
+  function trend(){
+    let xs, title, range;
+    if (view==='last') {
+      const w=new Map(D.ws), t=kDate(today());
+      xs=Array.from({length:30},(_,i)=>{ const d=new Date(t.getFullYear(), t.getMonth(), t.getDate()-29+i), k=dayKey(d), v=w.get(k)||0, on=(29-i)%4===0;
+        return {v, day:v?k:'', tip:v?many(v,'word'):'Nothing written', sub:full(k), x:on?d.getDate():'', x2:on?MN[d.getMonth()]:'', alt:(29-i)%8!==0}; });
+      title='Last 30 days'; range='words each day';
+    } else {
+      const {n,startM,days,words:mw}=D, step=Math.ceil(n/12), my=m=>MN[m%12]+' '+Math.floor(m/12);
+      xs=(view==='days'?days:mw).map((v,i)=>{ const m=(startM+i)%12, on=m%step===0;
+        return {v, tip:many(days[i],'day')+', '+many(mw[i],'word'), sub:my(startM+i), x:on?MN[m]:'', x2:on&&m===0?Math.floor((startM+i)/12):'', alt:m%(step*2)!==0}; });
+      title=view==='days'?'Days written each month':'Words each month'; range=my(startM)+' to '+my(startM+n-1);
+    }
+    const best=xs.reduce((a,x,i)=>x.v>xs[a].v?i:a, 0);
+    return '<div class="shd"><b>'+title+'</b><span>'+range+'</span><div class="sgo">'
+      +[['last','30 days'],['days','Days a month'],['words','Words a month']].map(([k,t])=>'<button data-stm="'+k+'" aria-pressed="'+(view===k)+'"'+(view===k?' class="on"':'')+'>'+t+'</button>').join('')+'</div></div>'
+      +columns(xs, (x,i)=>i===best);
+  }
+  /* words each day of one year: the stronger the tile, the more you wrote. Five steps, from your own days of that year */
+  function grid(){
+    const y=year, td=today(), nowY=+td.slice(0,4), wday=new Map(D.ws.filter(([k])=>k.startsWith(y+'-')));
+    const s=[...wday.values()].sort((p,q)=>p-q), q=f=>s[Math.floor(f*(s.length-1))];
+    const th=s.length>=10 ? [q(.2),q(.4),q(.6),q(.8)] : [100,250,500,1000];
+    for (let i=1;i<4;i++) if (th[i]<=th[i-1]) th[i]=th[i-1]+1;
+    let g='<span></span>'; for (let d=1;d<=31;d++) g+=d===1||d%5===0 ? '<span class="sr">'+d+'</span>' : '<span></span>'; g+='<span class="ssum"></span>';
+    for (let mo=0; mo<12; mo++){
+      const dim=new Date(y,mo+1,0).getDate(); let sum=0; g+='<span>'+MN[mo]+'</span>';
+      for (let d=1; d<=31; d++){
+        if (d>dim) { g+='<span></span>'; continue; }
+        const k=y+'-'+pad(mo+1)+'-'+pad(d), w=wday.get(k), t=k===td?' td':''; sum+=w||0;
+        g+= w ? '<i class="l'+th.filter(x=>w>x).length+t+'" data-day="'+k+'"'+tip(many(w,'word'), full(k))+'></i>'
+          : k>td ? '<i class="fu"></i>' : '<i'+(t?' class="td"':'')+' data-tip="Nothing written" data-sub="'+Q(full(k))+'"></i>';
+      }
+      g+='<span class="ssum">'+(sum?num(sum):'')+'</span>';
+    }
+    const lo=Math.min(D.firstY,y), hi=Math.max(nowY,y), r=(a,b)=>a===b?num(a):num(a)+'–'+num(b);
+    const rng=[r(1,th[0]), r(th[0]+1,th[1]), r(th[1]+1,th[2]), r(th[2]+1,th[3]), num(th[3]+1)+'+'];
+    return '<div class="shd"><b>Words each day</b><span>'+(wday.size ? many(wday.size,'day')+', '+many(s.reduce((a,b)=>a+b,0),'word') : 'Nothing written in '+y)+'</span>'
+      +'<div class="sgo"><button data-sty="'+(y-1)+'" aria-label="Year before"'+(y<=lo?' disabled':'')+'>‹</button><strong>'+y+'</strong><button data-sty="'+(y+1)+'" aria-label="Year after"'+(y>=hi?' disabled':'')+'>›</button></div></div>'
+      +'<div class="sg">'+g+'</div>'
+      +(wday.size ? '<div class="slg"><span>Words</span>'+rng.map((t,i)=>'<span><i class="l'+i+'"></i>'+t+'</span>').join('')+'<span>Click a day to open it.</span></div>' : '');
+  }
+  const bars=(xs, max)=>'<div class="sh">'+xs.map(x=>x.name+'<u><i style="width:'+(x.v/max*100).toFixed(1)+'%'+(x.col?';background:'+x.col:'')+'"></i></u><em>'+num(x.v)+'</em>').join('')+'</div>';
+  const top5=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  async function show(a){
+    out.innerHTML='Reading...'; out.hidden=false; out.scrollTop=0;
+    const all=(await allEntries()).filter(([,t])=>words(t)>0);
+    if (!all.length) { out.textContent=' Nothing to count yet. Just start writing.'; return; }
+    const now=new Date(), ym=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1), endM=now.getFullYear()*12+now.getMonth();
+    const firstK=all[all.length-1][0], n=Math.min(36, Math.max(12, endM-ym(firstK)+1)), startM=endM-n+1;
+    const ws=all.map(([k,t])=>[k,words(t)]), days=new Array(n).fill(0), mw=new Array(n).fill(0), wd=new Array(7).fill(0), byM=new Map(), tags=new Map(), moods=new Map();
+    for (const [k,w] of ws){
+      const i=ym(k)-startM; if (i>=0&&i<n) { days[i]++; mw[i]+=w; }
+      wd[(kDate(k).getDay()+6)%7]++; const m=k.slice(0,7); byM.set(m,(byM.get(m)||0)+1);
+    }
+    for (const [,t] of all) for (const m of noTitle(t).matchAll(/(?:^|[\s(])(#[\p{L}\p{N}_-]+)/gmu)) { const x=m[1].toLowerCase(); if (x!=='#star') tags.set(x,(tags.get(x)||0)+1); }
+    for (const [,t] of await allItems()) for (const w of moodsIn(t)) moods.set(w,(moods.get(w)||0)+1);
+    D={n, startM, days, words:mw, ws, firstY:+firstK.slice(0,4)}; view=endM-ym(firstK)<3 ? 'last' : 'days'; year=/^\d{4}$/.test(a) ? +a : now.getFullYear();
+    const tot=ws.reduce((s,x)=>s+x[1],0), long=ws.reduce((x,y)=>y[1]>x[1]?y:x), best=[...byM].sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?1:-1))[0], wmax=Math.max(...wd);
+    const mName=new Date(+best[0].slice(0,4), +best[0].slice(5,7)-1, 1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    const tile=(l,v,u,sub,attr)=>'<div class="scard"'+(attr||'')+'><small>'+l+'</small><b>'+v+(u?'<i> '+u+'</i>':'')+'</b><em>'+htm(sub)+'</em></div>', unit=(k,w)=>w+(k===1?'':'s');
+    const tg=top5(tags), md=top5(moods);
+    out.innerHTML='<div class="statx"><div class="sk">'
+      +tile('Days written', num(all.length), '', 'since '+nice(firstK))
+      +tile('Words', num(tot), '', 'in your journal days')
+      +tile('Average', num(Math.round(tot/all.length)), 'words', 'per day written')
+      +tile('Longest day', num(long[1]), unit(long[1],'word'), nice(long[0]), ' data-day="'+long[0]+'" title="Open this day"')
+      +tile('Busiest month', num(best[1]), unit(best[1],'day'), mName)
+      +'</div><div class="scard" id="stm">'+trend()+'</div><div class="scard" id="sty">'+grid()+'</div><div class="s3">'
+      +'<div class="scard swk"><div class="shd"><b>Days of the week</b><span>most often '+WD[wd.indexOf(wmax)]+'s</span></div>'
+      +columns(wd.map((v,i)=>({v, tip:many(v,'day'), sub:WD[i]+'s', x:WD[i].slice(0,3)})), ()=>true)+'</div>'
+      +(tg.length ? '<div class="scard"><div class="shd"><b>Top tags</b><span>times used</span></div>'+bars(tg.map(([t,v])=>({v, name:'<span><span class="chip" style="background:'+chipColor(t)+'">'+htm(t)+'</span></span>'})), tg[0][1])+'</div>' : '')
+      +(md.length ? '<div class="scard"><div class="shd"><b>Moods</b><span>times noted</span><div class="sgo"><button data-strun="MOOD">See all</button></div></div>'+bars(md.map(([w,v])=>({v, col:moodFam(w)[1], name:'<span data-strun="'+Q('MOOD '+w)+'">'+htm(w)+'</span>'})), md[0][1])+'</div>' : '')
+      +'</div></div>';
+    out.scrollTop=0;
+  }
+  /* one small box that follows the pointer (or the last tap) */
+  const box=document.createElement('div'); box.id='sttip'; box.hidden=true; document.body.append(box);
+  const hide=()=>{ box.hidden=true; };
+  const point=e=>{
+    const t=e.target.closest && e.target.closest('.statx [data-tip]'); if (!t) return hide();
+    const b=document.createElement('b'); b.textContent=t.dataset.tip; box.replaceChildren(b, t.dataset.sub); box.hidden=false;
+    const w=box.offsetWidth, h=box.offsetHeight, up=e.clientY-h-14;
+    box.style.left=Math.max(6, Math.min(innerWidth-w-6, e.clientX-w/2))+'px'; box.style.top=(up<6 ? e.clientY+20 : up)+'px';
+  };
+  out.addEventListener('pointermove', point); out.addEventListener('pointerdown', point);
+  out.addEventListener('pointerleave', e=>{ if (e.pointerType==='mouse') hide(); });
+  out.addEventListener('scroll', hide); document.addEventListener('keydown', hide, true);
+  document.addEventListener('pointerdown', e=>{ if (!out.contains(e.target)) hide(); }, true);
+  out.addEventListener('mousedown', e=>{ if (e.target.closest('.statx button')) e.preventDefault(); }); /* the command line keeps the focus */
+  out.addEventListener('click', e=>{
+    const b=e.target.closest('.statx [data-stm],.statx [data-sty],.statx [data-strun],.statx [data-day]'); if (!b) return;
+    const d=b.dataset; if (!d.stm) hide();
+    if (d.stm) { view=d.stm; $('stm').innerHTML=trend(); }
+    else if (d.sty) { year=+d.sty; $('sty').innerHTML=grid(); }
+    else if (d.strun) run(d.strun);
+  });
+  return {show};
+})();
 async function moodDays(){
   const days=new Map();
   for (const [k,t] of await allItems()){
@@ -11262,71 +11449,7 @@ async function runCmd(v){
     return show(L);
   }
   if (c==='MOOD'||c==='MOODS') return moodScreen(a.trim());
-  if (c==='STATS'||c==='STAT'){
-    show(['Reading...']);
-    const all=(await allEntries()).filter(([,t])=>words(t)>0);
-    if (!all.length) return show([' Nothing to count yet. Just start writing.']);
-    const now=new Date(), ym=k=>+k.slice(0,4)*12+(+k.slice(5,7)-1), endM=now.getFullYear()*12+now.getMonth();
-    const firstK=all[all.length-1][0], n=Math.min(36, Math.max(12, endM-ym(firstK)+1)), startM=endM-n+1;
-    const per=new Array(n).fill(0);
-    for (const [k] of all){ const i=ym(k)-startM; if (i>=0&&i<n) per[i]++; }
-    const cols=screenCols(), H=9, max=Math.max(4, Math.ceil(Math.max(...per)/4)*4), lw=String(max).length+1;
-    const W=Math.max(n, Math.min(cols-lw-6, n*6));
-    const xs=i=> n===1?0:Math.round(i*(W-1)/(n-1));
-    const val=x=>{ if (n===1) return per[0]; const f=x*(n-1)/(W-1), i=Math.min(n-2,Math.floor(f)); return per[i]+(per[i+1]-per[i])*(f-i); };
-    const row=x=>Math.round(val(x)/max*(H-1));
-    const g=Array.from({length:H},()=>new Array(W).fill(' '));
-    for (let x=0; x<W; x++){
-      const r0=row(x), r1= x<W-1 ? row(x+1) : r0;
-      g[r0][x] = r1>r0 ? '/' : r1<r0 ? '\\' : '─';
-      for (let r=Math.min(r0,r1)+1; r<Math.max(r0,r1); r++) g[r][x]='│';
-    }
-    const ylab=r=>{ const v=Math.round(r/(H-1)*max); return (r%4===0) ? String(v).padStart(lw-1) : ' '.repeat(lw-1); };
-    const L=[' Days written each month',''];
-    for (let r=H-1; r>=0; r--) L.push(' '+ylab(r)+' ┤'+g[r].join('').replace(/\s+$/,''));
-    const MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-    const step=Math.max(1, Math.ceil(4/Math.max(1,(W-1)/Math.max(1,n-1))));
-    let axis=new Array(W).fill('─'), lab=new Array(W+4).fill(' ');
-    for (let i=0; i<n; i+=step){ const x=xs(i); axis[x]='┴'; const m=(startM+i)%12, s=m===0||i===0 ? MN[m].slice(0,3) : MN[m]; for (let j=0;j<s.length;j++) lab[Math.max(0,x-1)+j]=s[j]; }
-    L.push(' '+' '.repeat(lw-1)+' └'+axis.join(''));
-    L.push(' '+' '.repeat(lw+1)+lab.join('').replace(/\s+$/,''));
-    const my=m=>MN[m%12]+' '+Math.floor(m/12);
-    L.push(' '+' '.repeat(lw+1)+my(startM)+' to '+my(endM));
-    const ws=all.map(([k,t])=>[k,words(t)]), tot=ws.reduce((s,x)=>s+x[1],0), long=ws.reduce((a,b)=>b[1]>a[1]?b:a);
-    const byM=new Map(); for (const [k] of all){ const m=k.slice(0,7); byM.set(m,(byM.get(m)||0)+1); }
-    const best=[...byM].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?1:-1))[0];
-    const wd=new Array(7).fill(0); for (const [k] of all) wd[(kDate(k).getDay()+6)%7]++;
-    const WD=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'], bw=wd.indexOf(Math.max(...wd));
-    const tags=new Map(); for (const [,t] of all) for (const m of noTitle(t).matchAll(/(?:^|[\s(])(#[\p{L}\p{N}_-]+)/gmu)) { const x=m[1].toLowerCase(); if (x!=='#star') tags.set(x,(tags.get(x)||0)+1); }
-    const top=[...tags].sort((a,b)=>b[1]-a[1]).slice(0,3);
-    const nice=k=>kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-    const mName=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-    const S=[['Days written',String(all.length)],['Words',tot.toLocaleString('en-GB')],['Average per day',Math.round(tot/all.length)+' words'],
-      ['Longest day',nice(long[0])+', '+long[1].toLocaleString('en-GB')+' words'],['First entry',nice(firstK)],
-      ['Busiest month',mName(best[0])+', '+best[1]+' day'+(best[1]===1?'':'s')],['Most often on',WD[bw]],
-      ...(top.length?[['Top tags',top.map(([t,k])=>t+' ('+k+')').join('  ')]]:[])];
-    const mc=new Map(); for (const [,t] of await allItems()) for (const w of moodsIn(t)) mc.set(w,(mc.get(w)||0)+1);
-    if (mc.size) S.push(['Moods',[...mc].sort((x,y)=>y[1]-x[1]).slice(0,3).map(([w,k])=>w+' ('+k+')').join('  ')+'  (MOOD for more)']);
-    /* words each day, as a year grid: the stronger the tile, the more you wrote */
-    const yS = /^\d{4}$/.test(a) ? +a : now.getFullYear(), wday=new Map();
-    for (const [k,t] of all) if (k.startsWith(yS+'-')) wday.set(k,(wday.get(k)||0)+words(t));
-    const G=[];
-    if (wday.size){
-      const ws2=[...wday.values()].sort((p,q)=>p-q), q=f=>ws2[Math.floor(f*(ws2.length-1))];
-      let th = ws2.length>=10 ? [q(.2),q(.4),q(.6),q(.8)] : [100,250,500,1000];
-      th=th.map((x,i)=>Math.max(x, i ? 0 : 1)); for (let i=1;i<4;i++) if (th[i]<=th[i-1]) th[i]=th[i-1]+1;
-      const OP=[.3,.47,.64,.82,1], lev=w=>th.filter(x=>w>x).length;
-      const yg=yearGrid(yS, cols, k=>{ const w=wday.get(k); return w ? {k, color:'var(--hi)', opacity:OP[lev(w)], title:nice(k)+': '+w.toLocaleString('en-GB')+' words'} : null; });
-      const tile=i=>yg.tile('var(--hi)', OP[i]).replace('class="md','class="');
-      const rng=['1–'+th[0], (th[0]+1)+'–'+th[1], (th[1]+1)+'–'+th[2], (th[2]+1)+'–'+th[3], (th[3]+1)+'+'];
-      G.push('', '', ' <span class="hi">'+htm('Words each day, '+yS)+'</span>', '', ...yg.lines, '',
-        ' <span class="n">fewer</span> '+[0,1,2,3,4].map(tile).join(' ')+' <span class="n">more</span>',
-        '<span class="n">'+htm(reflow([' '+rng.map((r,i)=>(i?'':'')+r).join(' · ')+' words. Click a day to open it.'+(yS===now.getFullYear()?' STATS '+(yS-1)+' for last year.':'')], cols-1).join('\n'))+'</span>');
-    }
-    const txt=lines=>htm(lines.join('\n')).replace(TAG_RX,(m,a1,t)=>a1+'<span class="chip" style="background:'+chipColor(t)+'">'+t+'</span>');
-    out.innerHTML=txt(L)+(G.length?G.join('\n').replace(/\n\u0001/g,'<span class="gap1" style="height:.3em"></span>'):'')+'\n'+txt(['', ...reflow(S.map(([a,b])=>'  '+a.padEnd(17)+b), cols-1)]);
-    out.hidden=false; out.scrollTop=0; return;
-  }
+  if (c==='STATS'||c==='STAT') return Stats.show(a);
   if (c==='LABEL' && a) return run('FIND #'+a.replace(/^#/,''));
   if (c==='TAGS'||c==='LABELS') return labelCloud();
   if (c==='TITLE'){
