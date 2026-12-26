@@ -60,6 +60,7 @@ the heading opens a menu with the same moves. **Restore default layout** brings 
 | `EXPORT` | Download all entries as one `.txt` file (not encrypted, so keep it safe) |
 | `FAQ` | How your privacy works (also works at the login screen) |
 | `HELP` | Show commands |
+| `BUG` | Report something that is broken |
 
 ### While writing
 
