@@ -2151,22 +2151,34 @@ html.hdrag #home .hr:not(.dropin):hover{background:transparent;color:#c9cbcd} ht
 html:not(.modern) #seto,html:not(.modern) #colo{--sx:var(--fg);--sd:var(--fg);--sl:var(--fg);--sa:var(--hi);--sp:transparent;--sr:0px}
 #setw{container-type:inline-size;container-name:setw;box-sizing:border-box;width:min(100%,68em);height:min(100%,46em);background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;outline:none}
 html:not(.modern) #setw{border:3px double var(--fg);border-radius:0;box-shadow:none}
-#setw .sgr{height:100%;display:grid;grid-template-columns:15em minmax(0,1fr)}
+#setw{display:flex;flex-direction:column}
+#setw .shd{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:.75em 1.2em;border-bottom:1px solid var(--sl)}
+#setw .shd h2{grid-column:2;margin:0;font-size:1.15em;font-weight:600;color:var(--sx)}
+#setw .shd .sxx{grid-column:3;justify-self:end;color:var(--sd);padding:.1em .6ch;border-radius:4px}
+#setw .sgr{flex:1;min-height:0;display:grid;grid-template-columns:14em minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #setw button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #setw :focus-visible{outline:2px solid var(--sa);outline-offset:2px}
-#setw .snv{overflow:auto;padding:1.7em 1.2em 1.5em 1.8em;border-right:1px solid var(--sl);box-sizing:border-box}
-#setw .snv h2{margin:0 0 1.1em;font-size:1.15em;font-weight:600;color:var(--sx)}
+/* the list looks like the one on home: its colour instead of a line beside it, its text size and its row height */
+#setw .snv{--bg:var(--side);background:var(--side);font-size:.85em;min-width:0;box-sizing:border-box;display:flex;flex-direction:column}
+#setw .sfd{flex:none;display:grid;align-items:center;padding:1.5em 1.1em 1em} #setw .sfd>*{grid-area:1/1}
+#setw .sfd svg{z-index:1;margin-left:.8em;width:1.1em;height:1.1em;fill:none;stroke:var(--sd);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+#setw .sfd .sin{width:100%;padding:.5em 2.2em .5em 2.5em} #setw .sfd .sin::placeholder{color:var(--sd);opacity:1}
+#setw .sfd .scl{justify-self:end;margin-right:.4em;padding:.2em .5em;color:var(--sd)} #setw .sfd .scl[hidden]{display:none}
+#setw .snl{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;padding:0 1.1em 1.2em}
+#setw .snl p{margin:.4em .8em;color:var(--sd);line-height:1.45;overflow-wrap:anywhere}
 /* one mark in the list: the open part has the soft orange of the list on home, and no focus box on top of it. The row
-   under the pointer only gets brighter, so two rows never look picked. */
-#setw .snv button{display:block;width:calc(100% + 1.4em);margin:0 -.7em;padding:.42em .7em;border-radius:var(--sr);color:var(--sd)}
-#setw .snv button:focus-visible{outline-offset:-2px} #setw .snv button.on:focus-visible{outline:none}
-html.modern #setw .snv button.on{background:color-mix(in srgb,var(--mhi) 16%,transparent);color:var(--hot-ink)}
-html:not(.modern) #setw .snv button.on{background:var(--fg);color:var(--bg)}
+   under the pointer only changes its letters, so two rows never look picked. */
+#setw .snl button{display:block;width:100%;box-sizing:border-box;padding:.42em .8em;line-height:1.25;border-radius:var(--sr);color:var(--sx);font-weight:600}
+#setw .snl small{display:block;margin-top:.1em;font-size:.88em;font-weight:400;color:var(--sd)}
+#setw .snl button:focus-visible{outline-offset:-2px} #setw .snl button.on:focus-visible{outline:none}
+/* the setting that was searched for */
+#setw .spn .hit{margin-inline:-.8em;padding-inline:.8em;border-radius:var(--sr);background:color-mix(in srgb,var(--mhi,var(--fg)) 13%,transparent)} #setw .spn .sub.hit{padding-left:calc(2.4ch + .8em)}
+html.modern #setw .snl button.on{background:color-mix(in srgb,var(--mhi) 16%,transparent);color:var(--hot-ink)}
+html:not(.modern) #setw .snl button.on,html:not(.modern) #setw .snl button.on small{background:var(--fg);color:var(--bg)}
 #setw .spn{overflow:auto;padding:1.7em 2.4em 2em;box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:#55595c transparent}
 #setw .sph{display:flex;align-items:center;gap:1ch;margin:0 0 .5em}
 #setw .sph h3{flex:1;margin:0;font-size:1.15em;font-weight:600;color:var(--sx)}
 #setw .sbk{display:none}
-#setw .sph .sxx{color:var(--sd);padding:.1em .6ch;border-radius:4px}
 #setw .sit{display:flex;align-items:center;justify-content:space-between;gap:.7em 2.4em;padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)}
 #setw .sph+.sit{border-top:0}
 #setw .sit.sub{padding:.7em 0 .7em 2.4ch;border-top:0}
@@ -2207,18 +2219,17 @@ html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:n
 #setw .ssm{margin-top:.4em;padding:1em 1.2em;background:var(--sp);border-radius:var(--sr);color:var(--fg);line-height:var(--lh);overflow:hidden}
 #setw .smc{padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)} #setw .sph+.smc{border-top:0} #setw .smc p{line-height:1.45}
 #setw .dim{color:var(--sd)}
-@media (hover:hover){html.modern #setw .snv button:not(.on):hover{color:var(--sx)} html:not(.modern) #setw .snv button:not(.on):hover,#setw .sop:not(.on):hover,#setw .sth button:not(.on):hover,#setw .shk button:not(.on):hover{color:var(--mhi,var(--hi))} #setw .sbt:hover,#setw .sph .sxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}}
+@media (hover:hover){html.modern #setw .snl button:not(.on):hover{color:var(--hot-ink)} html:not(.modern) #setw .snl button:not(.on):hover,#setw .sop:not(.on):hover,#setw .sth button:not(.on):hover,#setw .shk button:not(.on):hover{color:var(--mhi,var(--hi))} #setw .sbt:hover,#setw .shd .sxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}}
 @container setw (max-width:42em){
-  #setw .sgr{display:block} #setw .snv,#setw .spn{height:100%;border:0;padding:1.3em 1.4em}
+  #setw .sgr{display:block} #setw .snv,#setw .spn{height:100%} #setw .snv{font-size:1em} #setw .spn{padding:1.3em 1.4em}
+  #setw .sfd{padding:1.1em 1.4em .8em} #setw .snl{height:auto;padding:0 1.4em 1.2em} #setw .snl p{margin-inline:0}
   #setw .sgr:not(.in) .spn,#setw .sgr.in .snv{display:none}
-  #setw .snv button{width:100%;margin:0;padding:.7em 0;border-radius:0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent);color:var(--sx)}
-  html.modern #setw .snv button.on{background:none;color:var(--sx)} #setw .snv button.on:focus-visible{outline:2px solid var(--sa)}
+  #setw .snl button{padding:.7em 0;border-radius:0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent);color:var(--sx)}
+  html.modern #setw .snl button.on{background:none;color:var(--sx)} #setw .snl button.on:focus-visible{outline:2px solid var(--sa)}
   #setw .sbk{display:block;color:var(--sa);padding:.2em 1ch .2em 0}
   #setw .sit:not(.one){display:block} #setw .sit:not(.one)>.sct{margin-top:.7em}
   #setw .sth,#setw .sth.st5{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-#setw .snv .sxn{display:none}
-@container setw (max-width:42em){#setw .snh{display:flex;align-items:baseline;justify-content:space-between} #setw .snv .sxn{display:block;width:auto;border:0;padding:.1em .6ch;color:var(--sd)}}
 /* the Collaborate window (home > Collaborate, Tools > Collaborate): name the page, invite people, see who is on it */
 #colo{z-index:117}
 #colw{container-type:inline-size;container-name:colw;box-sizing:border-box;width:min(100%,40em);max-height:100%;overflow:auto;background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);outline:none;scrollbar-width:thin;scrollbar-color:#55595c transparent}
@@ -4759,6 +4770,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [104,'search in Settings', ['Settings has a search bar at the top left. Type what you want to change, like dark mode or','password, and it opens the setting. In the open window you can also just start typing.'], '2026-12-26'],
  [103,'roomier menus', ['The highlight behind a menu title is taller, rounded and a soft orange now, and the rows inside the','menus have more space around them, right-click menus too.'], '2026-12-26'],
  [102,'reminders from the calendar', ['Right-click a day on the calendar (hold it on a phone) and pick Add a reminder. Say what, pick the','time, and whether to be told then or some time before: ten minutes, an hour, a day. It lands in','your inbox. /remindme call mum on a page does the same. Settings has a Calendar part now.'], '2026-12-26'],
  [101,'Esc stays on home', ['Esc on the home screen opens the command line right there now. It used to jump to the page you','had open last. Esc again closes it, and Esc after a command like HELP or STATS brings you home.'], '2026-12-26'],
@@ -12053,19 +12065,20 @@ cta.addEventListener('keydown', async e=>{
    its CFG_ITEMS entry, then prefStore(). A new setting = an entry there and a row here. */
 const Settings=(()=>{
   const O=$('seto'), W=$('setw'); let on=false, at='General', back=null, inside=false, nav=null, pane=null, grid=null;
+  let q='', find=null, found=[], sel=0, idx=null, scanning=false; /* the search over the list */
   const it=k=>CFG_ITEMS.find(x=>x.k===k), now=k=>it(k).now();
   async function put(k, v){
     try { await it(k).set(v); if (k==='AUTOLOCK') gset('lockasked', true); } catch(e){ toast('That could not be set.', 5); }
     repaint(); if (PREF_KEYS.includes(k)) prefStore().catch(()=>{});
     try { Home.fit(); if (Home.on) Home.hello(); } catch(e){}
-    if (on) draw();
+    idx=null; if (on) { if (q) { search(); list(); } draw(); }
   }
   /* run a typed command from here: the window goes, the command line shows what it says */
   const cmd=v=>()=>{ close(true); if (mode==='hist') closeHist(); openCmd(); return run(v); };
   /* ---- the pieces a row is made of ---- */
   const btn=(cls, t, f, id)=>{ const b=hEl('button', cls, t); b.type='button'; b.dataset.id=id||t; b.onclick=f; return b; };
   function row(t, d, ctl, cls){
-    const r=hEl('div','sit'+(cls?' '+cls:'')), x=hEl('div','stx',t); if (d) x.append(hEl('small',null,d));
+    const r=hEl('div','sit'+(cls?' '+cls:'')), x=hEl('div','stx',t); r.dataset.t=t; if (d) x.append(hEl('small',null,d));
     r.append(x); if (ctl) { if (!ctl.classList.contains('ssw')) ctl.classList.add('sct'); r.append(ctl); } return r;
   }
   const sw=(t, d, k)=>{ const b=btn('ssw','',()=>put(k, now(k)==='ON'?'OFF':'ON'), k); b.setAttribute('role','switch'); b.setAttribute('aria-checked', now(k)==='ON'); b.setAttribute('aria-label', t); return row(t, d, b, 'one'); };
@@ -12090,13 +12103,13 @@ const Settings=(()=>{
   /* ---- Calendar: reminders, and Google's two switches (GCal) ---- */
   const sure=f=>async()=>{ if (GCal.busy) return; try { await f(); } catch(e){ toast(e.message||'Google Calendar could not be reached.', 8); } if (on) draw(); };
   function calRows(){
-    if (!Todo.data) Todo.load().then(()=>{ if (on && at==='Calendar') draw(); }).catch(()=>{});
+    if (!Todo.data && !scanning) Todo.load().then(()=>{ if (on && at==='Calendar') draw(); }).catch(()=>{});
     const now=((Todo.data||{}).lead)||0, c=hEl('div'), L=[];
     c.setAttribute('role','group'); c.setAttribute('aria-label','Remind me');
     Todo.LEAD.forEach(([m,l])=>{ const b=btn('sop'+(m===now?' on':''), l, async()=>{ await Todo.set(D=>{ if (m) D.lead=m; else delete D.lead; }); draw(); }, 'LEAD'+m); b.setAttribute('aria-pressed', m===now); c.append(b); });
     L.push(row('Remind me','What a new reminder starts with. You can change it on each one. Right-click a day on the calendar (hold it on a phone) to set a reminder.', c));
     if (!GCal.offered()) return L;
-    loadGis().catch(()=>{}); /* ready before the click, or the browser blocks Google's window */
+    if (!scanning) loadGis().catch(()=>{}); /* ready before the click, or the browser blocks Google's window */
     L.push(tog('Show my Google events', GCal.on ? 'Connected'+(GCal.acct ? ' to '+GCal.acct : '')+' on this device.'+(GCal.at ? ' Last read '+GCal.when()+'.' : '')
       : 'On the Fournal calendar, on this device. Fournal only reads them and cannot change them.', GCal.on, sure(async()=>{
         if (!GCal.on) return GCal.connect('rd'); GCal.off('rd'); toast('Google events are off. They are gone from this device.', 6); }), 'GCAL'));
@@ -12118,7 +12131,7 @@ const Settings=(()=>{
     +'<rect width="120" height="9" fill="'+bar+'"/><rect x="9" y="19" width="16" height="3" rx="1.5" fill="'+ac+'"/><rect x="9" y="28" width="19" height="3" rx="1.5" fill="'+ink+'"/><rect x="9" y="37" width="14" height="3" rx="1.5" fill="'+ink+'"/>'
     +[[19,52],[28,40],[37,58],[46,34],[55,48]].map(([y,w])=>'<rect x="42" y="'+y+'" width="'+w+'" height="3" rx="1.5" fill="'+(half ? half[1] : ink)+'"/>').join('')+'</svg>';
   function themes(){
-    const g=hEl('div','sth st5'), sel=!isModern() ? 'DOS' : Light.pref(), box=hEl('div','sit col');
+    const g=hEl('div','sth st5'), sel=!isModern() ? 'DOS' : Light.pref(), box=hEl('div','sit col'); box.dataset.t='Theme';
     [['LIGHT','Light',art('#f5f2ea','#ebe6da','#a9a59a','#2f6496')],['OFFWHITE','Off-white',art('#ece6d8','#e0d8c6','#a39b89','#a0531a')],['DARK','Dark',art('#2b2b2b','#3c3f41','#7d8790','#6897bb')],
      ['AUTO','Same as computer',art('#f5f2ea','#8c8f91','#a9a59a','#2f6496',['#2b2b2b','#8f9499'])],['DOS','DOS',art('#000000','#aaaaaa','#aaaaaa','#ffffff')]].forEach(([v,l,s])=>{
       const b=btn(sel===v?'on':'', '', async()=>{ if (v==='DOS') return put('THEME','DOS'); Light.set(v); await put('THEME','MODERN'); }, 'T'+v);
@@ -12128,7 +12141,7 @@ const Settings=(()=>{
   /* ---- system fonts: each name in its own letters ---- */
   let sfq='';
   function fonts(){
-    const box=hEl('div','sit col'), g=hEl('div','sfl'), sel=SysFont.get(), m=hEl('div','sfm'), L=SysFont.every||SysFont.found();
+    const box=hEl('div','sit col'), g=hEl('div','sfl'), sel=SysFont.get(), m=hEl('div','sfm'), L=SysFont.every||SysFont.found(); box.dataset.t='System fonts';
     const set=f=>()=>{ SysFont.set(f); repaint(); try { Menu.fit(true); } catch(e){} draw(); };
     const add=(f, n)=>{ const b=btn('sop'+(sel===f?' on':''), n, set(f), 'F'+f); b.style.fontFamily=f ? SysFont.css(f) : 'var(--mono)'; b.title=n; b.setAttribute('aria-pressed', sel===f); g.append(b); };
     const fill=()=>{ g.replaceChildren(); const q=sfq.trim().toLowerCase();
@@ -12153,7 +12166,7 @@ const Settings=(()=>{
       +C.map((c,i)=>c.map((k,j)=>PT[k](32+i*cw, (c.length>1 ? 8 : 12)+j*34, cw-6)).join('')).join('')+'</svg>'; };
   const partName=k=>HOME_PARTS.find(p=>p[0]===k)[1];
   function homePage(){
-    const box=hEl('div','sit col'), cur=now('HOMEPAGE'), C=homeCols(cur), L=C.flat(), x=hEl('div','stx','What home shows'), pic=hEl('div','shp'), l=hEl('div','shl'), g=hEl('div','shg'), ks=hEl('div','shk');
+    const box=hEl('div','sit col'), cur=now('HOMEPAGE'), C=homeCols(cur), L=C.flat(), x=hEl('div','stx','What home shows'), pic=hEl('div','shp'), l=hEl('div','shl'), g=hEl('div','shg'), ks=hEl('div','shk'); box.dataset.t='What home shows';
     x.append(hEl('small',null,'Pick sections here. On Home, drag a section by its heading to put it below, above or beside another. The × hides a section without deleting anything. The list on the left always stays.'));
     pic.setAttribute('role','img'); pic.setAttribute('aria-label',L.length ? 'Home shows '+L.map(partName).join(', ') : 'Home shows only the sidebar');
     [70,90,60,80,55,75].forEach(w=>{ const i=hEl('i'); i.style.width=w+'%'; l.append(i); });
@@ -12161,7 +12174,7 @@ const Settings=(()=>{
     pic.append(l, g);
     HOME_PARTS.forEach(([k,n])=>{ const has=L.includes(k), b=btn(has?'on':'', n, ()=>put('HOMEPAGE', homeVal(has ? homeDrop(C, k) : homeAdd(C, k))), 'H'+k); b.setAttribute('aria-pressed', has); ks.append(b); });
     box.append(x, pic, ks);
-    const ready=hEl('div','sit col'), t=hEl('div','sth shr'), all=HOME_PARTS.map(p=>p[0]).join(' ');
+    const ready=hEl('div','sit col'), t=hEl('div','sth shr'), all=HOME_PARTS.map(p=>p[0]).join(' '); ready.dataset.t='Ready layouts';
     [[HOME_USUAL,'Daily and Scratch'],...HOME_PARTS.map(p=>[p[0],'Just '+p[1]]),['T0D0 DAILY SCRATCH','T0D0, Daily, Scratch'],[all,'Everything']].forEach(([v,n])=>{
       const has=homePartsOk(v)===cur, b=btn(has?'on':'', '', ()=>put('HOMEPAGE', v), 'R'+v); b.innerHTML=homeArt(v); b.append(hEl('span',null,n)); b.setAttribute('aria-pressed', has); t.append(b); });
     ready.append(hEl('div','stx','Ready layouts'), t);
@@ -12191,7 +12204,7 @@ const Settings=(()=>{
       acts('Shared links','Every page you share, and pages shared with you.',[['Show them',cmd('SHARED')]])]],
     ['Calendar', calRows],
     ['Connectivity', ()=>{
-      const m=hEl('div','smc'); m.append(hEl('div',null,'AI apps (Fournal MCP)')); const b=mcpBody(); b.style.marginTop='.6em'; m.append(b); const L=[m];
+      const m=hEl('div','smc'); m.dataset.t='AI apps (Fournal MCP)'; m.append(hEl('div',null,m.dataset.t)); if (!scanning) { const b=mcpBody(); b.style.marginTop='.6em'; m.append(b); } const L=[m];
       if (GID) { const st=gget(dKey())||{};
         L.push(acts('Google Drive','An encrypted copy of your journal in your own Drive. '+(st.last ? 'Last backup '+new Date(st.last).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'.' : 'No backup yet.'),[['Back up now',cmd('BACKUP')]]));
         if (st.last) L.push(sw('Back up every day','When you open Fournal on this device.','BACKUP')); }
@@ -12210,30 +12223,79 @@ const Settings=(()=>{
       ...(!localMode && viaGoogle() ? [gkeyOn() ? acts('Recovery key','Google opens your journal. This key opens it if Google ever cannot.',[['Show it',()=>{ close(true); recPop(); }]])
         : acts('Open with Google alone','No journal password on any device. It goes to Google and asks for your password one last time.',[['Turn on',googleAlone]])] : [])]],
   ];
+  /* ---- search: every row of every kind, read from the rows themselves, so a new setting is found with no list to keep.
+     ALSO = other words people look for it by. ---- */
+  const ALSO={
+    'Your name':'username greeting call me profile', 'Fournal as an app':'install download desktop pwa icon', 'What home shows':'layout sections customize customise hide todo', 'Ready layouts':'home columns customize customise',
+    'Start on the home screen':'startup launch open first', 'Theme':'dark mode light mode night colours colors appearance look', 'System fonts':'typeface family', 'Screen colour':'color green amber', 'Text size':'font size bigger smaller larger zoom',
+    'Text width':'line length column margin', 'Cursor':'caret blinking underscore', 'Focus mode':'center centre distraction', 'Line numbers':'numbering', 'Typewriter sound':'sounds audio mute volume click noise', 'Past days are read only':'lock edit old protect history',
+    'Public links work for':'expiry expire share sharing', 'Shared links':'sharing public', 'Remind me':'reminders notifications alerts todo', 'Show my Google events':'gcal sync calendar', 'Write to Google Calendar':'gcal sync export',
+    'AI apps (Fournal MCP)':'claude chatgpt gemini cursor connector assistant', 'Google Drive':'backup back up sync', 'Back up every day':'backup automatic daily', 'Auto-lock':'timeout password security privacy idle', 'Screensaver':'saver',
+    'Stay logged in on this device':'remember password login sign in', 'Lock now':'password security', 'Journal file':'backup export import save load restore move', 'Plain text':'txt download backup export', 'Deleted pages':'trash bin undelete restore recover',
+    'Signed in':'log out logout sign out email account', 'Offline journal':'log out logout sign out email account', 'Recovery key':'password lost forgot', 'Open with Google alone':'password login',
+  };
+  const plain=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), words=s=>plain(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  function index(){
+    const L=[]; scanning=true;
+    try {
+      for (const [n, rows] of S) {
+        const R=rows().filter(r=>r.dataset.t).map(r=>{ const t=r.dataset.t, x=[], w=document.createTreeWalker(r, NodeFilter.SHOW_TEXT); while (w.nextNode()) x.push(w.currentNode.data);
+          return {s:n, t, k:[[...words(t), words(t).join('')], words(ALSO[t]||''), words(n+' '+x.join(' '))]}; });
+        if (!R.some(r=>r.t===n || r.t+'s'===n)) L.push({s:n, t:'', k:[[...words(n), words(n).join('')], [], []]});
+        L.push(...R);
+      }
+    } finally { scanning=false; }
+    return L;
+  }
+  /* each word typed must start a word of the setting: its name counts most, then ALSO, then what the row says */
+  function search(){
+    const Q=words(q), of=r=>{ let n=0; for (const w of Q) { const i=r.k.findIndex((K,j)=>(j<2 || w.length>2 || /^\d/.test(w)) && K.some(x=>x.startsWith(w))); if (i<0) return -1; n+=i; } return n; };
+    idx=idx||index(); found=Q.length ? idx.map(r=>[of(r), r]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]).map(x=>x[1]) : []; sel=Math.max(0, Math.min(sel, found.length-1));
+  }
+  function list(){
+    const B=nav.querySelector('.snl'); nav.querySelector('.scl').hidden=!q;
+    if (!q) return B.replaceChildren(...S.map(([n])=>{ const b=btn('', n, ()=>go(n, true), 'n'+n); b.dataset.s=n; return b; }));
+    B.replaceChildren(...found.map((r,i)=>{ const b=btn('', r.t||r.s, ()=>{ sel=i; show(true); }, 'q'+i); b.dataset.r=i; if (r.t && r.t!==r.s) b.append(hEl('small',null,r.s)); return b; }));
+    if (!found.length) { const p=hEl('p',null,'No setting found for “'+q+'”.'); p.setAttribute('role','status'); B.append(p); }
+  }
+  /* open the picked result on the right and bring its row into view */
+  function show(deep){
+    const r=found[sel]; if (!r) return draw();
+    go(r.s, deep); const h=pane.querySelector('.hit'), b=nav.querySelector('.snl .on'); if (b) b.scrollIntoView({block:'nearest'});
+    if (h && h.offsetParent) { const a=h.getBoundingClientRect(), p=pane.getBoundingClientRect(); if (a.bottom>p.bottom-20) pane.scrollTop+=a.top-p.top-p.height*.2; }
+  }
+  function ask(v){ q=v.trim(); sel=0; if (!q) idx=null; search(); list(); nav.querySelector('.snl').scrollTop=0; if (q) show(false); else draw(); }
+  function clear(){ find.value=''; ask(''); find.focus({preventScroll:true}); }
+  const toFind=()=>{ if (inside) { inside=false; draw(); } find.focus({preventScroll:true}); find.select(); };
   function draw(){
-    const f=W.contains(document.activeElement) && document.activeElement.dataset.id, top=pane ? pane.scrollTop : 0;
+    const f=W.contains(document.activeElement) && document.activeElement.dataset.id, top=pane ? pane.scrollTop : 0, r=q ? found[sel] : null;
     grid.classList.toggle('in', inside);
-    nav.querySelectorAll('[data-s]').forEach(b=>{ const x=b.dataset.s===at; b.classList.toggle('on', x); if (x) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
-    const h=hEl('div','sph'), bk=btn('sbk','‹',()=>{ inside=false; draw(); focusNav(); },'back'), x=btn('sxx','✕',()=>close(),'x'); bk.setAttribute('aria-label','All settings'); x.setAttribute('aria-label','Close settings');
-    h.append(bk, hEl('h3',null,at), x); pane.replaceChildren(h, ...S.find(s=>s[0]===at)[1]()); pane.scrollTop=top;
+    nav.querySelectorAll('.snl button').forEach(b=>{ const x=q ? +b.dataset.r===sel : b.dataset.s===at; b.classList.toggle('on', x); if (x) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); });
+    const h=hEl('div','sph'), bk=btn('sbk','‹',()=>{ inside=false; draw(); focusNav(); },'back'); bk.setAttribute('aria-label','All settings');
+    h.append(bk, hEl('h3',null,at)); pane.replaceChildren(h, ...S.find(s=>s[0]===at)[1]());
+    if (r && r.t && r.s===at) { const e=[...pane.children].find(e=>e.dataset.t===r.t); if (e) e.classList.add('hit'); }
+    pane.scrollTop=top;
     if (f) { const b=[...W.querySelectorAll('[data-id]')].find(e=>e.dataset.id===f); if (b) b.focus({preventScroll:true}); else W.focus({preventScroll:true}); }
   }
-  const focusNav=()=>{ const b=nav.querySelector('.on'); if (b) b.focus({preventScroll:true}); };
+  const focusNav=()=>{ const b=nav.querySelector('.snl .on'); if (b) b.focus({preventScroll:true}); };
   function go(n, deep){ at=n; inside=!!deep; pane.scrollTop=0; draw(); }
   function open(which){
     if (!DEK || !unlockedNow()) return;
     if (mode==='cfg') return closeConfig().then(()=>open(which)); if (mode==='cmd') closeCmd();
     if (!on) back=document.activeElement;
-    if (S.some(s=>s[0]===which)) at=which; inside=!!which; on=true;
+    if (S.some(s=>s[0]===which)) at=which; inside=!!which; on=true; q=''; idx=null; found=[]; sel=0;
     grid=hEl('div','sgr'); nav=hEl('nav','snv'); pane=hEl('div','spn');
-    const h=hEl('div','snh'), x=btn('sxn','✕',()=>close(),'xn'); x.setAttribute('aria-label','Close settings'); h.append(hEl('h2',null,'Settings'), x); nav.append(h);
-    S.forEach(([n])=>{ const b=btn('', n, ()=>go(n, true), 'n'+n); b.dataset.s=n; nav.append(b); });
-    grid.append(nav, pane); W.replaceChildren(grid); O.hidden=false; draw(); focusNav();
+    const h=hEl('div','shd'), x=btn('sxx','✕',()=>close(),'x'), d=hEl('div','sfd'), c=btn('scl','✕',clear,'scl');
+    x.setAttribute('aria-label','Close settings'); h.append(hEl('h2',null,'Settings'), x);
+    d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2l5.3 5.3"/></svg>';
+    find=hEl('input','sin'); find.placeholder='Search settings'; find.spellcheck=false; find.autocomplete='off'; find.enterKeyHint='search'; find.dataset.id='find'; find.setAttribute('aria-label','Search settings'); find.oninput=()=>ask(find.value);
+    c.setAttribute('aria-label','Clear search'); d.append(find, c); nav.append(d, hEl('div','snl')); list();
+    grid.append(nav, pane); W.replaceChildren(h, grid); O.hidden=false; draw(); focusNav();
   }
   /* quiet: something else opens next, so the focus is not given back */
   function close(quiet){
     if (!on) return; const a=document.activeElement; if (a && W.contains(a)) a.blur(); /* a name being typed is kept */
-    on=false; O.hidden=true; W.replaceChildren(); pane=null;
+    on=false; O.hidden=true; W.replaceChildren(); pane=find=null; q='';
     if (quiet) return;
     if (Home.on) { const b=$('home').querySelector('.hset'); (b||$('home')).focus({preventScroll:true}); }
     else (back && document.contains(back) && back!==document.body ? back : ta).focus({preventScroll:true});
@@ -12243,10 +12305,20 @@ const Settings=(()=>{
   addEventListener('keydown', e=>{
     if (!on || sv || Pop.on()) return;
     e.stopImmediatePropagation(); armLock(); const a=document.activeElement, typing=a && a.tagName==='INPUT';
-    if (e.key==='Escape') { e.preventDefault(); if (inside && getComputedStyle(nav).display==='none') { inside=false; draw(); focusNav(); } else close(); return; }
+    if (e.key==='Escape') { e.preventDefault(); if (inside && getComputedStyle(nav).display==='none') { inside=false; draw(); focusNav(); } else if (q) clear(); else close(); return; }
+    const step=e.key==='ArrowDown' ? 1 : e.key==='ArrowUp' ? -1 : 0, plainKey=!e.ctrlKey && !e.metaKey && !e.altKey, inList=a && a.closest('#setw .snl');
+    if (e.key==='Enter' && e.repeat) return e.preventDefault(); /* a held Enter never presses the button it just moved to */
+    if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f') { e.preventDefault(); return toFind(); }
+    if (a===find && !e.isComposing && (step || e.key==='Enter')) {
+      e.preventDefault(); if (!q) { if (step>0) focusNav(); return; } if (!found.length) return;
+      if (step) { sel=Math.max(0, Math.min(sel+step, found.length-1)); return show(false); }
+      a.blur(); show(true); const c=(pane.querySelector('.hit')||pane).querySelector('button:not(.sbk),input'); (c && matchMedia('(pointer:fine)').matches ? c : W).focus({preventScroll:true}); return;
+    }
+    if (step && inList && q) { e.preventDefault(); const i=+a.dataset.r+step; if (i<0) return toFind(); if (found[i]) { sel=i; show(false); focusNav(); } return; }
+    if (plainKey && !typing && (inList || a===W) && e.key.length===1 && e.key!==' ') { if (e.key==='/') e.preventDefault(); toFind(); return; } /* typing in the list searches */
     if (typing && e.key==='Enter') { e.preventDefault(); a.blur(); W.focus({preventScroll:true}); return; }
-    if ((e.key==='ArrowDown' || e.key==='ArrowUp') && a && a.dataset.s) {
-      e.preventDefault(); const i=S.findIndex(s=>s[0]===a.dataset.s)+(e.key==='ArrowDown'?1:-1); if (S[i]) { go(S[i][0], false); focusNav(); } return;
+    if (step && a && a.dataset.s) {
+      e.preventDefault(); const i=S.findIndex(s=>s[0]===a.dataset.s)+(e.key==='ArrowDown'?1:-1); if (S[i]) { go(S[i][0], false); focusNav(); } else if (i<0) toFind(); return;
     }
     if (e.key==='Tab') {
       const F=[...W.querySelectorAll('button,input,[tabindex="0"]')].filter(x=>x.offsetParent), i=F.indexOf(a), n=e.shiftKey ? i-1 : i+1;
