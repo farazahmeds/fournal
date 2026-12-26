@@ -2271,27 +2271,55 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 }
 #vista,#tour,#emailGo {display:none}
 #bootin:not(.wide):has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {
-  width:94%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;
+  width:94%;display:grid;grid-template-columns:clamp(345px,30vw,580px) minmax(0,1fr);
+  grid-template-rows:1fr repeat(4,auto) 1fr;gap:12px 4%;
   align-items:start;white-space:normal;
   font-size:clamp(15px,1.05vw,20px);line-height:1.45;padding-block:1em;
-  & #log {grid-column:1/-1;text-align:center}
-  & #logo {margin:0 auto 15px;width:100%;max-width:320px;height:auto;gap:3%}
+  & #log {grid-column:1;grid-row:2;padding-bottom:12px}
+  & #logo {margin:0 0 18px;width:100%;height:auto;gap:3%}
   & #logo svg {flex:1;height:auto;min-width:0}
-  & #gtop,& #gtop + div {width:min(100%,294px);margin:0;font-size:16px}
-  & #gtop {justify-self:end}
+  & #gtop,& #gtop + div {width:100%;margin:0;font-size:16px}
+  & #gtop {grid-row:3;border-top:1px solid var(--edge);padding-top:18px}
+  & #gtop::before {content:"Sign in";display:block;font-weight:bold;margin-bottom:12px}
   & .gdiv {display:none}
   & .gbtn {height:46px;font-size:inherit;margin:0}
-  & #gtop + div {display:flex;align-items:center;gap:4px;padding-left:14px;min-height:46px;border:1px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--quiet)}
+  & #gtop + div {grid-row:4;display:flex;align-items:center;gap:4px;padding-left:14px;min-height:46px;border:1px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--quiet)}
   & #pl {display:none}
   & #pv {display:block;min-width:0;overflow-wrap:anywhere}
   & #pv:empty:before {content:"Email address"}
   & #pv:empty + .cur {display:none}
   & #emailGo {display:block;margin-left:auto;align-self:stretch;min-width:44px;color:var(--sky);font:inherit;font-size:20px;background:none;border:0;cursor:pointer}
-  & #hint:not([hidden]) {grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 1.8em;margin:0}
+  & #hint:not([hidden]) {grid-column:1;grid-row:5;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0}
   & #hint button {background:none;border:0;color:var(--sky);cursor:pointer;font:inherit;font-size:14px;padding:3px 0}
   & #hint button:hover {text-decoration:underline}
   & #vista {display:block}
-  & #tour {display:block;grid-column:1/-1;margin-top:4px}
+  & #tour {display:block;grid-column:2;grid-row:1/7;align-self:center;margin:0;font-size:clamp(15px,1vw,18px)}
+  & #tour nav {gap:.6em;justify-content:space-between}
+  & #tourPlay {margin-left:0}
+  @media(min-width:1150px){
+    & #tour {container-type:inline-size}
+    & #tour .sheet {min-height:clamp(390px,43vh,540px)}
+    @container (max-width:930px){
+      & #tour .meta {gap:.35em}
+      & #tour .meta .pts {display:none}
+    }
+    @container (max-width:760px){
+      & #tour .meta .threads {display:none}
+      & #tour .meta {font-size:11px}
+      & #tour .splitDemo {grid-template-columns:1fr}
+      & #tour .workspace {display:block}
+      & #tour aside {display:none}
+    }
+    & #tour .sheet:has(.metrics) {font-size:clamp(14px,.92vw,19px)}
+  }
+  @media(max-width:1149px){
+    display:flex;flex-direction:column;align-items:center;
+    & #log,& #gtop,& #gtop + div,& #hint {width:min(100%,440px)}
+    & #log {align-self:center;text-align:center;padding-bottom:0}
+    & #gtop {padding-top:0;border:0}
+    & #gtop::before {display:none}
+    & #tour {width:100%;margin-top:16px}
+  }
 }
 #vista .trustline {font-size:clamp(11px, .85em, 15px);color:var(--sky);letter-spacing:-.025em}
 #vista p {margin:0 0 .75em;font-size:1.1em;letter-spacing:-.035em}
@@ -2354,14 +2382,9 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 @media(max-width:760px) {
   #bootin:not(.wide):has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {
     width:100%;
-    & #logo {max-width:230px}
     & #vista p {font-size:.96em}
-    @media(max-width:560px){
-      display:flex;flex-direction:column;align-items:center;gap:10px;
-      & #tour {width:100%}
-      & #hint:not([hidden]) {gap:4px 12px}
-      & #hint button {font-size:12px}
-    }
+    & #hint button {font-size:12px}
+    & #tour {font-size:.93em}
   }
   #tour {font-size:.93em}
   #tour nav {gap:1.15em}
