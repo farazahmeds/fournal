@@ -43,7 +43,8 @@ In both modes every keystroke is cached in the browser first. If you have logged
 
 1. In [Google Cloud](https://console.cloud.google.com), turn on the **Google Drive API** and make an OAuth client (web application) with the redirect URI `https://<your-project>.supabase.co/auth/v1/callback`.
 2. Under **Google Auth Platform > Data Access**, add the scope `https://www.googleapis.com/auth/drive.appdata` (non-sensitive). Under **Audience**, publish the app.
-3. In Supabase, **Authentication > Sign In / Providers > Google**: turn it on with that client's ID and secret. Under **URL Configuration**, allow `https://<your-site>/` and `https://<your-site>/connect/`.
+3. Optional: put the client ID in `config.js` as `googleClientId`, set `googleDirect: true`, and add `https://<your-site>/` and `https://<your-site>/connect/` to the client's redirect URIs. Google's screen then names your site instead of `<your-project>.supabase.co`. After **Verify branding** in Google Cloud it shows the app's name.
+4. In Supabase, **Authentication > Sign In / Providers > Google**: turn it on with that client's ID and secret. Under **URL Configuration**, allow `https://<your-site>/` and `https://<your-site>/connect/`.
 
 If the Drive permission is missing or refused, Fournal asks for a journal password instead.
 

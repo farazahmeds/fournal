@@ -3,7 +3,7 @@
    folder of the person's own Google Drive (the drive.appdata permission: Fournal sees nothing
    else there). The account in Supabase holds the locked key (user_metadata.fk_g) but never the
    secret, so neither the database nor Google can open a journal by itself. The browser reads the
-   secret straight from Google with the access token that comes back from the sign-in.
+   secret straight from Google with the access token (the "pass") that comes back from the sign-in.
    Used by index.html and connect/index.html.
 
    The recovery key is the way back in when that secret is gone (Fournal removed from the Google
@@ -86,5 +86,36 @@ window.GKey = (() => {
     if (code && r && r.w) L.push([code, r.s, r.w, r.i]);
     return L;
   }
-  return { SCOPE, allowed, open, save, newCode, asCode, ways };
+  /* ---------- the sign-in itself ----------
+     Straight from this page to Google and back (config.js: googleDirect), so Google's screen names this
+     site instead of the login service's address, and Google's pass for the hidden folder comes to this
+     browser only. Google answers in the address, after the #: an ID token (who you are, which Supabase
+     turns into a session) and the pass. The address of this page must be an authorised redirect URI of
+     the OAuth client. */
+  const FLOW = 'fournal:gflow';
+  const b64u = u8 => b64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function go(client, path, { hint, consent } = {}) {
+    const st = b64u(rand(24)), nonce = b64u(rand(24)); /* Google gets the nonce hashed, Supabase checks it against the plain one */
+    const hashed = [...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(nonce)))].map(x => x.toString(16).padStart(2, '0')).join('');
+    sessionStorage.setItem(FLOW, JSON.stringify({ st, nonce, t: Date.now() }));
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: client, redirect_uri: location.origin + path, response_type: 'id_token token',
+      scope: 'openid email profile ' + SCOPE, state: st, nonce: hashed, ...(hint ? { login_hint: hint } : {}), ...(consent ? { prompt: 'consent' } : {}) }));
+  }
+  /* back from Google? null when the address holds no answer of this kind. An answer nobody here asked for is refused. */
+  function back() {
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (!q.get('id_token') && !(q.get('state') && q.get('error'))) return null;
+    let f = null; try { f = JSON.parse(sessionStorage.getItem(FLOW)); sessionStorage.removeItem(FLOW); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (!f || f.st !== q.get('state') || Date.now() - f.t > 36e5) return { ok: false, why: 'state' };
+    return q.get('error') ? { ok: false, why: q.get('error') } : { ok: true, idt: q.get('id_token'), nonce: f.nonce, pass: q.get('access_token') || '' };
+  }
+  /* the session. The pass is not sent along: Supabase does not need it (it only notes that it is missing). */
+  async function session(sb, b) {
+    let r; try { r = await sb.auth.signInWithIdToken({ provider: 'google', token: b.idt, nonce: b.nonce }); } catch (e) { r = { error: e }; }
+    if (!r.error && r.data && r.data.user) return { user: r.data.user };
+    const m = String((r.error && r.error.message) || '');
+    return { user: null, net: !r.error || !r.error.status || r.error.status >= 500, msg: m };
+  }
+  return { go, back, session, SCOPE, allowed, open, save, newCode, asCode, ways };
 })();

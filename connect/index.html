@@ -62,6 +62,7 @@ const G_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335"
 /* just back from Google: the sign-in is in the address. It is taken out here, not by supabase-js, which
    would keep Google's short-lived pass for the hidden folder (gDrive) in localStorage. */
 let gDrive = '', came = null;
+const direct = GKey.back(); /* straight from Google (gkey.js) */
 try {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('access_token') && sessionStorage.getItem('fournal:connect') !== null) {
@@ -97,6 +98,12 @@ if (oauth) {
 }
 
 /* ---------- the page ---------- */
+const viaSupabase = (hint, consent) => { try { sessionStorage.setItem('fournal:connect', q.toString()); } catch (e) {}
+  return sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: ORIGIN + '/connect/', scopes: GKey.SCOPE, queryParams: { ...(hint ? { login_hint: hint } : {}), ...(consent ? { prompt: 'consent' } : {}) } } }); };
+if (direct && direct.ok) {
+  const x = await GKey.session(sb, direct); if (x.user) gDrive = direct.pass;
+  else if (!x.net) { await viaSupabase(); return; } /* Supabase did not take Google's answer: sign in through Supabase instead */
+}
 if (came) { try { await sb.auth.setSession(came); } catch (e) {} came = null; }
 let { data: { session } } = await sb.auth.getSession();
 const hadSession = !!session;
@@ -147,7 +154,9 @@ if ($('#sw')) $('#sw').onclick = async e => { e.preventDefault(); await sb.auth.
 if ($('#no')) $('#no').onclick = () => back({ error: 'access_denied', error_description: 'The person said no.' });
 if ($('#gg')) $('#gg').onclick = async () => {
   try { sessionStorage.setItem('fournal:connect', q.toString()); } catch (e) {}
-  const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: ORIGIN + '/connect/', scopes: GKey.SCOPE, queryParams: { ...(user0 ? { login_hint: user0.email } : {}), ...(gWhy === 'refused' ? { prompt: 'consent' } : {}) } } });
+const hint = user0 ? user0.email : '', consent = gWhy === 'refused';
+  if (CFG.googleDirect && CFG.googleClientId) { try { return await GKey.go(CFG.googleClientId, '/connect/', { hint, consent }); } catch (e) {} }
+  const r = await viaSupabase(hint, consent);
   if (r && r.error) msg('Could not reach Google: ' + r.error.message, 'bad');
 };
 for (const id of ['#em', '#pw', '#nm']) { const i = $(id); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') $('#ok').click(); }); }
