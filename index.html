@@ -2269,20 +2269,29 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   background:radial-gradient(ellipse at 20% 30%,color-mix(in srgb,var(--sky) 9%,transparent),transparent 58%),
     radial-gradient(color-mix(in srgb,var(--fg) 10%,transparent) .75px,transparent 1px) 50% 50% / 20px 20px,var(--bg);
 }
-#vista,#tour {display:none}
+#vista,#tour,#emailGo {display:none}
 #bootin:not(.wide):has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {
-  width:94%;display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,32vw,540px);
-  column-gap:clamp(32px,6vw,96px);align-items:start;white-space:normal;
+  width:94%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;
+  align-items:start;white-space:normal;
   font-size:clamp(15px,1.05vw,20px);line-height:1.45;padding-block:1em;
-  & #log {grid-row:1/4;align-self:center}
-  & #logo {margin-bottom:1.2em;width:100%;max-width:clamp(360px,30vw,620px);height:auto;gap:3%}
+  & #log {grid-column:1/-1;text-align:center}
+  & #logo {margin:0 auto 15px;width:100%;max-width:320px;height:auto;gap:3%}
   & #logo svg {flex:1;height:auto;min-width:0}
-  & #hint {white-space:pre-wrap}
-  & #hint,& .gdiv {color:var(--quiet)}
-  & #hint b {text-decoration:underline;text-underline-offset:4px}
-  & #gtop + div {white-space:pre-wrap;border-bottom:1px solid var(--edge);padding-bottom:.5em}
+  & #gtop,& #gtop + div {width:min(100%,294px);margin:0;font-size:16px}
+  & #gtop {justify-self:end}
+  & .gdiv {display:none}
+  & .gbtn {height:46px;font-size:inherit;margin:0}
+  & #gtop + div {display:flex;align-items:center;gap:4px;padding-left:14px;min-height:46px;border:1px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--quiet)}
+  & #pl {display:none}
+  & #pv {display:block;min-width:0;overflow-wrap:anywhere}
+  & #pv:empty:before {content:"Email address"}
+  & #pv:empty + .cur {display:none}
+  & #emailGo {display:block;margin-left:auto;align-self:stretch;min-width:44px;color:var(--sky);font:inherit;font-size:20px;background:none;border:0;cursor:pointer}
+  & #hint:not([hidden]) {grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 1.8em;margin:0}
+  & #hint button {background:none;border:0;color:var(--sky);cursor:pointer;font:inherit;font-size:14px;padding:3px 0}
+  & #hint button:hover {text-decoration:underline}
   & #vista {display:block}
-  & #tour {display:block;grid-column:1/-1}
+  & #tour {display:block;grid-column:1/-1;margin-top:4px}
 }
 #vista .trustline {font-size:clamp(11px, .85em, 15px);color:var(--sky);letter-spacing:-.025em}
 #vista p {margin:0 0 .75em;font-size:1.1em;letter-spacing:-.035em}
@@ -2344,11 +2353,15 @@ html:not(.modern) #tour * {border-radius:0}
 html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {font-size:20px}
 @media(max-width:760px) {
   #bootin:not(.wide):has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {
-    display:flex;flex-direction:column;align-items:stretch;width:100%;padding-top:1em;
-    & #log {width:100%;margin-bottom:1.2em}
-    & #logo {max-width:230px;margin-bottom:.8em}
+    width:100%;
+    & #logo {max-width:230px}
     & #vista p {font-size:.96em}
-    & #vista svg {max-height:100px}
+    @media(max-width:560px){
+      display:flex;flex-direction:column;align-items:center;gap:10px;
+      & #tour {width:100%}
+      & #hint:not([hidden]) {gap:4px 12px}
+      & #hint button {font-size:12px}
+    }
   }
   #tour {font-size:.93em}
   #tour nav {gap:1.15em}
@@ -2539,7 +2552,7 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 <div id="bootin">
 <div id="log"><div id="logo" role="img" aria-label="FOURNAL"><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="6" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="4" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="5" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 7 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="5" y="0" width="2" height="2"/><rect x="0" y="2" width="3" height="2"/><rect x="5" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="3" y="4" width="1" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="3" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="6" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="6" height="2"/></svg></div><div id="vista"><p>A private journal with room for projects.</p><div class="trustline">Encrypted entries · Open source · Free</div>
 </div>
-</div><div id="gtop" hidden></div><div><span id="pl">PASSWORD: </span><span id="pv"></span><span class="cur">&nbsp;</span></div><div id="hint" hidden></div><section id="tour" aria-label="Interactive Fournal demo">
+</div><div id="gtop" hidden></div><div><span id="pl">PASSWORD: </span><span id="pv"></span><span class="cur">&nbsp;</span><button id="emailGo" aria-label="Continue with email">→</button></div><div id="hint" hidden></div><section id="tour" aria-label="Interactive Fournal demo">
   <nav aria-label="Preview features"><button>Boards</button><button>Stats</button><button>MCP agent</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button>Scratch</button><button>Journal</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
   <div class="window">
     <div class="topline"><b>FOURNAL</b><span>File</span><span>Edit</span><span>Insert</span><span>View</span><span>Tools</span><span>Help</span>DEMO</div>
@@ -3898,7 +3911,7 @@ function pwHint(){
   hint.hidden=false;
 }
 function emailHint(){
-  hint.innerHTML='<div class="or">or type:</div><b data-w="NEW">NEW</b> account   <b data-w="FAQ">FAQ</b> privacy\n<b data-w="OFFLINE">OFFLINE</b> stays on this device';
+  hint.innerHTML='<button data-w="NEW">Create account</button><button data-w="OFFLINE">Use offline</button><button data-w="FAQ">Privacy FAQ</button>';
   hint.hidden=false;
   gtop.innerHTML='<div class="gbtn" data-w="GOOGLE" role="button" tabindex="0">'+G_ICON+'<span>Continue with Google</span></div><div class="gdiv">or use email</div>';
   gtop.hidden=false;
@@ -3948,13 +3961,25 @@ ki.addEventListener('keydown', e => {
 });
 boot.addEventListener('click', e=>{
   if (e.target.closest('#tour')) return;
-  const w=e.target.closest && e.target.closest('#hint b[data-w],#boot .gbtn');
+  if (e.target.id==='emailGo') {
+    ki.focus();
+    if (!busy && mode==='email' && ki.value.trim()) {
+      const v=ki.value; ki.value=''; renderKi(); submit(v);
+    }
+    return;
+  }
+  const w=e.target.closest && e.target.closest('#hint [data-w],#boot .gbtn');
   if (w && mode==='email' && !busy) { ki.value=''; renderKi(); return submit(w.dataset.w); }
   if (w && mode==='pw' && w.dataset.w==='GOOGLE' && !busy && sb && !localMode) { ki.value=''; renderKi(); line(); signup=false; return googleGo(); }
   ki.focus();
 });
 document.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('#tour,#bdo,#bpp,#brd,#srp,#tdp,#fld')) return; /* typing in a board window, a folder, the search or the to-do picker */
+  if (e.key==='Tab') return;
+  if (e.target.closest?.('#boot button,#boot .gbtn') && (e.key==='Enter'||e.key===' ')) {
+    if (e.target.closest('.gbtn')) { e.preventDefault(); e.target.click(); }
+    return;
+  }
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
