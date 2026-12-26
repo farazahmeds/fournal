@@ -334,6 +334,9 @@ html.light .gbtn{background:rgba(46,100,150,.07);border-color:rgba(46,100,150,.3
 .gdiv{display:flex;align-items:center;gap:1ch;color:var(--dim);margin:1em 0 1.1em}
 .gdiv:before,.gdiv:after{content:"";flex:1;border-top:1px solid var(--dim);opacity:.45}
 #hint .gbtn{margin-top:1em}
+.gbtn[aria-busy=true]{pointer-events:none;opacity:.75}
+#hint button{background:none;border:0;padding:0;margin-right:2ch;font:inherit;color:var(--fg);cursor:pointer} #hint button:hover{text-decoration:underline}
+#lnote{flex:0 0 100%;color:var(--fn,var(--hi));white-space:normal} #lnote:empty{display:none}
 .gap{height:1em}
 /* THEME MODERN: a calm code-editor look (dark charcoal, smooth monospace, soft
    syntax colours) instead of the VGA text screen. Same layout and keys; only the
@@ -2296,7 +2299,7 @@ html:not(.modern) #boot {--ls:20px}
   & #pv:empty + .cur {display:none}
   & #emailGo {display:block;margin-left:auto;align-self:stretch;min-width:44px;color:var(--sky);font:inherit;font-size:1.25em;background:none;border:0;cursor:pointer}
   & #hint:not([hidden]) {grid-column:1;grid-row:5;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0}
-  & #hint button {background:none;border:0;color:var(--sky);cursor:pointer;font:inherit;font-size:.92em;padding:3px 0}
+  & #hint button {margin:0;background:none;border:0;color:var(--sky);cursor:pointer;font:inherit;font-size:.92em;padding:3px 0}
   & #hint button:hover {text-decoration:underline}
   & #vista {display:block}
   & #tour {display:block;grid-column:2;grid-row:1/7;align-self:center;margin:0;font-size:1em}
@@ -4058,7 +4061,10 @@ function line(s,cls){ const d=document.createElement('div'); d.textContent=s||'Â
 function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; if (label!=='EMAIL: ') gtop.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email'||m==='nick' ? 'text' : 'password'; }
 const offMode = () => gget('mode')==='local' || gget('mode')==='offline';
 function greet(){
-  if (confirmBack && confirmBack.google && sb) return googleBack(confirmBack);
+  if (confirmBack && confirmBack.google && sb) { /* no question on the screen while Google's answer is read */
+    pl.parentNode.style.visibility='hidden';
+    return googleBack(confirmBack).finally(()=>{ pl.parentNode.style.visibility=''; });
+  }
   if (confirmBack && sb) {
     const c=confirmBack; if (c.ok && c.mail) { email=c.mail; gset('mode', null); }
     if (c.ok && c.type!=='recovery') { line(c.type==='signup' ? 'Email confirmed. Welcome!' : 'Email confirmed.'); line('Type your password to open your journal.'); line(); }
@@ -4067,7 +4073,7 @@ function greet(){
   localMode = !sb || offMode();
   if (!localMode) {
     if (email) { line('User: '+email); ask('pw','PASSWORD: '); pwHint(); }
-    else { emailHint(); ask('email','EMAIL: '); }
+    else toLanding([...log.children].slice(2).map(d=>d.textContent.trim()).filter(Boolean).join(' '));
   } else localGreet();
 }
 const G_ICON='<svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4075,10 +4081,22 @@ function pwHint(){
   hint.innerHTML='Press <b>ENTER</b> with no password for\n<b>NEW</b>  <b>OFFLINE</b>  <b>FAQ</b> or another user'+(viaGoogle() ? '' : '<div class="gbtn" data-w="GOOGLE" role="button" tabindex="0">'+G_ICON+'<span>Continue with Google</span></div>');
   hint.hidden=false;
 }
+/* the first screen: the landing page stays up while an answer is worked on, and any
+   message shows under the email box. Its layout needs a log with only the logo in it. */
+let going=false; /* on the way to Google */
+const onLanding = () => mode==='email' && pl.textContent==='EMAIL: ';
+function toLanding(note){
+  while (log.children.length>2) log.lastElementChild.remove();
+  bootin.classList.remove('wide');
+  emailHint(); ask('email','EMAIL: '); landNote(note); boot.scrollTop=0;
+}
+function landNote(s){ const n=$('lnote'); if (n) n.textContent=s||''; }
+/* Back from Google can show this page again just as it was left */
+addEventListener('pageshow', e=>{ if (e.persisted && going) { going=false; try { sessionStorage.removeItem('fournal:google'); } catch(_){} if (onLanding()) emailHint(); } });
 function emailHint(){
-  hint.innerHTML='<button data-w="NEW">Create account</button><button data-w="OFFLINE">Use offline</button><button data-w="FAQ">Privacy FAQ</button>';
+  hint.innerHTML='<div id="lnote" role="status"></div><button data-w="NEW">Create account</button><button data-w="OFFLINE">Use offline</button><button data-w="FAQ">Privacy FAQ</button>';
   hint.hidden=false;
-  gtop.innerHTML='<div class="gbtn" data-w="GOOGLE" role="button" tabindex="0">'+G_ICON+'<span>Continue with Google</span></div><div class="gdiv">or use email</div>';
+  gtop.innerHTML='<div class="gbtn" data-w="GOOGLE" role="button" tabindex="0"'+(going ? ' aria-busy="true"' : '')+'>'+G_ICON+'<span>'+(going ? 'Opening Google...' : 'Continue with Google')+'</span></div><div class="gdiv">or use email</div>';
   gtop.hidden=false;
 }
 function localGreet(){
@@ -4157,10 +4175,13 @@ document.addEventListener('keydown', e => {
 async function submit(v){
   if (mode==='cmd') return run(v.trim());
   if (busy) return; busy=true;
-  line(pl.textContent + (mode==='email'||mode==='nick' ? v : '*'.repeat(v.length))); pl.parentNode.style.visibility='hidden';
-  try { await ready; await (localMode ? localStep(v) : cloudStep(v)); }
-  finally { busy=false; pl.parentNode.style.visibility=''; }
+  const said=pl.textContent + (mode==='email'||mode==='nick' ? v : '*'.repeat(v.length)), land=onLanding();
+  if (land) { landNote(''); if (v.includes('@')) pv.textContent=v; if (v.trim().toUpperCase()==='GOOGLE') { going=true; emailHint(); } }
+  else { line(said); pl.parentNode.style.visibility='hidden'; }
+  try { await ready; if (going && !sb) { going=false; return; } if (land && (localMode || (v.trim() && !going && (isMail(v) || /^(new|offline|local|faq|about)$/i.test(v.trim()))))) line(said); await (localMode ? localStep(v) : cloudStep(v)); }
+  finally { busy=false; pl.parentNode.style.visibility=''; if (land) renderKi(); }
 }
+const isMail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 /* offline: OFFLINE EMAIL, then PASSWORD (or NEW PASSWORD twice for a new
    journal). An empty answer steps back: password -> email -> first screen. */
@@ -4168,7 +4189,7 @@ async function localStep(v){
   const back=()=>{ line(); offEmail=''; offEmailHint(); return ask('email','OFFLINE EMAIL: '); };
   if (mode==='email'){
     const t=v.trim();
-    if (!t){ if (!sb) return; gset('mode',null); localMode=false; line(); emailHint(); return ask('email','EMAIL: '); }
+    if (!t){ if (!sb) return; gset('mode',null); localMode=false; return toLanding(); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
     offEmail=t.toLowerCase();
     const m=gget('offline:'+offEmail);
@@ -4242,14 +4263,14 @@ async function cloudStep(v){
     if (t.toUpperCase()==='OFFLINE'||t.toUpperCase()==='LOCAL'){ signup=false; localMode=true; gset('mode','offline'); offEmail=gget('offemail')||''; line(); return localGreet(); }
     if (t.toUpperCase()==='FAQ'){ bootin.classList.add('wide'); line(); const n0=log.children.length; reflow(FAQ, colsIn(boot)-2).forEach(l=>line(l)); boot.scrollTop+=log.children[n0].getBoundingClientRect().top-boot.getBoundingClientRect().top-8; return; }
     if (t.toUpperCase()==='ABOUT'){ bootin.classList.add('wide'); line(); reflow(ABOUT, Math.min(72, colsIn(boot)-2)).forEach(l=>line(l)); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)){ line('That does not look like an email address.'); return; }
+    if (!isMail(t)){ const m='That does not look like an email address.'; return onLanding() ? toLanding(t && m) : line(m); }
     email=t.toLowerCase();
     return signup ? ask('new1','NEW PASSWORD: ') : ask('pw','PASSWORD: ');
   }
   if (mode==='gpw'||mode==='gnew1'||mode==='gnew2'||(mode==='nick' && gUser)) return googleStep(v);
   if (mode==='nick'){
     const r=gotCallMe(v); if (r===false) return;
-    if (r===null){ signup=false; line(); emailHint(); return ask('email','EMAIL: '); }
+    if (r===null){ signup=false; return toLanding(); }
     return ask('email','NEW ACCOUNT EMAIL: ');
   }
   if (mode==='new1'){ if (v.length<8){ line('Use at least 8 characters.'); return; } first=v; return ask('new2','CONFIRM PASSWORD: '); }
@@ -4257,12 +4278,12 @@ async function cloudStep(v){
     if (v!==first){ line('Passwords do not match.'); return ask('new1','NEW PASSWORD: '); }
     first=''; signup=false;
     let r; try { r = await sb.auth.signUp({email, password:v, options:{emailRedirectTo:location.origin+'/', data:newName ? {fk_callme:newName} : {}}}); } catch(e){ r={error:e}; }
-    if (r.error){ newName=''; line('Could not create the account: '+(r.error.message||'network error')); line(); return ask('email','EMAIL: '); }
+    if (r.error){ newName=''; return toLanding('Could not create the account: '+(r.error.message||'network error')); }
     keepCallMe();
     if (!r.data.session){ gset('email',email); line('Account created. Open the confirmation email we sent; its link brings you back here to log in.'); line(); return ask('pw','PASSWORD: '); }
     return loggedIn(r.data.user, v);
   }
-  if (!v){ email=''; signup=false; line(); line('Switch user.'); emailHint(); return ask('email','EMAIL: '); }
+  if (!v){ email=''; signup=false; return toLanding(); }
   if (waiting()) return;
   if (viaGoogle() && await googleUnlock(v)) return;
   let r; try { r = await sb.auth.signInWithPassword({email, password:v}); } catch(e){ r={error:e}; }
@@ -4294,21 +4315,20 @@ async function cloudStep(v){
 let gUser=null;
 const viaGoogle = () => !!email && gget('google:'+email)===true;
 async function googleGo(){
-  line('Going to Google...');
+  if (!onLanding()) line('Going to Google...');
   try { sessionStorage.setItem('fournal:google', '1'); } catch(e){}
   let r; try { r=await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+'/'}}); } catch(e){ r={error:e}; }
-  if (r && r.error) { try { sessionStorage.removeItem('fournal:google'); } catch(e){} line('Could not reach Google: '+(r.error.message||'network error')); line(); emailHint(); ask('email','EMAIL: '); }
+  if (r && r.error) { try { sessionStorage.removeItem('fournal:google'); } catch(e){} going=false; toLanding('Could not reach Google: '+(r.error.message||'network error')); }
 }
 async function googleBack(c){
   localMode=false; gset('mode', null);
   if (!c.ok || !c.at) {
-    line(c.why==='access_denied'||/denied|cancel/i.test(c.desc) ? 'Google sign-in was cancelled.' : 'Google sign-in did not work'+(c.desc ? ': '+c.desc.slice(0,120) : '.'));
-    line(); emailHint(); return ask('email','EMAIL: ');
+    return toLanding(c.why==='access_denied'||/denied|cancel/i.test(c.desc) ? 'Google sign-in was cancelled.' : 'Google sign-in did not work'+(c.desc ? ': '+c.desc.slice(0,120) : '.'));
   }
   line('Signing in with Google...');
   let user=null;
   try { const {data,error}=await sb.auth.setSession({access_token:c.at, refresh_token:c.rt}); if (!error) user=data.user || (data.session && data.session.user); } catch(e){}
-  if (!user) { line('Google sign-in did not work. Please try again.'); line(); emailHint(); return ask('email','EMAIL: '); }
+  if (!user) { return toLanding('Google sign-in did not work. Please try again.'); }
   return googleIn(user);
 }
 function googleIn(user){
@@ -4320,7 +4340,7 @@ function googleIn(user){
 }
 async function googleStep(v){
   const user=gUser;
-  const back=()=>{ gUser=null; first=''; newName=''; line(); emailHint(); return ask('email','EMAIL: '); };
+  const back=()=>{ gUser=null; first=''; newName=''; return toLanding(); };
   if (mode==='nick'){
     const r=gotCallMe(v); if (r===false) return; if (r===null) return back();
     line('Choose a journal password, 8+ chars.');
