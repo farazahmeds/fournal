@@ -21,7 +21,7 @@
 </p>
 
 - **Opens on today.** Start typing. It saves by itself.
-- **Encrypted in your browser.** Nobody else can read your words, not even the person who runs the site.
+- **Encrypted in your browser.** Your words are scrambled before they leave your device.
 - **Free, and works offline.** Use an account to sync, or keep everything on one device.
 
 [Guide](docs/guide.md) · [Privacy](docs/privacy.md) · [Run your own](docs/self-hosting.md) · [hello@fournal.net](mailto:hello@fournal.net)
