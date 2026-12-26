@@ -626,7 +626,7 @@ html .mcp .mcp-mr:first-child{border-top:0}
 html .mcp .mcp-mr .mcp-mn{flex:1;min-width:0} html .mcp .mcp-mr .mcp-mn div:first-child{color:#d0d0d0}
 html .mcp .mcp-mr .mcp-mn div+div{color:#8c8c8c;font-size:.9em}
 html .mcp .mcp-ma{color:var(--num);cursor:pointer} html .mcp .mcp-ma:hover{text-decoration:underline}
-html.modern #popf{display:flex;justify-content:flex-end;gap:1ch;padding:0 1.6ch 1em}
+html.modern #popf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:1ch;padding:0 1.6ch 1em}
 html.modern #popf span{padding:.2em 1.6ch;border:1px solid #5e6366;border-radius:4px;cursor:default;color:#d0d0d0}
 html.modern #popf span.def{background:#365880;border-color:#365880;color:#fff}
 html.modern #popf span:hover,html.modern #popf span.def:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
@@ -1427,12 +1427,14 @@ html.tdon #brd{display:none!important}
 #tdp .tpt input{font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid #55595c;border-radius:6px;padding:.2em .8ch;color-scheme:dark}
 #tdp .tpt input:disabled{opacity:.4}
 #tdp .tpt .dim{color:#7b7f82}
-#tdp .tpr{display:flex;align-items:flex-start;gap:1ch;cursor:pointer;padding:.5em .9ch;border-radius:8px;background:rgba(255,255,255,.04)}
+#tdp .tpr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35em 1ch;padding:.5em .9ch;border-radius:8px;background:rgba(255,255,255,.04)}
+#tdp .tpr label{display:flex;align-items:center;gap:1ch;cursor:pointer}
+#tdp .tpr select{font:inherit;font-size:.92em;color:#e2e2e2;background:var(--bg);border:1px solid #55595c;border-radius:6px;padding:.15em .5ch;color-scheme:dark}
 #tdp .tpr.off{opacity:.5;cursor:default}
-#tdp .tpr input{margin:.25em 0 0;accent-color:#6897bb}
+#tdp .tpr input{margin:0;accent-color:#6897bb}
 #tdp .tpr b{display:inline-flex;align-items:center;gap:.6ch;color:#d6d8da;font-weight:500}
 #tdp .tpr b svg{color:#d0b060}
-#tdp .tpr small{display:block;color:#8c8f91;font-size:.9em;margin-top:.15em}
+#tdp .tpr small{display:block;flex-basis:100%;color:#8c8f91;font-size:.9em;margin-top:.15em}
 #tdp .tpf{display:flex;justify-content:flex-end;gap:1ch}
 #tdp.tq2{width:min(calc(100vw - 16px),38ch)}
 #tdp .tpx{display:flex;align-items:center;gap:1ch;min-width:0}
@@ -2159,13 +2161,15 @@ html:not(.modern) #setw .snv button.on{background:var(--fg);color:var(--bg)}
 #setw .sph .sxx{color:var(--sd);padding:.1em .6ch;border-radius:4px}
 #setw .sit{display:flex;align-items:center;justify-content:space-between;gap:.7em 2.4em;padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)}
 #setw .sph+.sit{border-top:0}
+#setw .sit.sub{padding:.7em 0 .7em 2.4ch;border-top:0}
+#setw .sit.sub+.sit:not(.sub){border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)}
 #setw .sit:not(.one){flex-wrap:wrap}
 #setw .sit.col{display:block} #setw .sit.col>.sct{margin-top:.8em}
 #setw .stx{min-width:0;flex:1 1 16em} #setw .stx small{display:block;margin-top:.2em;color:var(--sd);font-size:.86em;line-height:1.4}
 #setw .sct{flex:none;max-width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.3em 1.8ch}
 #setw .sop{color:var(--sd);padding:.15em 0;border-bottom:2px solid transparent}
 #setw .sop.on{color:var(--sa);border-bottom-color:var(--sa)}
-#setw .ssw{width:2.7em;height:1.5em;border-radius:1em;background:#4b4f52;position:relative;transition:background .15s}
+#setw .ssw{flex:none;width:2.7em;height:1.5em;border-radius:1em;background:#4b4f52;position:relative;transition:background .15s}
 #setw .ssw::after{content:'';position:absolute;left:.2em;top:.2em;width:1.1em;height:1.1em;border-radius:50%;background:#a9adb0;transition:transform .15s}
 #setw .ssw[aria-checked=true]{background:#365880} #setw .ssw[aria-checked=true]::after{transform:translateX(1.2em);background:#e2e2e2}
 html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:none} html:not(.modern) #setw .ssw::after{content:'[ OFF ]';position:static;width:auto;height:auto;background:none;transform:none} html:not(.modern) #setw .ssw[aria-checked=true]::after{content:'[ ON ]';background:none;color:var(--hi);transform:none}
@@ -4747,6 +4751,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [102,'reminders from the calendar', ['Right-click a day on the calendar (hold it on a phone) and pick Add a reminder. Say what, pick the','time, and whether to be told then or some time before: ten minutes, an hour, a day. It lands in','your inbox. /remindme call mum on a page does the same. Settings has a Calendar part now.'], '2026-12-26'],
  [101,'Esc stays on home', ['Esc on the home screen opens the command line right there now. It used to jump to the page you','had open last. Esc again closes it, and Esc after a command like HELP or STATS brings you home.'], '2026-12-26'],
  [100,'slightly bigger text on computers', ['The automatic text size is a little bigger: 19 pixels on a laptop and 23 on a large screen.','Phones are as they were, and so is a size you picked yourself. To change yours: View > Text','size, or Settings.'], '2026-12-26'],
  [99,'report a bug', ['Something broken? Help > Report a bug (or type BUG) opens a small form. It shows what goes along','with your words, such as the browser you use, and you can leave that out. Nothing from your','journal is sent.'], '2026-12-26'],
@@ -7663,7 +7668,7 @@ const SLASH={
   pomodoro:{help:'pomodoro 25/5 (/pomodoro 50 10)', run:()=>timeCmd('POM','')},
   pomoff:{help:'stop the pomodoro', run:()=>timeCmd('POMOFF','')},
   pomodorooff:{help:'stop the pomodoro', run:()=>timeCmd('POMOFF','')},
-  remindme:{help:'/remindme 10 message', run:()=>timeCmd('REMINDME','')},
+  remindme:{help:'/remindme call mum, or /remindme 10 tea', run:()=>timeCmd('REMINDME','')},
   underline:{help:'underline text (again ends it)', run:()=>wrap('__')},
   stopwatch:{help:'start / stop a stopwatch', run:()=>timeCmd('STOPWATCH','')},
   strike:{help:'strike through text (again ends it)', run:()=>wrap('~~')},
@@ -9658,7 +9663,7 @@ function timeCmd(c, a){
   if (c==='REMINDME'||c==='REMIND'){
     if (!n.length || !(n[0]>0)) return toast('Usage: /remindme 10 stretch your legs', 6);
     const msg=a.replace(/^\s*\d+(\.\d+)?\s*(m|min|mins|minutes)?\b\s*/i,'').trim();
-    (t.rem=t.rem||[]).push({at:Date.now()+n[0]*60000, msg}); T.set(t); timeTick();
+    const at=Date.now()+n[0]*60000; (t.rem=t.rem||[]).push({at, msg, id:GCal.mark()}); T.set(t); timeTick(); if (GCal.writing && GCal.usual('r')) { GCal.renew(); GCal.touch(); }
     return toast('Reminder in '+n[0]+' min'+(msg?': '+msg:'.'), 5);
   }
   if (c==='STOPWATCH'||c==='SW'){
@@ -9666,7 +9671,7 @@ function timeCmd(c, a){
     t.sw=Date.now(); T.set(t); timeTick(); return toast('Stopwatch started. /stopwatch again stops it.', 5);
   }
   if (c==='TIMERS'){
-    if (/^(off|clear|stop)$/i.test(a.trim())){ T.set({}); timeTick(); return toast('All timers off.', 4); }
+    if (/^(off|clear|stop)$/i.test(a.trim())){ T.set({}); timeTick(); GCal.touch(); return toast('All timers off.', 4); }
     const L=[]; if (t.pom){ const cyc=(t.pom.work+t.pom.brk)*60, e=((Date.now()-t.pom.start)/1000)%cyc, w=e<t.pom.work*60; L.push('pomodoro, '+(w?'work':'break')+' '+mmss(w?t.pom.work*60-e:cyc-e)+' left'); } if (t.sw) L.push('stopwatch at '+mmss((Date.now()-t.sw)/1000)); for (const r of t.rem||[]) L.push('reminder in '+mmss((r.at-Date.now())/1000));
     return toast(L.length ? 'Running: '+L.join(', ')+'.  /timers off stops all.' : 'No timers running.', 8);
   }
@@ -9685,6 +9690,13 @@ function timeArgs(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1;
   const m=/(^|\s)\/(pomodoro|pom|pomoff|pomodorooff|remindme|stopwatch|timers|timeme)\b([^\n\/]*)$/i.exec(v.slice(ls,p)); if (!m) return false;
+  /* /remindme call mum (no minutes in front): a calendar at the cursor picks the day and the time */
+  if (/^remindme$/i.test(m[2]) && !/^\s*\d/.test(m[3]||'')) {
+    if (lockedHere()) return false;
+    const h=cmdLine(/(^|\s)\/(remindme)\b([^\n]*)$/i); if (!h) return false;
+    Todo.quickPick({kind:'todo', rem:true, ask:!h.a, text:h.a, rect:caretBox(), cancel:()=>ta.focus(), done:async v=>{ cmdCut(h); await Todo.quick(h.a||v.text, v); ta.focus(); }});
+    return true;
+  }
   ta.setSelectionRange(ls+m.index+m[1].length, p); document.execCommand('delete');
   timeCmd(m[2].toUpperCase(), m[3]||''); return true;
 }
@@ -11004,10 +11016,17 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "",
  "What if I show my Google Calendar in Fournal?",
  "  It is optional and off until you switch it on. Fournal can then read",
- "  the events of your own Google calendars, and never change them. Your",
+ "  the events you already have there, and never change them. Your",
  "  browser gets them from Google directly; nothing goes through us. A",
  "  copy stays on this device, encrypted with your key, until you switch",
  "  it off or sign out.",
+ "",
+ "What if Fournal writes to my Google Calendar?",
+ "  Also optional and off, with a switch of its own. Fournal makes one",
+ "  calendar, called Fournal, in your Google account and can touch only",
+ "  that one. What is sent there is NOT encrypted: Google can read the",
+ "  words, the date and the time. You pick which kinds go, and can keep",
+ "  any single one in Fournal. Your journal pages are never sent.",
  "",
  "What does EXPORT give me?",
  "  A plain .txt file of everything, NOT encrypted, so you can read it",
@@ -11294,6 +11313,7 @@ const HELP=['FOURNAL HELP','',
  '  /pom             Pomodoro: 25 min work, 5 min break, repeating (/pom 50 10)',
  '  /pomoff          Stop the pomodoro',
  '  /remindme 10 tea A quiet note after 10 minutes',
+ '  /remindme call mum  A reminder: a calendar opens to pick its day and time',
  '  /futureme 1y hi  A letter to future me, arriving in a year (alone: a window)',
  '  /timecapsule hi  A letter to future me: a calendar opens to pick its day',
  '                   and whether you can see it until then (alone: Time capsule)',
@@ -11329,7 +11349,7 @@ async function lock(msg){
 /* SIGNOUT: like LOCK, and this device also forgets who you are: next time it
    asks for the email too (OFFLINE: the offline email; the journal stays). */
 async function signOut(){
-  try { if (GCal.on) GCal.off(); } catch(e){}
+  try { if (GCal.on || GCal.sends) GCal.off(); } catch(e){}
   if (localMode) gset('offemail', null);
   else {
     try { localStorage.removeItem('fournal:key:'+email); localStorage.removeItem('fournal:google:'+email); localStorage.removeItem('fournal:gkey:'+email); localStorage.removeItem('fournal:gno:'+email); } catch(e){}
@@ -12054,17 +12074,35 @@ const Settings=(()=>{
     c.append(m, hEl('span','svl', auto ? (k==='SIZE' ? curSize()+unit : 'full') : v+unit), p, a); return row(t, d, c);
   }
   const acts=(t, d, L)=>{ const c=hEl('div'); L.forEach(([l,f])=>c.append(btn('sbt', l, f))); return row(t, d, c); };
-  /* Google Calendar: its own switch, since turning it on goes to Google first */
-  function gcalRow(){
+  /* a switch that is not a CONFIG value: v = on now, f runs on a click */
+  function tog(t, d, v, f, id, cls){
+    const b=btn('ssw','',f,id); b.setAttribute('role','switch'); b.setAttribute('aria-checked', !!v); b.setAttribute('aria-label', t); return row(t, d, b, 'one'+(cls ? ' '+cls : ''));
+  }
+  /* ---- Calendar: reminders, and Google's two switches (GCal) ---- */
+  const sure=f=>async()=>{ if (GCal.busy) return; try { await f(); } catch(e){ toast(e.message||'Google Calendar could not be reached.', 8); } if (on) draw(); };
+  function calRows(){
+    if (!Todo.data) Todo.load().then(()=>{ if (on && at==='Calendar') draw(); }).catch(()=>{});
+    const now=((Todo.data||{}).lead)||0, c=hEl('div'), L=[];
+    c.setAttribute('role','group'); c.setAttribute('aria-label','Remind me');
+    Todo.LEAD.forEach(([m,l])=>{ const b=btn('sop'+(m===now?' on':''), l, async()=>{ await Todo.set(D=>{ if (m) D.lead=m; else delete D.lead; }); draw(); }, 'LEAD'+m); b.setAttribute('aria-pressed', m===now); c.append(b); });
+    L.push(row('Remind me','What a new reminder starts with. You can change it on each one. Right-click a day on the calendar (hold it on a phone) to set a reminder.', c));
+    if (!GCal.offered()) return L;
     loadGis().catch(()=>{}); /* ready before the click, or the browser blocks Google's window */
-    const b=btn('ssw','',async()=>{
-      if (GCal.busy) return;
-      if (GCal.on) { GCal.off(); toast('Google Calendar is off. Its events are gone from this device.', 6); return; }
-      try { await GCal.connect(); } catch(e){ toast(e.message||'Google Calendar could not be connected.', 8); }
-    }, 'GCAL');
-    b.setAttribute('role','switch'); b.setAttribute('aria-checked', GCal.on); b.setAttribute('aria-label','Google Calendar');
-    return row('Google Calendar', GCal.on ? 'Connected'+(GCal.acct ? ' to '+GCal.acct : '')+' on this device.'+(GCal.at ? ' Last read '+GCal.when()+'.' : '')
-      : 'Shows your Google events on the Fournal calendar, on this device. Fournal only reads them and cannot change them.', b, 'one');
+    L.push(tog('Show my Google events', GCal.on ? 'Connected'+(GCal.acct ? ' to '+GCal.acct : '')+' on this device.'+(GCal.at ? ' Last read '+GCal.when()+'.' : '')
+      : 'On the Fournal calendar, on this device. Fournal only reads them and cannot change them.', GCal.on, sure(async()=>{
+        if (!GCal.on) return GCal.connect('rd'); GCal.off('rd'); toast('Google events are off. They are gone from this device.', 6); }), 'GCAL'));
+    const w=GCal.writing;
+    L.push(tog('Write to Google Calendar', 'Fournal makes a calendar of its own in your Google account, called Fournal, and writes only there. Google can read what is sent: the words, the date and time, and the name of the board. Nothing else goes.', w, sure(async()=>{
+      if (!w) return GCal.connect('wr');
+      const b=hEl('div','cxq'); b.append(hEl('div',null,'Fournal stops writing, on all your devices. Leave it: what is already in Google stays there. Delete it: the whole Fournal calendar in Google goes.'));
+      Pop.open('Stop writing to Google Calendar?', b, [{t:'Cancel'}, {t:'Delete it', act:sure(()=>GCal.stop(true))}, {t:'Leave it', def:true, act:sure(()=>GCal.stop(false))}]);
+    }), 'GWR'));
+    if (w) {
+      for (const [k,t,d] of [['t','To-dos with a date','From T0D0 and your folders, the ones you already have too.'],['r','Reminders','To-dos with a reminder, and /remindme on a page. Google reminds you too, also when Fournal is closed.'],['b','Board cards with a date','Cards you are on, and cards nobody is on that you made. They go to your own Google Calendar only.']])
+        L.push(tog(t, d, GCal.usual(k), ()=>{ GCal.renew(); return GCal.setUsual(k, !GCal.usual(k)).then(()=>{ if (on) draw(); }); }, 'GW'+k, 'sub'));
+      const [say, B]=GCal.sent(); const x=acts('Sent to Google', say, B.map(([l,f])=>[l, sure(f)])); x.classList.add('sub'); L.push(x);
+    }
+    return L;
   }
   /* ---- themes, as small pictures ---- */
   const art=(bg, bar, ink, ac, half)=>'<svg class="gg" viewBox="0 0 120 76" aria-hidden="true"><rect width="120" height="76" fill="'+bg+'"/>'+(half ? '<path d="M120 0v76H42z" fill="'+half[0]+'"/>' : '')
@@ -12142,12 +12180,12 @@ const Settings=(()=>{
       sw('Past days are read only','Days before today can be read but not changed.','PASTLOCK')]],
     ['Sharing', ()=>[pick('Public links work for','New links only. Each link can also have its own time.','LINKEXPIRY',[['1D','1 day'],['7D','7 days'],['30D','30 days'],['NEVER','No end']], expWords),
       acts('Shared links','Every page you share, and pages shared with you.',[['Show them',cmd('SHARED')]])]],
+    ['Calendar', calRows],
     ['Connectivity', ()=>{
       const m=hEl('div','smc'); m.append(hEl('div',null,'AI apps (Fournal MCP)')); const b=mcpBody(); b.style.marginTop='.6em'; m.append(b); const L=[m];
       if (GID) { const st=gget(dKey())||{};
         L.push(acts('Google Drive','An encrypted copy of your journal in your own Drive. '+(st.last ? 'Last backup '+new Date(st.last).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+'.' : 'No backup yet.'),[['Back up now',cmd('BACKUP')]]));
         if (st.last) L.push(sw('Back up every day','When you open Fournal on this device.','BACKUP')); }
-      if (GCal.offered()) L.push(gcalRow());
       return L; }],
     ['Auto-lock', ()=>{
       const sav=pick('Screensaver','Covers the screen when Fournal locks. It never shows your writing.','SAVER',SAVERS.map(s=>[s, s[0]+s.slice(1).toLowerCase()]));
@@ -12194,7 +12232,7 @@ const Settings=(()=>{
   O.addEventListener('pointerdown', e=>{ if (e.target===O) { e.preventDefault(); close(); } });
   /* its keys stay here: nothing under the window hears them */
   addEventListener('keydown', e=>{
-    if (!on || sv) return;
+    if (!on || sv || Pop.on()) return;
     e.stopImmediatePropagation(); armLock(); const a=document.activeElement, typing=a && a.tagName==='INPUT';
     if (e.key==='Escape') { e.preventDefault(); if (inside && getComputedStyle(nav).display==='none') { inside=false; draw(); focusNav(); } else close(); return; }
     if (typing && e.key==='Enter') { e.preventDefault(); a.blur(); W.focus({preventScroll:true}); return; }
@@ -12207,7 +12245,7 @@ const Settings=(()=>{
     }
     if (/^F\d+$/.test(e.key) || ((e.ctrlKey||e.metaKey) && /^[sfhkp]$/i.test(e.key))) e.preventDefault();
   }, true);
-  return {open, close, redraw(){ if (on && at==='Connectivity') draw(); }, get on(){ return on; }};
+  return {open, close, redraw(){ if (on && at==='Calendar') draw(); }, get on(){ return on; }};
 })();
 /* ---- Collaborate: its own window over the page (home > Collaborate opens it on a new
    scratch page; Tools, File and a right-click open it on any page). Name the page,
@@ -12353,7 +12391,7 @@ const Collab=(()=>{
   }
   O.addEventListener('pointerdown', e=>{ if (e.target===O) { e.preventDefault(); close(); } });
   addEventListener('keydown', e=>{
-    if (!on || sv) return;
+    if (!on || sv || Pop.on()) return;
     e.stopImmediatePropagation(); armLock(); const a=document.activeElement, id=a && a.dataset ? a.dataset.id : '';
     if (e.key==='Escape') { e.preventDefault(); if (naming) { naming=false; people(); W.focus({preventScroll:true}); } else close(); return; }
     if (e.key==='Enter' && !e.isComposing && a && a.tagName==='INPUT') { e.preventDefault();
@@ -14941,7 +14979,7 @@ const Boards=(()=>{
   const noFn=e=>!!e && (noTable(e) || e.code==='PGRST202' || e.code==='42883' || /function .* does not exist|Could not find the function/i.test(e.message||''));
   const cloud=()=>!!(sb && uid && online && !localMode && DEK && dbOk!==false);
   /* the list of my boards: [{id, raw, role, own, cloud, invite, mailNames, mail:{due,done,assign}, n, name, color, due:[...]}] (sealed with DEK, per journal) */
-  let L=null, listP=null;
+  let L=null, listP=null, listOk=0;
   const byId=id=>(L||[]).find(b=>b.id===id);
   /* the boards of Boards itself: a scratch folder's own board opens from the folder only */
   const mainL=()=>(L||[]).filter(b=>!Folders.ofBoard(b.id) && !Trash.away(b.id) && !lost(b));
@@ -14978,7 +15016,7 @@ const Boards=(()=>{
           const had=new Set(L.filter(b=>b.cloud).map(b=>b.id)); /* one made while we ask is not missing */
           const {data,error}=await sb.rpc('board_mine');
           if (error) { if (noFn(error)) dbOk=false; throw error; }
-          dbOk=true; const rows=Array.isArray(data) ? data : [], seen=new Set();
+          dbOk=true; listOk=Date.now(); const rows=Array.isArray(data) ? data : [], seen=new Set();
           for (const r of rows) {
             seen.add(r.id); if (Trash.away(r.id)) continue; let b=byId(r.id);
             if (!b) { let raw=''; try { raw=await dec(r.seal); } catch(e){} if (!/^[A-Za-z0-9_-]{43}$/.test(raw)) continue; b={id:r.id, raw, name:'', color:PAL[1][1]}; try { b.key=await keyOf(raw); } catch(e){ continue; } L.push(b); }
@@ -15161,12 +15199,12 @@ const Boards=(()=>{
     if (!B || !can()) return; const bd=B;
     bd.items.set(iid, obj);
     const b=await seal(bd.info, iid, obj);
-    bd.c.items[iid]={b, t:Date.now(), p:1};
+    bd.c.items[iid]={b, t:Date.now(), p:1}; if (iid[0]==='c') GCal.touch();
     if (B===bd) { cacheSoon(); pushSoon(); if (!quiet) draw(); }
   }
   async function del(iid){
     if (!B || !can()) return;
-    B.items.delete(iid); B.c.items[iid]={b:'', d:1, t:Date.now(), p:1}; cacheSoon(); pushSoon(); draw();
+    B.items.delete(iid); B.c.items[iid]={b:'', d:1, t:Date.now(), p:1}; if (iid[0]==='c') GCal.touch(); cacheSoon(); pushSoon(); draw();
   }
   const edit=(iid, f, quiet)=>{ const o=B && B.items.get(iid); if (!o) return; const n=JSON.parse(JSON.stringify(o)); f(n); n.up=Date.now(); return put(iid, n, quiet); };
   function pushSoon(){ clearTimeout(pushT); pushT=setTimeout(()=>push(B), 350); }
@@ -15203,7 +15241,8 @@ const Boards=(()=>{
       }
       if (!data || data.length<1000) break; from+=1000;
     }
-    bd.c.since=last; kv('put', ck(bd.id), bd.c).catch(()=>{});
+    bd.c.since=last; bd.ok=Date.now(); if (!bd.tmp || !(B && B.id===bd.id)) kv('put', ck(bd.id), bd.c).catch(()=>{});
+    if (got && !bd.tmp) GCal.touch();
     if (Date.now()-(bd.pplAt||0)>120000 && bd.people) people(bd).then(()=>{ if (B===bd) faces(); }).catch(()=>{});
     if (got && B===bd) { const m=meta(); if (m.name) { bd.info.name=m.name; bd.info.color=m.color||bd.info.color; listSave(); } draw(); if (card) drawCard(); msgPopDraw(); }
     return got>0;
@@ -15640,6 +15679,7 @@ const Boards=(()=>{
         +'<label class="bpf"><input type="checkbox" id="bpdOn" '+(c.due||!c.start?'checked':'')+'> Due</label><div class="bpdt"><input type="date" id="bpd" value="'+v(def)+'"><input type="time" id="bpt" value="'+(c.due?tv(c.due):'17:00')+'" title="Leave empty for the end of the day"></div>'
         +'<div class="bpq">'+[['Today',0],['Tomorrow',1],['In 3 days',3],['Next week',7]].map(([t,n])=>'<button class="bfc" data-pa="dq" data-n="'+n+'">'+t+'</button>').join('')+'</div>'
         +'<label class="bpf">Reminder</label><select id="bpr">'+REM.map(([m,t])=>'<option value="'+m+'" '+((c.rem==null?60:c.rem)===m?'selected':'')+'>'+t+'</option>').join('')+'</select>'
+        +(GCal.writing ? '<label class="bpf"><input type="checkbox" id="bpg" '+(GCal.cardOn(card, myCard(c))?'checked':'')+'> Put it in my Google Calendar</label>' : '')
         +'<div class="dim bpn">Reminders land in your inbox'+(B.info.cloud?', and by email when email is turned on for Fournal (board menu > Email me).':'.')+' They go to the people on the card, or to you when nobody is.</div>'
         +'<div class="bafb"><button class="bbt pri" data-pa="dsave">Save</button>'+(c.due||c.start?'<button class="bbt" data-pa="dclear">Remove</button>':'')+'</div>', 'pdate');
     } else if (kind==='ppts') {
@@ -16505,6 +16545,7 @@ const Boards=(()=>{
       const dOn=$('bpdOn').checked, sOn=$('bpsOn').checked, dv=$('bpd').value, tv=$('bpt').value, sv=$('bps').value, rem=+$('bpr').value;
       const mk=(d,t)=>{ if (!d) return null; const [y,m,dd]=d.split('-').map(Number); const [h,mi]=t ? t.split(':').map(Number) : [23,59]; return +new Date(y,m-1,dd,h,mi); };
       const due=dOn ? mk(dv, tv) : null, st=sOn ? mk(sv, '') : null;
+      const gb=$('bpg'), gv=gb && gb.checked!==GCal.cardOn(card, myCard(c)) ? gb.checked : null; if (due && gb && gb.checked) GCal.renew(); if (gv!=null) GCal.setCard(card, gv);
       closePop(); const was=c.due;
       await edit(card, o=>{ o.due=due||undefined; o.start=st ? st-(23*3600e3+59*60e3) : undefined; o.rem=due ? rem : undefined; });
       if (due && due!==was) ev('due', card, [], {d:due});
@@ -16678,6 +16719,21 @@ const Boards=(()=>{
     }
     return out;
   }
+  /* for GCal: every open card with a date, on every board that is known to be up to date. all = the boards I am on
+     (null when the cloud did not say), ok = those that were read; a card missing from one of these is really gone */
+  const upAt=new Map(), myCard=c=>(c.mem&&c.mem.length) ? c.mem.includes(me()) : (c.by===me() || !c.by);
+  async function forGoogle(){
+    const c0=listOk; await loadList(true).catch(()=>{}); if (!L) return {all:null, ok:new Set(), cards:[]};
+    const all=!sb || localMode || (dbOk===false) || listOk!==c0 ? new Set(L.map(b=>b.id)) : null, ok=new Set(), cards=[];
+    for (const b of [...L]) {
+      let bd=B && B.id===b.id ? B : null;
+      if (!bd) { const c=await cacheGet(b.id); bd={id:b.id, info:b, c, items:await build(b, c), tmp:1}; }
+      if (b.cloud && !(Date.now()-(upAt.get(b.id)||0)<60e3)) { bd.ok=0; await pull(bd).catch(()=>{}); if (!bd.ok) continue; upAt.set(b.id, bd.ok); }
+      ok.add(b.id);
+      for (const [k,c] of bd.items) if (k[0]==='c' && c && !c.arch && !c.done && c.due) cards.push({b:b.id, c:k, t:String(c.title||'(no title)').slice(0,300), bn:b.name||'Board', due:c.due, day:!hasTime(c.due), rem:c.rem==null ? 60 : c.rem, mine:myCard(c)});
+    }
+    return {all, ok, cards};
+  }
   /* for SEARCH: every card on every board (archived too), with its words: description,
      checklists, messages, attachment names and its labels as #tags */
   async function searchAll(){
@@ -16699,7 +16755,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, searchAll};
+  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, forGoogle, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -16750,7 +16806,7 @@ const Todo=(()=>{
   }
   function save(){
     const t=JSON.stringify(d);
-    return saving=(saving||Promise.resolve()).catch(()=>{}).then(async()=>{ await cachePut(K, t, Date.now(), 'edit'); try { const ts=await cloudPut(K, t); if (ts) cacheFlag(K, {p:0, s:ts}); } catch(e){} });
+    return saving=(saving||Promise.resolve()).catch(()=>{}).then(async()=>{ await cachePut(K, t, Date.now(), 'edit'); try { const ts=await cloudPut(K, t); if (ts) cacheFlag(K, {p:0, s:ts}); } catch(e){} GCal.touch(); });
   }
   /* change it on the newest copy, so two devices do not undo each other; quiet = no redraw now */
   async function mut(f, quiet){ await load(); f(d); const s=save(); if (!quiet) redraw(); try { Inbox.paint(); } catch(e){} return s; }
@@ -16761,7 +16817,21 @@ const Todo=(()=>{
   const ofDay=k=>{ const [y,m,dd]=k.split('-').map(Number); return new Date(y, m-1, dd); };
   const addDays=(k,n)=>{ const x=ofDay(k); x.setDate(x.getDate()+n); return dayKey(x); };
   const dueMs=it=>{ if (!it.day) return Infinity; const x=ofDay(it.day); if (it.time) { const [h,mi]=it.time.split(':').map(Number); x.setHours(h||0, mi||0); } else x.setHours(23,59); return +x; };
-  const remAt=it=>{ if (!it.day) return 0; const x=ofDay(it.day); const [h,mi]=(it.time||'09:00').split(':').map(Number); x.setHours(h||0, mi||0); return +x; };
+  const remAt=it=>{ if (!it.day) return 0; const x=ofDay(it.day); const [h,mi]=(it.time||'09:00').split(':').map(Number); x.setHours(h||0, mi||0); return +x-(it.lead||0)*60e3; };
+  /* a reminder comes at the due time (9:00 on an all-day one) or it.lead minutes before; d.lead is what a new one starts with */
+  const LEAD=[[0,'At the time'],[10,'10 minutes before'],[30,'30 minutes before'],[60,'1 hour before'],[1440,'1 day before'],[10080,'1 week before']];
+  const leadDef=()=>(d && d.lead)||0;
+  /* the reminder and Google parts of the date picker. it.g: true/false = picked for this one, none = as Settings > Calendar says */
+  function remBox(full){
+    const ra=P.rem && P.day ? remAt(P) : 0, k=ra ? dk(ra) : '';
+    return '<div class="tpr'+(P.day?'':' off')+'"><label><input type="checkbox" id="tdpr"'+(P.rem?' checked':'')+(P.day?'':' disabled')+'><b>'+SV.bell+'Remind me</b></label>'
+      +(P.rem && P.day ? '<select id="tdpl" aria-label="When to remind me">'+(LEAD.some(l=>l[0]===(P.lead||0)) ? LEAD : [...LEAD, [P.lead, P.lead+' minutes before']]).map(([m,t])=>'<option value="'+m+'"'+(m===(P.lead||0)?' selected':'')+'>'+t+'</option>').join('')+'</select>' : '')
+      +'<small>'+(ra ? 'In your inbox '+E(k===P.day && P.q ? '' : dayName(k).replace(/^(Today|Tomorrow|Yesterday)$/, w=>w.toLowerCase())+' ')+'at '+hm(ra)+(ra<Date.now()?', which has passed, so at once':'')+'.' : 'A note in your inbox.')+'</small></div>'
+      +(GCal.writing ? '<div class="tpr'+(P.day?'':' off')+'"><label><input type="checkbox" id="tdpg"'+(P.day && gOn(P) ? ' checked' : '')+(P.day?'':' disabled')+'><b>Put it in Google Calendar</b></label><small>'+(GCal.sends ? 'Google can read its words and its date.' : 'Sent the next time a device connected to Google opens Fournal.')+'</small></div>' : '');
+  }
+  const gOn=it=>it.g!=null ? !!it.g : GCal.usual(it.rem ? 'r' : 't');
+  /* what the picker gives back */
+  const picked=p=>({day:p.day, time:p.day ? p.time : '', rem:!!(p.rem && p.day), lead:p.rem && p.day && p.lead ? p.lead : undefined, g:p.day && p.g!=null ? p.g : undefined});
   function dayName(k, long){
     const t=today(); if (k===t) return 'Today'; if (k===addDays(t,1)) return 'Tomorrow'; if (k===addDays(t,-1)) return 'Yesterday';
     const x=ofDay(k), diff=Math.round((x-ofDay(t))/DAY), yr=x.getFullYear()!==new Date().getFullYear();
@@ -16929,13 +16999,13 @@ const Todo=(()=>{
     if (!fo) t=t.replace(TOK, (m0, sp, w)=>{ let s=findStack(w); if (!s) { s=newStack(w); made.push(s); } sid=s.id; return sp; });
     t=t.replace(/\s+/g,' ').trim();
     if (!t) { if (made.length) { await save(); sel=made[made.length-1].id; draft.t=''; draw(); } return; }
-    const it={id:id8(), t:t.slice(0,300), s:fo ? '' : sid||'', ...(fo ? {f:fo} : {}), day:draft.day||'', time:draft.day?draft.time||'':'', rem:!!(draft.rem && draft.day), urg:!!draft.urg, done:0, made:Date.now()};
+    const it={id:id8(), t:t.slice(0,300), s:fo ? '' : sid||'', ...(fo ? {f:fo} : {}), day:draft.day||'', time:draft.day?draft.time||'':'', rem:!!(draft.rem && draft.day), ...(draft.rem && draft.day && draft.lead ? {lead:draft.lead} : {}), ...(draft.day && draft.g!=null ? {g:draft.g} : {}), urg:!!draft.urg, done:0, made:Date.now()};
     draft=none(); flash=it.id; menHide();
     await mut(D=>{ for (const ns of made) if (!D.S.some(s=>s.id===ns.id)) D.S.push(ns); D.T[it.id]=it; });
     status(made.length ? 'NEW STACK '+made.map(x=>x.n).join(', ').toUpperCase() : 'ADDED'+(it.s ? ' TO '+String((stack(it.s)||{}).n||'').toUpperCase() : ''));
   }
   /* quick add from the command line: TODO buy milk /home */
-  async function quick(txt, v){ await load(); const keep=draft; v=v||{}; draft={t:txt, s:'', day:v.day||'', time:v.day?v.time||'':'', rem:!!(v.rem && v.day), urg:false}; const s0=sel, off=!on || !!fold; if (off) sel=''; await add(txt, true); if (off) { sel=s0; draft=keep; if (!v.quiet) toast('Added to T0D0: '+txt.replace(TOK,'$1').trim().slice(0,60)+(v.day ? ' · '+dayName(v.day)+(v.time ? ', '+v.time : '') : ''), 6); } }
+  async function quick(txt, v){ await load(); const keep=draft; v=v||{}; draft={t:txt, s:'', day:v.day||'', time:v.day?v.time||'':'', rem:!!(v.rem && v.day), lead:v.lead, g:v.g, urg:false}; const s0=sel, off=!on || !!fold; if (off) sel=''; await add(txt, true); if (off) { sel=s0; draft=keep; if (!v.quiet) { const at=v.rem && v.day ? remAt(v) : 0; toast((at ? 'Reminder set: ' : 'Added to T0D0: ')+txt.replace(TOK,'$1').trim().slice(0,60)+(at ? ' · '+dayName(dk(at))+', '+hm(at) : v.day ? ' · '+dayName(v.day)+(v.time ? ', '+v.time : '') : ''), 6); } } }
   /* ---- ticking off: a quick line left to right, a pencil on paper, a karma point ---- */
   function scratch(){
     if (ls.get('tdsound')===false) return;
@@ -16989,7 +17059,8 @@ const Todo=(()=>{
       {t:'Edit', act:()=>editText(id)},
       {t:'Due date', act:()=>pick(id, el.querySelector('.trow[data-id="'+CSS.escape(id)+'"] .tmo') || el)},
       {t:'Urgent', on:()=>!!it.urg, act:()=>edit(id, o=>{ o.urg=!o.urg; })},
-      {t:'Remind me in the inbox', on:()=>!!it.rem, dis:!it.day, act:()=>edit(id, o=>{ o.rem=!o.rem; })},
+      {t:'Remind me in the inbox', on:()=>!!it.rem, dis:!it.day, act:()=>edit(id, o=>{ o.rem=!o.rem; if (o.rem && leadDef()) o.lead=leadDef(); else delete o.lead; })},
+      ...(GCal.writing ? [{t:'In Google Calendar', on:()=>!!it.day && gOn(it), dis:!it.day, act:()=>{ GCal.renew(); return edit(id, o=>{ o.g=!gOn(o); }); }}] : []),
       it.f && fold ? {t:'Move to T0D0', act:()=>edit(id, o=>{ delete o.f; })} : {t:'Move to stack', sub:[{t:'No stack', on:()=>!it.s, act:()=>edit(id, o=>{ o.s=''; })}, ...d.S.map(s=>({t:s.n, on:()=>it.s===s.id, act:()=>edit(id, o=>{ o.s=s.id; })}))]},
       '-',
       {t:'Delete', dng:1, act:()=>del(id)},
@@ -17058,7 +17129,7 @@ const Todo=(()=>{
   function pick(id, anchor){
     const it=id ? d.T[id] : draft; if (!it) return;
     const base=it.day ? ofDay(it.day) : new Date();
-    P={id, day:it.day||'', time:it.time||'', rem:!!it.rem, urg:!!it.urg, y:base.getFullYear(), m:base.getMonth(), a:anchor};
+    P={id, day:it.day||'', time:it.time||'', rem:!!it.rem, lead:it.rem ? it.lead||0 : leadDef(), g:it.g, urg:!!it.urg, y:base.getFullYear(), m:base.getMonth(), a:anchor};
     PP.hidden=false; drawPick(); placePick(); PP.focus({preventScroll:true});
   }
   /* /todo buy milk or /timecapsule dear me on a page: the same calendar at the cursor.
@@ -17066,11 +17137,14 @@ const Todo=(()=>{
      ask:true (right-click a day in the calendar) puts a box for the to-do's words at the top,
      day presets the day; done then gets v.text too. fixed:true (a day clicked in a calendar) keeps
      that day: no month or quick days, only the day as text, the words, the time and the reminder. */
+  /* a new reminder's time: 9:00, or today the next full hour */
+  const remTime=k=>{ const n=new Date(); return k && k!==today() ? '09:00' : n.getHours()<23 ? pd(n.getHours()+1)+':00' : '23:59'; };
   function quickPick(o){
+    if (o.kind==='todo' && !d) load(); /* the usual time before, from Settings */
     if (!DEK) { toast('Unlock your journal first.', 5); return false; }
-    if (P) closePick(false);
+    if (P) closePick(false); if (o.rem && !o.day) o.day=today();
     const t0=o.at ? new Date(o.at) : null, base=t0 || new Date(), r=o.rect;
-    P={q:o, id:'', text:o.text||'', day:t0 ? dayKey(t0) : o.day||'', time:t0 ? pd(t0.getHours())+':'+pd(t0.getMinutes()) : o.kind==='cap' ? '09:00' : '', rem:false, urg:false,
+    P={q:o, id:'', text:o.text||'', day:t0 ? dayKey(t0) : o.day||'', time:t0 ? pd(t0.getHours())+':'+pd(t0.getMinutes()) : o.kind==='cap' ? '09:00' : o.rem ? remTime(o.day) : '', rem:!!o.rem, lead:leadDef(), urg:false,
       see:o.see==null ? ls.get('capsee')!==false : !!o.see, note:'', y:(o.day&&!t0?ofDay(o.day):base).getFullYear(), m:(o.day&&!t0?ofDay(o.day):base).getMonth(),
       a:{isConnected:true, contains:()=>false, getBoundingClientRect:()=>r}};
     PP.setAttribute('aria-label', o.kind==='cap' ? 'When the letter arrives' : 'Due date');
@@ -17085,12 +17159,12 @@ const Todo=(()=>{
       g+='<button class="tpd'+(x.getMonth()!==P.m?' out':'')+(k===t?' td':'')+(k===P.day?' on':'')+(past?' past':'')+'" data-pd="'+k+'"'+(cap && past ? ' disabled' : '')+'>'+x.getDate()+'</button>'; }
     const nxt=addDays(t, 7-((new Date().getDay()+6)%7)), mo=n=>{ const x=new Date(); x.setMonth(x.getMonth()+n); return dayKey(x); }, yr=dayKey(new Date(new Date().getFullYear()+1, new Date().getMonth(), new Date().getDate()));
     const Q=cap ? [[addDays(t,1),'Tomorrow'],[nxt,'Next week'],[mo(1),'In a month'],[yr,'In a year']] : [[t,'Today'],[addDays(t,1),'Tomorrow'],[nxt,'Next week'],['','No date']];
-    const at=cap ? capAt(P) : 0, ra=!cap && P.day ? remAt(P) : 0;
+    const at=cap ? capAt(P) : 0;
     const sum=P.note && !cap ? '<span class="tpbad">'+E(P.note)+'</span>' : cap ? (P.note ? '<span class="tpbad">'+E(P.note)+'</span>' : P.day ? 'Arrives '+E(dayName(P.day, true))+' at '+E(P.time||'09:00')+(P.see ? '' : ', sealed') : 'Pick the day it arrives.')
       : P.day ? 'Due '+E(dayName(P.day, true))+(P.time ? ' at '+E(P.time) : ', all day') : 'No date: it just waits in your list.';
     const fx=!cap && q.fixed && P.day;
-    PP.innerHTML='<div class="tpx">'+(cap ? Inbox.icon() : SV.note)+'<b>'+(cap ? 'Time capsule' : 'New to-do')+'</b>'+(fx ? '<span>'+E(dayName(P.day, true))+'</span>' : q.ask ? '' : '<span>'+E(q.text)+'</span>')+'</div>'
-      +(q.ask ? '<input id="tdpq" class="tpin" type="text" autocomplete="off" spellcheck="true" maxlength="500" placeholder="What to do (/stack puts it in one)" aria-label="What to do" value="'+E(P.text)+'">' : '')
+    PP.innerHTML='<div class="tpx">'+(cap ? Inbox.icon() : SV.note)+'<b>'+(cap ? 'Time capsule' : q.rem ? 'New reminder' : 'New to-do')+'</b>'+(fx ? '<span>'+E(dayName(P.day, true))+'</span>' : q.ask ? '' : '<span>'+E(q.text)+'</span>')+'</div>'
+      +(q.ask ? '<input id="tdpq" class="tpin" type="text" autocomplete="off" spellcheck="true" maxlength="500" placeholder="'+(q.rem ? 'What to remind you of' : 'What to do (/stack puts it in one)')+'" aria-label="'+(q.rem ? 'What to remind you of' : 'What to do')+'" value="'+E(P.text)+'">' : '')
       +(fx ? '' : '<div class="tpq">'+Q.map(([k,n])=>'<button class="tq'+(k===P.day?' on':'')+'" data-pq2="'+k+'">'+n+'</button>').join('')+'</div>'
       +'<div class="tpm"><button class="tbt tic" data-pm="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="tbt tic fl" data-pm="1" aria-label="Next month">'+SV.back+'</button></div>'
       +'<div class="tpg"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>'+g+'</div>')
@@ -17098,9 +17172,9 @@ const Todo=(()=>{
       +(cap ? '<div class="tpv" role="radiogroup" aria-label="Until it arrives">'
           +'<button class="tpo'+(P.see?' on':'')+'" data-ps="1" role="radio" aria-checked="'+P.see+'"><span class="rd"></span><span><b>Let me see it until then</b><small>It waits in Future me on home.</small></span></button>'
           +'<button class="tpo'+(!P.see?' on':'')+'" data-ps="0" role="radio" aria-checked="'+!P.see+'"><span class="rd"></span><span><b>Keep it a surprise</b><small>Sealed: only its day shows.</small></span></button></div>'
-        : '<label class="tpr'+(P.day?'':' off')+'"><input type="checkbox" id="tdpr"'+(P.rem?' checked':'')+(P.day?'':' disabled')+'><span><b>'+SV.bell+'Remind me in the inbox</b><small>'+(P.rem && P.day ? 'At '+hm(ra)+(ra<Date.now()?' (passed, so at once)':'')+', labelled <span class="tlb">#t0d0</span>.' : 'At the due time (9:00 on an all-day one).')+'</small></span></label>')
+        : remBox())
       +'<div class="tps" aria-live="polite">'+(fx && !P.note ? '' : sum)+'</div>'
-      +'<div class="tpf"><button class="tbt" data-pa="cancel">Cancel</button><button class="tbt pri" data-pa="ok">'+(cap ? 'Send to future me' : 'Add to T0D0')+'</button></div>';
+      +'<div class="tpf"><button class="tbt" data-pa="cancel">Cancel</button><button class="tbt pri" data-pa="ok">'+(cap ? 'Send to future me' : q.rem ? 'Set reminder' : 'Add to T0D0')+'</button></div>';
   }
   function drawPick(){
     if (!P) return;
@@ -17108,12 +17182,11 @@ const Todo=(()=>{
     const first=new Date(P.y,P.m,1), start=new Date(P.y,P.m,1-((first.getDay()+6)%7)), t=today();
     let g=''; for (let i=0;i<42;i++) { const x=new Date(start); x.setDate(start.getDate()+i); const k=dayKey(x);
       g+='<button class="tpd'+(x.getMonth()!==P.m?' out':'')+(k===t?' td':'')+(k===P.day?' on':'')+(k<t?' past':'')+'" data-pd="'+k+'">'+x.getDate()+'</button>'; }
-    const ra=P.day ? remAt(P) : 0;
     PP.innerHTML='<div class="tpq">'+[['0','Today'],['1','Tomorrow'],['w','Next week'],['','No date']].map(([k,n])=>'<button class="tq'+((k===''&&!P.day)||(k==='0'&&P.day===t)||(k==='1'&&P.day===addDays(t,1))?' on':'')+'" data-pq="'+k+'">'+n+'</button>').join('')+'</div>'
       +'<div class="tpm"><button class="tbt tic" data-pm="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="tbt tic fl" data-pm="1" aria-label="Next month">'+SV.back+'</button></div>'
       +'<div class="tpg"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>'+g+'</div>'
       +'<div class="tpt"><label for="tdpt">Time</label><input id="tdpt" type="time" value="'+E(P.time)+'"'+(P.day?'':' disabled')+'>'+(P.time?'<button class="tbt" data-pa="notime">all day</button>':'<span class="dim">'+(P.day?'all day':'pick a day first')+'</span>')+'</div>'
-      +'<label class="tpr'+(P.day?'':' off')+'"><input type="checkbox" id="tdpr"'+(P.rem?' checked':'')+(P.day?'':' disabled')+'><span><b>'+SV.bell+'Remind me in the inbox</b><small>'+(P.rem && P.day ? 'It lands in your inbox '+E(dayName(P.day).toLowerCase().replace(/^(mon|tues|wednes|thurs|fri|satur|sun)day$/, m0=>m0[0].toUpperCase()+m0.slice(1)))+' at '+hm(ra)+(ra<Date.now()?' (that has passed, so it is there at once)':'')+', labelled <span class="tlb">#t0d0</span>.' : 'A note in your inbox at the due time (9:00 on an all-day one), labelled <span class="tlb">#t0d0</span>.')+'</small></span></label>'
+      +remBox()
       +'<div class="tpf"><button class="tbt" data-pa="cancel">Cancel</button><button class="tbt pri" data-pa="ok">Done</button></div>';
   }
   function placePick(){
@@ -17129,18 +17202,19 @@ const Todo=(()=>{
   }
   async function closePick(ok){
     if (!P) return;
+    if (ok && P.day && (!P.q || P.q.kind==='todo') && GCal.writing && gOn(P)) GCal.renew(); /* now, while the click still counts for the browser */
     if (P.q) {
       const p=P, q=p.q, tv=$('tdpt'); if (tv && !tv.disabled) p.time=tv.value||p.time;
-      if (q.ask) { const qi=$('tdpq'); if (qi) p.text=qi.value; if (ok && !p.text.trim()) { p.note='Write what to do first.'; drawPick(); placePick(); const n=$('tdpq'); if (n) n.focus({preventScroll:true}); return; } }
+      if (q.ask) { const qi=$('tdpq'); if (qi) p.text=qi.value; if (ok && !p.text.trim()) { p.note=q.rem ? 'Write what to remind you of first.' : 'Write what to do first.'; drawPick(); placePick(); const n=$('tdpq'); if (n) n.focus({preventScroll:true}); return; } }
       if (ok && q.kind==='cap') { const at=capAt(p); p.note=!p.day ? 'Pick the day it arrives.' : at<=Date.now()+30e3 ? 'That moment has passed. Pick one in the future.' : '';
         if (p.note) { drawPick(); placePick(); PP.focus({preventScroll:true}); return; } }
       P=null; PP.hidden=true; PP.innerHTML=''; PP.classList.remove('tq2');
-      try { if (ok) await q.done(q.kind==='cap' ? {at:capAt(p), see:p.see} : {day:p.day, time:p.day ? p.time : '', rem:!!(p.rem && p.day), text:p.text.trim()}); else if (q.cancel) q.cancel(); } catch(e){ toast(String(e&&e.message||e).slice(0,80), 6); }
+      try { if (ok) await q.done(q.kind==='cap' ? {at:capAt(p), see:p.see} : {...picked(p), text:p.text.trim()}); else if (q.cancel) q.cancel(); } catch(e){ toast(String(e&&e.message||e).slice(0,80), 6); }
       return;
     }
     const p=P; P=null; PP.hidden=true; PP.innerHTML='';
     if (ok) {
-      const tv=$('tdpt'); const v={day:p.day, time:p.day ? p.time : '', rem:!!(p.rem && p.day)};
+      const tv=$('tdpt'); if (tv && !tv.disabled) p.time=tv.value||p.time; const v=picked(p);
       if (!p.id) { Object.assign(draft, v); draft.t=($('tdi')||{}).value ?? draft.t; draw(); bar0(); }
       else await edit(p.id, x=>Object.assign(x, v));
     } else if (!p.id && on) bar0();
@@ -17154,9 +17228,9 @@ const Todo=(()=>{
     const pd=t.closest('[data-pd]'); if (pd) { if (pd.disabled) return; P.day=pd.dataset.pd; P.note=''; const b=ofDay(P.day); if (b.getMonth()!==P.m) { P.y=b.getFullYear(); P.m=b.getMonth(); } return drawPick(); }
     const pa=t.closest('[data-pa]'); if (pa) { const a=pa.dataset.pa; if (a==='notime') { P.time=''; return drawPick(); } return closePick(a==='ok'); }
   });
-  PP.addEventListener('change', e=>{ if (!P) return; if (e.target.id==='tdpr') { P.rem=e.target.checked; drawPick(); } if (e.target.id==='tdpt') { P.time=e.target.value||''; drawPick(); const n=$('tdpt'); if (n && document.activeElement!==n) {} } });
+  PP.addEventListener('change', e=>{ if (!P) return; if (e.target.id==='tdpr') { P.rem=e.target.checked; drawPick(); placePick(); } if (e.target.id==='tdpl') { P.lead=+e.target.value; drawPick(); placePick(); const n=$('tdpl'); if (n) n.focus(); } if (e.target.id==='tdpg') P.g=e.target.checked; if (e.target.id==='tdpt') { P.time=e.target.value||''; drawPick(); const n=$('tdpt'); if (n && document.activeElement!==n) {} } });
   PP.addEventListener('input', e=>{ if (P && e.target.id==='tdpt') P.time=e.target.value||''; if (P && e.target.id==='tdpq') { P.text=e.target.value; if (P.note) { P.note=''; const s=PP.querySelector('.tps'); if (s) s.textContent=P.day ? 'Due '+dayName(P.day, true)+(P.time ? ' at '+P.time : ', all day') : 'No date: it just waits in your list.'; } } });
-  PP.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape') { e.preventDefault(); closePick(false); } else if (e.key==='Enter' && e.target.tagName!=='BUTTON') { e.preventDefault(); if (e.target.id==='tdpt') P.time=e.target.value||''; closePick(true); } });
+  PP.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape') { e.preventDefault(); closePick(false); } else if (e.key==='Enter' && !/^(BUTTON|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); if (e.target.id==='tdpt') P.time=e.target.value||''; closePick(true); } });
   addEventListener('pointerdown', e=>{ if (P && !PP.contains(e.target) && !(P.a && P.a.contains && P.a.contains(e.target))) closePick(!P.q); }, true);
   addEventListener('resize', ()=>{ if (on) place(); placePick(); });
   /* ---- "/" in the bar: the stacks to pick from ---- */
@@ -17262,7 +17336,7 @@ const Todo=(()=>{
     for (const it of alive()) {
       if (!it.rem || !it.day) continue; const at=remAt(it);
       if (at>now || at<now-60*DAY || (it.done && it.done<at)) continue;
-      o.push({id:'td'+it.id+'-'+it.day+(it.time||''), td:1, lb:'t0d0', subj:'Reminder: '+it.t, body:'“'+it.t+'” is due '+dayName(it.day, true).replace(/^(Today|Tomorrow|Yesterday)$/, w=>w.toLowerCase())+(it.time ? ' at '+it.time : '')+(isOver(it) ? '. It is overdue.' : '.')+(foldName(it) ? ' Folder: '+foldName(it)+'.' : (stack(it.s)||{}).n ? ' Stack: '+stack(it.s).n+'.' : '')+(it.urg ? ' Marked urgent.' : '')+'\n\n#t0d0', at, go:{td:it.id}});
+      o.push({id:'td'+it.id+'-'+it.day+(it.time||'')+(it.lead ? '-'+it.lead : ''), td:1, lb:'t0d0', subj:'Reminder: '+it.t, body:'“'+it.t+'” is due '+dayName(it.day, true).replace(/^(Today|Tomorrow|Yesterday)$/, w=>w.toLowerCase())+(it.time ? ' at '+it.time : '')+(isOver(it) ? '. It is overdue.' : '.')+(foldName(it) ? ' Folder: '+foldName(it)+'.' : (stack(it.s)||{}).n ? ' Stack: '+stack(it.s).n+'.' : '')+(it.urg ? ' Marked urgent.' : '')+'\n\n#t0d0', at, go:{td:it.id}});
     }
     return o;
   }
@@ -17321,7 +17395,9 @@ const Todo=(()=>{
   async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
   /* a folder's screen counts as T0D0 for every other screen: what asks if T0D0 is showing, or puts it away, means the folder too */
-  return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll};
+  return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll, LEAD,
+    /* for Settings > Calendar and GCal: the settings kept with the to-dos (d.lead, d.G), every to-do as it is */
+    get data(){ return d; }, set:f=>mut(f, true), remAt};
 })();
 /* ---------- a scratch folder's own screen: its pages, its to-dos and its board ----------
    "open" on a folder in the scratch tree on home (or Open in its menu) shows #fld: the pages and
@@ -17525,52 +17601,60 @@ const Fld=(()=>{
   }, true);
   return {show, hide, get on(){ return on; }, marks, addItems, rows, ownItems, boardName, makeBoard, owns, going, what, trash, take, heal, noBoard};
 })();
-/* ---------- Google Calendar, read only (Settings > Connectivity) ----------
-   Shows the person's Google events on the Fournal calendar. Off until switched on, and only then is
-   Google asked for the calendar.events.owned.readonly permission: read the events of calendars they
-   own (Fournal reads the main one). It is never part of signing in with Google, and any Google
-   account will do, also for a journal opened with an email and password.
+/* ---------- Google Calendar (Settings > Calendar) ----------
+   Two switches, both off until picked, and only then is Google asked. Never part of signing in with
+   Google; any Google account will do, also for a journal opened with an email and password.
+   Reading (this device): the calendar.events.owned.readonly permission, the events of calendars they
+   own (Fournal reads the main one), shown on the Fournal calendar.
+   Writing (the whole journal): the calendar.app.created permission, which reaches only calendars
+   Fournal made itself. It makes one, called Fournal, and keeps it the same as the to-dos, reminders
+   and board cards picked for it; see sync() below.
    The browser reads the events straight from Google. Google's pass lasts about an hour; it and a
    copy of the events near today are kept on this device only, encrypted with the journal key, so
    the calendar has something to show before Google answers. When the pass has run out, opening the
    calendar renews it: Google's window opens and closes by itself. On a phone that would be a whole
    tab, so there it waits for Refresh.
-   Switching it off forgets the pass and the events here. It must NOT call google.accounts.oauth2.revoke:
+   Switching both off forgets the pass and the events here. It must NOT call google.accounts.oauth2.revoke:
    that takes back everything Fournal was given, and Google then deletes the hidden Drive folder that
    holds the key of a journal opened with Google (gkey.js).
    config.js googleCalendar: until Google has approved the permission it stays false, which hides the
    switch except in a browser that opened the site with ?gcal=1 (?gcal=0 hides it again). */
 const GCal=(()=>{
-  const SCOPE='https://www.googleapis.com/auth/calendar.events.owned.readonly', API='https://www.googleapis.com/calendar/v3/calendars/primary/events';
+  const SCOPE={rd:'https://www.googleapis.com/auth/calendar.events.owned.readonly', wr:'https://www.googleapis.com/auth/calendar.app.created'}, CALS='https://www.googleapis.com/calendar/v3/calendars', API=CALS+'/primary/events';
   { const q=new URLSearchParams(location.search); if (q.has('gcal')) { gset('gcaltry', q.get('gcal')!=='0'); q.delete('gcal'); try { history.replaceState(history.state, '', location.pathname+(q.size ? '?'+q : '')+location.hash); } catch(e){} } }
   const offered=()=>!!GID && (CFG.googleCalendar===true || gget('gcaltry')===true);
   const key=()=>'gcal:'+(uid||'local:'+offEmail);
-  let on=false, acct='', tok='', exp=0, at=0, base=null, extra=[], want=null, busy=null, why='', tried=false, gen=0, days=null;
+  let on=false, wr=false, dirty=false, sentAt=0, syncT=0, acct='', tok='', exp=0, at=0, base=null, extra=[], want=null, busy=null, why='', tried=false, gen=0, days=null;
   const live=()=>!!tok && Date.now()<exp-60000;
   const addD=(d,n)=>new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
   const ofDay=k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y, m-1, d); };
   const fail=(w, m)=>Object.assign(new Error(m||w), {why:w});
   function changed(){ days=null; try { CalPage.refresh(); } catch(e){} try { Due.refresh(); } catch(e){} try { Settings.redraw(); } catch(e){} }
   async function keep(){
-    const g=gen; if (!on || !DEK) return; const k=key();
-    const s=await enc(JSON.stringify({acct, tok, exp, at, base:base && {...base, ev:base.ev.slice(0, 800)}}));
-    if (g===gen && on && DEK) gset(k, {on:true, s});
+    const g=gen; if (!DEK) return; const k=key();
+    if (!on && !wr) return; const s=await enc(JSON.stringify({acct, tok, exp, at, sentAt, base:base && {...base, ev:base.ev.slice(0, 800)}}));
+    if (g===gen && (on || wr) && DEK) gset(k, {on, wr, dirty, s});
   }
   /* the journal has opened: what this device kept from last time */
   async function start(){
-    forget(); const g=gen, r=offered() && gget(key()); if (!r || !r.on) return;
-    on=true; loadGis().catch(()=>{});
-    try { const d=JSON.parse(await dec(r.s||'')); if (g!==gen) return; acct=d.acct||''; tok=d.tok||''; exp=+d.exp||0; at=+d.at||0; base=d.base||null; } catch(e){ if (g!==gen) return; }
-    changed();
+    forget(); const g=gen, r=offered() && gget(key()); if (!r || !(r.on || r.wr)) return;
+    on=!!r.on; wr=!!r.wr; dirty=!!r.dirty; loadGis().catch(()=>{});
+    try { const d=JSON.parse(await dec(r.s||'')); if (g!==gen) return; acct=d.acct||''; tok=d.tok||''; exp=+d.exp||0; at=+d.at||0; sentAt=+d.sentAt||0; base=on && d.base||null; } catch(e){ if (g!==gen) return; }
+    changed(); if (wr) touch(true);
   }
-  function forget(){ gen++; on=false; acct=tok=why=''; exp=at=0; base=want=busy=days=null; extra=[]; tried=false; }
-  function off(){ gset(key(), null); forget(); changed(); }
+  function forget(){ gen++; clearTimeout(syncT); on=wr=dirty=false; acct=tok=why=wWhy=''; exp=at=sentAt=0; base=want=busy=days=null; extra=[]; tried=false; }
+  function off(k){
+    if (k==='rd' && wr) { on=false; base=null; extra=[]; want=null; at=0; keep(); return changed(); }
+    if (k==='wr' && on) { wr=dirty=false; wWhy=''; clearTimeout(syncT); keep(); return changed(); }
+    gset(key(), null); forget(); changed();
+  }
   /* Google's window. pick: choose the account (switching on); else the same account again */
-  async function ask(pick){
-    await loadGis();
-    const r=await new Promise((res,rej)=>google.accounts.oauth2.initTokenClient({client_id:GID, scope:SCOPE, include_granted_scopes:false, prompt:pick ? 'select_account' : '', ...(!pick && acct ? {login_hint:acct} : {}), callback:res,
+  async function ask(pick, more){
+    const S=[...((on || more==='rd') ? [SCOPE.rd] : []), ...((wr || more==='wr') ? [SCOPE.wr] : [])];
+    if (!window.google || !google.accounts || !google.accounts.oauth2) await loadGis();
+    const r=await new Promise((res,rej)=>google.accounts.oauth2.initTokenClient({client_id:GID, scope:S.join(' '), include_granted_scopes:false, prompt:pick ? 'select_account' : '', ...(!pick && acct ? {login_hint:acct} : {}), callback:res,
       error_callback:e=>rej(e && e.type==='popup_failed_to_open' ? fail('blocked','The browser blocked the Google window. Allow pop-ups for this site.') : fail('closed','The Google window was closed.'))}).requestAccessToken());
-    if (!r || !r.access_token || !google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) throw fail('refused','Google did not give permission to see your events.');
+    if (!r || !r.access_token || !google.accounts.oauth2.hasGrantedAllScopes(r, ...S)) throw fail('refused','Google did not give the permission. When it shows boxes to tick, tick '+(S.length>1 ? 'them all' : 'it')+'.');
     return {tok:r.access_token, exp:Date.now()+(+r.expires_in||3600)*1000};
   }
   /* one event as the calendar needs it: a and b its first and last day, h and z its times, t0 and t1 the moments */
@@ -17620,13 +17704,132 @@ const GCal=(()=>{
     const b=busy=(async()=>{ try { return await f(); } catch(e){ if (g===gen) { why=e.why||'net'; if (why==='pass') tok=''; } throw e; } finally { if (busy===b) { busy=null; if (g===gen) changed(); } } })();
     changed(); return b;
   }
-  const connect=()=>job(async()=>{ const g=gen, p=await ask(true); if (g!==gen || !DEK) return false; return load(p); });
-  const again=()=>job(async()=>{ const g=gen; if (live()) return load(); tried=true; const p=await ask(false); return g===gen && DEK ? load(p) : false; });
+  /* switches one on: 'rd' = show my events, 'wr' = write to Google */
+  const connect=k=>job(async()=>{
+    const g=gen, p=await ask(!acct, k); if (g!==gen || !DEK) return false;
+    if (k==='rd') { const r=await load(p); return r; }
+    await start2(p, g); return true;
+  });
+  const again=()=>job(async()=>{ const g=gen; if (!live()) { tried=true; const p=await ask(false); if (g!==gen || !DEK) return false; if (on) await load(p); else { ({tok, exp}=p); tried=false; await keep(); } } else if (on) await load(); if (g===gen && wr) touch(true); return true; });
+  /* something is about to go to Google and the pass has run out: Google's window, from this click */
+  function renew(){ if (wr && !live() && !busy) again().catch(()=>{}); }
   /* a calendar was opened with a click */
   function wake(){
-    if (!on || busy) return;
-    if (live()) { if (Date.now()-at>60000) again().catch(()=>{}); return; }
-    if (!tried && navigator.onLine!==false && !matchMedia('(pointer:coarse)').matches) again().catch(()=>{});
+    if (!(on || wr) || busy) return;
+    if (live()) { if (Date.now()-(on ? at : sentAt)>60000) again().catch(()=>{}); return; }
+    if (!tried && (on || dirty) && navigator.onLine!==false && !matchMedia('(pointer:coarse)').matches) again().catch(()=>{});
+  }
+  /* ---- writing ----
+     What to send is worked out afresh each time from the to-dos and the boards, and compared with what is
+     in the Fournal calendar in Google: missing ones are added, changed ones changed, finished, deleted or
+     switched-off ones taken out. An event's id is made from the to-do's or card's own id, so two devices
+     can never add it twice. Each event carries, unseen (extendedProperties.private), what it is (k) and a
+     mark of what was sent (h): one the person changed in Google stays as they made it until it changes in
+     Fournal, and one they deleted there stays deleted. Events without our mark are never touched, and one
+     goes only when its to-do or card is known to be finished or gone, never because a device has not
+     heard of it. Kept with the to-dos, for all devices (Todo d.G): {on, cal: the calendar's id,
+     t r b: sent as a rule, c:{card id: true/false}}. */
+  let wWhy='';
+  const G=()=>((Todo.data||{}).G)||{};
+  const writing=()=>offered() && !!G().on;
+  const usual=k=>!!(G().on && (k==='r' ? G().r : G()[k]));
+  const cardOn=(id, mine)=>{ const c=(G().c||{})[id]; return c!=null ? !!c : !!(mine && usual('b')); };
+  const setG=f=>Todo.set(D=>{ D.G=D.G||{}; f(D.G); });
+  const setCard=(id, v)=>setG(x=>{ x.c=x.c||{}; x.c[id]=v; });
+  const setUsual=(k, v)=>setG(x=>{ x[k]=v; });
+  async function gcal(m, path, body, okay){
+    let r; try { r=await fetch(CALS+path, {method:m, cache:'no-store', headers:{Authorization:'Bearer '+tok, ...(body ? {'Content-Type':'application/json'} : {})}, body:body ? JSON.stringify(body) : undefined}); } catch(e){ throw fail('net','Could not reach Google Calendar.'); }
+    if (r.ok) return r.status===204 ? {} : r.json().catch(()=>({}));
+    if (okay && okay.includes(r.status)) return {bad:r.status};
+    const t=await r.text().catch(()=>'');
+    throw r.status===401 ? fail('pass','Google asks you to connect again.') : /accessNotConfigured|SERVICE_DISABLED/.test(t) ? fail('setup','Google Calendar is not set up on this site yet.')
+      : r.status===403 && !/rate ?limit|quota/i.test(t) ? fail('refused','Google did not give the permission to write.') : fail('net','Google Calendar error '+r.status+'.');
+  }
+  const newCal=()=>gcal('POST','',{summary:'Fournal', timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone});
+  async function start2(p, g){
+    await Todo.load(); if (g!==gen) return; ({tok, exp}=p); wWhy='';
+    let id=G().cal; if (!id) { id=(await newCal()).id; if (g!==gen) return; }
+    await setG(x=>{ x.on=true; x.cal=x.cal||id; }); if (g!==gen) return;
+    wr=true; tried=false; await keep(); changed(); touch(true);
+  }
+  /* off everywhere; wipe: the Fournal calendar in Google goes too */
+  async function stop(wipe){
+    if (wipe && G().cal) { if (!wr) throw new Error('Connect this device first, or delete the Fournal calendar in Google Calendar.');
+      await job(async()=>{ if (!live()) ({tok, exp}=await ask(false)); await gcal('DELETE','/'+encodeURIComponent(G().cal), null, [404,410]); }); }
+    await setG(x=>{ x.on=false; if (wipe) x.cal=''; }); off('wr'); toast(wipe ? 'The Fournal calendar is gone from Google.' : 'Fournal does not write to Google any more.', 6);
+  }
+  /* the calendar was deleted in Google, or this is another account: a new one, when asked */
+  const remake=()=>job(async()=>{ if (!live()) ({tok, exp}=await ask(false)); const c=await newCal(); await setG(x=>{ x.cal=c.id; }); wWhy=''; touch(true); });
+  /* this device's quiet timers (/remindme 10 tea) carry a name for their event */
+  const dev=()=>{ let x=gget('gdev'); if (!x) gset('gdev', x=Math.random().toString(36).slice(2,8)); return x; };
+  const mark=()=>dev()+'-'+Date.now().toString(36);
+  const two=n=>String(n).padStart(2,'0'), wall=t=>{ const x=new Date(t); return dayKey(x)+'T'+two(x.getHours())+':'+two(x.getMinutes())+':00'; };
+  /* k = what it is, t = words, day/time or at = when, rem = the moment to be reminded (0 = none), from = a line under it */
+  function event(k, t, day, at, rem, from){
+    let mins=null;
+    if (rem) { if (at) mins=Math.round((at-rem)/60e3); else { const m=Math.round((ofDay(day)-rem)/60e3); if (m>=0) mins=m; else { at=Math.round(rem/3e5)*3e5; mins=0; } } } /* Google cannot remind during an all-day event, so that one gets the hour of its reminder */
+    if (mins!=null) mins=Math.max(0, Math.min(40320, mins));
+    const W=at ? {s:wall(at), e:wall(at+30*60e3)} : {s:day, e:dayKey(addD(ofDay(day), 1))};
+    return {k, x:[t, W.s, W.e, mins, from].join('\n'), body:{summary:t, description:from, transparency:'transparent', status:'confirmed', reminders:{useDefault:false, overrides:mins==null ? [] : [{method:'popup', minutes:mins}]},
+      ...(at ? (z=>({start:{dateTime:W.s, timeZone:z, date:null}, end:{dateTime:W.e, timeZone:z, date:null}}))(Intl.DateTimeFormat().resolvedOptions().timeZone) : {start:{date:W.s, dateTime:null, timeZone:null}, end:{date:W.e, dateTime:null, timeZone:null}})}};
+  }
+  const hex=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const ALIVE=x=>x && !x.gone && !x.done && x.day;
+  async function sync(){
+    const g=gen, here=()=>{ if (g!==gen || !DEK || !wr) throw fail('stop'); };
+    await Todo.load(); here(); if (!localMode && !online) throw fail('net');
+    if (!G().on) { off('wr'); return; } /* switched off on another device */
+    if (!G().cal) throw fail('gone');
+    const B=await Boards.forGoogle(); here(); const T0=Todo.data.T, want=[], now=Date.now();
+    for (const x of Object.values(T0)) if (ALIVE(x) && (x.g!=null ? x.g : usual(x.rem ? 'r' : 't'))) { const at=x.time ? +new Date(x.day+'T'+x.time) : 0; want.push(event('t:'+x.id, x.t, x.day, at, x.rem ? Todo.remAt(x) : 0, 'From T0D0 in Fournal')); }
+    for (const c of B.cards) if (cardOn(c.c, c.mine)) want.push(event('c:'+c.b+':'+c.c, c.t, dayKey(new Date(c.due)), c.day ? 0 : c.due, c.rem>=0 ? c.due-c.rem*60e3 : 0, 'From the board '+c.bn+' in Fournal'));
+    if (usual('r')) for (const r of T.get().rem||[]) if (r.id && r.at>now) want.push(event('m:'+r.id+':'+r.at, r.msg||'Reminder', '', r.at, r.at, 'From a page in Fournal'));
+    const cal='/'+encodeURIComponent(G().cal)+'/events', have=new Map(); let pg='';
+    do {
+      const j=await gcal('GET', cal+'?'+new URLSearchParams({maxResults:'2500', showDeleted:'true', fields:'nextPageToken,items(id,status,extendedProperties/private)', ...(pg ? {pageToken:pg} : {})}), null, [404,410]); here();
+      if (j.bad) throw fail('gone'); for (const e of j.items||[]) have.set(e.id, {st:e.status, ...((e.extendedProperties||{}).private||{})}); pg=j.nextPageToken||'';
+    } while (pg);
+    const jobs=[], keepIds=new Set();
+    for (const w of want) {
+      const id='f'+(await hex(w.k)).slice(0,40), h=(await hex(w.x)).slice(0,16), e=have.get(id); keepIds.add(id);
+      if (e && e.h===h) continue; /* as it was sent; also one the person changed or deleted in Google */
+      const body={...w.body, id, extendedProperties:{private:{fj:'1', k:w.k, h}}};
+      jobs.push(async()=>{ const clean=o=>JSON.parse(JSON.stringify(o, (k,v)=>v===null ? undefined : v));
+        if (!e) { const r=await gcal('POST', cal, clean(body), [409]); if (!r.bad) return; }
+        await gcal('PATCH', cal+'/'+id, body); });
+    }
+    for (const [id,e] of have) {
+      if (e.st==='cancelled' || e.fj!=='1' || keepIds.has(id)) continue;
+      const [kind, a, b]=String(e.k||'').split(':');
+      const gone=kind==='t' ? !!T0[a] : kind==='c' ? (B.all && !B.all.has(a)) || B.ok.has(a) : kind==='m' ? +b<now-864e5 || (+b>now && a.startsWith(dev()+'-')) : false;
+      /* the mark goes first, so that it can come back (a to-do unticked) and is not taken for one deleted in Google */
+      if (gone) jobs.push(async()=>{ await gcal('PATCH', cal+'/'+id, {extendedProperties:{private:{h:'x'}}}, [404,410]); await gcal('DELETE', cal+'/'+id, null, [404,410]); });
+    }
+    for (let i=0; i<jobs.length; i+=4) { here(); await Promise.all(jobs.slice(i, i+4).map(f=>f())); }
+    here();
+  }
+  /* something that may be in Google changed: send soon; what cannot go now waits (dirty) for a pass or a connection */
+  let going=null, more2=false;
+  function touch(soon){
+    if (!wr || !DEK) return; if (!dirty) { dirty=true; const k=key(), r=gget(k); if (r) gset(k, {...r, dirty:true}); }
+    clearTimeout(syncT); syncT=setTimeout(send, soon ? 50 : 1500);
+  }
+  function send(){
+    if (!wr || !live()) return Promise.resolve(changed()); if (going) { more2=true; return going; }
+    const g=gen; dirty=false;
+    return going=(async()=>{ try { await sync(); if (g!==gen) return; wWhy=''; sentAt=Date.now(); if (wr) await keep(); }
+      catch(e){ if (g!==gen) return; if (e.why!=='stop') { dirty=true; wWhy=e.why||'net'; if (wWhy==='pass') tok=''; await keep(); if (wWhy==='net') { clearTimeout(syncT); syncT=setTimeout(send, 60e3); } } }
+      finally { going=null; if (g===gen) { changed(); if (more2) { more2=false; touch(); } } } })();
+  }
+  addEventListener('online', ()=>{ if (dirty) touch(); });
+  /* the last row in Settings: [what happened, buttons] */
+  function sent(){
+    if (!wr) return ['This device is not connected. What you add here goes when a connected one opens Fournal.', [['Connect', ()=>connect('wr')]]];
+    if (wWhy==='gone') return ['The Fournal calendar is not in this Google account. It may have been deleted there.', [['Make a new one', remake]]];
+    if (wWhy==='setup' || wWhy==='refused') return [wWhy==='setup' ? 'Google Calendar is not set up on this site yet.' : 'Google did not give the permission to write.', [['Connect again', ()=>connect('wr')]]];
+    if (going || busy) return ['Sending…', []];
+    if (dirty) return [live() ? 'Waiting to go. Google could not be reached.' : 'Changes are waiting. Google lets Fournal in for an hour at a time.', [['Send now', again]]];
+    return [sentAt ? 'Everything is there. Last checked '+stamp(sentAt)+'.' : 'Nothing yet.', [['Check now', again]]];
   }
   /* day -> its events, whole-day ones first */
   function byDay(){
@@ -17638,14 +17841,14 @@ const GCal=(()=>{
     for (const L of m.values()) L.sort((x,y)=>x.tm.localeCompare(y.tm) || x.t.localeCompare(y.t));
     return days=m;
   }
-  const when=()=>{ const d=new Date(at), t=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); return dayKey(d)===today() ? t : d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+t; };
+  const stamp=x=>{ const d=new Date(x), t=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); return dayKey(d)===today() ? t : d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+t; }, when=()=>stamp(at);
   /* [what to say, worth a Refresh button] under a calendar */
-  const state=()=>busy ? ['reading…', false] : why==='net' ? ['Google could not be reached', true] : why==='setup' ? ['not set up on this site yet', true] : !live() || why ? [at ? 'as of '+when() : 'not read yet', true] : ['', false];
+  const state=()=>!on ? (dirty && !live() ? ['changes waiting', true] : ['', false]) : busy ? ['reading…', false] : why==='net' ? ['Google could not be reached', true] : why==='setup' ? ['not set up on this site yet', true] : !live() || why ? [at ? 'as of '+when() : 'not read yet', true] : ['', false];
   /* '09:00 to 09:30', 'all day', 'all day, until 4 Jan' */
   const span=e=>!e.h ? (e.a===e.b ? 'all day' : 'all day, until '+ofDay(e.b).toLocaleDateString('en-GB',{day:'numeric',month:'short'})) : e.a===e.b ? (e.z===e.h ? e.h : e.h+' to '+e.z) : e.tm ? 'from '+e.h : 'until '+ofDay(e.b).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+e.z;
   function go(id){ for (const r of [base, ...extra]) { const e=r && r.ev.find(x=>x.i===id); if (e) { if (e.u) window.open(e.u+(acct ? (e.u.includes('?')?'&':'?')+'authuser='+encodeURIComponent(acct) : ''), '_blank', 'noopener'); return; } } }
   document.addEventListener('visibilitychange', ()=>{ if (!document.hidden && on && !busy && live() && Date.now()-at>300000) { let v=false; try { v=CalPage.on || Due.on; } catch(e){} if (v) again().catch(()=>{}); } });
-  return {start, forget, off, connect, again, wake, show, byDay, state, span, when, go, offered, get on(){ return on; }, get acct(){ return acct; }, get at(){ return at; }, get busy(){ return !!busy; }};
+  return {start, forget, off, connect, again, renew, touch, mark, usual, setUsual, cardOn, setCard, stop, sent, wake, show, byDay, get writing(){ return writing(); }, get sends(){ return wr; }, state, span, when, go, offered, get on(){ return on; }, get acct(){ return acct; }, get at(){ return at; }, get busy(){ return !!busy; }};
 })();
 /* ---------- due-date calendar: the calendar button left of the envelope (home, T0D0, Boards) ----------
    Click it and a month drops down. Days with an open T0D0 to-do get a round green dot, days
@@ -17654,8 +17857,20 @@ const GCal=(()=>{
    a phone), the calendar stays open, and lists what is due that day and where (stack, or board
    and list). Click one to go there: the to-do in T0D0, or the card on its board.
    Nothing is stored: it reads Todo.due() and Boards.dueAll() each time it opens. */
+/* holding a day opens its right-click menu on phones whose browser does not do that by itself (iPhone);
+   the tap that ends the hold does nothing else */
+function holdMenu(root, q){
+  let t=0, x=0, y=0, hit=0;
+  const stop=()=>{ clearTimeout(t); t=0; };
+  root.addEventListener('pointerdown', e=>{ hit=0; stop(); if (e.pointerType==='mouse' || !e.isPrimary) return; const c=e.target.closest(q); if (!c) return; x=e.clientX; y=e.clientY;
+    t=setTimeout(()=>{ t=0; hit=Date.now(); if (!Ctx.on()) c.dispatchEvent(new MouseEvent('contextmenu', {bubbles:true, cancelable:true, clientX:x, clientY:y})); }, 620); });
+  root.addEventListener('pointermove', e=>{ if (t && Math.hypot(e.clientX-x, e.clientY-y)>8) stop(); });
+  for (const n of ['pointerup','pointercancel']) root.addEventListener(n, stop);
+  root.addEventListener('contextmenu', stop, true);
+  root.addEventListener('click', e=>{ if (hit && Date.now()-hit<1500) { hit=0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+}
 /* the Google part of a calendar's legend, with Refresh when Google has to be asked again */
-const gcalLeg=dot=>{ if (!GCal.on) return ''; const [say, btn]=GCal.state(); return '<span class="gcl">'+dot+'Google'+(say ? ' <span class="dim">'+htm(say)+'</span>' : '')+(btn ? '<button data-gr="1">Refresh</button>' : '')+'</span>'; };
+const gcalLeg=dot=>{ const [say, btn]=GCal.state(); if (!GCal.on && !btn) return ''; return '<span class="gcl">'+dot+'Google'+(say ? ' <span class="dim">'+htm(say)+'</span>' : '')+(btn ? '<button data-gr="1">Refresh</button>' : '')+'</span>'; };
 const Due=(()=>{
   const btn=$('dcb'), P=$('dcp'), DAY=864e5;
   const E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
@@ -17800,16 +18015,17 @@ const Due=(()=>{
   /* right-click a day (a long press on a phone that sends one): add a to-do on that day, with its
      time, a reminder and its words right there, in T0D0's own picker beside the day */
   const dShort=k=>ofDay(k).toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
-  function addTodo(k){
+  function addTodo(k, rem){
     const cell=P.querySelector('.dcy[data-d="'+k+'"]'), r=(cell||P).getBoundingClientRect();
-    Todo.quickPick({kind:'todo', ask:true, fixed:true, text:'', day:k, rect:r, beside:P.querySelector('.dcc')||P,
+    Todo.quickPick({kind:'todo', ask:true, fixed:true, rem, text:'', day:k, rect:r, beside:P.querySelector('.dcc')||P,
       cancel:()=>{ const b=on && P.querySelector('.dcy[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); },
       done:async v=>{ await Todo.quick(v.text, v); try { CalPage.refresh(); } catch(e){} if (on && await gather() && on) { if (v.day) { const [y,m]=v.day.split('-').map(Number); M=[y, m-1]; selDay=v.day; } draw(); const b=P.querySelector('.dcy[data-d="'+(v.day||k)+'"]'); if (b) b.focus({preventScroll:true}); } }});
   }
+  holdMenu(P, '.dcy[data-d]');
   P.addEventListener('contextmenu', e=>{
     const c=e.target.closest && e.target.closest('.dcy[data-d]'); if (!c) return;
     e.preventDefault(); unpeek(true); const k=c.dataset.d;
-    Ctx.open([{t:'Add a to-do on '+dShort(k)+'…', act:()=>addTodo(k)},
+    Ctx.open([{t:'Add a reminder on '+dShort(k), act:()=>addTodo(k, true)}, {t:'Add a to-do on '+dShort(k), act:()=>addTodo(k)},
       {t:'Show what is due', act:()=>{ if (selDay!==k) pickDay(k); }},
       ...(J.has(k) && daily ? [{t:'Open what I wrote', act:()=>goDay(k)}] : [])], e.clientX, e.clientY, matchMedia('(pointer:coarse)').matches ? dShort(k) : '', !e.clientX && !e.clientY);
   });
@@ -17923,7 +18139,7 @@ const CalPage=(()=>{
     }
     return '<div class="cmain"><div class="cscr"><div class="cwk">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<span>'+w+'</span>').join('')+'</div>'
       +'<div class="cgrid" role="grid" style="--wks:'+weeks+'">'+h+'</div></div>'
-      +'<div class="cleg"><span><i></i>T0D0</span><span><i class="b"></i>Boards</span>'+gcalLeg('<i class="g"></i>')+'<span><i class="j"></i>you wrote</span><span class="chint">Click a day to add a to-do · right-click for more</span></div></div>';
+      +'<div class="cleg"><span><i></i>T0D0</span><span><i class="b"></i>Boards</span>'+gcalLeg('<i class="g"></i>')+'<span><i class="j"></i>you wrote</span><span class="chint">Click a day to add a to-do · right-click for a reminder</span></div></div>';
   }
   function side(){
     const t=today(), rows=[], over=[];
@@ -17996,9 +18212,9 @@ const CalPage=(()=>{
       r.left, r.bottom, nm(k,{weekday:'short', day:'numeric', month:'short'}));
   }
   function month(v){ const now=new Date(); if (!v) { M=[now.getFullYear(), now.getMonth()]; focusK=today(); } else { M[1]+=v; if (M[1]<0) { M[1]=11; M[0]--; } if (M[1]>11) { M[1]=0; M[0]++; } focusK=''; } draw(); }
-  function add(k){
+  function add(k, rem){
     const cell=k && el.querySelector('.cday[data-d="'+k+'"]'), btn=el.querySelector('[data-ca="add"]'), r=(cell||btn||el).getBoundingClientRect();
-    Todo.quickPick({kind:'todo', ask:true, fixed:!!cell, text:'', day:k||today(), rect:r, beside:cell||null,
+    Todo.quickPick({kind:'todo', ask:true, fixed:!!cell, rem, text:'', day:k||today(), rect:r, beside:cell||null,
       cancel:()=>{ const b=on && el.querySelector('.cday[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); },
       done:async v=>{ await Todo.quick(v.text, v); if (v.day) { const [y,m]=v.day.split('-').map(Number); M=[y, m-1]; focusK=v.day; } await refresh(); const b=on && el.querySelector('.cday[data-d="'+(v.day||k)+'"]'); if (b) b.focus({preventScroll:true}); }});
   }
@@ -18014,10 +18230,11 @@ const CalPage=(()=>{
     const a=t.closest('[data-ca]'); if (a) return a.dataset.ca==='home' ? Home.show() : add('');
     const d=t.closest('.cday'); if (d) { focusK=d.dataset.d; return add(d.dataset.d); }
   });
+  holdMenu(el, '.cday');
   el.addEventListener('contextmenu', e=>{
     const d=e.target.closest && e.target.closest('.cday'); if (!d) return;
     e.preventDefault(); const k=d.dataset.d, sh=nm(k,{weekday:'short', day:'numeric', month:'short'});
-    Ctx.open([{t:'Add a to-do on '+sh+'…', act:()=>add(k)}, ...(J.has(k) ? [{t:'Open what I wrote', act:()=>goDay(k)}] : [{t:'Write on this day', act:()=>goDay(k)}])],
+    Ctx.open([{t:'Add a reminder on '+sh, act:()=>add(k, true)}, {t:'Add a to-do on '+sh, act:()=>add(k)}, ...(J.has(k) ? [{t:'Open what I wrote', act:()=>goDay(k)}] : [{t:'Write on this day', act:()=>goDay(k)}])],
       e.clientX, e.clientY, matchMedia('(pointer:coarse)').matches ? sh : '', !e.clientX && !e.clientY);
   });
   el.addEventListener('keydown', e=>{

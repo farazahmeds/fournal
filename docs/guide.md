@@ -37,6 +37,7 @@ the heading opens a menu with the same moves. **Restore default layout** brings 
 | `LOCK` | Lock the journal |
 | `AUTOLOCK 10` | Lock after 10 quiet minutes, with the screen saver (also Settings > Auto-lock). Off by default: once logged in, Fournal never locks by itself. `AUTOLOCK OFF` turns it off again. With `REMEMBER OFF` it starts at 10 minutes |
 | `/pom` / `/pomodoro` | Pomodoro: 25 min work, then a quiet see-through "take a 5 min break" note, on repeat (`/pom 50 10` for your own lengths). `/pomoff` stops it. Nothing ticks on screen; `/timers` shows the time left |
+| `/remindme call mum` | A reminder: a calendar opens to pick its day, its time and how long before to be told. It lands in your inbox and in T0D0 |
 | `/remindme 10 tea` | A quiet note after 10 minutes. On the lock screen it only says a reminder is waiting |
 | `/stopwatch` | Start, and again to stop, a stopwatch |
 | `/timeme` | Time spent writing (counts while you type, pauses after a quiet minute) and on screen: today, this session, last 7 days. Kept in this browser only. `/timeme off` stops counting |
