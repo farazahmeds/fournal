@@ -352,8 +352,9 @@ html.light .gbtn{background:rgba(46,100,150,.07);border-color:rgba(46,100,150,.3
 @font-face{font-family:'PicCellM';src:url(data:font/woff;base64,d09GRgABAAAAAAIwAAoAAAAAAlwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABXAAAACwAAABgbN9rlGNtYXAAAAGQAAAAKgAAADQADChTZ2x5ZgAAAcQAAAABAAAAAQAAAABoZWFkAAAA9AAAADYAAAA2LZD4nmhoZWEAAAEsAAAAGwAAACQDIgEuaG10eAAAAYgAAAAGAAAABgH0AABsb2NhAAABvAAAAAYAAAAGAAAAAG1heHAAAAFIAAAAEwAAACAAAwACbmFtZQAAAcgAAABPAAAAYEgwh6Vwb3N0AAACGAAAABYAAAAsbWdzzQABAAAAAQAA+z2Kzl8PPPUAAwPoAAAAAOc9W98AAAAA5z1b3wAAAAAAAAAAAAAAAwACAAAAAAAAeJxjYGRgYFb4b8HAwPiFAQIYGVABIwBAwQJTAHicY2BkYGBgYoABBAsKAACXAAYAeJxjYGb8wjiBgZWBhYFYAFVpDwQMDBpAyKzw34IBSDKcQFOpwMAAAPSiBUgB9AAAAAAAAHicY2BgYGJgYGAGYhEgyQimWRgUgDQLEAL5Ggz//0PIG4xgeQYASboFhQAAAAAAAAAAAAAAAAAAeJwliMEJwCAQBEcjSD6pIHWkARsQOxA5RLiXYP85kx3YHRYIPDh2HPHrHW8eOXDhtOcyfvdmdx4tiWqRvrROMoNGQlCj2HaWWWW+OkMLnAB4nGNgYsAPgPKMTKxJOYl52QAG0AIVAAA=) format('woff');unicode-range:U+2800;size-adjust:120%}
 html.modern{--bg:#2b2b2b;--ink:#2b2b2b;--panel:#3c3f41;--side:#212121;--line:#4b4f52;--str:#6a8759;--num:#6897bb;--fn:#ffc66d;--lh:1.32;--fs:15px;--glow:0px;
   --mono:'JetBrains Mono NL','JetBrains Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;--font:var(--mono)}
-@media (min-width:700px){html.modern{--fs:17px}}
-@media (min-width:1500px){html.modern{--fs:21px}}
+@media (min-width:700px){html.modern{--fs:19px}}
+@media (min-width:1500px){html.modern{--fs:23px}}
+@media (min-width:700px) and (max-width:960px) and (pointer:coarse){html.modern{--fs:17px}} /* a phone on its side */
 html.modern body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-shadow:none;letter-spacing:0}
 html.modern .page,html.modern #htext{font-family:'StyleZero','CodeFold','PicCellM',var(--font)}
 html.modern.picnarrow .page,html.modern #htext.picnarrow{font-family:'StyleZero','CodeFold','PicZero',var(--font)}
@@ -951,7 +952,7 @@ html.homeon #mbar{flex-shrink:0}
   #home .hcols{grid-template-columns:minmax(0,1fr)}
   #home .hstk{display:contents}
 }
-@container home (min-width:76em){ #home .hcols.hc3{grid-template-columns:repeat(3,minmax(0,48em));column-gap:clamp(18px,2.6cqw,56px)} }
+@container home (min-width:68em){ #home .hcols.hc3{grid-template-columns:repeat(3,minmax(0,48em));column-gap:clamp(18px,2.6cqw,56px)} }
 /* T0D0, boards and letters in the middle of home */
 #home .hpl{font-size:.9em;line-height:1.25}
 #home .hpr{display:flex;align-items:center;gap:.2ch;padding-left:.7ch}
@@ -1289,7 +1290,7 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #home .hbrd .hf{margin-top:.15em}
 #home .bsq{width:.8em;height:.8em;border-radius:3px;display:inline-block;flex:none;margin:0 .1em}
 #home .bdue{color:#d0b060!important;margin-right:.6ch}
-#home .hstar .hcapl .pg{color:#d0b060} #home .hstar .hcapl .pg svg{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
+#home .hstar .hcapl .pg{color:#d0b060;flex:none} #home .hstar .hcapl .pg svg{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
 #home .hstar .hcapl .ct{margin-left:auto} #home .hstar .hnone{white-space:normal}
 /* T0D0 (Todo module): #tdo lies where #home does, like #brd; stacks left, the bar and the list in the middle */
 html.tdon #brd{display:none!important}
@@ -2281,6 +2282,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   background:radial-gradient(ellipse at 20% 30%,color-mix(in srgb,var(--sky) 9%,transparent),transparent 58%),
     radial-gradient(color-mix(in srgb,var(--fg) 10%,transparent) .75px,transparent 1px) 50% 50% / 20px 20px,var(--bg);
 }
+@media(min-width:1150px) and (max-height:739px){#boot {--ls:clamp(16px,var(--fs),17px)}} /* a short window: the last line stays in view */
 @media(min-width:1500px){#boot {--ls:clamp(18px,var(--fs),19px)}}
 @media(min-width:1850px){#boot {--ls:clamp(20px,var(--fs),22px)}}
 html:not(.modern) #boot {--ls:20px}
@@ -4739,6 +4741,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [100,'slightly bigger text on computers', ['The automatic text size is a little bigger: 19 pixels on a laptop and 23 on a large screen.','Phones are as they were, and so is a size you picked yourself. To change yours: View > Text','size, or Settings.'], '2026-12-26'],
  [99,'report a bug', ['Something broken? Help > Report a bug (or type BUG) opens a small form. It shows what goes along','with your words, such as the browser you use, and you can leave that out. Nothing from your','journal is sent.'], '2026-12-26'],
  [98,'Google alone opens your journal', ['Signed in with Google? No journal password any more, on any device. The key is kept in a hidden','folder in your own Google Drive, so nobody else can read what you write, Fournal included. A','journal that has a password asks for it one last time: Settings > Account > Turn on, or when','you next sign in. Settings > Account also has a recovery key, in case Google ever cannot.'], '2026-12-26'],
  [97,'your text size stays put', ['Changing one setting on a computer or phone could put back older ones from it, such as the text','size, on all your devices. Now only the setting you changed goes to the others. The text size','still follows you: change it on one device and the rest have it the next time they open.'], '2026-12-26'],
@@ -13733,7 +13736,7 @@ const Home=(()=>{
   /* how many columns fit beside each other: the same widths as the container queries of .hcols */
   function colsFit(){
     const w=el.querySelector('.hwrap'), n=w.clientWidth/parseFloat(getComputedStyle(w).fontSize);
-    return n>=76 ? 3 : n>56 ? 2 : 1;
+    return n>=68 ? 3 : n>56 ? 2 : 1;
   }
   function layoutMenu(btn,keys){
     const c=btn.closest('.hcol')?.dataset.p, C=layout(), L=C.flat(), others=L.filter(k=>k!==c), i=C.findIndex(x=>x.includes(c));
