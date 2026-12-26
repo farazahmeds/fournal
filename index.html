@@ -2306,7 +2306,6 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
     @container (max-width:760px){
       & #tour .meta .threads {display:none}
       & #tour .meta {font-size:11px}
-      & #tour .splitDemo {grid-template-columns:1fr}
       & #tour .workspace {display:block}
       & #tour aside {display:none}
     }
@@ -2539,7 +2538,36 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
  #tour .sheet .entry {font-size:.8em}
  #tour .words {min-height:5em}
 }
-#tour .splitDemo {display:grid;grid-template-columns:1fr 1.16fr;gap:1.2em;align-items:start}
+#tour .workspace:has(.trio) {display:block}
+#tour .workspace:has(.trio) aside {display:none}
+#tour .sheet:has(.trio) {padding:12px 18px}
+#tour .trio {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.8fr);gap:12px;margin-top:8px}
+#tour .trio .snippet {min-height:246px}
+@media(min-width:1150px){#tour .trio .snippet {min-height:calc(clamp(390px,43vh,540px) - 66px)}}
+@media(min-width:1900px){#tour .trio {font-size:1.25em}}
+#tour .trio .snippet pre {margin:.65em .55em;white-space:pre;overflow:hidden}
+#tour .trio .snippet em {width:1.7em}
+#tour .trio .expenses {margin:.7em;width:calc(100% - 1.4em)}
+#tour .trio .expenses td {padding:.35em .45em;white-space:nowrap}
+#tour .save {display:flex;align-items:center;gap:.55em;padding:.5em .75em;border-left:3px solid transparent;color:var(--quiet);white-space:nowrap}
+#tour .save[hidden],#tour .undo[hidden] {display:none}
+#tour .save i {width:.65em;height:.65em;flex:none;background:var(--blue)}
+#tour .save b {color:var(--fg)}
+#tour .save small {font-size:.88em;overflow:hidden;text-overflow:ellipsis}
+#tour .save.picked {background:color-mix(in srgb,var(--sky) 20%,var(--bg));border-left-color:var(--sky)}
+#tour .undo {padding:.15em .75em .5em 1.95em;color:var(--sky);background:color-mix(in srgb,var(--sky) 20%,var(--bg));border-left:3px solid var(--sky)}
+#tour .trio del {color:var(--quiet);margin-right:.3em}
+#tour .trio ins {text-decoration:none;color:var(--fg);background:color-mix(in srgb,var(--red) 34%,var(--bg));border-radius:3px}
+@media(max-width:760px){
+ #tour .sheet:has(.trio) {padding:9px 8px}
+ #tour .trio {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:13px}
+ #tour .trio .snippet {min-height:0}
+ #tour .trio :is(.costs,.past) {height:192px}
+ #tour .trio .code {grid-row:2;grid-column:1/3;height:172px}
+ #tour .trio .save {gap:.35em;padding:.4em .5em}
+ #tour .trio .expenses {margin:.5em;width:calc(100% - 1em)}
+ #tour .trio .expenses td {padding:.3em}
+}
 #tour .snippet {background:var(--paper);border:1px solid var(--edge);border-radius:6px;overflow:hidden;font-size:.88em}
 #tour .snippet header {display:flex;justify-content:space-between;padding:.5em .8em;border-bottom:1px solid var(--edge);color:var(--quiet)}
 #tour .snippet pre {font:inherit;line-height:1.55;margin:.65em;white-space:pre-wrap}
@@ -2549,8 +2577,6 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .snippet .str {color:var(--mint)}
 #tour .snippet .fn {color:var(--blue)}
 #tour .snippet .comment {color:var(--quiet)}
-#tour .snippet .copied {color:var(--sky)}
-@media(max-width:1020px){#tour .splitDemo {grid-template-columns:1fr;gap:.7em}}
 @media(min-width:1400px){
  #tour .sheet {min-height:clamp(340px,38vh,540px)}
  #tour .sheet:has(.metrics) {font-size:clamp(15px,1vw,21px)}
@@ -2568,10 +2594,93 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .expenses .current {outline:2px solid var(--sky);outline-offset:-2px}
 #tour .expenses td:last-child {text-align:right}
 #tour .laneNote {color:var(--sky);margin-top:1em;font-size:.9em}
+/* the landing page's own bar (themes, menu), its light and dark button, and the window
+   Help, What's new, Privacy and About open in. Shown only while the tour is. */
+#ltop,#lbulb {display:none}
+.modern.light #tour {--gold:rgb(176,122,20)}
+#boot:has(#gtop:not([hidden]) ~ #hint:not([hidden])):has(#logo:nth-last-child(2)) {
+  & #ltop {display:flex}
+  & #lbulb {display:grid}
+}
+#ltop,#lguide {white-space:normal;line-height:1.45;cursor:default;font-size:14px}
+#ltop button,#lguide button,#lbulb {font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ltop button:focus-visible,#lguide :is(button,a,summary):focus-visible,#lbulb:focus-visible {outline:2px solid var(--sky);outline-offset:2px}
+#ltop {flex:none;width:94%;margin:0 auto;padding-top:6px;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:6}
+#lthemes {display:flex;align-items:center;gap:14px;color:var(--quiet)}
+#lthemes>div {display:flex;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:10px;background:var(--paper)}
+#lthemes button {display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:7px;white-space:nowrap}
+#lthemes button:hover {color:var(--fg)}
+#lthemes button[aria-pressed=true] {color:var(--fg);background:color-mix(in srgb,var(--sky) 20%,var(--bg))}
+#lthemes svg {width:16px;height:16px;flex:none}
+#lmenu {position:relative}
+#ltop #lmenuBtn {display:flex;align-items:center;gap:9px;height:42px;padding:0 14px;border:1px solid var(--edge);border-radius:10px;background:var(--paper)}
+#ltop #lmenuBtn:is(:hover,[aria-expanded=true]) {border-color:var(--sky)}
+.lic {width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#lmenuList {position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 28px));padding:6px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);box-shadow:0 16px 44px #0005}
+#lmenuList:not([hidden]) {animation:lmIn .14s ease-out}
+@keyframes lmIn {from{opacity:0;transform:translateY(-6px)}}
+#ltop #lmenuList button {display:flex;align-items:center;gap:13px;width:100%;padding:10px 11px;border-radius:8px;text-align:left}
+#lmenuList button:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--sky) 15%,var(--bg))}
+#lmenuList .lic {color:var(--sky)}
+#lmenuList b,#lmenuList small {display:block}
+#lmenuList small {font-size:12px;color:var(--quiet)}
+#lbulb {position:fixed;right:max(14px,2.5vw);bottom:max(14px,env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;place-items:center;border-radius:50%;border:1px solid var(--edge);background:var(--paper);box-shadow:0 2px 10px #0003}
+#lbulb:hover {color:var(--sun);border-color:var(--sun)}
+#lbulb svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#lguide {width:min(94vw,860px);height:min(88dvh,640px);max-width:none;max-height:none;padding:0;border:1px solid var(--edge);border-radius:14px;background:var(--bg);color:var(--fg);overflow:hidden;box-shadow:0 24px 70px #0006;font-size:15px}
+#lguide::backdrop {background:#0007}
+#lguide[open] {display:grid;grid-template-columns:200px minmax(0,1fr)}
+#lguide nav {background:var(--side);padding:18px 10px;display:flex;flex-direction:column;gap:3px}
+#lguide nav button {display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;text-align:left;color:var(--quiet);white-space:nowrap}
+#lguide nav button:hover {color:var(--fg)}
+#lguide nav button[aria-pressed=true] {color:var(--fg);background:color-mix(in srgb,var(--sky) 20%,var(--side))}
+#lguide #lguideX {display:grid;place-items:center;position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:8px;color:var(--quiet);background:var(--bg)}
+#lguide #lguideX:hover {color:var(--fg);background:var(--side)}
+#lguideB {overflow-y:auto;overscroll-behavior:contain;padding:26px 34px 34px;outline:none;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;overflow-wrap:break-word}
+#lguideB h2 {font-size:22px;line-height:1.3;margin:0 40px 6px 0}
+#lguideB h3 {font-size:15px;margin:22px 0 4px}
+#lguideB p {margin:0 0 10px;color:var(--quiet);line-height:1.6}
+#lguideB a {color:var(--sky)}
+#lguideB article {padding:15px 0 6px;border-top:1px solid var(--edge)}
+#lguideB article h3 {margin:0 0 4px}
+#lguideB article h3:first-letter {text-transform:uppercase}
+#lguideB time {font-size:12px;color:var(--sky)}
+#lguideB details {border-top:1px solid var(--edge)}
+#lguideB summary {padding:13px 0;cursor:pointer}
+#lguideB summary:hover {color:var(--sky)}
+#lguideB details p {padding-left:20px}
+#lguide .lmore {margin-top:12px;padding:9px 16px;border:1px solid var(--edge);border-radius:8px}
+#lguide .lmore:hover {border-color:var(--sky)}
+#lguideB .lmark {display:flex;gap:7px;height:38px;margin:0 0 18px;color:var(--sky)}
+#lguideB .lmark svg {height:100%;width:auto}
+html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide) *:not(svg) {border-radius:0!important}
+html:not(.modern) :is(#ltop,#lguide) {font-size:16px}
+@media(max-width:1149px){#ltop {width:min(94%,760px)}}
+@media(max-width:760px){
+  #ltop {width:100%;padding-top:0;gap:8px;font-size:12px}
+  html:not(.modern) #ltop {font-size:14px}
+  #lthemes>span,#lmenuBtn span {display:none}
+  #lthemes button {padding:0 7px;gap:5px;height:36px}
+  #lthemes svg {width:12px;height:12px}
+  #ltop #lmenuBtn {width:44px;height:44px;padding:0;justify-content:center;flex:none}
+  #lmenuList {font-size:14px}
+  #boot:has(#tour .window) #foot {padding-bottom:64px}
+  #lguide {width:100vw;height:100dvh;border:0;border-radius:0}
+  #lguide[open] {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #lguide nav {flex-direction:row;padding:10px 54px 10px 8px;overflow-x:auto;font-size:13px}
+  #lguide nav button {padding:9px 8px}
+  #lguide nav .lic {display:none}
+  #lguide #lguideX {top:10px;right:8px;background:var(--side)}
+  #lguideB {padding:22px 18px 40px}
+}
+@media(max-width:350px){#lthemes svg {display:none}}
+@media(prefers-reduced-motion:reduce){#lmenuList:not([hidden]) {animation:none}}
 </style></head>
 <body>
 
 <div class="scr" id="boot">
+<header id="ltop"><div id="lthemes" role="group" aria-label="Theme"><span>Try a theme</span><div></div></div>
+<div id="lmenu"><button id="lmenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="lmenuList" aria-label="Menu"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button><div id="lmenuList" role="menu" aria-label="Menu" hidden></div></div></header>
 <div id="bootin">
 <div id="log"><div id="logo" role="img" aria-label="FOURNAL"><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="6" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="4" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="5" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 7 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="5" y="0" width="2" height="2"/><rect x="0" y="2" width="3" height="2"/><rect x="5" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="3" y="4" width="1" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="3" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="6" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="6" height="2"/></svg></div><div id="vista"><p>A private journal with room for projects.</p><div class="trustline">Encrypted entries · Open source · Free</div>
 </div>
@@ -2585,6 +2694,8 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
   </div>
 </section>
 </div><div id="foot">(C) 2026 Fournal v1. A journal, nothing else.</div>
+<button id="lbulb" type="button"></button>
+<dialog id="lguide" aria-label="About Fournal"><nav aria-label="Sections"></nav><div id="lguideB" tabindex="-1"></div><button id="lguideX" type="button" aria-label="Close"><svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></dialog>
 </div>
 
 <div class="scr" id="ed" hidden>
@@ -2803,7 +2914,7 @@ Path("fournal-site.json").write_text(
     ['Scratch / Shared page',8100,share],
     ['T0D0 / Lake weekend',9100,tasks],
     ['Time capsule',7400,capsule],
-    ['Scratch / Expenses',10600,scratch],
+    ['Scratch / Expenses',10800,scratch],
     ['Journal / Saturday',5700,notes]
   ];
   let index=0, time=0, paused=motion.matches, last=0, frame, paint;
@@ -2989,24 +3100,30 @@ Path("fournal-site.json").write_text(
     };
   }
   function scratch(){
-    sheet.innerHTML='<div class="date">Scratch / Lake weekend</div><h3>Shared expenses</h3><div class="sample"></div><div class="splitDemo"><table class="expenses"><tbody></tbody></table><div class="snippet" hidden><header><span>⠿  Python ▾</span><span class="copyDemo"></span></header><pre></pre></div></div>';
-    const fields=['Item','Paid by','Cost','Camping','Mia','$36','Food','Jules','$24','Fuel','You','$15'];
-    const body=find('.expenses tbody'), block=find('.snippet'), copy=find('.copyDemo');
+    // A table, code and the page's History fill in side by side; a slip gets in, History shows it, Restore undoes it.
+    sheet.innerHTML='<div class="date">Scratch / Lake weekend <span>Table · Python · History</span></div><div class="trio">'+
+      '<div class="snippet costs"><header>Expenses</header><table class="expenses"><tbody></tbody></table></div>'+
+      '<div class="snippet code"><header><span>⠿  Python ▾</span><span>Copy  ⋯</span></header><pre></pre></div>'+
+      '<div class="snippet past"><header>History</header><div class="saves"></div></div></div>';
+    const START=300, CELL=235, SLIP=4300, OPEN=5900, PICK=7600, UNDO=8700;
+    const fields=['Item','Who','Cost','Camp','Mia','$36','Food','Jules','$24','Fuel','You','$15'];
+    const body=find('.expenses tbody'), saves=find('.saves');
     for(let i=0;i<4;i++) body.insertRow().innerHTML='<td></td>'.repeat(3);
+    const cells=[...body.querySelectorAll('td')], fuel=cells[11];
     const lines=[
       [['comment','# Split the trip costs']],
       [['kw','def '],['fn','split'],['','(costs, people):']],
       [['','    '],['kw','return '],['fn','sum'],['','(costs) / people']],
       [],
-      [['','costs = ['],['num','36, 24, 15'],['',']']],
-      [['fn','print'],['','('],['str','"Each:"'],['',', '],['fn','split'],['','(costs, '],['num','3'],['','))']]
+      [['','costs = ['],['num','36, 24, '],['num last','15'],['',']']],
+      [['fn','print'],['','('],['fn','split'],['','(costs, '],['num','3'],['','))']]
     ];
     let offset=0;
     const tokens=[];
     lines.forEach((parts,i)=>{
       const row=document.createElement('div');
       row.innerHTML='<em>'+(i+1)+'</em>';
-      block.querySelector('pre').append(row);
+      find('.code pre').append(row);
       for(const [kind,text] of parts){
         const node=document.createElement('span');
         node.className=kind;
@@ -3015,22 +3132,46 @@ Path("fournal-site.json").write_text(
         offset+=text.length;
       }
     });
+    const cost=find('.code .last'), costToken=tokens.find(x=>x.node===cost);
+    // newest first, each shown from the moment it is saved
+    const kept=[[UNDO+250,'14:31','restored'],[SLIP+900,'14:26','+2 −2'],[3300,'14:20','+18 words'],[1500,'14:12','+6 words']];
+    saves.innerHTML=kept.map(([,at,why])=>'<div class="save"><i></i><b>'+at+'</b> <small>'+why+'</small></div>').join('')+'<div class="undo">[ RESTORE ]</div>';
+    const rows=[...saves.querySelectorAll('.save')], undo=find('.undo'), cursor=pointer();
+    rows[2].after(undo);
+    const write=(node,now,was)=>{ // was: the text it replaced, struck through while History compares the two
+      const html=was?'<del>'+was+'</del><ins>'+now+'</ins>':now;
+      if(node.innerHTML!==html) node.innerHTML=html;
+    };
     return t=>{
-      const sample=find('.sample');
-      sample.textContent=t<1100?typing('/table 4x3',t,-100):typing('/code',t,4000);
-      sample.hidden=t>=1100;
-      find('.expenses').hidden=t<1100;
-      sheet.querySelectorAll('td').forEach((cell,i)=>{
-        cell.textContent=typing(fields[i],t,1100+i*240);
-        cell.classList.toggle('current',t>=1100+i*240 && t<1340+i*240);
+      const slipped=t>=SLIP && t<PICK, compare=t>=OPEN && t<PICK; // an older version, picked, is shown as it was
+      cells.forEach((cell,i)=>{
+        const at=START+i*CELL;
+        if(cell!==fuel || t<SLIP) write(cell,typing(fields[i],t,at));
+        cell.classList.toggle('current',t>=at && t<at+CELL || cell===fuel && t>=SLIP-500 && t<SLIP+900);
       });
-      block.hidden=t<4000;
-      block.querySelector('pre').hidden=t<4850;
-      copy.textContent=t<4850?sample.textContent:t<9000?'Copy  ⋯':'✓ Copied';
-      copy.classList.toggle('copied',t>=9000);
-      const chars=Math.floor(progress(t,4850,3450)*offset);
-      for(const part of tokens) part.node.textContent=part.text.slice(0,Math.max(0,chars-part.offset));
-      right.textContent=t<1100?'INSERT A TABLE':t<4000?'TAB → NEXT CELL':t<4850?'INSERT CODE':t<9000?'PYTHON · SYNTAX HIGHLIGHTING':'CODE COPIED';
+      const chars=Math.floor(progress(t,START,3000)*offset);
+      for(const part of tokens) if(part!==costToken || t<SLIP) write(part.node,part.text.slice(0,Math.max(0,chars-part.offset)));
+      if(t>=SLIP){
+        const n=slipped?'51':'15';
+        write(fuel,'$'+n,compare&&'$15');
+        write(cost,n,compare&&'15');
+      }
+      kept.forEach(([at],i)=>{
+        rows[i].hidden=t<at;
+        rows[i].classList.toggle('picked',i===1 && t>=OPEN && t<PICK || i===2 && t>=PICK && t<UNDO+250 || i===0 && t>=UNDO+250);
+      });
+      undo.hidden=!(t>=PICK && t<UNDO+250);
+      const base=sheet.getBoundingClientRect();
+      let x=base.width*.6,y=base.height*.9;
+      for(const [node,start] of [[rows[1],OPEN-650],[rows[2],PICK-620],[undo,UNDO-520]]){
+        if(t<start || !node.getClientRects().length) continue;
+        const r=node.getBoundingClientRect(), k=ease(progress(t,start,480));
+        x+=(r.left-base.left+r.width*.55-x)*k;
+        y+=(r.top-base.top+r.height*.6-y)*k;
+      }
+      cursor(x,y,[OPEN,PICK,UNDO].some(n=>Math.abs(t-n)<110));
+      find('.arrow').style.display=t<OPEN-650||t>UNDO+700?'none':'';
+      right.textContent=t<3300?'TABLE + CODE + HISTORY':t<SLIP?'EVERY VERSION IS KEPT':t<OPEN?'OOPS: $15 → $51':t<PICK?'SEE WHAT CHANGED':t<UNDO?'GO BACK TO 14:20':'RESTORED';
     };
   }
   function notes(){
@@ -3213,7 +3354,7 @@ const Light=(()=>{
     const memo=memos[+off], k=t.toLowerCase().replace(/\s+/g,''); if (memo.has(k)) return memo.get(k);
     let r; if (LIGHT_PICK[k]) r=LIGHT_PICK[k];
     else if (k[0]==='#') r=out(turn(...hex(k)));
-    else { const n=k.match(/[\d.]+%?/g).map(parseFloat); r=out(turn(n[0],n[1],n[2],n[3]==null?1:n[3])); }
+    else { const n=t.match(/[\d.]+%?/g).map(parseFloat); /* from t, not k: rgb(95 157 221) has only spaces between its numbers */ r=out(turn(n[0],n[1],n[2],n[3]==null?1:n[3])); }
     if (off) r=tone(r);
     memo.set(k,r); return r;
   }
@@ -3983,7 +4124,8 @@ ki.addEventListener('keydown', e => {
   else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(reflow(HELP, screenCols()-1), 1); }
 });
 boot.addEventListener('click', e=>{
-  if (e.target.closest('#tour')) return;
+  if (e.target.closest('#tour,#ltop,#lguide,#lbulb')) return;
+  if (e.target.dataset.w==='FAQ' && mode==='email') return Landing.open('privacy', e.target);
   if (e.target.id==='emailGo') {
     ki.focus();
     if (!busy && mode==='email' && ki.value.trim()) {
@@ -3997,8 +4139,9 @@ boot.addEventListener('click', e=>{
   ki.focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.closest && e.target.closest('#tour,#bdo,#bpp,#brd,#srp,#tdp,#fld')) return; /* typing in a board window, a folder, the search or the to-do picker */
+  if (e.target && e.target.closest && e.target.closest('#tour,#lguide,#bdo,#bpp,#brd,#srp,#tdp,#fld')) return; /* typing in a board window, a folder, the search or the to-do picker */
   if (e.key==='Tab') return;
+  if ((e.key.length>1 || e.key===' ') && e.target.closest?.('#ltop,#lbulb')) return; /* arrows, Enter and Esc in the menu; letters go to the email box */
   if (e.target.closest?.('#boot button,#boot .gbtn') && (e.key==='Enter'||e.key===' ')) {
     if (e.target.closest('.gbtn')) { e.preventDefault(); e.target.click(); }
     return;
@@ -18409,6 +18552,104 @@ const Side=(()=>{
   box.addEventListener('pointerdown', e=>{ const pe=e.target.closest('.xpane'); if (pe && e.target.closest('.xps')) tdDown(e, pe.firstChild, +pe.dataset.i); });
   addEventListener('keydown', e=>{ if (e.key==='Escape' && td) { e.preventDefault(); e.stopPropagation(); tdEnd(false); } }, true);
   return {sync, changed, mirror, split:(k,d)=>split(k||cur, d||1), unsplit:unsplitAll, reload:()=>{ items=null; if (on) reload(); }, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
+})();
+
+/* the landing page (the first screen, with the tour): themes to try and a menu at the top, the light
+   and dark button at the bottom right, and one window for Help, What's new, Privacy and About.
+   A theme picked here is the same setting as Settings > Themes, so it stays after signing in. */
+const Landing=(()=>{
+  const btn=$('lmenuBtn'), menu=$('lmenuList'), bulb=$('lbulb'), win=$('lguide'), body=$('lguideB'), nav=win.querySelector('nav'), root=document.documentElement;
+  const ic=d=>'<svg class="lic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+  const el=(tag, txt, cls)=>hEl(tag, cls, txt);
+  const PAGES=[
+    ['help','Help','Getting started',ic('M12 3a9 9 0 1 0 .01 0M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2M12 17v.01'),help],
+    ['news',"What's new",'Latest: '+NEWS[0][1],ic('M12 3.5l2 6.2 6.2 2.1-6.2 2.1-2 6.2-2-6.2-6.2-2.1 6.2-2.1zM19 3v4M17 5h4'),news],
+    ['privacy','Privacy','Who can read your journal',ic('M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 14.5v2'),privacy],
+    ['about','About','Why Fournal exists',ic('M5 4h11l3 3v13H5zM9 9h6M9 12.5h6M9 16h4'),about]];
+
+  /* ---- themes ---- */
+  const dot=(bg, ac)=>'<svg class="gg" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.2" fill="'+bg+'" stroke="#8c8c8c"/><path d="M8 3.6a4.4 4.4 0 0 1 0 8.8z" fill="'+ac+'"/></svg>';
+  const themes=[['LIGHT','Light',dot('#f5f2ea','#2f6496')],['OFFWHITE','Off-white',dot('#e6dcc6','#a0531a')],['DARK','Dark',dot('#2b2b2b','#6897bb')],['DOS','DOS',dot('#000000','#aaaaaa')]].map(([v,name,pic])=>{
+    const b=el('button'); b.type='button'; b.innerHTML=pic; b.append(name);
+    b.onclick=()=>{ if (v==='DOS') return applyTheme('DOS', true); Light.set(v); applyTheme('MODERN', true); };
+    $('lthemes').lastChild.append(b); return [v,b];
+  });
+  bulb.onclick=()=>Light.flip();
+  function sync(){
+    const now=!isModern() ? 'DOS' : Light.off() ? 'OFFWHITE' : Light.on() ? 'LIGHT' : 'DARK', dark=now==='DARK', t=dark||now==='DOS' ? 'Switch to light mode' : 'Switch to dark mode';
+    for (const [v,b] of themes) b.setAttribute('aria-pressed', v===now);
+    if (bulb.title!==t) { bulb.title=t; bulb.setAttribute('aria-label', t); bulb.innerHTML=dark||now==='DOS' ? Light.SUN : Light.MOON; }
+  }
+  new MutationObserver(sync).observe(root, {attributes:true, attributeFilter:['class']}); sync();
+
+  /* ---- the menu ---- */
+  const items=PAGES.map(([id,name,say,pic])=>{
+    const b=el('button'), t=el('span'); b.type='button'; b.tabIndex=-1; b.setAttribute('role','menuitem'); b.innerHTML=pic;
+    t.append(el('b',name), el('small',say)); b.append(t); b.onclick=()=>{ toggle(false); open(id); }; menu.append(b); return b;
+  });
+  function toggle(on, first){ menu.hidden=!on; btn.setAttribute('aria-expanded', on); if (on && first) items[0].focus(); }
+  btn.onclick=e=>toggle(menu.hidden, !e.detail); /* detail 0 = opened with the keyboard */
+  addEventListener('pointerdown', e=>{ if (!menu.hidden && !e.target.closest('#lmenu')) toggle(false); }, true);
+  $('lmenu').addEventListener('keydown', e=>{
+    if (e.key==='ArrowDown' && menu.hidden) { e.preventDefault(); return toggle(true, true); }
+    if (menu.hidden) return;
+    const i=items.indexOf(document.activeElement), n=items.length, to={ArrowDown:(i+1)%n, ArrowUp:(Math.max(i,0)+n-1)%n, Home:0, End:n-1}[e.key];
+    if (to!=null) { e.preventDefault(); items[to].focus(); }
+    else if (e.key==='Escape') { e.preventDefault(); toggle(false); btn.focus(); }
+    else if (e.key==='Tab') toggle(false);
+  });
+
+  /* ---- the window ---- */
+  const tabs=PAGES.map(([id,name,,pic])=>{ const b=el('button'); b.type='button'; b.innerHTML=pic; b.append(name); b.onclick=()=>draw(id); nav.append(b); return [id,b]; });
+  function draw(id){
+    const p=PAGES.find(x=>x[0]===id); body.replaceChildren(...p[4]()); body.scrollTop=0; win.setAttribute('aria-label', p[1]);
+    for (const [k,b] of tabs) b.setAttribute('aria-pressed', k===id);
+  }
+  let from=null;
+  function open(id, back){ from=back||btn; draw(id); if (!win.open) win.showModal(); body.focus(); }
+  win.addEventListener('close', ()=>from && from.focus());
+  win.addEventListener('pointerdown', e=>{ if (e.target===win) win.close(); }); /* a press beside it */
+  $('lguideX').onclick=()=>win.close();
+
+  /* ---- what is in it ---- */
+  const mail=()=>{ const a=el('a','hello@fournal.net'); a.href='mailto:hello@fournal.net'; return a; };
+  const para=(...x)=>{ const p=el('p'); p.append(...x); return p; };
+  function help(){
+    return [el('h2','Getting started'), ...[
+      ['Sign in','Continue with Google, or type your email and press Enter for your password. New here? Choose Create account.'],
+      ['No account','Use offline keeps a journal on this device only. The email you type is just its name, and nothing is sent.'],
+      ['Your password','It unlocks your writing and cannot be reset, so keep it somewhere safe.'],
+      ['Write','Daily opens today\'s page. New Scratch is a blank page with no date, for notes, lists and code. Both save by themselves.'],
+      ['Plan','T0D0 holds your to-dos, Boards your projects, and Time capsule sends a letter to future you.'],
+      ['Write together','Collaborate makes a page with a link. People who open it and log in can write in it with you.'],
+      ['Find your way','Once you are in, F1 lists every command, and typing / on a page shows what you can put there. Themes and text size are in Settings.']
+    ].flatMap(([h,t])=>[el('h3',h), el('p',t)]), el('h3','Still stuck?'), para('Write to ', mail(), '.')];
+  }
+  function news(){
+    const one=([,head,more,day])=>{
+      const a=el('article'); if (day) { const [y,m,d]=day.split('-').map(Number), t=el('time', new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})); t.dateTime=day; a.append(t); }
+      a.append(el('h3',head), el('p',more.join(' ').replace(/\s+/g,' '))); return a;
+    };
+    const old=el('button','Show older','lmore'); old.type='button'; old.onclick=()=>{ const rest=NEWS.slice(10).map(one); old.replaceWith(...rest); rest[0].tabIndex=-1; rest[0].focus({preventScroll:true}); };
+    return [el('h2',"What's new"), para('Version '+fVersion()), ...NEWS.slice(0,10).map(one), old];
+  }
+  function privacy(){ /* the FAQ text: a question starts at the edge, its answer is set in, a step starts with its number */
+    const out=[el('h2','Privacy')]; let box=null, p=null;
+    for (const l of FAQ.slice(1)) {
+      if (!l.trim()) { p=null; continue; }
+      if (l[0]!==' ') { box=el('details'); box.append(el('summary',l)); out.push(box); p=null; continue; }
+      if (!box) continue;
+      if (!p || /^ +(?:\d+\.|-) /.test(l)) { p=el('p',l.trim()); box.append(p); } else p.textContent+=' '+l.trim();
+    }
+    if (out[1]) out[1].open=true;
+    return out;
+  }
+  function about(){
+    const m=el('div',null,'lmark'), a=(t,h)=>{ const x=el('a',t); x.href=h; return x; }; m.setAttribute('aria-hidden','true'); m.innerHTML=$('logo').innerHTML;
+    return [m, el('h2','About Fournal'), el('p',ABOUT[2]), el('p','It is free. Your words are locked with your password before they leave your device.'),
+      para('Questions, ideas or bugs: ', mail()), para(a('Privacy policy','/privacy'), ' · ', a('Terms','/terms')), para('Version '+fVersion()+' · (C) 2026 Fournal')];
+  }
+  return {open};
 })();
 
 /* the hidden typing box sits on the blinking cursor it types into. At the
