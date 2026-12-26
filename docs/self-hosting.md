@@ -21,7 +21,9 @@ Fournal runs in one of two modes, chosen by `config.js`:
 
 Entries are encrypted in the browser with AES-256-GCM before they are saved anywhere, both in Supabase and in the browser's own copy. Each account has a random key, stored only in encrypted form (wrapped with a PBKDF2 key from the person's password, 310k iterations) in their login's metadata. The database owner sees only ciphertext. Word counts and dates are not encrypted.
 
-There is no password recovery: a forgotten password means the entries can't be decrypted. Entries saved before encryption existed are encrypted on the next login.
+With Google sign-in no password is needed: the same key is locked with a random secret kept in the hidden app folder of the person's own Google Drive ([`gkey.js`](../gkey.js)), and a recovery key is the backup. See [Google sign-in](#google-sign-in).
+
+For email accounts there is no password recovery: a forgotten password means the entries can't be decrypted. Entries saved before encryption existed are encrypted on the next login.
 
 In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. An OFFLINE journal stays separate from any account on the same browser.
 
@@ -35,6 +37,14 @@ In both modes every keystroke is cached in the browser first. If you have logged
 6. For board emails (reminders, finished tasks, new tasks and @mentions): make a [Resend](https://resend.com) account, verify your domain there, put its API key in the Supabase vault (`select vault.create_secret('re_...', 'resend_key');`, never in the repo), then run [`supabase/boards-email.sql`](../supabase/boards-email.sql). It turns on pg_cron and pg_net and sends a batch every minute. Emails carry no task text unless a board's owner turns on "Task names in emails".
 7. For `MCP` (connecting AI apps such as Claude, ChatGPT, Gemini or Cursor): run [`supabase/mcp.sql`](../supabase/mcp.sql). See [AI apps (MCP)](guide.md#ai-apps-mcp).
 8. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
+
+### Google sign-in
+
+1. In [Google Cloud](https://console.cloud.google.com), turn on the **Google Drive API** and make an OAuth client (web application) with the redirect URI `https://<your-project>.supabase.co/auth/v1/callback`.
+2. Under **Google Auth Platform > Data Access**, add the scope `https://www.googleapis.com/auth/drive.appdata` (non-sensitive). Under **Audience**, publish the app.
+3. In Supabase, **Authentication > Sign In / Providers > Google**: turn it on with that client's ID and secret. Under **URL Configuration**, allow `https://<your-site>/` and `https://<your-site>/connect/`.
+
+If the Drive permission is missing or refused, Fournal asks for a journal password instead.
 
 The Supabase client is kept in `vendor/supabase.js` (supabase-js 2.119.2, MIT, see `vendor/SUPABASE-LICENSE`) and only loads in cloud mode.
 

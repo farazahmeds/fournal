@@ -18,7 +18,7 @@ side of a column to give it a column of its own, or on a heading in another
 column to swap the two. A line shows where it will land. Clicking or tapping
 the heading opens a menu with the same moves. **Restore default layout** brings back Journal and Scratch.
 
-- First visit: type `NEW` (account, synced) or `OFFLINE` (this device only, with an email and password that never leave it), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
+- First visit: Continue with Google (synced, no password: a recovery key is in Settings > Account), or type `NEW` (account, synced) or `OFFLINE` (this device only, with an email and password that never leave it), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
 - **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
 - **Esc** opens the command line (on a phone, tap `[ ESC ]` at the bottom of the screen):
 
@@ -82,7 +82,7 @@ Entries stay plain text, so they read fine anywhere (exports, Google Drive later
 
 ## AI apps (MCP)
 
-Fournal is an [MCP](https://modelcontextprotocol.io) server, so any AI app that can add a remote MCP server (a "custom connector") can use it: Claude, ChatGPT, Gemini, Cursor, VS Code and others. Add `https://www.fournal.net/mcp` in the app. It sends you to `/connect`, where you sign in and type your Fournal password; that unlocks your journal key in your browser, which wraps it with a fresh random secret for that app alone (only the wrapped copy and the secret's hash are stored, in `mcp_grants`). The app gets the secret back as its OAuth token, and on each request the server (`api/mcp.js`, a Vercel function) unwraps the key in memory, answers, and forgets it. Tools: `search`, `list_journal_days`, `read_journal`, `list_scratch_pages`, `read_scratch_page`, `list_todos`, and, if you allow it when connecting, `add_todo` and `create_scratch_page` (they never change or delete anything). `MCP` in Fournal lists connected apps; `MCP REMOVE n` cuts one off at once; `MCP TOKEN` makes a pasted token for apps without sign-in. OAuth: Dynamic Client Registration and Client ID Metadata Documents, PKCE (S256), refresh tokens that rotate. OFFLINE journals cannot connect.
+Fournal is an [MCP](https://modelcontextprotocol.io) server, so any AI app that can add a remote MCP server (a "custom connector") can use it: Claude, ChatGPT, Gemini, Cursor, VS Code and others. Add `https://www.fournal.net/mcp` in the app. It sends you to `/connect`, where you continue with Google or type your Fournal password; that unlocks your journal key in your browser, which wraps it with a fresh random secret for that app alone (only the wrapped copy and the secret's hash are stored, in `mcp_grants`). The app gets the secret back as its OAuth token, and on each request the server (`api/mcp.js`, a Vercel function) unwraps the key in memory, answers, and forgets it. Tools: `search`, `list_journal_days`, `read_journal`, `list_scratch_pages`, `read_scratch_page`, `list_todos`, and, if you allow it when connecting, `add_todo` and `create_scratch_page` (they never change or delete anything). `MCP` in Fournal lists connected apps; `MCP REMOVE n` cuts one off at once; `MCP TOKEN` makes a pasted token for apps without sign-in. OAuth: Dynamic Client Registration and Client ID Metadata Documents, PKCE (S256), refresh tokens that rotate. OFFLINE journals cannot connect.
 
 ## Package Manager
 

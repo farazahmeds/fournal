@@ -37,11 +37,12 @@ pre,code{font:inherit} pre{white-space:pre-wrap;word-break:break-all;background:
 <body>
 <main id="m"><p class="dim">Opening…</p></main>
 <script src="../config.js"></script>
+<script src="../gkey.js"></script>
 <script src="../vendor/supabase.js"></script>
 <script>
 /* Connect an AI app to Fournal over MCP.
    An app (Claude, ChatGPT, Gemini, Cursor ...) sends you here to sign in (OAuth 2.1 with PKCE).
-   Your Fournal password unlocks your journal key here, in this browser; the key is then wrapped
+   Google (gkey.js) or your Fournal password unlocks your journal key here, in this browser; the key is then wrapped
    with a new random secret, and only the wrapped copy is stored (supabase/mcp.sql). The secret
    goes back to the app as a one-time code it swaps for its token. Your password never leaves
    this page except to sign in. With ?token, the same makes a token to paste into an app instead. */
@@ -57,6 +58,17 @@ const b64u = u8 => b64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/
 const rand = n => crypto.getRandomValues(new Uint8Array(n));
 const hex = u8 => [...u8].map(b => b.toString(16).padStart(2, '0')).join('');
 const G_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+/* just back from Google: the sign-in is in the address. It is taken out here, not by supabase-js, which
+   would keep Google's short-lived pass for the hidden folder (gDrive) in localStorage. */
+let gDrive = '', came = null;
+try {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('access_token') && sessionStorage.getItem('fournal:connect') !== null) {
+    came = { access_token: h.get('access_token'), refresh_token: h.get('refresh_token') || '' }; gDrive = h.get('provider_token') || '';
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+} catch (e) {}
 
 /* the request, kept across a Google sign-in (which comes back here without it) */
 let q = new URLSearchParams(location.search);
@@ -85,6 +97,7 @@ if (oauth) {
 }
 
 /* ---------- the page ---------- */
+if (came) { try { await sb.auth.setSession(came); } catch (e) {} came = null; }
 let { data: { session } } = await sb.auth.getSession();
 const hadSession = !!session;
 function intro() {
@@ -101,30 +114,40 @@ if (!oauth && !tokenMode) {
     '<p>Fournal works with any AI app that can add an MCP server (a "connector"): Claude, ChatGPT, Gemini, Cursor, VS Code and others.</p>' +
     '<h2>1. Add this server URL in your AI app</h2><pre>' + esc(MCP_URL) + '</pre>' +
     '<ul class="dim"><li>Claude: Settings > Connectors > Add custom connector</li><li>ChatGPT: Settings > Apps & Connectors > Create (developer mode)</li><li>Cursor, VS Code, Gemini CLI: add it as a remote (HTTP) MCP server</li></ul>' +
-    '<h2>2. Sign in when it asks</h2><p>The app sends you to a Fournal page like this one. Type your Fournal password there: it unlocks your journal for that app.</p>' +
+    '<h2>2. Sign in when it asks</h2><p>The app sends you to a Fournal page like this one. Continue with Google there, or type your Fournal password: it unlocks your journal for that app.</p>' +
     '<h2>App only takes a token?</h2><p><a href="?token">Make a token</a> and paste it as the header <code>Authorization: Bearer &lt;token&gt;</code>.</p>' +
     '<p class="dim">Offline journals live only on your device, so they cannot be connected.</p>';
   return;
 }
 
-const user0 = session && session.user;
+let user0 = session && session.user;
+if (user0) { try { const g = await sb.auth.getUser(); if (g.data && g.data.user) user0 = g.data.user; } catch (e) {} } /* the newest key, not the one from sign-in time */
+/* a journal that Google opens needs nothing typed: the key is opened right here */
+const md0 = (user0 && user0.user_metadata) || {};
+let gKeyOpen = null, gWhy = '';
+if (user0 && md0.fk_g && gDrive) { try { gKeyOpen = await GKey.open(gDrive, user0.id, md0.fk_g, true); } catch (e) { gWhy = e.why || 'net'; } }
+gDrive = '';
+const byGoogle = !!md0.fk_g && !gKeyOpen;
 M.innerHTML = intro() + what +
   (tokenMode ? '<label class="f" for="nm">What is it for?</label><input id="nm" type="text" maxlength="60" placeholder="Cursor on my laptop" autocomplete="off">' : '') +
   (user0 ? '<p>Signed in as <span class="n">' + esc(user0.email) + '</span>. <a href="#" id="sw">Not you?</a></p>'
-         : '<button class="gbtn" id="gg" type="button">' + G_ICON + 'Continue with Google</button><div class="or">or use email</div>' +
-           '<label class="f" for="em">Email</label><input id="em" type="email" autocomplete="username" spellcheck="false">') +
-  '<label class="f" for="pw">' + (user0 && user0.app_metadata && user0.app_metadata.provider === 'google' ? 'Journal password' : 'Fournal password') + '</label>' +
-  '<input id="pw" type="password" autocomplete="current-password">' +
+         : '') +
+  (gKeyOpen ? '<p class="ok">Google opened your journal.</p>' : '') +
+  (gWhy ? '<p class="warn">' + (gWhy === 'gone' ? 'Your key is no longer in your Google account.' : gWhy === 'refused' ? 'Fournal has no permission to read your key in Google Drive.' : 'Could not reach your Google Drive just now.') + '</p>' : '') +
+  (!user0 || (byGoogle && gWhy !== 'gone') ? '<button class="gbtn" id="gg" type="button">' + G_ICON + 'Continue with Google</button><div class="or">' + (user0 ? 'or type it' : 'or use email') + '</div>' : '') +
+  (user0 ? '' : '<label class="f" for="em">Email</label><input id="em" type="email" autocomplete="username" spellcheck="false">') +
+  (gKeyOpen ? '' : '<label class="f" for="pw">' + (md0.fk_nopw ? 'Recovery key' : user0 && user0.app_metadata && user0.app_metadata.provider === 'google' ? 'Journal password' : 'Fournal password') + '</label>' +
+  '<input id="pw" type="password" autocomplete="' + (md0.fk_nopw ? 'off' : 'current-password') + '">') +
   '<label class="chk"><input type="checkbox" id="wr" checked><span>Also let it add to-dos and new scratch pages <span class="dim">(it never changes or deletes what you wrote)</span></span></label>' +
   '<div class="row"><button class="go" id="ok" type="button">' + (tokenMode ? 'Make token' : 'Connect') + '</button>' + (oauth ? '<button id="no" type="button">Cancel</button>' : '') + '</div>' +
   '<div class="msg" id="msg" role="status"></div>';
 const msg = (t, c) => { $('#msg').className = 'msg ' + (c || ''); $('#msg').textContent = t; };
-(user0 ? $('#pw') : $('#em')).focus();
+(gKeyOpen ? $('#nm') || $('#ok') : byGoogle && $('#gg') ? $('#gg') : user0 ? $('#pw') : $('#em')).focus();
 if ($('#sw')) $('#sw').onclick = async e => { e.preventDefault(); await sb.auth.signOut({ scope: 'local' }); location.reload(); };
 if ($('#no')) $('#no').onclick = () => back({ error: 'access_denied', error_description: 'The person said no.' });
 if ($('#gg')) $('#gg').onclick = async () => {
   try { sessionStorage.setItem('fournal:connect', q.toString()); } catch (e) {}
-  const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: ORIGIN + '/connect/' } });
+  const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: ORIGIN + '/connect/', scopes: GKey.SCOPE, queryParams: { ...(user0 ? { login_hint: user0.email } : {}), ...(gWhy === 'refused' ? { prompt: 'consent' } : {}) } } });
   if (r && r.error) msg('Could not reach Google: ' + r.error.message, 'bad');
 };
 for (const id of ['#em', '#pw', '#nm']) { const i = $(id); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') $('#ok').click(); }); }
@@ -141,8 +164,8 @@ async function wrapFor(raw, secret) {
   const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12); return b64(out);
 }
 $('#ok').onclick = async () => {
-  const btn = $('#ok'), pw = $('#pw').value;
-  if (!pw) return msg('Type your password.', 'bad');
+  const btn = $('#ok'), pw = gKeyOpen ? '' : $('#pw').value;
+  if (!pw && !gKeyOpen) return msg(byGoogle ? 'Continue with Google, or type your ' + (md0.fk_nopw ? 'recovery key.' : 'password.') : 'Type your password.', 'bad');
   btn.disabled = true; msg('Unlocking…', 'dim');
   let signedHere = false;
   try {
@@ -157,11 +180,12 @@ $('#ok').onclick = async () => {
     }
     const md = user.user_metadata || {};
     if (!md.fk_salt || !md.fk_wrapped) throw new Error('This account has no journal key yet. Open Fournal and sign in there once first.');
-    let dek;
-    try {
-      const d = unb64(md.fk_wrapped);
-      dek = await crypto.subtle.unwrapKey('raw', d.subarray(12), await kek(pw, md.fk_salt, md.fk_iter), { name: 'AES-GCM', iv: d.subarray(0, 12) }, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']);
-    } catch (e) { throw new Error('That password does not open your journal.'); }
+    let dek = gKeyOpen;
+    for (const [t, salt, w, iter] of dek ? [] : GKey.ways(pw, md)) {
+      const d = unb64(w);
+      try { dek = await crypto.subtle.unwrapKey('raw', d.subarray(12), await kek(t, salt, iter), { name: 'AES-GCM', iv: d.subarray(0, 12) }, { name: 'AES-GCM' }, true, ['encrypt', 'decrypt']); break; } catch (e) {}
+    }
+    if (!dek) throw new Error(md.fk_nopw ? 'That recovery key does not open your journal.' : 'That password does not open your journal.');
     const raw = new Uint8Array(await crypto.subtle.exportKey('raw', dek));
     const secret = rand(32), hash = hex(new Uint8Array(await crypto.subtle.digest('SHA-256', secret)));
     const wrapped = await wrapFor(raw, secret); raw.fill(0);

@@ -3,7 +3,7 @@
 [Back to the README](../README.md)
 
 **Can the person who runs Fournal read my journal?**
-No. Your entries are encrypted in your own browser (AES-256-GCM) before they are sent anywhere. The database only ever receives scrambled ciphertext, and the key to unscramble it is locked with your password, which the site owner doesn't have.
+No. Your entries are encrypted in your own browser (AES-256-GCM) before they are sent anywhere. The database only ever receives scrambled ciphertext, and the key to unscramble it is locked with your password, or with a secret in your own Google account, and the site owner has neither.
 
 **How does that work, in short?**
 When you make an account, your browser creates a random secret key. That key is locked with a second key made from your password (PBKDF2-SHA256, 310,000 rounds, a random salt per person), and only the locked version is stored. When you log in, your browser unlocks the key and uses it to encrypt and decrypt your entries. On your own device it stays unlocked between visits: the opened key is kept in the browser's IndexedDB as a non-exportable key (usable, never readable), and your password is never stored. Typing `LOCK` forgets it, `SIGNOUT` also forgets your email on that device, `AUTOLOCK 15` locks by itself after 15 quiet minutes (`AUTOLOCK OFF`: only when you type LOCK), and `REMEMBER OFF` makes the device ask every time, for shared computers.
@@ -23,8 +23,14 @@ Your email address, which days you wrote on and when you last saved, the word co
 **Does my password leave my computer?**
 Yes, once, to log you in, like on any website. It travels over HTTPS to Supabase (the login service), which stores only a hash of it. The encryption key is derived from it separately, in your browser. This means you are trusting that the site's code does what this page says, which is why the code is public: you can read [`index.html`](../index.html) (search for `wrapDek` and `enc(`) to check.
 
+**How does Google open my journal without a password?**
+The journal key is locked with a random secret, and that secret is kept in a hidden app folder in your own Google Drive (the `drive.appdata` permission, which reaches nothing else there). Fournal's database has the locked key but not the secret; Google has the secret but not your entries. On sign-in, Supabase hands your browser a Google access token that lasts about an hour, and your browser reads the secret from Google with it. Fournal does not store the token. Whoever can get into your Google account can open your journal. The code is in [`gkey.js`](../gkey.js).
+
+**What if I remove Fournal from my Google account?**
+Google then deletes the hidden folder. Your recovery key (Settings > Account), or your journal password if it ever had one, opens the journal and puts a new secret there. Keep a copy of the recovery key outside Fournal: without either, nobody can open the journal.
+
 **What if I forget my password?**
-Your entries can't be recovered. Nobody holds a spare key, which is the point. Pick a password you will remember.
+If Google opens your journal, you don't need it. Otherwise your entries can't be recovered. Nobody holds a spare key, which is the point. Pick a password you will remember.
 
 **Is anything stored on my device?**
 A copy of your entries is kept in your browser so you can write offline. That copy is encrypted too.
