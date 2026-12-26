@@ -12185,10 +12185,10 @@ const Settings=(()=>{
   /* ---- the kinds of setting: [name, () => rows] ---- */
   const S=[
     ['General', ()=>{
-      const i=hEl('input','sin'), c=hEl('div'); i.value=now('NAME'); i.maxLength=40; i.placeholder='Your name'; i.spellcheck=false; i.autocomplete='off'; i.dataset.id='NAME'; i.setAttribute('aria-label','Your name');
+      const i=hEl('input','sin'), c=hEl('div'); i.value=now('NAME'); i.maxLength=40; i.placeholder='Your name'; i.spellcheck=false; i.autocomplete='off'; i.dataset.id='NAME'; i.setAttribute('aria-label','What we should call you');
       i.onchange=()=>{ const v=it('NAME').ok(i.value); if (v===null) { toast('That word is a Fournal command, so it cannot be a name.', 6); i.value=now('NAME'); return; } if (v!==now('NAME')) put('NAME', v); };
       c.append(i);
-      return [row('Your name','In the greeting on home, in page history, and for people you write with.', c),
+      return [row('What we should call you','In the greeting on home, in page history, and for people you write with.', c),
         acts('Fournal as an app','Its own window and icon on this device.',[['Install',cmd('INSTALL')]])]; }],
     ['Home page', homePage],
     ['Themes', ()=>[themes(), ...(isModern() ? [fonts()] : [pick('Screen colour','For the DOS theme.','COLOR',Object.keys(COLORS).map(c=>[c, c==='BRIGHTGREEN' ? 'Bright green' : c==='CRT' ? 'CRT' : c[0]+c.slice(1).toLowerCase()]))])]],
@@ -12226,7 +12226,7 @@ const Settings=(()=>{
   /* ---- search: every row of every kind, read from the rows themselves, so a new setting is found with no list to keep.
      ALSO = other words people look for it by. ---- */
   const ALSO={
-    'Your name':'username greeting call me profile', 'Fournal as an app':'install download desktop pwa icon', 'What home shows':'layout sections customize customise hide todo', 'Ready layouts':'home columns customize customise',
+    'What we should call you':'name your username greeting me profile', 'Fournal as an app':'install download desktop pwa icon', 'What home shows':'layout sections customize customise hide todo', 'Ready layouts':'home columns customize customise',
     'Start on the home screen':'startup launch open first', 'Theme':'dark mode light mode night colours colors appearance look', 'System fonts':'typeface family', 'Screen colour':'color green amber', 'Text size':'font size bigger smaller larger zoom',
     'Text width':'line length column margin', 'Cursor':'caret blinking underscore', 'Focus mode':'center centre distraction', 'Line numbers':'numbering', 'Typewriter sound':'sounds audio mute volume click noise', 'Past days are read only':'lock edit old protect history',
     'Public links work for':'expiry expire share sharing', 'Shared links':'sharing public', 'Remind me':'reminders notifications alerts todo', 'Show my Google events':'gcal sync calendar', 'Write to Google Calendar':'gcal sync export',
