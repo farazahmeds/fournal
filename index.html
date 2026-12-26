@@ -520,23 +520,27 @@ html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
    hover colour elsewhere, and DIR's selected page. */
 #mbar,#pop,#hmb{display:none}
 /* Home, at the top left: on every screen but home itself (boards, T0D0 and the calendar set .homeon too, with .brdon) */
-html.modern:not(.homeon) #hmb,html.modern.brdon #hmb{display:inline-flex;align-items:center;gap:.7ch;flex:none;margin:0 -1ch 0 -.7ch;padding:.08em .8ch;border-radius:4px;font-size:.9em;color:var(--num);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html.modern:not(.homeon) #hmb,html.modern.brdon #hmb{display:inline-flex;align-items:center;gap:.7ch;flex:none;align-self:stretch;margin:var(--bup) -1ch var(--bdn) -.7ch;padding:var(--bpt) .8ch var(--bpb);font-size:.9em;color:var(--num);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #hmb svg{width:1.05em;height:1.05em;flex:none}
 @media (hover:hover){html.modern #hmb:hover{background:#4b4f52;color:#ffffff}}
-html.modern #hmb:focus-visible{outline:2px solid var(--num);outline-offset:1px}
+html.modern #hmb:focus-visible{outline:2px solid var(--num);outline-offset:-2px}
 html.modern .bbk[data-a="home"],html.modern .cbk[data-ca="home"],html.modern .tbk[data-ta="home"]{display:none!important} /* the one at the top left does it */
 @media (max-width:560px){#hmb>span{display:none} html.modern #hmb svg{width:1.25em;height:1.25em}}
 html.modern{--mhi:#cc7832;--mhi-ink:#1e1f22}
 /* large text on a small window: what is around the date gives way before the date does (dayFit) */
 #ed .bar.top.tight{gap:.5ch} .tight #hmb>span,.tighter #mbar .mw,html.modern .tighter #shb .sbt{display:none} html.modern .tighter #shb:not([hidden]){margin-left:.4ch}
 html.modern .top{justify-content:space-between;align-items:center;overflow:visible;position:relative;z-index:60}
-html.modern #mbar{display:flex;flex:none;align-items:center;gap:.1ch;margin-left:-.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-html.modern #mbar .mt{position:relative;padding:.08em .7ch;border-radius:4px;cursor:default}
+/* Home and the menu titles are as tall as the bar, from the top of the window down to the line under it:
+   the margins undo the 10px above the bar (.scr) and the .45em under its text (.top), the padding keeps the text in place */
+html.modern .top{--bup:-10px;--bdn:-.5em;--bpt:10px;--bpb:.5em}
+html.modern #mbar{display:flex;flex:none;align-self:stretch;align-items:stretch;gap:.1ch;margin:var(--bup) 0 var(--bdn) -.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html.modern #mbar .mt{position:relative;display:flex;align-items:center;white-space:pre;padding:var(--bpt) .7ch var(--bpb);cursor:default}
 html.modern #mbar .mt.open,html.modern #mbar .mt.kb{background:#4b4f52;color:#ffffff}
 html.modern #mbar.idle .mt:hover{background:#4b4f52;color:#ffffff}
 html.modern .mn{display:none;position:absolute;left:0;top:calc(100% + 3px);min-width:24ch;padding:.3em .3em;background:var(--panel);border:1px solid #555a5e;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);color:#bbbbbb;z-index:61;white-space:nowrap;text-align:left}
+html.modern .mt>.mn{top:100%;border-radius:0 0 6px 6px}
 html.modern .mt.open>.mn,html.modern .mi.open>.mn{display:block}
-html.modern .mi{position:relative;display:flex;align-items:center;gap:3ch;padding:.18em .9ch .18em 2.4ch;border-radius:4px;cursor:default}
+html.modern .mi{position:relative;display:flex;align-items:center;gap:3ch;padding:var(--rowp,.36em) .9ch var(--rowp,.36em) 2.4ch;border-radius:4px;cursor:default}
 html.modern .mi .ml{flex:1}
 html.modern .mi .mk{color:#8c8c8c;font-size:.92em}
 html.modern .mi .ma{color:#8c8c8c;margin-right:-.3ch}
@@ -550,11 +554,12 @@ html.modern .ms{height:1px;background:#4b4f52;margin:.3em .6ch}
 html.modern .mi>.mn{left:calc(100% + .3em);top:-.35em}
 html.modern .mi>.mn.flip{left:auto;right:calc(100% + .3em)}
 /* narrow screens: one menu button, submenus open in place */
-html.modern #mbar.narrow .mt{padding:.08em .9ch}
+html.modern #mbar.narrow .mt{padding-left:.9ch;padding-right:.9ch}
 html.modern #mbar.narrow .mn{min-width:min(30ch,calc(100vw - 2 * max(14px,2.5vw)))}
 html.modern #mbar.narrow .mi>.mn{position:static;display:none;box-shadow:none;border:0;border-left:1px solid #555a5e;border-radius:0;margin:.2em 0 .2em 2.4ch;padding:.1em 0 .1em .3em;background:transparent;min-width:0}
+html.modern #mbar.narrow .mt>.mn{overflow-y:auto;overscroll-behavior:contain}
 html.modern #mbar.narrow .mi.open>.mn{display:block}
-html.modern #mbar.narrow .mi{flex-wrap:wrap;row-gap:0;padding-top:.35em;padding-bottom:.35em}
+html.modern #mbar.narrow .mi{flex-wrap:wrap;row-gap:0;padding-top:.5em;padding-bottom:.5em}
 html.modern #mbar.narrow .mi>.mn{flex-basis:100%}
 html.modern #mbar.narrow .mi.open{background:transparent;color:inherit}
 html.modern #mbar.narrow .mi.open>.ma{transform:rotate(90deg)}
@@ -4751,6 +4756,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [103,'roomier menus', ['The highlight behind a menu title fills the bar from top to bottom now, and the rows inside the','menus have more space around them, right-click menus too.'], '2026-12-26'],
  [102,'reminders from the calendar', ['Right-click a day on the calendar (hold it on a phone) and pick Add a reminder. Say what, pick the','time, and whether to be told then or some time before: ten minutes, an hour, a day. It lands in','your inbox. /remindme call mum on a page does the same. Settings has a Calendar part now.'], '2026-12-26'],
  [101,'Esc stays on home', ['Esc on the home screen opens the command line right there now. It used to jump to the page you','had open last. Esc again closes it, and Esc after a command like HELP or STATS brings you home.'], '2026-12-26'],
  [100,'slightly bigger text on computers', ['The automatic text size is a little bigger: 19 pixels on a laptop and 23 on a large screen.','Phones are as they were, and so is a size you picked yourself. To change yours: View > Text','size, or Settings.'], '2026-12-26'],
@@ -12987,7 +12993,16 @@ const Menu=(()=>{
       if (i===open) { b.append(list(m.items, 0)); }
       bar.append(b);
     });
-    hot();
+    room(); hot();
+  }
+  /* a menu taller than the window: its rows close up until it fits; on a phone it scrolls instead */
+  function room(){
+    const t=bar.children[open], mn=t && t.querySelector(':scope>.mn'); if (!mn) return;
+    const free=innerHeight-4-mn.getBoundingClientRect().top;
+    if (narrow) { mn.style.maxHeight=Math.floor(free-2)+'px'; return; }
+    const over=mn.offsetHeight-free, rows=[...mn.children].filter(r=>r._it); if (over<=0 || !rows.length) return;
+    const cs=getComputedStyle(rows[0]);
+    mn.style.setProperty('--rowp', Math.max(parseFloat(cs.fontSize)*.04, parseFloat(cs.paddingTop)-over/rows.length/2).toFixed(2)+'px');
   }
   /* mark the hot path and open its submenus */
   function hot(){
@@ -12997,7 +13012,8 @@ const Menu=(()=>{
       let next=null;
       for (const r of mn.children){ if (!r._it) continue; const on=path[d]===r._i; r.classList.toggle('hot', on && !(narrow && r._it.sub)); r.classList.toggle('open', on && !!r._it.sub && path.length>d+1);
         if (on && r._it.sub && path.length>d+1) next=r.querySelector(':scope>.mn'); }
-      if (next && !narrow) { next.classList.remove('flip'); if (next.getBoundingClientRect().right>innerWidth-4) next.classList.add('flip'); }
+      if (next && !narrow) { next.classList.remove('flip'); next.style.top=''; const q=next.getBoundingClientRect(); if (q.right>innerWidth-4) next.classList.add('flip');
+        if (q.bottom>innerHeight-4) next.style.top='calc(-.35em - '+Math.ceil(q.bottom-innerHeight+8)+'px)'; }
       mn=next;
     }
     const h=[...bar.querySelectorAll('.mi.hot')].pop(); if (h && kb) h.scrollIntoView({block:'nearest'});
