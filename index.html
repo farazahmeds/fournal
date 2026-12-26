@@ -673,6 +673,8 @@ html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) -
 #xside .xpa svg{width:1.15em;height:1.15em}
 @media (hover:hover){#xside .xpa button:hover{background:#3e4245;color:#d6d8da}}
 #xside .xpb{flex:1;overflow:auto;padding:.35em .5ch .9em;font-size:.84em;line-height:1.25;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+/* always some free space under the last row, also in a long list: a right-click there makes a page or a folder */
+#xside .xpb[data-v="tree"]{padding-bottom:4em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #xside .xr{display:flex;align-items:center;gap:.6ch;width:100%;box-sizing:border-box;padding:.24em .6ch;border-radius:5px;white-space:nowrap;overflow:hidden;color:#c4c7c9;text-align:left;outline:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #xside .xr .ic{color:#7d8184} #xside .xr .ic.xo{color:var(--num,var(--hi))} .ic.xo svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #xside .xr .fo{color:#a3acb5}
@@ -694,7 +696,7 @@ html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) -
 #xside .xr.held{background:#45494c}
 #xside .xr.dragging{opacity:.4}
 #xside .xr.dropin{background:#4a4f53;box-shadow:inset 0 0 0 1px #9da1a4}
-#xside .xin{flex:1;min-width:0;font:inherit;color:#e8e8e8;background:#2b2b2b;border:1px solid #6d7174;border-radius:4px;padding:0 .5ch;outline:none}
+#xside .xin{user-select:text;-webkit-user-select:text;flex:1;min-width:0;font:inherit;color:#e8e8e8;background:#2b2b2b;border:1px solid #6d7174;border-radius:4px;padding:0 .5ch;outline:none}
 .xghost{position:fixed;z-index:70;pointer-events:none;opacity:.92;display:flex;align-items:center;gap:.6ch;box-sizing:border-box;padding:.24em .8ch;white-space:nowrap;overflow:hidden;background:#45494c;color:#ececec;border-radius:5px;box-shadow:0 6px 18px rgba(0,0,0,.4);font:.84em/1.25 var(--font)}
 .xghost svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .xghost .nm{overflow:hidden;text-overflow:ellipsis}
@@ -3730,6 +3732,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [95,'right-click the empty space beside a scratch page', ['In the Scratch list on the left of a scratch page, right-click anywhere in the empty space (hold','it on a phone) for New scratch page or New folder, and type the name right there. In the empty','space of a folder you get that folder\'s menu. The browser\'s own menu no longer opens on','Fournal\'s bars, lists and empty space.'], '2026-12-26'],
  [94,'drag the list on home to any width', ['Drag the edge between the list and your pages, left or right. A double click on it brings the','usual width back. It is remembered on this device and follows your text size.'], '2026-12-25'],
  [93,'the top bar as it was', ['The bar at the top is back in the colour of the page. The list on the left of home and T0D0','keeps its own colour.'], '2026-12-25'],
  [92,'a colour for the list on home', ['The list on the left of home now has a colour of its own instead of a line beside it, one that','goes with each theme: grey in Dark, pale blue-grey in Light, sand in Off-white, and a tint of','the screen colour in DOS.'], '2026-12-25'],
@@ -10027,6 +10030,8 @@ const HELP=['FOURNAL HELP','',
  '                   the two buttons beside the word Scratch make a new page',
  '                   or a new folder, named right there,',
  '                   a right-click on a folder adds a page, a board or to-dos in it,',
+ '                   (beside a scratch page: right-click the empty space in the',
+ '                   Scratch list for a new page or folder)',
  '                   and open shows it all on one screen,',
  '                   ESC or just typing goes to the command line',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
@@ -12297,6 +12302,21 @@ const Ctx=(()=>{
   }, true);
   return {open, close, on:()=>!box.hidden};
 })();
+/* the browser's own right-click menu (Back, Reload, Save As...) has no place on Fournal's bars, lists and empty space.
+   It stays where it does something: in a box you type in (paste, spelling), on a link or a picture, and on text you
+   picked (copy). A finger keeps it too: on a phone the same press is what picks text. */
+{
+  let pt='mouse', had=null;
+  const picked=e=>{ const s=getSelection(); return !!s && !s.isCollapsed && !!s.toString().trim() && s.containsNode(e.target, true); };
+  /* asked before the press lands: a Mac picks the word under the pointer by itself on a right-click */
+  addEventListener('pointerdown', e=>{ pt=e.pointerType||'mouse'; had=e.button===2 || e.ctrlKey ? picked(e) : null; }, true);
+  addEventListener('contextmenu', e=>{
+    const keep=had==null ? picked(e) : had, auto=had===false; had=null;
+    if (e.defaultPrevented || pt!=='mouse' || keep) return;
+    const t=e.target; if (t.closest && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),a[href],img,video,audio')) return;
+    e.preventDefault(); if (auto && picked(e)) getSelection().removeAllRanges();
+  });
+}
 const Home=(()=>{
   const el=$('home'), root=document.documentElement;
   let on=false, data=null, seen=false, gen=0;
@@ -17172,7 +17192,7 @@ const Side=(()=>{
   /* made right here, the name typed in the row, like on home */
   const unfold=id=>{ for (let q=id; q; q=Folders.parent(q)) shut.delete(q); ls.set('xshut', [...shut]); lastPanel=''; drawPanel(); };
   const rowB=id=>pin.querySelector('[data-bf="'+CSS.escape(id)+'"]');
-  function newPageIn(id){ const k=Scratch.newKey(); saveDay(k, '').catch(()=>{}); Folders.move(k, id); (items=items||[]).unshift([k, '']); unfold(id); inlineName(rowK(k), '', v=>Folders.setName(k, v), false, true); }
+  function newPageIn(id){ const k=Scratch.newKey(); saveDay(k, '').catch(()=>{}); if (id) Folders.move(k, id); (items=items||[]).unshift([k, '']); unfold(id); inlineName(rowK(k), '', v=>Folders.setName(k, v), false, true); }
   function newBoardIn(id){ const m=Fld.makeBoard(id); if (!m) return; unfold(id); inlineName(rowB(id), '', m.name, false, true); }
   function newTodosIn(id){ const f=Folders.get(id); if (!f) return; f.td=1; Folders.save(); unfold(id); }
   async function newFolder(k, parent){
@@ -17223,6 +17243,13 @@ const Side=(()=>{
   }
   const oOf=r=>r.dataset.k ? {k:r.dataset.k} : r.dataset.bf ? {own:r.dataset.bf, b:1} : r.dataset.tf ? {own:r.dataset.tf} : {fid:r.dataset.f};
   const rowAt=e=>{ const r=e.target.closest && e.target.closest('.xpb [data-k],.xpb [data-f],.xpb [data-bf],.xpb [data-tf]'); return r && !e.target.closest('input') ? r : null; };
+  /* the space around the rows: a folder's own space (its "empty" line, the gap beside its pages) stands for
+     that folder, the rest makes a new page or folder at the top level */
+  const spaceAt=e=>{ const pb=e.target.closest && e.target.closest('.xpb[data-v="tree"]'); return pb && !e.target.closest('.xr') ? pb : null; };
+  function spaceMenu(e){
+    const xf=e.target.closest('.xf'); if (xf) return rowMenu({fid:xf.querySelector(':scope>[data-f]').dataset.f}, e.clientX, e.clientY);
+    return Ctx.open([{t:'New scratch page', act:()=>newPageIn(null)}, {t:'New folder', act:()=>newFolder()}], e.clientX, e.clientY);
+  }
   /* keys in the panel: arrows move, left/right fold, F2 renames, Delete deletes, ESC back to the page */
   pin.addEventListener('keydown', e=>{
     const a=document.activeElement, r=a && a.matches && a.matches('.xr') ? a : null; if (!r) return;
@@ -17239,15 +17266,16 @@ const Side=(()=>{
     if (e.key==='ContextMenu') { stop(); const b=r.getBoundingClientRect(); rowMenu(oOf(r), b.left+24, b.bottom, true); return; }
     if (e.key==='Enter'||e.key===' ') e.stopPropagation();
   });
-  pin.addEventListener('contextmenu', e=>{ const r=rowAt(e); if (!r) return; e.preventDefault(); if (pt!=='mouse' || dg) return; rowMenu(oOf(r), e.clientX, e.clientY); });
+  pin.addEventListener('contextmenu', e=>{ const r=rowAt(e); if (!r && !spaceAt(e)) return; e.preventDefault(); if (pt!=='mouse' || dg) return; if (r) rowMenu(oOf(r), e.clientX, e.clientY); else spaceMenu(e); });
   /* ---- dragging scratch pages in the tree (a mouse at once, a finger after holding still) ---- */
   let pt='mouse', armed=null, dg=null, lp=0, lpAt=null, eat=false;
   const canDrag=r=>!!(r && r.dataset.k && isScratch(r.dataset.k) && r.closest('.xpb[data-v="tree"]'));
   pin.addEventListener('pointerdown', e=>{
     pt=e.pointerType||'mouse'; eat=false; if (dg) return;
-    const r=rowAt(e); if (!r) return;
+    const r=rowAt(e); if (!r && !spaceAt(e)) return;
     if (pt==='mouse') { if (e.button===0 && canDrag(r)) armed={r, x:e.clientX, y:e.clientY}; return; }
     lpAt=[e.clientX, e.clientY]; clearTimeout(lp);
+    if (!r) { lp=setTimeout(()=>{ lpAt=null; eat=true; if (navigator.vibrate) navigator.vibrate(12); spaceMenu(e); }, 500); return; }
     lp=setTimeout(()=>{ lpAt=null; eat=true; if (navigator.vibrate) navigator.vibrate(12); r.classList.add('held');
       if (canDrag(r)) armed={r, x:e.clientX, y:e.clientY, touch:1};
       else rowMenu(oOf(r), e.clientX, e.clientY).then(()=>r.classList.remove('held')); }, 500);
