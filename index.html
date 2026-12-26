@@ -32,7 +32,7 @@ html.opening #boot{visibility:hidden}
 html,body{height:100%;margin:0;background:var(--bg)}
 #toast{position:fixed;left:50%;bottom:14%;transform:translateX(-50%);max-width:min(90vw,60ch);text-align:center;white-space:pre-wrap;color:var(--hi);opacity:0;transition:opacity 1.2s;pointer-events:none;z-index:100}
 #toast.on{opacity:.55}
-#saver{position:fixed;inset:0;z-index:130;background:var(--bg);cursor:none}
+#saver{position:fixed;inset:0;width:100%;height:100%;z-index:130;background:var(--bg);cursor:none}
 body{color:var(--fg);font:var(--fs)/var(--lh) var(--font);overflow:hidden;-webkit-font-smoothing:none}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(14px,2.5vw) max(8px,env(safe-area-inset-bottom))}
 #boot{overflow-y:auto;white-space:pre-wrap;cursor:text}
@@ -4770,6 +4770,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [105,'Matrix screen saver', ['Green code can rain down the screen when Fournal locks. Pick Matrix in Settings > Auto-lock (Preview','shows it) or in the Fournal menu, under Screen saver. SAVER MATRIX does the same.'], '2026-12-27'],
  [104,'search in Settings', ['Settings has a search bar at the top left. Type what you want to change, like dark mode or','password, and it opens the setting. In the open window you can also just start typing.'], '2026-12-26'],
  [103,'roomier menus', ['The highlight behind a menu title is taller, rounded and a soft orange now, and the rows inside the','menus have more space around them, right-click menus too.'], '2026-12-26'],
  [102,'reminders from the calendar', ['Right-click a day on the calendar (hold it on a phone) and pick Add a reminder. Say what, pick the','time, and whether to be told then or some time before: ten minutes, an hour, a day. It lands in','your inbox. /remindme call mum on a page does the same. Settings has a Calendar part now.'], '2026-12-26'],
@@ -11234,7 +11235,7 @@ const HELP=['FOURNAL HELP','',
  '  SIGNOUT          Sign out: this device asks you to sign in again',
  '  REMEMBER OFF     Ask every time Fournal opens (for shared computers)',
  '  AUTOLOCK 15      Lock after 15 quiet minutes (it never does until you pick a time)',
- '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
+ '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, MATRIX, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
  '  STATS            Charts of the days and words you wrote, a grid of words each',
  '                   day (stronger = more), tags and moods. STATS 2025 for that year',
@@ -11388,9 +11389,43 @@ document.addEventListener('keydown', e=>{
   e.preventDefault(); el.scrollBy(0, (e.key==='PageDown'?1:-1)*el.clientHeight*.9);
 });
 /* ---------- screensaver on the lock screen: slow, dim, never shows any writing ---------- */
-const SAVERS=['BIRDS','STARS','LOGO','OFF'];
+const SAVERS=['BIRDS','STARS','MATRIX','LOGO','OFF'];
+const saverName=s=>s[0]+s.slice(1).toLowerCase();
 const saverKind=()=>{ const v=gget('saver'); return SAVERS.includes(v)?v:'BIRDS'; };
 let sv=null, svIdle=0, wasLocked=false;
+/* MATRIX: columns of falling signs, green on black in every theme. The signs are drawn once,
+   mirrored, onto a sheet (green row, pale row for the head of a column) and copied from it.
+   d: device pixels per css pixel. Returns the function that draws one step. */
+function matrixRain(x, d){
+  const R=Math.random, g=18, q=g*d, FONT=(q*.86)+"px 'Hiragino Kaku Gothic ProN','MS Gothic','Noto Sans Mono CJK JP',monospace";
+  const sheet=document.createElement('canvas'), a=sheet.getContext('2d',{willReadFrequently:true});
+  /* a device without Japanese letters draws the same empty box for each: numbers and letters then */
+  const shot=ch=>{ sheet.width=sheet.height=Math.ceil(q); a.font=FONT; a.textBaseline='middle'; a.fillText(ch,0,q/2); return a.getImageData(0,0,sheet.width,sheet.height).data.join(); };
+  let signs='0123456789Z:.=*+-<>|';
+  if (shot('\uff71')!==shot('\uff93')) for (let i=0xff66;i<=0xff9d;i++) signs+=String.fromCharCode(i); else signs+='ABCDEFHKLMNRTXY';
+  const n=signs.length;
+  sheet.width=Math.ceil(n*q); sheet.height=Math.ceil(2*q);
+  a.font=FONT; a.textAlign='center'; a.textBaseline='middle';
+  ['#1fbf4d','#c9f7d3'].forEach((c,row)=>{ a.fillStyle=c;
+    for (let i=0;i<n;i++) { a.save(); a.translate((i+.5)*q,(row+.5)*q); a.scale(-1,1); a.fillText(signs[i],0,0); a.restore(); } });
+  const any=()=>Math.floor(R()*n), cols=[];
+  const drop=(c,rows,first)=>{ c.len=8+Math.floor(R()*rows*.6); c.v=3+R()*7; c.y=first ? R()*(rows+c.len) : -R()*rows*.5; };
+  return (W,H,dt)=>{
+    const rows=Math.ceil(H/g);
+    while (cols.length<Math.ceil(W/g)) { const c={s:[]}; drop(c,rows,true); cols.push(c); }
+    for (let i=0;i*g<W;i++) {
+      const c=cols[i]; while (c.s.length<rows) c.s.push(any());
+      const was=Math.floor(c.y); c.y+=c.v*dt; const head=Math.floor(c.y);
+      for (let y=Math.max(0,was+1);y<=head && y<rows;y++) c.s[y]=any();
+      if (R()<.25) c.s[Math.floor(R()*rows)]=any(); /* now and then a sign changes where it stands */
+      if (head-c.len>rows) { drop(c,rows); continue; }
+      for (let y=Math.max(0,head-c.len+1);y<=head && y<rows;y++) {
+        const k=(head-y)/c.len; x.globalAlpha=y===head ? .85 : .75*(1-k)**1.3;
+        x.drawImage(sheet, c.s[y]*q, y===head?q:0, q, q, i*g, y*g, g, g);
+      }
+    }
+  };
+}
 /* look: only a preview from Settings, nothing is locked */
 function saverOn(look){
   if (sv && sv.look && !look) saverOff(); /* it locked during a preview */
@@ -11399,7 +11434,9 @@ function saverOn(look){
   const x=c.getContext('2d'), cs=getComputedStyle(document.documentElement);
   const fg=cs.getPropertyValue('--fg').trim()||'#aaa', dim=cs.getPropertyValue('--dim').trim()||'#555';
   const fam=getComputedStyle(document.body).fontFamily||"'IBM VGA','Lucida Console',monospace";
-  let W=0,H=0; const size=()=>{ W=c.width=innerWidth; H=c.height=innerHeight; }; size();
+  const mx=kind==='MATRIX', d=mx ? Math.min(2,devicePixelRatio||1) : 1;
+  let W=0,H=0; const size=()=>{ W=innerWidth; H=innerHeight; c.width=Math.round(W*d); c.height=Math.round(H*d); x.setTransform(d,0,0,d,0,0); }; size();
+  const rain=mx ? matrixRain(x,d) : null;
   const R=Math.random, things=[];
   if (kind==='BIRDS') for (let i=0;i<7;i++) things.push({x:R()*W, y:H*(.15+R()*.55), v:8+R()*10, ph:R()*6, s:14+Math.round(R()*10)});
   if (kind==='STARS') for (let i=0;i<120;i++) things.push({x:(R()-.5)*W, y:(R()-.5)*H, z:R()*W});
@@ -11408,7 +11445,7 @@ function saverOn(look){
   const frame=t=>{
     if (!sv) return; sv.raf=requestAnimationFrame(frame);
     if (t-drawn<80) return; const dt=Math.min(.2,(t-last)/1000); last=t; drawn=t;
-    x.fillStyle=cs.getPropertyValue('--bg').trim()||'#000'; x.fillRect(0,0,W,H);
+    x.fillStyle=mx ? '#000' : cs.getPropertyValue('--bg').trim()||'#000'; x.fillRect(0,0,W,H);
     if (kind==='BIRDS'){
       for (const b of things){
         b.x-=b.v*dt; b.ph+=dt*2.4; if (b.x<-60){ b.x=W+20+R()*200; b.y=H*(.15+R()*.55); }
@@ -11421,6 +11458,8 @@ function saverOn(look){
         const k=W/2/s.z, px=W/2+s.x*k, py=H/2+s.y*k, r=Math.max(1,2.2-s.z/W*2);
         x.globalAlpha=Math.min(1,1.2-s.z/W); x.fillStyle=fg; x.fillRect(px,py,r,r);
       }
+    } else if (mx){
+      rain(W,H,dt);
     } else {
       const fs=Math.max(24,Math.round(Math.min(W,H)/9)); x.font=fs+'px '+fam;
       const w=x.measureText('FOURNAL').width;
@@ -11429,7 +11468,9 @@ function saverOn(look){
       logo.x=Math.max(0,Math.min(W-w,logo.x)); logo.y=Math.max(0,Math.min(H-fs,logo.y));
       x.globalAlpha=.35; x.fillStyle=fg; x.fillText('FOURNAL', logo.x, logo.y+fs*.85);
     }
-    x.globalAlpha=.5; x.fillStyle=dim; x.font='14px '+fam; x.fillText(look ? 'Preview - press a key or tap' : 'LOCKED - press a key or tap', 16, H-16);
+    const say=look ? 'Preview - press a key or tap' : 'LOCKED - press a key or tap'; x.font='14px '+fam;
+    if (mx) { x.globalAlpha=1; x.fillStyle='#000'; x.fillRect(8,H-34,x.measureText(say).width+16,26); } /* readable over the rain */
+    x.globalAlpha=mx?.8:.5; x.fillStyle=mx?'#1fbf4d':dim; x.fillText(say, 16, H-16);
     x.globalAlpha=1;
   };
   sv={c, raf:requestAnimationFrame(frame), size, look}; addEventListener('resize', size);
@@ -11866,7 +11907,7 @@ const CFG_ITEMS=[
   now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
  {k:'SOUND', d:'Typewriter clicks', vals:'ON or OFF',
   now:()=>soundOn?'ON':'OFF', ok:onOff, set:v=>applySound(v==='ON')},
- {k:'SAVER', d:'Lock screen saver', vals:'BIRDS STARS LOGO or OFF',
+ {k:'SAVER', d:'Lock screen saver', vals:'BIRDS STARS MATRIX LOGO or OFF',
   now:()=>saverKind(), ok:v=>SAVERS.includes(v)?v:null, set:v=>gset('saver', v)},
  {k:'AUTOLOCK', d:'Lock after quiet minutes, with the screen saver', vals:'1 to 999, or OFF (never)',
   now:()=>lockMins() ? String(lockMins()) : 'OFF',
@@ -12210,7 +12251,7 @@ const Settings=(()=>{
         if (st.last) L.push(sw('Back up every day','When you open Fournal on this device.','BACKUP')); }
       return L; }],
     ['Auto-lock', ()=>{
-      const sav=pick('Screensaver','Covers the screen when Fournal locks. It never shows your writing.','SAVER',SAVERS.map(s=>[s, s[0]+s.slice(1).toLowerCase()]));
+      const sav=pick('Screensaver','Covers the screen when Fournal locks. It never shows your writing.','SAVER',SAVERS.map(s=>[s, saverName(s)]));
       if (saverKind()!=='OFF') sav.querySelector('.sct').append(btn('sbt','Preview',()=>saverOn(true)));
       return [pick('Auto-lock','After this long without a key, click or scroll. Opening it again takes '+opener()+'.','AUTOLOCK',[['OFF','Never'],['5','5 min'],['15','15 min'],['30','30 min'],['60','1 hour'],['240','4 hours']], v=>v+' min'),
         sav,
@@ -12230,7 +12271,7 @@ const Settings=(()=>{
     'Start on the home screen':'startup launch open first', 'Theme':'dark mode light mode night colours colors appearance look', 'System fonts':'typeface family', 'Screen colour':'color green amber', 'Text size':'font size bigger smaller larger zoom',
     'Text width':'line length column margin', 'Cursor':'caret blinking underscore', 'Focus mode':'center centre distraction', 'Line numbers':'numbering', 'Typewriter sound':'sounds audio mute volume click noise', 'Past days are read only':'lock edit old protect history',
     'Public links work for':'expiry expire share sharing', 'Shared links':'sharing public', 'Remind me':'reminders notifications alerts todo', 'Show my Google events':'gcal sync calendar', 'Write to Google Calendar':'gcal sync export',
-    'AI apps (Fournal MCP)':'claude chatgpt gemini cursor connector assistant', 'Google Drive':'backup back up sync', 'Back up every day':'backup automatic daily', 'Auto-lock':'timeout password security privacy idle', 'Screensaver':'saver',
+    'AI apps (Fournal MCP)':'claude chatgpt gemini cursor connector assistant', 'Google Drive':'backup back up sync', 'Back up every day':'backup automatic daily', 'Auto-lock':'timeout password security privacy idle', 'Screensaver':'saver birds stars matrix logo',
     'Stay logged in on this device':'remember password login sign in', 'Lock now':'password security', 'Journal file':'backup export import save load restore move', 'Plain text':'txt download backup export', 'Deleted pages':'trash bin undelete restore recover',
     'Signed in':'log out logout sign out email account', 'Offline journal':'log out logout sign out email account', 'Recovery key':'password lost forgot', 'Open with Google alone':'password login',
   };
@@ -12863,7 +12904,7 @@ async function runCmd(v){
   }
   if (c==='SAVER'||c==='SCREENSAVER'){
     const k=a.toUpperCase();
-    if (!SAVERS.includes(k)) return show(['Screen saver: '+saverKind(),'','Usage: SAVER BIRDS, SAVER STARS, SAVER LOGO or SAVER OFF','It shows when the journal locks. Any key brings back the password.']);
+    if (!SAVERS.includes(k)) return show(['Screen saver: '+saverKind(),'','Usage: SAVER BIRDS, SAVER STARS, SAVER MATRIX, SAVER LOGO or SAVER OFF','It shows when the journal locks. Any key brings back the password.']);
     gset('saver',k); return show([k==='OFF'?'Screen saver off.':'Screen saver: '+k+'. It shows when the journal locks (try LOCK).']);
   }
   if (c==='AUTOLOCK'){
@@ -12899,7 +12940,7 @@ const Menu=(()=>{
       {t:"What's new", act:cmd('NEWS')},
       '-',
       {t:'Settings', k:'CONFIG', act:()=>Settings.open()},
-      {t:'Screen saver', sub:['BIRDS','STARS','LOGO','OFF'].map(s=>({t:s[0]+s.slice(1).toLowerCase(), on:()=>saverKind()===s, act:cmd('SAVER '+s)}))},
+      {t:'Screen saver', sub:SAVERS.map(s=>({t:saverName(s), on:()=>saverKind()===s, act:cmd('SAVER '+s)}))},
       {t:'Install as an app', act:cmd('INSTALL')},
       '-',
       {t:'Lock', act:()=>{ leave(); lock('Journal locked.'); }},
