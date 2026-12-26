@@ -4548,11 +4548,12 @@ async function unlock(){
   if (typeof Packages !== 'undefined') Packages.start(uid || offEmail || 'local');
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
   await openEntry(today());
+  prefBase={...prefSnap(), at:{}, t:0};
   /* a name given at signup becomes NAME now that the journal is open */
   Home.wait(); const nn=takeCallMe(); if (nn && !cmdName(nn)) ls.set('name', nn);
   /* a command word saved as the name earlier ("home"): drop it, and ask once more */
   const badName=!nn && cmdName(ls.get('name')||'');
-  if (badName) { ls.set('name', ''); ls.set('nameasked', null); const pp=ls.get('prefs'); if (pp && pp.NAME) ls.set('prefs', {...pp, NAME:'', t:Date.now()}); }
+  if (badName) { ls.set('name', ''); ls.set('nameasked', null); }
   const prefs=(nn||badName ? prefStore().catch(()=>{}) : Promise.resolve()).then(()=>prefLoad()).catch(()=>{});
   prefs.then(()=>Home.ready()); let asked=false;
   Share.start().catch(()=>{});
@@ -4569,6 +4570,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [97,'your text size stays put', ['Changing one setting on a computer or phone could put back older ones from it, such as the text','size, on all your devices. Now only the setting you changed goes to the others. The text size','still follows you: change it on one device and the rest have it the next time they open.'], '2026-12-26'],
  [96,'Stats, redrawn', ['Tools > Stats has proper charts now: your last 30 days, the days or words of each month, a tile','for every day of the year (the arrows turn to other years, a click opens the day), your days of','the week, top tags and moods. Point at anything for its number.'], '2026-12-26'],
  [95,'right-click the empty space beside a scratch page', ['In the Scratch list on the left of a scratch page, right-click anywhere in the empty space (hold','it on a phone) for New scratch page or New folder, and type the name right there. In the empty','space of a folder you get that folder\'s menu. The browser\'s own menu no longer opens on','Fournal\'s bars, lists and empty space.'], '2026-12-26'],
  [94,'drag the list on home to any width', ['Drag the edge between the list and your pages, left or right. A double click on it brings the','usual width back. It is remembered on this device and follows your text size.'], '2026-12-25'],
@@ -11607,24 +11609,54 @@ async function prefPush(p){
     const {error}=await sb.auth.updateUser({data:{fk_prefs:q}}); return !error;
   } catch(e){ return false; }
 }
+/* Every setting carries the time it was last changed (at: {SIZE: ...}), so a device only ever
+   sends on what was changed there, and never puts its older copy of the rest over newer ones.
+   Settings kept before this had one time for all of them (t). */
+const prefAt = (p,k) => !p ? -1 : p.at ? p.at[k]||0 : p.t||0;
+/* what this browser had when the journal opened: not picked by the person, so it wins over nothing */
+let prefBase=null;
+function prefMerge(here, there){
+  const m={at:{}, t:Math.max((here&&here.t)||0, (there&&there.t)||0)};
+  for (const k of PREF_KEYS) {
+    const h=here && here[k]!==undefined, r=there && there[k]!==undefined; if (!h && !r) continue;
+    const from=h && (!r || prefAt(here,k)>prefAt(there,k)) ? here : there;
+    m[k]=from[k]; m.at[k]=prefAt(from,k);
+  }
+  return m;
+}
 /* after any change: keep it for this journal, and in the account when online */
 async function prefStore(){
-  const old=ls.get('prefs'), p={...prefSnap(), t:Date.now()};
-  if (old && samePrefs(old, p) && !old.pend) return;
-  if (localMode || !sb) return ls.set('prefs', p); /* offline journals keep it on this device only */
-  ls.set('prefs', {...p, pend:true});
-  if (await prefPush(p)) ls.set('prefs', p);
+  const old=ls.get('prefs'), was=old||prefBase, now=prefSnap(), at={}, t=Date.now(); let changed=!old;
+  for (const k of PREF_KEYS) if (now[k]!==undefined) {
+    const diff=!was || now[k]!==was[k]; if (diff) changed=true;
+    at[k]=diff ? Math.max(t, prefAt(was,k)+1) : prefAt(was,k);
+  }
+  if (!changed && !old.pend) return;
+  if (localMode || !sb) return ls.set('prefs', {...now, at, t}); /* offline journals keep it on this device only */
+  ls.set('prefs', {...now, at, t, pend:true});
+  await prefSync(false);
 }
-/* at unlock: this journal's settings come back, the newer of here and the account */
+/* at unlock: this journal's settings come back, each one the newer of here and the account */
 async function prefLoad(){
-  const here=ls.get('prefs'); prefApply(here);
+  prefApply(ls.get('prefs'));
+  if (!localMode && sb) await prefSync(true);
+}
+/* one at a time, so a change made while the account is still being read goes after it */
+let prefQ=Promise.resolve();
+function prefSync(take){ return prefQ=prefQ.catch(()=>{}).then(()=>prefSyncNow(take)); }
+async function prefSyncNow(take){
   if (localMode || !sb || !online) return;
-  let there=null;
-  try { const {data}=await sb.auth.getUser(); there=data && data.user && data.user.user_metadata && data.user.user_metadata.fk_prefs; } catch(e){ return; }
-  const plain = !!(there && there.NAME && !/^enc1:/.test(String(there.NAME)));
+  const who=uid; let there=null;
+  try { const {data, error}=await sb.auth.getUser(); if (error || !data || !data.user || data.user.id!==who) return; there=(data.user.user_metadata||{}).fk_prefs||null; } catch(e){ return; }
+  const plain = !!(there && there.NAME && !/^enc1:/.test(String(there.NAME))); /* an older plain name gets sealed */
   if (there && !plain && there.NAME) { there={...there}; try { there.NAME=await dec(there.NAME); } catch(e){ delete there.NAME; } }
-  if (there && (!here || (there.t||0) > (here.t||0))) { prefApply(there); ls.set('prefs', there); if (plain) prefPush(there).catch(()=>{}); /* an older plain name gets sealed */ }
-  else if (here && (plain || here.pend || !there || (here.t||0) > (there.t||0))) { const {pend, ...p}=here; if (await prefPush(p)) ls.set('prefs', p); }
+  if (uid!==who) return;
+  const here=ls.get('prefs'), m=prefMerge(here||prefBase, there);
+  /* settings from other devices are put on at unlock only, not in the middle of a change here */
+  if (take) { prefApply(m); ls.set('prefs', {...m, ...prefSnap(), pend:true}); }
+  if ((plain || !there || !samePrefs(m, there)) && !await prefPush(m)) return;
+  const {pend, ...p}=ls.get('prefs')||{};
+  if (uid===who && p.t===(take ? m : here||{}).t) ls.set('prefs', p); /* unless changed again meanwhile: that one goes next */
 }
 
 const cfgWrap=$('cfg'), cta=$('cta'), cmir=$('cmir');
