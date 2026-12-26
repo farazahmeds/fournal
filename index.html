@@ -2260,6 +2260,8 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 </style>
 <link rel="stylesheet" href="packages.css">
 <style>#boot {
+  /* the landing page's text size: the app's own (SIZE too), kept to what the layout holds. All of it is in em of this. */
+  --ls:clamp(16px,var(--fs),18px);
   --sky:var(--num,var(--fg)); --paper:color-mix(in srgb,var(--bg) 95%,var(--fg));
   --edge:color-mix(in srgb,var(--fg) 23%,var(--bg));
   --quiet:color-mix(in srgb,var(--fg) 80%,var(--bg));
@@ -2269,47 +2271,51 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   background:radial-gradient(ellipse at 20% 30%,color-mix(in srgb,var(--sky) 9%,transparent),transparent 58%),
     radial-gradient(color-mix(in srgb,var(--fg) 10%,transparent) .75px,transparent 1px) 50% 50% / 20px 20px,var(--bg);
 }
+@media(min-width:1500px){#boot {--ls:clamp(18px,var(--fs),19px)}}
+@media(min-width:1850px){#boot {--ls:clamp(20px,var(--fs),22px)}}
+html:not(.modern) #boot {--ls:20px}
+@media(max-width:760px){html:not(.modern) #boot {--ls:17px}}
 #vista,#tour,#emailGo {display:none}
 #bootin:not(.wide):has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {
   width:94%;display:grid;grid-template-columns:clamp(345px,30vw,580px) minmax(0,1fr);
   grid-template-rows:1fr repeat(4,auto) 1fr;gap:12px 4%;
   align-items:start;white-space:normal;
-  font-size:clamp(15px,1.05vw,20px);line-height:1.45;padding-block:1em;
+  font-size:var(--ls);line-height:1.45;padding-block:1em;
   & #log {grid-column:1;grid-row:2;padding-bottom:12px}
   & #logo {margin:0 0 18px;width:100%;height:auto;gap:3%}
   & #logo svg {flex:1;height:auto;min-width:0}
-  & #gtop,& #gtop + div {width:100%;margin:0;font-size:16px}
+  & #gtop,& #gtop + div {width:100%;margin:0;font-size:1em}
   & #gtop {grid-row:3;border-top:1px solid var(--edge);padding-top:18px}
   & #gtop::before {content:"Sign in";display:block;font-weight:bold;margin-bottom:12px}
   & .gdiv {display:none}
-  & .gbtn {height:46px;font-size:inherit;margin:0}
-  & #gtop + div {grid-row:4;display:flex;align-items:center;gap:4px;padding-left:14px;min-height:46px;border:1px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--quiet)}
+  & .gbtn {height:2.9em;font-size:inherit;margin:0}
+  & #gtop + div {grid-row:4;display:flex;align-items:center;gap:4px;padding-left:14px;min-height:2.9em;border:1px solid var(--edge);border-radius:7px;background:var(--bg);color:var(--quiet)}
   & #pl {display:none}
   & #pv {display:block;min-width:0;overflow-wrap:anywhere}
   & #pv:empty:before {content:"Email address"}
   & #pv:empty + .cur {display:none}
-  & #emailGo {display:block;margin-left:auto;align-self:stretch;min-width:44px;color:var(--sky);font:inherit;font-size:20px;background:none;border:0;cursor:pointer}
+  & #emailGo {display:block;margin-left:auto;align-self:stretch;min-width:44px;color:var(--sky);font:inherit;font-size:1.25em;background:none;border:0;cursor:pointer}
   & #hint:not([hidden]) {grid-column:1;grid-row:5;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0}
-  & #hint button {background:none;border:0;color:var(--sky);cursor:pointer;font:inherit;font-size:14px;padding:3px 0}
+  & #hint button {background:none;border:0;color:var(--sky);cursor:pointer;font:inherit;font-size:.92em;padding:3px 0}
   & #hint button:hover {text-decoration:underline}
   & #vista {display:block}
-  & #tour {display:block;grid-column:2;grid-row:1/7;align-self:center;margin:0;font-size:clamp(15px,1vw,18px)}
+  & #tour {display:block;grid-column:2;grid-row:1/7;align-self:center;margin:0;font-size:1em}
   & #tour nav {gap:.6em;justify-content:space-between}
   & #tourPlay {margin-left:0}
   @media(min-width:1150px){
     & #tour {container-type:inline-size}
-    & #tour .sheet {min-height:clamp(390px,43vh,540px)}
-    @container (max-width:930px){
+    & #tour .sheet {min-height:max(clamp(390px,43vh,540px),25em)}
+    @container (max-width:1150px){
       & #tour .meta {gap:.35em}
       & #tour .meta .pts {display:none}
     }
-    @container (max-width:760px){
+    @container (max-width:1000px){
       & #tour .meta .threads {display:none}
-      & #tour .meta {font-size:11px}
+    }
+    @container (max-width:760px){
       & #tour .workspace {display:block}
       & #tour aside {display:none}
     }
-    & #tour .sheet:has(.metrics) {font-size:clamp(14px,.92vw,19px)}
   }
   @media(max-width:1149px){
     display:flex;flex-direction:column;align-items:center;
@@ -2318,13 +2324,15 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
     & #gtop {padding-top:0;border:0}
     & #gtop::before {display:none}
     & #tour {width:100%;margin-top:16px}
+    & #tour .sheet {min-height:24em}
   }
 }
-#vista .trustline {font-size:clamp(11px, .85em, 15px);color:var(--sky);letter-spacing:-.025em}
-#vista p {margin:0 0 .75em;font-size:1.1em;letter-spacing:-.035em}
+#vista .trustline {font-size:min(.92em,max(14px,1.15vw));color:var(--sky);letter-spacing:-.025em}
+#vista p {margin:0 0 .75em;font-size:min(1.1em,max(15px,1.27vw));letter-spacing:-.035em}
 #tour .workspace:has(.metrics){display:block}
 #tour .workspace:has(.metrics) aside{display:none}
-#tour .sheet:has(.metrics){padding:14px;--ink:var(--sky);font-size:13px}
+#tour .sheet:has(.metrics){padding:14px;--ink:var(--sky)}
+#tour .sheet:has(.metrics)>*{font-size:.88em}
 .modern #tour .sheet:has(.metrics){--ink:rgb(204 129 61)}
 #tour .metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;color:var(--quiet)}
 #tour .metrics div,#tour .report,#tour .calendarDemo{background:var(--paper);border:1px solid var(--edge);border-radius:7px;padding:8px 12px}
@@ -2334,21 +2342,22 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 #tour .dailyBars,#tour .ticks{display:flex;justify-content:space-between}
 #tour .dailyBars{height:133px;align-items:end;background:repeating-linear-gradient(to top,var(--edge) 0 1px,transparent 1px 25%)}
 #tour .dailyBars i{width:2%;border-radius:3px 3px 0 0;background:var(--ink);transform-origin:bottom}
-#tour .ticks{font-size:.85em;margin-top:4px}
-#tour .calendarDemo span,#tour .date b{float:right;color:var(--ink,var(--sky))}
-#tour .calendarDemo div{display:grid;grid-template-columns:3em repeat(31,1fr);gap:3px;font-size:11px;line-height:11px;margin-top:2px}
+#tour .ticks{font-size:.95em;margin-top:4px}
+#tour .calendarDemo span,#tour .date b:not(.face,.author){float:right;color:var(--sky)}
+#tour .calendarDemo span{color:var(--ink)}
+#tour .calendarDemo div{display:grid;grid-template-columns:3em repeat(31,1fr);gap:3px;font-size:.9em;line-height:1.1;margin-top:3px}
 #tour .calendarDemo i{background:var(--ink);border-radius:2px}
 #tour .ask{margin:1.25em 0 1em auto;background:var(--side);padding:.8em 1em;border-radius:10px 10px 0 10px;max-width:85%}
-#tour .trace{font-size:.85em;color:var(--sky)}
+#tour .trace{font-size:.9em;color:var(--sky)}
 #tour .answer{margin:.7em 0}
 @media(max-width:700px){
- #tour .sheet:has(.metrics){padding:7px;font-size:11px}
+ #tour .sheet:has(.metrics){padding:7px}
+ #tour .sheet:has(.metrics)>*{font-size:.84em}
  #tour .metrics{grid-template-columns:repeat(3,1fr);gap:3px}
  #tour .metrics div{padding:5px}
  #tour .metrics div:nth-child(n+4),#tour .metrics small{display:none}
  #tour .calendarDemo div{gap:1px}
  #tour .calendarDemo,#tour .report{padding:8px 5px}
- #tour .calendarDemo span{font-size:.8em}
 }
 
 #tour {margin-top:clamp(18px,3vh,40px);cursor:default;position:relative}
@@ -2357,15 +2366,16 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 #tour button:is(:hover,[aria-pressed=true]) {color:var(--fg);border-bottom-color:var(--sky)}
 #tour #tourPlay {margin-left:auto;width:2em;font-size:1.05em}
 #tour .window {border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--bg);box-shadow:0 12px 34px #0001}
-#tour .topline,#tour .bottomline {background:var(--paper);display:flex;align-items:center;gap:1.6em;padding:.85em 1.5em;font-size:.78em;color:var(--quiet)}
+#tour .topline,#tour .bottomline {background:var(--paper);display:flex;align-items:center;gap:1.6em;padding:.75em 1.4em;font-size:.86em;color:var(--quiet)}
 #tour .topline b {color:var(--sky);margin-right:auto}
-#tour .bottomline {font-size:.74em;justify-content:space-between}
+#tour .bottomline {font-size:.86em;justify-content:space-between}
 #tour .workspace {display:grid;grid-template-columns:23% 1fr;min-height:13.5em}
 #tour aside {background:var(--side);padding:1.2em .7em;font-size:.9em}
 #tour aside div {padding:.52em .7em;border-radius:4px;white-space:nowrap}
 #tour aside .sel {background:color-mix(in srgb,var(--sky) 17%,transparent);color:var(--fg)}
 #tour .sheet {padding:1.5em 2em}
-#tour .date {color:var(--quiet);font-size:.8em}
+#tour .date {color:var(--quiet);font-size:.9em}
+#tour small {font-size:.92em}
 #tour h3 {color:var(--fg);font-size:1.25em;margin:.65em 0 .4em}
 #tour .sample {white-space:pre-wrap;line-height:1.6}
 #tour .sample:after {content:'';display:inline-block;width:.55em;height:1em;vertical-align:-.14em;background:var(--sky)}
@@ -2375,17 +2385,14 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 #tour .lane:nth-child(2){border-color:var(--sun)}
 #tour .lane:nth-child(3){border-color:var(--str,var(--hi))}
 #tour .task {padding:.7em;background:var(--paper);border:1px solid var(--edge);border-radius:5px;margin-top:.6em}
-#boot:has(#tour .window) #foot {font-size:14px;color:var(--quiet);white-space:normal}
+#boot:has(#tour .window) #foot {font-size:calc(var(--ls)*.88);color:var(--quiet);white-space:normal}
 html:not(.modern) #tour * {border-radius:0}
-html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {font-size:20px}
 @media(max-width:760px) {
   #bootin:not(.wide):has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {
     width:100%;
     & #vista p {font-size:.96em}
-    & #hint button {font-size:12px}
-    & #tour {font-size:.93em}
+    & #hint button {font-size:.86em}
   }
-  #tour {font-size:.93em}
   #tour nav {gap:1.15em}
   #tour .workspace {display:block;min-height:16em}
   #tour .sheet {padding:1em}
@@ -2405,13 +2412,13 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .todos div:before {display:inline-block;text-decoration:none}
 #tour nav button {min-height:40px}
 #tour #tourPlay {min-width:36px}
-@media(max-width:460px){#tour nav {gap:.6em} #tour nav button {font-size:.82em}}
+@media(max-width:460px){#tour nav {gap:.6em} #tour nav button {font-size:.94em}}
 @media(prefers-reduced-motion:reduce){#boot .cur{animation:none}}
 @media(max-width:520px){
  #tour .sheet .editline {padding:.8em 0 0;line-height:1.55}
  #tour .sheet .caret small {position:static;margin-left:2px;vertical-align:middle}
  #tour .sheet .caret {display:inline-block}
- #tour .sheet .picker {font-size:.8em;right:.65em}
+ #tour .sheet .picker {font-size:.88em;right:.65em}
 }
 #tour .caret small {white-space:nowrap;font-style:normal}
 #tour .editline {padding-right:3em}
@@ -2421,9 +2428,8 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .karma {color:var(--sun)}
 #tour .task {min-height:0}
 #tour .lane {height:10em}
-#tour .bottomline {font-size:.77em}
 #tour #tourPlay {font-family:system-ui,sans-serif}
-@media(max-width:480px){#tour .bottomline {font-size:.68em} #tour nav {font-family:var(--mono,monospace)}}
+@media(max-width:480px){#tour .bottomline {font-size:.8em} #tour nav {font-family:var(--mono,monospace)}}
 #tour .sheet {position:relative;min-height:17.4em;padding:1.35em 1.6em}
 #tour .date {display:flex;align-items:center;justify-content:space-between;min-height:2em}
 #tour .columns {gap:1em;font-size:.92em}
@@ -2439,33 +2445,32 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .local {--tone:var(--sky)}
 #tour .editline {padding-top:1.55em;font-size:.95em}
 #tour .caret {position:relative;border-left:2px solid var(--tone);margin-left:2px}
-#tour .caret small {position:absolute;top:-1.6em;left:-2px;line-height:1.45;padding:0 .45em;background:var(--tone);color:var(--bg);font-size:.79em}
-#tour .entry,#tour .checkrow {display:flex;gap:.55em;align-items:center;min-height:2.9em;font-size:.94em;border-bottom:1px solid var(--edge)}
+#tour .caret small {position:absolute;top:-1.6em;left:-2px;line-height:1.45;padding:0 .45em;background:var(--tone);color:var(--bg);font-size:.88em}
+#tour .entry,#tour .checkrow {display:flex;gap:.55em;align-items:center;min-height:2.7em;border-bottom:1px solid var(--edge)}
 #tour .entry {border:1px solid var(--edge);background:var(--paper);padding:.55em;border-radius:5px;margin:.65em 0}
 #tour .entry span:first-child,#tour .checkrow span {flex:1}
 #tour .checkrow span {position:relative;flex:none;max-width:72%}
 #tour .checkrow span:after {content:'';position:absolute;top:52%;left:0;width:var(--strike,0%);height:2px;background:var(--fg);transform:rotate(-2deg)}
 #tour .checkrow small {margin-left:auto}
 #tour .checkrow i {display:grid;place-items:center;width:1em;height:1em;border-radius:50%;border:1px solid var(--sky);font-style:normal}
-#tour .picker {position:absolute;top:6.8em;right:1.8em;box-shadow:0 .6em 2em #0003;padding:1em;background:var(--paper);border:1px solid var(--edge);border-radius:6px;font-size:.87em}
+#tour .picker {position:absolute;top:6.8em;right:1.8em;box-shadow:0 .6em 2em #0003;padding:1em;background:var(--paper);border:1px solid var(--edge);border-radius:6px;font-size:.92em}
 #tour .week {display:flex;gap:.5em;margin:.65em 0}
 #tour .week span {padding:.28em;border-radius:.3em;text-align:center}
 #tour .bottomline {gap:.65em;min-height:3em}
 #tour .bottomline :last-child {text-align:right}
 #tour .sample:after {background:var(--sky)}
 #tour nav {gap:clamp(.55em,2vw,1.6em);flex-wrap:wrap}
-#tour nav button {font-size:.88em}
+#tour nav button {font-size:1em;font-weight:bold}
+@media(min-width:1150px){#tour nav button {font-size:max(14.5px,min(1.12em,2.12cqw))}} /* the row grows with the demo and stays on one line */
 #tour #tourPlay {font-size:.85em;min-width:2em}
 @media(max-width:760px){
  #tour .sheet {padding:1em;min-height:18em}
  #tour .columns {gap:.42em;font-size:.87em}
  #tour .tile {padding:0 .35em}
  #tour .bottomline {padding:.7em}
- #tour nav {font-size:clamp(12px,3.4vw,16px)}
- #tour .editline {font-size:.87em}
  #tour .picker {right:1em}
 }
-@media(max-width:399px){#tour nav {column-gap:.5em} #tour .date {font-size:.74em} #tour .sheet {padding:.7em}}
+@media(max-width:399px){#tour nav {column-gap:.5em} #tour .date {font-size:.84em} #tour .sheet {padding:.7em}}
 #tour {--blue:var(--sky);--mint:var(--fg);--gold:var(--hi);--purple:var(--fg);--red:var(--hi)}
 .modern #tour {--blue:rgb(95 157 221);--mint:rgb(98 177 139);--gold:rgb(218 171 70);--purple:rgb(165 119 204);--red:rgb(221 83 76)}
 #tour .sheet {min-height:310px}
@@ -2473,26 +2478,27 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .workspace:has(.kanban) aside {display:none}
 #tour .sheet:has(.kanban) {padding:12px 18px}
 #tour .demoIcon {width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
-#tour .kanban {display:grid;grid-template-columns:repeat(3,1fr);gap:1%;position:relative;height:249px;margin-top:6px;font:15px/1.25 var(--font)}
+#tour .kanban {display:grid;grid-template-columns:repeat(3,1fr);gap:1%;position:relative;height:16.9em;margin-top:6px;font:.94em/1.25 var(--font)}
 #tour .stage {background:var(--side);border-radius:8px;padding:9px}
 #tour .stage small {float:right;color:var(--quiet)}
-#tour .ticket {position:absolute;top:35px;left:.65%;width:31.35%;height:64px;border-radius:7px;background:color-mix(in srgb,var(--fg) 12%,var(--bg));border:1px solid var(--edge);padding:8px 9px 7px 17px;box-shadow:0 1px 2px #0002;display:flex;flex-direction:column;justify-content:space-between}
+#tour .ticket {position:absolute;top:2.4em;left:.65%;width:31.35%;height:4.3em;border-radius:7px;background:color-mix(in srgb,var(--fg) 12%,var(--bg));border:1px solid var(--edge);padding:8px 9px 7px 17px;box-shadow:0 1px 2px #0002;display:flex;flex-direction:column;justify-content:space-between}
 #tour .ticket:before {content:'';position:absolute;left:6px;top:8px;bottom:8px;width:4px;border-radius:3px;background:var(--rail)}
 #tour .blue,#tour .faceY,#tour .opt0 {--rail:var(--blue)}
 #tour .purple {--rail:var(--purple)}
 #tour .gold,#tour .faceJ,#tour .opt1 {--rail:var(--gold)}
 #tour .mint,#tour .faceM {--rail:var(--mint)}
 #tour .lift {z-index:2;box-shadow:0 7px 18px #0005}
-#tour .meta {display:flex;gap:.6em;align-items:center;color:var(--quiet);font-size:.82em}
+#tour .meta {display:flex;gap:.6em;align-items:center;color:var(--quiet);font-size:.88em}
 #tour .meta span {display:flex;align-items:center;gap:.25em}
 #tour .priority {margin-left:auto}
-#tour .face {display:inline-grid;place-items:center;font:bold 11px system-ui;border-radius:50%;width:1.7em;height:1.7em;background:var(--rail,var(--fg));color:var(--bg)}
+#tour .face {display:inline-grid;place-items:center;font:bold .82em system-ui;border-radius:50%;width:1.7em;height:1.7em;background:var(--rail,var(--fg));color:var(--bg)}
 #tour .date .face {margin-left:.35em}
+#tour .hour {font-style:normal;margin-left:.2em}
 #tour .late {color:var(--fg);background:color-mix(in srgb,var(--red) 24%,var(--bg));padding:2px 4px;border-radius:4px}
 #tour .urgent .priority,#tour .hotflag {color:var(--red)}
 #tour .urgent .demoIcon,#tour .hotflag .demoIcon {fill:currentColor}
 #tour .urgent .meta span:not(.priority) .demoIcon {fill:none}
-#tour .options,#tour .reply {position:absolute;z-index:3;background:var(--paper);border:1px solid var(--edge);border-radius:8px;box-shadow:0 5px 24px #0004;padding:.65em;font-size:14px}
+#tour .options,#tour .reply {position:absolute;z-index:3;background:var(--paper);border:1px solid var(--edge);border-radius:8px;box-shadow:0 5px 24px #0004;padding:.65em;font-size:.92em}
 #tour .options {top:26%;left:32%;width:11em}
 #tour .options b {display:block;padding:.2em .5em .4em}
 #tour .opt {padding:.4em .5em;display:flex;align-items:center;gap:.65em;border-radius:4px}
@@ -2504,7 +2510,7 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .reply .face {margin-right:.5em}
 #tour .people {top:40%}
 #tour .words {min-height:3.8em;line-height:1.55}
-#tour .when,#tour .sendrow {display:flex;align-items:center;gap:.6em;font-size:.86em;margin-top:1.2em}
+#tour .when,#tour .sendrow {display:flex;align-items:center;gap:.6em;font-size:.92em;margin-top:1.2em}
 #tour .sendrow {justify-content:space-between;border-top:1px solid var(--edge);padding-top:1em}
 #tour .sent {position:absolute;inset:26% 0 auto;text-align:center}
 #tour .sent svg {width:3.5em;height:3.5em;color:var(--sky)}
@@ -2513,29 +2519,26 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .checkrow small {margin-left:0}
 #tour .picker {z-index:1}
 #tour .arrow {z-index:5}
-#tour .entry {font-size:.86em}
-#tour .checkrow {font-size:.9em}
 #tour nav {row-gap:.1em}
 @media(max-width:880px){
- #tour .kanban {font-size:13px}
  #tour .meta .threads,#tour .meta .pts {display:none}
  #tour .sheet:has(.kanban){padding:9px 4px}
  #tour .meta {gap:2px;flex-wrap:wrap}
- #tour .ticket {padding:5px 3px 5px 9px;height:66px}
+ #tour .ticket {padding:5px 3px 5px 9px}
  #tour .ticket:before {left:3px;width:3px}
  #tour .stage {padding:7px 4px}
  #tour .stage small {display:none}
  #tour .reply {left:20%}
 }
 @media(max-width:540px){
- #tour .kanban {font:12px/1.18 system-ui}
+ #tour .kanban {font:.86em/1.18 system-ui;height:18.4em}
  #tour .meta .demoIcon:not(.priority svg) {display:none}
- #tour .face {font-size:9px}
- #tour .late {padding:0;font-size:.9em}
- #tour .ticket {width:31.5%}
- #tour .sheet {font-size:14px}
- #tour .when,#tour .sendrow {font-size:.76em}
- #tour .sheet .entry {font-size:.8em}
+ #tour .kanban .face {font-size:.86em;width:1.5em;height:1.5em}
+ #tour .meta {font-size:.9em}
+ #tour .late {padding:0 2px} #tour .hour {display:none}
+ #tour .ticket {width:31.5%;height:4.9em}
+ #tour .when,#tour .sendrow {font-size:.8em;gap:.4em}
+ #tour .sheet .entry {font-size:.9em}
  #tour .words {min-height:5em}
 }
 #tour .workspace:has(.trio) {display:block}
@@ -2543,32 +2546,34 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .sheet:has(.trio) {padding:12px 18px}
 #tour .trio {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.8fr);gap:12px;margin-top:8px}
 #tour .trio .snippet {min-height:246px}
-@media(min-width:1150px){#tour .trio .snippet {min-height:calc(clamp(390px,43vh,540px) - 66px)}}
-@media(min-width:1900px){#tour .trio {font-size:1.25em}}
+@media(min-width:1150px){#tour .trio .snippet {min-height:calc(max(clamp(390px,43vh,540px),23.4em) - 4.6em)}}
+@media(min-width:1900px){#tour .trio {font-size:1.08em}}
 #tour .trio .snippet pre {margin:.65em .55em;white-space:pre;overflow:hidden}
 #tour .trio .snippet em {width:1.7em}
 #tour .trio .expenses {margin:.7em;width:calc(100% - 1.4em)}
-#tour .trio .expenses td {padding:.35em .45em;white-space:nowrap}
+#tour .trio .expenses td {padding:.35em .4em;white-space:nowrap}
+#tour .trio .expenses td:nth-child(1) {width:28%}
+#tour .trio .expenses td:nth-child(3) {width:41%}
 #tour .save {display:flex;align-items:center;gap:.55em;padding:.5em .75em;border-left:3px solid transparent;color:var(--quiet);white-space:nowrap}
 #tour .save[hidden],#tour .undo[hidden] {display:none}
 #tour .save i {width:.65em;height:.65em;flex:none;background:var(--blue)}
 #tour .save b {color:var(--fg)}
-#tour .save small {font-size:.88em;overflow:hidden;text-overflow:ellipsis}
+#tour .save small {font-size:.92em;overflow:hidden;text-overflow:ellipsis}
 #tour .save.picked {background:color-mix(in srgb,var(--sky) 20%,var(--bg));border-left-color:var(--sky)}
 #tour .undo {padding:.15em .75em .5em 1.95em;color:var(--sky);background:color-mix(in srgb,var(--sky) 20%,var(--bg));border-left:3px solid var(--sky)}
 #tour .trio del {color:var(--quiet);margin-right:.3em}
 #tour .trio ins {text-decoration:none;color:var(--fg);background:color-mix(in srgb,var(--red) 34%,var(--bg));border-radius:3px}
 @media(max-width:760px){
  #tour .sheet:has(.trio) {padding:9px 8px}
- #tour .trio {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:13px}
+ #tour .trio {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;font-size:.94em}
  #tour .trio .snippet {min-height:0}
- #tour .trio :is(.costs,.past) {height:192px}
- #tour .trio .code {grid-row:2;grid-column:1/3;height:172px}
+ #tour .trio :is(.costs,.past) {height:14.4em}
+ #tour .trio .code {grid-row:2;grid-column:1/3;height:13.2em}
  #tour .trio .save {gap:.35em;padding:.4em .5em}
  #tour .trio .expenses {margin:.5em;width:calc(100% - 1em)}
  #tour .trio .expenses td {padding:.3em}
 }
-#tour .snippet {background:var(--paper);border:1px solid var(--edge);border-radius:6px;overflow:hidden;font-size:.88em}
+#tour .snippet {background:var(--paper);border:1px solid var(--edge);border-radius:6px;overflow:hidden;font-size:.9em}
 #tour .snippet header {display:flex;justify-content:space-between;padding:.5em .8em;border-bottom:1px solid var(--edge);color:var(--quiet)}
 #tour .snippet pre {font:inherit;line-height:1.55;margin:.65em;white-space:pre-wrap}
 #tour .snippet em {display:inline-block;width:2em;color:var(--quiet);font-style:normal}
@@ -2579,11 +2584,7 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #tour .snippet .comment {color:var(--quiet)}
 @media(min-width:1400px){
  #tour .sheet {min-height:clamp(340px,38vh,540px)}
- #tour .sheet:has(.metrics) {font-size:clamp(15px,1vw,21px)}
- #tour .calendarDemo div {font-size:.84em;line-height:1.1;gap:4px;margin-top:3px}
  #tour .dailyBars {height:10em}
- #tour .kanban {font-size:.94em;height:16em}
- #tour .ticket {height:4.1em}
  #tour .sheet:has(.kanban),#tour .sheet:has(.metrics) {padding:1em 1.3em}
  #tour nav {justify-content:space-between}
  #tour #tourPlay {margin-left:0}
@@ -2602,34 +2603,34 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
   & #ltop {display:flex}
   & #lbulb {display:grid}
 }
-#ltop,#lguide {white-space:normal;line-height:1.45;cursor:default;font-size:14px}
+#ltop,#lguide {white-space:normal;line-height:1.45;cursor:default;font-size:calc(var(--ls)*.9)}
 #ltop button,#lguide button,#lbulb {font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ltop button:focus-visible,#lguide :is(button,a,summary):focus-visible,#lbulb:focus-visible {outline:2px solid var(--sky);outline-offset:2px}
 #ltop {flex:none;width:94%;margin:0 auto;padding-top:6px;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:6}
 #lthemes {display:flex;align-items:center;gap:14px;color:var(--quiet)}
 #lthemes>div {display:flex;gap:2px;padding:3px;border:1px solid var(--edge);border-radius:10px;background:var(--paper)}
-#lthemes button {display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:7px;white-space:nowrap}
+#lthemes button {display:flex;align-items:center;gap:8px;height:2.3em;padding:0 .8em;border-radius:7px;white-space:nowrap}
 #lthemes button:hover {color:var(--fg)}
 #lthemes button[aria-pressed=true] {color:var(--fg);background:color-mix(in srgb,var(--sky) 20%,var(--bg))}
-#lthemes svg {width:16px;height:16px;flex:none}
+#lthemes svg {width:1.1em;height:1.1em;flex:none}
 #lmenu {position:relative}
-#ltop #lmenuBtn {display:flex;align-items:center;gap:9px;height:42px;padding:0 14px;border:1px solid var(--edge);border-radius:10px;background:var(--paper)}
+#ltop #lmenuBtn {display:flex;align-items:center;gap:9px;height:calc(2.3em + 8px);padding:0 1em;border:1px solid var(--edge);border-radius:10px;background:var(--paper)}
 #ltop #lmenuBtn:is(:hover,[aria-expanded=true]) {border-color:var(--sky)}
-.lic {width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#lmenuList {position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 28px));padding:6px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);box-shadow:0 16px 44px #0005}
+.lic {width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#lmenuList {position:absolute;right:0;top:calc(100% + 8px);width:min(23em,calc(100vw - 28px));padding:6px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);box-shadow:0 16px 44px #0005}
 #lmenuList:not([hidden]) {animation:lmIn .14s ease-out}
 @keyframes lmIn {from{opacity:0;transform:translateY(-6px)}}
 #ltop #lmenuList button {display:flex;align-items:center;gap:13px;width:100%;padding:10px 11px;border-radius:8px;text-align:left}
 #lmenuList button:is(:hover,:focus-visible) {background:color-mix(in srgb,var(--sky) 15%,var(--bg))}
 #lmenuList .lic {color:var(--sky)}
 #lmenuList b,#lmenuList small {display:block}
-#lmenuList small {font-size:12px;color:var(--quiet)}
+#lmenuList small {font-size:.92em;color:var(--quiet)}
 #lbulb {position:fixed;right:max(14px,2.5vw);bottom:max(14px,env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;place-items:center;border-radius:50%;border:1px solid var(--edge);background:var(--paper);box-shadow:0 2px 10px #0003}
 #lbulb:hover {color:var(--sun);border-color:var(--sun)}
 #lbulb svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#lguide {width:min(94vw,860px);height:min(88dvh,640px);max-width:none;max-height:none;padding:0;border:1px solid var(--edge);border-radius:14px;background:var(--bg);color:var(--fg);overflow:hidden;box-shadow:0 24px 70px #0006;font-size:15px}
+#lguide {width:min(94vw,56em);height:min(88dvh,42em);max-width:none;max-height:none;padding:0;border:1px solid var(--edge);border-radius:14px;background:var(--bg);color:var(--fg);overflow:hidden;box-shadow:0 24px 70px #0006;font-size:var(--ls)}
 #lguide::backdrop {background:#0007}
-#lguide[open] {display:grid;grid-template-columns:200px minmax(0,1fr)}
+#lguide[open] {display:grid;grid-template-columns:12.5em minmax(0,1fr)}
 #lguide nav {background:var(--side);padding:18px 10px;display:flex;flex-direction:column;gap:3px}
 #lguide nav button {display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;text-align:left;color:var(--quiet);white-space:nowrap}
 #lguide nav button:hover {color:var(--fg)}
@@ -2637,14 +2638,14 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #lguide #lguideX {display:grid;place-items:center;position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:8px;color:var(--quiet);background:var(--bg)}
 #lguide #lguideX:hover {color:var(--fg);background:var(--side)}
 #lguideB {overflow-y:auto;overscroll-behavior:contain;padding:26px 34px 34px;outline:none;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;overflow-wrap:break-word}
-#lguideB h2 {font-size:22px;line-height:1.3;margin:0 40px 6px 0}
-#lguideB h3 {font-size:15px;margin:22px 0 4px}
+#lguideB h2 {font-size:1.4em;line-height:1.3;margin:0 40px 6px 0}
+#lguideB h3 {font-size:1em;margin:22px 0 4px}
 #lguideB p {margin:0 0 10px;color:var(--quiet);line-height:1.6}
 #lguideB a {color:var(--sky)}
 #lguideB article {padding:15px 0 6px;border-top:1px solid var(--edge)}
 #lguideB article h3 {margin:0 0 4px}
 #lguideB article h3:first-letter {text-transform:uppercase}
-#lguideB time {font-size:12px;color:var(--sky)}
+#lguideB time {font-size:.88em;color:var(--sky)}
 #lguideB details {border-top:1px solid var(--edge)}
 #lguideB summary {padding:13px 0;cursor:pointer}
 #lguideB summary:hover {color:var(--sky)}
@@ -2654,26 +2655,26 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
 #lguideB .lmark {display:flex;gap:7px;height:38px;margin:0 0 18px;color:var(--sky)}
 #lguideB .lmark svg {height:100%;width:auto}
 html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide) *:not(svg) {border-radius:0!important}
-html:not(.modern) :is(#ltop,#lguide) {font-size:16px}
 @media(max-width:1149px){#ltop {width:min(94%,760px)}}
 @media(max-width:760px){
-  #ltop {width:100%;padding-top:0;gap:8px;font-size:12px}
-  html:not(.modern) #ltop {font-size:14px}
+  #ltop {width:100%;padding-top:0;gap:8px;font-size:13px}
+  html:not(.modern) #ltop {font-size:16px}
+  #tour .date:has(+.trio) span {display:none}
   #lthemes>span,#lmenuBtn span {display:none}
   #lthemes button {padding:0 7px;gap:5px;height:36px}
-  #lthemes svg {width:12px;height:12px}
-  #ltop #lmenuBtn {width:44px;height:44px;padding:0;justify-content:center;flex:none}
-  #lmenuList {font-size:14px}
+    #ltop #lmenuBtn {width:44px;height:44px;padding:0;justify-content:center;flex:none}
+  #lmenuList {font-size:var(--ls)}
   #boot:has(#tour .window) #foot {padding-bottom:64px}
   #lguide {width:100vw;height:100dvh;border:0;border-radius:0}
   #lguide[open] {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  #lguide nav {flex-direction:row;padding:10px 54px 10px 8px;overflow-x:auto;font-size:13px}
+  #lguide nav {flex-direction:row;padding:10px 54px 10px 8px;overflow-x:auto;font-size:.94em}
   #lguide nav button {padding:9px 8px}
   #lguide nav .lic {display:none}
   #lguide #lguideX {top:10px;right:8px;background:var(--side)}
   #lguideB {padding:22px 18px 40px}
 }
-@media(max-width:350px){#lthemes svg {display:none}}
+@media(max-width:385px){#lthemes svg {display:none}}
+@media(max-width:350px){#lthemes button {padding:0 5px} #bootin #hint:not([hidden]) button {font-size:.8em!important}}
 @media(prefers-reduced-motion:reduce){#lmenuList:not([hidden]) {animation:none}}
 </style></head>
 <body>
@@ -2949,7 +2950,7 @@ Path("fournal-site.json").write_text(
     const days=year.flat(), count=written(days), words=days.reduce((n,v)=>n+v,0);
     const peak=Math.max(...days), busy=year.map(written), best=Math.max(...busy);
     const date=new Date(2025,0,days.indexOf(peak)+1);
-    const metrics=[['Days written',count,'in 2025'],['Words',words.toLocaleString('en-US'),'in your journal'],['Average',Math.round(words/count),'words per day'],['Longest day',peak,date.getDate()+' '+months[date.getMonth()]],['Busiest month',best+' days',months[busy.indexOf(best)] ]];
+    const metrics=[['Days written',count,'in 2025'],['Words',words.toLocaleString('en-US'),'in total'],['Average',Math.round(words/count),'words per day'],['Longest day',peak,date.getDate()+' '+months[date.getMonth()]],['Busiest month',best+' days',months[busy.indexOf(best)] ]];
     sheet.innerHTML='<div class="metrics">'+metrics.map(([label,n,detail])=>'<div>'+label+'<strong>'+n+'</strong><small>'+detail+'</small></div>').join('')+'</div>'+
       '<div class="report"><b>Last 30 days</b> · Words each day<div class="dailyBars">'+days.slice(-30).map(v=>'<i style="height:'+v/10+'%"></i>').join('')+'</div><div class="ticks"><span>2 Dec</span><span>9 Dec</span><span>16 Dec</span><span>23 Dec</span><span>31 Dec</span></div></div>'+
       '<div class="calendarDemo"><b>Words each day</b> · 2025 <span>Less ░▒▓█ More</span>'+year.map((row,m)=>'<div>'+months[m]+row.map(v=>'<i style="opacity:'+(v?.25+.75*v/peak:.065)+'"></i>').join('')+'</div>').join('')+'</div>';
@@ -2986,7 +2987,7 @@ Path("fournal-site.json").write_text(
     ];
     sheet.innerHTML='<div class="date">Lake weekend <span>Team '+badge('Y')+badge('M')+badge('J')+'</span></div>'+
       '<div class="kanban">'+['To do','Doing','Done'].map(n=>'<div class="stage"><b>'+n+'</b><small></small></div>').join('')+
-      data.map(([name,date,points,owner,color],i)=>'<div class="ticket '+color+'"><div>'+name+'</div><div class="meta"><span class="'+(i===0?'late':'')+'">'+icon(i===0?'clock':'date')+date+(i===0?' 17:00':'')+'</span><span class="pts">'+icon('points')+points+'</span><span class="priority">'+icon('flag')+'</span><span class="threads">'+icon('chat')+(i===0?'2':'')+'</span><span class="person">'+badge(owner||'+')+'</span></div></div>').join('')+
+      data.map(([name,date,points,owner,color],i)=>'<div class="ticket '+color+'"><div>'+name+'</div><div class="meta"><span class="'+(i===0?'late':'')+'">'+icon(i===0?'clock':'date')+date+(i===0?'<i class="hour">17:00</i>':'')+'</span><span class="pts">'+icon('points')+points+'</span><span class="priority">'+icon('flag')+'</span><span class="threads">'+icon('chat')+(i===0?'2':'')+'</span><span class="person">'+badge(owner||'+')+'</span></div></div>').join('')+
       '</div><div class="options"><b>Priority</b>'+['Low','Medium','High','Urgent'].map((n,i)=>'<div class="opt opt'+i+'">'+icon('flag')+n+'</div>').join('')+'</div>'+
       '<div class="options people"><b>Assign to</b><div class="opt">'+badge('J')+' Jules</div><div class="opt">'+badge('M')+' Mia</div></div>'+
       '<div class="reply">'+badge('M')+' <b>Mia</b> · I’ll bring the tent!</div>';
