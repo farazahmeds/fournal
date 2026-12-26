@@ -2271,11 +2271,11 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 }
 #vista,#tour {display:none}
 #bootin:not(.wide):has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {
-  width:min(100%,950px);display:grid;grid-template-columns:minmax(0,1fr) minmax(315px,36ch);
+  width:94%;display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,32vw,540px);
   column-gap:clamp(32px,6vw,96px);align-items:start;white-space:normal;
-  font-size:clamp(15px,1.2vw,17px);line-height:1.45;padding-block:32px;
+  font-size:clamp(15px,1.05vw,20px);line-height:1.45;padding-block:1em;
   & #log {grid-row:1/4;align-self:center}
-  & #logo {margin-bottom:1.2em;width:100%;max-width:360px;height:auto;gap:3%}
+  & #logo {margin-bottom:1.2em;width:100%;max-width:clamp(360px,30vw,620px);height:auto;gap:3%}
   & #logo svg {flex:1;height:auto;min-width:0}
   & #hint {white-space:pre-wrap}
   & #hint,& .gdiv {color:var(--quiet)}
@@ -2315,7 +2315,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
  #tour .calendarDemo span{font-size:.8em}
 }
 
-#tour {margin-top:clamp(24px,5vh,58px);cursor:default;position:relative}
+#tour {margin-top:clamp(18px,3vh,40px);cursor:default;position:relative}
 #tour nav {display:flex;gap:1.65em;align-items:center;margin-bottom:12px}
 #tour button {font:inherit;font-size:.9em;background:none;border:0;border-bottom:2px solid transparent;padding:.4em 0;color:var(--quiet);cursor:pointer}
 #tour button:is(:hover,[aria-pressed=true]) {color:var(--fg);border-bottom-color:var(--sky)}
@@ -2344,7 +2344,7 @@ html:not(.modern) #tour * {border-radius:0}
 html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {font-size:20px}
 @media(max-width:760px) {
   #bootin:not(.wide):has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) {
-    display:flex;flex-direction:column;align-items:stretch;width:min(100%,480px);padding-top:1em;
+    display:flex;flex-direction:column;align-items:stretch;width:100%;padding-top:1em;
     & #log {width:100%;margin-bottom:1.2em}
     & #logo {max-width:230px;margin-bottom:.8em}
     & #vista p {font-size:.96em}
@@ -2502,6 +2502,29 @@ html:not(.modern) #bootin:has(#gtop:not([hidden])):has(#logo:nth-last-child(2)) 
  #tour .when,#tour .sendrow {font-size:.76em}
  #tour .sheet .entry {font-size:.8em}
  #tour .words {min-height:5em}
+}
+#tour .splitDemo {display:grid;grid-template-columns:1fr 1.16fr;gap:1.2em;align-items:start}
+#tour .snippet {background:var(--paper);border:1px solid var(--edge);border-radius:6px;overflow:hidden;font-size:.88em}
+#tour .snippet header {display:flex;justify-content:space-between;padding:.5em .8em;border-bottom:1px solid var(--edge);color:var(--quiet)}
+#tour .snippet pre {font:inherit;line-height:1.55;margin:.65em;white-space:pre-wrap}
+#tour .snippet em {display:inline-block;width:2em;color:var(--quiet);font-style:normal}
+#tour .snippet .kw {color:var(--purple);font-weight:bold}
+#tour .snippet .num {color:var(--gold)}
+#tour .snippet .str {color:var(--mint)}
+#tour .snippet .fn {color:var(--blue)}
+#tour .snippet .comment {color:var(--quiet)}
+#tour .snippet .copied {color:var(--sky)}
+@media(max-width:1020px){#tour .splitDemo {grid-template-columns:1fr;gap:.7em}}
+@media(min-width:1400px){
+ #tour .sheet {min-height:clamp(340px,38vh,540px)}
+ #tour .sheet:has(.metrics) {font-size:clamp(15px,1vw,21px)}
+ #tour .calendarDemo div {font-size:.84em;line-height:1.1;gap:4px;margin-top:3px}
+ #tour .dailyBars {height:10em}
+ #tour .kanban {font-size:.94em;height:16em}
+ #tour .ticket {height:4.1em}
+ #tour .sheet:has(.kanban),#tour .sheet:has(.metrics) {padding:1em 1.3em}
+ #tour nav {justify-content:space-between}
+ #tour #tourPlay {margin-left:0}
 }
 #tour .expenses {border-collapse:collapse;width:100%;font-size:.94em;table-layout:fixed}
 #tour .expenses td {border:1px solid var(--edge);padding:.4em .65em;height:2.3em}
@@ -2744,7 +2767,7 @@ Path("fournal-site.json").write_text(
     ['Scratch / Shared page',8100,share],
     ['T0D0 / Lake weekend',9100,tasks],
     ['Time capsule',7400,capsule],
-    ['Scratch / Expenses',6500,scratch],
+    ['Scratch / Expenses',10600,scratch],
     ['Journal / Saturday',5700,notes]
   ];
   let index=0, time=0, paused=motion.matches, last=0, frame, paint;
@@ -2930,19 +2953,48 @@ Path("fournal-site.json").write_text(
     };
   }
   function scratch(){
-    sheet.innerHTML='<div class="date">Scratch / Lake weekend</div><h3>Shared expenses</h3><div class="sample"></div><table class="expenses"><tbody></tbody></table>';
+    sheet.innerHTML='<div class="date">Scratch / Lake weekend</div><h3>Shared expenses</h3><div class="sample"></div><div class="splitDemo"><table class="expenses"><tbody></tbody></table><div class="snippet" hidden><header><span>⠿  Python ▾</span><span class="copyDemo"></span></header><pre></pre></div></div>';
     const fields=['Item','Paid by','Cost','Camping','Mia','$36','Food','Jules','$24','Fuel','You','$15'];
-    const body=find('.expenses tbody');
+    const body=find('.expenses tbody'), block=find('.snippet'), copy=find('.copyDemo');
     for(let i=0;i<4;i++) body.insertRow().innerHTML='<td></td>'.repeat(3);
+    const lines=[
+      [['comment','# Split the trip costs']],
+      [['kw','def '],['fn','split'],['','(costs, people):']],
+      [['','    '],['kw','return '],['fn','sum'],['','(costs) / people']],
+      [],
+      [['','costs = ['],['num','36, 24, 15'],['',']']],
+      [['fn','print'],['','('],['str','"Each:"'],['',', '],['fn','split'],['','(costs, '],['num','3'],['','))']]
+    ];
+    let offset=0;
+    const tokens=[];
+    lines.forEach((parts,i)=>{
+      const row=document.createElement('div');
+      row.innerHTML='<em>'+(i+1)+'</em>';
+      block.querySelector('pre').append(row);
+      for(const [kind,text] of parts){
+        const node=document.createElement('span');
+        node.className=kind;
+        row.append(node);
+        tokens.push({node,text,offset});
+        offset+=text.length;
+      }
+    });
     return t=>{
-      find('.sample').textContent=typing('/table 4x3',t,-100);
-      find('.sample').hidden=t>=1250;
-      find('.expenses').hidden=t<1250;
+      const sample=find('.sample');
+      sample.textContent=t<1100?typing('/table 4x3',t,-100):typing('/code',t,4000);
+      sample.hidden=t>=1100;
+      find('.expenses').hidden=t<1100;
       sheet.querySelectorAll('td').forEach((cell,i)=>{
-        cell.textContent=typing(fields[i],t,1280+i*335);
-        cell.classList.toggle('current',t>=1280+i*335 && t<1615+i*335);
+        cell.textContent=typing(fields[i],t,1100+i*240);
+        cell.classList.toggle('current',t>=1100+i*240 && t<1340+i*240);
       });
-      right.textContent=t<1250?'INSERT A TABLE':t<5350?'TAB → NEXT CELL':'SAVED';
+      block.hidden=t<4000;
+      block.querySelector('pre').hidden=t<4850;
+      copy.textContent=t<4850?sample.textContent:t<9000?'Copy  ⋯':'✓ Copied';
+      copy.classList.toggle('copied',t>=9000);
+      const chars=Math.floor(progress(t,4850,3450)*offset);
+      for(const part of tokens) part.node.textContent=part.text.slice(0,Math.max(0,chars-part.offset));
+      right.textContent=t<1100?'INSERT A TABLE':t<4000?'TAB → NEXT CELL':t<4850?'INSERT CODE':t<9000?'PYTHON · SYNTAX HIGHLIGHTING':'CODE COPIED';
     };
   }
   function notes(){
