@@ -334,6 +334,8 @@ html.light .gbtn{background:rgba(46,100,150,.07);border-color:rgba(46,100,150,.3
 .gdiv{display:flex;align-items:center;gap:1ch;color:var(--dim);margin:1em 0 1.1em}
 .gdiv:before,.gdiv:after{content:"";flex:1;border-top:1px solid var(--dim);opacity:.45}
 #hint .gbtn{margin-top:1em}
+#popb .reck{margin:1em 0 .8em;padding:.7em 1ch;border:1px solid var(--dim);border-radius:7px;text-align:center;user-select:all;overflow-wrap:anywhere} #popb .recb{display:flex;flex-wrap:wrap;gap:1ch;margin-bottom:1em} #popb .recb button{font:inherit;color:inherit;background:none;border:1px solid var(--dim);border-radius:7px;padding:.35em 1.5ch;cursor:pointer} #popb .recb button:hover{border-color:var(--hi)}
+#hint .glalt{margin-top:1em;display:flex;flex-wrap:wrap;gap:.4em 2ch}
 .gbtn[aria-busy=true]{pointer-events:none;opacity:.75}
 #hint button{background:none;border:0;padding:0;margin-right:2ch;font:inherit;color:var(--fg);cursor:pointer} #hint button:hover{text-decoration:underline}
 #lnote{flex:0 0 100%;color:var(--fn,var(--hi));white-space:normal} #lnote:empty{display:none}
@@ -3224,7 +3226,7 @@ Path("fournal-site.json").write_text(
   document.addEventListener('visibilitychange',sync);
   select(0);
 })();
-</script><script src="config.js"></script>
+</script><script src="config.js"></script><script src="gkey.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -3506,7 +3508,7 @@ const confirmBack = (() => {
   /* a Google sign-in comes back the same way: GOOGLE marks the tab before it leaves */
   let google=false; try { google=sessionStorage.getItem('fournal:google')==='1'; sessionStorage.removeItem('fournal:google'); } catch(e){}
   return {ok:!q.get('error') && !q.get('error_code') && !!q.get('access_token'), type:q.get('type')||'', mail, why:q.get('error_code')||'', google,
-    desc:q.get('error_description')||'', at:q.get('access_token')||'', rt:q.get('refresh_token')||''};
+    desc:q.get('error_description')||'', at:q.get('access_token')||'', rt:q.get('refresh_token')||'', pt:q.get('provider_token')||''}; /* pt: Google's own short-lived pass, for the key in Drive (gkey.js) */
 })();
 let sb=null, uid=null, online=false, localMode=false;
 /* offPw: after an offline login, the password is held in memory (never stored)
@@ -3570,25 +3572,40 @@ async function dec(s){
   const d=unb64(s.slice(5));
   return td.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:d.subarray(0,12)}, DEK, d.subarray(12)));
 }
+/* the key opened with typed text: the password, or the recovery key where there is one (gkey.js) */
+async function fitKey(v, md, extractable){
+  for (const [t, salt, wrapped, iter] of GKey.ways(v, md)) { try { return {key:await unwrapDek(t, salt, wrapped, iter, extractable), t, salt, wrapped, iter}; } catch(e){} }
+  throw new Error('no fit');
+}
+/* what this browser keeps of an account's locked key, so it can be opened with no connection */
+function noteKey(user, md){
+  md=md||user.user_metadata||{}; if (!md.fk_wrapped) return;
+  gset('key:'+email, {uid:user.id, salt:md.fk_salt, wrapped:md.fk_wrapped, iter:md.fk_iter||310000, ...(md.fk_nopw ? {nopw:true} : {}), ...(md.fk_rec ? {rec:md.fk_rec} : {})});
+  if (viaGoogle()) gset('gkey:'+email, !!md.fk_g);
+}
+const keptMd = o => ({fk_salt:o.salt, fk_wrapped:o.wrapped, fk_iter:o.iter, fk_nopw:o.nopw, fk_rec:o.rec});
 /* set up or open this person's key at login */
 async function openKey(user, pw){
-  const md=(user && user.user_metadata)||{};
-  let salt=md.fk_salt, wrapped=md.fk_wrapped, iter=md.fk_iter||310000;
-  if (salt && wrapped) {
-    try { DEK = await unwrapDek(pw, salt, wrapped, iter); }
-    catch(e){ throw new Error('Your journal key does not match this password (was the password reset?).'); }
+  const md={...((user && user.user_metadata)||{})};
+  if (md.fk_wrapped || md.fk_g) {
+    let f; try { f=await fitKey(pw, md); } catch(e){ throw new Error('Your journal key does not match this password (was the password reset?).'); }
+    DEK=f.key;
     try {
-      const n=await rewrap(pw, salt, wrapped, iter);
-      if (n) { const {error}=await sb.auth.updateUser({data:{fk_salt:n.salt, fk_wrapped:n.wrapped, fk_iter:n.iter, fk_v:1}}); if (!error) ({salt, wrapped, iter}=n); }
+      const n=f.wrapped===md.fk_wrapped && await rewrap(f.t, f.salt, f.wrapped, f.iter);
+      if (n) { const d={fk_salt:n.salt, fk_wrapped:n.wrapped, fk_iter:n.iter, fk_v:1}, {error}=await sb.auth.updateUser({data:d}); if (!error) Object.assign(md, d); }
     } catch(e){}
   } else {
+    /* never a second key over one made meanwhile (another device, or a try whose answer got lost) */
+    const {data:now, error:e0}=await sb.auth.getUser(); if (e0 || !now || !now.user) throw new Error('Could not set up encryption: '+((e0 && e0.message)||'no answer'));
+    const m0=now.user.user_metadata||{}; if (m0.fk_wrapped || m0.fk_g) throw new Error('This account already has a journal. Sign in again to open it.');
     const key=await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
-    salt=b64(rand(16)); wrapped=await wrapDek(pw, salt, key); iter=ITER;
-    const {error}=await sb.auth.updateUser({data:{fk_salt:salt, fk_wrapped:wrapped, fk_iter:iter, fk_v:1}});
+    const salt=b64(rand(16)), wrapped=await wrapDek(pw, salt, key), d={fk_salt:salt, fk_wrapped:wrapped, fk_iter:ITER, fk_v:1};
+    const {error}=await sb.auth.updateUser({data:d});
     if (error) throw new Error('Could not set up encryption: '+error.message);
-    DEK=await unwrapDek(pw, salt, wrapped, iter); /* the in-memory copy can never be exported */
+    DEK=await unwrapDek(pw, salt, wrapped, ITER); /* the in-memory copy can never be exported */
+    Object.assign(md, d);
   }
-  gset('key:'+email, {uid:user.id, salt, wrapped, iter});
+  noteKey(user, md);
   try { localStorage.removeItem('fournal:offline:'+email); } catch(e){}
 }
 
@@ -4058,7 +4075,12 @@ const callKey = () => 'callme:'+(localMode ? 'off:'+offEmail : email);
 function keepCallMe(){ if (newName) gset(callKey(), newName); newName=''; }
 function takeCallMe(){ const k=callKey(), v=gget(k); if (v!=null) { try { localStorage.removeItem('fournal:'+k); } catch(e){} } return typeof v==='string' ? cleanName(v).slice(0,40) : ''; }
 function line(s,cls){ const d=document.createElement('div'); d.textContent=s||' '; if (cls) d.className=cls; log.append(d); boot.scrollTop=1e9; }
-function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; if (label!=='EMAIL: ') gtop.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email'||m==='nick' ? 'text' : 'password'; }
+function ask(m,label){ if (label!=='EMAIL: ' && label!=='OFFLINE EMAIL: ') hint.hidden=true; if (label!=='EMAIL: ') gtop.hidden=true; mode=m; pl.textContent=label; ki.type = m==='email'||m==='nick'||label===REC_Q ? 'text' : 'password'; pl.parentNode.hidden = m==='gl'; }
+const REC_Q='RECOVERY KEY: ';
+/* the way in on a known device: Google where it opens the journal by itself, else the password */
+const atPw = () => mode==='pw' || mode==='gl';
+function askOpen(){ if (gkeyOn()) { ask('gl',''); glHint(); } else ask('pw','PASSWORD: '); }
+const focusAsk = () => { const b=mode==='gl' && hint.querySelector('.gbtn'); (b || ki).focus(); };
 const offMode = () => gget('mode')==='local' || gget('mode')==='offline';
 function greet(){
   if (confirmBack && confirmBack.google && sb) { /* no question on the screen while Google's answer is read */
@@ -4072,13 +4094,19 @@ function greet(){
   }
   localMode = !sb || offMode();
   if (!localMode) {
-    if (email) { line('User: '+email); ask('pw','PASSWORD: '); pwHint(); }
+    if (email) { line('User: '+email); askOpen(); if (mode==='gl') focusAsk(); else pwHint(); }
     else toLanding([...log.children].slice(2).map(d=>d.textContent.trim()).filter(Boolean).join(' '));
   } else localGreet();
 }
 const G_ICON='<svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 function pwHint(){
-  hint.innerHTML='Press <b>ENTER</b> with no password for\n<b>NEW</b>  <b>OFFLINE</b>  <b>FAQ</b> or another user'+(viaGoogle() ? '' : '<div class="gbtn" data-w="GOOGLE" role="button" tabindex="0">'+G_ICON+'<span>Continue with Google</span></div>');
+  hint.innerHTML='Press <b>ENTER</b> with no password for\n<b>NEW</b>  <b>OFFLINE</b>  <b>FAQ</b> or another user'+gBtn('Continue with Google');
+  hint.hidden=false;
+}
+const gBtn = t => '<div class="gbtn" data-w="GOOGLE" role="button" tabindex="0">'+G_ICON+'<span>'+t+'</span></div>';
+function glHint(){
+  const o=gget('key:'+email)||{};
+  hint.innerHTML=gBtn('Continue with Google')+'<div class="glalt"><button data-w="KEY">'+(o.nopw ? 'Use my recovery key' : 'Use my password')+'</button><button data-w="OTHER">Another user</button></div>';
   hint.hidden=false;
 }
 /* the first screen: the landing page stays up while an answer is worked on, and any
@@ -4125,11 +4153,11 @@ ready.then(async()=>{
   greet();
   /* a lock that loaded a newer version: show the lock message and saver as before */
   let m=null; try { m=sessionStorage.getItem('fournal:relock'); sessionStorage.removeItem('fournal:relock'); } catch(e){}
-  if (m && mode==='pw') { line(m); line(); wasLocked=true; saverOn(); saverArm(); }
-  else if (awayLock && mode==='pw') { line(awayLock); line(); }
-  else if (!rememberOn() && mode==='pw') { line('Stay logged in is off on this device, so it asks every time (Settings > Auto-lock).','dim'); line(); }
+  if (m && atPw()) { line(m); line(); wasLocked=true; saverOn(); saverArm(); }
+  else if (awayLock && atPw()) { line(awayLock); line(); }
+  else if (!rememberOn() && atPw()) { line('Stay logged in is off on this device, so it asks every time (Settings > Auto-lock).','dim'); line(); }
 });
-function renderKi(){ if (mode==='cmd' && secretQ && secretQ.yn) cv.textContent=' '+ki.value; else if (mode==='cmd' && secretQ) cv.textContent=' '+'*'.repeat(ki.value.length); else if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email'||mode==='nick' ? ki.value : '*'.repeat(ki.value.length); }
+function renderKi(){ if (mode==='cmd' && secretQ && secretQ.yn) cv.textContent=' '+ki.value; else if (mode==='cmd' && secretQ) cv.textContent=' '+'*'.repeat(ki.value.length); else if (mode==='cmd') cv.textContent=' '+ki.value.replace(/^(\s*(?:api)?key\s+sk-ant-)(.*)$/i,(x,a,b)=>a+'*'.repeat(b.length)); else pv.textContent = mode==='email'||mode==='nick'||pl.textContent===REC_Q ? ki.value : '*'.repeat(ki.value.length); }
 ki.addEventListener('input', ()=>{ /* Y/N on a phone keyboard, which names no key */
   if (mode==='cmd' && secretQ && secretQ.yn) { const c=ki.value.slice(-1).toLowerCase(); ki.value=''; if (c==='y'||c==='n') return secretDone(c==='y' ? 'y' : null); }
   renderKi();
@@ -4158,8 +4186,13 @@ boot.addEventListener('click', e=>{
   }
   const w=e.target.closest && e.target.closest('#hint [data-w],#boot .gbtn');
   if (w && mode==='email' && !busy) { ki.value=''; renderKi(); return submit(w.dataset.w); }
-  if (w && mode==='pw' && w.dataset.w==='GOOGLE' && !busy && sb && !localMode) { ki.value=''; renderKi(); line(); signup=false; return googleGo(); }
-  ki.focus();
+  if (w && !busy && sb && !localMode && /^(pw|gl|gpw|gnew1)$/.test(mode)) {
+    const d=w.dataset.w;
+    if (d==='GOOGLE') { ki.value=''; renderKi(); line(); signup=false; return googleGo(mode==='gpw' || mode==='gnew1'); }
+    if (d==='KEY') { ask('pw', (gget('key:'+email)||{}).nopw ? REC_Q : 'PASSWORD: '); pwHint(); }
+    if (d==='OTHER') { email=''; return toLanding(); }
+  }
+  if (mode!=='gl') ki.focus();
 });
 document.addEventListener('keydown', e => {
   if (e.target && e.target.closest && e.target.closest('#tour,#lguide,#bdo,#bpp,#brd,#srp,#tdp,#fld')) return; /* typing in a board window, a folder, the search or the to-do picker */
@@ -4169,6 +4202,7 @@ document.addEventListener('keydown', e => {
     if (e.target.closest('.gbtn')) { e.preventDefault(); e.target.click(); }
     return;
   }
+  if (mode==='gl') { if (e.key==='Enter' && !e.repeat && !e.target.closest?.('button')) { e.preventDefault(); const b=hint.querySelector('.gbtn'); if (b) b.click(); } return; }
   if (mode!=='edit' && mode!=='cfg' && mode!=='hist' && document.activeElement!==ki && !e.metaKey && !e.ctrlKey) ki.focus();
 }, true);
 
@@ -4286,12 +4320,14 @@ async function cloudStep(v){
   if (!v){ email=''; signup=false; return toLanding(); }
   if (waiting()) return;
   if (viaGoogle() && await googleUnlock(v)) return;
+  /* a recovery key is never sent anywhere, so it is not tried as the account's password */
+  if (viaGoogle() && ((gget('key:'+email)||{}).nopw || GKey.asCode(v))) { line('Continue with Google first; then it asks for this only if it is needed.'); line(); return pwHint(); }
   let r; try { r = await sb.auth.signInWithPassword({email, password:v}); } catch(e){ r={error:e}; }
   if (!r.error){ passed(); return loggedIn(r.data.user, v); }
   if (isNet(r.error)) {
     const o=gget('key:'+email);
     if (o) {
-      try { DEK = await unwrapDek(v, o.salt, o.wrapped, o.iter); }
+      try { DEK = (await fitKey(v, keptMd(o))).key; }
       catch(e){ line('Access denied.'); failed(); line(); return; }
       passed(); uid=o.uid; online=false; offPw=v; line('No connection. Writing offline; it syncs by itself once you are back online.'); return unlock();
     }
@@ -4299,25 +4335,30 @@ async function cloudStep(v){
   }
   const msg=String(r.error.message||'');
   if (/confirm/i.test(msg)) line('Confirm your email first (check your inbox), then log in.');
-  else if (/invalid login/i.test(msg) && viaGoogle()) { line('Your Google sign-in has ended. Type GOOGLE'); line('at the first screen (ENTER on an empty password).'); }
+  else if (/invalid login/i.test(msg) && viaGoogle()) line('Your Google sign-in has ended. Continue with Google instead.');
   else if (/invalid login/i.test(msg)) { line('Access denied: wrong password, or no account for '+email+' yet.'); line('To create one: press Enter on an empty password, then type NEW.'); failed(); }
   else line('Access denied: '+msg);
   line();
 }
 /* ---------- Google sign-in ----------
-   GOOGLE goes to Google (through Supabase) and comes back here signed in. Google
-   only says who you are: the journal key is still locked with a journal password
-   that never leaves this browser, asked once on each device (new accounts choose
-   one). An account made with email and password that signs in with Google (same
-   email) is the same account, and its journal password is the one it always had.
-   LOCK keeps the Google sign-in, so the journal password alone opens it again;
-   SIGNOUT ends it. */
-let gUser=null;
+   GOOGLE goes to Google (through Supabase) and comes back here signed in, and Google alone
+   opens the journal: what unlocks its key is kept in a hidden folder in the person's own Google
+   Drive, which only this browser reads (gkey.js). No password is made or asked for. A recovery
+   key (Settings > Account) opens the journal if that folder is ever emptied.
+   A journal from before this, or from an account made with email and password, asks for its
+   password one last time, to put the key there; the password keeps working as well. Without the
+   Drive permission it works as it did: a journal password, asked once on each device.
+   LOCK keeps the Google sign-in; SIGNOUT ends it. */
+let gUser=null, gDrive='', gWhy='', recAsk=false; /* gDrive: Google's pass for the hidden folder, from this sign-in; gWhy: why it could not be used */
 const viaGoogle = () => !!email && gget('google:'+email)===true;
-async function googleGo(){
+const gkeyOn = () => !localMode && viaGoogle() && gget('gkey:'+email)===true;
+async function googleGo(again){
+  if (navigator.onLine===false && !onLanding()) { line('No connection. Google needs one.'); line(); return; }
   if (!onLanding()) line('Going to Google...');
+  if (newName && gUser) keepCallMe(); /* not asked again on the way back */
   try { sessionStorage.setItem('fournal:google', '1'); } catch(e){}
-  let r; try { r=await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+'/'}}); } catch(e){ r={error:e}; }
+  const queryParams={...(viaGoogle() ? {login_hint:email} : {}), ...(again ? {prompt:'consent'} : {})};
+  let r; try { r=await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+'/', scopes:GKey.SCOPE, queryParams}}); } catch(e){ r={error:e}; }
   if (r && r.error) { try { sessionStorage.removeItem('fournal:google'); } catch(e){} going=false; toLanding('Could not reach Google: '+(r.error.message||'network error')); }
 }
 async function googleBack(c){
@@ -4329,39 +4370,86 @@ async function googleBack(c){
   let user=null;
   try { const {data,error}=await sb.auth.setSession({access_token:c.at, refresh_token:c.rt}); if (!error) user=data.user || (data.session && data.session.user); } catch(e){}
   if (!user) { return toLanding('Google sign-in did not work. Please try again.'); }
+  gDrive=c.pt||''; c.pt='';
   return googleIn(user);
 }
-function googleIn(user){
+const WHY={
+  refused:'Fournal has no permission to keep your key in your Google Drive (a hidden folder, only for Fournal). With that box ticked at Google, you need no password.',
+  gone:'Your key is no longer in your Google account: Fournal was removed there, or its hidden data deleted.',
+  net:'Could not reach your Google Drive just now.'};
+const googleAgain = () => { if (gWhy && gWhy!=='gone') { hint.innerHTML=gBtn('Try Google again'); hint.hidden=false; } };
+async function googleIn(user){
   gUser=user; email=String(user.email||'').toLowerCase(); gset('email', email); gset('google:'+email, true);
   line('Signed in with Google as '+email+'.');
-  const md=user.user_metadata||{};
-  if (md.fk_salt && md.fk_wrapped) { line('Type your journal password to open it.'); return ask('gpw','JOURNAL PASSWORD: '); }
-  line(); newName=''; return askCallMe();
+  const md=user.user_metadata||{}; gWhy='';
+  try { if (md.fk_g) DEK=await GKey.open(gDrive, user.id, md.fk_g); else await GKey.allowed(gDrive); } catch(e){ gWhy=e.why||'net'; }
+  if (md.fk_g && !gWhy) { gUser=null; gDrive=''; passed(); noteKey(user); return enterCloud(user); }
+  if (md.fk_wrapped) {
+    line();
+    if (gWhy) line(WHY[gWhy]); else line('Type your journal password one last time. After this, Google alone opens it, on every device.');
+    if (gWhy) line(md.fk_nopw ? 'Your recovery key opens it too.' : 'Your journal password opens it too.');
+    ask('gpw', md.fk_nopw ? REC_Q : 'JOURNAL PASSWORD: '); return googleAgain();
+  }
+  line();
+  if (typeof gget(callKey())==='string') return googleNamed(user);
+  newName=''; return askCallMe();
+}
+/* a new account, once it has a name */
+function googleNamed(user){
+  if (!gWhy) return googleNew(user);
+  line(WHY[gWhy]); line('Or choose a journal password, 8+ characters. There is no reset.');
+  ask('gnew1','JOURNAL PASSWORD: '); googleAgain();
+}
+/* a new journal that Google alone opens. The place of the password is taken by the recovery key,
+   so an older open copy of Fournal finds a key there and never makes a second one. */
+async function googleNew(user){
+  line('Making your journal...'); keepCallMe();
+  try {
+    const {data:now, error:e0}=await sb.auth.getUser(); if (e0 || !now || !now.user) throw new Error('no answer');
+    user=now.user; const m0=user.user_metadata||{}; if (m0.fk_wrapped || m0.fk_g) return googleIn(user);
+    const key=await crypto.subtle.generateKey({name:'AES-GCM', length:256}, true, ['encrypt','decrypt']);
+    const code=GKey.newCode(), salt=b64(rand(16)), wrapped=await wrapDek(code, salt, key), g=await GKey.save(gDrive, user.id, key);
+    DEK=await unwrapDek(code, salt, wrapped, ITER); /* the in-memory copy can never be exported */
+    const d={fk_salt:salt, fk_wrapped:wrapped, fk_iter:ITER, fk_v:1, fk_nopw:true, fk_g:g, fk_rec:{c:await enc(code)}};
+    const {error}=await sb.auth.updateUser({data:d}); if (error) throw error;
+    noteKey(user, d);
+  } catch(e){ DEK=null; gUser=user; gWhy=e.why||'net'; return googleNamed(user); }
+  gUser=null; gDrive=''; recAsk=true; return enterCloud(user);
+}
+/* puts the key of a journal just opened with typed text in the person's Drive. When that fails
+   nothing has changed, and the next Google sign-in tries again. */
+async function linkGoogle(typed){
+  const tok=gDrive; gDrive=''; if (!tok || gWhy==='refused') return false;
+  try {
+    const {data:now, error:e0}=await sb.auth.getUser(); if (e0 || !now || !now.user) return false;
+    const user=now.user, md=user.user_metadata||{}, {key}=await fitKey(typed, md, true), d={fk_g:await GKey.save(tok, user.id, key)};
+    if (!md.fk_rec) { const code=GKey.newCode(), s=b64(rand(16)); d.fk_rec={s, w:await wrapDek(code, s, key), i:ITER, c:await enc(code)}; }
+    const {error}=await sb.auth.updateUser({data:d}); if (error) return false;
+    noteKey(user, {...md, ...d}); return true;
+  } catch(e){ return false; }
 }
 async function googleStep(v){
   const user=gUser;
-  const back=()=>{ gUser=null; first=''; newName=''; return toLanding(); };
+  const back=()=>{ gUser=null; gDrive=''; first=''; newName=''; return toLanding(); };
   if (mode==='nick'){
     const r=gotCallMe(v); if (r===false) return; if (r===null) return back();
-    line('Choose a journal password, 8+ chars.');
-    line('Google never sees it. No reset.','dim');
-    return ask('gnew1','JOURNAL PASSWORD: ');
+    return googleNamed(user);
   }
   if (mode==='gnew1'){ if (!v) return back(); if (v.length<8){ line('Use at least 8 characters.'); return; } first=v; return ask('gnew2','CONFIRM PASSWORD: '); }
   if (mode==='gnew2'){
-    if (v!==first){ line('Passwords do not match.'); return ask('gnew1','JOURNAL PASSWORD: '); }
+    if (v!==first){ line('Passwords do not match.'); ask('gnew1','JOURNAL PASSWORD: '); return googleAgain(); }
     first=''; gUser=null; keepCallMe(); return loggedIn(user, v);
   }
   /* gpw: an existing journal */
   if (!v) return back();
   if (waiting()) return;
   const md=user.user_metadata||{};
-  try { await unwrapDek(v, md.fk_salt, md.fk_wrapped, md.fk_iter||310000); }
-  catch(e){ line('Access denied: wrong journal password.'); failed(); line(); return; }
+  try { await fitKey(v, md); }
+  catch(e){ line(md.fk_nopw ? 'That is not the recovery key of this journal.' : 'Access denied: wrong journal password.'); failed(); line(); return; }
   passed(); gUser=null; return loggedIn(user, v);
 }
 /* the PASSWORD screen of a Google account (after LOCK, or on the next visit):
-   the Google sign-in is still there, so only the journal password is needed.
+   the Google sign-in is still there, so only the journal password (or the recovery key) is needed.
    Returns false when it is not, and the normal password login is tried. */
 async function googleUnlock(v){
   let user=null, net=false;
@@ -4374,14 +4462,14 @@ async function googleUnlock(v){
   } catch(e){ net=true; }
   if (net) {
     const o=gget('key:'+email); if (!o) return false;
-    try { DEK=await unwrapDek(v, o.salt, o.wrapped, o.iter); }
+    try { DEK=(await fitKey(v, keptMd(o))).key; }
     catch(e){ line('Access denied.'); failed(); line(); return true; }
     passed(); uid=o.uid; online=false; line('No connection. Writing offline; it syncs by itself once you are back online.'); await unlock(); return true;
   }
   if (!user) return false;
   const md=user.user_metadata||{};
-  if (!md.fk_wrapped) { gUser=user; line(); return googleIn(user); }
-  try { await unwrapDek(v, md.fk_salt, md.fk_wrapped, md.fk_iter||310000); }
+  if (!md.fk_wrapped) { await googleGo(); return true; }
+  try { await fitKey(v, md); }
   catch(e){ line('Access denied.'); failed(); line(); return true; }
   passed(); await loggedIn(user, v); return true;
 }
@@ -4389,6 +4477,11 @@ async function loggedIn(user, pw){
   line('Unlocking...');
   try { await openKey(user, pw); }
   catch(e){ line(e.message); line(); try { await sb.auth.signOut({scope:'local'}); } catch(_){} return; }
+  const linked=await linkGoogle(pw);
+  await enterCloud(user);
+  if (linked) toast('Done. From now on Google alone opens your journal, on every device. '+((user.user_metadata||{}).fk_nopw ? '' : 'Your journal password still works too.'), 9);
+}
+async function enterCloud(user){
   uid=user.id; online=true; gset('email', email);
   /* the signup name rides along in the account only until the first login (the
      confirmation link may be opened on another device); then it is sealed in
@@ -4399,6 +4492,7 @@ async function loggedIn(user, pw){
   await unlock();
   secureExisting().catch(()=>{});
   syncPending().catch(()=>{});
+  if (recAsk) { recAsk=false; recPop(true); }
 }
 
 /* ---------- editor ---------- */
@@ -4590,6 +4684,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [98,'Google alone opens your journal', ['Signed in with Google? No journal password any more, on any device. The key is kept in a hidden','folder in your own Google Drive, so nobody else can read what you write, Fournal included. A','journal that has a password asks for it one last time: Settings > Account > Turn on, or when','you next sign in. Settings > Account also has a recovery key, in case Google ever cannot.'], '2026-12-26'],
  [97,'your text size stays put', ['Changing one setting on a computer or phone could put back older ones from it, such as the text','size, on all your devices. Now only the setting you changed goes to the others. The text size','still follows you: change it on one device and the rest have it the next time they open.'], '2026-12-26'],
  [96,'Stats, redrawn', ['Tools > Stats has proper charts now: your last 30 days, the days or words of each month, a tile','for every day of the year (the arrows turn to other years, a click opens the day), your days of','the week, top tags and moods. Point at anything for its number.'], '2026-12-26'],
  [95,'right-click the empty space beside a scratch page', ['In the Scratch list on the left of a scratch page, right-click anywhere in the empty space (hold','it on a phone) for New scratch page or New folder, and type the name right there. In the empty','space of a folder you get that folder\'s menu. The browser\'s own menu no longer opens on','Fournal\'s bars, lists and empty space.'], '2026-12-26'],
@@ -9196,7 +9291,7 @@ function slashHint(){
 }
 /* ---------- MCP: connect an AI app ----------
    Any AI app that takes MCP servers (Claude, ChatGPT, Gemini, Cursor, VS Code...) can add
-   <this site>/mcp. It sends you to /connect, where your password unlocks your journal key
+   <this site>/mcp. It sends you to /connect, where Google or your password unlocks your journal key
    for that app only (supabase/mcp.sql, api/mcp.js). Here: the address, the connected apps,
    MCP REMOVE n to take one away, MCP TOKEN for apps that want a pasted token. */
 let mcpList=[];
@@ -9205,7 +9300,7 @@ async function mcpCmd(a){
   const W=screenCols()-1;
   if (!a && document.documentElement.classList.contains('modern')) { if (mode==='cmd') closeCmd(); return mcpPop(); }
   if (localMode || !sb) return show(reflow([' CONNECT AN AI APP (MCP)','',' This journal is OFFLINE: it lives only on this device, so an AI app cannot reach it.',' Sign in with an online account to connect one.'], W));
-  if (/^token$/i.test(a)) { window.open('/connect/?token', '_blank', 'noopener'); return show(reflow([' A new tab makes a token for apps that only take a pasted token.',' Type your password there; the token shows once.'], W)); }
+  if (/^token$/i.test(a)) { window.open('/connect/?token', '_blank', 'noopener'); return show(reflow([' A new tab makes a token for apps that only take a pasted token.',' Continue with Google or type your password there; the token shows once.'], W)); }
   const rm=/^(?:remove|del|delete|off)\s+(\d+|all)$/i.exec(a);
   if (rm) {
     if (!mcpList.length) return show([' Type MCP first to see the list.']);
@@ -9220,7 +9315,7 @@ async function mcpCmd(a){
     ' Claude, ChatGPT, Gemini, Cursor and other AI apps can search and read your journal,',
     ' scratch pages and to-dos, and add to-dos and scratch pages. In the app, add a custom',
     ' connector (MCP server) with this address:','', '   '+url,'',
-    ' It sends you to a Fournal page: type your password there to unlock your journal',
+    ' It sends you to a Fournal page: continue with Google or type your password there',
     ' for that app. While it is connected, Fournal\'s server opens your pages in memory to',
     ' answer it, and the app\'s company sees what it reads.',''];
   let rows=[], err='';
@@ -9242,6 +9337,27 @@ async function mcpCmd(a){
 /* the Fournal MCP window (MODERN; Tools > Fournal MCP, or MCP): the address to add in an AI
    app with a Copy button, the apps connected now (Disconnect asks once, on the button itself),
    and a token for apps that only take a pasted one */
+/* Settings > Account > Recovery key, and once by itself for a new journal opened by Google */
+async function recPop(isNew){
+  let o=gget('key:'+email)||{}, code='', pw=!o.nopw;
+  try {
+    if (!(o.rec && o.rec.c)) { const {data}=await sb.auth.getUser(); if (data && data.user) { noteKey(data.user); o=gget('key:'+email)||{}; pw=!o.nopw; } }
+    if (o.rec && o.rec.c) code=await dec(o.rec.c);
+  } catch(e){}
+  if (!code) return toast('The recovery key could not be read just now. Try again with a connection.', 6);
+  const b=hEl('div'), k=hEl('div','reck',code), row=hEl('div','recb'), but=(t,f)=>{ const x=hEl('button','sbt',t); x.type='button'; x.onclick=()=>f(x); row.append(x); };
+  b.append(hEl('div',null,(isNew ? 'Google opens your journal from now on, with no password. ' : '')+'If you ever remove Fournal from your Google account, '+(pw ? 'only your journal password or this key opens your journal again.' : 'only this key opens your journal again. Nobody else has it, so keep a copy outside Fournal.')), k, row,
+    hEl('div','dim',isNew ? 'You can see it again in Settings > Account.' : 'Anyone with this key and your Google account can read your journal.'));
+  but('Copy', async x=>{ try { await navigator.clipboard.writeText(code); x.textContent='Copied'; } catch(e){ getSelection().selectAllChildren(k); } });
+  but('Save as a file', x=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['Fournal recovery key for '+email+'\r\n\r\n'+code+'\r\n\r\nIf Google no longer opens your journal: continue with Google at '+location.origin+' and type this key when it asks.\r\n'],{type:'text/plain'})); a.download='fournal-recovery-key.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); x.textContent='Saved'; });
+  Pop.open(isNew ? 'Keep your recovery key' : 'Recovery key', b, [{t:'Done', def:true}]);
+}
+/* Settings > Account > Open with Google alone: the opened key here cannot be copied out, so this
+   goes the way of a fresh sign-in, which asks for the password once and puts the key in Drive */
+async function googleAlone(){
+  if (navigator.onLine===false || !online) return toast('This needs a connection.', 5);
+  Settings.close(true); await flush(); await forget(); googleGo();
+}
 async function mcpPop(){
   if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
   Pop.open('Fournal MCP', mcpBody(), localMode || !sb ? [{t:'Close', def:true}] : [{t:'Help page', act:()=>window.open('/connect/','_blank','noopener')}, {t:'Close', def:true}]);
@@ -9260,7 +9376,7 @@ function mcpBody(){
   cp.onclick=async()=>{ try { await navigator.clipboard.writeText(url); cp.textContent='Copied'; } catch(e){ getSelection().selectAllChildren(code); cp.textContent='Selected'; } setTimeout(()=>{ cp.textContent='Copy'; }, 1600); };
   u.append(code, cp); b.append(u);
   b.append(hEl('div','mcp-ml','How to connect'));
-  const ol=hEl('ol'); ['In your AI app, add a custom connector (MCP server) with this address.','It opens a Fournal page: type your Fournal password there.','Ask the app about your journal.'].forEach(t=>ol.append(hEl('li',null,t))); b.append(ol);
+  const ol=hEl('ol'); ['In your AI app, add a custom connector (MCP server) with this address.','It opens a Fournal page: continue with Google or type your Fournal password there.','Ask the app about your journal.'].forEach(t=>ol.append(hEl('li',null,t))); b.append(ol);
   b.append(hEl('div','mcp-ml','Connected apps'));
   const list=hEl('div',null,'Loading…'); list.className='dim'; b.append(list);
   const more=hEl('p'); more.style.marginTop='1.1em';
@@ -10662,7 +10778,8 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "Can the person who runs Fournal read my journal?",
  "  No. Every entry is encrypted in your browser before it is saved or",
  "  sent anywhere. The server only ever stores scrambled text, and the key",
- "  to read it is locked with your password, which only you know.",
+ "  to read it is locked with your password, which only you know, or by",
+ "  your own Google account (see below).",
  "",
  "How does the encryption work, step by step?",
  "  1. When you make an account, your browser makes a random 256-bit key.",
@@ -10691,13 +10808,30 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  and when it last changed, never its words.",
  "",
  "Can I sign in with Google?",
- "  Yes: type GOOGLE at the first screen. Google only tells Fournal who",
- "  you are. Your key is still locked with a journal password that you",
- "  choose, which Google never sees, asked once on each device.",
+ "  Yes, with Continue with Google at the first screen. Google alone then",
+ "  opens your journal, on any device, with no journal password.",
+ "",
+ "If there is no password, who can open my journal with Google?",
+ "  Only you. Your key is locked with a random secret, and that secret is",
+ "  kept in a hidden folder in your own Google Drive that only Fournal in",
+ "  your browser reads. Fournal's database has the locked key but not the",
+ "  secret; Google has the secret but not your entries. The person who",
+ "  runs Fournal can only reach the locked key. Our login service (Supabase) hands",
+ "  your browser Google's pass for that folder when you sign in. The pass",
+ "  lasts about an hour and Fournal does not keep it. Whoever can get into",
+ "  your Google account can open your journal, so look after that one.",
+ "",
+ "What if I remove Fournal from my Google account?",
+ "  Then Google deletes that hidden folder, and the secret with it. Your",
+ "  recovery key (Settings > Account) opens the journal and puts a new",
+ "  secret there. So does your journal password, if it ever had one. Keep a",
+ "  copy of the recovery key outside Fournal: without any of these, nobody",
+ "  can open the journal.",
  "",
  "What if I forget my password?",
- "  Your entries cannot be recovered. Nobody has a spare key, and there is",
- "  no reset. That is the price of nobody else being able to read them.",
+ "  If Google opens your journal, you do not need it. Otherwise your",
+ "  entries cannot be recovered. Nobody has a spare key, and there is no",
+ "  reset. That is the price of nobody else being able to read them.",
  "",
  "What about pictures?",
  "  Each one is shrunk to 320x200 and 4 KB at most, then encrypted with",
@@ -10788,7 +10922,7 @@ const FAQ=["PRIVACY FAQ: HOW FOURNAL WORKS",
  "  your words. OFFLINE users are not counted at all.",
  "",
  "If I connect an AI app (MCP), what can it see?",
-  "  Only what you allow, and only once you type your password on the",
+  "  Only what you allow, and only once you open your journal for it on the",
   "  connect page: it can search and read your journal, scratch pages and",
   "  to-dos, and, if you tick the box, add to-dos and new scratch pages. It",
   "  never changes or deletes what you wrote. While it is connected,",
@@ -10957,9 +11091,9 @@ const HELP=['FOURNAL HELP','',
  '  COLOR GREEN      Screen colour: GREEN, AMBER, GREY or WHITE',
  '                   (BRIGHTGREEN for the loud one, CRT for an old glowing monitor)',
  '                   (DOS codes work too: COLOR 02, 0A, 0E, 07, 0F)',
- '  LOCK             Lock the journal; the password is needed again',
- '  SIGNOUT          Sign out: this device asks for email and password again',
- '  REMEMBER OFF     Ask for the password every time (for shared computers)',
+ '  LOCK             Lock the journal; Google or the password opens it',
+ '  SIGNOUT          Sign out: this device asks you to sign in again',
+ '  REMEMBER OFF     Ask every time Fournal opens (for shared computers)',
  '  AUTOLOCK 15      Lock after 15 quiet minutes (it never does until you pick a time)',
  '  SAVER BIRDS      Lock screen saver: BIRDS, STARS, LOGO or OFF',
  '  CAL              Month calendar of the days you wrote (CAL 11, CAL PREV)',
@@ -11084,9 +11218,9 @@ async function lock(msg){
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
   clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
-  cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; ask('pw','PASSWORD: ');
+  cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; askOpen();
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
-  uid=null; online=false; DEK=null; offPw=null; line(msg); line(); ki.focus();
+  uid=null; online=false; DEK=null; offPw=null; line(msg); line(); focusAsk();
   wasLocked=true;
   if (updateReady) { try { sessionStorage.setItem('fournal:relock', msg); } catch(e){} return location.reload(); }
   saverOn(); saverArm();
@@ -11096,7 +11230,7 @@ async function lock(msg){
 async function signOut(){
   if (localMode) gset('offemail', null);
   else {
-    try { localStorage.removeItem('fournal:key:'+email); localStorage.removeItem('fournal:google:'+email); } catch(e){}
+    try { localStorage.removeItem('fournal:key:'+email); localStorage.removeItem('fournal:google:'+email); localStorage.removeItem('fournal:gkey:'+email); } catch(e){}
     gset('email', null);
     if (sb) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   }
@@ -11158,12 +11292,12 @@ function saverOn(look){
   sv={c, raf:requestAnimationFrame(frame), size, look}; addEventListener('resize', size);
 }
 function saverOff(){ if (!sv) return; cancelAnimationFrame(sv.raf); removeEventListener('resize', sv.size); sv.c.remove(); sv=null; }
-function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && mode==='pw') svIdle=setTimeout(()=>{ if (wasLocked && !boot.hidden && mode==='pw') saverOn(); }, 60000); }
+function saverArm(){ clearTimeout(svIdle); if (wasLocked && !boot.hidden && atPw()) svIdle=setTimeout(()=>{ if (wasLocked && !boot.hidden && atPw()) saverOn(); }, 60000); }
 function saverEnd(e){
   const look=sv.look; saverOff(); e.preventDefault(); e.stopImmediatePropagation();
   /* the tap that ends it must not also press what is underneath */
   if (e.type!=='keydown') { const eat=c=>{ c.preventDefault(); c.stopImmediatePropagation(); }; addEventListener('click', eat, {capture:true, once:true}); setTimeout(()=>removeEventListener('click', eat, true), 500); }
-  if (!look) (mode==='edit' ? ta : mode==='cfg' ? cta : mode==='hist' ? hbox : ki).focus();
+  if (!look) (mode==='edit' ? ta : mode==='cfg' ? cta : mode==='hist' ? hbox : mode==='gl' ? hint.querySelector('.gbtn')||ki : ki).focus();
   saverArm();
 }
 ['keydown','pointerdown','touchstart'].forEach(ev=>document.addEventListener(ev, saverArm, true));
@@ -11178,6 +11312,7 @@ const lockMins = () => { const v=gget('autolock'); return typeof v==='number' ? 
 const lockSpan = m => m%60 ? m+' quiet minute'+(m===1?'':'s') : m/60+' quiet hour'+(m===60?'':'s');
 const lastUse = () => Math.max(usedAt, gget('used')||0);
 const quietTooLong = () => { const m=lockMins(), t=lastUse(); return !!m && !!t && Date.now()-t>=m*60000; };
+const opener = () => gkeyOn() ? 'Google' : 'your password'; /* what a lock asks for */
 const lockQuiet = () => lock('Locked after '+lockSpan(lockMins())+'.');
 function armLock(){
   clearTimeout(lockT); if (!DEK || !unlockedNow()) return;
@@ -11189,7 +11324,7 @@ function armLock(){
    still wanted, rather than dropping a lock someone may rely on */
 function askOldLock(){
   const m=gget('autolock'); if (!(m>0) || gget('lockasked') || !unlockedNow()) return false;
-  const b=document.createElement('div'); b.textContent='A lock time is saved in your settings: Fournal locks after '+lockSpan(m)+', also while it is closed, and then asks for your password. Do you still want that?';
+  const b=document.createElement('div'); b.textContent='A lock time is saved in your settings: Fournal locks after '+lockSpan(m)+', also while it is closed, and then asks for '+opener()+'. Do you still want that?';
   Pop.open('Auto-lock is on', b, [{t:'Keep it', act:()=>gset('lockasked', true)}, {t:'Never lock', def:true, act:()=>{ gset('lockasked', true); gset('autolock', 0); armLock(); prefStore().catch(()=>{}); toast('Fournal stays unlocked on this device now. Settings > Auto-lock changes it.', 6); }}]);
   return true;
 }
@@ -11667,7 +11802,7 @@ function prefSync(take){ return prefQ=prefQ.catch(()=>{}).then(()=>prefSyncNow(t
 async function prefSyncNow(take){
   if (localMode || !sb || !online) return;
   const who=uid; let there=null;
-  try { const {data, error}=await sb.auth.getUser(); if (error || !data || !data.user || data.user.id!==who) return; there=(data.user.user_metadata||{}).fk_prefs||null; } catch(e){ return; }
+  try { const {data, error}=await sb.auth.getUser(); if (error || !data || !data.user || data.user.id!==who) return; there=(data.user.user_metadata||{}).fk_prefs||null; if (viaGoogle()) noteKey(data.user); } catch(e){ return; }
   const plain = !!(there && there.NAME && !/^enc1:/.test(String(there.NAME))); /* an older plain name gets sealed */
   if (there && !plain && there.NAME) { there={...there}; try { there.NAME=await dec(there.NAME); } catch(e){ delete there.NAME; } }
   if (uid!==who) return;
@@ -11902,14 +12037,16 @@ const Settings=(()=>{
     ['Auto-lock', ()=>{
       const sav=pick('Screensaver','Covers the screen when Fournal locks. It never shows your writing.','SAVER',SAVERS.map(s=>[s, s[0]+s.slice(1).toLowerCase()]));
       if (saverKind()!=='OFF') sav.querySelector('.sct').append(btn('sbt','Preview',()=>saverOn(true)));
-      return [pick('Auto-lock','After this long without a key, click or scroll. Opening it again takes your password.','AUTOLOCK',[['OFF','Never'],['5','5 min'],['15','15 min'],['30','30 min'],['60','1 hour'],['240','4 hours']], v=>v+' min'),
+      return [pick('Auto-lock','After this long without a key, click or scroll. Opening it again takes '+opener()+'.','AUTOLOCK',[['OFF','Never'],['5','5 min'],['15','15 min'],['30','30 min'],['60','1 hour'],['240','4 hours']], v=>v+' min'),
         sav,
-        sw('Stay logged in on this device','Off, for a shared computer: asks for your password each time, and auto-lock starts at 10 minutes.','REMEMBER'),
+        sw('Stay logged in on this device','Off, for a shared computer: asks for '+opener()+' each time, and auto-lock starts at 10 minutes.','REMEMBER'),
         acts('Lock now','',[['Lock',()=>{ close(true); lock('Journal locked.'); }]])]; }],
     ['Your data', ()=>[acts('Journal file','Everything in one file, sealed with a password you choose.',[['Save',cmd('FOURNAL_OUT')],['Load',cmd('FOURNAL_IN')]]),
       acts('Plain text','Every page as text anyone can read.',[['Export',cmd('EXPORT')]]),
       acts('Deleted pages','Kept for '+TRASH_DAYS+' days.',[['Show them',cmd('UNDELETE')]])]],
-    ['Account', ()=>[acts(localMode ? 'Offline journal' : 'Signed in', (localMode ? (offEmail ? offEmail+'. ' : '')+'It lives only on this device.' : email||''),[['Sign out',()=>{ close(true); signOut(); }]])]],
+    ['Account', ()=>[acts(localMode ? 'Offline journal' : 'Signed in', (localMode ? (offEmail ? offEmail+'. ' : '')+'It lives only on this device.' : email||''),[['Sign out',()=>{ close(true); signOut(); }]]),
+      ...(!localMode && viaGoogle() ? [gkeyOn() ? acts('Recovery key','Google opens your journal. This key opens it if Google ever cannot.',[['Show it',()=>{ close(true); recPop(); }]])
+        : acts('Open with Google alone','No journal password on any device. It goes to Google and asks for your password one last time.',[['Turn on',googleAlone]])] : [])]],
   ];
   function draw(){
     const f=W.contains(document.activeElement) && document.activeElement.dataset.id, top=pane ? pane.scrollTop : 0;
@@ -12392,7 +12529,7 @@ async function runCmd(v){
       if (v==='ON' || st.auto===undefined) gset(dKey(), {...(gget(dKey())||{}), auto:true});
       const on=(gget(dKey())||{}).auto;
       return show(['Backed up '+n+' day'+(n===1?'':'s')+' to Google Drive as '+DFILE+'.','',
-        'The file is encrypted: it can only be read with your journal password.',
+        'The file is encrypted: it can only be read with your journal key.',
         on ? 'Daily backup is on: Fournal updates it when you log in (at most once a day). BACKUP OFF stops it.' : 'BACKUP ON backs up automatically once a day.',
         'RESTORE brings entries back from it.']);
     } catch(e){ return show(['Backup failed: '+e.message]); }
@@ -12481,11 +12618,11 @@ async function runCmd(v){
   if (c==='SIGNOUT'||c==='LOGOUT'||c==='LOGOFF'||c==='SIGNOFF') return signOut();
   if (c==='REMEMBER'){
     const w=(a||'').toUpperCase();
-    if (w==='OFF') { gset('remember', false); await forget(); armLock(); return show(['This device will ask for the password every time Fournal opens,',lockMins() ? 'and the journal locks itself after '+lockSpan(lockMins())+' (AUTOLOCK).' : 'but the journal does not lock by itself (AUTOLOCK is off).','REMEMBER ON turns it back.']); }
+    if (w==='OFF') { gset('remember', false); await forget(); armLock(); return show(['This device will ask for '+opener()+' every time Fournal opens,',lockMins() ? 'and the journal locks itself after '+lockSpan(lockMins())+' (AUTOLOCK).' : 'but the journal does not lock by itself (AUTOLOCK is off).','REMEMBER ON turns it back.']); }
     if (w==='ON') { gset('remember', true); await rememberNow(); }
     return show(rememberOn()
-      ? ['This device stays unlocked: Fournal opens straight onto today.','LOCK locks it and forgets, until the password is typed again.','On a shared computer, type REMEMBER OFF.']
-      : ['This device asks for the password every time. REMEMBER ON to stay unlocked.']);
+      ? ['This device stays unlocked: Fournal opens straight onto today.','LOCK locks it and forgets, until you open it with '+opener()+' again.','On a shared computer, type REMEMBER OFF.']
+      : ['This device asks for '+opener()+' every time. REMEMBER ON to stay unlocked.']);
   }
   if (c==='SAVER'||c==='SCREENSAVER'){
     const k=a.toUpperCase();
@@ -12494,9 +12631,9 @@ async function runCmd(v){
   }
   if (c==='AUTOLOCK'){
     const w=(a||'').toUpperCase(), n = w==='OFF' ? 0 : /^\d{1,3}$/.test(w) ? +w : null;
-    if (n===null) return show([(lockMins() ? 'Auto-lock is on: Fournal locks after '+lockSpan(lockMins())+',' : 'Auto-lock is off.'), ...(lockMins() ? ['with the screen saver, and the password is needed again.'] : ['Fournal only locks when you type LOCK.']),'','AUTOLOCK 15    lock after 15 quiet minutes','AUTOLOCK OFF   never lock by itself']);
+    if (n===null) return show([(lockMins() ? 'Auto-lock is on: Fournal locks after '+lockSpan(lockMins())+',' : 'Auto-lock is off.'), ...(lockMins() ? ['with the screen saver, and '+opener()+' is needed again.'] : ['Fournal only locks when you type LOCK.']),'','AUTOLOCK 15    lock after 15 quiet minutes','AUTOLOCK OFF   never lock by itself']);
     gset('autolock', n); gset('lockasked', true); armLock();
-    return show([n ? 'Fournal will lock after '+lockSpan(n)+', with the screen saver. The password is then needed again.' : 'Auto-lock is off. Fournal only locks when you type LOCK.']);
+    return show([n ? 'Fournal will lock after '+lockSpan(n)+', with the screen saver. It then takes '+opener()+' to open it.' : 'Auto-lock is off. Fournal only locks when you type LOCK.']);
   }
   show(['Bad command or file name','','Type HELP for the list of commands.']);
 }
@@ -12774,7 +12911,7 @@ const Pop=(()=>{
   function close(){ if (!box.classList.contains('on')) return; box.classList.remove('on'); box.setAttribute('aria-hidden','true'); (back && document.contains(back) ? back : ta).focus(); }
   box.addEventListener('pointerdown', e=>{ if (e.target===box) { e.preventDefault(); close(); } });
   $('popx').addEventListener('click', close);
-  addEventListener('keydown', e=>{ if (!box.classList.contains('on')) return; if (e.key==='Escape'||e.key==='Enter') { e.preventDefault(); e.stopImmediatePropagation(); close(); } else if (!e.ctrlKey && !e.metaKey && e.key!=='Tab') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  addEventListener('keydown', e=>{ if (!box.classList.contains('on')) return; if ((e.key==='Enter'||e.key===' ') && e.target.closest?.('#popb button')) { e.stopImmediatePropagation(); return; } if (e.key==='Escape'||e.key==='Enter') { e.preventDefault(); e.stopImmediatePropagation(); close(); } else if (!e.ctrlKey && !e.metaKey && e.key!=='Tab') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   return {open, close, on:()=>box.classList.contains('on')};
 })();
 /* Find and replace (Edit > Find, Ctrl+F; Edit > Replace, Ctrl+H): a small box at the
@@ -12958,7 +13095,7 @@ const fVersion=()=>'1.'+NEWS_V;
 function about(){
   const b=hEl('div'), lg=hEl('div','pl'); lg.innerHTML=$('logo').innerHTML; b.append(lg);
   b.append(hEl('div',null,'Version '+fVersion()), hEl('div','dim','A journal, nothing else.'), hEl('div','gap'),
-    hEl('div',null,'Free and encrypted: your words are locked with your password before they leave this device.'), hEl('div','gap'),
+    hEl('div',null,'Free and encrypted: your words are locked before they leave this device, and only you can open them.'), hEl('div','gap'),
     hEl('div','dim','Questions, ideas or bugs: hello@fournal.net'), hEl('div','dim','(C) 2026 Fournal'));
   Pop.open('About Fournal', b, [{t:"What's new", act:()=>{ openCmd(); run('NEWS'); }}, {t:'OK', def:true}]);
 }
@@ -18675,7 +18812,7 @@ const Landing=(()=>{
     return [el('h2','Getting started'), ...[
       ['Sign in','Continue with Google, or type your email and press Enter for your password. New here? Choose Create account.'],
       ['No account','Use offline keeps a journal on this device only. The email you type is just its name, and nothing is sent.'],
-      ['Your password','It unlocks your writing and cannot be reset, so keep it somewhere safe.'],
+      ['Your password','With an email account it unlocks your writing and cannot be reset, so keep it somewhere safe. With Google there is none: keep the recovery key instead (Settings > Account).'],
       ['Write','Daily opens today\'s page. New Scratch is a blank page with no date, for notes, lists and code. Both save by themselves.'],
       ['Plan','T0D0 holds your to-dos, Boards your projects, and Time capsule sends a letter to future you.'],
       ['Write together','Collaborate makes a page with a link. People who open it and log in can write in it with you.'],
@@ -18703,7 +18840,7 @@ const Landing=(()=>{
   }
   function about(){
     const m=el('div',null,'lmark'), a=(t,h)=>{ const x=el('a',t); x.href=h; return x; }; m.setAttribute('aria-hidden','true'); m.innerHTML=$('logo').innerHTML;
-    return [m, el('h2','About Fournal'), el('p',ABOUT[2]), el('p','It is free. Your words are locked with your password before they leave your device.'),
+    return [m, el('h2','About Fournal'), el('p',ABOUT[2]), el('p','It is free. Your words are locked before they leave your device, and only you can open them.'),
       para('Questions, ideas or bugs: ', mail()), para(a('Privacy policy','/privacy'), ' · ', a('Terms','/terms')), para('Version '+fVersion()+' · (C) 2026 Fournal')];
   }
   return {open};

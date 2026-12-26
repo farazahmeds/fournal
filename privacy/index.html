@@ -15,7 +15,7 @@ a{color:#fff} p,li{margin:.4em 0} ul{padding-left:2ch}
 <h1>FOURNAL PRIVACY POLICY</h1>
 <p>Fournal is a small hobby journal. The short version: what you write is encrypted in your own browser before it goes anywhere, and nobody else, including the person who runs Fournal, can read it.</p>
 <h2>What you write</h2>
-<p>Every entry is encrypted on your device with AES-256-GCM, using a key that only your password can unlock. Fournal's servers only ever receive scrambled text. We cannot read, search or recover your entries, and there is no password reset.</p>
+<p>Every entry is encrypted on your device with AES-256-GCM, using a key that only your password, or your own Google account if you sign in with Google, can unlock. Fournal's servers only ever receive scrambled text. We cannot read, search or recover your entries, and there is no password reset.</p>
 <h2>What we do store</h2>
 <ul>
 <li>With an account: your email address, a hash of your password (kept by our login provider, Supabase), the dates you wrote on and when you last saved them, the word count of each day, your colour setting, and your encrypted entries.</li>
@@ -24,11 +24,15 @@ a{color:#fff} p,li{margin:.4em 0} ul{padding-left:2ch}
 </ul>
 <h2>What the site owner sees</h2>
 <p>The owner can see a count of accounts, sign-ups and recent logins and writing (for example "14 people wrote this week"). Like any site with logins, the owner can also see the email addresses of accounts in the login service. Nobody can see your writing.</p>
+<h2>Signing in with Google (optional)</h2>
+<p>If you sign in with Google, Google tells us your name, email address and profile picture, and your journal needs no password. Your journal key is then locked with a random secret that your browser keeps in a hidden folder in your own Google Drive. For that, Fournal asks for the <b>drive.appdata</b> permission, which reaches that hidden folder only and none of your files. Google holds the secret and we hold the locked key, so neither can open your journal alone, and the person who runs Fournal never has the secret.</p>
+<p>When you sign in, our login provider (Supabase) receives a pass from Google that lasts about an hour and hands it to your browser, which uses it to read the secret from Google directly. We do not store that pass or the secret. Anyone who can get into your Google account can open your journal.</p>
+<p>If you remove Fournal from your Google account or delete its hidden data, Google deletes the secret. Your recovery key (Settings > Account), or your journal password if you have one, then opens your journal. Without either, nobody can. You can also say no to the permission and use a journal password instead.</p>
 <h2>Google Drive backup (optional)</h2>
 <p>If you turn on Drive backup, Fournal asks Google for the <b>drive.file</b> permission only. That lets Fournal create and update its own backup file in your Drive. It cannot see, open or change any other file. The backup file contains your entries still encrypted. We never receive your Drive data on our servers: your browser talks to Google directly. You can remove access at any time at myaccount.google.com/permissions.</p>
 <p>Fournal's use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.</p>
 <h2>Connecting an AI app (MCP, optional)</h2>
-<p>You can connect an AI app such as Claude, ChatGPT, Gemini or Cursor to your journal (the MCP command). This is the one place where your text is unlocked outside your own browser, and only if you choose it. When you connect an app you type your password on Fournal's connect page; your browser then gives that app a key of its own. While the app is connected, each time it asks, Fournal's server (hosted by Vercel) unlocks the pages it needs in memory, answers, and forgets them: nothing unlocked is stored or logged. The app can search and read your journal, scratch pages and to-dos, and, if you allow it, add to-dos and new scratch pages; it never changes or deletes what you wrote. What the app reads is sent to the company behind it, under their terms and privacy policy. Type MCP to see your connected apps; removing one cuts it off at once.</p>
+<p>You can connect an AI app such as Claude, ChatGPT, Gemini or Cursor to your journal (the MCP command). This is the one place where your text is unlocked outside your own browser, and only if you choose it. When you connect an app you open your journal with Google or your password on Fournal's connect page; your browser then gives that app a key of its own. While the app is connected, each time it asks, Fournal's server (hosted by Vercel) unlocks the pages it needs in memory, answers, and forgets them: nothing unlocked is stored or logged. The app can search and read your journal, scratch pages and to-dos, and, if you allow it, add to-dos and new scratch pages; it never changes or deletes what you wrote. What the app reads is sent to the company behind it, under their terms and privacy policy. Type MCP to see your connected apps; removing one cuts it off at once.</p>
 <h2>What we don't do</h2>
 <ul>
 <li>No ads, no tracking cookies, no analytics that follow you around.</li>
@@ -41,6 +45,6 @@ a{color:#fff} p,li{margin:.4em 0} ul{padding-left:2ch}
 <p>Email us from the address on your account and we will delete the account and everything stored with it. A LOCAL journal is deleted by clearing this site's data in your browser.</p>
 <h2>Contact</h2>
 <p><a href="mailto:hello@fournal.net">hello@fournal.net</a></p>
-<p class="dim">Last updated 4 December 2026.</p>
+<p class="dim">Last updated 26 December 2026.</p>
 <p><a href="/">&lt; Back to Fournal</a></p>
 </body></html>
