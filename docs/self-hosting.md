@@ -1,0 +1,48 @@
+# Running your own Fournal
+
+[Back to the README](../README.md)
+
+## Run locally
+
+It is a single static file. Open `index.html` in a browser, or serve the folder:
+
+```sh
+npx serve .
+```
+
+## Logins and storage
+
+Fournal runs in one of two modes, chosen by `config.js`:
+
+- **Cloud mode** (Supabase keys filled in): log in with email and password. Entries live in Supabase Postgres, and row-level security means each account can only read its own rows. The password is checked by Supabase's server. Your email is remembered, so after the first time you only type the password. Press Enter on an empty password to switch user, and type `NEW` at the email prompt to create an account.
+- **Offline mode** (type `OFFLINE` at the first screen, `LOCAL` also works, or automatically when the keys are empty): an email and password that exist only in this browser, no server. A journal made before offline emails opens the first time you type an email and its old password. Entries are encrypted with the same AES-256-GCM scheme, and the wrapped key is kept in the browser. Nothing leaves the device, nothing syncs, and there is no password reset. Back up with `EXPORT`.
+
+### Encryption (cloud mode)
+
+Entries are encrypted in the browser with AES-256-GCM before they are saved anywhere, both in Supabase and in the browser's own copy. Each account has a random key, stored only in encrypted form (wrapped with a PBKDF2 key from the person's password, 310k iterations) in their login's metadata. The database owner sees only ciphertext. Word counts and dates are not encrypted.
+
+There is no password recovery: a forgotten password means the entries can't be decrypted. Entries saved before encryption existed are encrypted on the next login.
+
+In both modes every keystroke is cached in the browser first. If you have logged in on a device before, you can still unlock and write there with no connection; it syncs when you next log in online. An OFFLINE journal stays separate from any account on the same browser.
+
+### Setting up Supabase
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste in [`supabase/schema.sql`](../supabase/schema.sql) and click **Run**.
+3. Open **Project Settings > API** (or **API Keys**) and copy the Project URL and the publishable (anon) key into `config.js`.
+4. For `SHARE` (one page by link, and writing together): also run [`supabase/share.sql`](../supabase/share.sql). The shared copy is encrypted with a key that lives only in the link's `#` part, so the database cannot read it. Live updates use Supabase Realtime broadcast (on by default).
+5. For `BOARDS` (task boards, alone or shared): also run [`supabase/boards.sql`](../supabase/boards.sql). Every list, card and comment is encrypted with the board's own key, which travels only in the invite link's `#` part and, for each person on the board, sealed with their own journal key. The database sees who is on which board and, for cards with a reminder, the due time. Without it, boards stay on the device and go up once it is run.
+6. For board emails (reminders, finished tasks, new tasks and @mentions): make a [Resend](https://resend.com) account, verify your domain there, put its API key in the Supabase vault (`select vault.create_secret('re_...', 'resend_key');`, never in the repo), then run [`supabase/boards-email.sql`](../supabase/boards-email.sql). It turns on pg_cron and pg_net and sends a batch every minute. Emails carry no task text unless a board's owner turns on "Task names in emails".
+7. For `MCP` (connecting AI apps such as Claude, ChatGPT, Gemini or Cursor): run [`supabase/mcp.sql`](../supabase/mcp.sql). See [AI apps (MCP)](guide.md#ai-apps-mcp).
+8. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
+
+The Supabase client is kept in `vendor/supabase.js` (supabase-js 2.119.2, MIT, see `vendor/SUPABASE-LICENSE`) and only loads in cloud mode.
+
+## Owner view
+
+`USERS` shows the site owner how many people use Fournal: accounts, new sign-ups, who logged in or wrote in the last 7 and 30 days, and sign-ups per month. It returns counts only, never emails or entries. To turn it on, open `supabase/owner.sql`, put your email on the marked line, and run it in Supabase > SQL Editor. The database checks every call against a private `owners` table, so for anyone else the command is just "Bad command".
+
+## Credits
+
+- Font: "Px437 IBM VGA 8x16" (WebPlus build) from [The Ultimate Oldschool PC Font Pack](https://int10h.org/oldschool-pc-fonts/) by VileR, licensed [CC BY-SA 4.0](../fonts/oldschool-pc-fonts-LICENSE.txt).
+- [supabase-js](https://github.com/supabase/supabase-js), MIT.
