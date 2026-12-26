@@ -516,7 +516,7 @@ html.modern #hview::-webkit-scrollbar-track{border-color:#323232}
 @media (max-width:699px),(max-aspect-ratio:4/5){html.modern #hpanel{border-top:1px solid #323232;border-left:0}}
 /* the menu bar (THEME MODERN only): Fournal File Edit Insert View Tools Help at the
    top left, like a code editor. Every item does what a typed command does.
-   The open menu and the item under the pointer are white on a soft blue (--hot). --mhi (orange) is the
+   The open menu and the item under the pointer are white on a soft blue (--hot), which is a soft orange in the light looks. --mhi (orange) is the
    hover colour elsewhere, and DIR's selected page. */
 #mbar,#pop,#hmb{display:none}
 /* Home, at the top left: on every screen but home itself (boards, T0D0 and the calendar set .homeon too, with .brdon) */
@@ -3378,12 +3378,12 @@ const Light=(()=>{
     '#808080':'#8a8577', '#3c3f41':'#ebe6da', '#313335':'#eee9de', '#323232':'#e0dacb', '#4b4f52':'#d6cfbf',
     '#1e1f22':'#fbf9f4', '#2b2d30':'#fbf9f4', '#000':'#f5f2ea', '#000000':'#f5f2ea',
     '#6897bb':'#2f6496', '#6a8759':'#3f7a2c', '#ffc66d':'#9a6a10', '#9876aa':'#7c4f96', '#cc7832':'#c06a26',
-    '#214283':'#c5d8ef', '#3d5f82':'#c9dbee', /* a menu's highlight */ '#ffffff':'#26292e', '#fff':'#26292e'};
+    '#214283':'#c5d8ef', '#3d5f82':'#f6d3ae', /* a menu's highlight: soft blue in the dark, soft orange here */ '#ffffff':'#26292e', '#fff':'#26292e'};
   const OFFWHITE_PICK={ /* light colour -> its off-white partner, by hand; the rest go through tone() */
     '#f5f2ea':'#ece6d8', /* the page: cream, no glare */
     '#e4e8e8':'#dfd6c2', /* the list on the left of home: a deeper sand */
     '#3b4552':'#4a453c', /* the ink: brown-grey, softer than black */
-    '#c9dbee':'#bccddb', /* a menu's highlight */
+    '#f6d3ae':'#e8c197', /* a menu's highlight */
     '#8a8577':'#706858', '#c06a26':'#a0531a'};
   const css=[], q=v=>v==null?'':v; let on=false, off=false, osq=null; /* off: the light look is OFFWHITE */
   const hex=h=>{ h=h.slice(1); if (h.length<6) h=h.split('').map(c=>c+c).join(''); const n=parseInt(h.slice(0,6),16); return [n>>16&255,n>>8&255,n&255,h.length>6?parseInt(h.slice(6,8),16)/255:1]; };
@@ -4757,7 +4757,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [103,'roomier menus', ['The highlight behind a menu title is taller, rounded and a soft blue now, and the rows inside the','menus have more space around them, right-click menus too.'], '2026-12-26'],
+ [103,'roomier menus', ['The highlight behind a menu title is taller, rounded and has a soft colour now, and the rows inside the','menus have more space around them, right-click menus too.'], '2026-12-26'],
  [102,'reminders from the calendar', ['Right-click a day on the calendar (hold it on a phone) and pick Add a reminder. Say what, pick the','time, and whether to be told then or some time before: ten minutes, an hour, a day. It lands in','your inbox. /remindme call mum on a page does the same. Settings has a Calendar part now.'], '2026-12-26'],
  [101,'Esc stays on home', ['Esc on the home screen opens the command line right there now. It used to jump to the page you','had open last. Esc again closes it, and Esc after a command like HELP or STATS brings you home.'], '2026-12-26'],
  [100,'slightly bigger text on computers', ['The automatic text size is a little bigger: 19 pixels on a laptop and 23 on a large screen.','Phones are as they were, and so is a size you picked yourself. To change yours: View > Text','size, or Settings.'], '2026-12-26'],
