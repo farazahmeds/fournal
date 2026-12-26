@@ -48,6 +48,15 @@ In both modes every keystroke is cached in the browser first. If you have logged
 
 If the Drive permission is missing or refused, Fournal asks for a journal password instead.
 
+### Google Calendar
+
+Settings > Connectivity can show someone's Google events on the Fournal calendar, read only. It uses the same OAuth client (`googleClientId`), with your site under **Authorized JavaScript origins**.
+
+1. In Google Cloud, turn on the **Google Calendar API**.
+2. Under **Google Auth Platform > Data Access**, add the scope `https://www.googleapis.com/auth/calendar.events.owned.readonly`. The page shows whether Google counts it as sensitive. If so, until it has [verified the scope](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification), people see a warning screen and at most 100 can connect, ever.
+3. Try it by opening `https://<your-site>/?gcal=1`, which shows the switch in that browser only (`?gcal=0` hides it).
+4. Once Google has approved it, set `googleCalendar: true` in `config.js`.
+
 The Supabase client is kept in `vendor/supabase.js` (supabase-js 2.119.2, MIT, see `vendor/SUPABASE-LICENSE`) and only loads in cloud mode.
 
 ## Owner view
