@@ -36,7 +36,8 @@ In both modes every keystroke is cached in the browser first. If you have logged
 5. For `BOARDS` (task boards, alone or shared): also run [`supabase/boards.sql`](../supabase/boards.sql). Every list, card and comment is encrypted with the board's own key, which travels only in the invite link's `#` part and, for each person on the board, sealed with their own journal key. The database sees who is on which board and, for cards with a reminder, the due time. Without it, boards stay on the device and go up once it is run.
 6. For board emails (reminders, finished tasks, new tasks and @mentions): make a [Resend](https://resend.com) account, verify your domain there, put its API key in the Supabase vault (`select vault.create_secret('re_...', 'resend_key');`, never in the repo), then run [`supabase/boards-email.sql`](../supabase/boards-email.sql). It turns on pg_cron and pg_net and sends a batch every minute. Emails carry no task text unless a board's owner turns on "Task names in emails".
 7. For `MCP` (connecting AI apps such as Claude, ChatGPT, Gemini or Cursor): run [`supabase/mcp.sql`](../supabase/mcp.sql). See [AI apps (MCP)](guide.md#ai-apps-mcp).
-8. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
+8. For **Help > Report a bug**: run [`supabase/bugs.sql`](../supabase/bugs.sql). Reports land in the `bug_reports` table; if you have also run `owner.sql` and set up the Resend key from step 6, each one is emailed to the owner account too. Change the sender to your own domain: `update public.bug_cfg set from_addr = 'Bugs <bugs@your-domain>';`. The email link the form offers when it cannot send uses the address in `index.html` (search for `hello@`).
+9. Optional: in **Authentication > Sign In / Providers > Email**, turn off "Confirm email" if you don't want the confirmation email step.
 
 ### Google sign-in
 

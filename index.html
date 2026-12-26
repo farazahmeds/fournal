@@ -2600,6 +2600,30 @@ html:not(.modern) #tour * {border-radius:0}
 #tour .expenses .current {outline:2px solid var(--sky);outline-offset:-2px}
 #tour .expenses td:last-child {text-align:right}
 #tour .laneNote {color:var(--sky);margin-top:1em;font-size:.9em}
+/* Help > Report a bug: a small form, over the landing page and the app alike */
+#bugw {--sky:var(--num,var(--fg)); --edge:color-mix(in srgb,var(--fg) 30%,var(--bg)); --quiet:color-mix(in srgb,var(--fg) 78%,var(--bg));
+  box-sizing:border-box;width:min(94vw,40em);max-width:none;max-height:94dvh;padding:1.3em 1.5em 1.4em;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--fg);overflow:auto;box-shadow:0 24px 70px #0006;font:var(--fs)/1.45 var(--font);white-space:normal;cursor:default}
+#bugw::backdrop {background:#0007}
+#bugw h2 {margin:0 2em .7em 0;font-size:1.15em;line-height:1.3}
+#bugw :is(p,ul) {margin:0 0 .8em}
+#bugw label {display:block;margin:.9em 0 .35em}
+#bugw .quiet {color:var(--quiet);font-size:.9em}
+#bugw :is(textarea,input[type=email]) {box-sizing:border-box;display:block;width:100%;margin:0;padding:.5em .7em;border:1px solid var(--edge);border-radius:7px;background:color-mix(in srgb,var(--fg) 6%,var(--bg));color:inherit;font:inherit;outline:none;user-select:text}
+#bugw textarea {height:7.5em;min-height:4em;resize:vertical}
+#bugw :is(textarea,input[type=email]):focus {border-color:var(--sky)}
+#bugw .bugck {display:flex;gap:.6em;align-items:center;cursor:pointer}
+#bugw .bugck input {width:1.05em;height:1.05em;margin:0;flex:none;accent-color:var(--sky)}
+#bugdet {margin:0;padding:.6em .8em;border-left:2px solid var(--edge);color:var(--quiet);font:inherit;font-size:.86em;white-space:pre-wrap;overflow-wrap:anywhere}
+#bugw.nodet #bugdet {text-decoration:line-through;opacity:.6}
+#bugsay:not(:empty) {margin:.9em 0 0}
+#bugw .bugb {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.6em;position:sticky;bottom:-1.4em;margin:.4em 0 -1.4em;padding:.7em 0 1.4em;background:var(--bg)}
+#bugw button {font:inherit;color:inherit;background:none;border:1px solid var(--edge);border-radius:7px;padding:.35em 1.1em;margin:0;cursor:pointer}
+#bugw button:hover {border-color:var(--sky)}
+#bugw button.def {background:color-mix(in srgb,var(--sky) 26%,var(--bg));border-color:var(--sky)}
+#bugw button:disabled {opacity:.55;cursor:default}
+#bugw :is(button,a,input[type=checkbox]):focus-visible {outline:2px solid var(--sky);outline-offset:2px}
+#bugw a {color:var(--sky)}
+html:not(.modern) #bugw,html:not(.modern) #bugw * {border-radius:0}
 /* the landing page's own bar (themes, menu), its light and dark button, and the window
    Help, What's new, Privacy and About open in. Shown only while the tour is. */
 #ltop,#lbulb {display:none}
@@ -2736,6 +2760,15 @@ html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide)
 <div id="seto" hidden><div id="setw" role="dialog" aria-modal="true" aria-label="Settings" tabindex="-1"></div></div>
 <div id="capo" hidden><div id="capw" role="dialog" aria-modal="true" aria-label="Time capsule" tabindex="-1"></div></div>
 <div id="bdo" hidden><div id="bdw" role="dialog" aria-modal="true" aria-label="Board" tabindex="-1"></div></div>
+<dialog id="bugw" aria-labelledby="bugt"><form novalidate>
+<h2 id="bugt">Report a bug</h2>
+<label for="bugtx">What went wrong, and what were you doing?</label><textarea id="bugtx" maxlength="4000"></textarea>
+<label for="bugem">Your email, if you would like an answer</label><input id="bugem" type="email" maxlength="200" autocomplete="email" placeholder="optional">
+<label class="bugck"><input id="bugck" type="checkbox" checked>Send these details too</label><pre id="bugdet"></pre>
+<p class="quiet" style="margin:.8em 0 0">Nothing from your journal is sent.</p>
+<div id="bugsay" role="status"></div>
+<div class="bugb"><button type="button" id="bugno">Cancel</button><button type="submit" class="def" id="buggo">Send</button></div>
+</form><div id="bugok" hidden><h2>Sent, thank you</h2><p id="bugre"></p><div class="bugb"><button type="button" class="def" id="bugx">Close</button></div></div></dialog>
 <div id="pop" aria-hidden="true"><div id="popw" role="dialog" tabindex="-1"><div id="poph"><span id="popt"></span><span id="popx" role="button" aria-label="Close">✕</span></div><div id="popb"></div><div id="popf"></div></div></div>
 
 <input id="ki" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Prompt input">
@@ -3523,6 +3556,8 @@ const ready = (async () => {
 const gget = k => { try { return JSON.parse(localStorage.getItem('fournal:'+k)); } catch(e){ return null; } };
 /* first of all the key and tap handlers, so the one that ends the screen saver does nothing else */
 ['keydown','pointerdown'].forEach(ev=>addEventListener(ev, e=>{ if (sv) saverEnd(e); }, true));
+/* typing in the bug form is the form's alone: no shortcut, menu or command line takes it (it still counts as being there) */
+['keydown','keyup'].forEach(ev=>addEventListener(ev, e=>{ if (!$('bugw').open) return; e.stopImmediatePropagation(); armLock(); if (ev==='keydown') Bug.key(e); }, true));
 const gset = (k,v) => { try { localStorage.setItem('fournal:'+k, JSON.stringify(v)); } catch(e){} };
 const lk = k => (uid||'local')+':'+k;
 const ls = { get: k => gget(lk(k)), set: (k,v) => gset(lk(k),v) };
@@ -4062,7 +4097,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -4684,6 +4719,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [99,'report a bug', ['Something broken? Help > Report a bug (or type BUG) opens a small form. It shows what goes along','with your words, such as the browser you use, and you can leave that out. Nothing from your','journal is sent.'], '2026-12-26'],
  [98,'Google alone opens your journal', ['Signed in with Google? No journal password any more, on any device. The key is kept in a hidden','folder in your own Google Drive, so nobody else can read what you write, Fournal included. A','journal that has a password asks for it one last time: Settings > Account > Turn on, or when','you next sign in. Settings > Account also has a recovery key, in case Google ever cannot.'], '2026-12-26'],
  [97,'your text size stays put', ['Changing one setting on a computer or phone could put back older ones from it, such as the text','size, on all your devices. Now only the setting you changed goes to the others. The text size','still follows you: change it on one device and the rest have it the next time they open.'], '2026-12-26'],
  [96,'Stats, redrawn', ['Tools > Stats has proper charts now: your last 30 days, the days or words of each month, a tile','for every day of the year (the arrows turn to other years, a click opens the day), your days of','the week, top tags and moods. Point at anything for its number.'], '2026-12-26'],
@@ -11122,6 +11158,7 @@ const HELP=['FOURNAL HELP','',
  '  EXPORT LOCKED    Download the open page encrypted with its own password',
  '  FAQ              How your privacy works',
  '  ABOUT            Why Fournal exists, and how to get in touch',
+ '  BUG              Report something that is broken',
  '  INSTALL          Install Fournal as an app; it then opens offline too',
  '  CITES            Every paper you cited with /cite; OPEN 2 opens where',
  '  MCP              Connect an AI app (Claude, ChatGPT, Gemini, Cursor...) to read',
@@ -11211,6 +11248,7 @@ const HELP=['FOURNAL HELP','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
 async function lock(msg){
+  Bug.close(true);
   Settings.close(true); Collab.close(true);
   if (typeof Packages !== 'undefined') Packages.stop();
   if (findOff) findOff(); homeOff();
@@ -12296,6 +12334,7 @@ async function runCmd(v){
     }
     return show(reflow(installSteps(), screenCols()-1));
   }
+  if (c==='BUG'||c==='BUGS'||c==='REPORT') { const at=Bug.where(); closeCmd(); return Bug.open(at); }
   if (c==='ABOUT') return show(reflow(ABOUT, screenCols()-1));
   if (c==='EXPORT' && LOCKED_RE.test(a.trim().toLowerCase())) return lockedOut();
   if (c==='EXPORT') {
@@ -12787,6 +12826,7 @@ const Menu=(()=>{
       {t:"What's new", act:cmd('NEWS')},
       {t:'All commands', k:'ESC', act:()=>{ leave(); openCmd(); }},
       '-',
+      {t:'Report a bug', k:'BUG', act:()=>Bug.open()},
       {t:'About Fournal', act:()=>about()}]}];
 
   let open=-1, path=[], narrow=false, kb=false;   /* open top menu; hot item index at each depth */
@@ -13099,6 +13139,65 @@ function about(){
     hEl('div','dim','Questions, ideas or bugs: hello@fournal.net'), hEl('div','dim','(C) 2026 Fournal'));
   Pop.open('About Fournal', b, [{t:"What's new", act:()=>{ openCmd(); run('NEWS'); }}, {t:'OK', def:true}]);
 }
+/* Help > Report a bug (or BUG): the report goes to report_bug() in supabase/bugs.sql,
+   which keeps it and emails the owner. It sends the words typed here and, if ticked, the
+   lines shown under them: never a page, a title or a date. When it cannot be sent, the
+   form offers the same text as an ordinary email. */
+const Bug=(()=>{
+  const W=$('bugw'), F=W.querySelector('form'), T=$('bugtx'), E=$('bugem'), S=$('bugsay'), go=$('buggo'), MAIL='hello@fournal.net';
+  let back=null, run_=0, filled='';
+  const has=c=>document.documentElement.classList.contains(c);
+  function where(){
+    if (!boot.hidden) return 'first screen';
+    if (has('tdon')) return 'T0D0';
+    if (has('brdon')) return 'boards or calendar';
+    if (has('homeon')) return 'home';
+    if (mode==='hist') return 'history';
+    if (mode==='cfg') return 'config';
+    return !cur ? 'Fournal' : isShared(cur) ? 'a shared page' : isScratch(cur) ? 'a scratch page' : 'a journal day';
+  }
+  const details=at=>['Fournal '+fVersion()+(matchMedia('(display-mode: standalone)').matches ? ', installed' : ''), 'On: '+at,
+    'Journal: '+(!boot.hidden ? 'not open' : localMode ? 'offline, on this device' : online ? 'account' : 'account, no connection'),
+    'Look: '+(!isModern() ? 'DOS' : Light.off() ? 'Off-white' : Light.on() ? 'Light' : 'Dark')+', text '+curSize()+'px',
+    'Window: '+innerWidth+' x '+innerHeight, 'Browser: '+navigator.userAgent.slice(0,400)].join('\n');
+  function open(at){
+    if (W.open) return;
+    back=document.activeElement; F.hidden=false; $('bugok').hidden=true; S.replaceChildren(); busy(false);
+    $('bugdet').textContent=details(at||where());
+    const m=!boot.hidden || localMode ? '' : gget('email')||''; if (!E.value || E.value===filled) E.value=filled=m;
+    W.showModal(); T.focus();
+  }
+  /* closed by hand, what was typed is still there next time; a lock forgets it */
+  function close(forget){ run_++; if (forget) { T.value=E.value=''; $('bugdet').textContent=''; } if (W.open) W.close(); }
+  function busy(on){ go.disabled=on; go.textContent=on ? 'Sending' : 'Send'; }
+  const extra=()=>$('bugck').checked ? $('bugdet').textContent : '';
+  function say(t, mail){
+    S.replaceChildren(t); if (!mail) return S.scrollIntoView({block:'center'});
+    const a=hEl('a',null,'Send it by email instead'); S.append(' ', a); S.scrollIntoView({block:'center'});
+    a.href='mailto:'+MAIL+'?subject='+encodeURIComponent('Bug report')+'&body='+encodeURIComponent((T.value.trim()+'\n\n'+extra()).trim().slice(0,1800));
+  }
+  async function send(){
+    if (go.disabled) return;
+    const t=T.value.trim(), m=E.value.trim(), n=++run_;
+    if (t.length<3) { say('Write a few words about it first.'); return T.focus(); }
+    if (m && !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(m)) { say('That email address does not look right.'); return E.focus(); }
+    S.replaceChildren(); busy(true); let r=null, tm=0;
+    try { await ready; if (sb) r=await Promise.race([sb.rpc('report_bug', {p_report:t, p_email:m, p_details:extra()}), new Promise(ok=>{ tm=setTimeout(ok, 15000); })]); } catch(e){}
+    clearTimeout(tm); if (n!==run_) return; busy(false);
+    const got=r && !r.error ? r.data : '';
+    if (got==='wait') return say('That is a lot of reports in one hour. Try again later.', true);
+    if (got!=='ok') return say(navigator.onLine===false ? 'There is no connection right now. Your words stay here until you close Fournal.' : 'It could not be sent from here.', true);
+    T.value=''; F.hidden=true; $('bugok').hidden=false; $('bugre').textContent=m ? 'If there is an answer, it comes to '+m+'.' : 'You left no email, so there will be no answer, but it will be read.'; $('bugx').focus();
+  }
+  /* every other key is the browser's own: letters, Tab, Enter in the text */
+  function key(e){ if (e.key==='Enter' && (e.ctrlKey||e.metaKey) && !F.hidden) { e.preventDefault(); send(); } else if (e.key==='F1') e.preventDefault(); }
+  F.addEventListener('submit', e=>{ e.preventDefault(); send(); });
+  F.addEventListener('input', ()=>{ if (S.firstChild) S.replaceChildren(); });
+  $('bugck').onchange=()=>W.classList.toggle('nodet', !$('bugck').checked);
+  $('bugno').onclick=$('bugx').onclick=()=>close();
+  W.addEventListener('close', ()=>{ run_++; if (back && back.isConnected) back.focus(); back=null; });
+  return {open, close, key, where};
+})();
 /* Share (top bar button, Tools > Share, right-click > Share): a small
    panel under the Share button. Every choice runs the same Share code as the typed
    SHARE command; its answer shows as a note at the top of the panel. */
@@ -18809,6 +18908,7 @@ const Landing=(()=>{
   const mail=()=>{ const a=el('a','hello@fournal.net'); a.href='mailto:hello@fournal.net'; return a; };
   const para=(...x)=>{ const p=el('p'); p.append(...x); return p; };
   function help(){
+    const bug=el('button','Report a bug','lmore'); bug.type='button'; bug.onclick=()=>Bug.open();
     return [el('h2','Getting started'), ...[
       ['Sign in','Continue with Google, or type your email and press Enter for your password. New here? Choose Create account.'],
       ['No account','Use offline keeps a journal on this device only. The email you type is just its name, and nothing is sent.'],
@@ -18817,7 +18917,7 @@ const Landing=(()=>{
       ['Plan','T0D0 holds your to-dos, Boards your projects, and Time capsule sends a letter to future you.'],
       ['Write together','Collaborate makes a page with a link. People who open it and log in can write in it with you.'],
       ['Find your way','Once you are in, F1 lists every command, and typing / on a page shows what you can put there. Themes and text size are in Settings.']
-    ].flatMap(([h,t])=>[el('h3',h), el('p',t)]), el('h3','Still stuck?'), para('Write to ', mail(), '.')];
+    ].flatMap(([h,t])=>[el('h3',h), el('p',t)]), el('h3','Still stuck?'), para('Write to ', mail(), '.'), bug];
   }
   function news(){
     const one=([,head,more,day])=>{
