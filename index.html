@@ -43,6 +43,7 @@ body{color:var(--fg);font:var(--fs)/var(--lh) var(--font);overflow:hidden;-webki
 #ki{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;background:var(--bg);color:var(--ink)}
 .bar{display:flex;justify-content:space-between;gap:2ch;white-space:nowrap;overflow:hidden;flex:none}
 .bar>span{overflow:hidden;text-overflow:clip}
+.bar>#day{text-overflow:ellipsis}
 .rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
 .page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
 /* THEME MODERN: the text uses the whole window, edge margin to edge margin (WIDTH n still narrows it) */
@@ -525,8 +526,10 @@ html.modern #hmb:focus-visible{outline:2px solid var(--num);outline-offset:1px}
 html.modern .bbk[data-a="home"],html.modern .cbk[data-ca="home"],html.modern .tbk[data-ta="home"]{display:none!important} /* the one at the top left does it */
 @media (max-width:560px){#hmb>span{display:none} html.modern #hmb svg{width:1.25em;height:1.25em}}
 html.modern{--mhi:#cc7832;--mhi-ink:#1e1f22}
+/* large text on a small window: what is around the date gives way before the date does (dayFit) */
+#ed .bar.top.tight{gap:.5ch} .tight #hmb>span,.tighter #mbar .mw,html.modern .tighter #shb .sbt{display:none} html.modern .tighter #shb:not([hidden]){margin-left:.4ch}
 html.modern .top{justify-content:space-between;align-items:center;overflow:visible;position:relative;z-index:60}
-html.modern #mbar{display:flex;align-items:center;gap:.1ch;margin-left:-.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html.modern #mbar{display:flex;flex:none;align-items:center;gap:.1ch;margin-left:-.6ch;font-size:.9em;color:#bbbbbb;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 html.modern #mbar .mt{position:relative;padding:.08em .7ch;border-radius:4px;cursor:default}
 html.modern #mbar .mt.open,html.modern #mbar .mt.kb{background:#4b4f52;color:#ffffff}
 html.modern #mbar.idle .mt:hover{background:#4b4f52;color:#ffffff}
@@ -3287,7 +3290,8 @@ const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in th
 const xTime = k => parseInt(k.slice(1).split('-')[0],36)||0;
 const kDay = k => isScratch(k) ? dayKey(new Date(xTime(k))) : isShared(k) ? dayKey(sharedWhen(k)) : isShort(k) ? k.slice(1,11) : k;
 const kDate = k => { if (isScratch(k)) return new Date(xTime(k)); if (isShared(k)) return sharedWhen(k); const [y,m,d]=kDay(k).split('-').map(Number); return isShort(k) ? new Date(y,m-1,d,+k.slice(12,14),+k.slice(14,16),+k.slice(16,18)) : new Date(y,m-1,d); };
-const longDate = k => kDate(k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+const longOf = d => d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+const longDate = k => longOf(kDate(k));
 
 /* ---------- screen colour (COLOR command) ---------- */
 const COLORS={
@@ -5433,15 +5437,33 @@ function showDay(){
   try { Code.sync(); } catch(e){}
   try { Side.sync(); } catch(e){}
   const gv=guestView(); document.documentElement.classList.toggle('guestview', gv); document.documentElement.classList.toggle('guestburn', gv && !!Share.L.burn);
-  if (gv) { guestHead(); return; }
-  if (isShared(cur)) { $('day').textContent=Share.L && Share.L.k===cur ? Share.head() : 'SHARED'; return; }
-  if (isScratch(cur)) { xHead(); return; }
+  if (gv) { dayForms=null; $('day').parentNode.classList.remove('tight','tighter'); guestHead(); return; }
+  if (isShared(cur)) { const L=Share.L && Share.L.k===cur ? Share.L : null, h=L ? Share.head() : 'SHARED', w=L && L.meta && L.meta.day ? sharedWhen(cur) : null;
+    dayForms = w ? [h, ...shortDates(w).map(x=>h.replace(longOf(w), x))] : [h]; dayFit(); return; }
+  if (isScratch(cur)) { dayForms=null; xHead(); dayFit(); return; }
   const d=kDate(cur), narrow=matchMedia('(max-width:600px)').matches;
-  const ds = narrow ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'').toUpperCase() : longDate(cur);
-  $('day').textContent = ds + (cur===today() ? '  '+hm(Date.now()) : '');
+  const [wk, yr, dm]=shortDates(d), t=cur===today() ? '  '+hm(Date.now()) : '';
+  dayForms=[...(narrow ? [] : [longOf(d)+t]), wk+t, wk, yr, dm]; dayFit();
   if (lockK!==cur && Locks.past(cur) && mode==='edit') { lockApply(); status('A PAST DAY: READ ONLY'); } /* midnight passed on an open day */
 }
 setInterval(showDay, 20000); addEventListener('resize', showDay);
+/* the date never gets cropped: when the bar is too small for it (large text, a small window), it is
+   written shorter, longest first. Before the year goes, the space around it and the word Home go, then the words Menu and Share. */
+let dayForms=null;
+function shortDates(d){ const f=o=>d.toLocaleDateString('en-GB',o).replace(/,/g,'').toUpperCase(), y={day:'numeric',month:'short',year:'numeric'}; return [f({weekday:'short',...y}), f(y), f({day:'numeric',month:'short'})]; }
+function dayFit(){
+  const d=$('day'), b=d.parentNode, F=dayForms; b.classList.remove('tight','tighter');
+  const put=x=>{ if (d.textContent!==x) d.textContent=x; };
+  if (!d.offsetParent) { if (F) put(F[0]); return; }
+  const edge=()=>b.getBoundingClientRect().right-parseFloat(getComputedStyle(b).paddingRight)+1;
+  const fits=()=>d.scrollWidth<=d.clientWidth && [...b.children].every(e=>!e.offsetWidth || getComputedStyle(e).position==='absolute' || e.getBoundingClientRect().right<=edge());
+  const first=L=>L.some(x=>{ put(x); return fits(); });
+  const ok=()=>F ? first(F.length>1 ? F.slice(0,-1) : F) : fits();
+  if (!ok()) { b.classList.add('tight'); if (!ok()) { b.classList.add('tighter'); if (F && !first(F)) put(F.length>1 ? '' : F[0]); } }
+  if (F && d.textContent!==F[0]) d.title=F[0]; else d.removeAttribute('title'); /* pointing at a short one tells the rest */
+}
+/* the buttons beside it come and go (Share, people on the page) */
+{ const o=new ResizeObserver(()=>{ if (cur && !guestView()) dayFit(); }); for (const id of ['who','stb','lkb','shb']) o.observe($(id)); }
 /* someone with a PUBLIC link and no login: only the page. No menus, no share or lock buttons, just its title and a way to log in */
 function guestView(){ return !!cur && isShared(cur) && !!Share.L && Share.L.k===cur && !!Share.L.guest; }
 function guestHead(){
@@ -12881,7 +12903,8 @@ const Menu=(()=>{
   function draw(){
     bar.innerHTML=''; bar.classList.toggle('narrow', narrow); bar.classList.toggle('idle', open<0);
     top().forEach((m,i)=>{
-      const b=el('span','mt'+(i===open?' open':''), m.t); b.setAttribute('role','menuitem'); b._top=i;
+      const b=el('span','mt'+(i===open?' open':''), narrow ? '☰' : m.t); b.setAttribute('role','menuitem'); b._top=i;
+      if (narrow) { b.append(el('span','mw','  Menu')); b.setAttribute('aria-label','Menu'); }
       if (i===open) { b.append(list(m.items, 0)); }
       bar.append(b);
     });
@@ -12944,9 +12967,11 @@ const Menu=(()=>{
   function fit(force){
     const t=bar.parentNode, w=t.clientWidth; if (!w || (w===lastW && !force)) return; lastW=w; if (!force) close();
     const was=narrow; narrow=false; if (was) draw();
+    if (dayForms) $('day').textContent=dayForms[0]; /* measured with the whole date; dayFit shortens it after */
     /* on the home screen the greeting stands where the date was */
     bar.style.flex='none'; const bw=bar.scrollWidth; bar.style.flex=''; /* its full width, not squeezed (the top bar can be nearly empty now) */
     narrow = bw+$('hmb').offsetWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('dcb').scrollWidth+$('srb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    if (cur && !guestView()) dayFit();
   }
   { const h=$('hmb'), go=()=>{ if (!unlockedNow()) return; close(); leave(); Home.show(); };
     h.addEventListener('mousedown', e=>e.preventDefault()); h.addEventListener('click', go);
