@@ -3732,7 +3732,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [95,'right-click the empty space beside a scratch page', ['In the Scratch list on the left of a scratch page, right-click anywhere in the empty space (hold','it on a phone) for New scratch page or New folder, and type the name right there. In the empty','space of a folder you get that folder\'s menu.'], '2026-12-26'],
+ [95,'right-click the empty space beside a scratch page', ['In the Scratch list on the left of a scratch page, right-click anywhere in the empty space (hold','it on a phone) for New scratch page or New folder, and type the name right there. In the empty','space of a folder you get that folder\'s menu. The browser\'s own menu no longer opens on','Fournal\'s bars, lists and empty space.'], '2026-12-26'],
  [94,'drag the list on home to any width', ['Drag the edge between the list and your pages, left or right. A double click on it brings the','usual width back. It is remembered on this device and follows your text size.'], '2026-12-25'],
  [93,'the top bar as it was', ['The bar at the top is back in the colour of the page. The list on the left of home and T0D0','keeps its own colour.'], '2026-12-25'],
  [92,'a colour for the list on home', ['The list on the left of home now has a colour of its own instead of a line beside it, one that','goes with each theme: grey in Dark, pale blue-grey in Light, sand in Off-white, and a tint of','the screen colour in DOS.'], '2026-12-25'],
@@ -12302,6 +12302,21 @@ const Ctx=(()=>{
   }, true);
   return {open, close, on:()=>!box.hidden};
 })();
+/* the browser's own right-click menu (Back, Reload, Save As...) has no place on Fournal's bars, lists and empty space.
+   It stays where it does something: in a box you type in (paste, spelling), on a link or a picture, and on text you
+   picked (copy). A finger keeps it too: on a phone the same press is what picks text. */
+{
+  let pt='mouse', had=null;
+  const picked=e=>{ const s=getSelection(); return !!s && !s.isCollapsed && !!s.toString().trim() && s.containsNode(e.target, true); };
+  /* asked before the press lands: a Mac picks the word under the pointer by itself on a right-click */
+  addEventListener('pointerdown', e=>{ pt=e.pointerType||'mouse'; had=e.button===2 || e.ctrlKey ? picked(e) : null; }, true);
+  addEventListener('contextmenu', e=>{
+    const keep=had==null ? picked(e) : had, auto=had===false; had=null;
+    if (e.defaultPrevented || pt!=='mouse' || keep) return;
+    const t=e.target; if (t.closest && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),a[href],img,video,audio')) return;
+    e.preventDefault(); if (auto && picked(e)) getSelection().removeAllRanges();
+  });
+}
 const Home=(()=>{
   const el=$('home'), root=document.documentElement;
   let on=false, data=null, seen=false, gen=0;
