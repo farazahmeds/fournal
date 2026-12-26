@@ -4218,8 +4218,8 @@ ki.addEventListener('keydown', e => {
   if (mode==='cmd' && tree && tree.ren && (e.key==='Enter'||e.key==='Escape')) { e.preventDefault(); return folderNameDone(e.key==='Enter'); }
   if (mode==='cmd' && !ki.value && treeOn() && treeKey(e)) return;
   if (e.key==='Enter'){ e.preventDefault(); const v=ki.value; ki.value=''; renderKi(); submit(v); }
-  else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); closeCmd(); }
-  else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); show(reflow(HELP, screenCols()-1), 1); }
+  else if (e.key==='Escape' && mode==='cmd'){ e.preventDefault(); escOut(); }
+  else if (e.key==='F1' && mode==='cmd'){ e.preventDefault(); offHome(); show(reflow(HELP, screenCols()-1), 1); }
 });
 boot.addEventListener('click', e=>{
   if (e.target.closest('#tour,#ltop,#lguide,#lbulb')) return;
@@ -4741,6 +4741,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [101,'Esc stays on home', ['Esc on the home screen opens the command line right there now. It used to jump to the page you','had open last. Esc again closes it, and Esc after a command like HELP or STATS brings you home.'], '2026-12-26'],
  [100,'slightly bigger text on computers', ['The automatic text size is a little bigger: 19 pixels on a laptop and 23 on a large screen.','Phones are as they were, and so is a size you picked yourself. To change yours: View > Text','size, or Settings.'], '2026-12-26'],
  [99,'report a bug', ['Something broken? Help > Report a bug (or type BUG) opens a small form. It shows what goes along','with your words, such as the browser you use, and you can leave that out. Nothing from your','journal is sent.'], '2026-12-26'],
  [98,'Google alone opens your journal', ['Signed in with Google? No journal password any more, on any device. The key is kept in a hidden','folder in your own Google Drive, so nobody else can read what you write, Fournal included. A','journal that has a password asks for it one last time: Settings > Account > Turn on, or when','you next sign in. Settings > Account also has a recovery key, in case Google ever cannot.'], '2026-12-26'],
@@ -8357,7 +8358,7 @@ function hSelect(i, scroll){
 }
 function hStatus(){ sl.textContent='HISTORY: '+vName(H.k)+'  │  '+nOf(vList.length,'VERSION','VERSIONS'); }
 async function openHist(sel, tab){
-  if (findOff) findOff(); homeOff();
+  if (findOff) findOff(); homeOff(); overHome=false;
   if (mode==='cmd'){ cl.hidden=true; st.hidden=false; out.hidden=true; }
   htext.style.maxWidth=document.querySelector('.page').style.maxWidth||(isModern()?'none':'81ch');
   mode='hist'; H.on=true; H.k=cur; H.tab=tab||'all'; H.labeling=false;
@@ -10412,7 +10413,7 @@ ta.addEventListener('keydown', e => {
   else if (e.key==='Tab' && !e.shiftKey && moodTab()) { e.preventDefault(); }
   else if ((e.key==='Enter'||e.key==='Tab') && !e.shiftKey && runSlash()) { e.preventDefault(); }
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
-  else if (e.key==='Escape'){ e.preventDefault(); openCmd(); }
+  else if (e.key==='Escape'){ e.preventDefault(); escCmd(); }
   else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(reflow(HELP, screenCols()-1), 1); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='i'){ e.preventDefault(); wrap('*'); }
@@ -10426,12 +10427,19 @@ ta.addEventListener('keydown', e => {
 });
 
 /* ---------- command line (Esc) ---------- */
-function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); if (findOff) findOff(); homeOff(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
-function closeCmd(){ if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; ta.focus(); repaint(); }
+function openCmd(){ if (Share.L && Share.L.guest) return Share.guestExit(); if (findOff) findOff(); if (Home.on) overHome=true; homeOff(); mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=''; renderKi(); ki.focus(); repaint(); }
+/* Esc on the home screen: the command line opens under it and home stays where it is. Home only makes
+   way for a command that opens a page or prints something, and Esc after that comes back home */
+let overHome=false; /* what the command line shows was asked for on home */
+const HOME_STAYS=new Set(['HOME','THEME','COLOR','COLOUR','CONFIG','CONFIG.SYS','SETTINGS','SETUP','MCP','PLUGINS','PACKAGES','BUG','BUGS','REPORT','FUTUREME','CAPSULE','TIMECAPSULE','INBOX','MAIL',...TIME_CMDS]);
+function offHome(){ if (Home.on && mode==='cmd') { homeOff(); overHome=true; } }
+function escCmd(){ if (Home.on) return Home.cmd(); overHome=false; openCmd(); }
+function escOut(){ if (!overHome) return closeCmd(); overHome=false; return Home.show(); }
+function closeCmd(){ overHome=false; if (secretQ) secretDone(null); if (tree && tree.ren) { tree.ren=null; $('cpr').textContent='C:\\FOURNAL>'; } mode='edit'; cl.hidden=true; st.hidden=false; out.hidden=true; if (Home.on) $('home').focus({preventScroll:true}); else ta.focus(); repaint(); }
 ta.addEventListener('mousedown', ()=>{ if (mode==='cmd') closeCmd(); });
 cl.addEventListener('click', e=>{ if (e.target.id!=='escc') ki.focus(); });
-$('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') openCmd(); else if (mode==='cfg') closeConfig(); else if (mode==='hist') closeHist(); });
-$('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') closeCmd(); });
+$('escb').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='edit') escCmd(); else if (mode==='cfg') closeConfig(); else if (mode==='hist') closeHist(); });
+$('escc').addEventListener('pointerdown', e=>{ e.preventDefault(); if (mode==='cmd') escOut(); });
 function screenCols(){ const p=document.createElement('span'); p.textContent='0'.repeat(20); p.style.visibility='hidden'; if (SysFont.on()) p.style.fontFamily='var(--mono)'; out.append(p); let w=p.getBoundingClientRect().width/20; p.remove(); if (!w) { /* #out still hidden: measure the same type in the page instead (the old 8px guess only fits the VGA font at 16px) */ p.style.cssText='visibility:hidden;position:absolute;white-space:pre'+(SysFont.on() ? ';font-family:var(--mono)' : ''); document.querySelector('.page').append(p); w=p.getBoundingClientRect().width/20; p.remove(); } const cs=getComputedStyle(out), box=out.getBoundingClientRect().width || (innerWidth-out.getBoundingClientRect().left); /* reserve the right padding and the scroll bar, so text wraps the same whether or not the bar is showing */ return Math.max(20, Math.floor((box-parseFloat(cs.paddingRight||0)-10)/(w||8))); }
 /* FIND #label: just the labelled paragraphs. A label tags the paragraph it sits in;
    a paragraph of nothing but labels tags the whole day. */
@@ -11104,7 +11112,8 @@ const HELP=['FOURNAL HELP','',
  '                   (beside a scratch page: right-click the empty space in the',
  '                   Scratch list for a new page or folder)',
  '                   and open shows it all on one screen,',
- '                   ESC or just typing goes to the command line',
+ '                   ESC or just typing opens the command line under it,',
+ '                   and ESC again closes it',
  '                   HOME OFF lands on today\'s page instead (HOME ON undoes it)',
  '  INBOX            Letters from past you and news from Fournal (the envelope',
  '                   at the top right of home; a red number = something new)',
@@ -12333,7 +12342,9 @@ const Collab=(()=>{
 /* a setting changed by its own command (SIZE 24...) is kept for this journal too */
 const PREF_CMDS=['NAME','MYNAME','THEME','COLOR','COLOUR','SIZE','FONT','WIDTH','CURSOR','FOCUS','SOUND','SAVER','SCREENSAVER','AUTOLOCK'];
 async function run(v){
+  if (v && !HOME_STAYS.has(v.split(/\s+/)[0].toUpperCase())) offHome();
   const r=await runCmd(v);
+  if (!out.hidden) offHome(); /* it printed something: home covers that */
   if (PREF_CMDS.includes((v.split(/\s+/)[0]||'').toUpperCase()) && unlockedNow()) prefStore().catch(()=>{});
   return r;
 }
@@ -12343,7 +12354,7 @@ function openPackages(id){
 }
 async function runCmd(v){
   const [c0,...args]=v.split(/\s+/); const c=(c0||'').toUpperCase(), a=args.join(' ');
-  if (!c) return closeCmd();
+  if (!c) return escOut();
   if (c==='KEEP' && lockedHere()) return showW(['This page is locked, so it stays as it is. '+unlockHow(cur)]);
   if (c==='PLUGINS') { closeCmd(); return $('pkgLauncher').click(); }
   if (c==='PACKAGES') { closeCmd(); return openPackages(a.trim().toLowerCase()); }
@@ -12865,7 +12876,7 @@ const Menu=(()=>{
       {t:'Help', k:'F1', act:cmd('HELP')},
       {t:'Questions (FAQ)', act:cmd('FAQ')},
       {t:"What's new", act:cmd('NEWS')},
-      {t:'All commands', k:'ESC', act:()=>{ leave(); openCmd(); }},
+      {t:'All commands', k:'ESC', act:()=>{ leave(); escCmd(); }},
       '-',
       {t:'Report a bug', k:'BUG', act:()=>Bug.open()},
       {t:'About Fournal', act:()=>about()}]}];
@@ -13953,6 +13964,7 @@ const Home=(()=>{
     if (!on || $('pop').classList.contains('on') || Ctx.on() || Inbox.busy() || document.querySelector('#mbar .mt.open,#mbar .mt.kb')) return;
     if (!$('bdo').hidden || !$('bpp').hidden) return; /* a board window (new board) is open over home: its fields take the keys */
     const a=document.activeElement;
+    if (mode==='cmd') { if (a!==ki && e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeCmd(); } return; } /* the command line has the keys */
     if (moving && e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return finishMove(false); }
     if (a && a.classList && a.classList.contains('hgrip') && /^(ArrowLeft|ArrowRight|Enter)$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { /* the edge of the list */
       e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Enter') return sizeKeep(0);
@@ -13970,7 +13982,7 @@ const Home=(()=>{
       return;
     }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && rowKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); hide(); return openCmd(); }
+    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return cmd(); }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[12]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); return start('JX'[+e.key-1]); }
     if (e.key==='ArrowDown'||e.key==='ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); return move(e.key==='ArrowDown'?1:-1); }
@@ -13982,8 +13994,11 @@ const Home=(()=>{
       hop(r?1:-1); return;
     }
     if (e.key==='Enter'||e.key===' ') { if (a && el.contains(a) && a.tagName==='BUTTON') return; e.preventDefault(); return start('J'); }
-    if (e.key.length===1 && e.key!==' ') { e.preventDefault(); e.stopImmediatePropagation(); hide(); openCmd(); ki.value=e.key; renderKi(); }
+    if (e.key.length===1 && e.key!==' ') { e.preventDefault(); e.stopImmediatePropagation(); cmd(e.key); }
   }, true);
+  /* the command line under home, with what was typed to open it */
+  function cmd(t){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=t||''; renderKi(); place(); ki.focus({preventScroll:true}); }
+  el.addEventListener('pointerdown', ()=>{ if (on && mode==='cmd') closeCmd(); }, true); /* back to home itself */
   /* ---- the right-click menu (a long press on a phone) on pages and folders; DIR uses it too ---- */
   const textOf=async k=>k===cur ? ta.value : ((await getEntry(k).catch(()=>null))||{}).text||'';
   async function refresh(dir){
@@ -14362,7 +14377,7 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   /* the text size changed: measure again */
   const fit=()=>{ if (on) place(); };
-  return {fit, show, hide, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
+  return {fit, show, hide, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
 })();
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
