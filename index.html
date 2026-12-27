@@ -563,6 +563,7 @@ html.modern #mbar.narrow .mi{flex-wrap:wrap;row-gap:0;padding-top:.5em;padding-b
 html.modern #mbar.narrow .mi>.mn{flex-basis:100%}
 html.modern #mbar.narrow .mi.open{background:transparent;color:inherit}
 html.modern #mbar.narrow .mi.open>.ma{transform:rotate(90deg)}
+@media (max-width:560px){html.modern #mbar.narrow .mk{display:none}} /* no room beside the longer names; a right-click menu does the same */
 /* find and replace (Edit > Find, Ctrl+F, Ctrl+H): a small box at the top right, over the page */
 #fr{display:none}
 html.modern #fr.on{display:block;position:fixed;z-index:70;right:max(14px,2.5vw);width:min(44ch,calc(100vw - 2 * max(14px,2.5vw)));box-sizing:border-box;padding:.55em 1ch .6em;background:var(--panel);border:1px solid #555a5e;border-radius:8px;box-shadow:0 12px 36px rgba(0,0,0,.5);color:#bbbbbb;font-size:.82em;line-height:1.25}
@@ -2257,7 +2258,7 @@ html:not(.modern) #setw .stb,html:not(.modern) #setw .stb i{border-radius:0}
   #setw .sit:not(.one){display:block} #setw .sit:not(.one)>.sct{margin-top:.7em}
   #setw .sth,#setw .sth.st5{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* the Collaborate window (home > Collaborate, Tools > Collaborate): name the page, invite people, see who is on it */
+/* the Collaborate window (home > Collaborate, Tools > Sharing > Collaborate): name the page, invite people, see who is on it */
 #colo{z-index:117}
 #colw{container-type:inline-size;container-name:colw;box-sizing:border-box;width:min(100%,40em);max-height:100%;overflow:auto;background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);outline:none;scrollbar-width:thin;scrollbar-color:#55595c transparent}
 html:not(.modern) #colw{border:3px double var(--fg);border-radius:0;box-shadow:none}
@@ -4713,7 +4714,7 @@ async function enterCloud(user){
 /* ---------- editor ---------- */
 let cur=null, dirty=false, tSave=0, inflight=null;
 /* ---------- locked pages ----------
-   LOCKDOC (/lockdoc, the L box at the top, File > Lock page, or a right-click on
+   LOCKDOC (/lockdoc, the L box at the top, File > This page > Lock page, or a right-click on
    home or in DIR) locks a page: nothing can be typed, pasted, restored, renamed or
    deleted until UNLOCKDOC. Links that let people change it show it read only (view
    links keep working), and no new edit link can be made. The list rides with the
@@ -4805,7 +4806,7 @@ async function lockToggle(k, on){
   b.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); b.click(); } });
 }
 /* ---------- starred pages ----------
-   The star left of the L box (or STAR, File > Star page, a right-click) stars the page;
+   The star left of the L box (or STAR, File > This page > Star page, a right-click) stars the page;
    Starred, at the bottom of the strip on the left of a scratch page, lists them, and so does
    STARS. Stars ride with the folders (zfolders: star {pageKey: time}), encrypted, so they
    follow you to your devices and never touch the text, which is why a locked page can be
@@ -4899,6 +4900,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [109,'shorter menus', ['The menus are shorter: what belongs together sits in a submenu now. File has Boards, Go to and This','page; Edit has Find; Insert has List and Date and time; View has Pages; Tools has Sharing.','Right-click menus on pages, boards, lists and tabs are shorter the same way.'], '2026-12-27'],
  [108,'see your storage', ['Settings > Storage shows how much room you have left, how much you have used, and what takes it:','pages, earlier versions, pictures, boards and shared pages, each in its own colour. When it is full,','writing still saves; only new files on boards wait until you make room.'], '2026-12-27'],
  [107,'any colour for a board', ['Click the coloured square beside a board\'s name to pick its colour: twenty to choose from, or any','other with the last one. Right-click a board on home > Colour does the same.'], '2026-12-27'],
  [105,'Matrix screen saver', ['Green code can rain down the screen when Fournal locks. Pick Matrix in Settings > Auto-lock (Preview','shows it) or in the Fournal menu, under Screen saver. SAVER MATRIX does the same.'], '2026-12-27'],
@@ -4927,7 +4929,7 @@ const NEWS=[
  [82,'your own home page', ['Settings > Home page picks what home shows beside its list: Daily, Scratch, T0D0, Boards,','Time capsule, or any mix of them, with pictures of the layouts. T0D0 on home can be','ticked off and added to right there.'], '2026-12-22'],
  [81,'system fonts', ['Settings > Themes lists the fonts already on your device. Pick one and all of Fournal is','set in it; Fournal default brings the usual one back. Pages with a table, code or a picture','keep the default, so their columns line up. (THEME MODERN)'], '2026-12-22'],
  [80,'Home, at the top left', ['On any page, in T0D0, on a board or in the calendar, Home at the top left takes you back','to the home screen. It is not there when you are already home. (THEME MODERN)'], '2026-12-22'],
- [79,'a Collaborate window', ['Collaborate, on the left of home, now opens a window of its own over a new scratch page:','name the page, copy an invite link or email it, and see who joined. Nothing is shared until','you invite someone. Tools > Collaborate opens it on the page you are on.'], '2026-12-22'],
+ [79,'a Collaborate window', ['Collaborate, on the left of home, now opens a window of its own over a new scratch page:','name the page, copy an invite link or email it, and see who joined. Nothing is shared until','you invite someone. Tools > Sharing opens it on the page you are on.'], '2026-12-22'],
  [78,'Collaborate, on the home screen', ['Collaborate, under New Scratch on the left of home, opens a new scratch page with its share','panel already open. Pick who can open it: nothing is shared until you do.'], '2026-12-22'],
  [77,'a new home screen, and a Settings window', ['Home now has a list down the left: Daily, New Scratch, then T0D0, Boards, Calendar and','Time capsule under Productivity, and Settings. The two big tiles are gone, so your journal and scratch pages start at the top.','Settings (or type CONFIG) opens a window with every setting: Themes, Fonts, Writing, Sharing,','Connectivity, Privacy and more. A change takes at once, with nothing to save.'], '2026-12-22'],
  [76,'connect an AI app (MCP)', ['Claude, ChatGPT, Gemini, Cursor and other AI apps can now search and read your journal,','scratch pages and to-dos, and add to-dos and scratch pages. Open Tools > Fournal MCP (or type MCP) for the address to add in','the app; it asks for your Fournal password once.','MCP lists connected apps, and MCP REMOVE takes one away. /prompt (Ask Claude) is gone.'], '2026-12-20'],
@@ -13553,6 +13555,23 @@ async function runCmd(v){
   show(['Bad command or file name','','Type HELP for the list of commands.']);
 }
 
+/* Going slantwise from a row to its open submenu crosses the rows below it. While the pointer heads for the
+   submenu those rows wait: hold() says so, and runs go() if the pointer stops short. */
+const menuAim=()=>{
+  let pts=[], t=0;
+  addEventListener('pointermove', e=>{ if (e.pointerType!=='mouse') return; pts.push([e.clientX, e.clientY, e.timeStamp]); if (pts.length>12) pts.shift(); }, {capture:true, passive:true});
+  return {
+    stop:()=>clearTimeout(t),
+    hold(sub, e, go){
+      clearTimeout(t); if (!sub) return false;
+      const x=e.clientX, y=e.clientY, from=pts.filter(p=>e.timeStamp-p[2]<150 && (p[0]!==x || p[1]!==y))[0]; if (!from) return false;
+      const b=sub.getBoundingClientRect(), left=b.left>=x, edge=left ? b.left : b.right, dx=x-from[0], far=edge-from[0];
+      if (!dx || dx>0!==left || !far) return false;
+      const y2=from[1]+(y-from[1])/dx*far; /* where this line meets the submenu's side */
+      if (y2<b.top-12 || y2>b.bottom+12) return false;
+      t=setTimeout(go, 260); return true;
+    }};
+};
 /* ---------- the menu bar (THEME MODERN) ----------
    Fournal File Edit Insert View Tools Help, top left, like a code editor.
    Every item does what its typed command does, so nothing new to learn and the
@@ -13584,20 +13603,23 @@ const Menu=(()=>{
       {get t(){ const n=String(ls.get('name')||'').trim(); return n ? 'Sign out '+(n.length>24 ? n.slice(0,23)+'…' : n) : 'Sign out'; }, act:()=>{ leave(); signOut(); }}]},
     {t:'File', items:[
       {t:'New scratch page', act:write(()=>Scratch.start())},
-      '-',
-      {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
-      {t:'Inbox', k:'INBOX', act:()=>{ leave(); Inbox.open(); }},
-      {t:'T0D0', k:'T0D0', act:()=>{ leave(); Todo.show(); }},
-      {t:'Boards', k:'BOARDS', act:()=>{ leave(); Boards.cmd(''); }},
-      {t:'New board', act:()=>{ leave(); Boards.newBoard(); }},
-      {t:'Import a board', act:()=>{ leave(); Boards.importPick(); }},
       {t:'Write to future me', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
-      {t:'Open', k:'DIR', act:cmd('DIR')},
-      {t:'Today', act:cmd('TODAY')},
-      {t:'Yesterday', act:cmd('YESTERDAY')},
-      {t:'On this day', act:cmd('THEN')},
+      {t:'Boards', sub:[
+        {t:'All boards', k:'BOARDS', act:()=>{ leave(); Boards.cmd(''); }},
+        {t:'New board', act:()=>{ leave(); Boards.newBoard(); }},
+        {t:'Import a board', act:()=>{ leave(); Boards.importPick(); }}]},
+      {t:'Go to', sub:[
+        {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
+        {t:'Inbox', k:'INBOX', act:()=>{ leave(); Inbox.open(); }},
+        {t:'T0D0', k:'T0D0', act:()=>{ leave(); Todo.show(); }},
+        {t:'All pages', k:'DIR', act:cmd('DIR')},
+        '-',
+        {t:'Today', act:cmd('TODAY')},
+        {t:'Yesterday', act:cmd('YESTERDAY')},
+        {t:'On this day', act:cmd('THEN')}]},
       '-',
       {t:'Save now', doc:1, k:K('Ctrl+S'), act:write(()=>{ dirty=true; flush(); status('SAVED'); })},
+      {t:'Print', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
       {t:'Export page', doc:1, sub:[
         {t:'PDF', act:plug('export','pdf')},
         {t:'PDF, dark', act:plug('export','pdf dark')},
@@ -13605,28 +13627,30 @@ const Menu=(()=>{
         {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)},
         {t:'Encrypted (.'+FPAGE+')', act:plug('export','locked')}]},
       {t:'Upload into page', doc:1, act:plug('upload')},
-      {t:'Print', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
-      {t:'Collaborate', doc:1, act:()=>Collab.open()},
-      {t:'Share', doc:1, act:()=>sharePop()},
-      {t:'Lock page', doc:1, k:'LOCKDOC', on:()=>Locks.has(cur), act:()=>{ leave(); if (!isShared(cur)) lockToggle(cur); }},
-      {t:'Star page', doc:1, k:'STAR', on:()=>Stars.has(cur), act:()=>{ leave(); if (!isShared(cur)) starToggle(cur); }},
+      {t:'This page', doc:1, sub:[
+        {t:'Share', act:()=>sharePop()},
+        {t:'Collaborate', act:()=>Collab.open()},
+        '-',
+        {t:'Lock page', k:'LOCKDOC', on:()=>Locks.has(cur), act:()=>{ leave(); if (!isShared(cur)) lockToggle(cur); }},
+        {t:'Star page', k:'STAR', on:()=>Stars.has(cur), act:()=>{ leave(); if (!isShared(cur)) starToggle(cur); }}]},
       '-',
       {t:'Whole journal', sub:[
         {t:'Save a journal file', act:cmd('FOURNAL_OUT')},
         {t:'Load a journal file', act:cmd('FOURNAL_IN')},
         {t:'Export all as text', act:cmd('EXPORT')},
         {t:'Back up to Google Drive', act:cmd('BACKUP')}]},
-      '-',
       {t:'Delete page', doc:1, act:cmd('DEL')},
       {t:'Deleted pages', act:cmd('UNDELETE')}]},
     {t:'Edit', items:[
       {t:'Undo', doc:1, k:K('Ctrl+Z'), act:write(()=>histMove(true))},
       {t:'Redo', doc:1, k:K('Ctrl+Y'), act:write(()=>histMove(false))},
       '-',
-      {t:'Find', doc:1, k:K('Ctrl+F'), act:()=>{ leave(); Find.open(false); }},
-      {t:'Replace', doc:1, k:K('Ctrl+H'), act:()=>{ leave(); Find.open(true); }},
-      {t:'Find in all pages', k:'FIND', act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
-      {t:'Search everything', k:K('Ctrl+Shift+F'), act:()=>{ leave(); Search.open(); }},
+      {t:'Find', sub:[
+        {t:'Find in this page', doc:1, k:K('Ctrl+F'), act:()=>{ leave(); Find.open(false); }},
+        {t:'Find and replace', doc:1, k:K('Ctrl+H'), act:()=>{ leave(); Find.open(true); }},
+        '-',
+        {t:'Find in all pages', k:'FIND', act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
+        {t:'Search everything', k:K('Ctrl+Shift+F'), act:()=>{ leave(); Search.open(); }}]},
       {t:'Copy page', doc:1, act:cmd('COPY')},
       '-',
       {t:'Format', doc:1, sub:[
@@ -13644,25 +13668,27 @@ const Menu=(()=>{
     {t:'Insert', doc:1, items:[
       {t:'Picture', k:'/image', act:plug('image')},
       {t:'Table', k:'/table', act:write(()=>tblInsert(2,2))},
-      {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
-      {t:'Numbered list', k:'/numbers', act:write(()=>numberStart())},
+      {t:'List', sub:[
+        {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
+        {t:'Numbered list', k:'/numbers', act:write(()=>numberStart())}]},
       {t:'Divider line', k:'/line', act:write(()=>SLASH.line.run())},
       {t:'Special characters', k:'/symbols', act:write(()=>Chars.open())},
       {t:'Code block', k:'/code', act:write(()=>Code.insert())},
       {t:'Link to page', k:'Ctrl+K', act:write(()=>Lnk.open())},
       '-',
-      {t:'Date', k:'/date', act:write(()=>SLASH.date.run())},
-      {t:'Time', k:'/time', act:write(()=>SLASH.time.run())},
-      '-',
+      {t:'Date and time', sub:[
+        {t:'Date', k:'/date', act:write(()=>SLASH.date.run())},
+        {t:'Time', k:'/time', act:write(()=>SLASH.time.run())}]},
       {t:'Label', k:'#', act:write(()=>ins('#'))},
       {t:'Mood', k:'/mood', act:write(()=>ins('/mood '))},
       {t:'Citation', k:'/cite', act:write(()=>ins('/cite '))}]},
     {t:'View', items:[
-      {t:'All pages', k:'DIR', act:cmd('DIR')},
       {t:'Calendar', act:()=>{ leave(); return CalPage.show(); }},
-      {t:'Labels', k:'LABELS', act:cmd('LABELS')},
+      {t:'Pages', sub:[
+        {t:'All pages', k:'DIR', act:cmd('DIR')},
+        {t:'Starred pages', k:'STARS', act:()=>{ leave(); if (Side.on) { Side.setView('star'); ta.focus(); } else { openCmd(); return run('STARS'); } }},
+        {t:'Labels', k:'LABELS', act:cmd('LABELS')}]},
       {t:'History of this page', doc:1, k:'HISTORY', act:cmd('HISTORY')},
-      {t:'Starred pages', k:'STARS', act:()=>{ leave(); if (Side.on) { Side.setView('star'); ta.focus(); } else { openCmd(); return run('STARS'); } }},
       {t:'Scratch side panel', doc:1, on:()=>Side.view==='tree', act:()=>{ leave(); if (Side.on) Side.setView(Side.view==='tree' ? '' : 'tree'); else toast('The side panel is on scratch pages. File > New scratch page, or open one from home.', 6); ta.focus(); }},
       '-',
       {t:'Focus mode', on:()=>focusOn, act:quiet(()=>applyFocus(!focusOn), ()=>'FOCUS '+(focusOn?'ON':'OFF'))},
@@ -13693,11 +13719,10 @@ const Menu=(()=>{
         {t:'Stopwatch', k:'/stopwatch', act:write(()=>SLASH.stopwatch.run())},
         {t:'Time spent writing', k:'/timeme', act:write(()=>SLASH.timeme.run())},
         {t:'What is running', k:'/timers', act:write(()=>SLASH.timers.run())}]},
-      '-',
-      {t:'Collaborate', doc:1, act:()=>Collab.open()},
-      {t:'Share', doc:1, act:()=>sharePop()},
-      {t:'Shared links', k:'SHARED', act:cmd('SHARED')},
-      '-',
+      {t:'Sharing', sub:[
+        {t:'Share this page', doc:1, act:()=>sharePop()},
+        {t:'Collaborate', doc:1, act:()=>Collab.open()},
+        {t:'Shared links', k:'SHARED', act:cmd('SHARED')}]},
       {t:'Fournal MCP', k:'MCP', act:()=>mcpPop()}]},
     {t:'Help', items:[
       {t:'Help', k:'F1', act:cmd('HELP')},
@@ -13708,6 +13733,7 @@ const Menu=(()=>{
       {t:'Report a bug', k:'BUG', act:()=>Bug.open()},
       {t:'About Fournal', act:()=>about()}]}];
 
+  const aim=menuAim();
   let open=-1, path=[], narrow=false, kb=false;   /* open top menu; hot item index at each depth */
   const el=(tag, cls, txt)=>{ const e=document.createElement(tag); if (cls) e.className=cls; if (txt!=null) e.textContent=txt; return e; };
   function list(items, depth){
@@ -13726,8 +13752,12 @@ const Menu=(()=>{
   /* items that act on the open page (doc:1) stay out of the menus while the home screen shows */
   const inDoc=()=>!document.documentElement.classList.contains('homeon');
   function vis(items){
-    const o=[]; for (const it of items) { if (it!=='-' && it.doc && !inDoc()) continue; if (it==='-' && (!o.length || o[o.length-1]==='-')) continue; o.push(it); }
-    while (o[o.length-1]==='-') o.pop(); return o;
+    const o=[]; for (let it of items) {
+      if (it!=='-' && it.doc && !inDoc()) continue; if (it==='-' && (!o.length || o[o.length-1]==='-')) continue;
+      if (it!=='-' && it.sub) { const sub=vis(it.sub); if (!sub.length) continue; it = sub.length===1 ? sub[0] : {...it, sub}; } /* one item left needs no submenu */
+      o.push(it); }
+    while (o[o.length-1]==='-') o.pop();
+    return o.length===1 && o[0].sub ? o[0].sub : o; /* nor does a menu that is only a submenu */
   }
   const NOPAGE={t:'Open a page to use these', dis:1};
   function shown(){
@@ -13775,8 +13805,8 @@ const Menu=(()=>{
     const h=[...bar.querySelectorAll('.mi.hot')].pop(); if (h && kb) h.scrollIntoView({block:'nearest'});
   }
   function itemsAt(d){ let it=top()[open].items; for (let i=0;i<d;i++) it=it[path[i]].sub; return it; }
-  function show_(i, keys){ open=i; kb=!!keys; path=keys ? [firstOf(top()[i].items, -1, 1)] : []; draw(); }
-  function close(){ if (open<0) return; open=-1; path=[]; kb=false; draw(); }
+  function show_(i, keys){ aim.stop(); open=i; kb=!!keys; path=keys ? [firstOf(top()[i].items, -1, 1)] : []; draw(); }
+  function close(){ aim.stop(); if (open<0) return; open=-1; path=[]; kb=false; draw(); }
   const firstOf=(items, from, step)=>{ for (let j=1;j<=items.length;j++){ const k=((from+step*j)%items.length+items.length)%items.length; if (items[k]!=='-') return k; } return 0; };
   function pick(it){ if (it && it.dis) return; close(); if (it && it.act) Promise.resolve(it.act()).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60))); }
 
@@ -13795,7 +13825,10 @@ const Menu=(()=>{
   bar.addEventListener('pointerover', e=>{
     if (e.pointerType!=='mouse' || open<0) return;
     const r=e.target.closest('.mi'), b=e.target.closest('.mt');
-    if (r) { const d=r._d; kb=false; path=path.slice(0,d); path[d]=r._i; if (r._it.sub && !narrow) path.push(-1); return hot(); }
+    if (r) {
+      const go=()=>{ if (open<0 || !r.isConnected) return; const d=r._d; kb=false; path=path.slice(0,d); path[d]=r._i; if (r._it.sub && !narrow) path.push(-1); hot(); };
+      const was=narrow ? null : r.parentNode.querySelector(':scope>.mi.open'); return was && was!==r && aim.hold(was.querySelector(':scope>.mn'), e, go) ? undefined : (aim.stop(), go());
+    }
     if (b && b._top!==open && !e.target.closest('.mn')) show_(b._top, false);
   });
   addEventListener('pointerdown', e=>{ if (open>=0 && !bar.contains(e.target)) close(); }, true);
@@ -13804,7 +13837,7 @@ const Menu=(()=>{
   addEventListener('keydown', e=>{
     if (e.key==='F10' && isModern() && !$('ed').hidden && unlockedNow() && !Pop.on()) { e.preventDefault(); e.stopPropagation(); return open>=0 ? close() : show_(0, true); }
     if (open<0) return;
-    e.preventDefault(); e.stopImmediatePropagation(); kb=true; /* the key is the menu's alone: Esc closes it, and home (or a board) under it stays */
+    aim.stop(); e.preventDefault(); e.stopImmediatePropagation(); kb=true; /* the key is the menu's alone: Esc closes it, and home (or a board) under it stays */
     let d=path.length-1; if (path[d]===-1) { path.pop(); d--; }
     const items=itemsAt(Math.max(d,0)), it=d>=0 ? items[path[d]] : null;
     if (e.key==='Escape') { if (d>0) { path.pop(); return hot(); } return close(); }
@@ -13846,7 +13879,7 @@ const Pop=(()=>{
   addEventListener('keydown', e=>{ if (!box.classList.contains('on')) return; if ((e.key==='Enter'||e.key===' ') && e.target.closest?.('#popb button')) { e.stopImmediatePropagation(); return; } if (e.key==='Escape'||e.key==='Enter') { e.preventDefault(); e.stopImmediatePropagation(); close(); } else if (!e.ctrlKey && !e.metaKey && e.key!=='Tab') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   return {open, close, on:()=>box.classList.contains('on')};
 })();
-/* Find and replace (Edit > Find, Ctrl+F; Edit > Replace, Ctrl+H): a small box at the
+/* Find and replace (Edit > Find, Ctrl+F and Ctrl+H): a small box at the
    top right, like a code editor's. It looks only in the open page; the arrow
    button with the magnifier runs FIND over every page. Matches are coloured in
    the page (the one you are on in orange). Aa = match case, [.*] = regular
@@ -14090,7 +14123,7 @@ const Bug=(()=>{
   W.addEventListener('close', ()=>{ run_++; if (back && back.isConnected) back.focus(); back=null; });
   return {open, close, key, where};
 })();
-/* Share (top bar button, Tools > Share, right-click > Share): a small
+/* Share (top bar button, Tools > Sharing, right-click > Sharing): a small
    panel under the Share button. Every choice runs the same Share code as the typed
    SHARE command; its answer shows as a note at the top of the panel. */
 const SHARE_NAMES={public:'Public', private:'Private', edit:'Edit together', colab:'Collaborate'};
@@ -14300,6 +14333,7 @@ async function wordCount(){
    outside closes it. MODERN only, like the menu bar. */
 const Ctx=(()=>{
   const box=document.createElement('div'); box.id='ctx'; box.hidden=true; box.setAttribute('role','menu'); document.body.append(box);
+  const aim=menuAim();
   let hot=null, kb=false, done=null, opened=0;
   const el=(t,c,x)=>{ const e=document.createElement(t); if (c) e.className=c; if (x!=null) e.textContent=x; return e; };
   const narrow=()=>innerWidth<600;
@@ -14342,7 +14376,7 @@ const Ctx=(()=>{
     source?.classList.add('ctxTarget');
     return new Promise(res=>{ done=()=>{ source?.classList.remove('ctxTarget'); res(); }; });
   }
-  function close(){ if (box.hidden) return; box.hidden=true; box.innerHTML=''; hot=null; const d=done; done=null; if (d) d(); }
+  function close(){ aim.stop(); if (box.hidden) return; box.hidden=true; box.innerHTML=''; hot=null; const d=done; done=null; if (d) d(); }
   function pick(it){ if (!it || it.dis || it.sub) return; close(); if (it.act) Promise.resolve(it.act()).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60))); }
   box.addEventListener('pointerdown', e=>{
     e.preventDefault();
@@ -14356,14 +14390,16 @@ const Ctx=(()=>{
   addEventListener('pointerdown', ()=>{ eat=0; }, true);
   addEventListener('click', e=>{ if (Date.now()-eat<500 && !box.contains(e.target)) { eat=0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   box.addEventListener('click', e=>{ const r=e.target.closest('.mi'); if (r && !r._it.sub && Date.now()-opened<=250) pick(r._it); });
-  box.addEventListener('pointerover', e=>{ if (e.pointerType!=='mouse') return; const r=e.target.closest('.mi'); if (!r || r._it.dis) return; kb=false; setHot(r); if (r._it.sub) openSub(r); });
+  box.addEventListener('pointerover', e=>{ if (e.pointerType!=='mouse') return; const r=e.target.closest('.mi'); if (!r || r._it.dis) return;
+    const go=()=>{ if (!r.isConnected) return; kb=false; setHot(r); if (r._it.sub) openSub(r); };
+    const was=narrow() ? null : r.parentNode.querySelector(':scope>.mi.open'); if (was && was!==r && aim.hold(was.querySelector(':scope>.mn'), e, go)) return; aim.stop(); go(); });
   box.addEventListener('contextmenu', e=>e.preventDefault());
   addEventListener('pointerdown', e=>{ if (!box.hidden && !box.contains(e.target)) close(); }, true);
   addEventListener('blur', close); addEventListener('resize', close);
-  addEventListener('scroll', e=>{ if (!box.hidden && !box.contains(e.target) && e.target.nodeName!=='INPUT') close(); }, true); /* a name box losing the focus scrolls by a pixel */
+  addEventListener('scroll', e=>{ if (!box.hidden && Date.now()-opened>120 /* the press that opened it can nudge the tabs */ && !box.contains(e.target) && e.target.nodeName!=='INPUT') close(); }, true); /* a name box losing the focus scrolls by a pixel */
   addEventListener('keydown', e=>{
     if (box.hidden) return;
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); kb=true;
+    aim.stop(); e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); kb=true;
     const lvl=hot ? hot.parentNode : box.querySelector('.mn'), R=rows(lvl), i=R.indexOf(hot);
     if (e.key==='ArrowDown'||e.key==='ArrowUp') return setHot(R[(i+(e.key==='ArrowDown'?1:R.length-1+(i<0?1:0)))%R.length]);
     if (e.key==='Home') return setHot(R[0]);
@@ -15071,10 +15107,8 @@ const Home=(()=>{
     { const st=Stars.has(k, t); I.push({t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)}); }
     I.push('-',
       {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')', act:()=>withPage(k, lockedOut)}]},
-      ...(x ? [{t:'Download encrypted', dis:!has, act:()=>withPage(k, lockedOut)}] : []),
       {t:'Print', dis:!has, act:()=>withPage(k, ()=>printPage(k))},
-      {t:'Collaborate', dis:!has, act:()=>withPage(k, ()=>Collab.open())},
-      {t:'Share', dis:!has, act:()=>withPage(k, ()=>sharePop())},
+      {t:'Sharing', dis:!has, sub:[{t:'Share', act:()=>withPage(k, ()=>sharePop())}, {t:'Collaborate', act:()=>withPage(k, ()=>Collab.open())}]},
       {t:'History', dis:!has, act:()=>withPage(k, ()=>{ openCmd(); return run('HISTORY'); })},
       {t:'Copy text', dis:!has, act:async()=>{ try { await navigator.clipboard.writeText(PageInk.plain(t)); status('COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }},
       '-',
@@ -16913,19 +16947,22 @@ const Boards=(()=>{
     Ctx.open([
       {t:'Rename board', dis:!can(), act:()=>rename()},
       {t:'Colour', dis:!can(), act:()=>{ const s=el.querySelector('.bsw'); colorPop(i.id, s && s.offsetWidth ? s : el.querySelector('[data-a="bmenu"]')); }},
-      {t:'Labels', act:()=>labelSheet()},
-      {t:'Label names on cards', on:()=>!!m.lbText, dis:!can(), act:()=>edit('meta', o=>{ o.lbText=!o.lbText||undefined; })},
+      {t:'Labels', sub:[
+        {t:'Edit labels', act:()=>labelSheet()},
+        {t:'Label names on cards', on:()=>!!m.lbText, dis:!can(), act:()=>edit('meta', o=>{ o.lbText=!o.lbText||undefined; })}]},
       {t:'Points', on:()=>!!m.pon, act:()=>ptsSheet('')},
       '-',
       {t:i.own?'Invite people':'People', act:()=>invite()},
-      {t:'Email me', act:()=>mailSheet()},
-      {t:'How you look', act:()=>lookSheet()},
+      {t:'You on this board', sub:[
+        {t:'Email me', act:()=>mailSheet()},
+        {t:'How you look', act:()=>lookSheet()}]},
       {t:'Activity', act:()=>actSheet()},
       {t:'Archived', act:()=>archSheet()},
       '-',
       {t:'Copy board link', dis:!i.cloud, act:()=>copy(location.origin+location.pathname+'#b/'+i.id, 'LINK COPIED (IT OPENS THE BOARD FOR PEOPLE ON IT)')},
-      {t:'Export board', act:()=>exportSheet()},
-      {t:'Import a board', act:()=>importPick()},
+      {t:'Export and import', sub:[
+        {t:'Export board', act:()=>exportSheet()},
+        {t:'Import a board', act:()=>importPick()}]},
       ...(i.own && !Folders.ofBoard(i.id) ? [toFolder(i.id)] : []),
       ...(i.own ? [{t:'Delete board', dng:1, act:()=>delBoard()}] : [{t:'Leave board', dng:1, act:()=>leave()}]),
     ], x, y, coarse() ? (m.name||'Board') : '');
@@ -16947,12 +16984,14 @@ const Boards=(()=>{
         {t:'Name, A to Z', act:sortBy((a,b)=>String(a.title).localeCompare(String(b.title)))}]},
       {t:'Fold list', act:()=>edit(lid, o=>{ o.fold=true; })},
       '-',
-      {t:'Move list left', dis:!ed2, act:()=>lmove(lid, -1)},
-      {t:'Move list right', dis:!ed2, act:()=>lmove(lid, 1)},
+      {t:'Move list', dis:!ed2, sub:[
+        {t:'Left', act:()=>lmove(lid, -1)},
+        {t:'Right', act:()=>lmove(lid, 1)}]},
       {t:'Move all cards to', dis:!ed2 || !cs.length, sub:lists().filter(x=>x.id!==lid).map(x=>({t:x.name, act:async()=>{ for (const c of cs) await moveCard(c.id, x.id); }}))},
       '-',
-      {t:'Archive all cards in this list', dis:!ed2 || !cs.length, act:async()=>{ for (const c of cs) { await edit(c.id, o=>{ o.arch=true; }, true); dueSync(c.id); } draw(); status('ARCHIVED '+cs.length); }},
-      {t:'Archive this list', dis:!ed2, act:()=>edit(lid, o=>{ o.arch=true; })},
+      {t:'Archive', dis:!ed2, sub:[
+        {t:'This list', act:()=>edit(lid, o=>{ o.arch=true; })},
+        {t:'All cards in this list', dis:!cs.length, act:async()=>{ for (const c of cs) { await edit(c.id, o=>{ o.arch=true; }, true); dueSync(c.id); } draw(); status('ARCHIVED '+cs.length); }}]},
       {t:'Delete list', dng:1, dis:!ed2, act:()=>ldelete(lid)},
     ], x, y, coarse() ? l.name : '');
   }
@@ -19091,7 +19130,7 @@ const CalPage=(()=>{
 })();
 /* ---------- SEARCH: one search for all of Fournal ----------
    The magnifying glass left of the calendar on home (Ctrl+Shift+F anywhere once the journal is
-   open, Edit > Search everything, or "Search all of Fournal" in the find box) drops a bar under
+   open, Edit > Find > Search everything, or "Search all of Fournal" in the find box) drops a bar under
    the top bar. Chips pick where to look: All, Daily, Scratch, T0D0, Boards, Time capsule, Inbox,
    Labels (several at once); the date chip narrows it to a day, the last week or month, this year
    or any span (with an empty search it lists everything from those days).
@@ -19493,7 +19532,7 @@ const Search=(()=>{
    up and down (the order home uses), right-click (hold on a phone) renames, moves, stars,
    locks or deletes, F2 and Delete work on the row you are on.
    Across the top, a tab for each scratch page you have open: click to switch, the x (or a
-   middle click) closes, right-click for close others / to the right / all. Long names are
+   middle click) closes, right-click > Close more for others / to the right / all. Long names are
    cut short with ... and shown whole on hover. The tabs, the panel and its width are kept
    per journal on this device (ls xtabs, xpanel, xpw, xshut). */
 const Side=(()=>{
@@ -19856,9 +19895,10 @@ const Side=(()=>{
       {t:'New tab', act:()=>Scratch.start()},
       '-',
       {t:'Close', act:()=>closeTabs([k])},
-      {t:'Close other tabs', dis:!others.length, act:()=>closeTabs(others, k)},
-      {t:'Close tabs to the right', dis:!right.length, act:()=>closeTabs(right, right.includes(cur) ? k : null)},
-      {t:'Close all tabs', act:()=>closeTabs(tabs.slice())},
+      {t:'Close more', dis:!others.length, sub:[
+        {t:'Other tabs', act:()=>closeTabs(others, k)},
+        {t:'Tabs to the right', dis:!right.length, act:()=>closeTabs(right, right.includes(cur) ? k : null)},
+        {t:'All tabs', act:()=>closeTabs(tabs.slice())}]},
       '-',
       {t:'Rename', dis:Locks.has(k), act:async()=>{ if (k!==cur) await go(k); xRename(); }},
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
