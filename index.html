@@ -2429,6 +2429,13 @@ html:not(.modern) #boot {--ls:20px}
 #tour .date {color:var(--quiet);font-size:.9em}
 #tour small {font-size:.92em}
 #tour h3 {color:var(--fg);font-size:1.25em;margin:.65em 0 .4em}
+#tour .tourPen {padding:.15em .55em;border:1px solid var(--edge);border-radius:5px}
+#tour .tourPen.active {border-color:var(--gold);color:var(--fg)}
+#tour .lake {display:block;width:100%;height:10.5em;margin:.55em 0;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#tour .tags {color:var(--sky);margin-top:.35em;white-space:pre}
+#tour :is(.firstLine,.lastLine,.tags) {min-height:1.45em}
+#tour .writing:after {content:'';display:inline-block;height:1em;width:2px;vertical-align:-.1em;background:var(--sky)}
+@media(max-width:480px){#tour .lake{height:8em} #tour .firstLine{min-height:2.9em}}
 #tour .sample {white-space:pre-wrap;line-height:1.6}
 #tour .sample:after {content:'';display:inline-block;width:.55em;height:1em;vertical-align:-.14em;background:var(--sky)}
 #tour .track {height:2px;background:var(--sky);transform-origin:left}
@@ -2777,10 +2784,10 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
 <div id="log"><div id="logo" role="img" aria-label="FOURNAL"><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="6" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="4" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="5" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 7 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="5" y="0" width="2" height="2"/><rect x="0" y="2" width="3" height="2"/><rect x="5" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="3" y="4" width="1" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="3" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="6" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="6" height="2"/></svg></div><div id="vista"><p>A private journal with room for projects.</p><div class="trustline">Encrypted entries · Open source · Free</div>
 </div>
 </div><div id="gtop" hidden></div><div><span id="pl">PASSWORD: </span><span id="pv"></span><span class="cur">&nbsp;</span><button id="emailGo" aria-label="Continue with email">→</button></div><div id="hint" hidden></div><section id="tour" aria-label="Interactive Fournal demo">
-  <nav aria-label="Preview features"><button>Boards</button><button>Stats</button><button>MCP agent</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button>Scratch</button><button>Journal</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
+  <nav aria-label="Preview features"><button>Journal</button><button>Boards</button><button>Scratch</button><button>Stats</button><button>MCP agent</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
   <div class="window">
     <div class="topline"><b>FOURNAL</b><span>File</span><span>Edit</span><span>Insert</span><span>View</span><span>Tools</span><span>Help</span>DEMO</div>
-    <div class="workspace"><aside><div>▥  Boards</div><div>▥  Stats</div><div>◇  MCP agent</div><div>＋  Collaborate</div><div>☑  T0D0</div><div>✉  Time capsule</div><div>＋  Scratch</div><div>▤  Daily</div></aside>
+    <div class="workspace"><aside><div>▤  Journal</div><div>▥  Boards</div><div>＋  Scratch</div><div>▥  Stats</div><div>◇  MCP agent</div><div>＋  Collaborate</div><div>☑  T0D0</div><div>✉  Time capsule</div></aside>
     <div class="sheet"></div></div>
     <div class="bottomline"><span></span><span></span></div><div class="track"></div>
   </div>
@@ -3015,14 +3022,14 @@ Path("fournal-site.json").write_text(
   const [left,right]=tour.querySelectorAll('.bottomline span');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const scenes=[
+    ['Journal / Saturday',11500,notes],
     ['Boards / Lake weekend',9700,board],
+    ['Scratch / Expenses',10800,scratch],
     ['Journal / Stats',7300,stats],
     ['Tools / Fournal MCP',7900,agent],
     ['Scratch / Shared page',8100,share],
     ['T0D0 / Lake weekend',9100,tasks],
-    ['Time capsule',7400,capsule],
-    ['Scratch / Expenses',10800,scratch],
-    ['Journal / Saturday',5700,notes]
+    ['Time capsule',7400,capsule]
   ];
   let index=0, time=0, paused=motion.matches, last=0, frame, paint;
   const progress=(t,start,length)=>Math.min(1,Math.max(0,(t-start)/length));
@@ -3282,12 +3289,65 @@ Path("fournal-site.json").write_text(
     };
   }
   function notes(){
-    sheet.innerHTML='<div class="date">Saturday, 14 June</div><h3>First light at the lake</h3><div class="sample"></div><div class="laneNote"></div>';
-    const text='We reached the water just before sunrise.\nMia made coffee while I put up the tent.';
+    sheet.innerHTML='<div class="date">Saturday, 14 June <span class="tourPen">✎ Draw</span></div>'+
+      '<h3>First light at the lake</h3><div class="firstLine"></div>'+
+      '<svg class="lake" viewBox="0 0 480 158" role="img" aria-label="A hand-drawn campsite by a mountain lake at dawn"></svg>'+
+      '<div class="lastLine"></div><div class="tags"></div>';
+    const lake=find('.lake'), pen=find('.tourPen'), first=find('.firstLine'), lastLine=find('.lastLine'), tags=find('.tags');
+    // Each pen lift starts a new stroke. The nib follows the actual length of the curve.
+    const strokes=[];
+    let clock=1500;
+    function stroke(color,ms,d,width=2.6){
+      const path=document.createElementNS(lake.namespaceURI,'path');
+      path.setAttribute('d',d);
+      path.setAttribute('stroke','var(--'+color+')');
+      path.setAttribute('stroke-width',width);
+      lake.append(path);
+      const length=path.getTotalLength();
+      path.style.strokeDasharray=length+' '+(length+1);
+      strokes.push({path,length,start:clock,ms});
+      clock+=ms+38;
+    }
+    stroke('blue',770,'M17 104 Q40 86 61 72 L72 75 121 25 Q126 19 130 26 L143 43 150 40 178 73 188 70 219 99');
+    stroke('blue',320,'M93 54 L110 47 117 54 128 40 135 49 142 44 M129 41 L154 80 M135 60 L143 79',2);
+    stroke('blue',690,'M187 69 L205 50 217 56 244 29 Q248 25 251 30 L282 64 294 60 337 98 M229 44 L242 41 248 48 256 40 270 51');
+    stroke('blue',360,'M287 63 L316 41 325 51 332 48 369 79 M61 104 Q179 97 318 102',2);
+    stroke('gold',350,'M159 48 C147 1 218 1 203 49');
+    stroke('gold',260,'M145 35 l-10 -2 M152 17 l-7 -7 M181 9 l1 -7 M208 20 l9 -8 M215 36 l10 -1');
+    stroke('fg',280,'M349 28 q9 -9 17 2 q4 -13 17 -11 M381 42 q5 -5 12 1 q4 -9 12 -8',2);
+    stroke('blue',390,'M91 114 Q182 109 266 114 M138 126 q50 -4 84 0 M112 140 l48 -2 M188 148 l32 -2',2);
+    stroke('gold',260,'M167 107 l27 -1 M157 119 l45 -1 M173 131 l17 0 M169 140 l23 -1');
+    function pine(x,y,s){
+      const d='M0 0 L-12 25 -5 23 -19 44 -9 41 -24 62 0 59 21 62 9 42 16 44 5 22 11 24 0 0 M0 38 L0 75';
+      stroke('mint',340,d.replace(/(-?\d+) (-?\d+)/g,(_,a,b)=>(x+a*s)+' '+(y+b*s)));
+    }
+    pine(46,55,.96);pine(79,82,.68);pine(430,49,1);pine(394,69,.62);
+    stroke('mint',350,'M8 135 Q49 121 105 134 M267 135 Q291 124 317 126 M388 122 Q425 117 470 131 M411 139 l31 -2');
+    stroke('gold',610,'M286 130 L325 76 360 134 286 130 M325 76 L379 82 408 124 360 134');
+    stroke('gold',320,'M304 130 L325 94 340 132 M325 94 L323 131 M321 82 l9 -14 M320 69 l8 11 M373 87 l20 30',2);
+    stroke('fg',270,'M335 140 q28 4 58 -3 M272 142 l41 2 M249 149 l27 0',1.8);
+    const end=clock, nib=document.createElementNS(lake.namespaceURI,'g');
+    nib.innerHTML='<path d="M0 0 L3 -11 22 -30 30 -22 11 -3 Z" fill="var(--fg)" stroke="var(--bg)" stroke-width="2"/><path d="M4 -11 L11 -4 M17 -25 L25 -17" stroke="var(--bg)" stroke-width="2"/>';
+    lake.append(nib);
     return t=>{
-      find('.sample').textContent=typing(text,t,-850);
-      find('.laneNote').textContent=typing('#camping  #friends',t,3630);
-      right.textContent=t>=4780?'SAVED':'WRITING';
+      const drawing=t>=1300&&t<end;
+      first.textContent='Mia pitched the tent.'+typing(' I drew the view.',t,100);
+      first.classList.toggle('writing',t<1300);
+      pen.classList.toggle('active',drawing);
+      nib.style.display=drawing&&t>=strokes[0].start?'':'none';
+      for(const s of strokes){
+        const f=progress(t,s.start,s.ms);
+        s.path.style.strokeDashoffset=s.length*(1-f);
+        s.path.style.visibility=f?'visible':'hidden';
+        if(drawing && t>=s.start && t<s.start+s.ms+38){
+          const p=s.path.getPointAtLength(f*s.length);
+          nib.setAttribute('transform','translate('+p.x+' '+p.y+')');
+        }
+      }
+      lastLine.textContent=typing('Next time, bring more coffee.',(t-end)*1.6,0);
+      lastLine.classList.toggle('writing',t>=end&&t<end+1040);
+      tags.textContent=typing('#camping  #friends',(t-end-1040)*1.6,0);
+      right.textContent=t<1300?'WRITING':drawing?'✎ DRAWING':t<end+1650?'WRITING':'SAVED';
     };
   }
   function draw(){
