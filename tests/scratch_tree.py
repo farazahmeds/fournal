@@ -30,19 +30,24 @@ with sync_playwright() as playwright:
         p.keyboard.press('Enter')
         p.wait_for_timeout(400)
     for name in ['Alpha','Bravo','Charlie']:create('NF',name)
-    def reorder(selector,down):
+    def reorder(selector,down,adjacent=False):
         rows=p.locator(selector)
         before=rows.all_inner_texts()
         a=rows.first.bounding_box()
-        b=rows.last.bounding_box()
+        b=rows.nth(1 if adjacent else -1).bounding_box()
         if not down: a,b=b,a
         p.mouse.move(a['x']+50,a['y']+10)
         p.mouse.down()
-        p.mouse.move(b['x']+50,b['y']+b['height']*(.8 if down else .2),steps=12)
+        p.mouse.move(b['x']+50,b['y']+b['height']*(.45 if down else .55),steps=12)
         p.mouse.up()
         p.wait_for_timeout(500)
+        if adjacent:
+            assert rows.all_inner_texts()==before[1::-1]+before[2:]
+            return
         assert rows.all_inner_texts()==(before[1:]+before[:1] if down else before[-1:]+before[:-1])
     home='#home [data-p=X] .hr[data-f^=F]'
+    reorder(home,True,adjacent=True)
+    reorder(home,False,adjacent=True)
     reorder(home,True)
     for title in ['First','Second']:
         p.click('.hnew [data-a=NX]')
@@ -58,6 +63,8 @@ with sync_playwright() as playwright:
     assert not errors,errors
     side='#xpin .xr[data-f]'
     assert p.locator(side).first.inner_text().startswith('Bravo')
+    reorder(side,True,adjacent=True)
+    reorder(side,False,adjacent=True)
     reorder(side,False)
     p.click('#hmb')
     p.wait_for_selector(home)

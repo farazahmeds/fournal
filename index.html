@@ -11195,13 +11195,22 @@ const Folders={
 function folderDrop(source,hit,y){
   const home=source.classList.contains('hr'), wrapper=source.parentElement;
   const id=row=>home?row.dataset.f.slice(1):row.dataset.f;
-  let group=hit;
-  while(group && group.parentElement!==wrapper.parentElement)group=group.parentElement;
-  if(!group || group===wrapper || !group.matches(home?'.hf':'.xf'))return null;
-  const row=group.querySelector(':scope>[data-f]');
-  if(!row || Folders.pinLit(id(source))!==Folders.pinLit(id(row)))return null;
-  const b=row.getBoundingClientRect();
-  return {folder:id(source),target:id(row),row:group,after:y>=b.top+b.height/2};
+  const container=wrapper.parentElement;
+  if(!container.contains(hit) || wrapper.contains(hit))return null;
+  // Crossing into any part of the next sibling moves past it. In gaps
+  // and below the list, keep the last insertion line reached.
+  const after=y>=source.getBoundingClientRect().bottom;
+  const step=after?'nextElementSibling':'previousElementSibling';
+  let drop=null;
+  for(let group=wrapper[step];group;group=group[step]){
+    if(!group.matches(home?'.hf':'.xf'))continue;
+    const b=group.getBoundingClientRect();
+    if(after ? y<b.top : y>b.bottom)break;
+    const row=group.querySelector(':scope>[data-f]');
+    if(!row || Folders.pinLit(id(source))!==Folders.pinLit(id(row)))break;
+    drop={folder:id(source),target:id(row),row:group,after};
+  }
+  return drop;
 }
 /* "Move to folder" for a folder: any folder but itself and the ones inside it, or the top */
 function folderMoveItem(id, act){
@@ -15065,7 +15074,10 @@ const Home=(()=>{
   }, true);
   addEventListener('pointerup', e=>{
     clearTimeout(lp); lpAt=null;
-    if (dg) return dragEnd(true);
+    if (dg) {
+      if(dg.r.dataset.f){ dg.x=e.clientX; dg.y=e.clientY; dragShow(); }
+      return dragEnd(true);
+    }
     const a=armed; armed=null;
     if (a && a.touch) Promise.resolve(rowMenu(a.r, e.clientX, e.clientY)).then(()=>a.r.classList.remove('held')); /* held, let go without moving: the menu */
   }, true);
@@ -19675,7 +19687,10 @@ const Side=(()=>{
   }, true);
   addEventListener('pointerup', e=>{
     clearTimeout(lp); lpAt=null;
-    if (dg) return dragEnd(true);
+    if (dg) {
+      if(dg.r.dataset.f){ dg.x=e.clientX; dg.y=e.clientY; dragShow(); }
+      return dragEnd(true);
+    }
     const a=armed; armed=null;
     if (a && a.touch) rowMenu(oOf(a.r), e.clientX, e.clientY).then(()=>a.r.classList.remove('held'));
   }, true);
