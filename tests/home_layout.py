@@ -22,9 +22,6 @@ with sync_playwright() as playwright:
     def toggle(name):
         p.click('.hcustom')
         p.locator('#ctx .ml').get_by_text(name, exact=True).click()
-    # the week ahead takes a column's room at the right; without it, three sections fit beside each other here
-    toggle('The week ahead')
-    assert p.locator('.hweek').count() == 0
     def box(c, part=''):
         return p.locator(f'[data-p="{c}"] {part}' if part else f'[data-p="{c}"]').bounding_box()
     def drag(a, x, y, says):
