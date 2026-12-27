@@ -2752,6 +2752,21 @@ html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide)
 @media(max-width:385px){#lthemes svg {display:none}}
 @media(max-width:350px){#lthemes button {padding:0 5px} #bootin #hint:not([hidden]) button {font-size:.8em!important}}
 @media(prefers-reduced-motion:reduce){#lmenuList:not([hidden]) {animation:none}}
+#inkSurface,#inkTools{--blue:#529ad6;--green:#45ab83;--pink:#e06585;--orange:#dc8537;--violet:#a880dd}
+#inkSurface{position:absolute;inset:0;z-index:12;overflow:hidden;pointer-events:none}
+#inkPaths{position:absolute;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#inkSurface.inking{pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none}
+#inkSwitch,#inkTools button,#inkKey{background:var(--bg);color:var(--fg);font:inherit;border:1px solid transparent;border-radius:5px;padding:3px 6px;cursor:pointer}
+#inkSwitch{font-size:.85em;flex:none;align-self:center}
+#inkSwitch[aria-checked=true],#inkTools [aria-pressed=true]{border-color:var(--orange,#dc8537)}
+#inkTools:not([hidden]){position:absolute;right:1%;top:5px;z-index:22;background:var(--bg);color:var(--fg);border:1px solid var(--dim);padding:5px;display:flex;gap:4px;align-items:center;flex-wrap:wrap;border-radius:9px;font:14px var(--font);max-width:98%;box-shadow:0 4px 14px #0003}
+#inkTools button:disabled{opacity:.4}
+#inkTools button:hover,#inkSwitch:hover{border-color:var(--fg)}
+#inkPens{display:flex;flex-wrap:wrap}
+#inkPens button{width:30px;height:30px;display:grid;place-items:center;padding:0}
+#inkPens i{width:16px;height:16px;display:block;border-radius:12px;background:var(--fg)}
+html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
+#toast.inkNotice.on{color:#ea8b39;opacity:1}
 </style></head>
 <body>
 
@@ -2776,7 +2791,7 @@ html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide)
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><span id="hmb" role="button" tabindex="0" aria-label="Home" title="Back to home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.6 8 2.4l6 5.2M3.6 6.4v7h8.8v-7M6.6 13.4V9.6h2.8v3.8"/></svg><span>Home</span></span><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="srb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Search everything" hidden></span><span id="dcb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="What is due" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span></div>
+  <div class="bar top"><span id="hmb" role="button" tabindex="0" aria-label="Home" title="Back to home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.6 8 2.4l6 5.2M3.6 6.4v7h8.8v-7M6.6 13.4V9.6h2.8v3.8"/></svg><span>Home</span></span><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="srb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Search everything" hidden></span><span id="dcb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="What is due" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span><button id="inkSwitch" role="switch" aria-checked="false" title="Hold Left Shift to draw, double-tap to lock, or click for tools" hidden>✎ Draw</button></div>
   <div id="shp" role="dialog" aria-label="Share" tabindex="-1" hidden></div>
   <div id="inp" role="dialog" aria-label="Inbox" tabindex="-1" hidden></div>
   <div id="dcp" role="dialog" aria-label="What is due" tabindex="-1" hidden></div>
@@ -2787,6 +2802,12 @@ html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide)
   <div class="page">
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
+    <div id="inkSurface" hidden><svg id="inkPaths" aria-hidden="true"></svg></div>
+    <div id="inkTools" hidden role="toolbar" aria-label="Drawing tools">
+      <div id="inkPens"></div><button id="inkErase" aria-pressed="false">Eraser</button>
+      <button data-act="undo" title="Undo drawing">↶</button><button data-act="redo" title="Redo drawing">↷</button><button data-act="clear">Clear ink</button>
+      <select id="inkKey" aria-label="Draw shortcut" title="Draw shortcut"><option value="ShiftLeft">Left Shift</option><option value="ShiftRight">Right Shift</option><option value="Backquote">Backquote</option><option value="F2">F2</option><option value="">Off</option></select>
+    </div>
     <div id="lnum" aria-hidden="true"><span class="m">0000000000</span></div>
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
@@ -3318,7 +3339,7 @@ const pad = n => String(n).padStart(2,'0');
 const dayKey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today = () => dayKey(new Date());
 const hm = t => { const d=new Date(t); return pad(d.getHours())+':'+pad(d.getMinutes()); };
-const words = s => (String(s||'').replace(/[\u{F0000}-\u{F00FF}]+/gu,'').replace(/^\[img [A-Za-z0-9_-]{12}(?: (?:center|right|left)(?: \d{1,2})?)?\]$|\u2800/gm,'').replace(/^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
+const words = s => (PageInk.plain(String(s||'')).replace(/[\u{F0000}-\u{F00FF}]+/gu,'').replace(/^\[img [A-Za-z0-9_-]{12}(?: (?:center|right|left)(?: \d{1,2})?)?\]$|\u2800/gm,'').replace(/^── \d\d:\d\d ──$|^\[mood\] .*$/gm,'').replace(/[┌┐└┘├┤┬┴┼─│]+/g,' ').match(/\S+/g)||[]).length;
 /* shorts are gone (they became scratch pages); an old short's key was s + the moment
    it was started, s2026-12-04T185512, and is only read to turn it into a scratch (migrateShorts) */
 const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
@@ -3608,7 +3629,7 @@ const gget = k => { try { return JSON.parse(localStorage.getItem('fournal:'+k));
 ['keydown','pointerdown'].forEach(ev=>addEventListener(ev, e=>{ if (sv) saverEnd(e); }, true));
 /* typing in the bug form is the form's alone: no shortcut, menu or command line takes it (it still counts as being there) */
 ['keydown','keyup'].forEach(ev=>addEventListener(ev, e=>{ if (!$('bugw').open) return; e.stopImmediatePropagation(); armLock(); if (ev==='keydown') Bug.key(e); }, true));
-const gset = (k,v) => { try { localStorage.setItem('fournal:'+k, JSON.stringify(v)); } catch(e){} };
+const gset = (k,v) => { try { localStorage.setItem('fournal:'+k, JSON.stringify(v)); return true; } catch(e){ return false; } };
 const lk = k => (uid||'local')+':'+k;
 const ls = { get: k => gget(lk(k)), set: (k,v) => gset(lk(k),v) };
 const isNet = e => !e || e.status===0 || /fetch|network|timed? ?out/i.test(String(e.message||e.name||''));
@@ -3731,12 +3752,17 @@ async function openLocalKey(pw, m){
    were already typing on is known as ours and never taken for another device's.
    how: undefined keeps the flags, 'edit' marks it changed here, a number = in sync at that cloud time */
 const cacheSeq={};
+let cacheFailed=null;
 async function cachePut(k, text, t, how){
   if (isShared(k)) return;
   const n=(cacheSeq[k]=(cacheSeq[k]||0)+1), c=DEK ? await enc(text) : null;
   if (n!==cacheSeq[k]) return;
   const o=ls.get('e:'+k)||{}, f = how==='edit' ? {p:1, s:o.s} : typeof how==='number' ? {p:0, s:how} : {p:o.p, s:o.s};
-  ls.set('e:'+k, {...(c ? {c, t} : {text, t}), ...f, ...(o.w ? {w:o.w} : {})});
+  const stored=ls.set('e:'+k, {...(c ? {c, t} : {text, t}), ...f, ...(o.w ? {w:o.w} : {})});
+  if(!stored && how==='edit' && k===cur){
+    toast('Device storage full or unavailable. Export a locked .fpage before leaving.',12);
+    cacheFailed=k;
+  }else if(stored && cacheFailed===k)cacheFailed=null;
 }
 const cacheFlag = (k, f) => { const o=ls.get('e:'+k); if (o) ls.set('e:'+k, {...o, ...f}); };
 const noteSent = (k, t) => { const o=ls.get('e:'+k); if (o) cacheFlag(k, {w:[...(o.w||[]), t].slice(-12)}); };
@@ -3861,7 +3887,7 @@ const hashLine = t => { t=t||''; const a=t.search(/\S/); if (a<0 || t[a]!=='#') 
   if (!/^#[\p{L}\p{N}_-]+ +\S/u.test(l) || !l.replace(/(^|[\s(])#[\p{L}\p{N}_-]+/gu,'').trim()) return null; return {a, b, title:l.slice(1).trim()}; };
 /* lines inside ``` code fences are code (a Python comment like '# --- SETTINGS ---'), never a title */
 const noCode = t => { t=t||''; if (t.indexOf('```')<0) return t; let inC=false; return t.split('\n').map(l=>{ if (/^\s*```/.test(l)) { inC=!inC; return ''; } return inC ? '' : l; }).join('\n'); };
-const titleOf = t => { t=noCode(t); const m=/^# +(.+)$/m.exec(t||''); if (m) return m[1].trim(); const h=hashLine(t); return h ? h.title : ''; };
+const titleOf = t => { t=noCode(PageInk.plain(t||'')); const m=/^# +(.+)$/m.exec(t||''); if (m) return m[1].trim(); const h=hashLine(t); return h ? h.title : ''; };
 const noTitle = t => { const h=hashLine(t); return h ? t.slice(0,h.a)+t.slice(h.b) : (t||''); };
 async function loadItems(){
   const m=new Map();
@@ -3882,7 +3908,7 @@ async function loadItems(){
       for (const [k,t] of localShorts) if (!have.has(k) && !((data||[]).length<1000 && goneHere(k, have)) && t.trim()) cloudPut(k,t).catch(()=>{}); /* written before the table existed */
     }
   } catch(e){} }
-  if (cur && !isShared(cur)) m.set(cur, ta.value);
+  if (cur && !isShared(cur)) m.set(cur, Ink.body());
   await Trash.read(); for (const k of [...m.keys()]) if (Trash.pend(k)) m.delete(k); /* deleted while offline, not yet gone from the cloud */
   if ([...m.keys()].some(isShort)) await migrateShorts(m);
   return [...m].filter(x=>(isScratch(x[0]) ? typeof x[1]==='string' : x[1] && x[1].trim()) && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
@@ -3984,7 +4010,7 @@ function syncPending(){
     for (const key of localKeys(pre)){
       const k=key.slice(pre.length), o=gget(key.slice(8));
       if (!o || !o.p) continue;
-      if (k===cur) { await flush(); const l=await getEntry(k); if (l && l.other && k===cur) { ta.value=l.text; hist(); paint(); } if (l && l.push) { dirty=true; await flush(); } continue; }
+      if (k===cur) { await flush(); const l=await getEntry(k); if (l && l.other && k===cur) { ta.value=Ink.mount(k,l.text); hist(); paint(); } if (l && l.push) { dirty=true; await flush(); } continue; }
       const l=await getEntry(k);
       if (l && l.push) { try { const ts=await cloudPut(k, l.text); if (ts) cacheFlag(k, {p:0, s:ts}); } catch(e){ break; } }
     }
@@ -4007,10 +4033,10 @@ addEventListener('offline', wentOffline);
 async function freshen(){
   try { if (Home.on) await Home.redraw(); } catch(e){}
   const k=cur; if (!k || isShared(k) || dirty || inflight) return;
-  const before=ta.value, l=await getEntry(k).catch(()=>null);
-  if (!l || l.push || k!==cur || dirty || ta.value!==before || l.text===before) return;
-  const p=ta.selectionStart, end=p===before.length;
-  ta.value=l.text; if (lockK===k) lockTx=l.text; hist();
+  const before=Ink.body(), cursorEnd=ta.value.length, l=await getEntry(k).catch(()=>null);
+  if (!l || l.push || k!==cur || dirty || Ink.body()!==before || l.text===before) return;
+  const p=ta.selectionStart, end=p===cursorEnd;
+  ta.value=Ink.mount(k,l.text); if (lockK===k) lockTx=ta.value; hist();
   const c=end ? ta.value.length : Math.min(p, ta.value.length); ta.setSelectionRange(c, c);
   lastEdit=l.t||lastEdit; paint(); if (!document.documentElement.classList.contains('homeon')) status('SAVED '+hm(l.t||Date.now()));
 }
@@ -4896,6 +4922,210 @@ function stampIfNeeded(){
   const stamp='── '+hm(Date.now())+' ──\n';
   ins(!v.trim() ? stamp : (v.endsWith('\n\n') ? '' : v.endsWith('\n') ? '\n' : '\n\n') + stamp);
 }
+// Document ink. Drawing data travels with the encrypted entry (including backups).
+// Unicode tags, like the editor's inline styles, keep the annotation invisible to
+// older readers. Never put the marker in the textarea or its selection offsets.
+const PageInk=(()=>{
+ const start='\u{E0001}',end='\u{E007F}';
+ const tag=s=>s.replace(/[ -~]/g,c=>String.fromCodePoint(0xE0000+c.charCodeAt(0)));
+ const prefix=start+tag('ink1:');
+ const marker=new RegExp(prefix+'[\\u{E0020}-\\u{E007E}]*'+end,'gu');
+ const plain=text=>text.includes(prefix)?text.replace(marker,''):text;
+ const valid=paths=>Array.isArray(paths)&&paths.every(s=>Array.isArray(s)&&s.length===3&&
+  ['fg','blue','green','pink','orange','violet'].includes(s[0])&&Number.isFinite(s[1])&&s[1]>0&&s[1]<=20&&
+  typeof s[2]==='string'&&/^M[MLQCThvlq ,0-9.\-]+$/.test(s[2]));
+ function unpack(text){
+  const ink=[];
+  if(text.includes(prefix))text=text.replace(marker,m=>{
+   try{
+    const paths=JSON.parse(m.slice(prefix.length,-end.length).replace(/./gu,c=>String.fromCharCode(c.codePointAt(0)-0xE0000)));
+    if(valid(paths)){for(const p of paths)ink.push(p);return ''}
+   }catch{}
+   return m;
+  });
+  return {text,ink};
+ }
+ const pack=paths=>paths.length?prefix+tag(JSON.stringify(paths))+end:'';
+ return {unpack,pack,plain,valid};
+})();
+
+// Reusable SVG surface. Pages own serializable paths and their own undo history.
+class InkLayer{
+ constructor(svg,surface,canDraw,commit){
+  this.commit=commit;
+  this.svg=svg;
+  surface.onpointerdown=e=>{
+   if(!canDraw()||!surface.classList.contains("inking"))return;
+   if(this.id!=null||e.button!==0)return;
+   e.preventDefault();this.id=e.pointerId;surface.setPointerCapture(this.id);
+   this.before=this.page.ink;this.pen=this.brush();
+   const [x,y]=this.point(e);
+   if(this.pen.erase)this.remove(x,y);
+   else{
+    this.stroke=[this.pen.color,this.pen.size,'M'+x+' '+y+'l.01 0'];
+    this.page.ink=[...this.before,this.stroke];this.path=this.add(this.stroke);
+   }
+  };
+  surface.onpointermove=e=>{
+   if(e.pointerId!==this.id)return;
+   const [x,y]=this.point(e);
+   if(this.pen.erase)this.remove(x,y);
+   else{this.stroke[2]+=' L'+x+' '+y;this.path.setAttribute('d',this.stroke[2])}
+  };
+  surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===this.id)this.finish()};
+ }
+ point(e){const r=this.svg.getBoundingClientRect();return [Math.round(e.clientX-r.left),Math.round(e.clientY-r.top)]}
+ remove(x,y){
+  const hit=[...this.svg.children].reverse().find(p=>{const width=p.getAttribute('stroke-width');p.setAttribute('stroke-width',16);const match=p.isPointInStroke(new DOMPoint(x,y));p.setAttribute('stroke-width',width);return match});
+  if(hit){this.page.ink=this.page.ink.filter(s=>s!==hit.item);hit.remove()}
+ }
+ add(item){
+  const [color,width,d]=item,p=document.createElementNS(this.svg.namespaceURI,'path');
+  p.item=item;p.setAttribute('d',d);p.setAttribute('stroke','var(--'+color+')');p.setAttribute('stroke-width',width);
+  this.svg.append(p);return p;
+ }
+ mount(page){this.finish();this.before=this.stroke=this.path=null;this.page=page;page.undo??=[];page.redo??=[];this.paint()}
+ paint(){this.svg.replaceChildren();this.page.ink.forEach(s=>this.add(s));this.changed()}
+ finish(){
+  if(this.id==null)return;
+  this.id=null;
+  if(this.before!==this.page.ink){this.record(this.before);this.commit()}
+ }
+ record(old){this.page.undo.push(old);if(this.page.undo.length>60)this.page.undo.shift();this.page.redo=[];this.changed()}
+ act(action){
+  this.finish();const p=this.page;
+  if(action==='clear'){this.record(p.ink);p.ink=[]}
+  else if(p[action].length){p[action==='undo'?'redo':'undo'].push(p.ink);p.ink=p[action].pop()}
+  this.paint();this.commit();
+ }
+}
+
+const Ink=(()=>{
+ const surface=$('inkSurface'),svg=$('inkPaths'),bar=$('inkTools'),button=$('inkSwitch'),key=$('inkKey');
+ const page=ta.parentElement;
+ let locked=false,held=false,color='fg',size=3,erase=false,last=-Infinity,start,used=false,otherShift=false;
+ let suffix='',cacheWrite=Promise.resolve();
+ const enabled=()=>cur && DEK && !isShared(cur) && !ta.readOnly && !lockedHere();
+ const visible=()=>enabled() && mode==='edit' && !ed.hidden && out.hidden && !document.documentElement.matches('.homeon,.histon,.cfgon,.guestview');
+ function notify(msg){toast(msg,1.3);$('toast').classList.add('inkNotice')}
+ const layer=new InkLayer(svg,surface,visible,save);
+ layer.brush=()=>locked?{color,size,erase}:{color:'fg',size:2};
+ layer.changed=()=>{
+  for(const b of bar.querySelectorAll('[data-act]'))b.disabled=!layer.page[b.dataset.act==='clear'?'ink':b.dataset.act].length;
+ };
+ function save(){
+  if(!enabled()||layer.page.key!==cur)return;
+  suffix=PageInk.pack(layer.page.ink);
+  lastEdit=Date.now();
+  cacheWrite=cachePut(cur,body(),lastEdit,'edit');
+  dirty=true;Ver.input();status('EDITING');clearTimeout(tSave);tSave=setTimeout(flush,1200);
+ }
+ function body(){return ta.value+(layer.page.key===cur?suffix:'')}
+ function mount(k,raw){
+  const data=PageInk.unpack(raw);
+  locked=held=false;last=-Infinity;
+  layer.mount({key:k,ink:data.ink});
+  suffix=PageInk.pack(data.ink);
+  sync();return data.text;
+ }
+ function add(paths){
+  if(!enabled()||!PageInk.valid(paths))return;
+  layer.record(layer.page.ink);layer.page.ink=layer.page.ink.concat(paths);layer.paint();save();
+ }
+ function sync(){
+  const active=locked||held;
+  surface.classList.toggle('inking',active);
+  button.setAttribute('aria-checked',String(active));
+  bar.hidden=!locked;
+  $('inkErase').setAttribute('aria-pressed',erase);
+  for(const b of bar.querySelectorAll('[data-value]'))b.setAttribute('aria-pressed',!erase&&b.dataset.value===(b.dataset.kind==='color'?color:String(size)));
+ }
+ function lock(on){
+  layer.finish();held=false;locked=on;last=-Infinity;sync();
+  notify(on?'Drawing mode · locked':'Drawing mode off');
+  if(!on&&visible())ta.focus({preventScroll:true});
+ }
+ function refresh(){
+  const show=visible();
+  button.hidden=!show;
+  surface.hidden=!cur||ed.hidden||!out.hidden||isShared(cur)||mode==='hist'||mode==='cfg'||document.documentElement.classList.contains('homeon');
+  if(!show){last=-Infinity;if(held||locked){layer.finish();held=locked=false;sync()}}
+ }
+ function align(){
+  const r=page.getBoundingClientRect();
+  if(!r.width)return;
+  const margin=document.documentElement.classList.contains('xon')?0:r.left;
+  surface.style.left=-margin+'px';
+  surface.style.right=margin?-(innerWidth-r.right)+'px':'0';
+  svg.style.left=margin+'px';svg.style.top=-ta.scrollTop+'px';
+ }
+ new ResizeObserver(align).observe(page);
+ // The surface includes blank side margins. Keep SVG coordinates relative to the text.
+ // Ink is page-positioned and scrolls with the writing, even when the text loses focus.
+ ta.addEventListener('scroll',align);
+ window.addEventListener('resize',align);
+ const obs=new MutationObserver(refresh);
+ for(const el of [document.documentElement,ed,out,ta,$('cl')])obs.observe(el,{attributes:true,attributeFilter:['class','hidden','readonly']});
+ button.onclick=()=>{if(visible())lock(!locked)};
+ for(const [kind,items] of [['color',[['fg','Text color'],['blue','Blue'],['orange','Orange'],['green','Green'],['pink','Rose'],['violet','Violet']]],['size',[[1.5,'Fine'],[3,'Medium'],[6,'Bold']]]]){
+  for(const [v,label] of items){
+   const b=document.createElement('button');b.title=label;b.setAttribute('aria-label',label);
+   b.dataset.value=v;b.dataset.kind=kind;
+   b.innerHTML='<i></i>';
+   if(kind==='color')b.firstChild.style.background='var(--'+v+')';
+   else b.firstChild.style.height=v+'px';
+   b.onclick=()=>{if(kind==='color')color=v;else size=v;erase=false;sync()};
+   $('inkPens').append(b);
+  }
+ }
+ $('inkErase').onclick=()=>{erase=!erase;sync()};
+ for(const b of bar.querySelectorAll('[data-act]'))b.onclick=()=>{if(visible())layer.act(b.dataset.act)};
+ key.value=gget('drawKey')??'ShiftLeft';
+ function describe(){button.title=key.value?'Hold '+key.selectedOptions[0].text+' to draw, double-tap to lock, or click for tools':'Click for drawing tools'}
+ describe();
+ key.onchange=()=>{gset('drawKey',key.value);describe();key.blur();notify('Draw key · '+key.selectedOptions[0].text)};
+ bar.addEventListener('keydown',e=>e.stopPropagation());
+ function begin(){
+  held=true;used=false;start=performance.now();sync();
+  if(!locked)setTimeout(()=>{if(held&&!locked&&!used)notify('Drawing · hold')},160);
+ }
+ window.addEventListener('pointerdown',e=>{
+  if(e.shiftKey&&key.value.startsWith('Shift')&&!otherShift&&!locked&&!held&&visible()&&page.contains(e.target)){
+   begin();
+   if(e.target!==surface)surface.onpointerdown(e);
+  }
+  if(held&&!locked)notify('Drawing · hold');
+  used=true;last=-Infinity;
+ },true);
+ window.addEventListener('keydown',e=>{
+  if(e.code.startsWith('Shift')&&e.code!==key.value)otherShift=true;
+  if(!visible()||e.target.closest?.('input,select,dialog,[contenteditable=true],textarea:not(#ta)'))return;
+  if(locked && (e.ctrlKey||e.metaKey) && ['KeyZ','KeyY'].includes(e.code)){
+   e.preventDefault();e.stopImmediatePropagation();
+   layer.act(e.shiftKey||e.code==='KeyY'?'redo':'undo');return;
+  }
+  if(e.code==='Escape'&&(locked||held)){e.preventDefault();e.stopImmediatePropagation();lock(false);return}
+  if(e.code!==key.value||!key.value||e.ctrlKey||e.altKey||e.metaKey){
+   if(held&&!locked){layer.finish();held=false;sync()}
+   used=true;last=-Infinity;return;
+  }
+  if(!e.code.startsWith('Shift')){e.preventDefault();e.stopImmediatePropagation()}
+  if(!e.repeat&&!held)begin();
+ },true);
+ window.addEventListener('keyup',e=>{
+  if(e.code.startsWith('Shift')&&e.code!==key.value)otherShift=false;
+  if(!held||e.code!==key.value)return;
+  const now=performance.now(),tap=!used&&now-start<300;
+  held=false;
+  if(tap&&now-last<400){lock(!locked);return}
+  last=tap?now:-Infinity;
+  if(!locked){layer.finish();sync();if(used||now-start>=160)notify('Drawing mode off')}
+ },true);
+ window.addEventListener('blur',()=>{otherShift=false;layer.finish();held=false;last=-Infinity;sync()});
+ layer.mount({key:null,ink:[]});
+ return {mount,body,add,refresh,paths:()=>layer.page.ink,finish:()=>{layer.finish();return cacheWrite}};
+})();
+
 async function openEntry(k, pre){
   try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
   await flush(); await Ver.snap(); await Share.leaving(k);
@@ -4903,8 +5133,8 @@ async function openEntry(k, pre){
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls();
-  ta.value = e ? e.text : ''; lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k); Share.opened(k);
-  lockK=null; lockApply(); showDay(); if (!isShared(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { lockApply(); showDay(); if (isScratch(k)) status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
+  ta.value = Ink.mount(k,e ? e.text : ''); lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k); Share.opened(k);
+  lockK=null; lockApply(); Ink.refresh(); showDay(); if (!isShared(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { lockApply(); showDay(); if (isScratch(k)) status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
   if (!isShared(k)) status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (e && e.push){ dirty=true; flush(); }
@@ -4958,7 +5188,7 @@ const Trash={
     let back=null;
     for (const k of keys){
       if (k===cur) { clearTimeout(tSave); if (inflight) await inflight; dirty=false; await Ver.snap(); }
-      const text = k===cur ? ta.value : ((await getEntry(k))||{}).text||'', f=Folders.of(k);
+      const text = k===cur ? Ink.body() : ((await getEntry(k))||{}).text||'', f=Folders.of(k);
       await Share.dropped(k);
       ls.set('e:'+k, null);
       let ok=false; try { ok=await cloudDel(k); } catch(e){}
@@ -4982,10 +5212,10 @@ const Trash={
       this.d[k]={at:r.at, back:Date.now()}; await this.save(); await Boards.putBack(B); await Todo.putBack(T);
       for (const p of P||[]) if (this.gone(p)) await this.restore(p);
       return true; }
-    const have = k===cur ? ta.value : ((await getEntry(k))||{}).text||'';
+    const have = k===cur ? Ink.body() : ((await getEntry(k))||{}).text||'';
     const text = have.trim() && have.trim()!==r.text.trim() ? have.replace(/\s+$/,'')+'\n\n── undeleted ──\n'+r.text : r.text;
     this.d[k]={at:r.at, back:Date.now(), ...(r.f?{f:r.f}:{})}; await this.save();
-    if (k===cur) setText(text); await saveDay(k, text);
+    await saveDay(k, text);
     if (r.f) { await Folders.load(); if (Folders.d.f.X.some(x=>x.id===r.f)) Folders.move(k, r.f); }
     return true;
   },
@@ -5023,7 +5253,7 @@ async function deletePages(keys, texts){
   }
   if (!Share.loaded && online && !localMode) await Share.loadMine();
   const shared=keys.filter(k=>Share.mine.has(k)).length, one=keys.length===1;
-  const t0=one ? (keys[0]===cur ? ta.value : texts && texts[0]!=null ? texts[0] : ((await getEntry(keys[0]))||{}).text||'') : '';
+  const t0=one ? (keys[0]===cur ? Ink.body() : texts && texts[0]!=null ? texts[0] : ((await getEntry(keys[0]))||{}).text||'') : '';
   const L = one ? [' Delete '+pageWhat(keys[0], t0)+'?'+(t0.trim() ? ' It has '+nOf(words(t0),'word')+'.' : ' It is empty.')]
                 : [' Delete '+kindsLine(countKinds(keys))+'?'];
   L.push('');
@@ -5090,7 +5320,7 @@ async function endPage(){
    ctx: key, name, text, setText(t), insert(t), status(msg), show(lines) */
 /* the first line with words on it, without its markers, cut to a short title */
 const firstLine=t=>{
-  for (const x of String(t||'').split('\n',400)){
+  for (const x of PageInk.plain(String(t||'')).split('\n',400)){
     let s=x.trim();
     if (!s || /^──/.test(s) || /^\[(ref|img|mood)\b/.test(s) || /^\/\w+$/.test(s) || /^[⠀\s┌┐└┘├┤┬┴┼─│]+$/.test(s) || /^(#[\p{L}\p{N}_-]+\s*)+$/u.test(s)) continue;
     s=s.replace(/⠀/g,'').replace(/[│┃]/g,' ').replace(/\*\*|~~|__/g,'').replace(/(^|\s)\*(\S)/g,'$1$2').replace(/(\S)\*(?=\s|$)/g,'$1').replace(/^#+\s*/,'').replace(/\s+/g,' ').trim();
@@ -5115,12 +5345,12 @@ const Scratch={
   /* fresh: a new page even when the open one is blank (it is shared or locked) */
   async start(name, fresh){
     homeOff();
-    if (isScratch(cur) && !ta.value.trim() && !name && !fresh) { ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
+    if (isScratch(cur) && !Ink.body().trim() && !name && !fresh) { ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
     const k=this.newKey(name); await openEntry(k, {text:'', t:0});
     if (cur===k) { await cachePut(k, '', Date.now(), 'edit'); dirty=true; flush(); } /* saved at once, so it is in the tree and tabs before a word is typed */
   },
   async end(){ const back=xBack && !isScratch(xBack) ? xBack : today(); await openEntry(back); },
-  ctx(){ return {key:cur, name:isScratch(cur) ? this.name(cur, ta.value) : titleOf(ta.value), text:Code.open(ta.value), setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
+  ctx(){ return {key:cur, name:isScratch(cur) ? this.name(cur, ta.value) : titleOf(ta.value), text:Code.open(ta.value), ink:Ink.paths(), setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
 };
 let xBack=null;
 Scratch
@@ -5360,13 +5590,14 @@ const LOCKED_RE=/^(locked|lock|encrypted|encrypt)$/;
 /* the page as the object a .fpage file holds */
 async function pageObj(c, P){
   const j={fournal:1, type:'page', kind:P.kind, key:c.key, name:c.name, title:titleOf(c.text)||'', written:P.written, exported:new Date().toISOString(), text:c.text};
+  if(c.ink?.length)j.ink={v:1,paths:c.ink};
   const img=await Img.pack(c.text); if (Object.keys(img).length) j.img=img; /* its pictures, as small data: URLs */
   return j;
 }
 /* "Download encrypted" on a right-click: the page must be the open one, since the password is asked on its command line */
 async function lockedOut(){
   if (!cur || isShared(cur) || document.documentElement.classList.contains('homeon')) return showW(['Open a page first, then type /export locked.']);
-  const c=Scratch.ctx(); if (!c.text.trim()) return c.status('NOTHING TO EXPORT ON THIS PAGE');
+  const c=Scratch.ctx(); if (!c.text.trim()&&!c.ink?.length) return c.status('NOTHING TO EXPORT ON THIS PAGE');
   return exportLocked(c, await pageInfo(c));
 }
 /* /export locked: one page in a .fpage file encrypted with its own password */
@@ -5387,7 +5618,11 @@ async function exportLocked(c, P){
 }
 async function exportPage(c, a){
   const how=(a||'').trim().toLowerCase().replace(/^\./,'');
-  if (!c.text.trim()) return c.status('NOTHING TO EXPORT ON THIS PAGE');
+  if (!c.text.trim()&&!c.ink?.length) return c.status('NOTHING TO EXPORT ON THIS PAGE');
+  if(c.ink?.length && /^(pdf|dark|txt|text)/.test(how)){
+    toast('Text and PDF exports omit drawings. Use Fournal page (.fpage) to keep ink.',6);
+    if(!c.text.trim())return;
+  }
   const P=await pageInfo(c);
   if (how==='txt'||how==='text') { const cn=Code.pageLang(c.key) && c.name; if (cn) { saveFile(cn, c.text, 'text/plain'); return c.status('SAVED '+cn.toUpperCase()); } saveFile(P.base+'.txt', Sty.strip(c.text), 'text/plain'); return c.status('SAVED '+P.base.toUpperCase()+'.TXT'); }
   if (LOCKED_RE.test(how) || /^(fpage|page) (locked|encrypted)$/.test(how)) return exportLocked(c, P);
@@ -5415,6 +5650,7 @@ function pickFile(accept){
     addEventListener('focus', ()=>setTimeout(()=>res(i.files[0]||null), 1500), {once:true}); i.click(); });
 }
 async function uploadPage(c, dropped){
+  let ink;
   const f=dropped || await pickFile('.txt,.'+FPAGE+',.md,text/plain');
   ta.focus();
   if (!f) return c.status('NO FILE CHOSEN');
@@ -5433,13 +5669,23 @@ async function uploadPage(c, dropped){
       if (!p) { fileFailed(); return say(['Wrong password for this file (or the file was changed). /upload tries again.', ...(fileWait() ? ['',waitMsg(fileWait())] : [])]); }
       try { localStorage.removeItem('fournal:fails:file'); } catch(e){}
       if (typeof p.text!=='string') return say(['That file is damaged and cannot be opened.']);
-      closeCmd(); t=p.text; if (p.img) await Img.adopt(p.img, true);
+      closeCmd(); t=p.text; ink=p.ink; if (p.img) await Img.adopt(p.img, true);
     }
-    else if (j && j.fournal && j.type==='page' && typeof j.text==='string') { t=j.text; if (j.img) await Img.adopt(j.img, true); }
+    else if (j && j.fournal && j.type==='page' && typeof j.text==='string') { t=j.text; ink=j.ink; if (j.img) await Img.adopt(j.img, true); }
     else if (j && j.fournal) return c.show(['That Fournal file holds more than one page. /upload takes a .txt or .'+FPAGE+' file.']);
   }
   if (/^\s*==== (\d{4}-\d\d-\d\d|s\d{4}-\d\d-\d\dT\d{6}|x[0-9a-z]+-\S*) \(.*\) ====\n/.test(t)) return c.show(['That looks like a whole-journal EXPORT file.','','Press ESC and type IMPORT to bring it back as days. /upload is for one page.']);
   t=t.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').replace(/^(?:[ \t]*\n)+/,'').replace(/\s+$/,'');
+  if (ink) {
+    if (c.key!==cur || lockedHere() || ta.readOnly || isShared(cur) || !DEK) return c.status('OPEN AN EDITABLE PERSONAL PAGE FOR DRAWINGS');
+    if (ink.v!==1 || !PageInk.valid(ink.paths)) return c.status('UNSUPPORTED DRAWING DATA');
+    if (ink.fallback && /^[a-zA-Z0-9_-]{12}$/.test(ink.fallback)) {
+      const tail='[img '+ink.fallback+']'+'\n⠀'.repeat(9);
+      if(t.endsWith(tail))t=t.slice(0,-tail.length).trimEnd();
+    }
+    Ink.add(ink.paths);
+    if (!t) return c.status('DRAWING ADDED');
+  }
   if (!t) return c.status('THAT FILE IS EMPTY');
   const v=ta.value, p=ta.selectionStart, before=v.slice(0,p);
   c.insert((before.trim() ? (before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n') : '') + t + (v.slice(p).trim() ? '\n\n' : '\n'));
@@ -5568,19 +5814,21 @@ function status(s){ lastS=s; lastStatus = s+(!localMode && uid && !online ? '  �
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
-  cachePut(cur, ta.value, Date.now(), 'edit'); Ver.input(); Share.input();
+  cachePut(cur, Ink.body(), Date.now(), 'edit'); Ver.input(); Share.input();
   dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
 });
 async function flush(){
+  await Ink.finish();
   clearTimeout(tSave);
   if (inflight) await inflight;
   if (!dirty || !cur) return;
   if (isShared(cur)) { dirty=false; if (Share.L && Share.L.k===cur) await Share.sync(Share.L); return; }
   if (lockK===cur && lockTx!=null && ta.value!==lockTx) { ta.value=lockTx; dirty=false; repaint(); return; } /* a locked page is never saved changed */
-  dirty=false; const k=cur, text=ta.value, sent=Date.now();
+  dirty=false; const k=cur, text=Ink.body(), sent=Date.now();
   inflight = cloudPut(k,text)
     .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o) cacheFlag(k, (o.t||0)<=sent ? {p:0, s:ok} : {s:ok}); /* typed on meanwhile: still to send, but based on this save */ }
-      if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
+      if (k===cur && cacheFailed===k && !ok) status('NOT SAVED · EXPORT A LOCKED .FPAGE');
+      else if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
     .catch(e=>{ if (isNet(e)) { wentOffline(); if (k===cur) status('SAVED '+hm(Date.now())); return; } /* kept here; it goes up when the connection is back */
       dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
     .finally(()=>{ inflight=null; });
@@ -7751,7 +7999,7 @@ const SLASH={
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
 function setText(v){ ta.value=v; ta.dispatchEvent(new Event('input')); }
 async function saveDay(k, text){
-  if (k===cur) { setText(text); return flush(); }
+  if (k===cur) { setText(PageInk.plain(text)!==text ? Ink.mount(k,text) : text); return flush(); }
   await cachePut(k, text, Date.now(), 'edit');
   if (online) { const ts=await cloudPut(k, text); if (ts) cacheFlag(k, {p:0, s:ts}); }
 }
@@ -8235,16 +8483,16 @@ const Ver={
       return !!kept && kept.some(v=>v.text===text);
     });
   },
-  opened(k){ clearTimeout(this.timer); this.base={k, text:ta.value, t:lastEdit||Date.now()}; this.prev=ta.value; this.since=false; this.last=Date.now(); },
+  opened(k){ clearTimeout(this.timer); this.base={k, text:Ink.body(), t:lastEdit||Date.now()}; this.prev=Ink.body(); this.since=false; this.last=Date.now(); },
   input(){
-    const k=cur, v=ta.value, now=Date.now(); if (!k) return;
+    const k=cur, v=Ink.body(), now=Date.now(); if (!k) return;
     if (this.base && this.base.k===k) { const b=this.base; this.base=null; this.add(k, b.text, '', b.t, true, null); }
     if (this.prev.length-v.length>=V_CUT) this.add(k, this.prev, 'before a big cut', now-1);
     this.prev=v; this.since=true;
     clearTimeout(this.timer); this.timer=setTimeout(()=>this.snap(), V_PAUSE);
     if (now-this.last>=V_EVERY) this.snap();
   },
-  snap(){ clearTimeout(this.timer); if (!this.since || !cur) return Promise.resolve(false); this.since=false; this.last=Date.now(); return this.add(cur, ta.value); },
+  snap(){ clearTimeout(this.timer); if (!this.since || !cur) return Promise.resolve(false); this.since=false; this.last=Date.now(); return this.add(cur, Ink.body()); },
   async drop(k){ this.mem.delete(k); try { await kv('del', this.ik(k)); } catch(e){} if (this.cloud()) { try { await sb.from('shorts').delete().eq('id','v'+k); } catch(e){} } this.pend(k, 0); },
 };
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) Ver.snap(); });
@@ -8424,11 +8672,11 @@ function closeHist(){
 async function hRestore(e){
   const k=H.k||cur; if (!e || e.now || k!==cur) return;
   if (Locks.has(k)) { status('LOCKED: NO VERSION CAN BE RESTORED'); toast('This page is locked, so no version can be restored. '+unlockHow(k), 6); return; }
-  if (e.text===ta.value) { status('THAT VERSION IS THE SAME AS THE PAGE NOW'); return; }
-  await Ver.add(k, ta.value, 'before restoring '+vWhen(e.t));
+  if (e.text===Ink.body()) { status('THAT VERSION IS THE SAME AS THE PAGE NOW'); return; }
+  await Ver.add(k, Ink.body(), 'before restoring '+vWhen(e.t));
   const was=dayKey(new Date(e.t))===today() ? hm(e.t) : vWhen(e.t); vFor=null;
   if (mode==='hist') closeHist(); else if (mode==='cmd') closeCmd();
-  setText(e.text); Ver.since=false; clearTimeout(Ver.timer);
+  setText(Ink.mount(k,e.text)); Ver.since=false; clearTimeout(Ver.timer);
   const p=ta.value.length; ta.setSelectionRange(p,p); ta.scrollTop=1e9; paint();
   status('RESTORED THE VERSION OF '+was.toUpperCase()+'. THE TEXT BEFORE IS IN HISTORY');
 }
@@ -8436,7 +8684,7 @@ async function hRestore(e){
 async function hLabel(e, name){
   name=String(name||'').replace(/\s+/g,' ').trim().slice(0,60); if (!name || !e) return false;
   const k=H.k||cur;
-  if (e.now) { await Ver.add(k, ta.value, '', 0, false); const L=await Ver.local(k); e=L[0]; if (!e) return false; }
+  if (e.now) { await Ver.add(k, Ink.body(), '', 0, false); const L=await Ver.local(k); e=L[0]; if (!e) return false; }
   const l={id:hash36(Date.now()+':'+Math.random()), n:name, t:Date.now(), bid:authorId(), by:myName()};
   return Ver.relabel(k, e.t, lb=>[...lb, l]);
 }
@@ -8750,9 +8998,9 @@ const Share={
         const L0={id:s.id, key:await this.keyOf(s.raw)}, remote=await this.doc(L0, r.body); if (!remote) continue;
         this.noteLast(k, remote);
         const b=ls.get('shb:'+s.id); if (b && b.ver===r.ver) continue;
-        const e=await getEntry(k), own=(e&&e.text)||'';
+        const e=await getEntry(k), raw=(e&&e.text)||'', {text:own,ink}=PageInk.unpack(raw);
         const m=await this.reconcile(s, own, e&&e.t, remote, r);
-        if (m.text!==own) { await Ver.add(k, own, 'before shared edits'); await saveDay(k, m.text); }
+        if (m.text!==own) { await Ver.add(k, raw, 'before shared edits'); await saveDay(k, m.text+PageInk.pack(ink)); }
         if (m.text===remote.text) { ls.set('shb:'+s.id, {ver:r.ver, c:await enc(JSON.stringify({text:remote.text, auth:rle(remote.auth)}))}); }
       } catch(e){}
     }
@@ -8861,7 +9109,7 @@ const Share={
     ta.value=m.text; L.auth=m.auth; L.prev=m.text; Ver.prev=m.text;
     if (document.activeElement===ta) ta.setSelectionRange(a, b); ta.scrollTop=top;
     if (h) h.at=hstate();
-    if (L.own) { cachePut(cur, ta.value, Date.now(), 'edit'); dirty=true; clearTimeout(tSave); tSave=setTimeout(flush, 1200); Ver.since=true; }
+    if (L.own) { cachePut(cur, Ink.body(), Date.now(), 'edit'); dirty=true; clearTimeout(tSave); tSave=setTimeout(flush, 1200); Ver.since=true; }
     paint(); if (!quiet) status(L.ro ? 'UPDATED' : 'MERGED');
   },
   modeIs(L, mode){
@@ -9648,7 +9896,7 @@ const mmss=s=>{ s=Math.max(0,Math.round(s)); const h=Math.floor(s/3600), m=Math.
 const hmin=s=>{ const m=Math.round(s/60); return m<60 ? m+' min' : Math.floor(m/60)+' h '+pad(m%60)+' min'; };
 let toastT=0;
 function toast(msg, secs){
-  const el=$('toast'); el.textContent=msg; el.classList.add('on'); clearTimeout(toastT);
+  const el=$('toast'); el.classList.remove('inkNotice'); el.textContent=msg; el.classList.add('on'); clearTimeout(toastT);
   toastT=setTimeout(()=>el.classList.remove('on'), (secs||10)*1000);
 }
 function chime(){
@@ -10785,7 +11033,7 @@ function treeAct(i, how){
 function askName(what, v, prompt){ tree.ren=what; $('cpr').textContent=prompt; ki.value=v; renderKi(); ki.focus(); }
 const folderName=(c, id, v)=>askName({kind:'folder', c, id}, v, 'FOLDER NAME>');
 /* a page's name is its first "# " line */
-const retitle=(t,name)=>/^# +.*$/m.test(t||'') ? t.replace(/^# +.*$/m, '# '+name) : '# '+name+'\n'+(t||'');
+const retitle=(raw,name)=>{ const {text:t,ink}=PageInk.unpack(raw||''); return (/^# +.*$/m.test(t||'') ? t.replace(/^# +.*$/m, '# '+name) : '# '+name+'\n'+(t||''))+PageInk.pack(ink); };
 async function folderNameDone(ok){
   const r=tree.ren; tree.ren=null; $('cpr').textContent='C:\\FOURNAL>';
   const v=ki.value.trim().replace(/\s+/g,' ').slice(0,80); ki.value=''; renderKi();
@@ -11372,7 +11620,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; askOpen();
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; line(msg); line(); focusAsk();
@@ -14218,7 +14466,7 @@ const Home=(()=>{
   function cmd(t){ mode='cmd'; st.hidden=true; cl.hidden=false; ki.value=t||''; renderKi(); place(); ki.focus({preventScroll:true}); }
   el.addEventListener('pointerdown', ()=>{ if (on && mode==='cmd') closeCmd(); }, true); /* back to home itself */
   /* ---- the right-click menu (a long press on a phone) on pages and folders; DIR uses it too ---- */
-  const textOf=async k=>k===cur ? ta.value : ((await getEntry(k).catch(()=>null))||{}).text||'';
+  const textOf=async k=>k===cur ? Ink.body() : ((await getEntry(k).catch(()=>null))||{}).text||'';
   async function refresh(dir){
     if (dir) { if (treeOn()) await showTree(); return; }
     if (!on) return;
@@ -14231,7 +14479,7 @@ const Home=(()=>{
     if (k!==cur) await openEntry(k); ta.focus();
     if (f) return f();
   }
-  const pctx=(k,t)=>({key:k, name:isScratch(k) ? Scratch.name(k,t) : titleOf(t), text:t, setText:()=>{}, insert:()=>{}, status, show:l=>toast(l.map(x=>x.trim()).filter(Boolean).join(' '), 8)});
+  const pctx=(k,t)=>({key:k,...PageInk.unpack(t), name:isScratch(k) ? Scratch.name(k,t) : titleOf(t), setText:()=>{}, insert:()=>{}, status, show:l=>toast(l.map(x=>x.trim()).filter(Boolean).join(' '), 8)});
   /* a small question over the page: resolves true for the yes button */
   const askPop=(title, lines, yes, more)=>new Promise(res=>{
     const b=hEl('div','cxq'); lines.forEach(([t,c])=>b.append(hEl('div',c||null,t)));
@@ -14456,7 +14704,7 @@ const Home=(()=>{
       {t:'Collaborate', dis:!has, act:()=>withPage(k, ()=>Collab.open())},
       {t:'Share', dis:!has, act:()=>withPage(k, ()=>sharePop())},
       {t:'History', dis:!has, act:()=>withPage(k, ()=>{ openCmd(); return run('HISTORY'); })},
-      {t:'Copy text', dis:!has, act:async()=>{ try { await navigator.clipboard.writeText(t); status('COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }},
+      {t:'Copy text', dis:!has, act:async()=>{ try { await navigator.clipboard.writeText(PageInk.plain(t)); status('COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }},
       '-',
       {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)},
       {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk || (!has && !x), act:()=>delPage(k, t, dir)});
@@ -18905,7 +19153,7 @@ const Side=(()=>{
   /* the pages (days and scratch) as last read, with the one you are on as it is now */
   function all(){
     const m=new Map((items||[]).filter(([k])=>!isShared(k) && !isMeta(k) && !isShort(k) && !Trash.gone(k)));
-    if (cur && !isShared(cur)) m.set(cur, ta.value);
+    if (cur && !isShared(cur)) m.set(cur, Ink.body());
     return [...m];
   }
   const scratchList=()=>all().filter(([k,t])=>isScratch(k) && (typeof t==='string' || k===cur)); /* empty scratch pages stay listed */
@@ -19024,7 +19272,7 @@ const Side=(()=>{
     if (p) { shut.delete(p); ls.set('xshut', [...shut]); } lastPanel=''; drawPanel();
     status(p ? 'MOVED INTO '+Folders.pathName(p).toUpperCase() : 'MOVED TO THE TOP OF SCRATCH');
   }
-  const textOf=async k=>k===cur ? ta.value : ((all().find(x=>x[0]===k)||[])[1]) ?? (((await getEntry(k).catch(()=>null))||{}).text||'');
+  const textOf=async k=>k===cur ? Ink.body() : ((all().find(x=>x[0]===k)||[])[1]) ?? (((await getEntry(k).catch(()=>null))||{}).text||'');
   async function items4(o){
     if (o.own) return Fld.ownItems(o, ()=>inlineName(rowB(o.own), Fld.boardName(o.own), v=>Boards.setName(Folders.get(o.own).b, v))).map(x=>x.act ? {...x, act:async()=>{ await x.act(); if (view) reload(); }} : x);
     if (o.fid) return [
