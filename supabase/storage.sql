@@ -7,7 +7,8 @@
 --
 --   update public.storage_plan set space_mb = 450, people = 45;
 --
--- This only shows people their share. Nothing is blocked at the limit.
+-- At the limit, Fournal stops adding new files to the boards a person made.
+-- Writing always saves: the database itself refuses nothing.
 
 create table if not exists public.storage_plan (
   one      boolean primary key default true check (one),
@@ -18,14 +19,14 @@ insert into public.storage_plan(one) values (true) on conflict do nothing;
 alter table public.storage_plan enable row level security;   -- no policies: the API sees nothing
 revoke all on public.storage_plan from public, anon, authenticated;
 
--- My own sizes in bytes, by kind, and my share. Sizes only, and only the caller's.
+-- One person's sizes in bytes, by kind, and the share. Not callable from outside.
 -- pg_column_size is the size as stored, read without opening the text itself;
 -- 150 is roughly what a row costs besides its text. A board or a shared page
 -- counts for the person who made it.
-create or replace function public.storage_mine()
+create or replace function public.storage_of(me uuid)
 returns json language plpgsql stable security definer set search_path = '' as $$
 declare
-  me uuid := auth.uid(); lim bigint; e bigint; p bigint; h bigint; i bigint; o bigint;
+  lim bigint; e bigint; p bigint; h bigint; i bigint; o bigint;
   b bigint := 0; s bigint := 0; x bigint;
 begin
   if me is null then return null; end if;
@@ -51,7 +52,33 @@ begin
   end if;
   return json_build_object('limit', lim, 'pages', e + p, 'history', h, 'pictures', i, 'boards', b, 'shared', s, 'other', o);
 end $$;
+revoke all on function public.storage_of(uuid) from public, anon, authenticated;
+
+-- my own sizes, for Settings > Storage
+create or replace function public.storage_mine()
+returns json language sql stable security definer set search_path = '' as $$
+  select public.storage_of(auth.uid())
+$$;
 revoke all on function public.storage_mine() from public, anon;
 grant execute on function public.storage_mine() to authenticated;
+
+-- Is there room for a new file of this size? On a board it counts for whoever made
+-- the board, so people on it get a yes or no, never that person's sizes.
+-- p_board null: a board of mine that is not in the database yet. Null: not my board.
+create or replace function public.storage_fits(p_board text, p_bytes bigint)
+returns boolean language plpgsql stable security definer set search_path = '' as $$
+declare who uuid := auth.uid(); j json;
+begin
+  if who is null then return null; end if;
+  if p_board is not null then
+    if coalesce(public.board_role(p_board), 'view') = 'view' then return null; end if;
+    select owner into who from public.boards where id = p_board;
+  end if;
+  j := public.storage_of(who);
+  return (j->>'pages')::bigint + (j->>'history')::bigint + (j->>'pictures')::bigint + (j->>'boards')::bigint
+       + (j->>'shared')::bigint + (j->>'other')::bigint + greatest(p_bytes, 0) <= (j->>'limit')::bigint;
+end $$;
+revoke all on function public.storage_fits(text, bigint) from public, anon;
+grant execute on function public.storage_fits(text, bigint) to authenticated;
 
 notify pgrst, 'reload schema';

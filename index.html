@@ -2162,7 +2162,7 @@ html.hdrag #home .hr:not(.dropin):hover{background:transparent;color:#c9cbcd} ht
 /* SETTINGS (Settings module): a big window over whatever is open. The kinds of setting are
    plain words down the left; the picked one opens on the right. Narrow (a phone, or very big
    text): the words fill it first, then the picked one with a way back. Works in both themes. */
-#seto,#colo{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
+#seto,#colo{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:119;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
 #seto[hidden],#colo[hidden]{display:none}
 html:not(.modern) #seto,html:not(.modern) #colo{--sx:var(--fg);--sd:var(--fg);--sl:var(--fg);--sa:var(--hi);--sp:transparent;--sr:0px}
 #setw{container-type:inline-size;container-name:setw;box-sizing:border-box;width:min(100%,68em);height:min(100%,46em);background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;outline:none}
@@ -4899,7 +4899,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [108,'see your storage', ['Settings > Storage shows how much room you have left, how much you have used, and what takes it:','pages, earlier versions, pictures, boards and shared pages, each in its own colour.'], '2026-12-27'],
+ [108,'see your storage', ['Settings > Storage shows how much room you have left, how much you have used, and what takes it:','pages, earlier versions, pictures, boards and shared pages, each in its own colour. When it is full,','writing still saves; only new files on boards wait until you make room.'], '2026-12-27'],
  [107,'any colour for a board', ['Click the coloured square beside a board\'s name to pick its colour: twenty to choose from, or any','other with the last one. Right-click a board on home > Colour does the same.'], '2026-12-27'],
  [105,'Matrix screen saver', ['Green code can rain down the screen when Fournal locks. Pick Matrix in Settings > Auto-lock (Preview','shows it) or in the Fournal menu, under Screen saver. SAVER MATRIX does the same.'], '2026-12-27'],
  [104,'search in Settings', ['Settings has a search bar at the top left. Type what you want to change, like dark mode or','password, and it opens the setting. In the open window you can also just start typing.'], '2026-12-26'],
@@ -12790,7 +12790,7 @@ const Settings=(()=>{
     if (roomFor!==uid) { room=null; roomAt=0; }
     if (online && !scanning && !roomBusy && Date.now()-roomAt>15000) measure();
     if (!room) return say(!online ? 'You are not connected. Your storage shows here once you are.' : roomBusy || scanning ? 'Measuring…' : 'Your storage cannot be shown right now. Your pages are not affected.');
-    const L=KINDS.map(([k,n],i)=>({n, i, v:+room[k]||0})).filter(x=>x.v>0), used=L.reduce((a,x)=>a+x.v,0), max=room.limit, left=Math.max(0,max-used), over=used>max;
+    const L=KINDS.map(([k,n],i)=>({n, i, v:+room[k]||0})).filter(x=>x.v>0), used=L.reduce((a,x)=>a+x.v,0), max=room.limit, left=Math.max(0,max-used), over=used>=max;
     const top=hEl('div','stl'), bar=hEl('div','stb'), ul=hEl('ul','stk');
     top.append(hEl('b',null,over ? 'Storage full' : mb(left)+' left'), hEl('span',null,mb(used)+' of '+mb(max)+' used'));
     bar.setAttribute('role','img'); bar.setAttribute('aria-label', mb(used)+' of '+mb(max)+' used, '+mb(left)+' left');
@@ -12799,7 +12799,7 @@ const Settings=(()=>{
       li.append(hEl('i'), hEl('span',null,x.n), hEl('em',null,mb(x.v))); ul.append(li);
     }
     box.append(top, bar, ul);
-    if (used>max*.8) box.append(hEl('p','stn full',(over ? 'You have used more than your share. Everything still saves.' : 'Your storage is almost full.')+' Attachments on boards usually take the most: deleting ones you no longer need makes room.'));
+    if (used>max*.8) box.append(hEl('p','stn full',(over ? 'Everything you write still saves, but new files cannot be added to your boards.' : 'Your storage is almost full.')+' Attachments on boards usually take the most: deleting ones you no longer need makes room.'));
     box.append(hEl('p','stn','A board or shared page counts for the person who made it.'));
     return [box];
   }
@@ -15919,6 +15919,20 @@ const Boards=(()=>{
     a.ss=bytes.length; a.parts=Math.max(1, Math.ceil(bytes.length/PART));
     return {id, a, bytes};
   }
+  /* room for files: they count for whoever made the board (Settings > Storage). The database says
+     yes or no (storage_fits, supabase/storage.sql). Only new files are ever refused, never writing, and
+     with no clear answer (not connected, no storage.sql) the file is added. */
+  const weigh=a=>a.parts ? Math.ceil((a.ss||0)*4/3)+Math.ceil((a.th||'').length*4/3)+a.parts*200+800 : 0; /* as stored: sealed and in base64 */
+  async function fits(n, info, more){
+    if (!n || !sb || !uid || !online || localMode) return true;
+    for (const [iid,r] of Object.entries((more||{}).items||{})) if (iid[0]==='f' && r.p && !r.d) n+=r.b.length; /* added a moment ago, not sent yet */
+    try { const {data,error}=await sb.rpc('storage_fits', {p_board:info.cloud ? info.id : null, p_bytes:n}); return !!error || data!==false; } catch(e){ return true; }
+  }
+  /* a window, not a toast: a toast is hidden behind an open card */
+  function noRoom(info, title, more){
+    const b=hEl('div','cxq'); b.append(hEl('div',null,info.own ? 'There is not enough of your storage left. Deleting files you no longer need makes room.' : 'The person who made this board has not enough storage left. They can make room by deleting files.')); if (more) b.append(hEl('div',null,more));
+    Pop.open(title, b, info.own ? [{t:'See storage', act:()=>Settings.open('Storage')}, {t:'OK', def:true}] : [{t:'OK', def:true}]);
+  }
   async function saveAtt(cid, x, m){
     const bd=B; if (!bd || !can()) return; const id=x.id;
     for (let i=0;i<x.a.parts;i++) { const fid='f'+id+'-'+i; bd.c.items[fid]={b:await sealRaw(bd.info, fid, x.bytes.subarray(i*PART, (i+1)*PART)), t:Date.now(), p:1}; }
@@ -16529,6 +16543,8 @@ const Boards=(()=>{
   /* a copy to another board: encrypted again with that board's key */
   async function toBoard(id, b){
     const c=B.items.get(id); if (!c) return;
+    /* between two boards of the same person nothing is added */
+    if (!(b.own && B.info.own) && !await fits(atts(id).reduce((n,a)=>n+weigh(a),0), b, null)) return noRoom(b, 'The card was not moved', 'Its files do not fit on '+(b.name||'the other board')+'.');
     const cc=await cacheGet(b.id), its=await build(b, cc), ls2=[...its.entries()].filter(([k,v])=>k[0]==='l' && !v.arch).sort((x,y)=>(x[1].pos||0)-(y[1].pos||0));
     if (!ls2.length) return toast('That board has no lists yet. Open it and add one first.', 6);
     const nid='c'+uid8(), o={...JSON.parse(JSON.stringify(c)), list:ls2[0][0], labels:undefined, mem:undefined, cimg:undefined, pos:-Date.now()/1000};
@@ -16967,9 +16983,11 @@ const Boards=(()=>{
     const c=B.items.get(cid); if (!c) return; const nid='c'+uid8(), n=JSON.parse(JSON.stringify(c));
     n.title=(c.title||'')+' (copy)'; n.pos=(c.pos||0)+1; n.made=Date.now(); n.by=me(); delete n.done;
     delete n.cimg; await put(nid, n, true);
-    for (const a of atts(cid, '')) { try { const na=await copyAtt(a, nid); if (c.cimg===a.id) await edit(nid, o=>{ o.cimg=na; }, true); } catch(e){} }
+    const files=atts(cid, ''), room=await fits(files.reduce((n,a)=>n+weigh(a),0), B.info, B.c);
+    for (const a of files) { if (!room && a.parts) continue; try { const na=await copyAtt(a, nid); if (c.cimg===a.id) await edit(nid, o=>{ o.cimg=na; }, true); } catch(e){} }
     draw(); ev('add', nid, [], {l:(B.items.get(c.list)||{}).name}); status('COPIED');
     if (card) openCard(nid);
+    if (!room) noRoom(B.info, 'Copied without its files', 'The rest of the card is there.');
   }
   async function ldelete(lid){
     const l=B.items.get(lid), cs=cards(true).filter(c=>c.list===lid);
@@ -17276,13 +17294,16 @@ const Boards=(()=>{
   let attBusy=0;
   async function addFiles(fs, dest){
     if (!card || !can()) return; const cid=card; attBusy++; status('ATTACHING '+fs.length+(fs.length===1?' FILE':' FILES')+'…');
-    let ok=0;
+    let ok=0; const bd=B, no=[];
     for (const f of fs.slice(0,12)) {
-      try { const x=await prepare(f); if (card!==cid) break; if (dest==='stage') stage.push(x); else await saveAtt(cid, x); ok++; }
+      try { const x=await prepare(f); if (card!==cid) break;
+        if (!await fits(weigh(x.a)+stage.reduce((n,y)=>n+weigh(y.a),0), bd.info, bd.c)) { no.push(x.a.n); continue; } if (card!==cid) break;
+        if (dest==='stage') stage.push(x); else await saveAtt(cid, x); ok++; }
       catch(e){ toast(e.message||('Could not attach '+f.name), 8); }
     }
     attBusy--; status(ok ? (dest==='stage' ? 'READY TO SEND WITH YOUR MESSAGE' : 'ATTACHED') : '');
     if (card===cid) { if (dest!=='stage') draw(); drawCard(); if (dest==='stage') { const t=$('bccmt'); if (t) t.focus(); } }
+    if (no.length) noRoom(bd.info, no.length===1 ? no[0]+' was not added' : no.length+' files were not added');
   }
   function codePop(anchor, dest){
     PP._dest=dest;
