@@ -5290,7 +5290,7 @@ const Ink=(()=>{
   suffix=PageInk.pack(layer.page.ink);
   lastEdit=Date.now();
   cacheWrite=cachePut(cur,body(),lastEdit,'edit');
-  dirty=true;Ver.input();status('EDITING');clearTimeout(tSave);tSave=setTimeout(flush,1200);
+  dirty=true;Ver.input();status('EDITING');clearTimeout(tSave);tSave=setTimeout(autosave,1200);
  }
  function body(){return ta.value+(layer.page.key===cur?suffix:'')}
  function mount(k,raw){
@@ -5402,7 +5402,7 @@ const Ink=(()=>{
  },true);
  window.addEventListener('blur',()=>{otherShift=false;layer.finish();held=false;last=-Infinity;sync()});
  layer.mount({key:null,ink:[]});
- return {mount,body,add,refresh,paths:()=>layer.page.ink,finish:()=>{layer.finish();return cacheWrite}};
+ return {mount,body,add,refresh,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
 })();
 
 async function openEntry(k, pre){
@@ -6094,10 +6094,16 @@ ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
   cachePut(cur, Ink.body(), Date.now(), 'edit'); Ver.input(); Share.input();
-  dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(flush, 1200); paint();
+  dirty=true; status('EDITING'); clearTimeout(tSave); tSave=setTimeout(autosave, 1200); paint();
 });
-async function flush(){
-  await Ink.finish();
+function flush(){
+  Ink.finish();
+  return autosave();
+}
+// Timer saves use the last committed ink suffix. Pointer release commits
+// the live gesture and schedules its own save, even during a cloud write.
+async function autosave(){
+  await Ink.pending();
   clearTimeout(tSave);
   if (inflight) await inflight;
   if (!dirty || !cur) return;
@@ -6109,7 +6115,7 @@ async function flush(){
       if (k===cur && cacheFailed===k && !ok) status('NOT SAVED · EXPORT A LOCKED .FPAGE');
       else if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
     .catch(e=>{ if (isNet(e)) { wentOffline(); if (k===cur) status('SAVED '+hm(Date.now())); return; } /* kept here; it goes up when the connection is back */
-      dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(flush,15000); })
+      dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(autosave,15000); })
     .finally(()=>{ inflight=null; });
   await inflight;
 }
@@ -9389,7 +9395,7 @@ const Share={
     ta.value=m.text; L.auth=m.auth; L.prev=m.text; Ver.prev=m.text;
     if (document.activeElement===ta) ta.setSelectionRange(a, b); ta.scrollTop=top;
     if (h) h.at=hstate();
-    if (L.own) { cachePut(cur, Ink.body(), Date.now(), 'edit'); dirty=true; clearTimeout(tSave); tSave=setTimeout(flush, 1200); Ver.since=true; }
+    if (L.own) { cachePut(cur, Ink.body(), Date.now(), 'edit'); dirty=true; clearTimeout(tSave); tSave=setTimeout(autosave, 1200); Ver.since=true; }
     paint(); if (!quiet) status(L.ro ? 'UPDATED' : 'MERGED');
   },
   modeIs(L, mode){
