@@ -2646,7 +2646,20 @@ html:not(.modern) #tour * {border-radius:0}
 #tour .expenses tr:first-child {background:var(--paper);color:var(--sky);font-weight:bold}
 #tour .expenses .current {outline:2px solid var(--sky);outline-offset:-2px}
 #tour .expenses td:last-child {text-align:right}
-#tour .laneNote {color:var(--sky);margin-top:1em;font-size:.9em}
+/* the Journal scene: typing and drawing on one page, in the colours of the drawing tools (#inkTools) */
+#tour .workspace:has(.inkArt) {display:block}
+#tour .workspace:has(.inkArt) aside {display:none}
+#tour .sheet:has(.inkArt) {--i-fg:var(--fg);--i-blue:#529ad6;--i-green:#45ab83;--i-pink:#e06585;--i-orange:#dc8537;--i-violet:#a880dd;overflow:hidden}
+#tour .inkArt {position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#tour .inkLine {line-height:1.6;margin-top:.3em}
+#tour .inkLine span {visibility:hidden}
+#tour .inkLine .typed {visibility:visible}
+#tour .inkCaret {position:absolute;width:.55em;height:1.1em;background:var(--sky)}
+#tour .inkBar {display:flex;align-items:center;gap:.45em}
+#tour .inkBar .pen {width:.95em;height:.95em;border-radius:50%;outline:2px solid transparent;outline-offset:2px}
+#tour .inkBar .pen.on {outline-color:var(--fg)}
+#tour .inkBar .tag {margin-left:.5em;white-space:nowrap}
+#tour .pencil {position:absolute;z-index:5;width:1.9em;height:1.9em;margin-top:-1.9em;pointer-events:none;filter:drop-shadow(1px 2px 2px #0004)}
 /* Help > Report a bug: a small form, over the landing page and the app alike */
 #bugw {--sky:var(--num,var(--fg)); --edge:color-mix(in srgb,var(--fg) 30%,var(--bg)); --quiet:color-mix(in srgb,var(--fg) 78%,var(--bg));
   box-sizing:border-box;width:min(94vw,40em);max-width:none;max-height:94dvh;padding:1.3em 1.5em 1.4em;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--fg);overflow:auto;box-shadow:0 24px 70px #0006;font:var(--fs)/1.45 var(--font);white-space:normal;cursor:default}
@@ -2777,10 +2790,10 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
 <div id="log"><div id="logo" role="img" aria-label="FOURNAL"><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="6" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="4" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="5" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 7 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="5" y="0" width="2" height="2"/><rect x="0" y="2" width="3" height="2"/><rect x="5" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="3" y="4" width="1" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="3" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="6" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="6" height="2"/></svg></div><div id="vista"><p>A private journal with room for projects.</p><div class="trustline">Encrypted entries · Open source · Free</div>
 </div>
 </div><div id="gtop" hidden></div><div><span id="pl">PASSWORD: </span><span id="pv"></span><span class="cur">&nbsp;</span><button id="emailGo" aria-label="Continue with email">→</button></div><div id="hint" hidden></div><section id="tour" aria-label="Interactive Fournal demo">
-  <nav aria-label="Preview features"><button>Boards</button><button>Stats</button><button>MCP agent</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button>Scratch</button><button>Journal</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
+  <nav aria-label="Preview features"><button>Journal</button><button>Boards</button><button>Scratch</button><button>Stats</button><button>MCP agent</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
   <div class="window">
     <div class="topline"><b>FOURNAL</b><span>File</span><span>Edit</span><span>Insert</span><span>View</span><span>Tools</span><span>Help</span>DEMO</div>
-    <div class="workspace"><aside><div>▥  Boards</div><div>▥  Stats</div><div>◇  MCP agent</div><div>＋  Collaborate</div><div>☑  T0D0</div><div>✉  Time capsule</div><div>＋  Scratch</div><div>▤  Daily</div></aside>
+    <div class="workspace"><aside><div>▤  Daily</div><div>▥  Boards</div><div>＋  Scratch</div><div>▥  Stats</div><div>◇  MCP agent</div><div>＋  Collaborate</div><div>☑  T0D0</div><div>✉  Time capsule</div></aside>
     <div class="sheet"></div></div>
     <div class="bottomline"><span></span><span></span></div><div class="track"></div>
   </div>
@@ -3015,14 +3028,14 @@ Path("fournal-site.json").write_text(
   const [left,right]=tour.querySelectorAll('.bottomline span');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const scenes=[
+    ['Journal / Saturday',13600,notes],
     ['Boards / Lake weekend',9700,board],
+    ['Scratch / Expenses',10800,scratch],
     ['Journal / Stats',7300,stats],
     ['Tools / Fournal MCP',7900,agent],
     ['Scratch / Shared page',8100,share],
     ['T0D0 / Lake weekend',9100,tasks],
-    ['Time capsule',7400,capsule],
-    ['Scratch / Expenses',10800,scratch],
-    ['Journal / Saturday',5700,notes]
+    ['Time capsule',7400,capsule]
   ];
   let index=0, time=0, paused=motion.matches, last=0, frame, paint;
   const progress=(t,start,length)=>Math.min(1,Math.max(0,(t-start)/length));
@@ -3282,12 +3295,145 @@ Path("fournal-site.json").write_text(
     };
   }
   function notes(){
-    sheet.innerHTML='<div class="date">Saturday, 14 June</div><h3>First light at the lake</h3><div class="sample"></div><div class="laneNote"></div>';
-    const text='We reached the water just before sunrise.\nMia made coffee while I put up the tent.';
+    // Type a line, draw the morning under it, type again, then mark up the words themselves.
+    const DRAW=2350, ART=3450, ART_END=8000, STOP=8450, SHIFT=11050, SHIFT_END=12500;
+    const lines=[['We reached the water just before sunrise.',-250],['Mia made coffee while I put up the tent.',8650]];
+    const colors=['fg','blue','orange','green','pink','violet'];
+    sheet.innerHTML='<div class="date"><span>Saturday, 14 June</span><div class="inkBar">'+colors.map(c=>'<i class="pen" style="background:var(--i-'+c+')"></i>').join('')+'<span class="tag">✎ Draw</span></div></div>'+
+      '<h3>First light at the lake</h3>'+lines.map(([s])=>'<div class="inkLine">'+[...s].map(c=>'<span>'+c+'</span>').join('')+'</div>').join('')+'<i class="inkCaret"></i>'+
+      '<svg class="inkArt" aria-hidden="true"><g></g><g></g></svg>'+
+      '<svg class="pencil" aria-hidden="true" viewBox="0 0 24 24"><path fill="var(--sun)" stroke="var(--bg)" stroke-width="1" d="M5 14L17 2L22 7L10 19Z"/><path class="tip" stroke="var(--bg)" stroke-width="1" d="M0 24L5 14L10 19Z"/></svg>';
+    const cursor=pointer(), arrow=find('.arrow'), pencil=find('.pencil'), tip=find('.tip'), caret=find('.inkCaret');
+    const button=find('.inkBar .tag'), pens=[...sheet.querySelectorAll('.pen')];
+    const rows=[...sheet.querySelectorAll('.inkLine')].map(row=>[...row.children]);
+    const [scene,marks]=sheet.querySelectorAll('.inkArt g');
+
+    // The lake, 0 in the middle across and 250 tall.
+    const pine=(x,base,h)=>{
+      let d='M'+x+' '+(base-h);
+      for(let i=1;i<8;i++) d+=' L'+(x+(i%2?-1:1)*h*(.05+.035*i))+' '+(base-h+h*.115*i+(i%2?3:0));
+      return ['green',2.4,d+' M'+x+' '+(base-h*.2)+' L'+(x+1)+' '+base];
+    };
+    const ray=a=>'M'+(60+47*Math.cos(a))+' '+(118-47*Math.sin(a))+' L'+(60+64*Math.cos(a))+' '+(118-64*Math.sin(a));
+    const wave=(x,y,n)=>'M'+x+' '+y+' q8 -7 16 0'+' t16 0'.repeat(n);
+    const person=x=>'M'+(x-5)+' 180 a5.5 5.5 0 1 0 11 0 a5.5 5.5 0 1 0 -11 0 M'+x+' 187 L'+(x-1)+' 205';
+    const lake=[
+      ['violet',3,'M-345 152 C-312 142 -290 112 -262 97 C-250 90 -242 96 -232 105 C-214 84 -190 52 -168 38 C-160 33 -153 44 -146 54 C-122 88 -96 104 -70 112 C-40 120 -8 114 20 121'],
+      ['orange',3,'M22 119 C22 68 98 66 98 119'],
+      ['violet',3,'M99 121 C122 110 142 86 160 70 C169 62 178 72 187 83 C201 72 215 52 230 46 C240 42 250 60 262 76 C285 108 318 140 345 152'],
+      ['orange',2,'M34 113 L49 90 L51 114 L66 86 L70 114 L83 95 L87 115'],
+      ['orange',3,[2.85,2.3,1.83,1.36,.9,.35].map(ray).join(' ')],
+      ['fg',2,'M-190 63 L-179 74 L-170 61 L-160 75 L-147 57'],
+      ['violet',1.5,'M-143 68 L-134 98 M-128 84 L-117 109 M-111 98 L-103 113 M243 62 L252 96 M258 82 L268 112 M275 102 L284 124'],
+      ['green',2.4,'M-352 214 C-280 206 -190 215 -112 212 C-62 210 -32 198 -20 183 C-8 168 60 167 130 167 S300 171 352 165'],
+      ['pink',3,'M-156 128 L-98 202 L-206 200 L-144 128'],
+      ['pink',2,'M-150 137 L-168 200 M-150 137 L-132 201'],
+      ['fg',2.4,'M-72 205 L-46 195 M-70 195 L-47 206'],
+      ['orange',2.4,'M-66 192 C-76 176 -58 172 -59 154 C-46 166 -42 178 -51 192'],
+      pine(-262,206,82), pine(-232,204,58), pine(212,168,72), pine(246,170,98), pine(284,168,66),
+      ['fg',2.4,'M118 200 C127 223 214 223 225 199 C200 209 143 209 118 200'],
+      ['fg',2,person(152)+' '+person(190)+' M190 191 L212 226'],
+      ['orange',2.4,'M38 177 L84 177 M46 187 L92 187 M38 197 L78 197 M50 207 L84 207'],
+      ['blue',2.4,[wave(0,222,4),wave(104,240,5),wave(238,190,4),wave(250,226,4)].join(' ')],
+      ['fg',2,'M-52 50 q9 -10 15 0 q9 -10 15 0 M-14 32 q7 -8 12 0 q7 -8 12 0']
+    ];
+    // "our spot!" in single strokes, 12 units to the top of an o
+    const letters={
+      o:[14,'M10 -11 C2 -13 0 0 6 0 C13 0 13 -11 8 -12'], u:[15,'M0 -12 C0 -2 2 0 5 0 C9 0 10 -6 10 -12 L11 0'],
+      r:[12,'M0 -12 L1 0 L1 -7 C3 -12 7 -13 9 -11'], s:[13,'M9 -11 C4 -15 0 -9 5 -6 C11 -3 6 2 0 -1'],
+      p:[14,'M0 -12 L1 9 L1 -8 C8 -16 14 -2 2 0'], t:[13,'M4 -19 L5 -3 C6 0 8 0 10 -1 M0 -12 L10 -13'],
+      '!':[6,'M3 -20 L2 -6 M2 0 L2.1 0'], ' ':[9,'']
+    };
+    let at=-246;
+    const label=[...'our spot!'].map(c=>{
+      const [width,d]=letters[c], x=at;
+      at+=width*1.25;
+      return ['fg',2.2,d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,a,b)=>(x+a*1.25)+' '+(240+b*1.25))];
+    }).concat([['fg',2.2,'M-98 240 C-82 238 -80 226 -87 213 M-94 220 L-88 211 L-79 217']]);
+
+    // One path per time the pen touches the page, so every one can be traced from its own start.
+    const trace=(group,strokes)=>strokes.flatMap(([color,width,d])=>d.split(/(?=M)/).filter(Boolean).map(part=>{
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',part);
+      path.setAttribute('stroke-width',width);
+      path.style.stroke='var(--i-'+color+')';
+      group.append(path);
+      return {path,color,group,length:path.getTotalLength()};
+    }));
+    const plan=(strokes,from,to)=>{ // short strokes get relatively more time, and the pen lifts between them
+      const cost=s=>Math.sqrt(s.length)+1.5, total=strokes.reduce((n,s)=>n+cost(s),0);
+      const rate=(to-from)/total;
+      for(const s of strokes){ s.from=from; s.to=from+=cost(s)*rate; }
+      return strokes;
+    };
+    const drawing=plan(trace(scene,lake),ART,ART_END), hand=trace(scene,label);
+    let ring=[], under=[], strokes=[], place={}, laid='';
+    function layout(base){
+      // The ink sits on the words, so it follows them when the page changes width.
+      const box=chars=>{
+        const a=chars[0].getBoundingClientRect(), b=chars.at(-1).getBoundingClientRect();
+        return {x:a.left-base.left,y:a.top-base.top,w:b.right-a.left,h:a.height};
+      };
+      const word=box(rows[0].slice(33,40)), tent=box(rows[1].slice(35,39)), last=box(rows[1].slice(-1));
+      const top=last.y+last.h+8, key=[base.width,base.height,word.x,word.y,tent.x,tent.y].join();
+      if(key===laid) return;
+      laid=key;
+      const scale=Math.min((base.height-top-8)/250,base.width/530);
+      place={x:base.width/2,y:base.height-8-250*scale,scale};
+      scene.setAttribute('transform','translate('+place.x+' '+place.y+') scale('+scale+')');
+      marks.replaceChildren();
+      const {x,y,w,h}=word, sx=place.x+72*scale, sy=place.y+42*scale, out=Math.min(base.width-14,Math.max(x+w+70,sx+40));
+      ring=plan(trace(marks,[
+        ['orange',2.6,`M${x+w*.7} ${y-3} C${x+w*.2} ${y-8} ${x-7} ${y} ${x-6} ${y+h*.55} C${x-4} ${y+h+7} ${x+w+14} ${y+h+8} ${x+w+15} ${y+h*.45} C${x+w+15} ${y-5} ${x+w*.6} ${y-6} ${x+w*.42} ${y-1}`],
+        ['orange',2.6,`M${x+w+18} ${y+h*.6} C${out} ${y+h*.7} ${out} ${sy-22} ${sx} ${sy}`],
+        ['orange',2.6,`M${sx+13} ${sy-11} L${sx} ${sy} L${sx+16} ${sy+4}`]
+      ]),DRAW+200,ART-60);
+      under=trace(marks,[['fg',2.4,`M${tent.x-3} ${tent.y+tent.h+2} q${tent.w*.3} -5 ${tent.w*.55} 0 t${tent.w*.55} -1 L${tent.x+4} ${tent.y+tent.h+7}`]]);
+      plan([...under,...hand],SHIFT+150,SHIFT_END);
+      strokes=[...ring,...drawing,...under,...hand];
+    }
+    const tipOf=(s,k)=>{
+      const p=s.path.getPointAtLength(s.length*k);
+      return s.group===scene ? [place.x+p.x*place.scale,place.y+p.y*place.scale] : [p.x,p.y];
+    };
     return t=>{
-      find('.sample').textContent=typing(text,t,-850);
-      find('.laneNote').textContent=typing('#camping  #friends',t,3630);
-      right.textContent=t>=4780?'SAVED':'WRITING';
+      const base=sheet.getBoundingClientRect();
+      if(!base.width) return;
+      layout(base);
+      const inking=t>=DRAW && t<STOP, held=t>=SHIFT && t<SHIFT_END+150;
+      const row=t<lines[1][1]?0:1;
+      let end;
+      rows.forEach((chars,i)=>{
+        const n=typing(lines[i][0],t,lines[i][1]).length;
+        chars.forEach((c,j)=>c.classList.toggle('typed',j<n));
+        if(i===row) end=chars[Math.max(0,n-1)].getBoundingClientRect(), end={x:n?end.right:end.left,y:end.top};
+      });
+      caret.style.left=end.x-base.left+1+'px'; caret.style.top=end.y-base.top+'px';
+      caret.hidden=inking||held;
+      let now=null, before=null;
+      for(const s of strokes){
+        const lift=Math.min(60,(s.to-s.from)*.3), k=progress(t,s.from+lift,s.to-s.from-lift);
+        s.path.style.visibility=k?'visible':'hidden';
+        s.path.style.strokeDasharray=k<1?s.length*k+' '+(s.length+9):'';
+        if(t>=s.from && t<s.to){
+          now=s;
+          const [x,y]=tipOf(s,k), j=ease(progress(t,s.from,lift)), [px,py]=before&&before.to===s.from?tipOf(before,1):[x,y];
+          pencil.style.left=px+(x-px)*j+'px'; pencil.style.top=py+(y-py)*j+'px';
+          tip.style.fill='var(--i-'+s.color+')';
+        }
+        before=s;
+      }
+      pencil.style.display=now?'':'none';
+      const pen=now?now.color:t<DRAW+200?'fg':'orange';
+      pens.forEach((p,i)=>{ p.style.visibility=inking?'visible':'hidden'; p.classList.toggle('on',colors[i]===pen); });
+      button.classList.toggle('accent',inking||held);
+      // The mouse only comes out to press Draw, on and then off.
+      const r=button.getBoundingClientRect(), bx=r.left-base.left+r.width*.6, by=r.top-base.top+r.height*.6;
+      const off=t>=ART_END, k=ease(off?progress(t,ART_END,STOP-ART_END-60):progress(t,DRAW-650,560));
+      const [fx,fy]=off?tipOf(drawing.at(-1),1):[base.width*.6,base.height*.62];
+      cursor(fx+(bx-fx)*k,fy+(by-fy)*k,Math.abs(t-DRAW)<100||Math.abs(t-STOP)<100);
+      arrow.style.display=t>=DRAW-650&&t<DRAW+190||off&&t<STOP+250?'':'none';
+      right.textContent=t<DRAW?'TYPE':t<STOP?'DRAW ON THE SAME PAGE':t<SHIFT?'KEEP TYPING':t<SHIFT_END+150?'HOLD SHIFT TO DRAW':'SAVED';
     };
   }
   function draw(){
