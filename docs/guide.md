@@ -19,8 +19,8 @@ column to swap the two. A line shows where it will land. Clicking or tapping
 the heading opens a menu with the same moves. **Restore default layout** brings back Journal and Scratch.
 
 The cards at the right are today and the next six days, with the to-dos,
-reminders and board dates of each. Click today to open its page, or a later day
-to add a to-do to it; right-click (or hold) a card for more. **Customize Home**
+reminders and board dates of each. What is overdue shows in
+today's card. Click a day to add a to-do to it; right-click (or hold) a card for more. **Customize Home**
 > **The week ahead** hides them.
 
 - First visit: Continue with Google (synced, no password: a recovery key is in Settings > Account), or type `NEW` (account, synced) or `OFFLINE` (this device only, with an email and password that never leave it), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
