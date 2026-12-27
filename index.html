@@ -3421,9 +3421,34 @@ Path("fournal-site.json").write_text(
   select(0);
 })();
 </script><script src="config.js"></script><script src="gkey.js"></script>
+<style>
+#palette{position:fixed;inset:10dvh 0 auto;margin:0 auto;width:min(620px,94vw);max-height:80dvh;padding:0;background:var(--bg);color:var(--fg);border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:14px;box-shadow:0 18px 70px #0004;font:16px/1.45 var(--font);text-shadow:none}
+#palette::backdrop{background:#10141b66}
+#palette header,#palette footer,#palette [role=option]{display:flex;align-items:center;gap:12px;padding:12px 16px}
+#palette header{border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+#palette input,#palette button{background:none;color:inherit;font:inherit;border:0;padding:4px}
+#palette input{min-width:0;flex:1;outline:none}
+#palette input::placeholder{color:inherit;opacity:.65}
+#palette button{cursor:pointer;font-size:13px}
+#paletteList{padding:6px;max-height:50dvh;overflow:auto;overscroll-behavior:contain}
+#palette [role=option]{cursor:pointer;border-radius:8px;padding:10px 12px}
+#palette [aria-selected=true]{background:color-mix(in srgb,var(--mhi,var(--fg)) 18%,transparent);box-shadow:inset 3px 0 var(--mhi,var(--fg))}
+#palette small,#palette footer{font-size:13px;opacity:.78}
+#palette small{max-width:38%;margin-left:auto}
+#palette span,#palette small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#palette footer{justify-content:space-between;padding-top:6px}
+@media(max-width:600px){#palette{top:3dvh}#palette footer span:last-child{display:none}}
+</style>
+<dialog id="palette" aria-label="Command palette">
+ <header><b aria-hidden="true">⌕</b><input id="paletteQuery" autofocus type="text" autocomplete="off" spellcheck="false" aria-label="Search commands and Fournal" role="combobox" aria-expanded="true" aria-controls="paletteList" placeholder="Search commands, pages, tasks…"><button aria-label="Close command palette">Esc</button></header>
+ <div id="paletteList" role="listbox" aria-label="Results"></div>
+ <footer><span role="status"></span><span>↑ ↓ Navigate · Enter Open</span></footer>
+</dialog>
 <script>
 {
 const $ = id => document.getElementById(id);
+let paletteKeys;
+addEventListener('keydown',e=>paletteKeys?.(e),true);
 const hint = $('hint');
 const gtop = $('gtop');
 const log=$('log'), pl=$('pl'), pv=$('pv'), ki=$('ki'), boot=$('boot'), ed=$('ed'), ta=$('ta'),
@@ -11792,6 +11817,8 @@ const HELP=['FOURNAL HELP','',
  '  DIR /N           The same entries as a numbered list (then OPEN 3)',
  '  SCRATCH          A new blank page with no date: notes, lists, code. It gets a',
  '                   random name (or SCRATCH name). /end goes back; DIR lists them',
+ '  Ctrl+K           Command palette. Type a name or > for commands only.',
+ '                   With selected text use Ctrl+Shift+P. On Mac use Command.',
  '  FIND words       Search everything: titles, text, #tags (Ctrl+F in DOS)',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
@@ -11951,6 +11978,7 @@ const HELP=['FOURNAL HELP','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
 async function lock(msg){
+  Palette.close();
   Bug.close(true);
   Settings.close(true); Collab.close(true);
   if (typeof Packages !== 'undefined') Packages.stop();
@@ -13006,7 +13034,7 @@ const Settings=(()=>{
     }
     if (/^F\d+$/.test(e.key) || ((e.ctrlKey||e.metaKey) && /^[sfhkp]$/i.test(e.key))) e.preventDefault();
   }, true);
-  return {open, close, redraw(){ if (on && at==='Calendar') draw(); }, get on(){ return on; }};
+  return {open, close, sections:S.map(([name])=>name), redraw(){ if (on && at==='Calendar') draw(); }, get on(){ return on; }};
 })();
 /* ---- Collaborate: its own window over the page (home > Collaborate opens it on a new
    scratch page; Tools, File and a right-click open it on any page). Name the page,
@@ -13590,6 +13618,7 @@ const Menu=(()=>{
   const size=d=>quiet(()=>applySize(d==='auto' ? 0 : stepSize(d)), ()=>'TEXT SIZE '+curSize()+'PX');
   const M=[
     {t:'Fournal', items:[
+      {t:'Command palette', palette:true, k:K('Ctrl+K'), act:()=>Palette.open()},
       {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
       '-',
       {t:'About Fournal', act:()=>about()},
@@ -13674,7 +13703,7 @@ const Menu=(()=>{
       {t:'Divider line', k:'/line', act:write(()=>SLASH.line.run())},
       {t:'Special characters', k:'/symbols', act:write(()=>Chars.open())},
       {t:'Code block', k:'/code', act:write(()=>Code.insert())},
-      {t:'Link to page', k:'Ctrl+K', act:write(()=>Lnk.open())},
+      {t:'Link to page', k:K('Ctrl+K with selection'), act:write(()=>Lnk.open())},
       '-',
       {t:'Date and time', sub:[
         {t:'Date', k:'/date', act:write(()=>SLASH.date.run())},
@@ -13861,7 +13890,7 @@ const Menu=(()=>{
     h.addEventListener('mousedown', e=>e.preventDefault()); h.addEventListener('click', go);
     h.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.stopPropagation(); go(); } }); }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
-  return {fit, close, items:M};
+  return {fit, close, items:M, shown};
 })();
 
 /* a small window over the page (About, Word count): ESC, ENTER or a click outside closes it */
@@ -19217,10 +19246,11 @@ const Search=(()=>{
     return o;
   }
   /* ---- reading everything (decrypted here) ---- */
-  let C=null, reading=null, readAt=0;
+  let C=null, reading=null, readAt=0, generation=0;
   const nOf=(doc, f, cs)=>{ const k=f+(cs?'C':'c'); return doc[k] || (doc[k]=norm(doc[f], cs)); };
   async function read(){
     if (reading) return reading;
+    const token=generation;
     return reading=(async()=>{
       const out=[];
       const [items, td, bd, ib]=await Promise.all([loadItems().catch(()=>[]), Todo.searchAll().catch(()=>[]), Boards.searchAll().catch(()=>[]), Inbox.searchAll().catch(()=>({L:[], M:[]}))]);
@@ -19238,8 +19268,9 @@ const Search=(()=>{
         sub:(l.came ? 'arrived '+dateOf(l.at) : 'arrives '+dateOf(l.at))+' · written '+dateOf(l.made)});
       for (const mm of ib.M) out.push({src:'inb', id:mm.id, title:mm.s, text:mm.b, at:mm.at, days:[dayKey(new Date(mm.at))], kind:mm.kind,
         sub:({f:'From Fournal', t:'From T0D0', b:'From a board'}[mm.kind]||'Message')+' · '+dateOf(mm.at)+(mm.del?' · deleted':'')});
+      if(token!==generation)return [];
       C=out; readAt=Date.now(); return out;
-    })().finally(()=>{ reading=null; });
+    })().finally(()=>{ if(token===generation)reading=null; });
   }
   const dateOf=t=>t ? new Date(t).toLocaleDateString('en-GB', new Date(t).getFullYear()===new Date().getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'}) : '';
   const dayName=k=>{ const [y,m,d]=k.split('-').map(Number); const x=new Date(y,m-1,d), t=today(); if (k===t) return 'today'; const tm=new Date(); tm.setDate(tm.getDate()+1); if (k===dayKey(tm)) return 'tomorrow';
@@ -19456,6 +19487,7 @@ const Search=(()=>{
     homeOff();
     if (d.k!==cur) await openEntry(d.k); else { try { Side.sync(); } catch(e){} }
     ta.focus();
+    if(!r)return;
     /* the passage clicked (else the first match), found again in the page as it is now */
     const X=nOf(d,'text',opt.c), pos=parse(q, opt.c).filter(x=>!x.neg);
     let pick=null;
@@ -19522,8 +19554,130 @@ const Search=(()=>{
   }, true);
   document.addEventListener('pointerdown', e=>{ if (on && !P.contains(e.target) && !btn.contains(e.target)) close(); }, true);
   addEventListener('resize', ()=>place());
-  return {open, close, toggle, get on(){ return on; }, paint(){ btn.hidden=!DEK; }, forget(){ close(); C=null; q=''; btn.hidden=true; }, norm, parse};
+  return {open, close, toggle, get on(){ return on; }, paint(){ btn.hidden=!DEK; }, forget(){ close(); generation++; reading=C=null; q=''; btn.hidden=true; }, norm, parse,
+    documents:read, jump:d=>d.src==='day'||d.src==='scr'?goPage(d,null):go({d})};
 })();
+
+// Reuse menu actions and the unlocked search index. No query or result history is stored.
+const Palette=(()=>{
+ const box=$('palette'),input=$('paletteQuery'),list=$('paletteList'),hint=box.querySelector('[role=status]');
+ let rows=[],matches=[],active=0,session=0,state='';
+ const fold=s=>Search.norm(s,false).t.trim();
+ function add(title,group,act,extra='',command=true){
+   const name=fold(title);
+   rows.push({title,group,act,command,name,words:name+' '+fold(group+' '+extra)});
+ }
+ function commands(){
+   const seen=new Set(), editor=mode==='edit'&&!Home.on&&!Boards.on&&!Todo.on&&!CalPage.on&&!ed.hidden&&out.hidden;
+   function walk(items,group){
+     for(const item of items){
+       if(item==='-'||item.dis||item.palette)continue;
+       if(item.sub){walk(item.sub,item.t);continue}
+       const name=item.t;
+       if(!item.act||seen.has(name)||/^(Sign out|Delete page|Clear the screen|Lock page|Load a journal file)/.test(name))continue;
+       if(!editor && !/^(Home|Settings|New scratch page|All boards|New board|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;
+       seen.add(name);
+       const title=name==='Today'?'Today · Journal':name==='T0D0'?'Todo · T0D0':name==='All boards'?'Boards':name;
+       add(title,group,item.act,[name,item.k||'',name==='Today'?'daily':name==='T0D0'?'tasks':''].join(' '));
+     }
+   }
+   for(const menu of Menu.shown())walk(menu.items,menu.t);
+   for(const section of Settings.sections)add(section,'Settings',()=>Settings.open(section));
+   if(editor&&!$('inkSwitch').hidden)add('Toggle drawing','Tools',()=>$('inkSwitch').click(),'pen ink sketch');
+ }
+ function render(){
+   const raw=input.value.trim(),only=raw.startsWith('>'),term=fold(only?raw.slice(1):raw);
+   const words=term.split(/\s+/);
+   const common=['today · journal','new scratch page','todo · t0d0','boards','calendar','search everything','settings','stats','home','package manager'];
+   const score=r=>!term?common.indexOf(r.name):r.name===term?0:r.name.startsWith(term)?1:r.name.includes(term)?2:3;
+   const prev=active?matches[active]:null;
+   matches=rows.filter(r=>(!only||r.command)&&(term?words.every(w=>r.words.includes(w)):only?r.command:r.command&&r.group!=='Settings'&&common.includes(r.name)));
+   if(term||!only)matches.sort((a,b)=>score(a)-score(b));
+   active=Math.max(0,matches.indexOf(prev));
+   list.replaceChildren();
+   hint.textContent=(state||matches.length+' results')+' · > Commands only';
+   if(!matches.length)list.append(hEl('div','',state||'No matches. Try a different name.'));
+   display();
+ }
+ function appendRows(end){
+   const frag=document.createDocumentFragment();
+   for(let i=list.childElementCount;i<Math.min(matches.length,end);i++){
+     const r=matches[i],el=hEl('div');
+     el.id='paletteItem'+i;el.dataset.index=i;el.setAttribute('role','option');
+     el.append(hEl('span','',r.title),hEl('small','',r.group));frag.append(el);
+   }
+   list.append(frag);
+ }
+ list.onscroll=()=>{
+   if(list.scrollTop+list.clientHeight>=list.scrollHeight-60 && list.childElementCount<matches.length)
+     appendRows(list.childElementCount+60);
+ };
+ function display(){
+   if(matches.length && !list.children[active])appendRows(active+60);
+   list.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');
+   const el=list.children[active];
+   if(!el?.id){input.removeAttribute('aria-activedescendant');return}
+   el.setAttribute('aria-selected','true');input.setAttribute('aria-activedescendant',el.id);
+   el.scrollIntoView({block:'nearest'});
+ }
+ function close(){
+   session++;box.close();rows=[];matches=[];input.value='';list.replaceChildren();hint.textContent='';
+   input.removeAttribute('aria-activedescendant');
+ }
+ function choose(i){
+   const r=matches[i];if(!r||!DEK||!unlockedNow())return;
+   close();
+   Promise.resolve().then(()=>r.act()).catch(()=>toast('Could not open this result',3));
+ }
+ async function open(){
+   if(box.open||!DEK||!unlockedNow()||document.documentElement.classList.contains('guestview'))return;
+   const id=++session;
+   Menu.close();Ctx.close();Search.close();Settings.close(true);
+   state='Loading pages…';commands();box.showModal();input.focus();render();
+   try{
+     const docs=await Search.documents();
+     if(id!==session||!DEK)return;
+     for(const b of Boards.list())add(b.name||'Board','Board',()=>Boards.open(b.id),'boards',false);
+     for(const d of docs){
+       const group=({day:'Journal',scr:'Scratch',todo:'Task',brd:'Card',cap:'Time capsule',inb:'Inbox'})[d.src];
+       const label=d.src==='day'?d.k:d.src==='brd'?d.sub:'';
+       add(d.title||label||group,group+(label?' · '+label:''),()=>Search.jump(d),d.src==='todo'?'todo '+d.sub:'',false);
+     }
+     state='';
+   }catch(e){if(id!==session)return;state='Some results unavailable'}
+   render();
+ }
+ function key(e){
+   const k=e.key.toLowerCase(),shortcut=(e.ctrlKey||e.metaKey)&&!e.altKey&&((!e.shiftKey&&k==='k')||(e.shiftKey&&k==='p'));
+   if(!box.open){
+     if(!shortcut||!DEK||!unlockedNow()||e.isComposing||document.documentElement.classList.contains('guestview'))return;
+     if(k==='k'&&e.target===ta&&ta.selectionStart!==ta.selectionEnd)return;
+     e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)open();return;
+   }
+   e.stopImmediatePropagation();
+   if(e.isComposing)return;
+   if(shortcut||k==='escape'){e.preventDefault();if(!e.repeat)close()}
+   else if(k==='enter'&&e.target===input){e.preventDefault();choose(active)}
+   else if(k==='arrowdown'||k==='arrowup'){
+     e.preventDefault();input.focus();
+     if(matches.length){active=(active+(k==='arrowdown'?1:-1)+matches.length)%matches.length;display()}
+   }
+ }
+ input.oninput=()=>{matches=[];active=0;list.scrollTop=0;render()};
+ list.onpointermove=e=>{
+   const el=e.target.closest('[data-index]');
+   if(e.pointerType==='mouse' && el && +el.dataset.index!==active){
+     active=+el.dataset.index;display();
+   }
+ };
+ box.querySelector('button').onclick=close;
+ box.oncancel=e=>{e.preventDefault();close()};
+ box.onclick=e=>{if(e.target===box)close()};
+ list.onclick=e=>{const el=e.target.closest('[data-index]');if(el)choose(+el.dataset.index)};
+ return {open,close,key};
+})();
+
+paletteKeys=Palette.key;
 /* ---------- the scratch side strip, its panels, and the tabs (MODERN, on scratch pages) ----------
    Down the left edge, written sideways: "Scratch" (top) opens the folder tree of your scratch
    pages, "Starred" (bottom) the pages you starred. The panel pushes the text right (on a
