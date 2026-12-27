@@ -10,18 +10,13 @@ Fournal was born out of necessity. As a graduate student I needed a place for un
 
 ## Use
 
-On Home, choose **Customize Home** in the list on the left to show or hide Journal,
+On Home, choose **Customize Home** beside the date to show or hide Journal,
 Scratch, T0D0, Boards and Time capsule. Hover over a heading and choose **×**
 to hide that section without deleting its contents. Drag a section by
 its heading and drop it on another section to put it below that one, at the
 side of a column to give it a column of its own, or on a heading in another
 column to swap the two. A line shows where it will land. Clicking or tapping
 the heading opens a menu with the same moves. **Restore default layout** brings back Journal and Scratch.
-
-The cards at the right are today and the next six days, with the to-dos,
-reminders and board dates of each. What is overdue shows in
-today's card. Click a day to add a to-do to it; right-click (or hold) a card for more. **Customize Home**
-> **The week ahead** hides them.
 
 - First visit: Continue with Google (synced, no password: a recovery key is in Settings > Account), or type `NEW` (account, synced) or `OFFLINE` (this device only, with an email and password that never leave it), then choose a password. After that: `PASSWORD:` → Enter → today's entry. An empty password switches back to the first screen.
 - **F1** or `/help` shows help any time. New accounts see a short welcome the first time.
