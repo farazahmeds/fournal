@@ -870,7 +870,7 @@ html.homeon #mbar{flex-shrink:0}
 #home .hbody.wk{display:grid;grid-template-columns:minmax(0,1fr) 15.5em;gap:clamp(18px,2.6cqw,48px);align-items:start}
 #home .hweek{display:grid;gap:.35em;min-width:0;font-size:.86em}
 #home .hwd{position:relative;box-sizing:border-box;min-width:0;display:grid;grid-template-columns:5em minmax(0,1fr);align-items:baseline;padding:.42em .8em;border-radius:8px;background:var(--side);cursor:pointer;opacity:.6;transition:opacity .15s}
-#home .hwd.now{display:block;opacity:1;padding:.65em .8em .75em;border-radius:10px;border-top:3px solid var(--wm,var(--mhi,var(--hi)))}
+#home .hwd.now{display:block;opacity:1;padding:.65em .8em .75em;border-radius:10px;border-top:3px solid var(--mhi,var(--hi))}
 #home .hwd:focus-within{opacity:1}
 @media (hover:hover){#home .hwd:hover{opacity:1} #home .hwi:hover,#home .hwp:hover{color:var(--mhi,var(--hi))} #home .hwd.none:hover .hwh::after{opacity:1}}
 @media (hover:none){#home .hwd:not(.now){opacity:.7}}
@@ -885,7 +885,10 @@ html.homeon #mbar{flex-shrink:0}
 #home .hwi em{font-style:normal;color:#8c8f91;flex:none}
 #home .hwi span{overflow:hidden;text-overflow:ellipsis} #home .hwi:focus-visible{color:var(--mhi,var(--hi));text-decoration:underline}
 #home .hwm{color:#8c8f91}
-#home .hwd p{margin:.25em 0 0;font-size:.9em;line-height:1.45;color:#a9adb0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} #home .hwd p.e{color:#7b7f82}
+#home .now .hwi{align-items:baseline;white-space:normal;line-height:1.4;padding:.12em 0} #home .now .hwi span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} #home .now .hwi em{white-space:nowrap}
+#home .hwi i.bl{width:.95em;height:.95em;margin-left:-.2em;background:none;border-radius:0;color:#d0b060;align-self:center} #home .hwi i.bl svg{display:block;width:100%;height:100%} #home .now .hwi i.bl{align-self:flex-start;margin-top:.2em}
+#home .hwi.late em{color:#d9776f}
+#home .hwd p{margin:0;font-size:.9em;color:#7b7f82}
 #home .hwp{padding:.3em .8em;color:#7b7f82;font-size:.9em;outline:none} #home .hwp:focus-visible{color:var(--mhi,var(--hi));text-decoration:underline}
 html:not(.modern) #home .hwd{border-radius:0}
 /* the trees: chevrons, folder and page icons, guide lines, a count pill */
@@ -9696,7 +9699,7 @@ function timeTick(){
   }
   if (t.rem && t.rem.length){
     const due=t.rem.filter(r=>r.at<=now);
-    if (due.length){ for (const r of due) notify(r.msg||"Time's up.", true); t.rem=t.rem.filter(r=>r.at>now); dirty=true; }
+    if (due.length){ for (const r of due) notify(r.msg||"Time's up.", true); t.rem=t.rem.filter(r=>r.at>now); dirty=true; setTimeout(()=>{ try { Home.week(); } catch(e){} }); }
   }
   if (dirty) T.set(t);
 }
@@ -9714,7 +9717,7 @@ function timeCmd(c, a){
   if (c==='REMINDME'||c==='REMIND'){
     if (!n.length || !(n[0]>0)) return toast('Usage: /remindme 10 stretch your legs', 6);
     const msg=a.replace(/^\s*\d+(\.\d+)?\s*(m|min|mins|minutes)?\b\s*/i,'').trim();
-    const at=Date.now()+n[0]*60000; (t.rem=t.rem||[]).push({at, msg, id:GCal.mark()}); T.set(t); timeTick(); if (GCal.writing && GCal.usual('r')) { GCal.renew(); GCal.touch(); }
+    const at=Date.now()+n[0]*60000; (t.rem=t.rem||[]).push({at, msg, id:GCal.mark()}); T.set(t); timeTick(); try { Home.week(); } catch(e){} if (GCal.writing && GCal.usual('r')) { GCal.renew(); GCal.touch(); }
     return toast('Reminder in '+n[0]+' min'+(msg?': '+msg:'.'), 5);
   }
   if (c==='STOPWATCH'||c==='SW'){
@@ -13953,31 +13956,33 @@ const Home=(()=>{
       +(rows.length ? rows.map(([k,t])=>leaf({k,t})).join('') : '<div class="hnone">None yet. The star at the top of a page, or right-click > Star, keeps it here.</div>')+'</div></div></div>';
   }
   /* ---- today and the six days after it, over the parts ----
-     Today is the wide card: what is planned, then the first words written. The days ahead are fainter until
-     pointed at. Nothing is stored: it reads the same to-dos, board cards and Google events as the calendar. */
+     Only what is planned, never what was written: to-dos, reminders, board deadlines, Google events. The days ahead
+     are fainter until pointed at. Nothing is stored: it reads the same things as the calendar. */
   const WEEK=7; let plan=null;
   const dayAt=k=>{ const [y,m,d]=k.split('-').map(Number); return new Date(y, m-1, d); };
   const daysOn=(k,n)=>{ const x=dayAt(k); x.setDate(x.getDate()+n); return dayKey(x); };
   const dayShort=k=>dayAt(k).toLocaleDateString('en-GB',{weekday:'short', day:'numeric', month:'short'});
+  const BELL='<svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"/></svg>';
   async function weekRead(bd){
-    const [td, B]=await Promise.all([Todo.due().catch(()=>[]), bd || Boards.dueAll().catch(()=>[])]), m=new Map();
-    const at=k=>{ if (!m.has(k)) m.set(k, []); return m.get(k); };
-    for (const x of td) at(x.day).push({t:x.t, tm:x.time, c:x.sc, a:'data-td="'+E(x.id)+'"', go:()=>Todo.go(x.id)});
-    for (const x of B) at(dayKey(new Date(x.due))).push({t:x.t||'(no title)', tm:x.tm, c:x.bc, sq:1, a:'data-wb="'+E(x.b)+'" data-wc="'+E(x.c)+'"', go:()=>Boards.open(x.b, x.c)});
-    try { for (const [k,L] of GCal.byDay()) for (const v of L) at(k).push({t:v.t, tm:v.tm, c:'#8c8f91', a:'data-wg="'+E(v.i)+'"', go:()=>GCal.go(v.i)}); } catch(e){}
-    for (const L of m.values()) L.sort((a,b)=>(a.tm||'99').localeCompare(b.tm||'99'));
+    const [td, B]=await Promise.all([Todo.due().catch(()=>[]), bd || Boards.dueAll().catch(()=>[])]), m=new Map(), t0=today();
+    /* what is still open from the days before comes first in today's card, with its date */
+    const put=(k, x)=>{ const late=k<t0; if (late) k=t0; if (!m.has(k)) m.set(k, []); m.get(k).push({...x, late, o:late ? '0'+x.day : '1'+(x.tm||'99'), tm:late ? dayAt(x.day).toLocaleDateString('en-GB',{day:'numeric', month:'short'}) : x.tm}); };
+    for (const x of td) put(x.day, {day:x.day, t:x.t, tm:x.time, c:x.sc, bell:x.rem, a:'data-td="'+E(x.id)+'"', go:()=>Todo.go(x.id)});
+    for (const x of B) { const k=dayKey(new Date(x.due)); put(k, {day:k, t:x.t||'(no title)', tm:x.tm, c:x.bc, sq:1, a:'data-wb="'+E(x.b)+'" data-wc="'+E(x.c)+'"', go:()=>Boards.open(x.b, x.c)}); }
+    /* /remindme in 2 hours: kept with the timers of this browser until it goes off */
+    for (const x of T.get().rem||[]) if (x.at>Date.now()) { const d=new Date(x.at), tm=pad(d.getHours())+':'+pad(d.getMinutes()), say=x.msg||'Reminder'; put(dayKey(d), {t:say, tm, bell:1, a:'data-wr="'+E(tm+'  '+say)+'"', go:()=>toast(tm+'  '+say, 6)}); }
+    try { for (const [k,L] of GCal.byDay()) if (k>=t0) for (const v of L) put(k, {t:v.t, tm:v.tm, c:'#8c8f91', a:'data-wg="'+E(v.i)+'"', go:()=>GCal.go(v.i)}); } catch(e){}
+    for (const L of m.values()) L.sort((a,b)=>a.o.localeCompare(b.o));
     plan=m;
   }
   function weekCard(k, now){
-    const d=dayAt(k), L=(plan && plan.get(k))||[], text=now && data ? (cur===k ? ta.value : (data.D.find(x=>x[0]===k)||[])[1]||'') : '';
-    const g=text ? Due.gist(text, 3) : null, w=g ? [g.title, ...g.L].filter(Boolean).join(' ') : '', max=now ? 4 : 3, mood=now && moodsIn(text)[0];
-    const day=d.toLocaleDateString('en-GB',{weekday:now ? 'long' : 'short'});
-    const its=L.slice(0, L.length>max ? max-1 : max).map(x=>'<button class="hwi" '+x.a+' title="'+E((x.tm ? x.tm+'  ' : '')+x.t)+'"><i class="'+(x.sq?'sq':'')+'"'+(x.c?' style="background:'+E(x.c)+'"':'')+'></i>'+(x.tm?'<em>'+E(x.tm)+'</em>':'')+'<span>'+E(x.t)+'</span></button>').join('')
+    const d=dayAt(k), L=(plan && plan.get(k))||[], max=now ? 6 : 3, day=d.toLocaleDateString('en-GB',{weekday:now ? 'long' : 'short'});
+    const its=L.slice(0, L.length>max ? max-1 : max).map(x=>'<button class="hwi'+(x.late?' late':'')+'" '+x.a+' title="'+E((x.late ? 'Overdue since ' : '')+(x.tm ? x.tm+'  ' : '')+x.t)+'">'+(x.bell ? '<i class="bl">'+BELL+'</i>' : '<i class="'+(x.sq?'sq':'')+'"'+(x.c?' style="background:'+E(x.c)+'"':'')+'></i>')+(x.tm?'<em>'+E(x.tm)+'</em>':'')+'<span>'+E(x.t)+'</span></button>').join('')
       +(L.length>max ? '<button class="hwi hwm">+'+(L.length-max+1)+' more</button>' : '');
-    return '<div class="hwd'+(now?' now':L.length?'':' none')+'" data-w="'+k+'"'+(mood ? ' style="--wm:'+moodFam(mood)[1]+'"' : '')+'>'
-      +'<button class="hwh" title="'+(now ? 'Open today\'s page' : 'Add a to-do on '+E(dayShort(k)))+'"><small>'+(now ? 'Today, ' : '')+E(day)+'</small><b>'+d.getDate()+'</b></button>'
+    return '<div class="hwd'+(now?' now':L.length?'':' none')+'" data-w="'+k+'">'
+      +'<button class="hwh" title="Add a to-do on '+E(dayShort(k))+'"><small>'+(now ? 'Today, ' : '')+E(day)+'</small><b>'+d.getDate()+'</b></button>'
       +(now ? its : L.length ? '<div>'+its+'</div>' : '')
-      +(now && data ? '<p'+(w ? '' : ' class="e"')+'>'+E(w || 'Nothing written yet')+'</p>' : '')+'</div>';
+      +(now && plan && !L.length ? '<p>Nothing planned</p>' : '')+'</div>';
   }
   /* a new journal has nothing beside the stack to match its height: only today, and one line to plan ahead.
      The days come once something is planned or there are a few pages. Kept (ls hwfew), so home does not jump while it reads */
@@ -14009,8 +14014,8 @@ const Home=(()=>{
     if (t && t.matches('.hwm')) { const r=t.getBoundingClientRect(); Ctx.open(plan.get(k).map(x=>({t:(x.tm ? x.tm+'  ' : '')+x.t, act:x.go})), r.left, r.bottom, dayShort(k), !e.detail); }
     else if (t && t.dataset.td) Todo.go(t.dataset.td);
     else if (t && t.dataset.wb) Boards.open(t.dataset.wb, t.dataset.wc);
+    else if (t && t.dataset.wr) toast(t.dataset.wr, 6);
     else if (t) GCal.go(t.dataset.wg);
-    else if (k===today()) start('J');
     else weekAdd(k);
     return true;
   }
@@ -17650,7 +17655,7 @@ const Todo=(()=>{
   function forget(){ hide(); d=null; sel=''; draft=none(); }
   view=ls.get('tdview')==='cal' ? 'cal' : 'list';
   /* for the due-date calendar on home: open to-dos with a day, and going to one */
-  async function due(){ if (!DEK) return []; await load(); return alive().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:x.t, day:x.day, time:x.time||'', urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:''}; }); }
+  async function due(){ if (!DEK) return []; await load(); return alive().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:x.t, day:x.day, time:x.time||'', rem:!!x.rem, urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:''}; }); }
   /* for SEARCH: every to-do, finished ones too */
   async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
@@ -18337,7 +18342,7 @@ const Due=(()=>{
   V.addEventListener('pointerleave', ()=>unpeek());
   V.addEventListener('click', ()=>{ if (pk) goDay(pk); });
   async function refresh(){ if (on && drawn && await gather() && on) draw(true); }
-  return {paint, open, close, refresh, gist, get on(){ return on; }, forget(){ close(); by=new Map(); btn.hidden=true; }};
+  return {paint, open, close, refresh, get on(){ return on; }, forget(){ close(); by=new Map(); btn.hidden=true; }};
 })();
 /* ---------- Calendar page: View > Calendar ----------
    A big month on the left (each day lists its to-dos and board cards, a lilac bar on the days you
