@@ -18,7 +18,7 @@ side of a column to give it a column of its own, or on a heading in another
 column to swap the two. A line shows where it will land. Clicking or tapping
 the heading opens a menu with the same moves. **Restore default layout** brings back Journal and Scratch.
 
-The cards under the greeting are today and the next six days, with the to-dos,
+The cards at the right are today and the next six days, with the to-dos,
 reminders and board dates of each. Click today to open its page, or a later day
 to add a to-do to it; right-click (or hold) a card for more. **Customize Home**
 > **The week ahead** hides them.
