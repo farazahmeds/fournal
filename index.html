@@ -2141,6 +2141,10 @@ html.modern #popf span{white-space:nowrap}
 #home .hr{-webkit-touch-callout:none}
 @keyframes nblink{50%{--nc:transparent}}
 .nblank{animation:nblink 1.1s steps(1) infinite;caret-shape:underscore} .nblank:placeholder-shown{caret-color:transparent} .nblank::placeholder{color:var(--nc,#e2e2e2)!important;opacity:1!important}
+#home .hr.ctxTarget,#xside .xr.ctxTarget,:is(#xtabs,.xps) .xt.ctxTarget{
+ background:color-mix(in srgb,var(--mhi,var(--fg)) 20%,transparent);
+ box-shadow:inset 3px 0 var(--mhi,var(--fg));
+}
 #home .hr.held{background:color-mix(in srgb,var(--mhi) 22%,transparent)}
 #home .hin{flex:1;min-width:0;font:inherit;color:#e2e2e2;background:#313335;border:0;border-radius:3px 3px 0 0;padding:0 .4ch;box-shadow:inset 0 -2px 0 var(--mhi);outline:none}
 #home .hr{user-select:none;-webkit-user-select:none}
@@ -11138,7 +11142,19 @@ const Folders={
     if (!p || !get(p)) return null;
     for (let q=p, seen=new Set([id]); q; ){ if (seen.has(q)) return null; seen.add(q); const g=get(q); q=g && g.p && get(g.p) ? g.p : null; }
     return p; },
-  kids(pid){ return this.d.f.X.filter(f=>this.parent(f.id)===(pid||null)).sort((a,b)=>a.name.localeCompare(b.name)); },
+  kids(pid){ return this.d.f.X.filter(f=>this.parent(f.id)===(pid||null))
+    .sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||a.name.localeCompare(b.name)); },
+  reorder(id,target,after){
+    const parent=this.parent(id);
+    if(id===target || this.parent(target)!==parent || this.pinLit(id)!==this.pinLit(target))return;
+    const siblings=this.kids(parent), from=siblings.findIndex(f=>f.id===id);
+    if(from<0)return;
+    const [folder]=siblings.splice(from,1), to=siblings.findIndex(f=>f.id===target);
+    if(to<0)return;
+    siblings.splice(to+Number(after),0,folder);
+    siblings.forEach((f,i)=>{f.rank=i});
+    this.save();
+  },
   /* a folder and every folder inside it, all the way down */
   under(id){ const s=new Set([id]); for (let grew=true; grew;){ grew=false; for (const f of this.d.f.X) if (!s.has(f.id) && s.has(this.parent(f.id))) { s.add(f.id); grew=true; } } return s; },
   path(id){ const L=[]; for (let q=id, n=0; q && n<100; q=this.parent(q), n++){ const f=this.d.f.X.find(x=>x.id===q); if (!f) break; L.unshift(f.name); } return L; },
@@ -11155,7 +11171,7 @@ const Folders={
   async ready(){ if (this.ok!==(uid||true)) await this.load(); },
   async set(id, f){ await this.load(); const x=this.get(id); if (!x) return null; f(x); await this.save(); return x; },
   /* put folder id inside folder p (null: the top); never inside itself or one of its own */
-  setParent(id, p){ const f=this.d.f.X.find(x=>x.id===id); if (!f || (p && this.under(id).has(p))) return false; if (p) f.p=p; else delete f.p; this.save(); return true; },
+  setParent(id, p){ const f=this.d.f.X.find(x=>x.id===id); if (!f || (p && this.under(id).has(p))) return false; if (p) f.p=p; else delete f.p; delete f.rank; this.save(); return true; },
   /* the folder goes; its pages and the folders inside it move up to where it was */
   remove(c,id){ const up=this.parent(id); for (const f of this.d.f.X) if (f.p===id) { if (up) f.p=up; else delete f.p; }
     if (this.d.pin) delete this.d.pin['F'+id]; this.d.f[c]=this.d.f[c].filter(f=>f.id!==id); for (const k in this.d.in) if (this.d.in[k]===id) { if (up) this.d.in[k]=up; else delete this.d.in[k]; } this.save(); },
@@ -11174,6 +11190,19 @@ const Folders={
   removeAll(id){ const s=this.under(id); if (this.d.pin) for (const i of s) delete this.d.pin['F'+i]; this.d.f.X=this.d.f.X.filter(f=>!s.has(f.id)); for (const k in this.d.in) if (s.has(this.d.in[k])) delete this.d.in[k]; this.save(); },
   move(k,id){ if (id) this.d.in[k]=id; else delete this.d.in[k]; this.save(); },
 };
+// Both Scratch trees use a folder wrapper containing the header and its descendants.
+// Only reorder siblings. Dropping over a child targets its enclosing sibling.
+function folderDrop(source,hit,y){
+  const home=source.classList.contains('hr'), wrapper=source.parentElement;
+  const id=row=>home?row.dataset.f.slice(1):row.dataset.f;
+  let group=hit;
+  while(group && group.parentElement!==wrapper.parentElement)group=group.parentElement;
+  if(!group || group===wrapper || !group.matches(home?'.hf':'.xf'))return null;
+  const row=group.querySelector(':scope>[data-f]');
+  if(!row || Folders.pinLit(id(source))!==Folders.pinLit(id(row)))return null;
+  const b=row.getBoundingClientRect();
+  return {folder:id(source),target:id(row),row:group,after:y>=b.top+b.height/2};
+}
 /* "Move to folder" for a folder: any folder but itself and the ones inside it, or the top */
 function folderMoveItem(id, act){
   const no=Folders.under(id), up=Folders.parent(id), fs=Folders.all().filter(f=>!no.has(f.id));
@@ -14247,7 +14276,7 @@ const Ctx=(()=>{
     const b=s.getBoundingClientRect(); if (b.right>innerWidth-4) s.classList.add('flip');
     if (b.bottom>innerHeight-4) s.style.top='calc(-.35em - '+Math.ceil(b.bottom-innerHeight+8)+'px)';
   }
-  function open(items, x, y, title, keys){
+  function open(items, x, y, title, keys, source){
     close(); kb=!!keys; hot=null; opened=Date.now();
     box.innerHTML=''; const mn=list(items);
     if (title) mn.prepend(el('div','mh', title));
@@ -14257,7 +14286,8 @@ const Ctx=(()=>{
     box.style.left=Math.max(4, Math.min(x, innerWidth-w-4))+'px';
     box.style.top=Math.max(4, y+h>innerHeight-4 ? Math.max(4, y-h) : y)+'px';
     if (keys) setHot(rows(mn)[0]);
-    return new Promise(res=>{ done=res; });
+    source?.classList.add('ctxTarget');
+    return new Promise(res=>{ done=()=>{ source?.classList.remove('ctxTarget'); res(); }; });
   }
   function close(){ if (box.hidden) return; box.hidden=true; box.innerHTML=''; hot=null; const d=done; done=null; if (d) d(); }
   function pick(it){ if (!it || it.dis || it.sub) return; close(); if (it.act) Promise.resolve(it.act()).catch(e=>status(String(e&&e.message||e).toUpperCase().slice(0,60))); }
@@ -14957,9 +14987,9 @@ const Home=(()=>{
   /* a row's menu: the picked pages' menu when the row is one of several picked, else its own */
   function rowMenu(r, x, y, keys){
     const k=r.dataset.k;
-    if (k && sel.size>1 && sel.has(k)) { const ks=picked(); return Ctx.open(groupItems(ks), x, y, matchMedia('(pointer:coarse)').matches ? nP(ks.length) : '', keys); }
+    if (k && sel.size>1 && sel.has(k)) { const ks=picked(); return Ctx.open(groupItems(ks), x, y, matchMedia('(pointer:coarse)').matches ? nP(ks.length) : '', keys, r); }
     if (sel.size && !sel.has(k)) selClear();
-    return menu(oOf(r), x, y, false, keys);
+    return menu(oOf(r), x, y, false, keys, r);
   }
   /* what the menu holds for a page (k) or a scratch folder (fid) */
   function items(o, t, dir){
@@ -15000,10 +15030,10 @@ const Home=(()=>{
     return I;
   }
   const titleFor=(o,t)=>o.board ? (Boards.info(o.board)||{}).name||'Board' : o.own ? (o.b ? Fld.boardName(o.own) : 'To-dos') : o.fid ? Folders.pathName(o.fid) : isScratch(o.k) ? Scratch.name(o.k,t) : isShared(o.k) ? 'Shared page' : longDate(o.k);
-  async function menu(o, x, y, dir, keys){
+  async function menu(o, x, y, dir, keys, source){
     if (!isModern() || !unlockedNow()) return;
     const t = o.k ? (dir && o.text!=null ? o.text : await textOf(o.k)) : '';
-    return Ctx.open(items(o, t, dir), x, y, matchMedia('(pointer:coarse)').matches ? titleFor(o,t) : '', keys);
+    return Ctx.open(items(o, t, dir), x, y, matchMedia('(pointer:coarse)').matches ? titleFor(o,t) : '', keys, source);
   }
   /* which row: a page (data-k) or a scratch folder (data-f="F...") */
   const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-f^="F"],[data-bf],[data-tf],.hside [data-b]'); return r && el.contains(r) ? r : null; };
@@ -15012,7 +15042,7 @@ const Home=(()=>{
      Scratch pages also drag: into or out of a folder (the list itself stays last edited first)
      A mouse drags at once; a finger holds still a moment, then moves. ---- */
   let lp=0, lpAt=null, lpEat=false, pt='mouse', armed=null, dg=null, ctxRow=null;
-  const canDrag=r=>!!(r && r.dataset.k && isScratch(r.dataset.k) && r.closest('.htw[data-c="X"]'));
+  const canDrag=r=>!!(r && (r.dataset.f || isScratch(r.dataset.k)) && r.closest('.htw[data-c="X"]'));
   el.addEventListener('contextmenu', e=>{
     const r=target(e); if (!r) return; e.preventDefault();
     if (pt!=='mouse' || lpEat || dg) return; /* a finger: the hold below opens it */
@@ -15043,7 +15073,7 @@ const Home=(()=>{
   el.addEventListener('touchmove', e=>{ if ((armed && armed.touch) || dg) e.preventDefault(); }, {passive:false}); /* the finger drags, the screen stays */
   function dragStart(e){
     const r=armed.r, b=r.getBoundingClientRect(), touch=!!armed.touch, mod=!!armed.mod; armed=null; lpEat=true;
-    if (mod && sel.size && !sel.has(r.dataset.k)) { sel.add(r.dataset.k); selPaint(); } /* Shift or Ctrl held: the row you grab joins the picked ones */
+    if (mod && r.dataset.k && sel.size && !sel.has(r.dataset.k)) { sel.add(r.dataset.k); selPaint(); } /* Shift or Ctrl held: the row you grab joins the picked ones */
     const many=sel.size>1 && sel.has(r.dataset.k) ? picked() : null; if (!many && sel.size) selClear();
     const g=r.cloneNode(true); g.classList.remove('held','dragging','hsel'); g.classList.add('hghost'); g.removeAttribute('data-k'); g.style.width=Math.min(b.width, 300)+'px';
     if (many) { const nm=g.querySelector('.nm'); if (nm) nm.textContent=nP(many.length); g.querySelectorAll('.wd,.lk').forEach(x=>x.remove()); }
@@ -15051,6 +15081,7 @@ const Home=(()=>{
     const ks=many || [r.dataset.k];
     dg={k:r.dataset.k, ks, r, g, line, touch, x:e.clientX, y:e.clientY, drop:null, tick:setInterval(autoScroll, 16)};
     for (const x of el.querySelectorAll('.htw[data-c="X"] .hr[data-k]')) if (ks.includes(x.dataset.k)) x.classList.add('dragging');
+    if(r.dataset.f)r.classList.add('dragging');
     r.classList.remove('held'); root.classList.add('hdrag');
     dragShow();
   }
@@ -15071,9 +15102,10 @@ const Home=(()=>{
   function dragShow(){
     const d=dg; if (!d) return;
     const gw=d.g.offsetWidth, gh=d.g.offsetHeight; d.g.style.left=Math.max(4, Math.min(d.x+14, innerWidth-gw-4))+'px'; d.g.style.top=(d.touch ? d.y-gh-28 : d.y+14)+'px'; /* beside the pointer (above a finger), so the drop line stays in sight */
-    const p=hit(d.x, d.y); d.drop=p;
+    const p=d.r.dataset.f ? folderDrop(d.r,document.elementFromPoint(d.x,d.y),d.y) : hit(d.x, d.y); d.drop=p;
     el.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
     if (!p || p.same) return;
+    if (p.folder) return lineAt(p.row,p.after);
     if (p.fid) return p.row.classList.add('dropin');
     /* a line just where the pages will land: above or below the page under the pointer (in its folder) */
     if (p.k) return lineAt(p.row, p.after);
@@ -15089,7 +15121,10 @@ const Home=(()=>{
   function dragEnd(ok){
     const d=dg; dg=null; clearInterval(d.tick); d.g.remove(); d.line.remove(); el.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging')); root.classList.remove('hdrag');
     el.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin'));
-    if (ok && d.drop && !d.drop.same) putPage(d.ks, d.drop);
+    if (ok && d.drop?.folder) {
+      Folders.reorder(d.drop.folder,d.drop.target,d.drop.after);
+      draw(); Side.reload();
+    } else if (ok && d.drop && !d.drop.same) putPage(d.ks, d.drop);
   }
   /* put the dragged pages (ks) where d says: just above or below the page dropped on (in its folder),
      at the top of a folder, or loose at the top or the end. The order you make stays (Folders.d.ord). */
@@ -19591,7 +19626,7 @@ const Side=(()=>{
   async function rowMenu(o, x, y, keys){
     const its=await items4(o), t=o.k ? await textOf(o.k) : '';
     const title=matchMedia('(pointer:coarse)').matches ? (o.own ? (o.b ? Fld.boardName(o.own) : 'To-dos') : o.fid ? Folders.pathName(o.fid) : nameOf(o.k, t)) : '';
-    return Ctx.open(its, x, y, title, keys);
+    return Ctx.open(its, x, y, title, keys, o.k ? rowK(o.k) : o.fid ? rowF(o.fid) : null);
   }
   const oOf=r=>r.dataset.k ? {k:r.dataset.k} : r.dataset.bf ? {own:r.dataset.bf, b:1} : r.dataset.tf ? {own:r.dataset.tf} : {fid:r.dataset.f};
   const rowAt=e=>{ const r=e.target.closest && e.target.closest('.xpb [data-k],.xpb [data-f],.xpb [data-bf],.xpb [data-tf]'); return r && !e.target.closest('input') ? r : null; };
@@ -19621,7 +19656,7 @@ const Side=(()=>{
   pin.addEventListener('contextmenu', e=>{ const r=rowAt(e); if (!r && !spaceAt(e)) return; e.preventDefault(); if (pt!=='mouse' || dg) return; if (r) rowMenu(oOf(r), e.clientX, e.clientY); else spaceMenu(e); });
   /* ---- dragging scratch pages in the tree (a mouse at once, a finger after holding still) ---- */
   let pt='mouse', armed=null, dg=null, lp=0, lpAt=null, eat=false;
-  const canDrag=r=>!!(r && r.dataset.k && isScratch(r.dataset.k) && r.closest('.xpb[data-v="tree"]'));
+  const canDrag=r=>!!(r && (r.dataset.f || isScratch(r.dataset.k)) && r.closest('.xpb[data-v="tree"]'));
   pin.addEventListener('pointerdown', e=>{
     pt=e.pointerType||'mouse'; eat=false; if (dg) return;
     const r=rowAt(e); if (!r && !spaceAt(e)) return;
@@ -19666,9 +19701,10 @@ const Side=(()=>{
   function dragShow(){
     const d=dg; if (!d) return;
     const gw=d.g.offsetWidth, gh=d.g.offsetHeight; d.g.style.left=Math.max(4, Math.min(d.x+14, innerWidth-gw-4))+'px'; d.g.style.top=(d.touch ? d.y-gh-28 : d.y+14)+'px';
-    const p=hit(d.x, d.y); d.drop=p;
+    const p=d.r.dataset.f ? folderDrop(d.r,document.elementFromPoint(d.x,d.y),d.y) : hit(d.x, d.y); d.drop=p;
     pin.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
     if (!p || p.same) return;
+    if (p.folder) return lineAt(p.row,p.after);
     if (p.fid) return p.row.classList.add('dropin');
     if (p.k) { const hf=p.row.parentNode.closest('.xf'); if (hf) return hf.querySelector(':scope>[data-f]').classList.add('dropin'); } /* last-edited order: a drop only picks the folder */
     const loose=[...body().querySelectorAll(':scope>.xr[data-k]')].filter(x=>x!==d.r);
@@ -19682,7 +19718,10 @@ const Side=(()=>{
   function dragEnd(ok){
     const d=dg; dg=null; clearInterval(d.tick); d.g.remove(); d.line.remove(); d.r.classList.remove('dragging'); root.classList.remove('xdrag');
     pin.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin'));
-    if (ok && d.drop && !d.drop.same) putPage(d.k, d.drop); else { lastPanel=''; drawPanel(); }
+    if (ok && d.drop?.folder) {
+      Folders.reorder(d.drop.folder,d.drop.target,d.drop.after);
+      lastPanel=''; drawPanel();
+    } else if (ok && d.drop && !d.drop.same) putPage(d.k, d.drop); else { lastPanel=''; drawPanel(); }
   }
   /* page k before or after a page (into that page's folder), into a folder (at its top), or loose at the end */
   function putPage(k, d){
@@ -19745,7 +19784,7 @@ const Side=(()=>{
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
       {t:'Download encrypted', act:async()=>{ if (k!==cur) await go(k); lockedOut(); }},
       {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f && shut.has(f)) toggleFolder(f, true); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}, ...splitItems(k)],
-      x, y, matchMedia('(pointer:coarse)').matches ? Scratch.name(k, k===cur ? ta.value : '') : '', keys);
+      x, y, matchMedia('(pointer:coarse)').matches ? Scratch.name(k, k===cur ? ta.value : '') : '', keys, bar.querySelector('.xt[data-k="'+CSS.escape(k)+'"]'));
   }
   bar.addEventListener('mousedown', e=>{ if (e.button===1) e.preventDefault(); if (e.target.closest('.xtx,.xtm')) e.preventDefault(); });
   bar.addEventListener('click', e=>{
