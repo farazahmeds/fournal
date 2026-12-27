@@ -2162,7 +2162,7 @@ html.hdrag #home .hr:not(.dropin):hover{background:transparent;color:#c9cbcd} ht
 /* SETTINGS (Settings module): a big window over whatever is open. The kinds of setting are
    plain words down the left; the picked one opens on the right. Narrow (a phone, or very big
    text): the words fill it first, then the picked one with a way back. Works in both themes. */
-#seto,#colo{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
+#seto,#colo{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:119;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
 #seto[hidden],#colo[hidden]{display:none}
 html:not(.modern) #seto,html:not(.modern) #colo{--sx:var(--fg);--sd:var(--fg);--sl:var(--fg);--sa:var(--hi);--sp:transparent;--sr:0px}
 #setw{container-type:inline-size;container-name:setw;box-sizing:border-box;width:min(100%,68em);height:min(100%,46em);background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;outline:none}
@@ -2234,6 +2234,17 @@ html:not(.modern) #setw .ssw{width:auto;height:auto;border-radius:0;background:n
 #setw .sfm{margin-top:.9em;display:flex;flex-wrap:wrap;align-items:center;gap:.6em 1.4ch}
 #setw .ssm{margin-top:.4em;padding:1em 1.2em;background:var(--sp);border-radius:var(--sr);color:var(--fg);line-height:var(--lh);overflow:hidden}
 #setw .smc{padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)} #setw .sph+.smc{border-top:0} #setw .smc p{line-height:1.45}
+/* Settings > Storage: what is left, a bar with a colour for each kind, and the list that names them */
+#setw .sto{--k0:#338ced;--k1:#e76624;--k2:#00a888;--k3:#d28e05;--k4:#e24d8b;--k5:#0aac23}
+html.light #setw .sto{--k0:#257de0;--k1:#f47230;--k2:#00b894;--k3:#f2a600;--k4:#ee7fac;--k5:#008a17}
+#setw .k0{--k:var(--k0)} #setw .k1{--k:var(--k1)} #setw .k2{--k:var(--k2)} #setw .k3{--k:var(--k3)} #setw .k4{--k:var(--k4)} #setw .k5{--k:var(--k5)}
+#setw .stl{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2em 2ch} #setw .stl b{font-size:1.75em;font-weight:600;line-height:1.2;color:var(--sx)} #setw .stl span{color:var(--sd)}
+#setw .stb{display:flex;gap:2px;height:1.15em;margin:.8em 0 1.3em;border-radius:1em;overflow:hidden;background:color-mix(in srgb,var(--sx) 13%,transparent)}
+#setw .stb i{flex:0 1 auto;min-width:4px;background:var(--k)} #setw .stb i:last-child{border-radius:0 4px 4px 0}
+html:not(.modern) #setw .stb,html:not(.modern) #setw .stb i{border-radius:0}
+#setw .stk{list-style:none;margin:0;padding:0} #setw .stk li{display:flex;align-items:baseline;gap:1.2ch;padding:.36em 0} #setw .stk li>i{flex:none;width:.7em;height:.7em;border-radius:3px;background:var(--k)} html:not(.modern) #setw .stk li>i{border-radius:0}
+#setw .stk span{flex:1;min-width:0} #setw .stk em{font-style:normal;color:var(--sd);white-space:nowrap;font-variant-numeric:tabular-nums}
+#setw .stn{margin:1.1em 0 0;color:var(--sd);font-size:.86em;line-height:1.45} #setw .stn.full{color:var(--sx);font-size:1em}
 #setw .dim{color:var(--sd)}
 @media (hover:hover){html.modern #setw .snl button:not(.on):hover{color:var(--hot-ink)} html:not(.modern) #setw .snl button:not(.on):hover,#setw .sop:not(.on):hover,#setw .sth button:not(.on):hover,#setw .shk button:not(.on):hover{color:var(--mhi,var(--hi))} #setw .sbt:hover,#setw .shd .sxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}}
 @container setw (max-width:42em){
@@ -4888,6 +4899,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [108,'see your storage', ['Settings > Storage shows how much room you have left, how much you have used, and what takes it:','pages, earlier versions, pictures, boards and shared pages, each in its own colour. When it is full,','writing still saves; only new files on boards wait until you make room.'], '2026-12-27'],
  [107,'any colour for a board', ['Click the coloured square beside a board\'s name to pick its colour: twenty to choose from, or any','other with the last one. Right-click a board on home > Colour does the same.'], '2026-12-27'],
  [105,'Matrix screen saver', ['Green code can rain down the screen when Fournal locks. Pick Matrix in Settings > Auto-lock (Preview','shows it) or in the Fournal menu, under Screen saver. SAVER MATRIX does the same.'], '2026-12-27'],
  [104,'search in Settings', ['Settings has a search bar at the top left. Type what you want to change, like dark mode or','password, and it opens the setting. In the open window you can also just start typing.'], '2026-12-26'],
@@ -12760,6 +12772,37 @@ const Settings=(()=>{
     }
     return L;
   }
+  /* ---- Storage: how much of this person's share of the database is used. storage_mine() in
+     supabase/storage.sql measures it and knows the share; only sizes come back. ---- */
+  const KINDS=[['pages','Journal and scratch pages'],['history','Earlier versions of pages'],['pictures','Pictures'],['boards','Boards and their attachments'],['shared','Shared pages'],['other','To-dos and deleted pages']];
+  let room=null, roomFor=null, roomAt=0, roomBusy=false;
+  const mb=n=>{ const k=n/1024; if (k<1) return n>0 ? '1 KB' : '0 KB'; if (k<1000) return Math.round(k)+' KB'; const m=k/1024; return (m<100 ? Math.round(m*10)/10 : Math.round(m))+' MB'; };
+  async function measure(){
+    const who=uid; roomBusy=true; let r=null;
+    try { const {data,error}=await sb.rpc('storage_mine'); if (!error && data && data.limit>0) r=data; } catch(e){}
+    roomBusy=false; roomAt=Date.now(); if (who===uid) { room=r; roomFor=who; }
+    if (on && at==='Storage') draw();
+  }
+  function storage(){
+    const box=hEl('div','sit col sto'); box.dataset.t='Storage';
+    const say=t=>{ box.append(hEl('div','stx',t)); return [box]; };
+    if (localMode || !sb || !uid) return say('This journal lives only on this device, so it takes none of Fournal\'s storage.');
+    if (roomFor!==uid) { room=null; roomAt=0; }
+    if (online && !scanning && !roomBusy && Date.now()-roomAt>15000) measure();
+    if (!room) return say(!online ? 'You are not connected. Your storage shows here once you are.' : roomBusy || scanning ? 'Measuring…' : 'Your storage cannot be shown right now. Your pages are not affected.');
+    const L=KINDS.map(([k,n],i)=>({n, i, v:+room[k]||0})).filter(x=>x.v>0), used=L.reduce((a,x)=>a+x.v,0), max=room.limit, left=Math.max(0,max-used), over=used>=max;
+    const top=hEl('div','stl'), bar=hEl('div','stb'), ul=hEl('ul','stk');
+    top.append(hEl('b',null,over ? 'Storage full' : mb(left)+' left'), hEl('span',null,mb(used)+' of '+mb(max)+' used'));
+    bar.setAttribute('role','img'); bar.setAttribute('aria-label', mb(used)+' of '+mb(max)+' used, '+mb(left)+' left');
+    for (const x of L) {
+      const s=hEl('i','k'+x.i), li=hEl('li','k'+x.i); s.style.width=x.v/Math.max(max,used)*100+'%'; s.title=x.n+': '+mb(x.v); bar.append(s);
+      li.append(hEl('i'), hEl('span',null,x.n), hEl('em',null,mb(x.v))); ul.append(li);
+    }
+    box.append(top, bar, ul);
+    if (used>max*.8) box.append(hEl('p','stn full',(over ? 'Everything you write still saves, but new files cannot be added to your boards.' : 'Your storage is almost full.')+' Attachments on boards usually take the most: deleting ones you no longer need makes room.'));
+    box.append(hEl('p','stn','A board or shared page counts for the person who made it.'));
+    return [box];
+  }
   /* ---- themes, as small pictures ---- */
   const art=(bg, bar, ink, ac, half)=>'<svg class="gg" viewBox="0 0 120 76" aria-hidden="true"><rect width="120" height="76" fill="'+bg+'"/>'+(half ? '<path d="M120 0v76H42z" fill="'+half[0]+'"/>' : '')
     +'<rect width="120" height="9" fill="'+bar+'"/><rect x="9" y="19" width="16" height="3" rx="1.5" fill="'+ac+'"/><rect x="9" y="28" width="19" height="3" rx="1.5" fill="'+ink+'"/><rect x="9" y="37" width="14" height="3" rx="1.5" fill="'+ink+'"/>'
@@ -12853,6 +12896,7 @@ const Settings=(()=>{
     ['Your data', ()=>[acts('Journal file','Everything in one file, sealed with a password you choose.',[['Save',cmd('FOURNAL_OUT')],['Load',cmd('FOURNAL_IN')]]),
       acts('Plain text','Every page as text anyone can read.',[['Export',cmd('EXPORT')]]),
       acts('Deleted pages','Kept for '+TRASH_DAYS+' days.',[['Show them',cmd('UNDELETE')]])]],
+    ['Storage', storage],
     ['Account', ()=>[acts(localMode ? 'Offline journal' : 'Signed in', (localMode ? (offEmail ? offEmail+'. ' : '')+'It lives only on this device.' : email||''),[['Sign out',()=>{ close(true); signOut(); }]]),
       ...(!localMode && viaGoogle() ? [gkeyOn() ? acts('Recovery key','Google opens your journal. This key opens it if Google ever cannot.',[['Show it',()=>{ close(true); recPop(); }]])
         : acts('Open with Google alone','No journal password on any device. It goes to Google and asks for your password one last time.',[['Turn on',googleAlone]])] : [])]],
@@ -12866,7 +12910,7 @@ const Settings=(()=>{
     'Public links work for':'expiry expire share sharing', 'Shared links':'sharing public', 'Remind me':'reminders notifications alerts todo', 'Show my Google events':'gcal sync calendar', 'Write to Google Calendar':'gcal sync export',
     'AI apps (Fournal MCP)':'claude chatgpt gemini cursor connector assistant', 'Google Drive':'backup back up sync', 'Back up every day':'backup automatic daily', 'Auto-lock':'timeout password security privacy idle', 'Screensaver':'saver birds stars matrix logo',
     'Stay logged in on this device':'remember password login sign in', 'Lock now':'password security', 'Journal file':'backup export import save load restore move', 'Plain text':'txt download backup export', 'Deleted pages':'trash bin undelete restore recover',
-    'Signed in':'log out logout sign out email account', 'Offline journal':'log out logout sign out email account', 'Recovery key':'password lost forgot', 'Open with Google alone':'password login',
+    'Storage':'space quota limit megabytes mb gb used left free full size disk room usage', 'Signed in':'log out logout sign out email account', 'Offline journal':'log out logout sign out email account', 'Recovery key':'password lost forgot', 'Open with Google alone':'password login',
   };
   const plain=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''), words=s=>plain(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   function index(){
@@ -15875,6 +15919,20 @@ const Boards=(()=>{
     a.ss=bytes.length; a.parts=Math.max(1, Math.ceil(bytes.length/PART));
     return {id, a, bytes};
   }
+  /* room for files: they count for whoever made the board (Settings > Storage). The database says
+     yes or no (storage_fits, supabase/storage.sql). Only new files are ever refused, never writing, and
+     with no clear answer (not connected, no storage.sql) the file is added. */
+  const weigh=a=>a.parts ? Math.ceil((a.ss||0)*4/3)+Math.ceil((a.th||'').length*4/3)+a.parts*200+800 : 0; /* as stored: sealed and in base64 */
+  async function fits(n, info, more){
+    if (!n || !sb || !uid || !online || localMode) return true;
+    for (const [iid,r] of Object.entries((more||{}).items||{})) if (iid[0]==='f' && r.p && !r.d) n+=r.b.length; /* added a moment ago, not sent yet */
+    try { const {data,error}=await sb.rpc('storage_fits', {p_board:info.cloud ? info.id : null, p_bytes:n}); return !!error || data!==false; } catch(e){ return true; }
+  }
+  /* a window, not a toast: a toast is hidden behind an open card */
+  function noRoom(info, title, more){
+    const b=hEl('div','cxq'); b.append(hEl('div',null,info.own ? 'There is not enough of your storage left. Deleting files you no longer need makes room.' : 'The person who made this board has not enough storage left. They can make room by deleting files.')); if (more) b.append(hEl('div',null,more));
+    Pop.open(title, b, info.own ? [{t:'See storage', act:()=>Settings.open('Storage')}, {t:'OK', def:true}] : [{t:'OK', def:true}]);
+  }
   async function saveAtt(cid, x, m){
     const bd=B; if (!bd || !can()) return; const id=x.id;
     for (let i=0;i<x.a.parts;i++) { const fid='f'+id+'-'+i; bd.c.items[fid]={b:await sealRaw(bd.info, fid, x.bytes.subarray(i*PART, (i+1)*PART)), t:Date.now(), p:1}; }
@@ -16485,6 +16543,8 @@ const Boards=(()=>{
   /* a copy to another board: encrypted again with that board's key */
   async function toBoard(id, b){
     const c=B.items.get(id); if (!c) return;
+    /* between two boards of the same person nothing is added */
+    if (!(b.own && B.info.own) && !await fits(atts(id).reduce((n,a)=>n+weigh(a),0), b, null)) return noRoom(b, 'The card was not moved', 'Its files do not fit on '+(b.name||'the other board')+'.');
     const cc=await cacheGet(b.id), its=await build(b, cc), ls2=[...its.entries()].filter(([k,v])=>k[0]==='l' && !v.arch).sort((x,y)=>(x[1].pos||0)-(y[1].pos||0));
     if (!ls2.length) return toast('That board has no lists yet. Open it and add one first.', 6);
     const nid='c'+uid8(), o={...JSON.parse(JSON.stringify(c)), list:ls2[0][0], labels:undefined, mem:undefined, cimg:undefined, pos:-Date.now()/1000};
@@ -16923,9 +16983,11 @@ const Boards=(()=>{
     const c=B.items.get(cid); if (!c) return; const nid='c'+uid8(), n=JSON.parse(JSON.stringify(c));
     n.title=(c.title||'')+' (copy)'; n.pos=(c.pos||0)+1; n.made=Date.now(); n.by=me(); delete n.done;
     delete n.cimg; await put(nid, n, true);
-    for (const a of atts(cid, '')) { try { const na=await copyAtt(a, nid); if (c.cimg===a.id) await edit(nid, o=>{ o.cimg=na; }, true); } catch(e){} }
+    const files=atts(cid, ''), room=await fits(files.reduce((n,a)=>n+weigh(a),0), B.info, B.c);
+    for (const a of files) { if (!room && a.parts) continue; try { const na=await copyAtt(a, nid); if (c.cimg===a.id) await edit(nid, o=>{ o.cimg=na; }, true); } catch(e){} }
     draw(); ev('add', nid, [], {l:(B.items.get(c.list)||{}).name}); status('COPIED');
     if (card) openCard(nid);
+    if (!room) noRoom(B.info, 'Copied without its files', 'The rest of the card is there.');
   }
   async function ldelete(lid){
     const l=B.items.get(lid), cs=cards(true).filter(c=>c.list===lid);
@@ -17232,13 +17294,16 @@ const Boards=(()=>{
   let attBusy=0;
   async function addFiles(fs, dest){
     if (!card || !can()) return; const cid=card; attBusy++; status('ATTACHING '+fs.length+(fs.length===1?' FILE':' FILES')+'…');
-    let ok=0;
+    let ok=0; const bd=B, no=[];
     for (const f of fs.slice(0,12)) {
-      try { const x=await prepare(f); if (card!==cid) break; if (dest==='stage') stage.push(x); else await saveAtt(cid, x); ok++; }
+      try { const x=await prepare(f); if (card!==cid) break;
+        if (!await fits(weigh(x.a)+stage.reduce((n,y)=>n+weigh(y.a),0), bd.info, bd.c)) { no.push(x.a.n); continue; } if (card!==cid) break;
+        if (dest==='stage') stage.push(x); else await saveAtt(cid, x); ok++; }
       catch(e){ toast(e.message||('Could not attach '+f.name), 8); }
     }
     attBusy--; status(ok ? (dest==='stage' ? 'READY TO SEND WITH YOUR MESSAGE' : 'ATTACHED') : '');
     if (card===cid) { if (dest!=='stage') draw(); drawCard(); if (dest==='stage') { const t=$('bccmt'); if (t) t.focus(); } }
+    if (no.length) noRoom(bd.info, no.length===1 ? no[0]+' was not added' : no.length+' files were not added');
   }
   function codePop(anchor, dest){
     PP._dest=dest;
