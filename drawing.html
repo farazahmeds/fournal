@@ -35,7 +35,8 @@ small{color:var(--soft);font-size:13px}
 .paper{position:relative;margin-top:22px;min-height:72vh}
 textarea{display:block;resize:none;border:none;background:transparent;width:100%;height:100%;padding:0;outline:0;font:16px/32px Jet,monospace;color:inherit;caret-color:var(--blue);overflow:hidden}
 svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.inking svg{pointer-events:auto;touch-action:none;cursor:crosshair}
+main.inking{touch-action:none;cursor:crosshair;user-select:none}
+main.inking article{pointer-events:none}
 .inking textarea{caret-color:transparent}
 footer{font-size:12px;border:0;border-top:1px solid var(--line);color:var(--soft);padding-block:6px}
 footer select{border-color:var(--line);padding:4px}
@@ -66,11 +67,12 @@ const pages=[
  {title:'Project ideas',sub:'Scratch   /   Freeform notes',text:'What should we build next?\n\n',ink:[]}];
 // Reusable SVG surface. Pages own serializable paths and their own undo history.
 class InkLayer{
- constructor(svg){
+ constructor(svg,surface){
   this.svg=svg;
-  svg.onpointerdown=e=>{
+  surface.onpointerdown=e=>{
+   if(!surface.classList.contains("inking"))return;
    if(this.id!=null||e.button!==0)return;
-   e.preventDefault();this.id=e.pointerId;svg.setPointerCapture(this.id);
+   e.preventDefault();this.id=e.pointerId;surface.setPointerCapture(this.id);
    this.before=this.page.ink;this.pen=this.brush();
    const [x,y]=this.point(e);
    if(this.pen.erase)this.remove(x,y);
@@ -79,13 +81,13 @@ class InkLayer{
     this.page.ink=[...this.before,this.stroke];this.path=this.add(this.stroke);
    }
   };
-  svg.onpointermove=e=>{
+  surface.onpointermove=e=>{
    if(e.pointerId!==this.id)return;
    const [x,y]=this.point(e);
    if(this.pen.erase)this.remove(x,y);
    else{this.stroke[2]+=' L'+x+' '+y;this.path.setAttribute('d',this.stroke[2])}
   };
-  svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=e=>{if(e.pointerId===this.id)this.finish()};
+  surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===this.id)this.finish()};
  }
  point(e){const r=this.svg.getBoundingClientRect();return [Math.round(e.clientX-r.left),Math.round(e.clientY-r.top)]}
  remove(x,y){
@@ -112,7 +114,7 @@ class InkLayer{
   this.paint();save();
  }
 }
-const layer=new InkLayer($('svg')),editor=$('textarea'),key=$('#key');
+const layer=new InkLayer($('svg'),$('main')),editor=$('textarea'),key=$('#key');
 let locked=false,held=false,color='fg',size=3,erase=false,last=-Infinity,start,used=false,timer;
 function notify(msg){const o=$('output');o.textContent=msg;o.style.opacity=1;clearTimeout(timer);timer=setTimeout(()=>o.style.opacity=0,1450)}
 function pick(target,items,choose){
@@ -130,7 +132,7 @@ layer.changed=()=>{
  document.querySelectorAll('[data-act]').forEach(b=>b.disabled=!layer.page[b.dataset.act==='clear'?'ink':b.dataset.act].length);
 };
 function sync(){
- $('.paper').classList.toggle('inking',locked||held);
+ $('main').classList.toggle('inking',locked||held);
  $('#draw').setAttribute('aria-checked',locked||held);
  $('#state').textContent=locked?'Drawing · locked':held?'Drawing':'Writing';
  $('#tools').hidden=!locked;$('#hint').hidden=locked;
@@ -154,17 +156,26 @@ document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{
 });
 $('nav button').click();sync();document.fonts.ready.then(fit);
 key.onchange=()=>{lock(false);key.blur();notify('Draw key · '+key.selectedOptions[0].text)};
-window.addEventListener('pointerdown',()=>{if(held&&!locked)notify('Drawing · hold');used=true;last=-Infinity},true);
+// A Shift press can precede focus entering the preview. Recover it on the first drag.
+let otherShift=false;
+window.addEventListener('pointerdown',e=>{
+ if(e.shiftKey && key.value.startsWith('Shift') && !otherShift && !locked && !held &&
+    e.target.closest('main') && !$('dialog').open){
+  held=true;start=performance.now();sync();
+ }
+ if(held&&!locked)notify('Drawing · hold');used=true;last=-Infinity},true);
 window.onkeydown=e=>{
+ if(e.code.startsWith('Shift')&&e.code!==key.value)otherShift=true;
  if(document.querySelector("dialog").open)return;
  if(e.code==="Escape"&&(locked||held)){lock(false);return}
- if(e.code!==key.value||!key.value||e.target===key){if(held&&!locked){layer.finish();held=false;sync()}used=true;last=-Infinity;return}
+ if(e.code!==key.value||!key.value){if(held&&!locked){layer.finish();held=false;sync()}used=true;last=-Infinity;return}
  if(!e.code.startsWith('Shift'))e.preventDefault();
  if(e.repeat||held)return;
  held=true;used=false;start=performance.now();sync();
  if(!locked)setTimeout(()=>{if(held&&!locked&&!used)notify('Drawing · hold')},160);
 };
 window.onkeyup=e=>{
+ if(e.code.startsWith('Shift')&&e.code!==key.value)otherShift=false;
  if(!held||e.code!==key.value)return;
  const now=performance.now(),tap=!used&&now-start<300;
  held=false;
@@ -172,7 +183,7 @@ window.onkeyup=e=>{
  last=tap?now:-Infinity;
  if(!locked){const drew=layer.id!=null||now-start>=160;layer.finish();sync();if(drew)notify('Drawing mode off')}
 };
-window.onblur=()=>{layer.finish();held=false;last=-Infinity;sync()};
+window.onblur=()=>{otherShift=false;layer.finish();held=false;last=-Infinity;sync()};
 let DEK=null;
 const ITER=600000, te=new TextEncoder(), td=new TextDecoder();
 const b64 = u8 => { let s=''; for (let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
