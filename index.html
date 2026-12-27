@@ -2762,6 +2762,9 @@ html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide)
 #inkSurface,#inkTools{--blue:#529ad6;--green:#45ab83;--pink:#e06585;--orange:#dc8537;--violet:#a880dd}
 #inkSurface{position:absolute;inset:0;z-index:12;overflow:hidden;pointer-events:none}
 #inkPaths{position:absolute;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.inkSelection{stroke:var(--blue);stroke-width:1.6;fill:var(--bg)}
+.inkSelection rect{stroke-dasharray:5 4;fill:var(--blue);fill-opacity:.07}
+.inkSelection circle{stroke-width:2}
 #inkSurface.inking{pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none}
 /* Paint only the text mirror so guides follow scrolling without moving text or ink. */
 #mir[data-paper]{
@@ -2823,7 +2826,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
     <div id="mir" aria-hidden="true"></div>
     <div id="inkSurface" hidden><svg id="inkPaths" aria-hidden="true"></svg></div>
     <div id="inkTools" hidden role="toolbar" aria-label="Drawing tools">
-      <div id="inkPens"></div><button id="inkErase" aria-pressed="false">Eraser</button>
+      <div id="inkPens"></div><button id="inkSelect" title="Drag around strokes to select, drag inside to move, or drag a corner to resize" aria-pressed="false">Select</button><button id="inkErase" aria-pressed="false">Eraser</button>
       <button data-act="undo" title="Undo drawing">↶</button><button data-act="redo" title="Redo drawing">↷</button><button data-act="clear">Clear ink</button>
       <label>Paper <select id="paperStyle"></select></label>
       <select id="inkKey" aria-label="Draw shortcut" title="Draw shortcut"><option value="ShiftLeft">Left Shift</option><option value="ShiftRight">Right Shift</option><option value="Backquote">Backquote</option><option value="F2">F2</option><option value="">Off</option></select>
@@ -5023,8 +5026,105 @@ const PageInk=(()=>{
 })();
 
 // Reusable SVG surface. Pages own serializable paths and their own undo history.
+// Selection is transient. Preview with SVG transforms, then bake the result
+// into ordinary paths once on release so older readers and exports still work.
+class InkSelection{
+ constructor(svg){
+  this.svg=svg;
+  this.box=document.createElementNS(svg.namespaceURI,'g');
+  this.box.classList.add('inkSelection');
+  for(const tag of ['rect','circle','circle','circle','circle'])
+   this.box.append(document.createElementNS(svg.namespaceURI,tag));
+  this.clear();
+ }
+ clear(){this.box.remove();this.paths=[];this.drag=this.bounds=null}
+ show(left,top,right,bottom,marquee=false){
+  const [rect,...handles]=this.box.children;
+  for(const [k,v] of Object.entries({x:left,y:top,width:right-left,height:bottom-top}))rect.setAttribute(k,v);
+  this.corners=[[left,top],[right,top],[right,bottom],[left,bottom]];
+  handles.forEach((h,i)=>{
+   h.setAttribute('cx',this.corners[i][0]);h.setAttribute('cy',this.corners[i][1]);
+   h.setAttribute('r',marquee?0:6);
+  });
+  if(!this.box.parentNode)this.svg.append(this.box);
+ }
+ select(paths){
+  this.clear();
+  if(!paths.length)return;
+  this.paths=paths;
+  let l=Infinity,t=Infinity,r=-Infinity,b=-Infinity;
+  for(const p of paths){
+   const {x,y,width,height}=p.getBBox();
+   l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x+width);b=Math.max(b,y+height);
+  }
+  const px=Math.max(9,21-(r-l)/2),py=Math.max(9,21-(b-t)/2);
+  this.bounds=[l-px,t-py,r+px,b+py];
+  this.show(...this.bounds);
+ }
+ start(x,y,hit){
+  if(this.bounds){
+   const i=this.corners.findIndex(([a,b])=>Math.hypot(x-a,y-b)<=15);
+   if(i>=0){
+    this.drag={x,y,anchor:this.corners[(i+2)%4],corner:this.corners[i]};
+    return;
+   }
+   const [l,t,r,b]=this.bounds;
+   if(x>=l&&x<=r&&y>=t&&y<=b){this.drag={x,y};return}
+  }
+  const path=hit();
+  this.select(path?[path]:[]);
+  this.drag={x,y,marquee:!path};
+ }
+ move(x,y){
+  const d=this.drag;
+  let dx=x-d.x,dy=y-d.y,s=1;
+  if(d.marquee){
+   d.area=[Math.min(x,d.x),Math.min(y,d.y),Math.max(x,d.x),Math.max(y,d.y)];
+   this.show(...d.area,true);return;
+  }
+  if(d.anchor){
+   const [ax,ay]=d.anchor,vx=d.corner[0]-ax,vy=d.corner[1]-ay;
+   s=Math.max(.1,Math.min(10,1+(dx*vx+dy*vy)/(vx*vx+vy*vy)));
+   dx=ax*(1-s);dy=ay*(1-s);
+  }
+  d.transform={s,dx,dy};
+  for(const p of this.paths)p.setAttribute('transform','matrix('+[s,0,0,s,dx,dy].join(' ')+')');
+  this.show(...this.bounds.map((n,i)=>n*s+(i%2?dy:dx)));
+ }
+ finish(ink){
+  const d=this.drag;this.drag=null;
+  if(d.marquee){
+   const [l,t,r,b]=d.area||[0,0,0,0];
+   this.select(r-l<3||b-t<3?[]:[...this.svg.querySelectorAll('path')].filter(p=>{
+    const a=p.getBBox();
+    return a.x>=l&&a.y>=t&&a.x+a.width<=r&&a.y+a.height<=b;
+   }));
+   return ink;
+  }
+  if(!d.transform)return ink;
+  const {s,dx,dy}=d.transform,updates=new Map();
+  for(const p of this.paths){
+   p.removeAttribute('transform');
+   if(s===1&&!dx&&!dy)continue;
+   const [color,width,path]=p.item;
+   // Absolute coordinate pairs translate and scale. Relative offsets only scale.
+   let relative=false,i=0;
+   const data=path.replace(/[a-z]|-?(?:\d+\.?\d*|\.\d+)/gi,token=>{
+    if(/[a-z]/i.test(token)){relative=token===token.toLowerCase();i=0;return token}
+    const value=Number(token)*s+(relative?0:i++%2?dy:dx);
+    return ' '+Number(value.toFixed(3));
+   });
+   const item=[color,Math.min(20,Math.max(.5,width*s)),data];
+   updates.set(p.item,item);p.item=item;p.setAttribute('d',data);p.setAttribute('stroke-width',item[1]);
+  }
+  this.select(this.paths);
+  return updates.size?ink.map(item=>updates.get(item)||item):ink;
+ }
+}
+
 class InkLayer{
  constructor(svg,surface,canDraw,commit){
+  this.selection=new InkSelection(svg);
   this.commit=commit;
   this.svg=svg;
   surface.onpointerdown=e=>{
@@ -5040,7 +5140,8 @@ class InkLayer{
    e.preventDefault();this.id=e.pointerId;surface.setPointerCapture(this.id);
    this.before=this.page.ink;this.pen=this.brush();
    const [x,y]=this.last=this.point(e,this.svg.getBoundingClientRect());
-   if(this.pen.erase)this.remove(x,y);
+   if(this.pen.select)this.selection.start(x,y,()=>this.hit(x,y));
+   else if(this.pen.erase)this.remove(x,y);
    else{
     this.stroke=[this.pen.color,this.pen.size,'M'+x+' '+y+'l.01 0'];
     this.page.ink=[...this.before,this.stroke];this.path=this.add(this.stroke);
@@ -5050,7 +5151,7 @@ class InkLayer{
    if(e.pointerId!==this.id)return;
    const rect=this.svg.getBoundingClientRect();
    // Keep high-frequency stylus samples, but parse the SVG path only once per frame.
-   if(!this.pen.erase)for(const sample of e.getCoalescedEvents?.()||[])this.sample(sample,rect);
+   if(!this.pen.erase&&!this.pen.select)for(const sample of e.getCoalescedEvents?.()||[])this.sample(sample,rect);
    this.sample(e,rect);
   };
   surface.onpointerup=e=>{
@@ -5068,6 +5169,7 @@ class InkLayer{
   const [x,y]=this.point(e,rect);
   if(x===this.last[0]&&y===this.last[1])return;
   this.last=[x,y];
+  if(this.pen.select)return this.selection.move(x,y);
   if(this.pen.erase)return this.remove(x,y);
   this.stroke[2]+=' L'+x+' '+y;
   if(this.frame==null)this.frame=requestAnimationFrame(()=>this.renderStroke());
@@ -5076,8 +5178,11 @@ class InkLayer{
   this.frame=null;
   this.path.setAttribute('d',this.stroke[2]);
  }
+ hit(x,y){
+  return [...this.svg.querySelectorAll('path')].reverse().find(p=>{const width=p.getAttribute('stroke-width');p.setAttribute('stroke-width',16);const match=p.isPointInStroke(new DOMPoint(x,y));p.setAttribute('stroke-width',width);return match});
+ }
  remove(x,y){
-  const hit=[...this.svg.children].reverse().find(p=>{const width=p.getAttribute('stroke-width');p.setAttribute('stroke-width',16);const match=p.isPointInStroke(new DOMPoint(x,y));p.setAttribute('stroke-width',width);return match});
+  const hit=this.hit(x,y);
   if(hit){this.page.ink=this.page.ink.filter(s=>s!==hit.item);hit.remove()}
  }
  add(item){
@@ -5086,11 +5191,12 @@ class InkLayer{
   this.svg.append(p);return p;
  }
  mount(page){this.finish();this.before=this.stroke=this.path=null;this.page=page;page.undo??=[];page.redo??=[];this.paint()}
- paint(){this.svg.replaceChildren();this.page.ink.forEach(s=>this.add(s));this.changed()}
+ paint(){this.selection.clear();this.svg.replaceChildren();this.page.ink.forEach(s=>this.add(s));this.changed()}
  finish(){
   if(this.id==null)return;
   this.id=null;
   if(this.frame!=null){cancelAnimationFrame(this.frame);this.renderStroke()}
+  if(this.selection.drag)this.page.ink=this.selection.finish(this.page.ink);
   if(this.before!==this.page.ink){this.record(this.before);this.commit()}
  }
  record(old){this.page.undo.push(old);if(this.page.undo.length>60)this.page.undo.shift();this.page.redo=[];this.changed()}
@@ -5130,13 +5236,13 @@ const Paper=(()=>{
 const Ink=(()=>{
  const surface=$('inkSurface'),svg=$('inkPaths'),bar=$('inkTools'),button=$('inkSwitch'),key=$('inkKey');
  const page=ta.parentElement;
- let locked=false,held=false,color='fg',size=3,erase=false,last=-Infinity,start,used=false,otherShift=false;
+ let select=false,locked=false,held=false,color='fg',size=3,erase=false,last=-Infinity,start,used=false,otherShift=false;
  let suffix='',cacheWrite=Promise.resolve();
  const enabled=()=>cur && DEK && !isShared(cur) && !ta.readOnly && !lockedHere();
  const visible=()=>enabled() && mode==='edit' && !ed.hidden && out.hidden && !document.documentElement.matches('.homeon,.histon,.cfgon,.guestview');
  function notify(msg){toast(msg,1.3);$('toast').classList.add('inkNotice')}
  const layer=new InkLayer(svg,surface,visible,save);
- layer.brush=()=>locked?{color,size,erase}:{color:'fg',size:2};
+ layer.brush=()=>locked?{color,size,erase,select}:{color:'fg',size:2};
  layer.changed=()=>{
   for(const b of bar.querySelectorAll('[data-act]'))b.disabled=!layer.page[b.dataset.act==='clear'?'ink':b.dataset.act].length;
  };
@@ -5164,8 +5270,11 @@ const Ink=(()=>{
   surface.classList.toggle('inking',active);
   button.setAttribute('aria-checked',String(active));
   bar.hidden=!locked;
+  if(!locked)select=false;
+  if(!select)layer.selection.clear();
+  $('inkSelect').setAttribute('aria-pressed',select);
   $('inkErase').setAttribute('aria-pressed',erase);
-  for(const b of bar.querySelectorAll('[data-value]'))b.setAttribute('aria-pressed',!erase&&b.dataset.value===(b.dataset.kind==='color'?color:String(size)));
+  for(const b of bar.querySelectorAll('[data-value]'))b.setAttribute('aria-pressed',!select&&!erase&&b.dataset.value===(b.dataset.kind==='color'?color:String(size)));
  }
  function lock(on){
   layer.finish();held=false;locked=on;last=-Infinity;sync();
@@ -5201,11 +5310,15 @@ const Ink=(()=>{
    b.innerHTML='<i></i>';
    if(kind==='color')b.firstChild.style.background='var(--'+v+')';
    else b.firstChild.style.height=v+'px';
-   b.onclick=()=>{if(kind==='color')color=v;else size=v;erase=false;sync()};
+   b.onclick=()=>{if(kind==='color')color=v;else size=v;layer.finish();select=erase=false;sync()};
    $('inkPens').append(b);
   }
  }
- $('inkErase').onclick=()=>{erase=!erase;sync()};
+ $('inkSelect').onclick=()=>{
+  layer.finish();select=!select;erase=false;sync();
+  if(select)notify('Drag around ink to select · Drag corners to resize');
+ };
+ $('inkErase').onclick=()=>{layer.finish();select=false;erase=!erase;sync()};
  for(const b of bar.querySelectorAll('[data-act]'))b.onclick=()=>{if(visible())layer.act(b.dataset.act)};
  key.value=gget('drawKey')??'ShiftLeft';
  function describe(){button.title=key.value?'Hold '+key.selectedOptions[0].text+' to draw, double-tap to lock, or click for tools':'Click for drawing tools'}

@@ -103,6 +103,33 @@ with sync_playwright() as playwright:
     check(0)
     p.click('#inkTools [data-act=redo]')
     check(1)
+    def drag(x,y,end_x,end_y):
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(end_x,end_y,steps=6)
+        p.mouse.up()
+
+    stroke(180, 285)
+    p.click('#inkSelect')
+    drag(150,180,540,365)
+    box=p.locator('.inkSelection rect')
+    start=box.bounding_box()
+    assert start['height']>125
+    drag(300,260,350,310)
+    moved=box.bounding_box()
+    assert moved['x']==start['x']+50 and moved['y']==start['y']+50
+    handle=p.locator('.inkSelection circle').nth(2).bounding_box()
+    x,y=handle['x']+6,handle['y']+6
+    drag(x,y,x+160,y+70)
+    assert box.bounding_box()['width']>moved['width']+100
+    for count in (2,2,1):
+        p.click('#inkTools [data-act=undo]')
+        check(count)
+    drag(180,210,225,250)
+    transformed=p.get_attribute('#inkPaths path','d')
+    p.click('#inkTools [data-act=undo]')
+    assert p.get_attribute('#inkPaths path','d')!=transformed
+    p.click('#inkTools [data-act=redo]')
     p.keyboard.press('Escape')
     assert not p.input_value('#ta')
     with p.expect_download() as locked:
@@ -117,6 +144,7 @@ with sync_playwright() as playwright:
     command('SCRATCH')
     check(0)
     upload(data, True)
+    assert p.get_attribute("#inkPaths path","d")==transformed
     assert p.get_attribute('#inkPaths path','stroke') == 'var(--orange)'
     command('TODAY')
     check(1)
