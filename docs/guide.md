@@ -10,7 +10,7 @@ Fournal was born out of necessity. As a graduate student I needed a place for un
 
 ## Use
 
-On Home, choose **Customize Home** beside the date to show or hide Journal,
+On Home, choose **Customize Home** in the list on the left to show or hide Journal,
 Scratch, T0D0, Boards and Time capsule. Hover over a heading and choose **×**
 to hide that section without deleting its contents. Drag a section by
 its heading and drop it on another section to put it below that one, at the
