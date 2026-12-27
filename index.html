@@ -3443,6 +3443,34 @@ Path("fournal-site.json").write_text(
 #palette footer{justify-content:space-between;padding-top:6px}
 @media(max-width:600px){#palette{top:3dvh}#palette footer span:last-child{display:none}}
 </style>
+<style>
+#convert{width:min(460px,92vw);box-sizing:border-box;max-height:90dvh;overflow:auto;background:var(--bg);color:var(--fg);font:16px/1.45 var(--font);border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:13px;padding:20px;box-shadow:0 18px 70px #0004;text-shadow:none}
+#convert::backdrop{background:#10141b66}
+#convert h2{font:inherit;font-size:1.2em;font-weight:bold;margin:0}
+#convert p,#convert label{font-size:.88em;margin:10px 0}
+#convert p{opacity:.85}
+#convert label:not([hidden]){display:block}
+#convert :is(input,textarea,select,button){color:inherit;background:var(--bg);font:16px/1.4 var(--font);border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;padding:8px;box-sizing:border-box}
+#convert :is(input,textarea,select){display:block;width:100%;margin-top:4px}
+#convert textarea{resize:vertical}
+#convert footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#convert button{cursor:pointer}
+#convert button:disabled{opacity:.5;cursor:default}
+#convert button[type=submit]{background:color-mix(in srgb,var(--mhi,var(--fg)) 20%,var(--bg));border-color:var(--mhi,var(--fg))}
+</style>
+<dialog id="convert" aria-labelledby="convertTitle">
+ <form>
+  <h2 id="convertTitle">Convert selection</h2>
+  <p>Your original text stays on this page. Edits here only affect the copy.</p>
+  <label>Create<select id="cvKind" autofocus><option value="task">Task</option><option value="scratch">Scratch page</option><option value="card">Board card</option></select></label>
+  <label hidden>Board<select id="cvBoard"></select></label>
+  <label hidden>List<select id="cvList"></select></label>
+  <label hidden><span id="cvNameLabel"></span><input id="cvName" autocomplete="off"></label>
+  <label><span id="cvTextLabel"></span><textarea id="cvText" rows="4"></textarea></label>
+  <p role="status" id="cvStatus"></p>
+  <footer><button type="button">Cancel</button><button type="submit">Create task</button></footer>
+ </form>
+</dialog>
 <dialog id="palette" aria-label="Command palette">
  <header><b aria-hidden="true">⌕</b><input id="paletteQuery" autofocus type="text" autocomplete="off" spellcheck="false" aria-label="Search commands and Fournal" role="combobox" aria-expanded="true" aria-controls="paletteList" placeholder="Search all of Fournal…"><button aria-label="Close command palette">Esc</button></header>
  <div id="paletteList" role="listbox" aria-label="Results"></div>
@@ -3452,7 +3480,10 @@ Path("fournal-site.json").write_text(
 {
 const $ = id => document.getElementById(id);
 let paletteKeys;
-addEventListener('keydown',e=>paletteKeys?.(e),true);
+addEventListener('keydown',e=>{
+ if(e.target.closest?.('#convert')){e.stopImmediatePropagation();return}
+ paletteKeys?.(e);
+},true);
 const hint = $('hint');
 const gtop = $('gtop');
 const log=$('log'), pl=$('pl'), pv=$('pv'), ki=$('ki'), boot=$('boot'), ed=$('ed'), ta=$('ta'),
@@ -10469,6 +10500,7 @@ const SlashMenu=(()=>{
     L.push({name:'Copy', ic:'⧉', ky:C+'+C', off:!sel, run:()=>clip(false)});
     if (!ro) L.push({name:'Paste', ic:'📋', ky:C+'+V', run:()=>paste(false)}, {name:'Paste as plain text', ic:'T', ky:C+'+Shift+V', run:()=>paste(true)}, {name:'Delete', ic:'⌫', off:!sel, run:()=>{ ta.focus(); document.execCommand('delete'); }});
     L.push({name:'Select all', ic:'▭', ky:C+'+A', run:()=>{ ta.focus(); ta.select(); }});
+    if(sel)L.push({name:'Convert selection',ic:'↗',run:()=>ConvertSelection.open()});
     const lk=Lnk.linkAt(ta.selectionStart);
     if (lk) L.push({sep:1}, {name:'Open link', ic:'↗', ky:C+'+click', run:()=>Lnk.follow(lk.v)}, ...(ro ? [] : [{name:'Change link', ic:'⇄', run:()=>Lnk.open()}, {name:'Remove link', ic:'⌀', run:()=>Lnk.remove(lk)}]));
     else if (!ro) L.push({sep:1}, {name:'Link to page', ic:'↗', ky:C+'+K', run:()=>Lnk.open()});
@@ -11982,7 +12014,7 @@ const HELP=['FOURNAL HELP','',
  'Everything saves by itself as you type.'];
 let lastDir=[];
 async function lock(msg){
-  Palette.close();
+  Palette.close();ConvertSelection.close();
   Bug.close(true);
   Settings.close(true); Collab.close(true);
   if (typeof Packages !== 'undefined') Packages.stop();
@@ -13684,6 +13716,7 @@ const Menu=(()=>{
         '-',
         {t:'Find in all pages', k:'FIND', act:ask('FIND ', ['Type what to look for and press ENTER.','Every word must appear (in any order). FIND #tag finds a tag.'])},
         {t:'Search everything', k:K('Ctrl+Shift+F'), act:()=>{ leave(); Search.open(); }}]},
+      {t:'Convert selection', doc:1, captureSelection:true, act:()=>ConvertSelection.open()},
       {t:'Copy page', doc:1, act:cmd('COPY')},
       '-',
       {t:'Format', doc:1, sub:[
@@ -16608,6 +16641,29 @@ const Boards=(()=>{
     if (now) finished(id); dueSync(id); if (card===id) drawCard();
   }
   /* a copy to another board: encrypted again with that board's key */
+  async function destinations(){
+    await loadList();
+    return (L||[]).filter(b=>b.role!=='view'&&!Trash.away(b.id)&&!lost(b));
+  }
+  async function selectionLists(id){
+    const info=byId(id);
+    if(!info||info.role==='view')return [];
+    const c=await cacheGet(id),items=await build(info,c);
+    if(info.cloud && cloud())await pull({id,info,c,items,tmp:1});
+    return [...items].filter(([k,v])=>k[0]==='l'&&!v.arch)
+      .sort((a,b)=>(a[1].pos||0)-(b[1].pos||0)).map(([k,v])=>[k,v.name||'List']);
+  }
+  async function fromSelection(id,list,title,desc){
+    const info=byId(id);
+    if(!info||info.role==='view'||Trash.away(id)||lost(info))throw Error('Board unavailable');
+    const c=await cacheGet(id),items=await build(info,c),ln=items.get(list);
+    if(!ln||ln.arch||!DEK)throw Error('List unavailable');
+    const key='c'+uid8(),now=Date.now();
+    const row={title,desc,list,pos:-now/1000,made:now,by:me(),done:ln.done||undefined};
+    c.items[key]={b:await seal(info,key,row),t:now,p:1};
+    await kv('put',ck(id),c);
+    if(info.cloud && cloud())await push({id,info,c});
+  }
   async function toBoard(id, b){
     const c=B.items.get(id); if (!c) return;
     /* between two boards of the same person nothing is added */
@@ -17662,7 +17718,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, forGoogle, searchAll};
+  return {destinations,selectionLists,fromSelection,show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, forGoogle, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -17899,6 +17955,13 @@ const Todo=(()=>{
     n=String(n||'').trim().replace(/\s+/g,' ').slice(0,40); if (!n) return null;
     const ex=findStack(n); if (ex) return ex;
     const s={id:id8(), n:n[0].toUpperCase()+n.slice(1), c:SCOL[d.S.length%SCOL.length]}; d.S.push(s); return s;
+  }
+  // A selection is literal text. Do not parse slash words as stack commands.
+  async function fromSelection(text){
+    const t=text.trim().replace(/\s+/g,' '),id=id8();
+    if(!t||t.length>300)throw Error('Invalid task');
+    const key=DEK;
+    await mut(D=>{if(!key||DEK!==key)throw Error('Locked');D.T[id]={id,t,s:'',day:'',time:'',rem:false,urg:false,done:0,made:Date.now()}});
   }
   async function add(txt, main){
     const i=$('tdi'), fo=main ? '' : fold; let t=(txt!=null ? txt : i ? i.value : draft.t)||''; await load();
@@ -18302,7 +18365,7 @@ const Todo=(()=>{
   async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
   /* a folder's screen counts as T0D0 for every other screen: what asks if T0D0 is showing, or puts it away, means the folder too */
-  return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll, LEAD,
+  return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, fromSelection, searchAll, LEAD,
     /* for Settings > Calendar and GCal: the settings kept with the to-dos (d.lead, d.G), every to-do as it is */
     get data(){ return d; }, set:f=>mut(f, true), remAt};
 })();
@@ -19564,6 +19627,96 @@ const Search=(()=>{
     jump:(d,match)=>d.src==='day'||d.src==='scr'?goPage(d,match?{palette:[{t:match,kind:'w'}]}:null):go({d})};
 })();
 
+const ConvertSelection=(()=>{
+ const box=$('convert'),form=box.querySelector('form'),kind=$('cvKind'),board=$('cvBoard'),list=$('cvList');
+ const name=$('cvName'),text=$('cvText'),note=$('cvStatus'),submit=form.querySelector('[type=submit]');
+ let source='',drafts={},pending=false,request=0,loading='';
+ function close(){
+   request++;box.close();drafts={};source=loading='';pending=false;
+   name.value=text.value=note.textContent='';board.replaceChildren();list.replaceChildren();
+   for(const el of form.elements)el.disabled=false;
+ }
+ function update(){
+   const task=kind.value==='task',card=kind.value==='card';
+   const tooLong=task && text.value.trim().replace(/\s+/g,' ').length>300;
+   const missing=card && (!board.value||!list.value);
+   note.textContent=loading||(tooLong?'Shorten the task to 300 characters or choose a Scratch page.':
+     card?'Everyone with access to this board can read the card.':'');
+   submit.disabled=pending||!!loading||tooLong||missing||(!task&&!name.value.trim())||(!card&&!text.value.trim());
+ }
+ async function destinations(refresh){
+   const token=++request;
+   list.replaceChildren();loading='Loading…';update();
+   try{
+     if(refresh){
+       board.replaceChildren();
+       const boards=await Boards.destinations();
+       if(token!==request)return;
+       for(const b of boards)board.add(new Option(b.name||'Untitled board',b.id));
+     }
+     if(!board.value){loading='Create a writable board first.';return}
+     const lists=await Boards.selectionLists(board.value);
+     if(token!==request)return;
+     for(const [id,label] of lists)list.add(new Option(label,id));
+     loading=lists.length?'':'No available lists. Choose another board or add a list.';
+   }catch(e){if(token===request)loading='Could not load this board. Try another destination.'}
+   finally{if(token===request)update()}
+ }
+ function change(){
+   request++;loading='';
+   const task=kind.value==='task',card=kind.value==='card',draft=drafts[kind.value];
+   board.parentElement.hidden=list.parentElement.hidden=!card;
+   name.parentElement.hidden=task;
+   name.maxLength=card?500:80;
+   $('cvNameLabel').textContent=card?'Card title':'Page name';
+   $('cvTextLabel').textContent=task?'Task':card?'Description':'Page text';
+   name.value=draft.name;text.value=draft.text;
+   submit.textContent=task?'Create task':card?'Create card':'Create page';
+   if(card)destinations(true);else update();
+ }
+ function open(selection=ta.value.slice(ta.selectionStart,ta.selectionEnd)){
+   if(!DEK||mode!=='edit'||!cur||ed.hidden||!out.hidden||Home.on||document.documentElement.classList.contains('guestview'))return;
+   const copy=noPic(Sty.strip(Code.open(selection))).replace(/[\uE000-\uF8FF\u{F0000}-\u{FFFFD}\u{E0000}-\u{E007F}]/gu,'');
+   if(!copy.trim())return toast('Select some text first',2);
+   source=cur;
+   const first=copy.trim().split('\n')[0].trim();
+   drafts={task:{name:'',text:copy.trim().replace(/\s+/g,' ')},
+     scratch:{name:first.slice(0,80),text:copy},
+     card:{name:first.slice(0,500),text:first.length>500?copy:copy.trim().slice(first.length).trim()}};
+   kind.value='task';change();box.showModal();
+ }
+ kind.onchange=change;board.onchange=()=>destinations(false);list.onchange=update;
+ name.oninput=text.oninput=()=>{drafts[kind.value]={name:name.value,text:text.value};update()};
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   if(pending||submit.disabled||cur!==source||!DEK)return;
+   const token=++request,which=kind.value,title=name.value.trim(),body=text.value;
+   pending=true;update();
+   for(const el of form.elements)el.disabled=true;
+   try{
+     if(which==='task')await Todo.fromSelection(body);
+     else if(which==='card')await Boards.fromSelection(board.value,list.value,title,body);
+     else{
+       const k=Scratch.newKey();
+       await saveDay(k,body);
+       if(token!==request)return;
+       if(!ls.get('e:'+k))throw Error('Page not saved');
+       await Folders.setName(k,title);
+       if(token===request)Side.reload();
+     }
+     if(token!==request)return;
+     close();toast(which==='task'?'Task created':which==='card'?'Board card created':'Scratch page created',3);
+   }catch(e){
+     if(token===request){pending=false;note.textContent='Could not confirm the save. Check the destination before retrying.'}
+   }finally{
+     if(token===request&&!pending)for(const el of form.elements)el.disabled=false;
+   }
+ };
+ form.querySelector('button').onclick=close;
+ box.oncancel=e=>{e.preventDefault();if(!pending)close()};
+ return {open,close};
+})();
+
 // Reuse menu actions and the unlocked search index. No query or result history is stored.
 const Palette=(()=>{
  const box=$('palette'),input=$('paletteQuery'),list=$('paletteList'),hint=box.querySelector('[role=status]');
@@ -19584,7 +19737,10 @@ const Palette=(()=>{
        if(!editor && !/^(Home|Settings|New scratch page|All boards|New board|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;
        seen.add(name);
        const title=name==='Today'?'Today · Journal':name==='T0D0'?'Todo · T0D0':name==='All boards'?'Boards':name;
-       add(title,group,item.act,[name,item.k||'',name==='Today'?'daily':name==='T0D0'?'tasks':''].join(' '));
+       // Closing the modal can temporarily collapse the editor selection.
+       const selection=item.captureSelection?ta.value.slice(ta.selectionStart,ta.selectionEnd):null;
+       const act=selection===null?item.act:()=>ConvertSelection.open(selection);
+       add(title,group,act,[name,item.k||'',name==='Today'?'daily':name==='T0D0'?'tasks':''].join(' '));
      }
    }
    for(const menu of Menu.shown())walk(menu.items,menu.t);
