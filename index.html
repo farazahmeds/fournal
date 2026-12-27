@@ -5016,10 +5016,17 @@ class InkLayer{
   this.svg=svg;
   surface.onpointerdown=e=>{
    if(!canDraw()||!surface.classList.contains("inking"))return;
-   if(this.id!=null||e.button!==0)return;
+   if(e.button!==0)return;
+   if(this.id!=null){
+    // A resting palm can reach the page before the stylus.
+    if(e.pointerType!=='pen'||this.pointerType!=='touch')return;
+    cancelAnimationFrame(this.frame);this.frame=null;
+    this.page.ink=this.before;this.paint();
+   }
+   this.pointerType=e.pointerType;
    e.preventDefault();this.id=e.pointerId;surface.setPointerCapture(this.id);
    this.before=this.page.ink;this.pen=this.brush();
-   const [x,y]=this.point(e);
+   const [x,y]=this.last=this.point(e,this.svg.getBoundingClientRect());
    if(this.pen.erase)this.remove(x,y);
    else{
     this.stroke=[this.pen.color,this.pen.size,'M'+x+' '+y+'l.01 0'];
@@ -5028,13 +5035,34 @@ class InkLayer{
   };
   surface.onpointermove=e=>{
    if(e.pointerId!==this.id)return;
-   const [x,y]=this.point(e);
-   if(this.pen.erase)this.remove(x,y);
-   else{this.stroke[2]+=' L'+x+' '+y;this.path.setAttribute('d',this.stroke[2])}
+   const rect=this.svg.getBoundingClientRect();
+   // Keep high-frequency stylus samples, but parse the SVG path only once per frame.
+   if(!this.pen.erase)for(const sample of e.getCoalescedEvents?.()||[])this.sample(sample,rect);
+   this.sample(e,rect);
   };
-  surface.onpointerup=surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===this.id)this.finish()};
+  surface.onpointerup=e=>{
+   if(e.pointerId!==this.id)return;
+   this.sample(e,this.svg.getBoundingClientRect());
+   this.finish();
+  };
+  surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===this.id)this.finish()};
  }
- point(e){const r=this.svg.getBoundingClientRect();return [Math.round(e.clientX-r.left),Math.round(e.clientY-r.top)]}
+ point(e,r){
+  const scale=this.pointerType==='pen'?4:1;
+  return [Math.round((e.clientX-r.left)*scale)/scale,Math.round((e.clientY-r.top)*scale)/scale];
+ }
+ sample(e,rect){
+  const [x,y]=this.point(e,rect);
+  if(x===this.last[0]&&y===this.last[1])return;
+  this.last=[x,y];
+  if(this.pen.erase)return this.remove(x,y);
+  this.stroke[2]+=' L'+x+' '+y;
+  if(this.frame==null)this.frame=requestAnimationFrame(()=>this.renderStroke());
+ }
+ renderStroke(){
+  this.frame=null;
+  this.path.setAttribute('d',this.stroke[2]);
+ }
  remove(x,y){
   const hit=[...this.svg.children].reverse().find(p=>{const width=p.getAttribute('stroke-width');p.setAttribute('stroke-width',16);const match=p.isPointInStroke(new DOMPoint(x,y));p.setAttribute('stroke-width',width);return match});
   if(hit){this.page.ink=this.page.ink.filter(s=>s!==hit.item);hit.remove()}
@@ -5049,6 +5077,7 @@ class InkLayer{
  finish(){
   if(this.id==null)return;
   this.id=null;
+  if(this.frame!=null){cancelAnimationFrame(this.frame);this.renderStroke()}
   if(this.before!==this.page.ink){this.record(this.before);this.commit()}
  }
  record(old){this.page.undo.push(old);if(this.page.undo.length>60)this.page.undo.shift();this.page.redo=[];this.changed()}

@@ -61,6 +61,29 @@ with sync_playwright() as playwright:
     p.keyboard.press('ShiftLeft')
     p.keyboard.press('ShiftLeft')
     p.click('#inkPens button[title=Orange]')
+    # Android can deliver palm contact before the pen, then batch a curve into one move.
+    p.evaluate("""() => {
+      const s=document.querySelector('#inkSurface'), svg=s.querySelector('svg');
+      const {left,top}=svg.getBoundingClientRect();
+      const point=(x,y)=>({clientX:left+x,clientY:top+y});
+      function send(type,id,x,y,batch=[]){
+        const e=new PointerEvent(type,{pointerType:id===1?'pen':'touch',pointerId:id,...point(x,y)});
+        e.getCoalescedEvents=()=>batch;
+        s.dispatchEvent(e);
+      }
+      // Synthetic events have no native capture target.
+      s.setPointerCapture=()=>{};
+      try {
+        send('pointerdown',2,90,90);
+        send('pointerdown',1,10,10);
+        send('pointercancel',2,0,0);
+        send('pointermove',1,40,10,[point(20,30),point(30,30),point(40,10)]);
+        send('pointerup',1,50,20);
+      } finally { delete s.setPointerCapture; }
+    }""")
+    assert p.get_attribute('#inkPaths path','d') == 'M10 10l.01 0 L20 30 L30 30 L40 10 L50 20'
+    p.click('#inkTools [data-act=undo]')
+    check(0)
     stroke(180, 210)
     check(1)
     p.click('#inkTools [data-act=undo]')
