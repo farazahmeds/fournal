@@ -2826,7 +2826,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
     <div id="mir" aria-hidden="true"></div>
     <div id="inkSurface" hidden><svg id="inkPaths" aria-hidden="true"></svg></div>
     <div id="inkTools" hidden role="toolbar" aria-label="Drawing tools">
-      <div id="inkPens"></div><button id="inkSelect" title="Drag around strokes to select, drag inside to move, or drag a corner to resize" aria-pressed="false">Select</button><button id="inkErase" aria-pressed="false">Eraser</button>
+      <div id="inkPens"></div><button id="inkSelect" title="Drag around strokes to select, drag inside to move, drag corners to resize, or drag ↻ to rotate" aria-pressed="false">Select</button><button id="inkErase" aria-pressed="false">Eraser</button>
       <button data-act="undo" title="Undo drawing">↶</button><button data-act="redo" title="Redo drawing">↷</button><button data-act="clear">Clear ink</button>
       <label>Paper <select id="paperStyle"></select></label>
       <select id="inkKey" aria-label="Draw shortcut" title="Draw shortcut"><option value="ShiftLeft">Left Shift</option><option value="ShiftRight">Right Shift</option><option value="Backquote">Backquote</option><option value="F2">F2</option><option value="">Off</option></select>
@@ -5035,11 +5035,22 @@ class InkSelection{
   this.box.classList.add('inkSelection');
   for(const tag of ['rect','circle','circle','circle','circle'])
    this.box.append(document.createElementNS(svg.namespaceURI,tag));
+  this.knob=document.createElementNS(svg.namespaceURI,'g');
+  this.knob.classList.add('inkRotate');
+  this.knob.innerHTML='<line/><circle r="12"/><text text-anchor="middle" y="6" stroke="none" fill="var(--fg)" style="font:18px sans-serif;text-shadow:none">↻</text>';
+  this.box.append(this.knob);
   this.clear();
  }
- clear(){this.box.remove();this.paths=[];this.drag=this.bounds=null}
+ clear(){this.box.removeAttribute('transform');this.box.remove();this.paths=[];this.drag=this.bounds=null}
  show(left,top,right,bottom,marquee=false){
   const [rect,...handles]=this.box.children;
+  handles.pop(); // Last child is the rotation control.
+  this.knob.style.display=marquee?'none':'';
+  const cx=(left+right)/2,cy=this.below?bottom+36:top-36;
+  this.knob.setAttribute('transform','translate('+cx+' '+cy+')');
+  this.knob.firstChild.setAttribute('y2',this.below?-36:36);
+  this.knob.firstChild.setAttribute('y1',this.below?-12:12);
+  this.rotationPoint=[cx,cy];
   for(const [k,v] of Object.entries({x:left,y:top,width:right-left,height:bottom-top}))rect.setAttribute(k,v);
   this.corners=[[left,top],[right,top],[right,bottom],[left,bottom]];
   handles.forEach((h,i)=>{
@@ -5059,10 +5070,20 @@ class InkSelection{
   }
   const px=Math.max(9,21-(r-l)/2),py=Math.max(9,21-(b-t)/2);
   this.bounds=[l-px,t-py,r+px,b+py];
+  const surface=this.svg.parentNode.getBoundingClientRect(),origin=this.svg.getBoundingClientRect();
+  const tools=$('inkTools').getBoundingClientRect(),mid=origin.left+(l+r)/2;
+  const limit=mid>=tools.left-16&&mid<=tools.right+16?tools.bottom:surface.top;
+  this.below=origin.top+this.bounds[1]-52<limit && origin.top+this.bounds[3]+52<=surface.bottom;
   this.show(...this.bounds);
  }
  start(x,y,hit){
   if(this.bounds){
+   const [rx,ry]=this.rotationPoint;
+   if(Math.hypot(x-rx,y-ry)<=18){
+    const cy=(this.bounds[1]+this.bounds[3])/2;
+    this.drag={x,y,center:[rx,cy],angle:Math.atan2(y-cy,x-rx)};
+    return;
+   }
    const i=this.corners.findIndex(([a,b])=>Math.hypot(x-a,y-b)<=15);
    if(i>=0){
     this.drag={x,y,anchor:this.corners[(i+2)%4],corner:this.corners[i]};
@@ -5082,12 +5103,21 @@ class InkSelection{
    d.area=[Math.min(x,d.x),Math.min(y,d.y),Math.max(x,d.x),Math.max(y,d.y)];
    this.show(...d.area,true);return;
   }
+  if(d.center){
+   const [cx,cy]=d.center;
+   if(Math.hypot(x-cx,y-cy)<3)return;
+   const angle=Math.atan2(y-cy,x-cx)-d.angle;
+   const matrix=new DOMMatrix().translate(cx,cy).rotate(angle*180/Math.PI).translate(-cx,-cy);
+   d.transform={s:1,matrix};
+   for(const el of [...this.paths,this.box])el.setAttribute('transform',matrix.toString());
+   return;
+  }
   if(d.anchor){
    const [ax,ay]=d.anchor,vx=d.corner[0]-ax,vy=d.corner[1]-ay;
    s=Math.max(.1,Math.min(10,1+(dx*vx+dy*vy)/(vx*vx+vy*vy)));
    dx=ax*(1-s);dy=ay*(1-s);
   }
-  d.transform={s,dx,dy};
+  d.transform={s,matrix:new DOMMatrix([s,0,0,s,dx,dy])};
   for(const p of this.paths)p.setAttribute('transform','matrix('+[s,0,0,s,dx,dy].join(' ')+')');
   this.show(...this.bounds.map((n,i)=>n*s+(i%2?dy:dx)));
  }
@@ -5102,17 +5132,25 @@ class InkSelection{
    return ink;
   }
   if(!d.transform)return ink;
-  const {s,dx,dy}=d.transform,updates=new Map();
+  const {s,matrix}=d.transform,updates=new Map();
   for(const p of this.paths){
    p.removeAttribute('transform');
-   if(s===1&&!dx&&!dy)continue;
+   if(matrix.isIdentity)continue;
    const [color,width,path]=p.item;
-   // Absolute coordinate pairs translate and scale. Relative offsets only scale.
-   let relative=false,i=0;
-   const data=path.replace(/[a-z]|-?(?:\d+\.?\d*|\.\d+)/gi,token=>{
-    if(/[a-z]/i.test(token)){relative=token===token.toLowerCase();i=0;return token}
-    const value=Number(token)*s+(relative?0:i++%2?dy:dx);
-    return ' '+Number(value.toFixed(3));
+   // Transform coordinate pairs, including curve controls. Relative offsets
+   // use only the linear part. Rotated h/v segments become relative lines.
+   const data=path.replace(/([a-z])([^a-z]*)/gi,(_,cmd,args)=>{
+    const relative=cmd===cmd.toLowerCase();
+    const values=(args.match(/-?(?:\d+\.?\d*|\.\d+)/g)||[]).map(Number);
+    const axis=cmd==='h'||cmd==='v';
+    let result=axis?'l':cmd;
+    for(let i=0;i<values.length;i+=axis?1:2){
+     const x=cmd==='v'?0:values[i],y=cmd==='h'?0:values[axis?i:i+1];
+     const a=matrix.a*x+matrix.c*y+(relative?0:matrix.e);
+     const b=matrix.b*x+matrix.d*y+(relative?0:matrix.f);
+     result+=' '+Number(a.toFixed(3))+' '+Number(b.toFixed(3));
+    }
+    return result;
    });
    const item=[color,Math.min(20,Math.max(.5,width*s)),data];
    updates.set(p.item,item);p.item=item;p.setAttribute('d',data);p.setAttribute('stroke-width',item[1]);
@@ -5316,7 +5354,7 @@ const Ink=(()=>{
  }
  $('inkSelect').onclick=()=>{
   layer.finish();select=!select;erase=false;sync();
-  if(select)notify('Drag around ink to select · Drag corners to resize');
+  if(select)notify('Select ink · Corners resize · Drag ↻ to rotate');
  };
  $('inkErase').onclick=()=>{layer.finish();select=false;erase=!erase;sync()};
  for(const b of bar.querySelectorAll('[data-act]'))b.onclick=()=>{if(visible())layer.act(b.dataset.act)};

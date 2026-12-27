@@ -122,10 +122,21 @@ with sync_playwright() as playwright:
     x,y=handle['x']+6,handle['y']+6
     drag(x,y,x+160,y+70)
     assert box.bounding_box()['width']>moved['width']+100
-    for count in (2,2,1):
+    def rotate():
+        r=box.bounding_box()
+        knob=p.locator('.inkRotate circle').bounding_box()
+        x,y=knob['x']+knob['width']/2,knob['y']+knob['height']/2
+        cx,cy=r['x']+r['width']/2,r['y']+r['height']/2
+        drag(round(x),round(y),cx+300,round(cy))
+        after=box.bounding_box()
+        assert abs(after['height']-r['width'])<7
+        assert abs(after['width']-r['height'])<7
+    rotate()
+    for count in (2,2,2,1):
         p.click('#inkTools [data-act=undo]')
         check(count)
     drag(180,210,225,250)
+    rotate()
     transformed=p.get_attribute('#inkPaths path','d')
     p.click('#inkTools [data-act=undo]')
     assert p.get_attribute('#inkPaths path','d')!=transformed
