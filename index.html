@@ -1031,6 +1031,10 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 #brd .bhd{display:flex;align-items:center;gap:.6ch 1.2ch;flex-wrap:wrap;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;border-bottom:1px solid color-mix(in srgb,var(--bc) 40%,transparent)}
 #brd .bbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:var(--bdim)}
 #brd .bsw{width:.95em;height:.95em;border-radius:3px;flex:none}
+#brd button.bsw{position:relative;width:1.15em;height:1.15em;border-radius:4px}
+#brd button.bsw::after{content:"";position:absolute;inset:-.5em -.45em} /* easier to hit than it looks */
+#brd button.bsw:focus-visible{outline:2px solid var(--mhi,var(--fg));outline-offset:2px}
+@media (hover:hover){#brd button.bsw:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--mhi,#888)}}
 #brd .bnm{font-size:1.18em;font-weight:600;color:#ececec;padding:.1em .6ch;border-radius:6px;max-width:min(40ch,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #brd .brole{display:inline-flex;align-items:center;gap:.5ch;font-size:.82em;color:#b9a77a;border:1px solid #6b5f45;border-radius:99px;padding:.05em 1ch}
 #brd .bsp,#bdw .bsp,#bpp .bsp{flex:1}
@@ -1262,6 +1266,11 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 .bsws{display:flex;flex-wrap:wrap;gap:.7ch;margin:.3em 0 .4em}
 .bswb{width:2.2em;height:1.6em;border-radius:5px!important;border:2px solid transparent!important;box-sizing:border-box}
 .bswb.on{border-color:#fff!important;box-shadow:0 0 0 1px #000 inset}
+/* the last one: any colour, from the browser's own picker (which opens on the whole of it) */
+.bswb.any{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(from 90deg,#d0504a,#c9a227,#5aa469,#3aa9a3,#4a89cf,#9c6ad0,#d0504a) border-box}
+.bswb[hidden]{display:none}
+#bpp .bswb.any input,#bdw .bswb.any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
+.bswb.any:focus-within{outline:2px solid var(--mhi,#888);outline-offset:1px}
 #bdw .bcf{display:flex;align-items:center;gap:1ch;flex-wrap:wrap;padding:.8em 2.2ch 1.1em;border-top:1px solid #4b4f52}
 #bdw .bil{display:flex;gap:1ch}
 #bdw .bil input{flex:1;min-width:0;color:#9fc3e0}
@@ -4801,6 +4810,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [107,'any colour for a board', ['Click the coloured square beside a board\'s name to pick its colour: twenty to choose from, or any','other with the last one. Right-click a board on home > Colour does the same.'], '2026-12-27'],
  [106,'your week on home', ['Home has today and the next six days at the right now. Each shows','what is planned that day: to-dos, reminders and board dates. Click a day to add something to it.','To hide the cards: Customize Home > The week ahead.'], '2026-12-27'],
  [105,'Matrix screen saver', ['Green code can rain down the screen when Fournal locks. Pick Matrix in Settings > Auto-lock (Preview','shows it) or in the Fournal menu, under Screen saver. SAVER MATRIX does the same.'], '2026-12-27'],
  [104,'search in Settings', ['Settings has a search bar at the top left. Type what you want to change, like dark mode or','password, and it opens the setting. In the open window you can also just start typing.'], '2026-12-26'],
@@ -15171,6 +15181,16 @@ const Boards=(()=>{
   const LINK=/^#b\/([A-Za-z0-9_-]{22})(?:\.([A-Za-z0-9_-]{43}))?$/;
   const PAL=[['Slate','#56687a'],['Blue','#3d6c99'],['Teal','#2e7a75'],['Green','#4a7c50'],['Olive','#76763a'],['Amber','#94762e'],['Rust','#94583a'],['Rose','#944d60'],['Plum','#704e8a'],['Indigo','#4d5894']];
   const LCOL=['#5aa469','#c9a227','#d9803a','#d0504a','#9c6ad0','#4a89cf','#3aa9a3','#c86a9f','#7d848c','#2f7d4f'];
+  /* a board's colours: the quiet ones, the bright ones, and any other from the browser's picker (data-anyc) */
+  const BCOL=[...PAL, ...LCOL.map((c,i)=>[['Bright green','Yellow','Orange','Red','Purple','Sky blue','Turquoise','Pink','Grey','Dark green'][i], c])];
+  /* a colour somebody picked, shown exactly as it is: through --sw the light look leaves it alone */
+  const swBg=c=>'--sw:'+E(c)+';background:var(--sw)';
+  const bcolHtml=cur=>{ const own=!BCOL.some(([,c])=>c===cur);
+    return '<div class="bsws">'+BCOL.map(([n,c])=>'<button class="bswb'+(cur===c?' on':'')+'" data-col="'+c+'" style="'+swBg(c)+'" title="'+n+'" aria-label="'+n+'"></button>').join('')
+      +'<button class="bswb own'+(own?' on':'')+'" data-col="'+E(cur)+'" style="'+swBg(cur)+'" title="Your own colour" aria-label="Your own colour"'+(own?'':' hidden')+'></button>'
+      +'<label class="bswb any" title="Any colour"><input type="color" data-anyc aria-label="Any colour" value="'+E(okCol(cur)||PAL[1][1])+'"></label></div>'; };
+  const bcolMark=(box, c)=>{ const y=box.querySelector('.bswb.own'); if (y && !BCOL.some(([,x])=>x===c)) { y.hidden=false; y.dataset.col=c; y.style.setProperty('--sw', c); }
+    box.querySelectorAll('.bswb[data-col]').forEach(b=>b.classList.toggle('on', b.dataset.col===c && !b.hidden)); };
   const PRIO=[['No priority',''],['Low','#6f9fd0'],['Medium','#d0b060'],['High','#e0884a'],['Urgent','#e5534b']];
   const REM=[[-1,'No reminder'],[0,'At the due time'],[10,'10 minutes before'],[60,'1 hour before'],[180,'3 hours before'],[1440,'1 day before'],[2880,'2 days before'],[10080,'1 week before']];
   const TPL=[['simple','Simple','To do, Doing, Done',['To do','Doing','Done*']],['sprint','Sprint','Backlog, This sprint, In progress, Review, Done',['Backlog','This sprint','In progress','Review','Done*']],['personal','Personal','Someday, This week, Today, Done',['Someday','This week','Today','Done*']],['blank','Blank','no lists yet',[]]];
@@ -15665,6 +15685,21 @@ const Boards=(()=>{
     await metaOf(info, o=>{ o.name=name; });
     await listSave(); if (info.mailNames && info.own && cloud()) sb.from('boards').update({name_plain:name.slice(0,200)}).eq('id', id).then(()=>{},()=>{});
   }
+  /* a new colour for any board, open or not; one after the other, so the last one picked stays */
+  let colQ=Promise.resolve();
+  function setColor(id, color){
+    if (!okCol(color)) return colQ; const info=byId(id); if (!info || info.role==='view') return colQ;
+    info.color=color; const open=B && B.id===id ? edit('meta', o=>{ o.color=color; }) : null;
+    return colQ=colQ.then(async()=>{ await (open || metaOf(info, o=>{ o.color=color; })); await listSave(); if (Home.on) Home.redraw(); }).catch(()=>{});
+  }
+  /* the small window to pick it: a click takes at once and it stays open, to try another */
+  let colId=null, colNew=null, colT=0;
+  function colFlush(){ clearTimeout(colT); const c=colNew, id=colId; colNew=null; if (c && id) setColor(id, c); }
+  function colorPop(id, anchor){
+    const i=byId(id); if (!i || i.role==='view') return; closePop(); colId=id;
+    popAt(anchor, 'Board colour', bcolHtml((B && B.id===id && meta().color)||i.color||PAL[1][1]), 'bcol');
+    const f=PP.querySelector('.bswb.on'); if (f && !coarse()) f.focus({preventScroll:true});
+  }
   /* ---- filters ---- */
   function dueKind(c){
     if (!c.due) return 'none'; if (c.done) return 'done';
@@ -15692,7 +15727,7 @@ const Boards=(()=>{
     const m=meta(), i=B.info, nf=fCount();
     return '<div class="bhd">'
       +'<button class="bbk" data-a="home" title="Home (Esc)">'+SV.back+'<span>Home</span></button>'
-      +'<span class="bsw" style="background:'+E(m.color||i.color)+'"></span>'
+      +(can() ? '<button class="bsw" data-a="bcol" style="'+swBg(m.color||i.color)+'" title="Board colour" aria-label="Board colour"></button>' : '<span class="bsw" style="'+swBg(m.color||i.color)+'"></span>')
       +'<button class="bnm" data-a="rename" title="'+(can()?'Rename':'')+'">'+E(m.name||i.name||'Board')+'</button>'
       +(i.role==='view' ? '<span class="brole">'+SV.lock+'view only</span>' : '')
       +(!i.cloud && !localMode ? '<span class="brole" title="Boards go up to your account once the boards tables exist (boards.sql), or in an online journal.">this device only</span>' : '')
@@ -15919,14 +15954,14 @@ const Boards=(()=>{
   /* ---- small pop-overs: labels, people, dates, points, cover, checklist name ---- */
   const PP=document.createElement('div'); PP.id='bpp'; PP.hidden=true; document.body.append(PP);
   let ppKind=null;
-  function closePop(){ if (ppKind==='pmsg' && mcard) { const t=$('bpmt'); if (t) mDraft[mcard]=t.value; } PP.hidden=true; PP.innerHTML=''; ppKind=null; mcard=null; PP.classList.remove('wide'); }
+  function closePop(){ if (ppKind==='bcol') { colFlush(); colId=null; } if (ppKind==='pmsg' && mcard) { const t=$('bpmt'); if (t) mDraft[mcard]=t.value; } PP.hidden=true; PP.innerHTML=''; ppKind=null; mcard=null; PP.classList.remove('wide'); }
   function popAt(anchor, title, html, kind){
     ppKind=kind; PP.innerHTML='<div class="bpph"><b>'+E(title)+'</b><span class="cx" data-pa="close" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="bppb">'+html+'</div>'; PP.hidden=false;
     const r=anchor ? anchor.getBoundingClientRect() : {left:innerWidth/2-150, bottom:innerHeight/3, top:innerHeight/3};
     const w=PP.offsetWidth, h=PP.offsetHeight;
     let x=Math.max(6, Math.min(r.left, innerWidth-w-6)), y=r.bottom+6; if (y+h>innerHeight-6) y=Math.max(6, r.top-h-6);
     PP.style.left=x+'px'; PP.style.top=y+'px';
-    const f=PP.querySelector('input:not([type=checkbox]),textarea'); if (f && !coarse()) f.focus(); else PP.focus();
+    const f=PP.querySelector('input:not([type=checkbox]):not([type=color]),textarea'); if (f && !coarse()) f.focus(); else PP.focus();
   }
   function pop(kind, anchor){
     const c=card && B.items.get(card); if (!c && kind!=='lwip' && kind!=='lcolor') return;
@@ -16058,7 +16093,7 @@ const Boards=(()=>{
     const bs=mainL().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
     const row='<div class="hsn hsl"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span></div>';
     return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="BRD" aria-expanded="'+isOpen+'" aria-label="Show your boards">'+chev+'</button></div><div class="hk">'
-      +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'" title="'+E(b.name||'Board')+(b.n>1?', shared by '+b.n+' people':'')+'"><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
+      +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'" title="'+E(b.name||'Board')+(b.n>1?', shared by '+b.n+' people':'')+'"><span class="pg bsq" style="'+swBg(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
       +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button></div></div>';
   }
   /* Boards in the middle of home: each board with its cards that have a due date (D, from dueAll) */
@@ -16066,7 +16101,7 @@ const Boards=(()=>{
     const bs=mainL().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
     const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
     return bs.map(b=>{ const cs=D.filter(c=>c.b===b.id).sort((x,y)=>x.due-y.due), more=cs.length-6;
-      return '<button class="hr" data-b="'+E(b.id)+'"><span class="pg bsq" style="background:'+E(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(b.n>1?'<span class="wd">'+b.n+' people</span>':'')+'</button>'
+      return '<button class="hr" data-b="'+E(b.id)+'"><span class="pg bsq" style="'+swBg(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(b.n>1?'<span class="wd">'+b.n+' people</span>':'')+'</button>'
         +(cs.length ? '<div class="hk">'+cs.slice(0,6).map(c=>'<button class="hr" data-b="'+E(b.id)+'" data-bk="'+E(c.c)+'"><span class="nm">'+E(c.t||'(no title)')+'</span><span class="wd'+(c.over?' over':'')+'">'+E(day(c.due)+(c.tm?', '+c.tm:''))+'</span></button>').join('')+(more>0 ? '<div class="hnone">'+more+' more with a due date</div>' : '')+'</div>' : ''); }).join('')
       +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button>';
   }
@@ -16078,7 +16113,7 @@ const Boards=(()=>{
     const paint2=()=>{ W.innerHTML='<div class="bcwh"><span class="ci">'+SV.brd+'</span><div class="bcwt"><b class="bttl">New board</b><div class="dim">For a project, a sprint, a trip, a house move: lists of cards you move along.</div></div><span class="cx" data-a="nclose" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div>'
       +'<div class="bnb"><label class="bpf" for="bnname">Name</label><input id="bnname" maxlength="80" placeholder="e.g. Launch, Kitchen, Thesis" autocomplete="off" value="'+E(st.name||'')+'">'
       +'<label class="bpf">Start with</label><div class="bnt">'+TPL.map(([k,t,d])=>'<button class="bnto'+(st.tpl===k?' on':'')+'" data-tpl="'+k+'"><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div>'
-      +'<label class="bpf">Colour</label><div class="bsws">'+PAL.map(([n,c])=>'<button class="bswb'+(st.color===c?' on':'')+'" data-col="'+c+'" style="background:'+c+'" title="'+n+'" aria-label="'+n+'"></button>').join('')+'</div>'
+      +'<label class="bpf">Colour</label>'+bcolHtml(st.color)
       +(cloud()||!uid ? '' : '<div class="dim bpn">This board stays on this device'+(localMode?' (an offline journal).':' until the boards tables are set up; then it goes up to your account.')+'</div>')
       +'</div><div class="bcf"><button class="bbt" data-a="bimp" title="Start from a board file made with Export board">'+SV.up+'<span>Import a file</span></button><span class="bsp"></span><button class="bbt" data-a="nclose">Cancel</button><button class="bbt pri" data-a="nmake">Make board</button></div>';
       W.className='small'; const i=$('bnname'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
@@ -16347,13 +16382,14 @@ const Boards=(()=>{
   /* ---- menus ---- */
   /* a board of Boards into a scratch folder that has none */
   const toFolder=id=>({t:'Move to folder', dis:!Folders.all().length, sub:Folders.all().map(f=>({t:Folders.pathName(f.id), dis:Fld.boardName(f.id)!==null, act:()=>Fld.take(f.id, id)}))});
+  const colorItem=(id, at)=>({t:'Colour', act:()=>colorPop(id, at())});
   /* its menu in the list on the left of home */
-  const rowItems=id=>{ const b=byId(id); return !b ? [] : [{t:'Open', act:()=>show(id)}, ...(b.own ? [toFolder(id), '-', {t:'Delete board', dng:1, act:()=>delBoard(id)}] : [])]; };
+  const rowItems=id=>{ const b=byId(id); return !b ? [] : [{t:'Open', act:()=>show(id)}, ...(b.role==='view' ? [] : [colorItem(id, ()=>document.querySelector('#home .hside [data-b="'+CSS.escape(id)+'"]'))]), ...(b.own ? [toFolder(id), '-', {t:'Delete board', dng:1, act:()=>delBoard(id)}] : [])]; };
   function boardMenu(x, y){
     const i=B.info, m=meta();
     Ctx.open([
       {t:'Rename board', dis:!can(), act:()=>rename()},
-      {t:'Colour', dis:!can(), sub:PAL.map(([n,c])=>({t:n, on:()=>(m.color||i.color)===c, act:()=>edit('meta', o=>{ o.color=c; }).then(()=>{ i.color=c; listSave(); })}))},
+      {t:'Colour', dis:!can(), act:()=>{ const s=el.querySelector('.bsw'); colorPop(i.id, s && s.offsetWidth ? s : el.querySelector('[data-a="bmenu"]')); }},
       {t:'Labels', act:()=>labelSheet()},
       {t:'Label names on cards', on:()=>!!m.lbText, dis:!can(), act:()=>edit('meta', o=>{ o.lbText=!o.lbText||undefined; })},
       {t:'Points', on:()=>!!m.pon, act:()=>ptsSheet('')},
@@ -16513,6 +16549,7 @@ const Boards=(()=>{
     const fc=e.target.closest('[data-fk]'); if (fc) { const k=fc.dataset.fk, val=fc.dataset.fv; if (k==='due') F.due=F.due===val?'':val; else { const S=F[k], x=k==='pr'?+val:val; S.has(x)?S.delete(x):S.add(x); } return draw(); }
     const a=e.target.closest('[data-a]'), act=a && a.dataset.a;
     if (act==='home') { hide(); return Home.show(); }
+    if (act==='bcol') return colorPop(B.id, a);
     if (act==='rename') return rename();
     if (act==='invite') return invite();
     if (act==='points') return ptsSheet();
@@ -16788,6 +16825,12 @@ const Boards=(()=>{
     const t=$('bpmt'); if (t && first) { t.value=mDraft[mcard]||''; if (!coarse()) t.focus(); }
   }
   /* ---- the pop-over's clicks ---- */
+  PP.addEventListener('click', e=>{ const b=e.target.closest('[data-col]'); if (!b || ppKind!=='bcol') return; colNew=null; clearTimeout(colT); bcolMark(PP, b.dataset.col); setColor(colId, b.dataset.col); });
+  /* the browser's picker: the board follows while you drag in it, and is saved when you rest */
+  PP.addEventListener('input', e=>{ if (!e.target.matches('[data-anyc]') || ppKind!=='bcol') return; const c=colNew=e.target.value; bcolMark(PP, c);
+    if (B && B.id===colId) { el.style.setProperty('--bc', c); const s=el.querySelector('.bsw'); if (s) s.style.setProperty('--sw', c); }
+    clearTimeout(colT); colT=setTimeout(colFlush, 400); });
+  W.addEventListener('input', e=>{ if (e.target.matches('[data-anyc]') && W._nb) { W._nb.color=e.target.value; bcolMark(W, e.target.value); } });
   PP.addEventListener('click', async e=>{
     const a=e.target.closest('[data-pa]'); if (!a) return; const act=a.dataset.pa, c=card && B.items.get(card);
     if (act==='close') return closePop();
@@ -16831,10 +16874,10 @@ const Boards=(()=>{
   PP.addEventListener('click', async e=>{ const a=e.target.closest('[data-pa="lquick"]'); if (!a || !card) return; const n=($('bppq')||{}).value.trim().slice(0,40); if (!n) return; const id='g'+uid8(), col=LCOL[labels().length%LCOL.length];
     await edit('meta', m=>{ m.labels=[...(m.labels||[]), {id, n, c:col}]; }, true); await edit(card, o=>{ o.labels=[...(o.labels||[]), id]; }); drawCard(); pop('plab', W.querySelector('[data-a="plab"]')); });
   PP.addEventListener('keydown', e=>{
-    if (e.key==='Enter' && e.target.tagName==='INPUT' && e.target.type!=='checkbox') { e.preventDefault(); const b=PP.querySelector('.bbt.pri,[data-pa="lquick"]'); if (e.target.id==='bppq') { const q=PP.querySelector('[data-pa="lquick"]'); if (q) q.click(); else { const r=[...PP.querySelectorAll('.bplr[data-lid]')].find(x=>!x.hidden); if (r) r.querySelector('input').click(); } return; } if (b) b.click(); }
+    if (e.key==='Enter' && e.target.tagName==='INPUT' && !/^(checkbox|color)$/.test(e.target.type)) { e.preventDefault(); const b=PP.querySelector('.bbt.pri,[data-pa="lquick"]'); if (e.target.id==='bppq') { const q=PP.querySelector('[data-pa="lquick"]'); if (q) q.click(); else { const r=[...PP.querySelectorAll('.bplr[data-lid]')].find(x=>!x.hidden); if (r) r.querySelector('input').click(); } return; } if (b) b.click(); }
   });
   addEventListener('pointerdown', e=>{ if (!PP.hidden && !PP.contains(e.target) && !e.target.closest('#pop')) closePop(); }, true);
-  addEventListener('resize', ()=>{ if (on) { place(); closePop(); } });
+  addEventListener('resize', ()=>{ if (on) place(); if (on || ppKind==='bcol') closePop(); });
   /* ---- the board is a canvas: whole lists, scroll or drag empty space to move around, pinch (or Ctrl+wheel) to zoom,
      drag a list's right edge to set the width of every list (this device, ls 'blw'; zoom in ls 'bzoom'). ---- */
   let dg=null, armed=null, ptype='mouse', dragEat=false, hold=0;
@@ -17019,7 +17062,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, forGoogle, searchAll};
+  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, forGoogle, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -17710,7 +17753,7 @@ const Fld=(()=>{
   /* their menus; ren = type the board's new name in its row */
   function ownItems(o, ren){
     const id=o.own, f=Folders.get(id);
-    return o.b ? [{t:'Open', act:()=>show(id)}, {t:'Rename', k:'F2', act:ren}, {t:'Move to Boards', act:()=>boardOut(id)}, '-', {t:'Delete board', k:'Del', dng:1, act:()=>Boards.delBoard(f.b)}]
+    return o.b ? [{t:'Open', act:()=>show(id)}, {t:'Rename', k:'F2', act:ren}, Boards.colorItem(f.b, ()=>[...document.querySelectorAll('[data-bf="'+CSS.escape(id)+'"]')].find(r=>r.offsetWidth)), {t:'Move to Boards', act:()=>boardOut(id)}, '-', {t:'Delete board', k:'Del', dng:1, act:()=>Boards.delBoard(f.b)}]
       : [{t:'Open', act:()=>show(id, {td:1})}, {t:'Move to T0D0', act:()=>todosOut(id)}];
   }
   const addItems=(id, b, t)=>{ const f=Folders.get(id); return !f ? [] : [...(boardName(id)!==null ? [] : [{t:'Add a board', act:()=>b ? b(id) : show(id, {add:'b'})}]), ...(f.td || Todo.countIn(id) ? [] : [{t:'Add to-dos', act:()=>t ? t(id) : show(id, {add:'t'})}])]; };
@@ -18226,7 +18269,7 @@ const Due=(()=>{
     if (typeof jt==='string') { const g=gist(jt, 2); h+='<div class="dcs"><i class="dci jb" style="margin:0"></i>Daily</div><button class="dcr" data-jk="'+E(selDay)+'"><i class="dci jb"></i><span class="dct"><span class="dct1 j">'+(g.title?'<b>'+E(g.title)+'</b> ':'')+E(g.L.join(' '))+'</span><span class="dct2">'+g.w+' word'+(g.w===1?'':'s')+'</span></span><span class="dcgo">open ›</span></button>'; }
     if (!o.t.length && !o.b.length && !o.g.length) h+='<div class="dce">Nothing due on this day.</div>';
     if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'"><i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i><span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.fn || (it.sn ? '/'+it.sn : 'T0D0'))+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
-    if (o.b.length) h+='<div class="dcs"><span class="dcm"><i class="b"></i></span>Boards</div>'+o.b.map(c=>'<button class="dcr" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'"><i class="dci sq" style="background:'+E(c.bc)+'"></i><span class="dct"><span class="dct1">'+E(c.t||'(no title)')+'</span><span class="dct2">'+E(c.bn)+(c.ln?' › '+E(c.ln):'')+(c.tm?' · '+E(c.tm):'')+(c.over?' · <span class="ov">overdue</span>':'')+'</span></span><span class="dcgo">open ›</span></button>').join('');
+    if (o.b.length) h+='<div class="dcs"><span class="dcm"><i class="b"></i></span>Boards</div>'+o.b.map(c=>'<button class="dcr" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'"><i class="dci sq" style="--sw:'+E(c.bc)+';background:var(--sw)"></i><span class="dct"><span class="dct1">'+E(c.t||'(no title)')+'</span><span class="dct2">'+E(c.bn)+(c.ln?' › '+E(c.ln):'')+(c.tm?' · '+E(c.tm):'')+(c.over?' · <span class="ov">overdue</span>':'')+'</span></span><span class="dcgo">open ›</span></button>').join('');
     if (o.g.length) h+='<div class="dcs"><span class="dcm"><i class="g"></i></span>Google</div>'+o.g.map(v=>'<button class="dcr" data-gg="'+E(v.i)+'" title="Open in Google Calendar"><i class="dci gg"></i><span class="dct"><span class="dct1">'+E(v.t)+'</span><span class="dct2">'+E(GCal.span(v))+(v.l?' · '+E(v.l):'')+'</span></span><span class="dcgo">open ↗</span></button>').join('');
     return h+'</div></div>';
   }
@@ -18394,7 +18437,7 @@ const CalPage=(()=>{
       const dd=new Date(start); dd.setDate(start.getDate()+i); const k=dayKey(dd), o=by.get(k)||{t:[], b:[], g:[]}, n=o.t.length+o.b.length;
       const ov=o.t.some(x=>x.over) || o.b.some(x=>x.over), wd=(dd.getDay()+6)%7;
       const its=[...o.t.map(x=>'<button class="cit'+(x.over?' ov':'')+'" data-td="'+E(x.id)+'" title="'+E(x.t)+'"><i'+(x.sc?' style="background:'+E(x.sc)+'"':'')+'></i>'+(x.time?'<em>'+E(x.time)+'</em>':'')+'<span>'+E(x.t)+'</span></button>'),
-        ...o.b.map(c=>'<button class="cit b'+(c.over?' ov':'')+'" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'" title="'+E((c.t||'(no title)')+' · '+c.bn)+'"><i style="background:'+E(c.bc)+'"></i>'+(c.tm?'<em>'+E(c.tm)+'</em>':'')+'<span>'+E(c.t||'(no title)')+'</span></button>'),
+        ...o.b.map(c=>'<button class="cit b'+(c.over?' ov':'')+'" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'" title="'+E((c.t||'(no title)')+' · '+c.bn)+'"><i style="--sw:'+E(c.bc)+';background:var(--sw)"></i>'+(c.tm?'<em>'+E(c.tm)+'</em>':'')+'<span>'+E(c.t||'(no title)')+'</span></button>'),
         ...o.g.map(v=>'<button class="cit g" data-gg="'+E(v.i)+'" title="'+E(v.t+' · '+GCal.span(v)+' · Google Calendar')+'"><i></i>'+(v.tm?'<em>'+E(v.tm)+'</em>':'')+'<span>'+E(v.t)+'</span></button>')];
       const lab=nm(k)+(n ? ': '+n+' due'+(ov?', overdue':'') : '')+(o.g.length ? ', '+o.g.length+' Google event'+(o.g.length>1?'s':'') : '')+(J.has(k)?', you wrote on this day':'')+'. Enter adds a to-do.';
       h+='<div class="cday'+(dd.getMonth()!==mo?' out':'')+(wd>4?' we':'')+(k===t?' now':'')+(k<t?' past':'')+(ov?' ov':'')+'" data-d="'+k+'" role="gridcell" tabindex="'+(k===fk?'0':'-1')+'" aria-label="'+E(lab)+'">'
@@ -18412,7 +18455,7 @@ const CalPage=(()=>{
     let ng=0; { const end=addDays(t,14), seen=new Set(), now=Date.now(); for (const k of [...by.keys()].filter(k=>k>=t && k<end).sort()) for (const v of by.get(k).g) { if (seen.has(v.i) || (v.t1 && v.t1<=now)) continue; seen.add(v.i); ng++; rows.push({...v, k:'g', day:k}); } }
     const row=x=>x.k==='g' ? '<button class="cr g" data-gg="'+E(x.i)+'" title="Open in Google Calendar"><i></i><span class="crt"><b>'+E(x.t)+'</b><small>'+E(GCal.span(x))+(x.l?' · '+E(x.l):'')+'</small></span></button>' : x.k==='t'
       ? '<button class="cr" data-td="'+E(x.id)+'"><i style="background:'+E(x.sc||'#7fa66f')+'"></i><span class="crt"><b>'+E(x.t)+'</b><small>'+E(x.fn || (x.sn ? '/'+x.sn : 'T0D0'))+(x.time?' · '+E(x.time):'')+'</small></span>'+(x.urg?'<span class="cf" title="Urgent">'+SV.flag+'</span>':'')+'</button>'
-      : '<button class="cr b" data-bb="'+E(x.b)+'" data-bc="'+E(x.c)+'"><i style="background:'+E(x.bc)+'"></i><span class="crt"><b>'+E(x.t||'(no title)')+'</b><small>'+E(x.bn)+(x.ln?' › '+E(x.ln):'')+(x.tm?' · '+E(x.tm):'')+'</small></span></button>';
+      : '<button class="cr b" data-bb="'+E(x.b)+'" data-bc="'+E(x.c)+'"><i style="--sw:'+E(x.bc)+';background:var(--sw)"></i><span class="crt"><b>'+E(x.t||'(no title)')+'</b><small>'+E(x.bn)+(x.ln?' › '+E(x.ln):'')+(x.tm?' · '+E(x.tm):'')+'</small></span></button>';
     const tm=x=>x.k==='t' ? (x.time||'99') : x.tm||(x.k==='g'?'':'99');
     rows.sort((a,b)=>a.day.localeCompare(b.day) || tm(a).localeCompare(tm(b)));
     over.sort((a,b)=>a.day.localeCompare(b.day));
@@ -18725,7 +18768,7 @@ const Search=(()=>{
   function icon(d){
     if (d.src==='scr') return fileIcon(d.k);
     if (d.src==='todo') return d.done ? SV.tick : SV.box;
-    if (d.src==='brd') return '<i class="sq" style="background:'+E(d.bc)+'"></i>';
+    if (d.src==='brd') return '<i class="sq" style="--sw:'+E(d.bc)+';background:var(--sw)"></i>';
     return SV[d.src]||SV.scr;
   }
   let flat=[];
