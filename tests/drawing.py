@@ -50,6 +50,12 @@ with sync_playwright() as playwright:
     p.keyboard.press('1')
     p.wait_for_selector('#inkSwitch')
     p.keyboard.type('Hello Journal')
+    p.click('#inkSwitch')
+    for style in ['lined','wide','dots','blank','grid']:
+        p.select_option('#paperStyle',style)
+        assert p.get_attribute('#mir','data-paper') == (None if style=='blank' else style)
+    p.click('#inkSwitch')
+    p.focus('#ta')
     p.mouse.move(0, 0)
     p.keyboard.down('ShiftLeft')
     stroke(12, 330)
@@ -60,6 +66,13 @@ with sync_playwright() as playwright:
     check(0)
     p.keyboard.press('ShiftLeft')
     p.keyboard.press('ShiftLeft')
+    assert not p.get_attribute('#mir','data-paper')
+    p.select_option('#paperStyle','lined')
+    for content in ['┌───┐', '```python\nprint(1)\n```']:
+        p.fill('#ta',content)
+        p.wait_for_selector('#mir:not([data-paper])')
+        p.fill('#ta','')
+        p.wait_for_selector('#mir[data-paper=lined]')
     p.click('#inkPens button[title=Orange]')
     # Android can deliver palm contact before the pen, then batch a curve into one move.
     p.evaluate("""() => {
@@ -107,6 +120,7 @@ with sync_playwright() as playwright:
     assert p.get_attribute('#inkPaths path','stroke') == 'var(--orange)'
     command('TODAY')
     check(1)
+    assert p.get_attribute('#mir','data-paper') == 'grid'
     assert p.get_attribute('#inkPaths path','stroke') == 'var(--fg)'
     p.reload()
     p.wait_for_timeout(800)

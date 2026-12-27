@@ -2763,7 +2763,19 @@ html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide)
 #inkSurface{position:absolute;inset:0;z-index:12;overflow:hidden;pointer-events:none}
 #inkPaths{position:absolute;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #inkSurface.inking{pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none}
-#inkSwitch,#inkTools button,#inkKey{background:var(--bg);color:var(--fg);font:inherit;border:1px solid transparent;border-radius:5px;padding:3px 6px;cursor:pointer}
+/* Paint only the text mirror so guides follow scrolling without moving text or ink. */
+#mir[data-paper]{
+ --rule:color-mix(in srgb,var(--fg) 18%,transparent);
+ --lines:linear-gradient(to top,var(--rule) 1px,transparent 1px);
+ background-attachment:local;
+ background-size:1lh 1lh;
+}
+#mir[data-paper="lined"]{background-image:var(--lines)}
+#mir[data-paper="wide"]{background-image:var(--lines);background-size:2lh 2lh}
+#mir[data-paper="grid"]{background-image:var(--lines),linear-gradient(to right,var(--rule) 1px,transparent 1px)}
+#mir[data-paper="dots"]{background-image:radial-gradient(circle,color-mix(in srgb,var(--fg) 36%,transparent) 1px,transparent 1.4px)}
+#inkTools label{display:flex;align-items:center;font:inherit}
+#inkSwitch,#inkTools button,#inkKey,#paperStyle{background:var(--bg);color:var(--fg);font:inherit;border:1px solid transparent;border-radius:5px;padding:3px 6px;cursor:pointer}
 #inkSwitch{font-size:.85em;flex:none;align-self:center}
 #inkSwitch[aria-checked=true],#inkTools [aria-pressed=true]{border-color:var(--orange,#dc8537)}
 #inkTools:not([hidden]){position:absolute;right:1%;top:5px;z-index:22;background:var(--bg);color:var(--fg);border:1px solid var(--dim);padding:5px;display:flex;gap:4px;align-items:center;flex-wrap:wrap;border-radius:9px;font:14px var(--font);max-width:98%;box-shadow:0 4px 14px #0003}
@@ -2813,6 +2825,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
     <div id="inkTools" hidden role="toolbar" aria-label="Drawing tools">
       <div id="inkPens"></div><button id="inkErase" aria-pressed="false">Eraser</button>
       <button data-act="undo" title="Undo drawing">↶</button><button data-act="redo" title="Redo drawing">↷</button><button data-act="clear">Clear ink</button>
+      <label>Paper <select id="paperStyle"></select></label>
       <select id="inkKey" aria-label="Draw shortcut" title="Draw shortcut"><option value="ShiftLeft">Left Shift</option><option value="ShiftRight">Right Shift</option><option value="Backquote">Backquote</option><option value="F2">F2</option><option value="">Off</option></select>
     </div>
     <div id="lnum" aria-hidden="true"><span class="m">0000000000</span></div>
@@ -5089,6 +5102,31 @@ class InkLayer{
  }
 }
 
+// Device-local display preferences. Never add guides to entry text or exported ink.
+const Paper=(()=>{
+ const options=[['blank','Blank'],['lined','Lined'],['wide','Wide lined'],['grid','Grid'],['dots','Dotted']];
+ const picker=$('paperStyle'), key=()=>isScratch(cur)?'paperScratch':'paperJournal';
+ const prefs={paperScratch:gget('paperScratch'),paperJournal:gget('paperJournal')};
+ const selected=()=>prefs[key()]||'blank';
+ for(const [id,name] of options)picker.add(new Option(name,id));
+ function update(text,parts){
+  const id=selected();
+  if(picker.value!==id)picker.value=id;
+  const paused=id!=='blank' && (!cur || isShared(cur) || mode!=='edit' ||
+   Code.pageLang(cur) || /^[┌│├└]/m.test(text) ||
+   parts.some(part=>part.b || /\b(cd|math)\b/.test(part[1])));
+  if(paused || id==='blank')mir.removeAttribute('data-paper');
+  else if(mir.dataset.paper!==id)mir.dataset.paper=id;
+  picker.title=paused?'Paper hidden for this content':'Paper style';
+ }
+ function choose(id){
+  prefs[key()]=id;gset(key(),id);paint();
+  if(id!=='blank'&&!mir.dataset.paper)toast('Paper saved · guides hidden for this content',2);
+ }
+ picker.onchange=()=>{choose(picker.value);picker.blur()};
+ return {options,selected,choose,update};
+})();
+
 const Ink=(()=>{
  const surface=$('inkSurface'),svg=$('inkPaths'),bar=$('inkTools'),button=$('inkSwitch'),key=$('inkKey');
  const page=ta.parentElement;
@@ -7097,6 +7135,7 @@ function paint(){
   }
   if (findHook) parts=findHook(parts, v);
   picFit(); const PB=picBlocks(v).map(b=>({...b, end:b.e, e:b.me})); if (PB.length) parts=picSplit(parts, PB);
+  Paper.update(v,parts);
   const picN=new Map(), selA=ta.selectionStart, selB=ta.selectionEnd;
   const emit=(t,c)=>{
     if (/\bzm\b/.test(c||'')) { if (!done && p>=off && p<off+t.length) p=off+t.length; add(t,c); off+=t.length; return; } /* the cursor on a style mark is drawn after it */
@@ -13387,6 +13426,9 @@ const Menu=(()=>{
       {t:'Scratch side panel', doc:1, on:()=>Side.view==='tree', act:()=>{ leave(); if (Side.on) Side.setView(Side.view==='tree' ? '' : 'tree'); else toast('The side panel is on scratch pages. File > New scratch page, or open one from home.', 6); ta.focus(); }},
       '-',
       {t:'Focus mode', on:()=>focusOn, act:quiet(()=>applyFocus(!focusOn), ()=>'FOCUS '+(focusOn?'ON':'OFF'))},
+      {t:'Paper', doc:1, sub:Paper.options.map(([id,name])=>({
+        t:name,on:()=>Paper.selected()===id,act:()=>{leave();Paper.choose(id);ta.focus();}
+      }))},
       {t:'Line numbers', on:()=>lnumOn, act:quiet(()=>applyLnum(!lnumOn), ()=>'LINE NUMBERS '+(lnumOn?'ON':'OFF'))},
       {t:'Typewriter sound', on:()=>soundOn, act:quiet(()=>{ applySound(!soundOn); if (soundOn) click(true); }, ()=>'SOUND '+(soundOn?'ON':'OFF'))},
       {t:'Text size', sub:[
