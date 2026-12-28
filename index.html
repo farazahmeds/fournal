@@ -3878,10 +3878,13 @@ async function openLocalKey(pw, m){
    how: undefined keeps the flags, 'edit' marks it changed here, a number = in sync at that cloud time */
 const cacheSeq={};
 let cacheFailed=null;
+/* k: {c, text}: each copy as last encrypted or opened here, so reading it again costs nothing. Forgotten at LOCK */
+const opened=new Map();
 async function cachePut(k, text, t, how){
   if (isShared(k)) return;
   const n=(cacheSeq[k]=(cacheSeq[k]||0)+1), c=DEK ? await enc(text) : null;
   if (n!==cacheSeq[k]) return;
+  if (c && DEK) opened.set(k, {c, text});
   const o=ls.get('e:'+k)||{}, f = how==='edit' ? {p:1, s:o.s} : typeof how==='number' ? {p:0, s:how} : {p:o.p, s:o.s};
   const stored=ls.set('e:'+k, {...(c ? {c, t} : {text, t}), ...f, ...(o.w ? {w:o.w} : {})});
   if(!stored && how==='edit' && k===cur){
@@ -3891,33 +3894,43 @@ async function cachePut(k, text, t, how){
 }
 const cacheFlag = (k, f) => { const o=ls.get('e:'+k); if (o) ls.set('e:'+k, {...o, ...f}); };
 const noteSent = (k, t) => { const o=ls.get('e:'+k); if (o) cacheFlag(k, {w:[...(o.w||[]), t].slice(-12)}); };
-async function cacheRead(v){
+async function openText(k, c){
+  const o=opened.get(k); if (o && o.c===c) return o.text;
+  const text=await dec(c); if (DEK) opened.set(k, {c, text});
+  return text;
+}
+async function cacheRead(v, k){
   if (!v) return null;
-  if (v.c) { try { return {text:await dec(v.c), t:v.t||0}; } catch(e){ return null; } }
+  if (v.c) { try { return {text:k ? await openText(k, v.c) : await dec(v.c), t:v.t||0}; } catch(e){ return null; } }
   return v.text!=null ? {text:v.text, t:v.t||0} : null;
 }
 async function localEntries(prefix){
   const out=[];
-  for (const key of localKeys(prefix)){ const v=await cacheRead(gget(key.slice(8))); const k=key.slice(prefix.length); if (v && typeof v.text==='string' && (v.text || isScratch(k))) out.push([k, v.text, v.t]); /* an empty scratch page is kept */ }
+  const mine=prefix==='fournal:'+lk('e:');
+  for (const key of localKeys(prefix)){ const k=key.slice(prefix.length), v=await cacheRead(gget(key.slice(8)), mine && k); if (v && typeof v.text==='string' && (v.text || isScratch(k))) out.push([k, v.text, v.t]); /* an empty scratch page is kept */ }
   return out;
 }
 
 async function getEntry(k){
   if (isShared(k)) return null;
-  let l = await cacheRead(ls.get('e:'+k));
+  const mine=()=>cacheRead(ls.get('e:'+k), k), s0=(ls.get('e:'+k)||{}).s;
+  let l = online ? null : await mine();
   if (online) {
     try {
       if (inShorts(k) && shortsDb===false) throw 0;
       const {data,error} = inShorts(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
       if (error && inShorts(k) && noTable(error)) shortsDb=false;
       if (error) throw error;
+      const theirs0=data ? await dec(data.body) : null;
+      l=await mine(); /* read only now: you may have typed on, or a save may have landed, while the cloud answered */
       const o=ls.get('e:'+k)||{};
       if (data) {
         const t = Date.parse(data.updated_at)||0;
-        if (l && o.p && o.s!=null) { /* changed here while away */
+        if (l && !o.p && o.s!==s0 && o.s>t) {} /* saved from here meanwhile: this answer is the older one */
+        else if (l && o.p) { /* changed here while away */
           if (!isMeta(k) && (o.w||[]).includes(t)) { cacheFlag(k, {s:t}); l.push=true; } /* the cloud has our own earlier save: just send the rest */
-          else if (t > o.s) { /* ...and in the cloud meanwhile */
-            const theirs=await dec(data.body);
+          else if (t > (o.s||0)) { /* ...and in the cloud meanwhile */
+            const theirs=theirs0;
             if (theirs===l.text) { l.t=t; cacheFlag(k, {p:0, s:t}); }
             else if (isMeta(k)) { /* folders, to-dos, inbox, trash: both sides' changes are put together */
               const m=mergeMeta(k, l.text, theirs, (l.t||0) > t, k==='zfolders' && Folders.cl && Folders.cl.s===o.s ? Folders.cl.text : '');
@@ -3928,11 +3941,11 @@ async function getEntry(k){
             else { await keepCopy(k, l.text); l = {text:theirs, t, other:true}; await cachePut(k, theirs, t, t); }
           } else l.push = true;
         }
-        else if (!l || t >= (l.t||0)) { l = {text:await dec(data.body), t}; const w=cachePut(k, l.text, t, t); if (k==='zfolders') await w; }
+        else if (!l || t >= (l.t||0)) { l = {text:theirs0, t, fresh:!l || l.text!==theirs0}; const w=cachePut(k, l.text, t, t); if (k==='zfolders') await w; }
         else l.push = true;
-      } else if (l && l.text && !o.p && o.s) { ls.set('e:'+k, null); l=null; } /* it was in the cloud and has gone: deleted on another device */
+      } else if (l && l.text && !o.p && o.s && o.s===s0) { ls.set('e:'+k, null); l=null; } /* it was in the cloud and has gone: deleted on another device */
       else if (l && l.text) l.push = true;
-    } catch(e){}
+    } catch(e){ if (!l) l=await mine(); }
   }
   return l;
 }
@@ -4014,28 +4027,77 @@ const hashLine = t => { t=t||''; const a=t.search(/\S/); if (a<0 || t[a]!=='#') 
 const noCode = t => { t=t||''; if (t.indexOf('```')<0) return t; let inC=false; return t.split('\n').map(l=>{ if (/^\s*```/.test(l)) { inC=!inC; return ''; } return inC ? '' : l; }).join('\n'); };
 const titleOf = t => { t=noCode(PageInk.plain(t||'')); const m=/^# +(.+)$/m.exec(t||''); if (m) return m[1].trim(); const h=hashLine(t); return h ? h.title : ''; };
 const noTitle = t => { const h=hashLine(t); return h ? t.slice(0,h.a)+t.slice(h.b) : (t||''); };
-async function loadItems(){
-  const m=new Map();
-  for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
-  const localShorts=[...m].filter(([k])=>inShorts(k)), here=new Map(m);
-  /* a copy that was in the cloud, unchanged here, and is no longer there was deleted on another device */
-  const goneHere=(k, cloud)=>{ if (k===cur || cloud.has(k)) return false; const o=ls.get('e:'+k); if (!o || o.p || !o.s) return false; ls.set('e:'+k, null); m.delete(k); return true; };
-  if (online) { try { const {data,error} = await sb.from('entries').select('day,body'); if (error) throw error; const have=new Set();
-    for (const r of data||[]) { have.add(String(r.day)); if (r.body) { try { m.set(String(r.day), await dec(r.body)); } catch(e){} } }
-    if ((data||[]).length<1000) for (const k of here.keys()) if (!inShorts(k)) goneHere(k, have); /* 1000 = the server's most rows at once */
-  } catch(e){} }
-  if (online && shortsDb!==false) { try {
-    const {data,error} = await sb.from('shorts').select('id,body').not('id','like','v%').not('id','like','i%');
-    if (error) { if (noTable(error)) shortsDb=false; }
-    else {
-      shortsDb=true; const have=new Set();
-      for (const r of data||[]) { have.add(r.id); if (r.body) { try { m.set(r.id, await dec(r.body)); } catch(e){} } }
-      for (const [k,t] of localShorts) if (!have.has(k) && !((data||[]).length<1000 && goneHere(k, have)) && t.trim()) cloudPut(k,t).catch(()=>{}); /* written before the table existed */
+/* ---------- what the cloud holds, as last seen ----------
+   E: page key -> {at: its time in the cloud as sent, t: the same as a number, body: encrypted, text}.
+   Asking again only fetches the times, then the pages whose time moved, so lists and pages can
+   be shown at once and checked behind. A copy (encrypted) stays on this device, in IndexedDB,
+   for the next visit. A page changed here and not sent yet always wins over what is here. */
+const Cloud={
+  who:null, E:new Map(), ready:false, busy:null, tm:0,
+  key:()=>'cloud:'+uid,
+  forget(){ clearTimeout(this.tm); this.who=null; this.E=new Map(); this.ready=false; this.busy=null; opened.clear(); },
+  /* the copy kept on this device, once per visit */
+  async wake(){
+    if (this.who===uid || !uid || !DEK) return; const u=uid; let L=null;
+    try { L=await kv('get', this.key()); } catch(e){}
+    const E=new Map(); for (const [k,at,body] of Array.isArray(L) ? L : []) { try { E.set(k, {at, t:Date.parse(at)||0, body, text:await dec(body)}); } catch(e){} }
+    if (u!==uid || this.who===uid || !DEK) return;
+    this.who=u; this.E=E; this.ready=E.size>0;
+  },
+  keep(){ clearTimeout(this.tm); const u=uid; this.tm=setTimeout(()=>{ if (u===uid && this.who===u) kv('put', this.key(), [...this.E].map(([k,x])=>[k, x.at, x.body])).catch(()=>{}); }, 1500); },
+  /* one table, brought up to date: the keys it has now, or null when it could not be read */
+  async table(tb, id, only){
+    const ask=cols=>{ const r=sb.from(tb).select(cols); return tb==='shorts' ? r.not('id','like','v%').not('id','like','i%') : r; };
+    const {data, error}=await ask(id+',updated_at'); if (error) return {error};
+    const u=uid, E=this.E, have=new Set(), want=[];
+    for (const r of data||[]){ const k=String(r[id]), at=r.updated_at, c=E.get(k), o=c && c.at===at ? null : ls.get('e:'+k); have.add(k);
+      if (c && c.at===at) continue;
+      if (o && o.c && !o.p && o.s===(Date.parse(at)||0)) { const l=await cacheRead(o, k); if (l) { E.set(k, {at, t:o.s, body:o.c, text:l.text}); this.keep(); continue; } } /* sent from here */
+      want.push(k); }
+    if (want.length) {
+      const cols=id+',body,updated_at', r=want.length>40 ? await ask(cols) : await sb.from(tb).select(cols).in(id, want);
+      if (r.error) return {error:r.error};
+      const W=new Set(want);
+      await Promise.all((r.data||[]).filter(x=>W.has(String(x[id])) && x.body).map(async x=>{ try { const text=await dec(x.body); if (u===uid) E.set(String(x[id]), {at:x.updated_at, t:Date.parse(x.updated_at)||0, body:x.body, text}); } catch(e){} }));
+      this.keep();
     }
-  } catch(e){} }
+    if (u!==uid) return {error:{message:'locked'}};
+    const all=(data||[]).length<1000; /* 1000 = the server's most rows at once */
+    if (all) for (const k of [...E.keys()]) if (only(k) && !have.has(k)) { E.delete(k); this.keep(); }
+    return {have, all};
+  },
+  read(){ return this.busy || (this.busy=(async()=>{
+    await this.wake();
+    const was=new Map(localKeys('fournal:'+lk('e:')).map(key=>[key.slice(('fournal:'+lk('e:')).length), (gget(key.slice(8))||{}).s])), t0=Date.now();
+    const [days, shorts]=await Promise.all([this.table('entries', 'day', k=>!inShorts(k)).catch(error=>({error})), shortsDb===false ? null : this.table('shorts', 'id', inShorts).catch(error=>({error}))]);
+    if (shorts && shorts.error && noTable(shorts.error)) shortsDb=false; else if (shorts && !shorts.error) shortsDb=true;
+    if (days && !days.error && (!shorts || !shorts.error)) this.ready=true;
+    return {days, shorts, was, t0};
+  })().finally(()=>{ this.busy=null; })); },
+  /* the cloud's text for k when it is newer than this device's copy o */
+  newer(k, o){ const c=this.who===uid && this.E.get(k); return c && !(o && o.p) && c.t>((o && o.s)||0) ? c : null; },
+};
+/* every page, newest first. quick: only what this device knows already, with no wait for the
+   network (null when it has not seen the whole journal yet) */
+async function loadItems(quick){
+  const m=new Map(); let got=null;
+  if (quick) { if (!localMode) { await Cloud.wake(); if (online && !Cloud.ready) return null; } }
+  else if (online) [got]=await Promise.all([Cloud.read().catch(()=>null), Trash.read()]);
+  else await Trash.read();
+  if (!localMode && Cloud.who!==uid) await Cloud.wake();
+  for (const [k,t] of await localEntries('fournal:'+lk('e:'))) m.set(k,t);
+  const localShorts=[...m].filter(([k])=>inShorts(k)), here=[...m.keys()];
+  if (Cloud.who===uid && !localMode) for (const k of Cloud.E.keys()) { const c=Cloud.newer(k, ls.get('e:'+k)); if (c) m.set(k, c.text); }
+  if (got) {
+    /* a copy that was in the cloud, unchanged here, and is no longer there was deleted on another device */
+    const goneHere=(k, T)=>{ if (k===cur || !T.all || T.have.has(k)) return false; const o=ls.get('e:'+k); if (!o || o.p || !o.s || o.s!==got.was.get(k)) return false; ls.set('e:'+k, null); m.delete(k); return true; };
+    if (got.days && !got.days.error) for (const k of here) if (!inShorts(k)) goneHere(k, got.days);
+    if (got.shorts && !got.shorts.error) for (const [k,t] of localShorts) if (got.was.has(k) && !got.shorts.have.has(k) && !goneHere(k, got.shorts) && t.trim() && (ls.get('e:'+k)||{}).s===got.was.get(k)) cloudPut(k,t).catch(()=>{}); /* written before the table existed */
+    for (const k of [...m.keys()]) if (Trash.gone(k) && Trash.d[k].at>=got.t0) { m.delete(k); Cloud.E.delete(k); } /* deleted while this was read */
+  }
   if (cur && !isShared(cur)) m.set(cur, Ink.body());
-  await Trash.read(); for (const k of [...m.keys()]) if (Trash.pend(k)) m.delete(k); /* deleted while offline, not yet gone from the cloud */
-  if ([...m.keys()].some(isShort)) await migrateShorts(m);
+  for (const k of [...m.keys()]) if (Trash.pend(k)) m.delete(k); /* deleted while offline, not yet gone from the cloud */
+  if (!quick && [...m.keys()].some(isShort)) await migrateShorts(m);
   return [...m].filter(x=>(isScratch(x[0]) ? typeof x[1]==='string' : x[1] && x[1].trim()) && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
 /* every page (days and scratch), the days alone, the scratch pages alone */
@@ -4135,6 +4197,8 @@ function syncPending(){
     for (const key of localKeys(pre)){
       const k=key.slice(pre.length), o=gget(key.slice(8));
       if (!o || !o.p) continue;
+      while (inflight) await inflight; /* a page just left is on its way already */
+      if (!(gget(key.slice(8))||{}).p) continue;
       if (k===cur) { await flush(); const l=await getEntry(k); if (l && l.other && k===cur) { ta.value=Ink.mount(k,l.text); hist(); paint(); } if (l && l.push) { dirty=true; await flush(); } continue; }
       const l=await getEntry(k);
       if (l && l.push) { try { const ts=await cloudPut(k, l.text); if (ts) cacheFlag(k, {p:0, s:ts}); } catch(e){ break; } }
@@ -4157,12 +4221,21 @@ addEventListener('offline', wentOffline);
    (a page you are typing on, or one with changes still to send, is left alone) */
 async function freshen(){
   try { if (Home.on) await Home.redraw(); } catch(e){}
-  const k=cur; if (!k || isShared(k) || dirty || inflight) return;
-  const before=Ink.body(), cursorEnd=ta.value.length, l=await getEntry(k).catch(()=>null);
-  if (!l || l.push || k!==cur || dirty || Ink.body()!==before || l.text===before) return;
-  const p=ta.selectionStart, end=p===cursorEnd;
-  ta.value=Ink.mount(k,l.text); if (lockK===k) lockTx=ta.value; hist();
-  const c=end ? ta.value.length : Math.min(p, ta.value.length); ta.setSelectionRange(c, c);
+  if (!cur || isShared(cur) || dirty || inflight) return;
+  await recheck(cur);
+}
+/* the open page was shown from what this device had: ask the cloud, and show its text if another
+   device changed it. Typed on meanwhile: yours stays, and the other version is kept as always */
+async function recheck(k){
+  const before=Ink.body(), l=await getEntry(k).catch(()=>null);
+  if (!l || k!==cur) return;
+  const theirs=l.fresh || l.other;
+  if (Ink.body()!==before) { if (theirs && l.text!==before) await keepCopy(k, l.text); return; }
+  if (l.push) { dirty=true; flush(); return; }
+  if (l.text===before) return;
+  const p=ta.selectionStart, end=p===ta.value.length;
+  ta.value=Ink.mount(k,l.text); if (lockK===k) lockTx=ta.value; hist(); Ver.opened(k);
+  const c=end ? ta.value.length : Math.min(p, ta.value.length); ta.setSelectionRange(c, c); if (end) ta.scrollTop=1e9;
   lastEdit=l.t||lastEdit; paint(); if (!document.documentElement.classList.contains('homeon')) status('SAVED '+hm(l.t||Date.now()));
 }
 let reconnecting=false;
@@ -4932,6 +5005,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [111,'faster everywhere', ['Home, scratch pages and tabs open at once now, straight to the page you clicked. Fournal shows what','this device has and checks for changes from your other devices behind it.'], '2026-12-28'],
  [110,'text size in every menu', ['The right-click menu on your writing, the / menu, Ctrl+K search and the other small windows now','follow your text size, like the menus at the top.'], '2026-12-28'],
  [109,'shorter menus', ['The menus are shorter: what belongs together sits in a submenu now. File has Boards, Go to and This','page; Edit has Find; Insert has List and Date and time; View has Pages; Tools has Sharing.','Right-click menus on pages, boards, lists and tabs are shorter the same way.'], '2026-12-27'],
  [108,'see your storage', ['Settings > Storage shows how much room you have left, how much you have used, and what takes it:','pages, earlier versions, pictures, boards and shared pages, each in its own colour. When it is full,','writing still saves; only new files on boards wait until you make room.'], '2026-12-27'],
@@ -5456,14 +5530,31 @@ const Ink=(()=>{
  return {mount,body,add,refresh,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
 })();
 
-async function openEntry(k, pre){
-  try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
-  await flush(); await Ver.snap(); await Share.leaving(k);
+/* k as this device knows it, with no wait for the network; null when only the cloud can say */
+async function knownEntry(k){
+  if (isShared(k)) return null;
+  if (!localMode) await Cloud.wake();
+  const o=ls.get('e:'+k), c=!localMode && Cloud.newer(k, o);
+  if (c) { cachePut(k, c.text, c.t, c.t); return {text:c.text, t:c.t}; }
+  return await cacheRead(o, k) || (online && !Cloud.ready ? null : {text:'', t:0});
+}
+/* pre: the text, when the caller has it. reveal: takes away what lies over the page (home, a folder, ...);
+   called when the new page is in place, so the page open before never flashes by */
+let openSeq=0;
+async function openEntry(k, pre, reveal){
+  const g=++openSeq;
+  await sendAway(); Ver.snap().catch(()=>{}); await Share.leaving(k);
+  let e=pre, check=false;
+  if (e===undefined) { e=await knownEntry(k); check=!!e && online && !localMode; if (!e) { status('OPENING...'); e=await getEntry(k); } }
+  if (g!==openSeq) return; /* another page was asked for meanwhile */
   /* a new scratch page stays even while it is empty (Faraz: it must not vanish when you go to another tab) */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
-  const e = pre!==undefined ? pre : await getEntry(k);
   cur=k; out.hidden=true; uncls();
-  ta.value = Ink.mount(k,e ? e.text : ''); lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k); Share.opened(k);
+  ta.value = Ink.mount(k,e ? e.text : ''); lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k);
+  if (reveal) reveal(); try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
+  /* a page you share is joined to its live copy after the check, which may still change its text */
+  const checked=check ? recheck(k).catch(()=>{}) : null;
+  if (checked && Share.mine.get(k)) checked.then(()=>{ if (g===openSeq && cur===k) Share.opened(k); }); else Share.opened(k);
   lockK=null; lockApply(); Ink.refresh(); showDay(); if (!isShared(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { lockApply(); showDay(); if (isScratch(k)) status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
   if (!isShared(k)) status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
@@ -5485,6 +5576,7 @@ async function dropDoc(k){
    Deleted with no connection: it goes from the cloud as soon as you are back. */
 const TRASH_DAYS=30;
 async function cloudDel(k){
+  Cloud.E.delete(k); Cloud.keep();
   if (!online || !sb) return false;
   if (inShorts(k)) { if (shortsDb===false) return true; const {error}=await sb.from('shorts').delete().eq('id',k); if (error && !noTable(error)) throw error; return true; }
   const {error}=await sb.from('entries').delete().eq('day',k); if (error) throw error; return true;
@@ -5499,7 +5591,7 @@ const Trash={
     if (!DEK && !localMode) return this.d;
     const parse=t=>{ try { const o=JSON.parse(t||''); return o && o.d || {}; } catch(e){ return {}; } };
     const l=await cacheRead(ls.get('e:ztrash')); let d=this.merge(this.d, parse(l && l.text));
-    if (online && shortsDb!==false) { try { const {data}=await sb.from('shorts').select('body').eq('id','ztrash').maybeSingle(); if (data && data.body) d=this.merge(d, parse(await dec(data.body))); } catch(e){} }
+    if (online && shortsDb!==false) { try { const {data}=await sb.from('shorts').select('body').eq('id','ztrash').maybeSingle(); if (data && data.body) d=this.merge(d, parse(await dec(data.body))); } catch(e){} d=this.merge(this.d, d); /* deleted here while it was read */ }
     const old=Date.now()-TRASH_DAYS*864e5;
     for (const k in d) if (isShort(k) && !d[k].p) { const nk=shortToKey(k, d[k].text||''); if (!d[nk]) d[nk]=d[k]; delete d[k]; } /* shorts are scratch pages now */
     for (const k in d) if (Math.max(d[k].at||0, d[k].back||0)<old && !d[k].p) { if (d[k].fo && !(d[k].back>d[k].at)) { Boards.purge(d[k].fo.B).then(ok=>{ if (ok) delete this.d[k]; }, ()=>{}); continue; } /* its boards go for good first */ if (this.gone(k) && !ls.get('e:'+k)) Ver.drop(k).catch(()=>{}); delete d[k]; }
@@ -5674,9 +5766,8 @@ const Scratch={
   auto(k, text){ const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
   /* fresh: a new page even when the open one is blank (it is shared or locked) */
   async start(name, fresh){
-    homeOff();
-    if (isScratch(cur) && !Ink.body().trim() && !name && !fresh) { ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
-    const k=this.newKey(name); await openEntry(k, {text:'', t:0});
+    if (isScratch(cur) && !Ink.body().trim() && !name && !fresh) { homeOff(); ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
+    const k=this.newKey(name); await openEntry(k, {text:'', t:0}, homeOff);
     if (cur===k) { await cachePut(k, '', Date.now(), 'edit'); dirty=true; flush(); } /* saved at once, so it is in the tree and tabs before a word is typed */
   },
   async end(){ const back=xBack && !isScratch(xBack) ? xBack : today(); await openEntry(back); },
@@ -6156,19 +6247,33 @@ function flush(){
 async function autosave(){
   await Ink.pending();
   clearTimeout(tSave);
-  if (inflight) await inflight;
+  while (inflight) await inflight;
   if (!dirty || !cur) return;
   if (isShared(cur)) { dirty=false; if (Share.L && Share.L.k===cur) await Share.sync(Share.L); return; }
   if (lockK===cur && lockTx!=null && ta.value!==lockTx) { ta.value=lockTx; dirty=false; repaint(); return; } /* a locked page is never saved changed */
-  dirty=false; const k=cur, text=Ink.body(), sent=Date.now();
-  inflight = cloudPut(k,text)
+  dirty=false; await sendUp(cur, Ink.body());
+}
+/* page k's text to the cloud, after whatever is on its way already */
+function sendUp(k, text){
+  const sent=Date.now();
+  const p=(inflight||Promise.resolve()).then(()=>cloudPut(k,text))
     .then(ok=>{ if (ok) { const o=ls.get('e:'+k); if (o) cacheFlag(k, (o.t||0)<=sent ? {p:0, s:ok} : {s:ok}); /* typed on meanwhile: still to send, but based on this save */ }
       if (k===cur && cacheFailed===k && !ok) status('NOT SAVED · EXPORT A LOCKED .FPAGE');
-      else if (k===cur) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
+      else if (k===cur && !dirty) status('SAVED '+hm(Date.now())+(ok===false && online && inShorts(k) ? ' ON THIS DEVICE' : '')); })
     .catch(e=>{ if (isNet(e)) { wentOffline(); if (k===cur) status('SAVED '+hm(Date.now())); return; } /* kept here; it goes up when the connection is back */
-      dirty=true; if (k===cur) status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(autosave,15000); })
-    .finally(()=>{ inflight=null; });
-  await inflight;
+      if (k!==cur) return; /* left since: it waits here, marked as not sent, for syncPending */
+      dirty=true; status('SAVED HERE, CLOUD RETRYING ('+String((e&&(e.code||e.message))||'error').slice(0,40)+')'); tSave=setTimeout(autosave,15000); })
+    .finally(()=>{ if (inflight===p) inflight=null; });
+  return inflight=p;
+}
+/* before leaving a page: its text is safe on this device, and goes to the cloud while you carry on */
+async function sendAway(){
+  Ink.finish(); await Ink.pending();
+  const k=cur; if (!dirty || !k) return;
+  if (isShared(k) || !DEK || localMode || !online || (lockK===k && lockTx!=null && ta.value!==lockTx)) return flush();
+  clearTimeout(tSave); dirty=false; const text=Ink.body();
+  await cachePut(k, text, lastEdit||Date.now(), 'edit');
+  const up=sendUp(k, text); if (cacheFailed===k) await up; /* no room on this device: wait for the cloud */
 }
 addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) flush(); });
@@ -10956,7 +11061,7 @@ const Lnk=(()=>{
     if (isScratch(k)) { const L=await pages(true); if (!L.some(x=>x.k===k)) return status('THAT PAGE IS GONE. UNDELETE MAY BRING IT BACK'); }
     else if (!/^\d{4}-\d\d-\d\d$/.test(k)) return status('THAT LINK GOES NOWHERE');
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    homeOff(); await openEntry(k);
+    await openEntry(k, undefined, homeOff);
   }
   /* ---- the small bar under a clicked link ---- */
   function hideBar(){ if (B) B.hidden=true; bar=null; }
@@ -11121,12 +11226,17 @@ const FICON='<svg class="fi" viewBox="0 0 8 7" aria-hidden="true"><path d="M0 1h
 /* folders: {f:{X:[{id,name}]}, in:{pageKey: folderId}}, encrypted like a page (key zfolders).
    f.S held the folders of shorts; now that shorts are scratch pages, those folders move to X. */
 /* when a page was last written to (this device's copy), else when it was made */
-const xEdited=k=>{ const o=ls.get('e:'+k); return (o && o.t) || xTime(k); };
+/* a date in words. Making a formatter is slow and a list needs one for every row, so each kind is made once */
+const dayFmt={};
+const dayText=(d, o)=>{ const k=JSON.stringify(o); return (dayFmt[k]=dayFmt[k] || new Intl.DateTimeFormat('en-GB', o)).format(d); };
+const xEditedAt=new Map(); /* k: [the copy as stored, its time], so sorting a list does not parse every page again */
+const xEdited=k=>{ let raw=null; try { raw=localStorage.getItem('fournal:'+lk('e:'+k)); } catch(e){} const h=xEditedAt.get(k); if (h && h[0]===raw) return h[1];
+  const o=ls.get('e:'+k), c=Cloud.newer(k, o), t=(c && c.t) || (o && o.t) || xTime(k); if (!c) xEditedAt.set(k, [raw, t]); return t; };
 /* how long ago, for lists: just now, 5 min ago, 2 h ago, then a date (with the year when it is not this year) */
 function agoText(t){
   const s=(Date.now()-t)/1000, d=new Date(t);
   if (s<60) return 'just now'; if (s<3600) return Math.floor(s/60)+' min ago'; if (s<86400) return Math.floor(s/3600)+' h ago';
-  return d.toLocaleDateString('en-GB', d.getFullYear()===new Date().getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'});
+  return dayText(d, d.getFullYear()===new Date().getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'});
 }
 /* the icon of a scratch page in lists: a page with an S, or for a code page (a.py, query.sql) a small mark of
    its language, drawn in the list's own colour like every other icon (never brand colours) */
@@ -11168,6 +11278,9 @@ const Folders={
     this.seen=tx; const o=ls.get('e:zfolders'); if (tx && o && !o.p && o.s) this.cl={s:o.s, text:tx};
     if ((this.d.f.S||[]).length) { for (const f of this.d.f.S) if (f && f.id && !this.d.f.X.some(x=>x.id===f.id)) this.d.f.X.push(f); this.d.f.S=[]; this.save(); }
     this.d.f.S=[]; this.ok=uid||true; return this.d; },
+  /* before the first load: the list as this device has it, so a tree can be drawn at once */
+  async peek(){ if (this.ok===(uid||true)) return true; const o=ls.get('e:zfolders'), l=await cacheRead(o, 'zfolders'); if (this.ok===(uid||true)) return true; if (!l || !l.text) return false;
+    try { this.d=this.fix(JSON.parse(l.text)); } catch(e){ return false; } this.seen=l.text; if (!o.p && o.s) this.cl={s:o.s, text:l.text}; return true; },
   /* scratch pages renamed by hand: {pageKey: name}; without one, the name it was made with (in its key) */
   named(k){ return (this.d.names||{})[k]||''; },
   async setName(k,v){ await this.load(); if (Locks.has(k)) return false; if (v) this.d.names[k]=String(v).slice(0,80); else delete this.d.names[k]; await this.save(); },
@@ -12005,10 +12118,10 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); Home.forget(); Side.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; askOpen();
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
-  uid=null; online=false; DEK=null; offPw=null; line(msg); line(); focusAsk();
+  uid=null; online=false; DEK=null; offPw=null; Cloud.forget(); line(msg); line(); focusAsk();
   wasLocked=true;
   if (updateReady) { try { sessionStorage.setItem('fournal:relock', msg); } catch(e){} return location.reload(); }
   saverOn(); saverArm();
@@ -14504,13 +14617,17 @@ const Home=(()=>{
   /* where #home sits: between the menu bar and the status line */
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top)+'px'); el.style.setProperty('--hh', el.clientHeight+'px'); }
-  async function load(){
-    const [all]=await Promise.all([loadItems(), Folders.load(), Inbox.load().catch(()=>null), Boards.refresh().catch(()=>null), Todo.load().catch(()=>null)]), D=[], X=[];
+  /* quick: from what this device knows, null if that is not the whole journal */
+  async function load(quick){
+    const all=quick ? await Folders.peek() | localMode ? await loadItems(true) : null
+      : (await Promise.all([loadItems(), Folders.load(), Inbox.load().catch(()=>null), Boards.refresh().catch(()=>null), Todo.load().catch(()=>null)]))[0], D=[], X=[];
+    if (!all) return null;
     for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (typeof t==='string') X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
     if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
     if (isScratch(cur) && !X.some(([k])=>k===cur)) X.push([cur, ta.value]); /* the blank scratch you are on, like today's blank page */
     for (const k of made) if (!X.some(x=>x[0]===k) && !Trash.gone(k)) X.push([k,'']); /* made here a moment ago */
     D.sort((a,b)=>a[0]<b[0]?1:-1); X.sort((a,b)=>xEdited(b[0])-xEdited(a[0]));
+    if (quick) return {D, X};
     try { Fld.heal(); } catch(e){}
     if (homeParts().includes('BOARDS')) bdue=await Boards.dueAll().catch(()=>[]);
     return {D, X};
@@ -14528,9 +14645,9 @@ const Home=(()=>{
   function leaf(n, flat){
     const k=n.k, t=n.k===cur ? ta.value : n.t, d=kDate(k); let dt='', nm='', right='', ago=0;
     if (isScratch(k)) { nm=Scratch.name(k, t); ago=xEdited(k); right=agoText(ago); }
-    else { nm=label(t); dt=flat ? d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}) : d.toLocaleDateString('en-GB',{weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
+    else { nm=label(t); dt=flat ? dayText(d, {weekday:'short',day:'numeric',month:'short'}) : dayText(d, {weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
     const ic=(isScratch(k) ? pinMark(Folders.pinOwn(k))+fileIcon(k) : I.J);
-    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+(sel.has(k)?' hsel':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(new Date(ago).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
+    return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+(sel.has(k)?' hsel':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(dayText(ago, {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
     return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span>'+(n.fold?Fld.marks(n.id.slice(1)):'')+'<span class="ct">'+n.n+'</span></button><div class="hk">'+(n.fold?Fld.rows(n.id.slice(1)):'')+(n.kids.length?tree(n.kids):n.fold && Fld.rows(n.id.slice(1)) ? '' : '<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
@@ -14783,13 +14900,25 @@ const Home=(()=>{
     else if (e.key==='Escape') { e.preventDefault(); e.target.value=''; el.focus({preventScroll:true}); }
   });
   let naming=null; /* ends the name being typed in the tree; nothing is redrawn under it meanwhile */
-  function draw(){
+  let drawn='';
+  /* same: skip it when nothing changed, so a check behind your back leaves the screen alone */
+  function draw(same){
     if (naming) return;
-    finishMove(false);
+    if (!same) finishMove(false);
+    const html='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+''+cols()+'</div></div></div>';
+    if (same===true && html===drawn && el.firstChild) return; drawn=html;
     const o=$('htn'), was=o && [o.value, document.activeElement===o];
     if (!root.classList.contains('xsize')) sized(+ls.get('hsw'));
-    el.innerHTML='<div class="hwrap"><div class="hgrid">'+side()+'<div class="hmain">'+head()+''+cols()+'</div></div></div>';
+    el.innerHTML=html;
     const n=$('htn'); if (n && was) { n.value=was[0]; if (was[1]) n.focus({preventScroll:true}); }
+  }
+  /* after a check in the background: not under a press or a drag, and the row in focus stays in focus */
+  async function settle(g){
+    while (on && g===gen && (nameDown || dg || moving)) await new Promise(r=>setTimeout(r, 120));
+    if (!on || g!==gen) return;
+    const a=document.activeElement, A=a && el.contains(a) && a!==el ? ['a','k','f','b','st','td','tf','bf'].find(x=>a.dataset[x]!=null) : null, v=A && a.dataset[A], c=a && a.id==='callme', top=el.scrollTop;
+    draw(true); if (el.scrollTop!==top) el.scrollTop=top;
+    if (c && $('callme')) $('callme').focus(); else if (A && !a.isConnected) { const b=el.querySelector('[data-'+A+'="'+CSS.escape(v)+'"]'); if (b) b.focus({preventScroll:true}); }
   }
   /* redraw only the lists, keeping focus and scroll */
   function redrawLists(){
@@ -14800,18 +14929,23 @@ const Home=(()=>{
   async function show(){
     if (!ed || ed.hidden) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    try { await flush(); } catch(e){}
-    on=true; const g=++gen; data=bdue=null; backHome();
+    on=true; const g=++gen;
+    try { await sendAway(); } catch(e){}
+    const q=await load(true).catch(()=>null); if (!on || g!==gen) return; /* what is known already: no wait */
+    data=q; backHome();
     try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
-    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('TDO'); open.add('STAR'); for (const f of Folders.d.f.X||[]) open.add('F'+f.id); }
-    root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(); status('HOME');
+    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('TDO'); open.add('STAR'); }
+    unfoldNew();
+    root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(true); el.scrollTop=0; status('HOME');
     el.focus({preventScroll:true});
-    try { data=await load(); } catch(e){ data={D:[],X:[]}; }
+    let full=null; try { full=await load(); } catch(e){}
     if (!on || g!==gen) return;
+    data=full || data || {D:[],X:[]};
     try { Inbox.arrive(); } catch(e){} try { Todo.arrive(); } catch(e){}
-    for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id);
-    const fe=document.activeElement, ft=fe && el.contains(fe) && fe.closest('.hside') && fe.dataset.a, fc=fe && fe.id==='callme'; draw(); if (fc && $('callme')) $('callme').focus(); else if (ft) { const b=el.querySelector('.hside [data-a="'+ft+'"]'); if (b) b.focus({preventScroll:true}); }
+    unfoldNew(); await settle(g);
   }
+  function unfoldNew(){ for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id); }
+  function forget(){ data=bdue=null; drawn=''; seen=false; open.clear(); sel.clear(); el.innerHTML=''; }
   function hide(){ if (!on) return; finishMove(false); if (naming) naming(true); sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} away(); }
   /* the browser's Back button: leaving home adds one history step, so Back comes home and Forward goes to the page again.
      Only ever one step: coming home any other way (HOME, Esc, the menu) quietly takes that step back */
@@ -14824,16 +14958,15 @@ const Home=(()=>{
     if (!ed || ed.hidden || (Share.L && Share.L.guest) || /^#p\//.test(location.hash||'')) return;
     if (!isAway()) { if (!on) { fwdK=cur; show(); } return; }
     /* Forward, back to the page Back left */
-    if (on) { const k=fwdK; fwdK=null; hide(); if (k && k!==cur) openEntry(k); else ta.focus(); }
+    if (on) { const k=fwdK; fwdK=null; if (k && k!==cur) openEntry(k, undefined, hide); else { hide(); ta.focus(); } }
   });
   /* J: today's page; X: a new scratch page; W: a new scratch page with the Collaborate window over it */
   async function start(c){
-    hide();
-    if (c==='J') { if (cur!==today()) await openEntry(today()); else { ta.focus(); paint(); } status('TODAY'); return; }
+    if (c==='J') { if (cur!==today()) await openEntry(today(), undefined, hide); else { hide(); ta.focus(); paint(); } if (cur===today()) status('TODAY'); return; }
     if (c==='W') { await Scratch.start('', !!Share.mine.get(cur) || Locks.has(cur)); return Collab.open(); }
     return Scratch.start();
   }
-  async function page(k){ hide(); if (k===cur) { ta.focus(); return; } await openEntry(k); }
+  async function page(k){ if (k===cur) { hide(); ta.focus(); return; } await openEntry(k, undefined, hide); }
   el.addEventListener('click', e=>{
     if (e.target.closest('.hremove')) return togglePart(e.target.closest('.hcol').dataset.p);
     const layout=e.target.closest('.hcustom,.hmove');
@@ -14926,13 +15059,15 @@ const Home=(()=>{
   async function refresh(dir){
     if (dir) { if (treeOn()) await showTree(); return; }
     if (!on) return;
-    try { data=await load(); } catch(e){}
-    if (on) draw();
+    const g=gen; let d=null; try { d=await load(true); } catch(e){}
+    if (on && g===gen && d) { data=d; draw(); }
+    try { d=await load(); } catch(e){ d=null; }
+    if (on && g===gen) { if (d) data=d; await settle(g); }
   }
   /* leave whatever is showing and open the page, then do f there */
   async function withPage(k, f){
-    if (on) hide(); if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    if (k!==cur) await openEntry(k); ta.focus();
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    if (k!==cur) await openEntry(k, undefined, hide); else hide(); ta.focus();
     if (f) return f();
   }
   const pctx=(k,t)=>({key:k,...PageInk.unpack(t), name:isScratch(k) ? Scratch.name(k,t) : titleOf(t), setText:()=>{}, insert:()=>{}, status, show:l=>toast(l.map(x=>x.trim()).filter(Boolean).join(' '), 8)});
@@ -15305,7 +15440,7 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   /* the text size changed: measure again */
   const fit=()=>{ if (on) place(); };
-  return {fit, show, hide, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
+  return {fit, show, hide, forget, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
 })();
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
@@ -16238,7 +16373,7 @@ const Boards=(()=>{
     if (!ed || ed.hidden || !DEK) return;
     await Folders.ready(); const fo=Folders.ofBoard(id); if (fo) return Fld.show(fo, {card:cid});
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    try { await flush(); } catch(e){}
+    try { await sendAway(); } catch(e){}
     try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     await loadList();
     const info=byId(id); if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.show(); }
@@ -17781,7 +17916,7 @@ const Todo=(()=>{
   async function show(focusId){
     if (!ed || ed.hidden || !DEK) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    try { await flush(); } catch(e){}
+    try { await sendAway(); } catch(e){}
     try { Fld.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     on=true; root.classList.add('homeon','brdon','tdon'); el.hidden=false; place(); ta.blur();
     if (!d) { el.innerHTML='<div class="twrap"><div class="tnone">Opening…</div></div>'; }
@@ -18398,7 +18533,7 @@ const Fld=(()=>{
   async function show(id, o){
     o=o||{}; if (!ed || ed.hidden || !DEK) return;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    try { await flush(); } catch(e){}
+    try { await sendAway(); } catch(e){}
     await Folders.ready();
     if (!Folders.get(id)) { toast('That folder is gone.', 5); return Home.show(); }
     if (on) empty();
@@ -18414,7 +18549,10 @@ const Fld=(()=>{
     if (ok()) await load(ok);
   }
   async function load(ok){
-    const X=[]; try { for (const [k,t] of await loadItems()) if (isScratch(k) && typeof t==='string') X.push([k, k===cur ? ta.value : t]); } catch(e){}
+    await read(ok, true); if (ok()) await read(ok);
+  }
+  async function read(ok, quick){
+    const X=[], L=await loadItems(quick).catch(()=>null); if (!L) return; try { for (const [k,t] of L) if (isScratch(k) && typeof t==='string') X.push([k, k===cur ? ta.value : t]); } catch(e){}
     if (!ok()) return; if (isScratch(cur) && !X.some(x=>x[0]===cur)) X.push([cur, ta.value]);
     pages=xOrder(X); drawPages();
   }
@@ -18482,7 +18620,7 @@ const Fld=(()=>{
   }
   function rename(){ const f=get(), b=part('fnm'); if (f && b) typeName(b, f.name, async v=>{ await Folders.load(); Folders.rename('X', f.id, v); }); }
   /* ---- pages ---- */
-  async function page(k){ hide(); if (k===cur) return ta.focus(); await openEntry(k); }
+  async function page(k){ if (k===cur) { hide(); return ta.focus(); } await openEntry(k, undefined, hide); }
   function newPage(){ if (!pages) return; const k=Scratch.newKey(); saveDay(k, '').catch(()=>{}); Folders.move(k, fid); pages.unshift([k, '']); drawPages(); namePage(k, '', true); }
   function namePage(k, nm, blank){ const b=el.querySelector('.hr[data-k="'+CSS.escape(k)+'"] .nm'); if (!b) return; const w=hEl('div','hr'), h=b.parentNode; w.append(h.querySelector('.pg'), b); h.replaceWith(w); typeName(b, nm, v=>Folders.setName(k, v), blank); }
   function pageMenu(k, x, y){
@@ -18964,8 +19102,7 @@ const Due=(()=>{
   async function goDay(k){
     close();
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    homeOff();
-    if (k!==cur) await openEntry(k); else { try { Side.sync(); } catch(e){} ta.focus(); }
+    if (k!==cur) await openEntry(k, undefined, homeOff); else { homeOff(); try { Side.sync(); } catch(e){} ta.focus(); }
   }
   /* hover a day with a bar: the first lines of what you wrote, after a short wait; the pop-up
      stays while the pointer moves onto it, and a click on it opens the day */
@@ -19108,7 +19245,7 @@ const CalPage=(()=>{
     if (!ed || ed.hidden || !DEK) return;
     GCal.wake(); /* first, while the click still counts for the browser */
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    try { await flush(); } catch(e){}
+    try { await sendAway(); } catch(e){}
     try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     /* one history step, like leaving home: the browser's Back comes home */
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
@@ -19140,7 +19277,7 @@ const CalPage=(()=>{
       cancel:()=>{ const b=on && el.querySelector('.cday[data-d="'+k+'"]'); if (b) b.focus({preventScroll:true}); },
       done:async v=>{ await Todo.quick(v.text, v); if (v.day) { const [y,m]=v.day.split('-').map(Number); M=[y, m-1]; focusK=v.day; } await refresh(); const b=on && el.querySelector('.cday[data-d="'+(v.day||k)+'"]'); if (b) b.focus({preventScroll:true}); }});
   }
-  async function goDay(k){ hide(); homeOff(); if (k!==cur) await openEntry(k); else ta.focus(); }
+  async function goDay(k){ const off=()=>{ hide(); homeOff(); }; if (k!==cur) await openEntry(k, undefined, off); else { off(); ta.focus(); } }
   el.addEventListener('click', e=>{
     const t=e.target;
     const td=t.closest('[data-td]'); if (td) { const id=td.dataset.td; hide(); return Todo.go(id); }
@@ -19503,8 +19640,7 @@ const Search=(()=>{
   }
   async function goPage(d, r, at){
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    homeOff();
-    if (d.k!==cur) await openEntry(d.k); else { try { Side.sync(); } catch(e){} }
+    if (d.k!==cur) await openEntry(d.k, undefined, homeOff); else { homeOff(); try { Side.sync(); } catch(e){} }
     ta.focus();
     if(!r)return;
     /* the passage clicked (else the first match), found again in the page as it is now */
@@ -19805,6 +19941,7 @@ const Side=(()=>{
   const scratchList=()=>all().filter(([k,t])=>isScratch(k) && (typeof t==='string' || k===cur)); /* empty scratch pages stay listed */
   async function reload(){
     if (loading) return; loading=true;
+    if (items===null) { try { const q=await Folders.peek() | localMode ? await loadItems(true) : null; if (q && items===null) { items=q; if (on) { drawTabs(); drawPanel(); } } } catch(e){} }
     try { const [a]=await Promise.all([loadItems(), Folders.load()]); items=a; } catch(e){ items=items||[]; }
     loading=false; if (on) { drawTabs(); drawPanel(); }
   }
@@ -19824,7 +19961,7 @@ const Side=(()=>{
   function pageRow(k, t, star){
     const nm=nameOf(k,t), day=!isScratch(k);
     let label=nm, dt='';
-    if (day) { const ti=titleOf(t)||firstLine(t); const d=kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,''); if (ti) { label=ti; dt=d; } else label=d; }
+    if (day) { const ti=titleOf(t)||firstLine(t); const d=dayText(kDate(k), {weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,''); if (ti) { label=ti; dt=d; } else label=d; }
     return '<button class="xr pg'+(k===cur?' xc':'')+'" data-k="'+E(k)+'" title="'+E(label+(dt?' ('+dt+')':''))+'"><span class="ic">'+(day?IC.J:pinMark(Folders.pinOwn(k))+fileIcon(k))+'</span><span class="nm">'+E(label)+'</span>'+(dt?'<span class="dt">'+E(dt)+'</span>':'')+(star ? (Locks.mine(k) ? '<span class="mk">'+IC.L+'</span>' : '') : mk(k,t))+'</button>';
   }
   const head=(title, btns)=>'<div class="xph"><span class="xpt">'+title+'</span><span class="xpa">'+btns+'<button data-x="hide" title="Hide this panel" aria-label="Hide this panel">'+IC.H+'</button></span></div>';
@@ -19832,7 +19969,8 @@ const Side=(()=>{
   const ownRows=id=>Fld.rows(id).replace(/class="hr hown"/g,'class="xr"').replace(/class="pg"/g,'class="ic xo"').replace(/class="wd[^"]*"/g,'class="dt"');
   function treeHtml(){
     const X=scratchList(), list=xOrder(X), fs=Folders.kids(null);
-    const count=id=>[...Folders.under(id)].reduce((a,i)=>a+list.filter(([k])=>Folders.of(k)===i).length,0);
+    const per=new Map(); for (const [k] of list) { const f=Folders.of(k); per.set(f, (per.get(f)||0)+1); }
+    const count=id=>[...Folders.under(id)].reduce((a,i)=>a+(per.get(i)||0),0);
     const lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fold(x.f, x.pin) : pageRow(x.p[0], x.p[1])).join('');
     const fold=(f, pin)=>{ const inner=lvl(f.id), o=!shut.has(f.id);
       const own=ownRows(f.id); return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(Folders.pathName(f.id))+'"><span class="ch">'+IC.C+'</span><span class="fo">'+pinMark(pin)+IC.F+'</span><span class="nm">'+E(f.name)+'</span><span class="ct">'+count(f.id)+'</span></button><div class="xk">'+own+(inner || own ? inner : '<div class="xnone">empty</div>')+'</div></div>'; };
@@ -19854,12 +19992,12 @@ const Side=(()=>{
     if (fk) { const r=fk.k ? pin.querySelector('[data-k="'+CSS.escape(fk.k)+'"]') : fk.f ? pin.querySelector('[data-f="'+CSS.escape(fk.f)+'"]') : null; if (r) r.focus({preventScroll:true}); }
   }
   const redraw=()=>{ lastPanel=''; drawPanel(); lastTabs=''; drawTabs(); };
+  function forget(){ items=null; who=null; lastPanel=lastTabs=''; pin.innerHTML=''; }
   /* leave the command line, HISTORY or CONFIG, then open page k (or just go back into it) */
   async function go(k, pre){
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
-    homeOff();
-    if (k===cur) { closedCur=null; sync(); ta.focus(); return; }
-    await openEntry(k, pre);
+    if (k===cur) { homeOff(); closedCur=null; sync(); ta.focus(); return; }
+    await openEntry(k, pre, homeOff);
   }
   function openRow(k){ if (!wide()) setView(''); go(k); }
   pin.addEventListener('mousedown', e=>{ if (e.target.closest('.xph button')) e.preventDefault(); });
@@ -20380,7 +20518,7 @@ const Side=(()=>{
   bar.addEventListener('pointerdown', e=>tdDown(e, bar, actI()));
   box.addEventListener('pointerdown', e=>{ const pe=e.target.closest('.xpane'); if (pe && e.target.closest('.xps')) tdDown(e, pe.firstChild, +pe.dataset.i); });
   addEventListener('keydown', e=>{ if (e.key==='Escape' && td) { e.preventDefault(); e.stopPropagation(); tdEnd(false); } }, true);
-  return {sync, changed, mirror, split:(k,d)=>split(k||cur, d||1), unsplit:unsplitAll, reload:()=>{ items=null; if (on) reload(); }, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
+  return {sync, changed, mirror, split:(k,d)=>split(k||cur, d||1), unsplit:unsplitAll, reload:()=>{ if (on) { redraw(); reload(); } else items=null; }, forget, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
 })();
 
 /* the landing page (the first screen, with the tour): themes to try and a menu at the top, the light
