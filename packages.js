@@ -459,7 +459,7 @@ const Packages = (() => {
       const rows = entries.map(entry => {
         const p = manifests.get(entry.id);
         if (!p || !['Official','Community'].includes(entry.source) || !entry.publisher) throw Error();
-        return {...entry,p,origin:'bundled',publisher:'@' + entry.publisher};
+        return {...entry,p,origin:'bundled',publisher:window.FDEMO ? '@fournal' : '@' + entry.publisher};
       });
       if (request !== generation) return;
       catalog = rows;
