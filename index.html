@@ -1123,11 +1123,44 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 .bghost.bl{background:#26282b;border-radius:10px;overflow:hidden;font-family:var(--font);font-size:.9em;color:#d6d8da}
 .bghost svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6}
 .bghost .bav{width:1.55em;height:1.55em}
+.bghost button{font:inherit;color:inherit;background:none;border:0;padding:.15em .45ch}
+.bghost.brg{padding:.6em 1.4ch;font-weight:600} .bghost.brg>:not(.blh),.bghost.brg .blh>:not(.bln){display:none}
 #brd .bph{flex:none;border-radius:8px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.2);box-sizing:border-box}
 #brd .bph.bphl{border-radius:10px;align-self:stretch}
 #brd .blr{position:absolute;top:0;bottom:0;right:-.75ch;width:1.1ch;cursor:col-resize;z-index:2}
 #brd .blr:hover,#brd .blr.on{background:linear-gradient(90deg,transparent 40%,rgba(104,151,187,.7) 40% 60%,transparent 60%)}
 @media (pointer:coarse){#brd .blr{display:none}}
+/* lists as rows (Settings > Boards): the name at the left, its cards run across and wrap */
+#brd.brow .bcan{flex-direction:column;align-items:stretch;width:100%;gap:.7em}
+#brd.brow .bl{width:auto;flex-direction:row;align-items:flex-start;border-top:1px solid rgba(255,255,255,.05);border-left:3px solid var(--lc,transparent)}
+#brd.brow .blh{flex:none;width:clamp(10em,17%,16em);box-sizing:border-box;flex-wrap:wrap;gap:.1em .8ch;padding:.6em .6ch .6em 1.1ch}
+#brd.brow .bln{flex:1 1 calc(100% - 5ch);white-space:normal;overflow-wrap:anywhere}
+#brd.brow .blh .bic{order:1}
+#brd.brow .bld,#brd.brow .blc,#brd.brow .blp{order:2}
+#brd.brow .blc:not(.over){padding-left:.3ch}
+#brd.brow .bcs{min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));align-items:start;padding:.6em .7ch}
+#brd.brow .bcs>.badd{margin:0;padding:.5em 1ch;border:1px dashed rgba(255,255,255,.14)}
+#brd.brow .bcs>.baf{padding:0}
+#brd.bheld .bcs>.badd{display:none}
+#brd.brow .blr{display:none}
+#brd.brow .bl.bnew{align-self:flex-start;width:min(100%,18em);display:block}
+#brd.brow .bl.fold{width:auto}
+#brd.brow .bl.fold .blf{flex-direction:row;gap:1.2ch;padding:.5em 1.4ch}
+#brd.brow .bl.fold .blf span{writing-mode:horizontal-tb;max-height:none;min-width:0}
+#brd.brow .bph.bphl{align-self:auto}
+/* a phone, or large text in a small window: the name on top, the cards in one strip you swipe; + stays at its end, in sight */
+#brd.brow .blists{container-type:inline-size}
+@container (max-width:46em){
+  #brd.brow .bl:not(.fold):not(.bnew){flex-direction:column;align-items:stretch}
+  #brd.brow .blh{width:auto;flex-wrap:nowrap;padding:.4em .6ch .1em 1.1ch}
+  #brd.brow .blh .bic{order:3}
+  #brd.brow .bln{flex:1;white-space:nowrap}
+  #brd.brow .bcs{display:flex;flex-direction:row;overflow-x:auto;overscroll-behavior-x:contain;padding:.35em .7ch .6em;gap:.5em}
+  #brd.brow .bcs>.bc,#brd.brow .bcs>.bph,#brd.brow .bcs>.baf{flex:none;box-sizing:border-box;width:min(17em,78%)}
+  #brd.brow .bcs>.badd{position:sticky;right:-.7ch;z-index:1;flex:none;align-self:stretch;min-height:2.6em;padding:.5em .8em;background:var(--bcard);border-style:solid}
+  #brd.brow .bcs>.badd:not(:only-child){box-shadow:-.5em 0 .7em rgba(0,0,0,.3)}
+  #brd.brow .bcs>.badd:not(:only-child) span{display:none}
+}
 #brd .bzm{position:absolute;right:max(14px,2.5vw);bottom:.8em;z-index:5;display:flex;align-items:center;font-size:.8em;background:color-mix(in srgb,#1e1f22 85%,transparent);border:1px solid var(--bline);border-radius:7px;color:var(--bdim)}
 #brd .bzm button{padding:.2em .9ch;color:var(--bdim)}
 #brd .bzm button[data-z="0"]{min-width:5ch;text-align:center;font-variant-numeric:tabular-nums}
@@ -1524,8 +1557,8 @@ html.bdragging #tdo .trow::before{opacity:0}
   #brd .bnm{max-width:calc(100vw - 9em)}
   #brd .bviews button{padding:.22em .8ch} #brd .bviews{order:1} /* on their own line, the menu stays up with the rest */
   #brd .bcan{padding:.7em 12px 3em;gap:10px}
-  #brd .bl{width:var(--blw,min(20em,calc(100vw - 48px)))}
-  #brd .bl.fold{width:2.6em}
+  #brd:not(.brow) .bl{width:var(--blw,min(20em,calc(100vw - 48px)))}
+  #brd:not(.brow) .bl.fold{width:2.6em}
   #brd .bfh{width:100%}
   #bdo{padding:0}
   #bdw,#bdw.small{width:100%;min-height:100%;border-radius:0;border:0;margin:0}
@@ -5015,6 +5048,7 @@ async function unlock(){
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
   [114,'your order in T0D0', ['A new to-do with no date now lands at the top of No date, under the urgent ones. Drag those','to-dos into the order you like, and your stacks too. On a phone, hold one a moment, then move it.','To-dos with a date stay sorted by date.'], '2026-12-28'],
+ [113,'boards in rows', ['The lists on a board can lie as rows now, one under another, with their cards running across, instead','of columns side by side. Pick it in Settings > Boards, or on a board: the ... menu > Lists as.'], '2026-12-28'],
  [112,'faster boards and calendar', ['Boards, T0D0 and the calendar open at once now, straight from home. The page under them no longer','shows for a moment first.'], '2026-12-28'],
  [111,'faster everywhere', ['Home, scratch pages and tabs open at once now, straight to the page you clicked. Fournal shows what','this device has and checks for changes from your other devices behind it.'], '2026-12-28'],
  [110,'text size in every menu', ['The right-click menu on your writing, the / menu, Ctrl+K search and the other small windows now','follow your text size, like the menus at the top.'], '2026-12-28'],
@@ -11951,6 +11985,7 @@ const HELP=['FOURNAL HELP','',
  '                   BOARD Launch opens it. Invite people from the board.',
  '                   BOARD EXPORT saves the open board in a file; BOARD IMPORT',
  '                   makes a new board from one. Points: in the board menu.',
+ '                   Settings > Boards lays the lists out as columns or rows.',
  '  FUTUREME         A letter to future me: subject, words, pictures, the day',
  '                   it arrives, seen or a surprise. FUTUREME 1Y Dear me... sends',
  '                   one at once (also 5 min, 2 hours, next week, 2027-03-01 9am, surprise)',
@@ -12684,6 +12719,8 @@ const CFG_ITEMS=[
   now:()=>ls.get('home')==='OFF'?'OFF':'ON', ok:onOff, set:v=>ls.set('home', v)},
  {k:'HOMEPAGE', d:'What home shows beside its list, in this order', vals:'any of DAILY SCRATCH T0D0 BOARDS CAPSULE, or NONE (DAILY/T0D0 puts T0D0 below Daily)',
   now:homeParts, ok:homePartsOk, set:v=>{ ls.set('homeparts', v); try { Home.relayout(); } catch(e){} }},
+ {k:'BOARDLISTS', d:'Lists on a board', vals:'COLUMNS (side by side) or ROWS (one under another, cards run across)',
+  now:()=>ls.get('boardlists')==='ROWS'?'ROWS':'COLUMNS', ok:v=>/^(COLUMNS?|VERTICAL)$/.test(v)?'COLUMNS':/^(ROWS?|HORIZONTAL)$/.test(v)?'ROWS':null, set:v=>{ ls.set('boardlists', v); try { Boards.relayout(); } catch(e){} }},
  {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
   now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
  {k:'SOUND', d:'Typewriter clicks', vals:'ON or OFF',
@@ -12703,7 +12740,7 @@ const CFG_ITEMS=[
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
+const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','BOARDLISTS','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -13033,6 +13070,17 @@ const Settings=(()=>{
     ready.append(hEl('div','stx','Ready layouts'), t);
     return [box, ready, sw('Start on the home screen','Off: unlocking opens today\'s page.','HOME')];
   }
+  /* ---- boards: lists as columns or as rows, as two small pictures ---- */
+  function boardLists(){
+    const box=hEl('div','sit col'), x=hEl('div','stx','Lists on a board'), g=hEl('div','sth shr'), cur=now('BOARDLISTS'); box.dataset.t='Lists on a board';
+    x.append(hEl('small',null,'Columns stand side by side. Rows lie one under another, with their cards running across. For all your boards, on all your devices; people you share a board with keep their own choice.'));
+    const N=[3,2,4], C=['#6897bb','#c9a95c','#7fa66f'], R=(x,y,w,h,f,o)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.6" fill="'+f+'"'+(o ? ' opacity="'+o+'"' : '')+'/>';
+    const art=rows=>'<svg viewBox="0 0 120 76" aria-hidden="true"><rect width="120" height="76" fill="var(--sp)"/>'+N.map((n,i)=>rows
+      ? R(8,8+i*21,104,18,'var(--sl)',.6)+R(12,12+i*21,13,2.6,C[i])+Array.from({length:n},(_,j)=>R(32+j*19.5,11.5+i*21,17,11,'var(--sd)',.55)).join('')
+      : R(8+i*35.5,8,33,14+n*12,'var(--sl)',.6)+R(12+i*35.5,12,15,2.6,C[i])+Array.from({length:n},(_,j)=>R(11+i*35.5,18+j*12,27,10,'var(--sd)',.55)).join('')).join('')+'</svg>';
+    [['COLUMNS','Columns'],['ROWS','Rows']].forEach(([v,n])=>{ const has=v===cur, b=btn(has?'on':'', '', ()=>put('BOARDLISTS', v), 'BL'+v); b.innerHTML=art(v==='ROWS'); b.append(hEl('span',null,n)); b.setAttribute('aria-pressed', has); g.append(b); });
+    box.append(x, g); return [box];
+  }
   const stepIn=(L, v, d)=>d>0 ? L.find(x=>x>v)||L[L.length-1] : [...L].reverse().find(x=>x<v)||L[0];
   const WID=[30,40,50,60,70,80,90,100,110,120], wNow=()=>+now('WIDTH')||0;
   /* ---- the kinds of setting: [name, () => rows] ---- */
@@ -13044,6 +13092,7 @@ const Settings=(()=>{
       return [row('What we should call you','In the greeting on home, in page history, and for people you write with.', c),
         acts('Fournal as an app','Its own window and icon on this device.',[['Install',cmd('INSTALL')]])]; }],
     ['Home page', homePage],
+    ['Boards', boardLists],
     ['Themes', ()=>[themes(), ...(isModern() ? [fonts()] : [pick('Screen colour','For the DOS theme.','COLOR',Object.keys(COLORS).map(c=>[c, c==='BRIGHTGREEN' ? 'Bright green' : c==='CRT' ? 'CRT' : c[0]+c.slice(1).toLowerCase()]))])]],
     ['Fonts', ()=>{ const b=hEl('div','sit col'); b.append(hEl('div','ssm','The quick brown fox jumps over the lazy dog. 0123456789'));
       return [step('Text size','Everywhere in Fournal.','SIZE',' px',()=>String(stepSize(-1)),()=>String(stepSize(1))),
@@ -13080,7 +13129,7 @@ const Settings=(()=>{
   /* ---- search: every row of every kind, read from the rows themselves, so a new setting is found with no list to keep.
      ALSO = other words people look for it by. ---- */
   const ALSO={
-    'What we should call you':'name your username greeting me profile', 'Fournal as an app':'install download desktop pwa icon', 'What home shows':'layout sections customize customise hide todo', 'Ready layouts':'home columns customize customise',
+    'What we should call you':'name your username greeting me profile', 'Fournal as an app':'install download desktop pwa icon', 'What home shows':'layout sections customize customise hide todo', 'Ready layouts':'home columns customize customise', 'Lists on a board':'boards layout horizontal vertical rows columns stacks sideways',
     'Start on the home screen':'startup launch open first', 'Theme':'dark mode light mode night colours colors appearance look', 'System fonts':'typeface family', 'Screen colour':'color green amber', 'Text size':'font size bigger smaller larger zoom',
     'Text width':'line length column margin', 'Cursor':'caret blinking underscore', 'Focus mode':'center centre distraction', 'Line numbers':'numbering', 'Typewriter sound':'sounds audio mute volume click noise', 'Past days are read only':'lock edit old protect history',
     'Public links work for':'expiry expire share sharing', 'Shared links':'sharing public', 'Remind me':'reminders notifications alerts todo', 'Show my Google events':'gcal sync calendar', 'Write to Google Calendar':'gcal sync export',
@@ -16561,8 +16610,11 @@ const Boards=(()=>{
       +'<div class="bct">'+E(c.title||'(no title)')+'</div>'
       +'<div class="bcb"><span class="bcbl">'+badges(c)+'</span>'+quick(c)+'</div></div></div>';
   }
+  /* lists as rows, not columns (Settings > Boards). In a row the add button sits after the last card, among them */
+  const rows=()=>ls.get('boardlists')==='ROWS';
+  function relayout(){ if (dg) dragEnd(false); draw(); }
   function boardHtml(){
-    const Ls=lists(), all=cards(), dl=doneList();
+    const Ls=lists(), all=cards(), dl=doneList(), addb=can() ? '<button class="badd" data-a="addc" aria-label="Add a card">'+SV.plus+'<span>Add a card</span></button>' : '';
     const cols=Ls.map(l=>{
       const cs=all.filter(c=>c.list===l.id), vis=cs.filter(match), over=l.wip && cs.length>l.wip;
       if (l.fold) return '<section class="bl fold" data-l="'+E(l.id)+'"><button class="blf" data-a="unfold" title="Open this list"><span>'+E(l.name)+'</span><b>'+cs.length+'</b></button></section>';
@@ -16571,8 +16623,7 @@ const Boards=(()=>{
         +'<span class="blc'+(over?' over':'')+'" title="'+(l.wip?'Work-in-progress limit '+l.wip:'Cards')+'">'+(fCount()&&vis.length!==cs.length ? vis.length+'/'+cs.length : cs.length+(l.wip?' / '+l.wip:''))+'</span>'
         +(ptsOn() ? '<span class="blp" title="Points in this list'+(fCount()?' (cards the filter shows)':'')+'">'+SV.pts+pfmt(vis.reduce((n,c)=>n+ptsOf(c),0))+'</span>' : '')
         +'<button class="bbt bic" data-a="lmenu" aria-label="List menu">'+SV.dots+'</button></div>'
-        +'<div class="bcs">'+vis.map(tile).join('')+'</div>'
-        +(can() ? '<button class="badd" data-a="addc">'+SV.plus+'<span>Add a card</span></button>' : '')+'<i class="blr" title="Drag to make lists wider or narrower; double-click for the default"></i></section>';
+        +'<div class="bcs">'+vis.map(tile).join('')+(rows() ? addb : '')+'</div>'+(rows() ? '' : addb)+'<i class="blr" title="Drag to make lists wider or narrower; double-click for the default"></i></section>';
     }).join('');
     return '<div class="blists"><div class="bcan" style="zoom:'+zoom+'">'+cols+(can() ? '<section class="bl bnew"><button class="badd" data-a="addl">'+SV.plus+'<span>Add a list</span></button></section>' : '')
       +(!Ls.length && !can() ? '<div class="bempty">This board has no lists yet.</div>' : '')+'</div></div>'
@@ -16604,15 +16655,15 @@ const Boards=(()=>{
   let adding=null; /* {l:listId} while typing a new card, or {list:1} for a new list */
   function draw(){
     if (!on || !B) return; if (bie && bie===document.activeElement) return;
-    const sx=el.querySelector('.blists'), sl=sx?sx.scrollLeft:0, st=sx?sx.scrollTop:0, ys=[...el.querySelectorAll('.bcs')].map(x=>[x.closest('.bl').dataset.l, x.scrollTop]);
+    const sx=el.querySelector('.blists'), sl=sx?sx.scrollLeft:0, st=sx?sx.scrollTop:0, ys=[...el.querySelectorAll('.bcs')].map(x=>[x.closest('.bl').dataset.l, x.scrollTop, x.scrollLeft]);
     const fa=document.activeElement, fq=fa && fa.id==='bfq', fsel=fq ? fa.selectionStart : 0, nt=fa && fa.id==='bnew' ? fa.value : null, ntl=fa && fa.id==='bnewl' ? fa.value : null;
     const ren=cren && fa && fa.classList && fa.classList.contains('bcte') ? {id:cren.id, k:fa._keep()} : null; if (ren) { fa._gone=true; cren=null; }
     const m=meta();
-    el.style.setProperty('--bc', m.color||B.info.color||PAL[1][1]); setW(); if (!sx) zoom=Math.min(2, Math.max(.3, +ls.get('bzoom')||1));
+    el.style.setProperty('--bc', m.color||B.info.color||PAL[1][1]); setW(); el.classList.toggle('brow', rows()); if (!sx) zoom=Math.min(2, Math.max(.3, +ls.get('bzoom')||1));
     el.innerHTML='<div class="bwrap">'+head()+filterBar()+'<div class="bbody">'+(view==='table'?tableHtml():view==='cal'?calHtml():boardHtml())+'</div></div>';
     faces();
     const nx=el.querySelector('.blists'); if (nx) { nx.scrollLeft=sl; nx.scrollTop=st; }
-    for (const [l,s] of ys) { const c=el.querySelector('.bl[data-l="'+CSS.escape(l)+'"] .bcs'); if (c) c.scrollTop=s; }
+    for (const [l,s,h] of ys) { const c=el.querySelector('.bl[data-l="'+CSS.escape(l)+'"] .bcs'); if (c) { c.scrollTop=s; c.scrollLeft=h; } }
     if (fq) { const i=$('bfq'); if (i) { i.focus(); i.setSelectionRange(fsel, fsel); } }
     if (adding) addForm(adding, nt!=null ? nt : ntl);
     if (ren && B.items.has(ren.id)) cardRename(ren.id, ren.k);
@@ -16627,7 +16678,7 @@ const Boards=(()=>{
     const s=el.querySelector('.bl[data-l="'+CSS.escape(a.l)+'"]'); if (!s) { adding=null; return; }
     const b=s.querySelector('.badd'); if (!b) return;
     const f=hEl('div','baf'); f.innerHTML='<textarea id="bnew" rows="2" placeholder="Title for this card (Enter saves it; a pasted list makes one card per line)" maxlength="500"></textarea><div class="bafb"><button class="bbt pri" data-a="addcok">Add card</button><button class="bbt bic" data-a="addx" aria-label="Cancel">'+SV.x+'</button></div>';
-    b.replaceWith(f); const t=$('bnew'); if (keep) t.value=keep; t.focus(); const cs=s.querySelector('.bcs'); if (cs) cs.scrollTop=cs.scrollHeight;
+    b.replaceWith(f); const t=$('bnew'); if (keep) t.value=keep; t.focus(); const cs=s.querySelector('.bcs'); if (cs) { cs.scrollTop=cs.scrollHeight; cs.scrollLeft=cs.scrollWidth; }
   }
   const posAfter=(arr)=>arr.length ? (arr[arr.length-1].pos||0)+1024 : 1024;
   async function addCards(l, text){
@@ -17173,6 +17224,7 @@ const Boards=(()=>{
         {t:'Edit labels', act:()=>labelSheet()},
         {t:'Label names on cards', on:()=>!!m.lbText, dis:!can(), act:()=>edit('meta', o=>{ o.lbText=!o.lbText||undefined; })}]},
       {t:'Points', on:()=>!!m.pon, act:()=>ptsSheet('')},
+      {t:'Lists as', sub:[['COLUMNS','Columns'],['ROWS','Rows']].map(([v,t])=>({t, on:()=>rows()===(v==='ROWS'), act:()=>{ CFG_ITEMS.find(x=>x.k==='BOARDLISTS').set(v); prefStore().catch(()=>{}); }}))},
       '-',
       {t:i.own?'Invite people':'People', act:()=>invite()},
       {t:'You on this board', sub:[
@@ -17207,8 +17259,8 @@ const Boards=(()=>{
       {t:'Fold list', act:()=>edit(lid, o=>{ o.fold=true; })},
       '-',
       {t:'Move list', dis:!ed2, sub:[
-        {t:'Left', act:()=>lmove(lid, -1)},
-        {t:'Right', act:()=>lmove(lid, 1)}]},
+        {t:rows()?'Up':'Left', act:()=>lmove(lid, -1)},
+        {t:rows()?'Down':'Right', act:()=>lmove(lid, 1)}]},
       {t:'Move all cards to', dis:!ed2 || !cs.length, sub:lists().filter(x=>x.id!==lid).map(x=>({t:x.name, act:async()=>{ for (const c of cs) await moveCard(c.id, x.id); }}))},
       '-',
       {t:'Archive', dis:!ed2, sub:[
@@ -17729,25 +17781,31 @@ const Boards=(()=>{
   el.addEventListener('touchmove', e=>{ if ((armed && armed.ready) || dg) e.preventDefault(); }, {passive:false});
   function dragStart(e){
     const a=armed; armed=null; const src=a.c || a.h.closest('.bl'); const b=src.getBoundingClientRect();
-    const g=src.cloneNode(true); g.classList.add('bghost'); g.style.width=b.width+'px'; if (!a.c) g.style.height=Math.min(b.height, 320)+'px';
+    const g=src.cloneNode(true); g.classList.add('bghost'); const gw=a.c || !rows() ? b.width : Math.min(b.width, 340); g.style.width=gw+'px'; if (!a.c) { if (rows()) g.classList.add('brg'); else g.style.height=Math.min(b.height, 320)+'px'; }
     document.body.append(g); src.classList.add('bdrag');
-    dg={kind:a.c?'c':'l', id:a.c ? a.c.dataset.c : src.dataset.l, src, g, dx:a.x-b.left, dy:a.y-b.top, x:e.clientX, y:e.clientY, ph:null};
-    const ph=hEl('div', dg.kind==='c' ? 'bph' : 'bph bphl'); ph.style.height=(dg.kind==='c' ? b.height : Math.min(b.height,200))+'px'; if (dg.kind==='l') ph.style.width=b.width+'px';
+    dg={kind:a.c?'c':'l', id:a.c ? a.c.dataset.c : src.dataset.l, src, g, dx:Math.min(a.x-b.left, gw-20), dy:a.y-b.top, x:e.clientX, y:e.clientY, ph:null};
+    const ph=hEl('div', dg.kind==='c' ? 'bph' : 'bph bphl'); ph.style.height=(dg.kind==='c' ? b.height : Math.min(b.height,200))+'px'; if (dg.kind==='l' && !rows()) ph.style.width=b.width+'px';
     src.after(ph); src.style.display='none'; dg.ph=ph;
+    if (dg.kind==='c' && rows()) holdRows(true); /* a row that loses the card keeps its height, so the ones below don't slip away from the pointer */
     root.classList.add('bdragging'); dragMove(); dg.scroll=setInterval(autoScroll, 16);
   }
+  /* the add buttons go too while a card is dragged: it takes their place, so no row grows on the way */
+  function holdRows(v){ const L=[...el.querySelectorAll('.bl[data-l]')], H=L.map(l=>v ? l.getBoundingClientRect().height/zoom+'px' : ''); L.forEach((l,i)=>{ l.style.minHeight=H[i]; }); el.classList.toggle('bheld', v); }
   function dragMove(){
     if (!dg) return; dg.g.style.transform='translate('+(dg.x-dg.dx)+'px,'+(dg.y-dg.dy)+'px) rotate(2.5deg)';
     if (dg.kind==='c') {
       const ls2=[...el.querySelectorAll('.bl:not(.bnew):not(.fold)')]; let tl=null;
-      for (const l of ls2) { const r=l.getBoundingClientRect(); if (dg.x>=r.left-8 && dg.x<=r.right+8) { tl=l; break; } }
+      for (const l of ls2) { const r=l.getBoundingClientRect(); if (rows() ? dg.y>=r.top-8 && dg.y<=r.bottom+8 : dg.x>=r.left-8 && dg.x<=r.right+8) { tl=l; break; } }
       if (!tl) return; const box=tl.querySelector('.bcs'); if (!box) return;
       const cs=[...box.querySelectorAll('.bc:not(.bdrag)')]; let before=null;
-      for (const c of cs) { const r=c.getBoundingClientRect(); if (dg.y < r.top+r.height/2) { before=c; break; } }
+      if (rows()) { /* reading order: a card on a line below, or one on this line whose middle is still to the right */
+        const Q=cs.map(c=>({c, r:c.getBoundingClientRect()})), low=t=>Math.max(...Q.filter(q=>Math.abs(q.r.top-t)<4).map(q=>q.r.bottom));
+        const hit=Q.find(q=>dg.y<q.r.top || (dg.y<=low(q.r.top) && dg.x<q.r.left+q.r.width/2)); before=hit ? hit.c : box.querySelector('.badd,.baf');
+      } else for (const c of cs) { const r=c.getBoundingClientRect(); if (dg.y < r.top+r.height/2) { before=c; break; } }
       if (before) { if (dg.ph.nextSibling!==before || dg.ph.parentNode!==box) box.insertBefore(dg.ph, before); } else if (dg.ph.parentNode!==box || dg.ph.nextSibling) box.append(dg.ph);
     } else {
       const wrap=el.querySelector('.bcan'), ls2=[...wrap.querySelectorAll('.bl:not(.bnew):not(.bdrag)')]; let before=null;
-      for (const l of ls2) { const r=l.getBoundingClientRect(); if (dg.x < r.left+r.width/2) { before=l; break; } }
+      for (const l of ls2) { const r=l.getBoundingClientRect(); if (rows() ? dg.y < r.top+r.height/2 : dg.x < r.left+r.width/2) { before=l; break; } }
       const nw=wrap.querySelector('.bnew'); const tgt=before||nw; if (tgt) { if (dg.ph.nextSibling!==tgt) wrap.insertBefore(dg.ph, tgt); } else wrap.append(dg.ph);
     }
   }
@@ -17755,10 +17813,12 @@ const Boards=(()=>{
     if (!dg) return; const w=el.querySelector('.blists'); if (!w) return; const r=w.getBoundingClientRect(), edge=60;
     if (dg.x<r.left+edge) w.scrollLeft-=Math.ceil((r.left+edge-dg.x)/4); else if (dg.x>r.right-edge) w.scrollLeft+=Math.ceil((dg.x-r.right+edge)/4);
     if (dg.y<r.top+edge) w.scrollTop-=Math.ceil((r.top+edge-dg.y)/4); else if (dg.y>r.bottom-edge) w.scrollTop+=Math.ceil((dg.y-r.bottom+edge)/4);
+    const s=dg.kind==='c' && rows() && dg.ph.parentNode; /* a phone's strip of cards scrolls on its own */
+    if (s) { if (dg.x<r.left+edge) s.scrollLeft-=Math.ceil((r.left+edge-dg.x)/4); else if (dg.x>r.right-edge) s.scrollLeft+=Math.ceil((dg.x-r.right+edge)/4); }
     dragMove();
   }
   async function dragEnd(ok){
-    const d=dg; dg=null; clearInterval(d.scroll); d.g.remove(); root.classList.remove('bdragging'); dragEat=true; setTimeout(()=>{ dragEat=false; }, 50);
+    const d=dg; dg=null; holdRows(false); clearInterval(d.scroll); d.g.remove(); root.classList.remove('bdragging'); dragEat=true; setTimeout(()=>{ dragEat=false; }, 50);
     if (!ok) { d.src.style.display=''; d.src.classList.remove('bdrag'); d.ph.remove(); return; }
     if (d.kind==='c') {
       const box=d.ph.parentNode, l=box && box.closest('.bl') && box.closest('.bl').dataset.l;
@@ -17779,11 +17839,11 @@ const Boards=(()=>{
   el.addEventListener('keydown', e=>{
     if (!e.altKey || !can()) return; const t=e.target.closest && e.target.closest('.bc'); if (!t) return;
     const id=t.dataset.c, c=B.items.get(id); if (!c) return; const Ls=lists(), li=Ls.findIndex(l=>l.id===c.list), cs=cardsIn(c.list), ci=cs.findIndex(x=>x.id===id);
-    let p=null;
-    if (e.key==='ArrowLeft' && li>0) p=moveCard(id, Ls[li-1].id);
-    else if (e.key==='ArrowRight' && li<Ls.length-1) p=moveCard(id, Ls[li+1].id);
-    else if (e.key==='ArrowUp' && ci>0) p=edit(id, o=>{ o.pos=ci>1 ? (cs[ci-1].pos+cs[ci-2].pos)/2 : cs[0].pos-1024; });
-    else if (e.key==='ArrowDown' && ci<cs.length-1) p=edit(id, o=>{ o.pos=ci<cs.length-2 ? (cs[ci+1].pos+cs[ci+2].pos)/2 : cs[ci+1].pos+1024; });
+    let p=null; const key=!rows() ? e.key : ({ArrowLeft:'ArrowUp', ArrowRight:'ArrowDown', ArrowUp:'ArrowLeft', ArrowDown:'ArrowRight'})[e.key]; /* in rows the next list is below */
+    if (key==='ArrowLeft' && li>0) p=moveCard(id, Ls[li-1].id);
+    else if (key==='ArrowRight' && li<Ls.length-1) p=moveCard(id, Ls[li+1].id);
+    else if (key==='ArrowUp' && ci>0) p=edit(id, o=>{ o.pos=ci>1 ? (cs[ci-1].pos+cs[ci-2].pos)/2 : cs[0].pos-1024; });
+    else if (key==='ArrowDown' && ci<cs.length-1) p=edit(id, o=>{ o.pos=ci<cs.length-2 ? (cs[ci+1].pos+cs[ci+2].pos)/2 : cs[ci+1].pos+1024; });
     if (p) { e.preventDefault(); e.stopPropagation(); p.then(()=>{ const n=el.querySelector('.bc[data-c="'+CSS.escape(id)+'"]'); if (n) n.focus(); }); }
   });
   /* ---- from home, the command line and the inbox ---- */
@@ -17851,7 +17911,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
+  return {show, hide, relayout, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
