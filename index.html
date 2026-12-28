@@ -1409,6 +1409,15 @@ html.tdon #brd{display:none!important}
 #tdo .tgh.fin .tgc{margin-left:0}
 #tdo .tgh.fin .tgf{margin-left:auto}
 #tdo .trow{position:relative;display:flex;align-items:center;gap:1.2ch;padding:.62em .4ch;border-bottom:1px solid var(--tline);border-radius:0}
+/* a to-do with no date, or a stack, can be dragged: six dots show beside a to-do under the mouse */
+#tdo .trow[data-od]{cursor:grab}
+#tdo .trow[data-od]::before{content:'';position:absolute;right:100%;top:0;bottom:0;margin:auto 0;width:8px;height:14px;padding:0 5px;background:radial-gradient(circle,#7b7f82 1.1px,transparent 1.5px) 50% 50%/4px 5px content-box;opacity:0;transition:opacity .12s}
+@media (hover:hover){#tdo .trow[data-od]:hover::before{opacity:1}}
+html.bdragging #tdo{user-select:none;-webkit-user-select:none}
+html.bdragging #tdo .trow::before{opacity:0}
+#tdo .tph{opacity:.28}
+#tdo .tgho{position:fixed!important;left:0;top:0;margin:0!important;box-sizing:border-box;z-index:130;pointer-events:none;background:var(--panel,#2b2b2b)!important;border-radius:8px!important;border-bottom-color:transparent!important;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+@media (pointer:coarse){#tdo .trow[data-od],#tdo .tsr{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 #tdo .trow.flash{animation:tdflash 1.4s ease-out}
 .trow.vanish,.hpr.vanish{opacity:0;max-height:0!important;padding-top:0!important;padding-bottom:0!important;border-bottom-color:transparent!important;overflow:hidden;transition:opacity .2s,max-height .3s ease-in,padding .3s ease-in}
 @keyframes tdflash{from{background:rgba(104,151,187,.16)}to{background:transparent}}
@@ -5038,6 +5047,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+  [114,'your order in T0D0', ['A new to-do with no date now lands at the top of No date, under the urgent ones. Drag those','to-dos into the order you like, and your stacks too. On a phone, hold one a moment, then move it.','To-dos with a date stay sorted by date.'], '2026-12-28'],
  [113,'boards in rows', ['The lists on a board can lie as rows now, one under another, with their cards running across, instead','of columns side by side. Pick it in Settings > Boards, or on a board: the ... menu > Lists as.'], '2026-12-28'],
  [112,'faster boards and calendar', ['Boards, T0D0 and the calendar open at once now, straight from home. The page under them no longer','shows for a moment first.'], '2026-12-28'],
  [111,'faster everywhere', ['Home, scratch pages and tabs open at once now, straight to the page you clicked. Fournal shows what','this device has and checks for changes from your other devices behind it.'], '2026-12-28'],
@@ -11968,6 +11978,7 @@ const HELP=['FOURNAL HELP','',
  '                   a time and a reminder in the inbox (#t0d0), the flag = urgent.',
  '                   Tick it off for a karma point. TODO buy milk /home adds one.',
  '                   Your stacks are under T0D0 on home: click one to see just it.',
+ '                   Drag stacks, and to-dos with no date, into your own order.',
  '  BOARDS           Task boards: lists of cards you drag along (To do, Doing,',
  '                   Done), with people, due dates, reminders, priority flags,',
  '                   labels, checklists and comments. BOARD NEW Launch makes one;',
@@ -17908,11 +17919,14 @@ const Boards=(()=>{
    a reminder to the inbox (labelled #t0d0), the flag marks it urgent, and "/" picks a stack
    (Home, Work, your own; "/work" typed in the text works too, an unknown one is made).
    Stacks down the left filter the list; the list runs by due date, soonest first, a line
-   between each. Ticking strikes a to-do out (a quick line left to right, a pencil sound) and
+   between each. The ones with no date come last, the newest on top (under the urgent ones), and can
+   be dragged into any order, as can the stacks. Ticking strikes a to-do out (a quick line left to right, a pencil sound) and
    earns a karma point; untick takes it back. The calendar button at the top right shows what
    is due on each day, the dots open the menu (Points, sound, finished ones).
    Everything is one encrypted row, ztodo, in the shorts table like zinbox (no SQL):
-   {v, made, S:[{id,n,c}], T:{id:{id,t,s,day,time,rem,urg,done,made,gone}}, kb}
+   {v, made, S:[{id,n,c}], T:{id:{id,t,s,day,time,rem,urg,done,made,gone,o}}, kb}
+   (o = its place among those with no date once dragged, on the same scale as made;
+   the order of S is the order of the stacks)
    (kb = karma kept from finished to-dos that were deleted). T0D0, TODO. */
 const Todo=(()=>{
   const K='ztodo', el=$('tdo'), root=document.documentElement, DAY=864e5;
@@ -17959,7 +17973,7 @@ const Todo=(()=>{
   /* what is on show came from this device: ask the cloud, and draw again only if something changed */
   async function check(){
     const was=JSON.stringify(d); await load();
-    while (on && (nameDown || editing || P)) await new Promise(r=>setTimeout(r, 200));
+    while (on && (nameDown || editing || P || dg)) await new Promise(r=>setTimeout(r, 200));
     if (!on || JSON.stringify(d)===was) return;
     const i=$('tdi'); if (i) draft.t=i.value; draw();
   }
@@ -18008,7 +18022,9 @@ const Todo=(()=>{
   const items=()=>alive().filter(x=>!foldOf(x));
   const here=()=>fold ? alive().filter(x=>x.f===fold) : items();
   const stack=id=>d && d.S.find(s=>s.id===id);
-  const order=(a,b)=>(dueMs(a)-dueMs(b)) || ((b.urg?1:0)-(a.urg?1:0)) || (a.made-b.made);
+  /* no date: the newest on top, under the bar they are typed in. In a folder that bar is under the list, so the newest is last */
+  const rank=it=>it.o!=null ? it.o : it.made||0, up=()=>fold ? -1 : 1;
+  const order=(a,b)=>(dueMs(a)-dueMs(b)) || ((b.urg?1:0)-(a.urg?1:0)) || (a.day ? a.made-b.made : up()*(rank(b)-rank(a)));
   const shown=it=>!it.done || fading.has(it.id); /* in the list (not in Finished) */
   const finOpen=()=>ls.get('tdfin')===true; /* Finished is folded away unless opened */
   const karma=()=>(d ? (d.kb||0) : 0)+alive().filter(x=>x.done).length;
@@ -18036,7 +18052,7 @@ const Todo=(()=>{
     if (!kept) kept={draft, sel}; fold=f; sel=''; draft=none(); const had=await peek(); if (!had) await load(); if (!ok() || fold!==f) return;
     on=true; el.hidden=false; draw(); if (had) check().catch(()=>{});
   }
-  function unhost(){ if (!fold) return; closePick(); menHide(); fold=''; on=false; el.hidden=true; el.innerHTML=''; if (kept) { ({draft, sel}=kept); kept=null; } }
+  function unhost(){ if (!fold) return; dragStop(); closePick(); menHide(); fold=''; on=false; el.hidden=true; el.innerHTML=''; if (kept) { ({draft, sel}=kept); kept=null; } }
   /* from a folder into T0D0, in a stack named after the folder */
   async function fromFolders(fs){
     await load(); const go=fs.filter(f=>f && alive().some(x=>x.f===f.id)); if (!go.length) return;
@@ -18048,7 +18064,7 @@ const Todo=(()=>{
   const putBack=T=>T.length ? mut(D=>{ for (const x of T) { const id=id8(); D.T[id]={...x, id}; } }) : null;
   const countIn=f=>alive().filter(x=>x.f===f).length, doneIn=f=>alive().filter(x=>x.f===f && !shown(x)).length;
   function hide(){
-    if (!on) return; closePick(); menHide(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on) Due.close(); } catch(e){}
+    if (!on) return; dragStop(); closePick(); menHide(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; root.classList.remove('tdon'); if (!Boards.on) root.classList.remove('brdon'); if (!Home.on && !Boards.on) root.classList.remove('homeon');
     Menu.fitSoon();
   }
@@ -18084,7 +18100,7 @@ const Todo=(()=>{
   }
   function row(it){
     const s=!sel && !fold && stack(it.s), over=isOver(it);
-    return '<div class="trow'+(it.done?' done':'')+(it.done && !fading.has(it.id)?' infin':'')+(it.urg?' urg':'')+(flash===it.id?' flash':'')+'" data-id="'+E(it.id)+'">'
+    return '<div class="trow'+(it.done?' done':'')+(it.done && !fading.has(it.id)?' infin':'')+(it.urg?' urg':'')+(flash===it.id?' flash':'')+'" data-id="'+E(it.id)+'"'+(it.day || it.done ? '' : ' data-od')+'>'
       +'<button class="tck" data-tck="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button>'
       +'<span class="ttx"><span class="tt">'+E(it.t)+'</span></span>'
       +'<span class="tme">'
@@ -18136,7 +18152,7 @@ const Todo=(()=>{
       +'<div class="tcg"><i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+g+'</div></div>';
   }
   function draw(){
-    if (!on || !d) return;
+    if (!on || !d || dg) return; /* a drag draws again when it ends */
     const fa=document.activeElement, fi=fa && fa.id==='tdi', fs=fi ? fa.selectionStart : 0, sc=el.querySelector('.tmain'), st=sc ? sc.scrollTop : 0;
     if (fold) el.innerHTML=foldList();
     else el.innerHTML='<div class="twrap">'+head()+'<div class="tbody">'+side()+'<div class="tmain"><div class="tcol">'+bar()+(view==='cal' ? cal() : list())+'</div></div></div></div>';
@@ -18213,6 +18229,27 @@ const Todo=(()=>{
     i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') { e.preventDefault(); end(true); } else if (e.key==='Escape') { e.preventDefault(); end(false); } });
     i.addEventListener('blur', ()=>end(true));
   }
+  /* ---- the order: to-dos with no date, and stacks ---- */
+  /* the to-dos on show that one can trade places with: no date, still open, as urgent as it is */
+  const like=it=>here().filter(x=>!x.day && !x.done && !x.urg===!it.urg && (!sel || fold || x.s===sel)).sort(order);
+  /* between prev and next (ids; '' = nothing on that side) */
+  const putTodo=(id, prev, next)=>mut(D=>{
+    const x=D.T[id], ok=k=>k && D.T[k] && !D.T[k].gone ? D.T[k] : null, a=ok(prev), b=ok(next), u=up(); if (!x || x.gone || (!a && !b)) return;
+    x.o=a && b ? (rank(a)+rank(b))/2 : a ? rank(a)-u : rank(b)+u;
+    if (!(a && b) || (x.o!==rank(a) && x.o!==rank(b))) return;
+    /* no room left between the two: number them all afresh */
+    const L=here().filter(q=>!q.day && !q.done && q!==x && !q.urg===!x.urg).sort(order), top=Math.max(...L.map(rank)), low=Math.min(...L.map(rank)); L.splice(L.indexOf(a)+1, 0, x);
+    L.forEach((q,i)=>{ q.o=u>0 ? top-i*1000 : low+i*1000; });
+  });
+  const putStack=(id, prev, next)=>mut(D=>{
+    const at=k=>D.S.findIndex(s=>s.id===k), i=at(id); if (i<0) return; const [s]=D.S.splice(i, 1);
+    const n=next ? at(next) : -1, p=prev ? at(prev) : -1; D.S.splice(n>=0 ? n : p>=0 ? p+1 : D.S.length, 0, s);
+  });
+  /* the same by menu, for the keyboard */
+  function moves(ids, id, put){
+    const i=ids.indexOf(id), n=ids.length-1, go=(p,q)=>()=>put(id, ids[p]||'', ids[q]||'');
+    return [{t:'To the top', dis:i<1, act:go(-1, 0)}, {t:'Up', dis:i<1, act:go(i-2, i-1)}, {t:'Down', dis:i>=n, act:go(i+1, i+2)}, {t:'To the bottom', dis:i>=n, act:go(n, -1)}];
+  }
   function itemMenu(id, x, y){
     const it=d.T[id]; if (!it) return;
     Ctx.open([
@@ -18223,6 +18260,7 @@ const Todo=(()=>{
       {t:'Remind me in the inbox', on:()=>!!it.rem, dis:!it.day, act:()=>edit(id, o=>{ o.rem=!o.rem; if (o.rem && leadDef()) o.lead=leadDef(); else delete o.lead; })},
       ...(GCal.writing ? [{t:'In Google Calendar', on:()=>!!it.day && gOn(it), dis:!it.day, act:()=>{ GCal.renew(); return edit(id, o=>{ o.g=!gOn(o); }); }}] : []),
       it.f && fold ? {t:'Move to T0D0', act:()=>edit(id, o=>{ delete o.f; })} : {t:'Move to stack', sub:[{t:'No stack', on:()=>!it.s, act:()=>edit(id, o=>{ o.s=''; })}, ...d.S.map(s=>({t:s.n, on:()=>it.s===s.id, act:()=>edit(id, o=>{ o.s=s.id; })}))]},
+      ...(it.day || it.done ? [] : [{t:'Move', sub:moves(like(it).map(x=>x.id), id, putTodo)}]),
       '-',
       {t:'Delete', dng:1, act:()=>del(id)},
     ], x, y, matchMedia('(pointer:coarse)').matches ? it.t.slice(0,40) : '');
@@ -18232,6 +18270,7 @@ const Todo=(()=>{
     Ctx.open([
       {t:'Rename', act:()=>stackRename(sid)},
       {t:'Colour', sub:SCOL.map((c,i)=>({t:['Blue','Green','Amber','Clay','Lilac','Teal','Rose','Grey'][i], on:()=>s.c===c, act:()=>mut(D=>{ const z=D.S.find(q=>q.id===sid); if (z) z.c=c; })}))},
+      {t:'Move', sub:moves(d.S.map(q=>q.id), sid, putStack)},
       '-',
       {t:'Delete stack', dng:1, act:()=>stackDel(sid)},
     ], x, y, matchMedia('(pointer:coarse)').matches ? s.n : '');
@@ -18450,13 +18489,70 @@ const Todo=(()=>{
   el.addEventListener('contextmenu', e=>{
     const r=e.target.closest('.trow'), s=!r && e.target.closest('.tsr[data-ts]');
     if (e.target.closest('input')) return;
+    if (dg || (armed && armed.touch)) { e.preventDefault(); return; } /* a finger holding still: the drag below opens the menu */
     if (r) { e.preventDefault(); return itemMenu(r.dataset.id, e.clientX, e.clientY); }
     if (s && s.dataset.ts) { e.preventDefault(); return stackMenu(s.dataset.ts, e.clientX, e.clientY); }
   });
-  /* hold a to-do or a stack on a phone: the same menu */
+  /* ---- dragging a to-do with no date, or a stack. A mouse drags at once; a finger holds still a moment,
+     then moves (or lets go: the menu). Dragging along a to-do's words still selects them. ---- */
+  const DRAG='.trow[data-od],.tsr[data-ts]:not([data-ts=""])';
+  let armed=null, dg=null, holdT=null, dragEat=false;
+  const eat=()=>{ dragEat=true; setTimeout(()=>{ dragEat=false; }, 60); };
+  const ofRow=r=>r.classList.contains('trow') ? r.dataset.id : r.dataset.ts;
+  el.addEventListener('pointerdown', e=>{
+    if (dg || e.button>0 || !e.isPrimary) return; const r=e.target.closest(DRAG); if (!r || e.target.closest('.tck,.tmo,.tdu,input')) return;
+    const a=armed={todo:r.classList.contains('trow'), id:ofRow(r), x:e.clientX, y:e.clientY, touch:e.pointerType!=='mouse', words:!!e.target.closest('.tt')};
+    clearTimeout(holdT); if (a.touch) holdT=setTimeout(()=>{ if (armed!==a) return; a.ready=true; try { navigator.vibrate && navigator.vibrate(12); } catch(er){} }, 380);
+  });
+  addEventListener('pointermove', e=>{
+    if (dg) { e.preventDefault(); dg.x=e.clientX; dg.y=e.clientY; return dragMove(); }
+    if (!armed) return; const dx=Math.abs(e.clientX-armed.x), dy=Math.abs(e.clientY-armed.y), far=Math.hypot(dx, dy);
+    if (armed.touch && !armed.ready) { if (far>8) { clearTimeout(holdT); armed=null; } return; }
+    if (far<=(armed.touch ? 6 : 5)) return;
+    if (!armed.touch && armed.words && dx>=dy) { armed=null; return; }
+    dragStart(e);
+  }, true);
+  addEventListener('pointerup', e=>{
+    clearTimeout(holdT); if (dg) return dragEnd(true);
+    const a=armed; armed=null; if (!a || !a.ready || !on) return;
+    eat(); if (a.todo) itemMenu(a.id, e.clientX, e.clientY); else stackMenu(a.id, e.clientX, e.clientY);
+  }, true);
+  addEventListener('pointercancel', ()=>dragStop(), true);
+  el.addEventListener('touchmove', e=>{ if (dg || (armed && armed.ready)) e.preventDefault(); }, {passive:false});
+  el.addEventListener('click', e=>{ if (dragEat) { dragEat=false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  function dragStop(){ clearTimeout(holdT); armed=null; if (dg) dragEnd(false); }
+  function dragStart(e){
+    const a=armed; armed=null; const src=[...el.querySelectorAll(DRAG)].find(r=>r.classList.contains('trow')===a.todo && ofRow(r)===a.id); if (!src) return;
+    try { getSelection().removeAllRanges(); } catch(er){}
+    const b=src.getBoundingClientRect(), g=src.cloneNode(true), ph=src.cloneNode(true), box=src.parentNode;
+    g.classList.add('tgho'); g.style.width=b.width+'px'; g.style.fontSize=getComputedStyle(src).fontSize; ph.classList.add('tph'); [g, ph].forEach(x=>x.classList.remove('flash'));
+    const over=[...box.querySelectorAll(DRAG)].filter(r=>r!==src && r.classList.contains('urg')===src.classList.contains('urg'));
+    let sc=box; while (sc && sc!==document.body && !/auto|scroll/.test(getComputedStyle(sc).overflow)) sc=sc.parentNode;
+    src.after(ph); src.style.display='none'; el.append(g); const z=g.getBoundingClientRect();
+    dg={...a, src, g, ph, box, over, sc, flat:getComputedStyle(box).flexDirection==='row', dx:a.x-b.left+z.left, dy:a.y-b.top+z.top, x:e.clientX, y:e.clientY, prev:null, next:null, moved:false};
+    root.classList.add('bdragging'); dg.timer=setInterval(dragScroll, 16); dragMove();
+  }
+  function dragMove(){
+    const o=dg; o.g.style.transform='translate('+(o.x-o.dx)+'px,'+(o.y-o.dy)+'px)'; if (!o.over.length) return;
+    let i=o.over.findIndex(r=>{ const b=r.getBoundingClientRect(); return o.flat ? o.x<b.left+b.width/2 : o.y<b.top+b.height/2; }); if (i<0) i=o.over.length;
+    o.prev=o.over[i-1]||null; o.next=o.over[i]||null; o.moved=true;
+    if (o.next) { if (o.ph.nextSibling!==o.next) o.box.insertBefore(o.ph, o.next); } else if (o.prev.nextSibling!==o.ph) o.prev.after(o.ph);
+  }
+  function dragScroll(){
+    const o=dg; if (!o || !o.sc) return; const r=o.sc.getBoundingClientRect(), k=o.flat ? 'scrollLeft' : 'scrollTop', at=o.flat ? o.x : o.y, a=o.flat ? r.left : r.top, b=o.flat ? r.right : r.bottom, was=o.sc[k];
+    if (at<a+40) o.sc[k]-=Math.ceil((a+40-at)/5); else if (at>b-40) o.sc[k]+=Math.ceil((at-b+40)/5);
+    if (o.sc[k]!==was) dragMove();
+  }
+  function dragEnd(ok){
+    const o=dg; dg=null; clearInterval(o.timer); o.g.remove(); root.classList.remove('bdragging'); eat();
+    if (!ok || !o.moved) { o.ph.remove(); o.src.style.display=''; return draw(); }
+    o.ph.classList.remove('tph'); o.src.remove(); /* it lies where it was dropped while it is saved */
+    const id=r=>r ? ofRow(r) : ''; return (o.todo ? putTodo : putStack)(o.id, id(o.prev), id(o.next));
+  }
+  /* hold a dated to-do on a phone: the same menu */
   let lp=null, lpHit=false;
-  el.addEventListener('pointerdown', e=>{ lpHit=false; if (e.pointerType==='mouse') return; const r=e.target.closest('.trow,.tsr[data-ts]'); if (!r || e.target.closest('button.tck,input')) return;
-    clearTimeout(lp); const x=e.clientX, y=e.clientY; lp=setTimeout(()=>{ lp=null; lpHit=true; if (r.classList.contains('trow')) itemMenu(r.dataset.id, x, y); else if (r.dataset.ts) stackMenu(r.dataset.ts, x, y); }, 520); });
+  el.addEventListener('pointerdown', e=>{ lpHit=false; if (e.pointerType==='mouse') return; const r=e.target.closest('.trow'); if (!r || (r.matches(DRAG) && !e.target.closest('.tmo,.tdu')) || e.target.closest('button.tck,input')) return;
+    clearTimeout(lp); const x=e.clientX, y=e.clientY; lp=setTimeout(()=>{ lp=null; lpHit=true; itemMenu(r.dataset.id, x, y); }, 520); });
   ['pointerup','pointercancel','pointermove'].forEach(n=>el.addEventListener(n, e=>{ if (lp && (n!=='pointermove' || Math.abs(e.movementX)+Math.abs(e.movementY)>4)) { clearTimeout(lp); lp=null; } }));
   el.addEventListener('input', e=>{ if (e.target.id==='tdi') { draft.t=e.target.value; menShow(); } });
   el.addEventListener('keydown', e=>{
@@ -18483,6 +18579,7 @@ const Todo=(()=>{
   /* keys anywhere on the page: Esc goes home, a letter goes to the bar */
   addEventListener('keydown', e=>{
     if (!on) return;
+    if (dg && e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return dragStop(); }
     if (Pop.on() || Ctx.on() || P || !$('bdo').hidden || !$('bpp').hidden) return; const sa=document.activeElement; if (sa && sa.closest && sa.closest('#srp')) return; /* the search takes its own keys */
     try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
     const a=document.activeElement, typing=a && a!==ta && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');

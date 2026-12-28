@@ -180,7 +180,9 @@ async function call(name, a, J) {
     const F = await J.folders(), fn = it => it.f ? Journal.folderPath(F, it.f) : ''; /* a scratch folder's own to-dos */
     let L = Object.values(T.T).filter(it => it && !it.gone && it.t && (a.include_finished || !it.done));
     if (a.stack) L = L.filter(it => fold(sn(it.s)) === fold(a.stack));
-    L.sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0) || dueMs(x) - dueMs(y) || (y.urg ? 1 : 0) - (x.urg ? 1 : 0) || (x.made || 0) - (y.made || 0));
+    /* no date: the order T0D0 shows, newest or highest dragged first; a folder's own run the other way */
+    const rank = it => it.o != null ? it.o : it.made || 0, nd = (x, y) => (fn(x) ? 1 : 0) - (fn(y) ? 1 : 0) || (fn(x) ? rank(x) - rank(y) : rank(y) - rank(x));
+    L.sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0) || dueMs(x) - dueMs(y) || (y.urg ? 1 : 0) - (x.urg ? 1 : 0) || (x.day ? (x.made || 0) - (y.made || 0) : nd(x, y)));
     const text = !L.length ? 'No ' + (a.include_finished ? '' : 'open ') + 'to-dos' + (a.stack ? ' in ' + a.stack : '') + '.' :
       L.map(it => (it.done ? '[x] ' : '[ ] ') + it.t + (it.day ? '  (due ' + due(it) + ')' : '') + (it.urg ? '  !urgent' : '') + (fn(it) ? '  [folder ' + fn(it) + ']' : sn(it.s) ? '  [' + sn(it.s) + ']' : '')).join('\n');
     return { text, data: { todos: L.map(it => ({ id: it.id, text: it.t, done: !!it.done, due_date: it.day || null, due_time: it.time || null, urgent: !!it.urg, stack: sn(it.s), folder: fn(it) })) } };
