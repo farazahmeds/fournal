@@ -1984,6 +1984,29 @@ html:not(.modern) #dcp{color:var(--fg)}
 html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;background:var(--bg);color:var(--fg)}
 /* Calendar page (View > Calendar): a big month on the left, what is coming up on the right.
    Click a day to add a to-do on it; Back (or Esc) goes home. */
+/* the goals of a year (Goals module): #gol lies where #home does. Its rows are T0D0's: .trow, .tck and the strike of .tt */
+#home .hgl .pg,#gol .gti{color:#d0a24c}
+#gol{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+#gol[hidden]{display:none} #gol:focus{outline:none}
+#gol button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+#gol svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#gol .ghd{display:flex;align-items:center;gap:.6ch 1.2ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;border-bottom:1px solid #3f4245;flex:none}
+#gol button.gbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:#8c8f91}
+#gol .gti{flex:1;display:inline-flex;align-items:center;gap:.7ch} #gol .gti svg{width:1.25em;height:1.25em}
+#gol .gti b{font-size:1.18em;font-weight:600;color:#ececec;letter-spacing:.04em}
+#gol button.gdt{display:inline-flex;padding:.3em .5ch;border-radius:6px;color:#8c8f91}
+#gol .gbd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#gol .gcol{width:min(100%,46em);margin:0 auto;padding:1.6em max(14px,2.5vw) 4em;box-sizing:border-box}
+#gol #gin{display:block;width:100%;box-sizing:border-box;font:inherit;color:#e2e2e2;background:#313335;border:1px solid #4b4f52;border-radius:10px;padding:.8em 1.4ch;margin:0 0 1em;outline:none} #gol #gin:focus{border-color:var(--num,#6897bb)}
+#gol #gin::placeholder{color:#8c8f91;opacity:1}
+#gol .trow{display:flex;align-items:flex-start;gap:1.2ch;padding:.62em .4ch;border-bottom:1px solid #3f4245;line-height:1.4}
+#gol .tck{margin-top:.1em;color:transparent} #gol .done>.tck{background:rgba(143,191,134,.18);border-color:#8fbf86!important;color:#8fbf86}
+#gol .ttx{flex:1;min-width:0;color:#d6d8da;overflow-wrap:anywhere} #gol .tt{cursor:text}
+#gol .tre{flex:1;min-width:0;font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid var(--num,#6897bb);border-radius:5px;padding:.1em .6ch;margin:-.17em 0;outline:none}
+#gol button:focus-visible{outline:1px solid var(--mhi,var(--fg));outline-offset:1px}
+#gol .trow .gdt{opacity:0;padding:.2em .3ch} #gol .trow:hover .gdt,#gol .gdt:focus-visible{opacity:1} @media (pointer:coarse){#gol .trow .gdt{opacity:.7}}
+@media (hover:hover){#gol button.gbk:hover,#gol button.gdt:hover{background:#3e4245;color:#e2e2e2}}
+html:not(.modern) #gol #gin{border-radius:0;border-color:var(--fg)}
 #cpg{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--cpl:#3f4245;--cpt:#7fa66f;--cpb:#6897bb;--cpo:#c98a80;--cpj:#9b84c4}
 #cpg[hidden]{display:none}
 #cpg:focus{outline:none}
@@ -3192,6 +3215,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
   <div id="brd" tabindex="-1" hidden></div>
   <div id="atl" tabindex="-1" hidden></div>
   <div id="tdo" tabindex="-1" hidden></div>
+  <div id="gol" tabindex="-1" hidden></div>
   <div id="fld" tabindex="-1" hidden></div>
   <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Search all of Fournal (Ctrl+Shift+F)" aria-label="Search all of Fournal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
   <div class="bar st" id="st"><span id="sl">READY</span><button id="pkgLauncher" aria-label="Installed Plugins" aria-haspopup="dialog" title="Installed Plugins"><span>Installed </span>Plugins</button><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="gkey">ESC=LOG IN</span><span class="tap">[ ESC ]</span></span></div>
@@ -4011,7 +4035,7 @@ const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
 const isScratch = k => typeof k==='string' && k[0]==='x';
-const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox' || k==='ztodo'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), and the inbox with letters to future me, saved like a page */
+const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox' || k==='ztodo' || k==='zgoals'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), the inbox with letters to future me, to-dos and yearly goals, saved like a page */
 /* a page someone shared with you, open by its link: p + the share's id (never saved in your journal) */
 const isShared = k => typeof k==='string' && k[0]==='p';
 const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
@@ -4528,7 +4552,7 @@ async function keepCopy(k, text){
   try { const ts=await cloudPut(key, body); if (ts) cacheFlag(key, {p:0, s:ts}); } catch(e){}
   toast('This '+(isScratch(k)?'page':'day')+' was changed in two places. The newer is kept; the other is a scratch page.', 10);
 }
-/* a meta row (zfolders, ztodo, zinbox, ztrash, zshared) changed on two devices while one was
+/* a meta row (zfolders, ztodo, zgoals, zinbox, ztrash, zshared) changed on two devices while one was
    offline: keep both sides' changes. Objects are joined key by key and lists of {id} by id;
    where both changed the same value, the newer side's value stays. */
 function mergeJ(a, b){
@@ -4934,7 +4958,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DEMO DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DEMO DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOALS GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -5071,7 +5095,7 @@ boot.addEventListener('click', e=>{
   if (mode!=='gl') ki.focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.closest && e.target.closest('#tour,#lguide,#bdo,#bpp,#brd,#srp,#tdp,#fld')) return; /* typing in a board window, a folder, the search or the to-do picker */
+  if (e.target && e.target.closest && e.target.closest('#tour,#lguide,#bdo,#bpp,#brd,#srp,#tdp,#fld,#gol')) return; /* typing in a board window, a folder, the search or the to-do picker */
   if (e.key==='Tab' || (e.key==='Enter' && e.target.closest?.('#foot a'))) return;
   if ((e.key.length>1 || e.key===' ') && e.target.closest?.('#ltop,#lbulb')) return; /* arrows, Enter and Esc in the menu; letters go to the email box */
   if (e.target.closest?.('#boot button,#boot .gbtn') && (e.key==='Enter'||e.key===' ')) {
@@ -5572,6 +5596,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [129,'goals for every year', ['Every year in your journal now has a page for its goals, the first row under the year on home. Type a goal and press','Enter; tick it when it is done and it is struck through, never removed. 2027 is there already. Not for you?','Right-click the row to delete it.'], '2026-12-28'],
  [128,'Down goes below the last line', ['Press Down on the last line of a page and you are on a new line below it, as many times as you like. Up takes the','lines you left empty away again.'], '2026-12-28'],
  [127,'your font follows you', ['The font picked in Settings > Themes now goes along to your other computers, like the text size already did. A','computer that does not have that font shows the default one.'], '2026-12-28'],
  [126,'a demo to show around', ['Want to show Fournal to someone without opening your own pages? Help > Open the demo (or DEMO, also at the first','screen) opens a journal full of made-up things in a new tab: pages, boards, an atlas, to-dos. Change anything','you like, nothing is saved.'], '2026-12-28'],
@@ -6164,7 +6189,7 @@ async function openEntry(k, pre, reveal){
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   cur=k; out.hidden=true; uncls();
   ta.value = Ink.mount(k,e ? e.text : ''); lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k);
-  if (asked===askSeq) { if (reveal) reveal(); try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){} }
+  if (asked===askSeq) { if (reveal) reveal(); try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} }
   /* a page you share is joined to its live copy after the check, which may still change its text */
   const checked=check ? recheck(k).catch(()=>{}) : null;
   if (checked && Share.mine.get(k)) checked.then(()=>{ if (g===openSeq && cur===k) Share.opened(k); }); else Share.opened(k);
@@ -12618,6 +12643,8 @@ const HELP=['FOURNAL HELP','',
  '                   a time and a reminder in the inbox (#t0d0), the flag = urgent.',
  '                   Tick it off for a karma point. TODO buy milk /home adds one.',
  '                   Your stacks are under T0D0 on home: click one to see just it.',
+ '  GOALS            Your goals for this year (on home they are the first row under',
+ '                   the year). GOALS 2027 for another year.',
  '  BOARDS           Task boards: lists of cards you drag along (To do, Doing,',
  '                   Done), with people, due dates, reminders, priority flags,',
  '                   labels, checklists and comments. BOARD NEW Launch makes one;',
@@ -12825,7 +12852,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); Home.forget(); Side.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); Home.forget(); Side.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Goals.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; askOpen();
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; Cloud.forget(); line(msg); line(); focusAsk();
@@ -14271,6 +14298,7 @@ async function runCmd(v){
   if (c==='BOARD'||c==='BOARDS'||c==='TASKS'){ closeCmd(); return Boards.cmd(v.trim().slice(c0.length)); }
   if (c==='ATLAS'||c==='ATLASES'){ closeCmd(); return Atlas.cmd(v.trim().slice(c0.length)); }
   if (c==='T0D0'||c==='TODO'||c==='TODOS'){ closeCmd(); return Todo.cmd(v.trim().slice(c0.length)); }
+  if (c==='GOALS'){ closeCmd(); return Goals.cmd(a); }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
   if (c==='CAL'||c==='CALENDAR'){
@@ -15006,6 +15034,7 @@ const Bug=(()=>{
   function where(){
     if (!boot.hidden) return 'first screen';
     if (has('tdon')) return 'T0D0';
+    if (Goals.on) return 'yearly goals';
     if (has('brdon')) return 'boards or calendar';
     if (has('homeon')) return 'home';
     if (mode==='hist') return 'history';
@@ -15389,8 +15418,9 @@ const Home=(()=>{
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top)+'px'); el.style.setProperty('--hh', el.clientHeight+'px'); }
   /* quick: from what this device knows, null if that is not the whole journal */
   async function load(quick){
+    if (quick) await Goals.peek();
     const all=quick ? await Folders.peek() | localMode ? await loadItems(true) : null
-      : (await Promise.all([loadItems(), Folders.load(), Inbox.load().catch(()=>null), Boards.refresh().catch(()=>null), Todo.load().catch(()=>null)]))[0], D=[], X=[];
+      : (await Promise.all([loadItems(), Folders.load(), Inbox.load().catch(()=>null), Boards.refresh().catch(()=>null), Todo.load().catch(()=>null), Goals.load().catch(()=>null)]))[0], D=[], X=[];
     if (!all) return null;
     for (const [k,t] of all){ if (isMeta(k) || isShared(k) || isShort(k)) continue; if (isScratch(k)) { if (typeof t==='string') X.push([k,t]); } else if (isDay(k) && (String(t||'').trim() || k===today())) D.push([k,t]); }
     if (cur===today() && !D.some(([k])=>k===cur)) D.push([cur, ta.value]);
@@ -15407,12 +15437,14 @@ const Home=(()=>{
   function nodes(c){
     if (!data) return null;
     if (c==='J'){ const Y=new Map(); for (const x of data.D){ const y=x[0].slice(0,4), m=x[0].slice(5,7); if (!Y.has(y)) Y.set(y,new Map()); const M=Y.get(y); if (!M.has(m)) M.set(m,[]); M.get(m).push(x); }
-      return [...Y].map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder('J'+y+'-'+m, mon(y,m), xs.map(x=>({k:x[0], t:x[1]})))); return folder('J'+y, y, ms, ms.reduce((a,f)=>a+f.n,0)); }); }
+      for (const y of Goals.years()) if (!Y.has(y)) Y.set(y,new Map()); /* a year to come has its goals already */
+      return [...Y].sort((a,b)=>b[0]-a[0]).map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder('J'+y+'-'+m, mon(y,m), xs.map(x=>({k:x[0], t:x[1]})))); return folder('J'+y, y, [...(Goals.has(y) ? [{goals:y}] : []), ...ms], ms.reduce((a,f)=>a+f.n,0)); }); }
     const list=xOrder(data.X), lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fnode(x.f, x.pin) : {k:x.p[0], t:x.p[1]});
     const fnode=(f, pin)=>{ const kids=lvl(f.id); return {...folder('F'+f.id, f.name, kids, kids.reduce((a,x)=>a+(x.kids ? x.n : 1),0)), fold:1, pin}; };
     return lvl(null);
   }
   function leaf(n, flat){
+    if (n.goals) return '<button class="hr hgl" data-g="'+E(n.goals)+'"><span class="pg">'+Goals.icon+'</span><span class="nm">'+E(Goals.name(n.goals))+'</span></button>';
     const k=n.k, t=n.k===cur ? ta.value : n.t, d=kDate(k); let dt='', nm='', right='', ago=0;
     if (isScratch(k)) { nm=Scratch.name(k, t); ago=xEdited(k); right=agoText(ago); }
     else { nm=label(t); dt=flat ? dayText(d, {weekday:'short',day:'numeric',month:'short'}) : dayText(d, {weekday:'short'})+' '+k.slice(8); const w=words(t); right=w ? w+' w' : ''; }
@@ -15420,7 +15452,7 @@ const Home=(()=>{
     return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+(sel.has(k)?' hsel':'')+'" data-k="'+E(k)+'">'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(dayText(ago, {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
-    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span>'+(n.fold?Fld.marks(n.id.slice(1)):'')+'<span class="ct">'+n.n+'</span></button><div class="hk">'+(n.fold?Fld.rows(n.id.slice(1)):'')+(n.kids.length?tree(n.kids):n.fold && Fld.rows(n.id.slice(1)) ? '' : '<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
+    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+I.F+'</span>':'')+'<span class="nm">'+E(n.name)+'</span>'+(n.fold?Fld.marks(n.id.slice(1)):'')+(n.n||n.fold?'<span class="ct">'+n.n+'</span>':'')+'</button><div class="hk">'+(n.fold?Fld.rows(n.id.slice(1)):'')+(n.kids.length?tree(n.kids):n.fold && Fld.rows(n.id.slice(1)) ? '' : '<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
   }
   /* every tree ends with a row that starts a new page of its kind, so even an empty one has something to click */
   const ADD={J:'open today', X:'new scratch page'};
@@ -15686,7 +15718,7 @@ const Home=(()=>{
   async function settle(g){
     while (on && g===gen && (nameDown || dg || moving)) await new Promise(r=>setTimeout(r, 120));
     if (!on || g!==gen) return;
-    const a=document.activeElement, A=a && el.contains(a) && a!==el ? ['a','k','f','b','st','td','tf','bf'].find(x=>a.dataset[x]!=null) : null, v=A && a.dataset[A], c=a && a.id==='callme', top=el.scrollTop;
+    const a=document.activeElement, A=a && el.contains(a) && a!==el ? ['a','k','f','b','st','td','tf','bf','g'].find(x=>a.dataset[x]!=null) : null, v=A && a.dataset[A], c=a && a.id==='callme', top=el.scrollTop;
     draw(true); if (el.scrollTop!==top) el.scrollTop=top;
     if (c && $('callme')) $('callme').focus(); else if (A && !a.isConnected) { const b=el.querySelector('[data-'+A+'="'+CSS.escape(v)+'"]'); if (b) b.focus({preventScroll:true}); }
   }
@@ -15703,8 +15735,8 @@ const Home=(()=>{
     try { await sendAway(); } catch(e){}
     const q=await load(true).catch(()=>null); if (!on || g!==gen) return; /* what is known already: no wait */
     data=q; backHome();
-    try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
-    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); open.add('J'+y); open.add('J'+m); open.add('BRD'); open.add('TDO'); open.add('STAR'); }
+    try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){}
+    if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); for (const g of [y, ...Goals.years()]) open.add('J'+g); open.add('J'+m); open.add('BRD'); open.add('TDO'); open.add('STAR'); }
     unfoldNew();
     root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(true); el.scrollTop=0; status('HOME');
     el.focus({preventScroll:true});
@@ -15748,6 +15780,7 @@ const Home=(()=>{
     const cm=e.target.closest('[data-cm]'); if (cm) return callMe(cm.dataset.cm==='1');
     const fo=e.target.closest('[data-fo]'); if (fo) return Fld.show(fo.dataset.fo);
     const f=e.target.closest('[data-f]'); if (f) { const id=f.dataset.f; if (open.has(id)) { open.delete(id); open.add('-'+id); } else { open.add(id); open.delete('-'+id); } const w=f.closest('.hf'); w.classList.toggle('open', open.has(id)); f.setAttribute('aria-expanded', open.has(id)); return; }
+    const gl=e.target.closest('[data-g]'); if (gl) return Goals.show(gl.dataset.g);
     const lt=e.target.closest('[data-l]'); if (lt) return Inbox.letter(lt.dataset.l);
     const bb=e.target.closest('[data-b]'); if (bb) return Boards.show(bb.dataset.b, bb.dataset.bk);
     const tk=e.target.closest('[data-tck]'); if (tk) return Todo.tick(tk.dataset.tck, tk);
@@ -16035,6 +16068,7 @@ const Home=(()=>{
   }
   /* what the menu holds for a page (k) or a scratch folder (fid) */
   function items(o, t, dir){
+    if (o.goals) return Goals.items(o.goals);
     if (o.board) return Boards.rowItems(o.board);
     if (o.own) return Fld.ownItems(o, ()=>inlineRename('.hr[data-bf="'+CSS.escape(o.own)+'"]', Fld.boardName(o.own), v=>Boards.setName(Folders.get(o.own).b, v)));
     if (o.fid) return [
@@ -16069,15 +16103,16 @@ const Home=(()=>{
       {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk || (!has && !x), act:()=>delPage(k, t, dir)});
     return I;
   }
-  const titleFor=(o,t)=>o.board ? (Boards.info(o.board)||{}).name||'Board' : o.own ? (o.b ? Fld.boardName(o.own) : 'To-dos') : o.fid ? Folders.pathName(o.fid) : isScratch(o.k) ? Scratch.name(o.k,t) : isShared(o.k) ? 'Shared page' : longDate(o.k);
+  const titleFor=(o,t)=>o.goals ? Goals.name(o.goals) : o.board ? (Boards.info(o.board)||{}).name||'Board' : o.own ? (o.b ? Fld.boardName(o.own) : 'To-dos') : o.fid ? Folders.pathName(o.fid) : isScratch(o.k) ? Scratch.name(o.k,t) : isShared(o.k) ? 'Shared page' : longDate(o.k);
   async function menu(o, x, y, dir, keys, source){
     if (!isModern() || !unlockedNow()) return;
     const t = o.k ? (dir && o.text!=null ? o.text : await textOf(o.k)) : '';
     return Ctx.open(items(o, t, dir), x, y, matchMedia('(pointer:coarse)').matches ? titleFor(o,t) : '', keys, source);
   }
-  /* which row: a page (data-k) or a scratch folder (data-f="F...") */
-  const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-f^="F"],[data-bf],[data-tf],.hside [data-b]'); return r && el.contains(r) ? r : null; };
-  const oOf=r=>r.dataset.k ? {k:r.dataset.k} : r.dataset.bf ? {own:r.dataset.bf, b:1} : r.dataset.tf ? {own:r.dataset.tf} : r.dataset.b ? {board:r.dataset.b} : {fid:r.dataset.f.slice(1)};
+  /* which row: a page (data-k), a year's goals (data-g; once deleted, the year itself, to bring them back) or a scratch folder (data-f="F...") */
+  const goalYear=r=>r.dataset.g || (/^J\d{4}$/.test(r.dataset.f||'') && !Goals.has(r.dataset.f.slice(1)) ? r.dataset.f.slice(1) : '');
+  const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-g],[data-f],[data-bf],[data-tf],.hside [data-b]'); return r && el.contains(r) && (!/^[^F]/.test(r.dataset.f||'') || goalYear(r)) ? r : null; };
+  const oOf=r=>goalYear(r) ? {goals:goalYear(r)} : r.dataset.k ? {k:r.dataset.k} : r.dataset.bf ? {own:r.dataset.bf, b:1} : r.dataset.tf ? {own:r.dataset.tf} : r.dataset.b ? {board:r.dataset.b} : {fid:r.dataset.f.slice(1)};
   /* ---- holding and dragging. Right-click (or hold a row on a phone and let go) opens the menu.
      Scratch pages also drag: into or out of a folder (the list itself stays last edited first)
      A mouse drags at once; a finger holds still a moment, then moves. ---- */
@@ -16194,9 +16229,10 @@ const Home=(()=>{
   /* the menu key, F2 and Delete on a row picked with the arrows */
   function rowKey(e){
     if (e.key==='Delete' && sel.size>1) { delMany(picked()); return true; }
-    const a=document.activeElement, r=a && el.contains(a) && a.matches && a.matches('[data-k],[data-f^="F"],[data-bf],[data-tf]') ? a : null; if (!r) return false;
+    const a=document.activeElement, r=a && el.contains(a) && a.matches && (a.matches('[data-k],[data-f^="F"],[data-bf],[data-tf]') || goalYear(a)) ? a : null; if (!r) return false;
     const o=oOf(r);
     if (e.key==='ContextMenu') { const b=r.getBoundingClientRect(); rowMenu(r, b.left+24, b.bottom, true); return true; }
+    if (o.goals) { if (e.key!=='Delete' || !r.dataset.g) return false; Goals.del(o.goals); return true; }
     if (o.own) { const it=(e.key==='F2' || e.key==='Delete') && items(o).find(x=>x.k===(e.key==='F2' ? 'F2' : 'Del')); if (it) it.act(); return !!it; }
     if (e.key==='F2') { if (o.fid) renameFolder(o.fid); else if (isScratch(o.k)) textOf(o.k).then(t=>renamePage(o.k, t)); else return false; return true; }
     if (e.key==='Delete') { if (o.fid) delFolder(o.fid); else textOf(o.k).then(t=>{ if (t.trim() || isScratch(o.k)) delPage(o.k, t); }); return true; }
@@ -16212,7 +16248,7 @@ const Home=(()=>{
   const fit=()=>{ if (on) place(); };
   return {fit, show, hide, forget, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
 })();
-function homeOff(){ try { CalPage.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
+function homeOff(){ try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
    A letter has a subject, words and pictures, the moment it arrives, and whether you can
    see it while it waits (under Time capsule, on the left of home) or it stays sealed. On its
@@ -16323,7 +16359,7 @@ const Inbox=(()=>{
   }
   async function open(id){
     closeLetter(); try { Due.close(); } catch(e){}
-    if (!Home.on && !Boards.on && !Todo.on) await Home.show();
+    if (!Home.on && !Boards.on && !Todo.on && !Goals.on) await Home.show();
     on=true; view=id||null; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
     if (!d) { P.innerHTML='<div class="inone">Opening…</div>'; place(); await load(); }
     drawPanel(); P.focus({preventScroll:true});
@@ -17442,7 +17478,7 @@ const Boards=(()=>{
     if (info && info.k==='atlas' && !cid && !(o && o.main)) return Atlas.show(id);
     if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.on ? undefined : Home.show(); }
     return start(info, cid, null, ()=>{ if (g!==askSeq) return false;
-      try { Atlas.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){} return true; }, o && o.from);
+      try { Atlas.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){} return true; }, o && o.from);
   }
   /* the board as this device knows it, with no wait; the list itself is checked behind */
   async function known(id){ await own1(); const b=byId(id); if (!b) { await loadList(); return byId(id); } loadList().catch(()=>{}); return b; }
@@ -19493,7 +19529,7 @@ const Atlas=(()=>{
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
     const n=await A().load(id); if (s!==askSeq) return; if (!n) { toast('That atlas is not here.', 5); return Home.on ? undefined : Home.show(); }
-    hide(); try { Boards.hideOwn(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    hide(); try { Boards.hideOwn(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } /* one step, like leaving home: Back comes home */
     if (!(bd && bd.id===id)) hist=[]; bd=n; on=true; gen++; edit=o && o.fresh ? {n:'', blank:1} : null; g=pin=null; pt.clear(); link='';
     shapes(); root.classList.add('homeon','brdon','atlon'); el.hidden=false; ta.blur(); try { Inbox.paint(); } catch(e){} place(); ls.set('lastboard', id);
@@ -19635,7 +19671,7 @@ const Todo=(()=>{
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
     const had=await peek(); if (g!==askSeq) return;
-    try { Fld.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    try { Fld.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     on=true; root.classList.add('homeon','brdon','tdon'); el.hidden=false; place(); ta.blur();
     if (!d) { el.innerHTML='<div class="twrap"><div class="tnone">Opening…</div></div>'; }
     if (!had) { await load(); if (!on) return; }
@@ -20171,9 +20207,151 @@ const Todo=(()=>{
   async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ if (!await peek() || !d.T[id]) await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
   /* a folder's screen counts as T0D0 for every other screen: what asks if T0D0 is showing, or puts it away, means the folder too */
-  return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll, LEAD,
+  return {scratch, show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll, LEAD,
     /* for Settings > Calendar and GCal: the settings kept with the to-dos (d.lead, d.G), every to-do as it is */
     get data(){ return d; }, set:f=>mut(f, true), remAt};
+})();
+/* ---------- GOALS: one page of goals for every year ----------
+   The first row under each year in the journal tree on home, there by itself for every year (from
+   December on for the next one too). A box to type a goal in, the goals under it in the order they
+   were added; a ticked one is struck through and stays where it is. The page can be deleted
+   (right-click); right-click the year, or GOALS 2026, brings it back.
+   Everything is one encrypted row, zgoals, in the shorts table like ztodo (no SQL):
+   {v, Y:{2026:{gone, G:{id:{id,t,at,done,gone}}}}}. Nothing is written until a year is changed. */
+const Goals=(()=>{
+  const K='zgoals', el=$('gol'), root=document.documentElement, E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
+  const icon='<svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="7.8"/><circle cx="11" cy="13" r="3.4"/><path d="M11 13l8.5-8.5M16.6 7.4V4l2.6-1.6v2.4h2.4L20 7.4z"/></svg>';
+  const SV={
+    back:'<svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
+    dots:'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>',
+    tick:'<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>'};
+  let d=null, saving=null, loading=null, on=false, y='', draft='', editing=false;
+  const name=y=>y+' Goals';
+  const of=y=>(d && d.Y[y]) || {G:{}};
+  const list=y=>Object.values(of(y).G).filter(x=>x && !x.gone).sort((a,b)=>a.at-b.at);
+  /* unknown until read, so a deleted page never flashes by */
+  const has=y=>!!d && !of(y).gone;
+  /* the years to show even with no days written: this one, in December the next, and any with goals in it */
+  function years(){
+    const n=new Date(), Y=new Set([String(n.getFullYear())]); if (n.getMonth()===11) Y.add(String(n.getFullYear()+1));
+    if (d) for (const y in d.Y) if (has(y) && list(y).length) Y.add(y);
+    return [...Y];
+  }
+  /* ---- storage, as T0D0 does it: change the newest copy, saves wait for each other ---- */
+  const read=e=>{ try { const x=e && e.text ? JSON.parse(e.text) : null; return x && x.Y ? x : null; } catch(e2){ return null; } };
+  function load(){
+    if (!DEK) return Promise.resolve(null);
+    return loading=loading || (async()=>{
+      try { await saving; } catch(e){}
+      const x=read(await getEntry(K)); if (x) d=x; else await peek();
+      return d;
+    })().finally(()=>{ loading=null; });
+  }
+  /* as this device has them; d stays null while it is not known whether there are any */
+  async function peek(){
+    if (d || !DEK) return d;
+    let e=null; try { e=await knownEntry(K); } catch(e2){}
+    if (!d && DEK && e) d=read(e) || {v:1, Y:{}};
+    return d;
+  }
+  async function mut(y, f){
+    await load(); if (!d) return toast('Your goals could not be read just now. Try again in a moment.', 6);
+    f(d.Y[y]=d.Y[y] || {G:{}}); const t=JSON.stringify(d);
+    saving=(saving||Promise.resolve()).catch(()=>{}).then(async()=>{ await cachePut(K, t, Date.now(), 'edit'); try { const ts=await cloudPut(K, t); if (ts) cacheFlag(K, {p:0, s:ts}); } catch(e){} });
+    draw(); return true;
+  }
+  /* ---- the page ---- */
+  const row=x=>'<div class="trow'+(x.done?' done':'')+'" data-id="'+E(x.id)+'"><button class="tck" role="checkbox" aria-checked="'+!!x.done+'" aria-label="Done: '+E(x.t)+'">'+SV.tick+'</button><span class="ttx"><span class="tt">'+E(x.t)+'</span></span><button class="gdt" aria-label="More">'+SV.dots+'</button></div>';
+  function draw(){
+    if (!on || editing) return;
+    const a=document.activeElement, i=$('gin'), at=i && a===i ? i.selectionStart : -1, r=a && el.contains(a) && a.closest('.trow'), top=(el.querySelector('.gbd')||{}).scrollTop||0;
+    const back=r && '.trow[data-id="'+CSS.escape(r.dataset.id)+'"] .'+a.classList[0];
+    el.setAttribute('aria-label', name(y));
+    el.innerHTML='<div class="ghd"><button class="gbk" title="Home (Esc)">'+SV.back+'<span>Home</span></button><span class="gti">'+icon+'<b>'+E(name(y))+'</b></span><button class="gdt gpm" title="Menu" aria-label="Menu">'+SV.dots+'</button></div>'
+      +'<div class="gbd"><div class="gcol"><input id="gin" maxlength="300" autocomplete="off" placeholder="Add a goal and press Enter" aria-label="Add a goal" value="'+E(draft)+'"><div class="glist">'+list(y).map(row).join('')+'</div></div></div>';
+    el.querySelector('.gbd').scrollTop=top;
+    if (at>=0) { $('gin').focus({preventScroll:true}); $('gin').setSelectionRange(at, at); } else if (back) { const n=el.querySelector(back); if (n) n.focus({preventScroll:true}); }
+  }
+  function place(){ const t=document.querySelector('#ed .top'), s=$('st'), b=s.hidden?$('cl'):s, er=ed.getBoundingClientRect();
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top)+'px'); }
+  async function show(year){
+    if (!ed || ed.hidden || !DEK) return; const s=++askSeq;
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    try { await sendAway(); } catch(e){}
+    if (!await peek()) await load(); if (s!==askSeq) return;
+    if (of(year).gone) { await mut(year, Y=>{ Y.gone=0; }); if (s!==askSeq) return; }
+    homeOff(); draft=''; y=year;
+    /* one history step, like leaving home: the browser's Back comes home */
+    if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
+    on=true; root.classList.add('homeon','brdon'); el.hidden=false; place(); ta.blur(); draw();
+    try { Inbox.paint(); } catch(e){}
+    status(name(y).toUpperCase());
+    if (matchMedia('(pointer:coarse)').matches) el.focus({preventScroll:true}); else $('gin').focus({preventScroll:true});
+    const was=JSON.stringify(d); await load(); /* the cloud is asked behind it */
+    if (on && JSON.stringify(d)!==was) { while (on && nameDown) await new Promise(r=>setTimeout(r, 120)); draw(); }
+  }
+  function hide(){
+    if (!on) return; try { Ctx.close(); } catch(e){}
+    if (DEK) add(); /* typed, but Enter not pressed */
+    on=false; editing=false; el.hidden=true; el.innerHTML=''; root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon');
+    Menu.fitSoon();
+  }
+  function forget(){ draft=''; hide(); d=null; }
+  /* ---- changing them ---- */
+  function add(){
+    const t=draft.replace(/\s+/g,' ').trim(); draft=''; const i=$('gin'); if (i) i.value='';
+    if (!t) return; const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    return mut(y, Y=>{ Y.G[id]={id, t, at:Date.now(), done:0}; });
+  }
+  const change=(id, o, yr=y)=>mut(yr, Y=>{ if (Y.G[id]) Object.assign(Y.G[id], o); });
+  function tick(id){
+    const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'), x=of(y).G[id]; if (!r || !x) return; const now=!x.done;
+    r.classList.add('just'); r.classList.toggle('done', now); r.querySelector('.tck').setAttribute('aria-checked', now); if (now) Todo.scratch();
+    const yr=y; setTimeout(()=>change(id, {done:now ? Date.now() : 0}, yr), now ? 450 : 0); /* the line is drawn first */
+  }
+  const drop=id=>mut(y, Y=>{ Y.G[id]={id, gone:Date.now()}; });
+  function edit(id){
+    const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'), x=of(y).G[id]; if (!r || !x || editing) return;
+    const i=hEl('input','tre'); i.value=x.t; i.maxLength=300; i.setAttribute('aria-label','Goal'); r.querySelector('.ttx').replaceWith(i); editing=true; i.focus();
+    let fin=false;
+    const end=ok=>{ if (fin) return; fin=true; editing=false; const v=i.value.replace(/\s+/g,' ').trim(); if (ok && v && v!==x.t) change(id, {t:v}); else draw(); };
+    i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.isComposing) return; if (e.key==='Enter' || e.key==='Escape') { e.preventDefault(); end(e.key==='Enter'); if (on) el.focus({preventScroll:true}); } });
+    i.addEventListener('blur', ()=>end(true));
+  }
+  /* deleting the whole page keeps its goals, so bringing it back brings them too */
+  function del(y){
+    const go=async()=>{ if (!await mut(y, Y=>{ Y.gone=Date.now(); })) return; toast(name(y)+' deleted. '+(matchMedia('(pointer:coarse)').matches ? 'Hold ' : 'Right-click ')+y+' on home to bring it back.', 7); return on ? Home.show() : Home.redraw(); };
+    const n=list(y).length; if (!n) return go();
+    const b=hEl('div','cxq'); b.append(hEl('div',null,'Delete '+name(y)+'?'), hEl('div','dim','It has '+nOf(n,'goal')+'. Right-click '+y+' on home (hold it on a phone) to bring the page back with its goals.'));
+    Pop.open('Delete goals', b, [{t:'Cancel'}, {t:'Delete', def:true, act:go}]);
+  }
+  const items=y=>has(y) ? [{t:'Open', k:'Enter', act:()=>show(y)}, '-', {t:'Delete '+name(y), k:'Del', dng:1, act:()=>del(y)}] : [{t:'Bring back '+name(y), act:async()=>{ if (await mut(y, Y=>{ Y.gone=0; })) return Home.redraw(); }}];
+  const rowItems=id=>[{t:of(y).G[id].done ? 'Not done yet' : 'Done', act:()=>tick(id)}, {t:'Edit', act:()=>edit(id)}, '-', {t:'Delete', dng:1, act:()=>drop(id)}];
+  el.addEventListener('input', e=>{ if (e.target.id==='gin') draft=e.target.value; });
+  el.addEventListener('click', e=>{
+    const t=e.target, r=t.closest('.trow'), b=t.closest('.gdt');
+    if (t.closest('.gbk')) return Home.show();
+    if (b) { const q=b.getBoundingClientRect(); return Ctx.open(r ? rowItems(r.dataset.id) : [{t:'Delete '+name(y), dng:1, act:()=>del(y)}], q.left, q.bottom, '', !e.detail); }
+    if (t.closest('.tck')) return tick(r.dataset.id);
+    if (t.closest('.tt')) return edit(r.dataset.id);
+  });
+  holdMenu(el, '.trow');
+  el.addEventListener('contextmenu', e=>{ const r=e.target.closest('.trow'); if (!r || e.target.closest('input')) return; e.preventDefault(); Ctx.open(rowItems(r.dataset.id), e.clientX, e.clientY); });
+  /* Enter adds, Esc goes home, a letter typed anywhere goes to the box */
+  addEventListener('keydown', e=>{
+    if (!on || Pop.on() || Ctx.on() || !$('bdo').hidden || !$('bpp').hidden) return;
+    const a=document.activeElement, i=$('gin'); if (a && a!==ta && a!==i && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
+    if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key==='Enter' && a===i) { e.preventDefault(); e.stopImmediatePropagation(); return add(); }
+    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (a===i && draft) { draft=i.value=''; return; } return Home.show(); }
+    if (e.key.length===1 && a!==i && (e.key!==' ' || a===ta)) { e.stopImmediatePropagation(); i.focus({preventScroll:true}); }
+  }, true);
+  addEventListener('resize', ()=>{ if (on) place(); });
+  function cmd(a){ a=String(a||'').trim(); if (!a) return show(today().slice(0,4)); return /^(19|20)\d\d$/.test(a) ? show(a) : toast('GOALS opens this year, GOALS 2027 another year.', 6); }
+  /* for SEARCH */
+  async function searchAll(){ await load(); return years().filter(has).map(y=>{ const L=list(y); return {y, text:L.map(x=>x.t).join('\n'), at:Math.max(0, ...L.map(x=>x.done||x.at)), days:L.flatMap(x=>[x.at, x.done]).filter(Boolean).map(t=>dayKey(new Date(t)))}; }); }
+  return {icon, name, has, years, load, peek, show, hide, forget, del, items, cmd, searchAll, get on(){ return on; }};
 })();
 /* ---------- a scratch folder's own screen: its pages, its to-dos and its board ----------
    "open" on a folder in the scratch tree on home (or Open in its menu) shows #fld: the pages and
@@ -20256,7 +20434,7 @@ const Fld=(()=>{
     if (!await Folders.peek() || !Folders.get(id)) await Folders.ready(); if (s!==askSeq) return;
     if (!Folders.get(id)) { toast('That folder is gone.', 5); return Home.show(); }
     if (on) empty();
-    else { try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    else { try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){}
       /* one history step, like leaving home: the browser's Back comes home */
       if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } }
     const g=++gen, ok=()=>on && g===gen; on=true; fid=id; pages=null; hasB=false;
@@ -20755,7 +20933,7 @@ const Due=(()=>{
     if (!DEK) return;
     GCal.wake();
     try { Inbox.close(); } catch(e){}
-    if (!Home.on && !Boards.on && !Todo.on && !CalPage.on) await Home.show();
+    if (!Home.on && !Boards.on && !Todo.on && !CalPage.on && !Goals.on) await Home.show();
     on=true; drawn=false; M=null; selDay=''; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
     P.innerHTML='<div class="dcc"><div class="dce">Opening…</div></div>'; place();
     const sig=()=>JSON.stringify([[...by], [...J]]);
@@ -20970,7 +21148,7 @@ const CalPage=(()=>{
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
     await gather(true); if (s!==askSeq) return;
-    try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     /* one history step, like leaving home: the browser's Back comes home */
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
     on=true; drawn=false; root.classList.add('homeon','brdon','cpon'); el.hidden=false; place(); ta.blur();
@@ -21134,7 +21312,8 @@ const Search=(()=>{
     const token=generation;
     return reading=(async()=>{
       const out=[];
-      const [items, td, bd, ib]=await Promise.all([loadItems().catch(()=>[]), Todo.searchAll().catch(()=>[]), Boards.searchAll().catch(()=>[]), Inbox.searchAll().catch(()=>({L:[], M:[]}))]);
+      const [items, td, bd, ib, gl]=await Promise.all([loadItems().catch(()=>[]), Todo.searchAll().catch(()=>[]), Boards.searchAll().catch(()=>[]), Inbox.searchAll().catch(()=>({L:[], M:[]})), Goals.searchAll().catch(()=>[])]);
+      for (const x of gl) out.push({src:'day', goals:x.y, k:x.y, title:Goals.name(x.y), text:x.text, at:x.at, days:x.days});
       for (const [k,t0] of items) {
         if (isShared(k) || isMeta(k) || Trash.gone(k)) continue;
         const sc=isScratch(k), raw=Code.open(String(t0||''));
@@ -21210,7 +21389,7 @@ const Search=(()=>{
     if (inScope('lab') && (pos.length || labOnly)) {
       const cnt=new Map(), seen=new Map();
       for (const d of C) {
-        if (d.src!=='day' && d.src!=='scr' && d.src!=='brd') continue;
+        if (d.goals || (d.src!=='day' && d.src!=='scr' && d.src!=='brd')) continue;
         if (sp && !d.days.some(k=>k>=sp[0] && k<=sp[1])) continue;
         const found=new Set(), tx=d.src==='brd' ? String(d.text) : noCode(noTitle(d.text)); for (const m of tx.matchAll(/(^|[\s(])#([\p{L}\p{N}_-]+)/gu)) found.add(m[2]);
         for (const f of found) { const key=norm(f, false).t; cnt.set(key, (cnt.get(key)||0)+1); if (!seen.has(key)) seen.set(key, f); }
@@ -21246,6 +21425,7 @@ const Search=(()=>{
   }
   const narrow=()=>innerWidth<640;
   function icon(d){
+    if (d.goals) return Goals.icon;
     if (d.src==='scr') return fileIcon(d.k);
     if (d.src==='todo') return d.done ? SV.tick : SV.box;
     if (d.src==='brd') return '<i class="sq" style="--sw:'+E(d.bc)+';background:var(--sw)"></i>';
@@ -21365,6 +21545,7 @@ const Search=(()=>{
     if (d.src==='inb') return Inbox.open(d.id);
   }
   async function goPage(d, r, at){
+    if (d.goals) return Goals.show(d.goals);
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     if (d.k!==cur) await openEntry(d.k, undefined, homeOff); else { homeOff(); try { Side.sync(); } catch(e){} }
     ta.focus();
@@ -21451,7 +21632,7 @@ const Palette=(()=>{
    rows.push({title,group,act,command,name,body,words:name+' '+fold(group+' '+extra)});
  }
  function commands(){
-   const seen=new Set(), editor=mode==='edit'&&!Home.on&&!Boards.on&&!Todo.on&&!CalPage.on&&!ed.hidden&&out.hidden;
+   const seen=new Set(), editor=mode==='edit'&&!Home.on&&!Boards.on&&!Todo.on&&!CalPage.on&&!Goals.on&&!ed.hidden&&out.hidden;
    function walk(items,group){
      for(const item of items){
        if(item==='-'||item.dis||item.palette)continue;

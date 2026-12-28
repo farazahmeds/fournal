@@ -82,6 +82,21 @@ with sync_playwright() as playwright:
     command(demo, 'T0D0')
     demo.wait_for_selector('#tdo >> text=Ring the sign painter')
 
+    # a year's goals: added at the bottom, struck through and kept when done, there again on return
+    year = demo.evaluate('new Date().getFullYear()')
+    command(demo, 'HOME')
+    home.get_by_text(f'{year} Goals', exact=True).click()
+    demo.wait_for_selector('#gol >> text=Six days in Lisbon with no laptop')
+    demo.keyboard.type('Learn to whistle')
+    demo.keyboard.press('Enter')
+    goal = demo.locator('#gol .trow').last
+    goal.get_by_role('checkbox').click()
+    demo.wait_for_timeout(900)
+    command(demo, 'HOME')
+    home.get_by_text(f'{year} Goals', exact=True).click()
+    demo.wait_for_timeout(500)
+    assert goal.inner_text().strip() == 'Learn to whistle' and 'done' in goal.get_attribute('class')
+
     # changes are gone when it is opened again, and it locks and opens like any journal
     command(demo, 'HOME')
     home.get_by_text('Loose ideas', exact=True).click()

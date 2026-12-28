@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 128;
+  const UPTO = 129;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -238,6 +238,15 @@ const Demo = (() => {
       add('cafe', 'Yesterday\'s bank run', {in:-1, time:'10:00', rem:true, done:ago(1, 10, 30)});
       ['Pick up the keys', 'Buy light bulbs', 'Send the invoice', 'Call the insurance back', 'Bake for the tasting', 'Stretch, for once'].forEach((t, i) => add(['cafe', 'home', 'cafe', 'home', 'cafe', 'run'][i], t, {in:-i - 1, done:ago(i + 1, 17)}));
       await meta('ztodo', {v:1, made:ago(200), S:[{id:'home', n:'Home', c:'#7fa66f'}, {id:'cafe', n:'Café', c:'#6897bb'}, {id:'run', n:'Running', c:'#c9a95c'}], T:I, kb:41});
+    });
+
+    await part('goals', async () => {
+      const Y = {}, now = new Date(NOW).getFullYear(); let n = 0;
+      const year = (y, done, open) => { const G = {}, t0 = Math.min(+new Date(y, 0, 1, 10), NOW - 864e5); for (const [t, d] of [...done.map(t => [t, 1]), ...open.map(t => [t, 0])]) { const id = 'g' + ++n; G[id] = {id, t, at:t0 + n * 6e4, done:d ? t0 + n * 36e5 : 0}; } Y[y] = {G}; };
+      year(now - 1, ['Run five kilometres', 'Bake bread every Sunday', 'Tell Mia about the café idea'], ['Learn the whole song']);
+      year(now, ['Find a place by the water', 'Run ten kilometres'], ['Open the café', 'Six days in Lisbon with no laptop', 'Read twenty books']);
+      year(now + 1, [], ['A second lemon tart, better than the first', 'The harbour race with Ana']);
+      await meta('zgoals', {v:1, Y});
     });
 
     await part('letters', async () => {
