@@ -5870,6 +5870,10 @@ class InkSelection{
  }
 }
 
+// Writing and drawing keep a history each. Every step in either one gets the next
+// number, so Ctrl+Z can take back whichever of the two came last (see histMove).
+let editN=0;
+
 class InkLayer{
  constructor(svg,surface,canDraw,commit){
   this.selection=new InkSelection(svg);
@@ -5947,11 +5951,15 @@ class InkLayer{
   if(this.selection.drag)this.page.ink=this.selection.finish(this.page.ink);
   if(this.before!==this.page.ink){this.record(this.before);this.commit()}
  }
- record(old){this.page.undo.push(old);if(this.page.undo.length>60)this.page.undo.shift();this.page.redo=[];this.changed()}
+ record(old){
+  const p=this.page;
+  p.undo.push({ink:old,n:++editN});if(p.undo.length>500)p.undo.shift();
+  p.redo=[];this.changed();this.recorded();
+ }
  act(action){
   this.finish();const p=this.page;
   if(action==='clear'){this.record(p.ink);p.ink=[]}
-  else if(p[action].length){p[action==='undo'?'redo':'undo'].push(p.ink);p.ink=p[action].pop()}
+  else if(p[action].length){const step=p[action].pop();p[action==='undo'?'redo':'undo'].push({ink:p.ink,n:step.n});p.ink=step.ink}
   this.paint();this.commit();
  }
 }
@@ -5985,6 +5993,8 @@ const Ink=(()=>{
  const surface=$('inkSurface'),svg=$('inkPaths'),bar=$('inkTools'),button=$('inkSwitch'),key=$('inkKey');
  const page=ta.parentElement;
  let select=false,locked=false,held=false,color='fg',size=3,erase=false,last=-Infinity,start,used=false,otherShift=false;
+ let drew=false; // something was drawn since the draw key went down, and it is still down
+ const pages=new Map(); // each page's ink history, kept while the tab is open like the one of its text
  let suffix='',cacheWrite=Promise.resolve();
  const enabled=()=>cur && DEK && !isShared(cur) && !ta.readOnly && !lockedHere();
  const visible=()=>enabled() && mode==='edit' && !ed.hidden && out.hidden && !document.documentElement.matches('.homeon,.histon,.cfgon,.guestview');
@@ -5994,6 +6004,7 @@ const Ink=(()=>{
  layer.changed=()=>{
   for(const b of bar.querySelectorAll('[data-act]'))b.disabled=!layer.page[b.dataset.act==='clear'?'ink':b.dataset.act].length;
  };
+ layer.recorded=()=>{drew=held;histInk()};
  function save(){
   if(!enabled()||layer.page.key!==cur)return;
   suffix=PageInk.pack(layer.page.ink);
@@ -6005,14 +6016,25 @@ const Ink=(()=>{
  function mount(k,raw){
   const data=PageInk.unpack(raw);
   locked=held=false;last=-Infinity;
-  layer.mount({key:k,ink:data.ink});
-  suffix=PageInk.pack(data.ink);
+  layer.finish();
+  const packed=PageInk.pack(data.ink),old=pages.get(k),same=old&&PageInk.pack(old.ink)===packed;
+  layer.mount(same?old:{key:k,ink:data.ink});pages.set(k,layer.page);
+  suffix=packed;
   sync();return data.text;
  }
  function add(paths){
   if(!enabled()||!PageInk.valid(paths))return;
   layer.record(layer.page.ink);layer.page.ink=layer.page.ink.concat(paths);layer.paint();save();
  }
+ // The number of the drawing step that undo or redo would take next, if there is one.
+ function next(back){
+  if(!visible())return null;
+  layer.finish();
+  return layer.page[back?'undo':'redo'].at(-1)?.n??null;
+ }
+ function step(back){layer.act(back?'undo':'redo')}
+ // After new writing there is nothing left to redo, drawings included.
+ function wrote(){if(layer.page.redo.length){layer.page.redo=[];layer.changed()}}
  function sync(){
   const active=locked||held;
   surface.classList.toggle('inking',active);
@@ -6082,15 +6104,19 @@ const Ink=(()=>{
    begin();
    if(e.target!==surface)surface.onpointerdown(e);
   }
+  // Keep the keyboard on the page, for Ctrl+Z and to write on.
+  if(held&&!locked&&page.contains(e.target)&&document.activeElement!==ta)ta.focus({preventScroll:true});
   if(held&&!locked)notify('Drawing · hold');
   used=true;last=-Infinity;
  },true);
  window.addEventListener('keydown',e=>{
   if(e.code.startsWith('Shift')&&e.code!==key.value)otherShift=true;
   if(!visible()||e.target.closest?.('input,select,dialog,[contenteditable=true],textarea:not(#ta)'))return;
-  if(locked && (e.ctrlKey||e.metaKey) && ['KeyZ','KeyY'].includes(e.code)){
+  const letter=(e.ctrlKey||e.metaKey)&&!e.altKey?e.key.toLowerCase():'';
+  // Shift can still be down from drawing: that Ctrl+Z is an undo, not a redo.
+  if((locked||drew)&&(letter==='z'||letter==='y'&&!e.metaKey)){
    e.preventDefault();e.stopImmediatePropagation();
-   layer.act(e.shiftKey||e.code==='KeyY'?'redo':'undo');return;
+   histMove(letter==='z'&&(drew||!e.shiftKey));return;
   }
   if(e.code==='Escape'&&(locked||held)){e.preventDefault();e.stopImmediatePropagation();lock(false);return}
   if(e.code!==key.value||!key.value||e.ctrlKey||e.altKey||e.metaKey){
@@ -6102,6 +6128,7 @@ const Ink=(()=>{
  },true);
  window.addEventListener('keyup',e=>{
   if(e.code.startsWith('Shift')&&e.code!==key.value)otherShift=false;
+  if(e.code===key.value)drew=false;
   if(!held||e.code!==key.value)return;
   const now=performance.now(),tap=!used&&now-start<300;
   held=false;
@@ -6109,9 +6136,9 @@ const Ink=(()=>{
   last=tap?now:-Infinity;
   if(!locked){layer.finish();sync();if(used||now-start>=160)notify('Drawing mode off')}
  },true);
- window.addEventListener('blur',()=>{otherShift=false;layer.finish();held=false;last=-Infinity;sync()});
+ window.addEventListener('blur',()=>{otherShift=false;layer.finish();held=drew=false;last=-Infinity;sync()});
  layer.mount({key:null,ink:[]});
- return {mount,body,add,refresh,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
+ return {mount,body,add,refresh,next,step,wrote,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
 })();
 
 /* k as this device knows it, with no wait for the network; null when only the cloud can say */
@@ -10167,7 +10194,7 @@ const Share={
     const ed=textEdits(ta.value, m.text), a=mapPos(ta.selectionStart, ed), b=mapPos(ta.selectionEnd, ed), top=ta.scrollTop;
     const h=HIST.get(cur);
     if (h && oldBase!=null) {
-      const fix=s=>{ const t=merge3(noAuth(oldBase), noAuth(s.v), noAuth(remoteText)).text, e2=textEdits(s.v, t); return {v:t, a:mapPos(s.a,e2), b:mapPos(s.b,e2)}; };
+      const fix=s=>{ const t=merge3(noAuth(oldBase), noAuth(s.v), noAuth(remoteText)).text, e2=textEdits(s.v, t); return {v:t, a:mapPos(s.a,e2), b:mapPos(s.b,e2), n:s.n}; };
       try { h.u=h.u.slice(-30).map(fix); h.r=h.r.slice(-30).map(fix); } catch(e){ h.u=[]; h.r=[]; }
     }
     ta.value=m.text; L.auth=m.auth; L.prev=m.text; Ver.prev=m.text;
@@ -11746,7 +11773,8 @@ if (document.fonts) document.fonts.ready.then(repaint);
    Our own history, so Ctrl+Z also undoes what commands do to the text
    (CLS, tables, /center, bullets, labels, STAR...), which the browser's
    own undo forgets. Typing is grouped into steps; each page
-   keeps its own history while the tab is open. */
+   keeps its own history while the tab is open. Drawings have theirs in Ink;
+   the step numbers (n) put the two in order. */
 const HIST=new Map(); let undoing=false, slashRun=false; window.__H=HIST;
 const hstate=()=>({v:ta.value, a:ta.selectionStart, b:ta.selectionEnd});
 function hist(){ let h=HIST.get(cur); if (!h || (!h.task && h.at.v!==ta.value)) { h={u:[], r:[], at:hstate(), t:0, kind:'', task:false}; HIST.set(cur, h); } return h; }
@@ -11759,16 +11787,19 @@ function histInput(e){
   const now=Date.now(), prev=h.at, d=ta.value.length-prev.v.length, it=(e&&e.inputType)||'';
   const kind=e.isTrusted && it==='insertText' && d===1 ? 'type' : e.isTrusted && (it==='deleteContentBackward'||it==='deleteContentForward') && d===-1 ? 'del' : 'other';
   const step = kind==='other' || kind!==h.kind || now-h.t>1500, top=h.u[h.u.length-1];
-  if (step && !slashRun && (!top || top.v!==prev.v)) { h.u.push(prev); if (h.u.length>500) h.u.shift(); }
-  h.r=[]; h.kind = kind==='other' ? '' : kind; h.t=now;
+  if (step && !slashRun) { if (!top || top.v!==prev.v) { h.u.push({...prev, n:++editN}); if (h.u.length>500) h.u.shift(); } else top.n=++editN; }
+  h.r=[]; Ink.wrote(); h.kind = kind==='other' ? '' : kind; h.t=now;
   settle(()=>{ h.task=false; h.at=hstate(); });
 }
 document.addEventListener('selectionchange', ()=>{ const h=cur && HIST.get(cur); if (h && !h.task && document.activeElement===ta && h.at.v===ta.value) h.at=hstate(); });
+/* a drawing step was made: what is typed next is a step of its own */
+function histInk(){ const h=HIST.get(cur); if (h) { h.r=[]; h.kind=''; } }
 function histMove(back){
   if (ta.readOnly) return;
-  const h=hist(), from=back?h.u:h.r, to=back?h.r:h.u;
+  const ink=Ink.next(back), h=hist(), from=back?h.u:h.r, to=back?h.r:h.u, top=from[from.length-1];
+  if (ink!==null && (!top || (back ? ink>top.n : ink<top.n))) { h.kind=''; Ink.step(back); return; }
   if (!from.length) { status(back?'NOTHING TO UNDO':'NOTHING TO REDO'); return; }
-  to.push(h.at.v===ta.value ? h.at : hstate()); const s0=from.pop();
+  const s0=from.pop(); to.push({...(h.at.v===ta.value ? h.at : hstate()), n:s0.n});
   undoing=true; ta.value=s0.v; ta.setSelectionRange(s0.a, s0.b); ta.dispatchEvent(new Event('input'));
   h.kind=''; uncls(); ta.focus(); repaint();
   settle(()=>{ undoing=false; h.at=hstate(); });

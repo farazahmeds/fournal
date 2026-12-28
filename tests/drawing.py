@@ -84,6 +84,45 @@ with sync_playwright() as playwright:
     p.keyboard.up('ShiftLeft')
     check(1)
     assert not p.is_visible('#inkTools')
+    # Ctrl+Z takes back the latest step, writing or drawing, and Ctrl+Y brings them back in order.
+    def state(text, n):
+        check(n)
+        p.wait_for_function("t=>document.querySelector('#ta').value.endsWith(t)", arg=text)
+        p.wait_for_timeout(50)
+    p.keyboard.type(' one')
+    p.keyboard.down('ShiftLeft')
+    stroke(12, 430)
+    p.keyboard.up('ShiftLeft')
+    p.keyboard.type(' two')
+    state('Journal one two', 2)
+    for key, text, n in [('z', 'Journal one', 2), ('z', 'Journal one', 1), ('z', 'Journal', 1),
+                         ('y', 'Journal one', 1), ('y', 'Journal one', 2), ('y', 'Journal one two', 2),
+                         ('z', 'Journal one', 2), ('z', 'Journal one', 1)]:
+        p.keyboard.press('Control+' + key)
+        state(text, n)
+    # New writing leaves nothing to redo.
+    p.keyboard.type('!')
+    p.keyboard.press('Control+y')
+    state('Journal one!', 1)
+    # Shift is still down from drawing.
+    p.keyboard.down('ShiftLeft')
+    stroke(12, 430)
+    check(2)
+    p.keyboard.press('Control+Z')
+    p.keyboard.up('ShiftLeft')
+    state('Journal one!', 1)
+    # The history of a drawing is still there after a visit to another page.
+    p.keyboard.down('ShiftLeft')
+    stroke(12, 430)
+    p.keyboard.up('ShiftLeft')
+    check(2)
+    command('SCRATCH')
+    check(0)
+    command('TODAY')
+    check(2)
+    for text, n in [('Journal one!', 1), ('Journal one', 1), ('Journal', 1)]:
+        p.keyboard.press('Control+z')
+        state(text, n)
     command('SCRATCH')
     check(0)
     p.keyboard.press('ShiftLeft')
