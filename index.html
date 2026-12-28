@@ -5005,6 +5005,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [112,'faster boards and calendar', ['Boards, T0D0 and the calendar open at once now, straight from home. The page under them no longer','shows for a moment first.'], '2026-12-28'],
  [111,'faster everywhere', ['Home, scratch pages and tabs open at once now, straight to the page you clicked. Fournal shows what','this device has and checks for changes from your other devices behind it.'], '2026-12-28'],
  [110,'text size in every menu', ['The right-click menu on your writing, the / menu, Ctrl+K search and the other small windows now','follow your text size, like the menus at the top.'], '2026-12-28'],
  [109,'shorter menus', ['The menus are shorter: what belongs together sits in a submenu now. File has Boards, Go to and This','page; Edit has Find; Insert has List and Date and time; View has Pages; Tools has Sharing.','Right-click menus on pages, boards, lists and tabs are shorter the same way.'], '2026-12-27'],
@@ -5541,8 +5542,10 @@ async function knownEntry(k){
 /* pre: the text, when the caller has it. reveal: takes away what lies over the page (home, a folder, ...);
    called when the new page is in place, so the page open before never flashes by */
 let openSeq=0;
+/* goes up with every screen asked for (home, a board, T0D0, ...): what was asked for before it is not shown any more */
+let askSeq=0;
 async function openEntry(k, pre, reveal){
-  const g=++openSeq;
+  const g=++openSeq, asked=++askSeq;
   await sendAway(); Ver.snap().catch(()=>{}); await Share.leaving(k);
   let e=pre, check=false;
   if (e===undefined) { e=await knownEntry(k); check=!!e && online && !localMode; if (!e) { status('OPENING...'); e=await getEntry(k); } }
@@ -5551,7 +5554,7 @@ async function openEntry(k, pre, reveal){
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   cur=k; out.hidden=true; uncls();
   ta.value = Ink.mount(k,e ? e.text : ''); lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k);
-  if (reveal) reveal(); try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){}
+  if (asked===askSeq) { if (reveal) reveal(); try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){} }
   /* a page you share is joined to its live copy after the check, which may still change its text */
   const checked=check ? recheck(k).catch(()=>{}) : null;
   if (checked && Share.mine.get(k)) checked.then(()=>{ if (g===openSeq && cur===k) Share.opened(k); }); else Share.opened(k);
@@ -14022,7 +14025,9 @@ const Menu=(()=>{
     h.addEventListener('mousedown', e=>e.preventDefault()); h.addEventListener('click', go);
     h.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.stopPropagation(); go(); } }); }
   draw(); new ResizeObserver(fit).observe(bar.parentNode);
-  return {fit, close, items:M, shown};
+  /* leaving one screen for another: measure once, just before the new one is painted */
+  let fitF=0; const fitSoon=()=>{ if (!fitF) fitF=requestAnimationFrame(()=>{ fitF=0; try { fit(true); } catch(e){} }); };
+  return {fit, fitSoon, close, items:M, shown};
 })();
 
 /* a small window over the page (About, Word count): ESC, ENTER or a click outside closes it */
@@ -14707,7 +14712,7 @@ const Home=(()=>{
     const n=nameNow(), [a, b]=hiPick.split('{n}');
     hi.innerHTML = n ? E(a)+'<b>'+E(n)+'</b>'+E(b) : E(a.replace(/[, ]+$/,'')+(b.trim()==='?' ? '?' : ''));
     hi.title=n ? '' : 'NAME sets what Fournal calls you';
-    try { Menu.fit(true); } catch(e){}
+    Menu.fitSoon();
     /* once per journal: no name yet, so ask (gently, here only; NAME or CONFIG later) */
     if (on && prefsIn && !n && !asking && !ls.get('nameasked')) { asking=true; ls.set('nameasked', Date.now()); drawHead(); }
   }
@@ -14927,7 +14932,7 @@ const Home=(()=>{
     const st=el.querySelector('.hstar'); if (st) st.outerHTML=starred();
   }
   async function show(){
-    if (!ed || ed.hidden) return;
+    if (!ed || ed.hidden) return; askSeq++;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     on=true; const g=++gen;
     try { await sendAway(); } catch(e){}
@@ -14946,7 +14951,7 @@ const Home=(()=>{
   }
   function unfoldNew(){ for (const f of Folders.d.f.X||[]) if (!open.has('-F'+f.id)) open.add('F'+f.id); }
   function forget(){ data=bdue=null; drawn=''; seen=false; open.clear(); sel.clear(); el.innerHTML=''; }
-  function hide(){ if (!on) return; finishMove(false); if (naming) naming(true); sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); try { Menu.fit(true); } catch(e){} try { Side.sync(); } catch(e){} away(); }
+  function hide(){ if (!on) return; finishMove(false); if (naming) naming(true); sel.clear(); anchor=null; try { Inbox.close(); } catch(e){} try { Due.close(); } catch(e){} on=false; gen++; el.hidden=true; root.classList.remove('homeon'); Menu.fitSoon(); try { Side.sync(); } catch(e){} away(); }
   /* the browser's Back button: leaving home adds one history step, so Back comes home and Forward goes to the page again.
      Only ever one step: coming home any other way (HOME, Esc, the menu) quietly takes that step back */
   const AWAY='fournal-away', isAway=()=>!!(history.state && history.state.fk===AWAY);
@@ -15531,7 +15536,7 @@ const Inbox=(()=>{
     btn.setAttribute('aria-label', n ? 'Inbox, '+n+' unread' : 'Inbox'); btn.title=n ? 'Inbox: '+n+' unread' : 'Inbox';
     btn.hidden=false; try { Due.paint(); } catch(e){} try { Search.paint(); } catch(e){}
     if (on) drawPanel();
-    try { Menu.fit(true); } catch(e){}
+    Menu.fitSoon();
   }
   /* letters whose moment has come: a quiet note once, and the count */
   function arrive(){
@@ -15957,7 +15962,7 @@ const Boards=(()=>{
   /* ---- small helpers ---- */
   const uid8=()=>b64u(rand(6));
   const me=()=>uid || 'me';
-  const fmtD=(t,o)=>new Date(t).toLocaleDateString('en-GB',o);
+  const fmtD=(t,o)=>dayText(new Date(t), o);
   const sameY=t=>new Date(t).getFullYear()===new Date().getFullYear();
   const dShort=t=>fmtD(t, sameY(t) ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'});
   const dLong=t=>fmtD(t,{weekday:'short',day:'numeric',month:'short',year:sameY(t)?undefined:'numeric'});
@@ -16014,11 +16019,17 @@ const Boards=(()=>{
   async function listSave(){ if (!L) return; try { ls.set('boards', await enc(JSON.stringify(L.map(bare)))); } catch(e){} }
   async function listRead(){ const s=ls.get('boards'); if (!s) return []; try { const a=JSON.parse(await dec(s)); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   async function withKeys(a){ for (const b of a) if (!b.key && b.raw) { try { b.key=await keyOf(b.raw); } catch(e){} } return a.filter(b=>b.key); }
+  /* the list as this device has it: no wait for the cloud. False when it has none */
+  let own1P=null;
+  function own1(){
+    if (L || !DEK) return Promise.resolve(!!L);
+    return own1P || (own1P=(async()=>{ const k=DEK, a=await withKeys(await listRead()); if (!L && a.length && DEK===k) L=a; return !!L; })().finally(()=>{ own1P=null; }));
+  }
   function loadList(fresh){
     if (listP && !fresh) return listP;
     return listP=(async()=>{
       if (!DEK) { L=[]; return L; }
-      if (!L) { L=await withKeys(await listRead()); try { await Trash.read(); } catch(e){} }
+      if (!L) { if (!await own1()) L=[]; try { await Trash.read(); } catch(e){} }
       if (sb && uid && online && !localMode) {
         try {
           const had=new Set(L.filter(b=>b.cloud).map(b=>b.id)); /* one made while we ask is not missing */
@@ -16209,10 +16220,15 @@ const Boards=(()=>{
     if (dst===B) await put('a'+nid, o, true); else dst.c.items['a'+nid]={b:await seal(dst.info, 'a'+nid, o), t:Date.now(), p:1};
     return 'a'+nid;
   }
+  /* rows as last opened, 'board/row' -> [sealed, open]: home, the calendar and the board itself all read them,
+     and only a row that changed is opened again. Rows are never changed in place (edit makes a new one) */
+  const seenRow=new Map();
   async function build(bd, c){
-    const items=new Map();
-    for (const [iid, r] of Object.entries(c.items)) { if (r.d || !r.b) continue; const o=await unseal(bd, iid, r.b); if (o) items.set(iid, o); }
-    return items;
+    const rows=await Promise.all(Object.entries(c.items).map(async([iid, r])=>{
+      if (r.d || !r.b || iid[0]==='f') return null; /* f: a file's bytes, opened by attBytes */
+      const k=bd.id+'/'+iid, h=seenRow.get(k); if (h && h[0]===r.b) return [iid, h[1]];
+      const o=await unseal(bd, iid, r.b); if (!o) return null; if (DEK) seenRow.set(k, [r.b, o]); return [iid, o]; }));
+    return new Map(rows.filter(Boolean));
   }
   /* ---- writing: change a row here at once, send it soon ---- */
   let saveT=0, pushT=0, pushing=null;
@@ -16253,13 +16269,13 @@ const Boards=(()=>{
     let got=0, last=bd.c.since||'', from=0;
     for (;;) {
       const {data,error}=await sb.from('board_items').select('id,body,deleted,updated_at').eq('board_id', bd.id).gte('updated_at', since).order('updated_at').range(from, from+999);
-      if (error) { if (error.code==='42501' || /permission|policy/i.test(error.message||'')) { gone('You are no longer on this board.'); } return false; }
+      if (error) { if (error.code==='42501' || /permission|policy/i.test(error.message||'')) { if (B===bd) gone('You are no longer on this board.'); } return false; }
       for (const r of data||[]) {
         const h=bd.c.items[r.id]; if (r.updated_at>last) last=r.updated_at;
         if (h && h.p) continue; /* mine, not sent yet: mine wins */
         const nb=r.deleted ? '' : r.body; if (h && h.b===nb && !!h.d===!!r.deleted) continue;
         bd.c.items[r.id]={b:nb, d:r.deleted?1:0, t:Date.parse(r.updated_at)}; got++;
-        if (r.deleted) bd.items.delete(r.id); else { const o=await unseal(bd.info, r.id, nb); if (o) bd.items.set(r.id, o); }
+        if (r.deleted) bd.items.delete(r.id); else if (r.id[0]!=='f') { const o=await unseal(bd.info, r.id, nb); if (o) bd.items.set(r.id, o); }
       }
       if (!data || data.length<1000) break; from+=1000;
     }
@@ -16371,26 +16387,38 @@ const Boards=(()=>{
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
   async function show(id, cid){
     if (!ed || ed.hidden || !DEK) return;
-    await Folders.ready(); const fo=Folders.ofBoard(id); if (fo) return Fld.show(fo, {card:cid});
+    const g=++askSeq;
+    if (!await Folders.peek()) await Folders.ready(); if (g!==askSeq) return;
+    const fo=Folders.ofBoard(id); if (fo) return Fld.show(fo, {card:cid});
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
-    try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
-    await loadList();
-    const info=byId(id); if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.show(); }
-    return start(info, cid);
+    /* what lies over the page stays until the board is ready, so the page under it never shows */
+    const info=await known(id); if (g!==askSeq) return;
+    if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.on ? undefined : Home.show(); }
+    return start(info, cid, null, ()=>{ if (g!==askSeq) return false;
+      try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){} return true; });
   }
+  /* the board as this device knows it, with no wait; the list itself is checked behind */
+  async function known(id){ await own1(); const b=byId(id); if (!b) { await loadList(); return byId(id); } loadList().catch(()=>{}); return b; }
   /* inside a scratch folder's screen (Fld), which has moved #brd into itself; ok() = still that folder */
-  async function host(id, cid, ok){ await loadList(); const info=byId(id); if (!info || !ok()) return false; await start(info, cid, ok); return true; }
-  async function start(info, cid, ok){
-    const id=info.id, inF=!!ok;
+  async function host(id, cid, ok){ const info=await known(id); if (!info || !ok()) return false; await start(info, cid, ok); return true; }
+  /* reveal: takes away what lies over the board, once the board is ready to be drawn; false = something else was asked for meanwhile */
+  async function start(info, cid, ok, reveal){
+    const id=info.id, inF=!!ok; let nw=null, fresh=false;
+    if (!B || B.id!==id) {
+      const c=await cacheGet(id); await lookLoad(); nw={id, info, c, items:await build(info, c)};
+      /* never opened on this device: its cards first, so it does not open empty (but not for ever) */
+      if (reveal && info.cloud && cloud() && !Object.keys(c.items).length) { status('OPENING...'); fresh=await Promise.race([pull(nw).catch(()=>false), new Promise(r=>setTimeout(r, 5000))]); if (!byId(id)) return; }
+    }
+    if (reveal && !reveal()) return;
     if (B && B.id!==id) leaveBoard();
-    if (!B) { const c=await cacheGet(id); await lookLoad(); B={id, info, c, items:await build(info, c), people:new Map([[me(), {n:myName(), b:authorId(), role:info.role, c:okCol(look.c), i:okIni(look.i), p:okPic(look.p), state:'in'}]]), here:new Map()}; card=null; F.q=''; F.lb.clear(); F.mb.clear(); F.due=''; F.pr.clear(); fOpen=false; showArch=false; view=ls.get('bview:'+id)||'board'; }
+    if (!B) { B={...(nw||{id, info, c:{items:{}, since:'', ev:[]}, items:new Map()}), people:new Map([[me(), {n:myName(), b:authorId(), role:info.role, c:okCol(look.c), i:okIni(look.i), p:okPic(look.p), state:'in'}]]), here:new Map()}; card=null; F.q=''; F.lb.clear(); F.mb.clear(); F.due=''; F.pr.clear(); fOpen=false; showArch=false; view=ls.get('bview:'+id)||'board'; }
     if (ok && !ok()) return leaveBoard();
-    on=true; root.classList.add('homeon','brdon'); el.hidden=false; if (!inF) { place(); ta.blur(); }
+    on=true; root.classList.add('homeon','brdon'); if (nw) el.innerHTML=''; el.hidden=false; if (!inF) ta.blur();
     try { Inbox.paint(); } catch(e){}
-    draw(); if (!inF) { status('BOARD  '+(meta().name||info.name||'').toUpperCase()); if (!cid) el.focus({preventScroll:true}); ls.set('lastboard', id); }
+    draw(); if (!inF) { place(); status('BOARD  '+(meta().name||info.name||'').toUpperCase()); if (!cid) el.focus({preventScroll:true}); ls.set('lastboard', id); }
     const bd=B;
-    if (cloud() && info.cloud) { await Promise.all([pull(bd).catch(()=>{}), people(bd).catch(()=>{})]); if (B===bd) { draw(); push(bd); listen(bd); } }
+    if (cloud() && info.cloud) { await Promise.all([fresh ? null : pull(bd).catch(()=>{}), people(bd).catch(()=>{})]); if (B===bd) { draw(); push(bd); listen(bd); } }
     else if (!info.cloud && sb && uid && online && !localMode && dbOk!==false) { upload(info).then(ok=>{ if (ok && B===bd) { draw(); listen(bd); } }).catch(()=>{}); }
     if (B===bd) noteDue(bd);
     if (cid && B===bd && B.items.has(cid)) openCard(cid);
@@ -16411,7 +16439,7 @@ const Boards=(()=>{
   function hide(){
     if (!on) return; closeCard(); closePop(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Todo.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; if (!Fld.on) { root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon'); } leaveBoard();
-    try { Menu.fit(true); } catch(e){}
+    Menu.fitSoon();
   }
   function gone(msg){ if (!B) return; const id=B.id; hide(); L=(L||[]).filter(b=>b.id!==id); listSave(); kv('del', ck(id)).catch(()=>{}); toast(msg, 8); after(id); }
   /* the open board went: back to home, or on in its folder, now without a board */
@@ -17295,7 +17323,7 @@ const Boards=(()=>{
     const so=e.target.closest('[data-sort]'); if (so) { const k=so.dataset.sort; if (sort.k===k) sort.d=-sort.d; else { sort.k=k; sort.d=1; } return draw(); }
     const fc=e.target.closest('[data-fk]'); if (fc) { const k=fc.dataset.fk, val=fc.dataset.fv; if (k==='due') F.due=F.due===val?'':val; else { const S=F[k], x=k==='pr'?+val:val; S.has(x)?S.delete(x):S.add(x); } return draw(); }
     const a=e.target.closest('[data-a]'), act=a && a.dataset.a;
-    if (act==='home') { hide(); return Home.show(); }
+    if (act==='home') return Home.show();
     if (act==='bcol') return colorPop(B.id, a);
     if (act==='rename') return rename();
     if (act==='invite') return invite();
@@ -17356,7 +17384,7 @@ const Boards=(()=>{
       if (!O.hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (card) closeCard(); else closeSheet(); return; }
       if (!on || typing) return;
       if (Inbox.busy && Inbox.busy()) return;
-      e.preventDefault(); e.stopImmediatePropagation(); if (!Fld.on) hide(); return Home.show();
+      e.preventDefault(); e.stopImmediatePropagation(); return Home.show();
     }
     /* a board window over a page or home: its keys stay in it (the editor and the command line keep out) */
     if (!O.hidden || !PP.hidden) return;
@@ -17765,10 +17793,10 @@ const Boards=(()=>{
     const M=mainL(); if (M.length) return show(M[0].id);
     return newBoard();
   }
-  function forget(){ hide(); L=null; listP=null; news=null; dbOk=null; look=null; if (VW) viewClose(); }
+  function forget(){ hide(); seenRow.clear(); L=null; listP=null; news=null; dbOk=null; look=null; if (VW) viewClose(); }
   /* for the due-date calendar on home: every open card with a due date, on every board */
   async function dueAll(){
-    if (!DEK) return []; await loadList().catch(()=>{}); const out=[];
+    if (!DEK) return []; if (!await own1()) await loadList().catch(()=>{}); const out=[];
     for (const b of L||[]) {
       let its=null; try { its=(B && B.id===b.id) ? B.items : await build(b, await cacheGet(b.id)); } catch(e){ continue; }
       const ln=id=>{ const l=its.get(id); return l && l.name || ''; };
@@ -17794,7 +17822,7 @@ const Boards=(()=>{
   /* for SEARCH: every card on every board (archived too), with its words: description,
      checklists, messages, attachment names and its labels as #tags */
   async function searchAll(){
-    if (!DEK) return []; await loadList().catch(()=>{}); const out=[];
+    if (!DEK) return []; if (!await own1()) await loadList().catch(()=>{}); const out=[];
     for (const b of L||[]) {
       let its=null; try { its=(B && B.id===b.id) ? B.items : await build(b, await cacheGet(b.id)); } catch(e){ continue; }
       const m=its.get('meta')||{}, bn=m.name||b.name||'Board', lab=m.labels||[], ln=id=>{ const l=its.get(id); return l && l.name || ''; };
@@ -17812,7 +17840,7 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>{ await loadList(); return !!byId(id); }, dueAll, forGoogle, searchAll};
+  return {show, hide, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -17861,6 +17889,20 @@ const Todo=(()=>{
       return d;
     })().finally(()=>{ loading=null; });
   }
+  /* before the first load: the to-dos as this device has them. True when there is something to show */
+  async function peek(){
+    if (d) return true;
+    let x=null; try { await Folders.peek(); const e=await knownEntry(K); x=e && e.text ? JSON.parse(e.text) : null; } catch(e){}
+    if (!d && DEK && x && x.T && x.S) d=x;
+    return !!d;
+  }
+  /* what is on show came from this device: ask the cloud, and draw again only if something changed */
+  async function check(){
+    const was=JSON.stringify(d); await load();
+    while (on && (nameDown || editing || P)) await new Promise(r=>setTimeout(r, 200));
+    if (!on || JSON.stringify(d)===was) return;
+    const i=$('tdi'); if (i) draft.t=i.value; draw();
+  }
   function save(){
     const t=JSON.stringify(d);
     return saving=(saving||Promise.resolve()).catch(()=>{}).then(async()=>{ await cachePut(K, t, Date.now(), 'edit'); try { const ts=await cloudPut(K, t); if (ts) cacheFlag(K, {p:0, s:ts}); } catch(e){} GCal.touch(); });
@@ -17892,8 +17934,8 @@ const Todo=(()=>{
   function dayName(k, long){
     const t=today(); if (k===t) return 'Today'; if (k===addDays(t,1)) return 'Tomorrow'; if (k===addDays(t,-1)) return 'Yesterday';
     const x=ofDay(k), diff=Math.round((x-ofDay(t))/DAY), yr=x.getFullYear()!==new Date().getFullYear();
-    if (diff>1 && diff<7 && !long) return x.toLocaleDateString('en-GB',{weekday:'long'});
-    return x.toLocaleDateString('en-GB', long ? {weekday:'long', day:'numeric', month:'long', ...(yr?{year:'numeric'}:{})} : {weekday:'short', day:'numeric', month:'short', ...(yr?{year:'numeric'}:{})});
+    if (diff>1 && diff<7 && !long) return dayText(x, {weekday:'long'});
+    return dayText(x, long ? {weekday:'long', day:'numeric', month:'long', ...(yr?{year:'numeric'}:{})} : {weekday:'short', day:'numeric', month:'short', ...(yr?{year:'numeric'}:{})});
   }
   const dueText=it=>it.day ? dayName(it.day)+(it.time ? ', '+it.time : '') : '';
   const isOver=it=>!it.done && it.day && (it.time ? dueMs(it)<Date.now() : it.day<today());
@@ -17914,23 +17956,25 @@ const Todo=(()=>{
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top)+'px'); }
   async function show(focusId){
-    if (!ed || ed.hidden || !DEK) return;
+    if (!ed || ed.hidden || !DEK) return; const g=++askSeq;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
+    const had=await peek(); if (g!==askSeq) return;
     try { Fld.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     on=true; root.classList.add('homeon','brdon','tdon'); el.hidden=false; place(); ta.blur();
     if (!d) { el.innerHTML='<div class="twrap"><div class="tnone">Opening…</div></div>'; }
-    await load(); if (!on) return;
+    if (!had) { await load(); if (!on) return; }
     try { Inbox.paint(); } catch(e){}
     flash=focusId||null; draw(); status('T0D0');
     const i=$('tdi'); if (i && !matchMedia('(pointer:coarse)').matches) i.focus({preventScroll:true}); else el.focus({preventScroll:true});
     if (focusId) { const r=el.querySelector('.trow[data-id="'+CSS.escape(focusId)+'"]'); if (r) r.scrollIntoView({block:'center'}); }
+    if (had) check().catch(()=>{});
   }
   /* a folder's to-dos, inside its screen (Fld), which has moved #tdo into itself; T0D0's half-typed line waits in kept */
   const none=()=>({t:'', s:'', day:'', time:'', rem:false, urg:false});
   async function host(f, ok){
-    if (!kept) kept={draft, sel}; fold=f; sel=''; draft=none(); await load(); if (!ok() || fold!==f) return;
-    on=true; el.hidden=false; draw();
+    if (!kept) kept={draft, sel}; fold=f; sel=''; draft=none(); const had=await peek(); if (!had) await load(); if (!ok() || fold!==f) return;
+    on=true; el.hidden=false; draw(); if (had) check().catch(()=>{});
   }
   function unhost(){ if (!fold) return; closePick(); menHide(); fold=''; on=false; el.hidden=true; el.innerHTML=''; if (kept) { ({draft, sel}=kept); kept=null; } }
   /* from a folder into T0D0, in a stack named after the folder */
@@ -17946,7 +17990,7 @@ const Todo=(()=>{
   function hide(){
     if (!on) return; closePick(); menHide(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; root.classList.remove('tdon'); if (!Boards.on) root.classList.remove('brdon'); if (!Home.on && !Boards.on) root.classList.remove('homeon');
-    try { Menu.fit(true); } catch(e){}
+    Menu.fitSoon();
   }
   function head(){
     return '<div class="thd">'
@@ -18334,7 +18378,7 @@ const Todo=(()=>{
     const tw=t.closest('.trow .tt'); if (tw) { if (lpHit) { lpHit=false; return; } const sl=getSelection(); if (sl && !sl.isCollapsed && tw.contains(sl.anchorNode)) return; return editText(tw.closest('.trow').dataset.id, caretIn(tw, e)); }
     const cd=t.closest('[data-day]'); if (cd && view==='cal') { draft.day=cd.dataset.day; draft.t=($('tdi')||{}).value||draft.t; draw(); bar0(); status('NEW TO-DO FOR '+dayName(draft.day, true).toUpperCase()); return; }
     const a=t.closest('[data-ta]'); if (!a) return; const act=a.dataset.ta, r=a.getBoundingClientRect();
-    if (act==='home') { hide(); return Home.show(); }
+    if (act==='home') return Home.show();
     if (act==='view') { view=view==='cal'?'list':'cal'; ls.set('tdview', view); return draw(); }
     if (act==='menu') return topMenu(r.right, r.bottom);
     if (act==='cal') { draft.t=($('tdi')||{}).value||''; return P && !P.id ? closePick(true) : pick('', el.querySelector('.tbox [data-ta="cal"]')||a); }
@@ -18383,7 +18427,7 @@ const Todo=(()=>{
     try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
     const a=document.activeElement, typing=a && a!==ta && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!fold) hide(); return Home.show(); }
+    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return Home.show(); }
     if (a===ta) { e.stopImmediatePropagation(); if (e.key.length===1 && e.key!==' ' && $('tdi')) $('tdi').focus({preventScroll:true}); else { e.preventDefault(); el.focus({preventScroll:true}); } return; }
     if (e.key.length===1 && e.key!==' ') { const i=$('tdi'); if (i) { e.stopImmediatePropagation(); i.focus({preventScroll:true}); } else e.stopImmediatePropagation(); }
   }, true);
@@ -18447,10 +18491,10 @@ const Todo=(()=>{
   function forget(){ hide(); d=null; sel=''; draft=none(); }
   view=ls.get('tdview')==='cal' ? 'cal' : 'list';
   /* for the due-date calendar on home: open to-dos with a day, and going to one */
-  async function due(){ if (!DEK) return []; await load(); return alive().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:x.t, day:x.day, time:x.time||'', urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:''}; }); }
+  async function due(quick){ if (!DEK) return []; if (quick) await peek(); else await load(); return alive().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:x.t, day:x.day, time:x.time||'', urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:''}; }); }
   /* for SEARCH: every to-do, finished ones too */
   async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
-  async function go(id){ await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
+  async function go(id){ if (!await peek() || !d.T[id]) await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
   /* a folder's screen counts as T0D0 for every other screen: what asks if T0D0 is showing, or puts it away, means the folder too */
   return {show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll, LEAD,
     /* for Settings > Calendar and GCal: the settings kept with the to-dos (d.lead, d.G), every to-do as it is */
@@ -18531,10 +18575,10 @@ const Fld=(()=>{
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
   /* o: {card} or {td} = go to that card or to-do, {add:'b'|'t'} = give the folder a board or to-dos */
   async function show(id, o){
-    o=o||{}; if (!ed || ed.hidden || !DEK) return;
+    o=o||{}; if (!ed || ed.hidden || !DEK) return; const s=++askSeq;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
-    await Folders.ready();
+    if (!await Folders.peek() || !Folders.get(id)) await Folders.ready(); if (s!==askSeq) return;
     if (!Folders.get(id)) { toast('That folder is gone.', 5); return Home.show(); }
     if (on) empty();
     else { try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
@@ -18567,7 +18611,7 @@ const Fld=(()=>{
   function hide(){
     if (!on) return; if (naming) naming(true); gen++; empty(); try { Ctx.close(); } catch(e){}
     el.before(brd, tdo); on=false; fid=''; el.hidden=true; root.classList.remove('fldon','brdon'); if (!Home.on) { root.classList.remove('homeon'); try { Due.close(); } catch(e){} }
-    try { Menu.fit(true); } catch(e){}
+    Menu.fitSoon();
   }
   function draw(){
     const f=get(); if (!on || !f || naming) return;
@@ -18974,8 +19018,8 @@ const Due=(()=>{
     }
     return {title, L, w:words(t)};
   }
-  async function gather(){
-    const g=++gen, [td, bd]=await Promise.all([Todo.due().catch(()=>[]), Boards.dueAll().catch(()=>[]), daily ? readJ() : null]);
+  async function gather(quick){
+    const g=++gen, [td, bd]=await Promise.all([Todo.due(quick).catch(()=>[]), Boards.dueAll().catch(()=>[]), daily && !quick ? readJ() : null]);
     if (g!==gen) return false;
     const m=new Map(), at=k=>{ let o=m.get(k); if (!o) m.set(k, o={t:[], b:[], g:[]}); return o; };
     for (const x of td) at(x.day).t.push(x);
@@ -19039,8 +19083,11 @@ const Due=(()=>{
     if (!Home.on && !Boards.on && !Todo.on && !CalPage.on) await Home.show();
     on=true; drawn=false; M=null; selDay=''; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
     P.innerHTML='<div class="dcc"><div class="dce">Opening…</div></div>'; place();
-    if (!(await gather()) || !on) return;
-    drawn=true; draw(); const b=P.querySelector('.dcy.now')||P.querySelector('.dcy'); if (b) { b.tabIndex=0; b.focus({preventScroll:true}); }
+    const sig=()=>JSON.stringify([[...by], [...J]]);
+    if (!(await gather(true)) || !on) return;
+    const was=sig(); drawn=true; draw(); const b=P.querySelector('.dcy.now')||P.querySelector('.dcy'); if (b) { b.tabIndex=0; b.focus({preventScroll:true}); }
+    if (!(await gather()) || !on || sig()===was) return;
+    while (on && nameDown) await new Promise(r=>setTimeout(r, 120)); if (on) draw(true);
   }
   function close(back){ if (!on) return; unpeek(true); on=false; gen++; selDay=''; P.hidden=true; P.innerHTML=''; btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); if (back) btn.focus({preventScroll:true}); }
   function pickDay(k){
@@ -19160,8 +19207,9 @@ const CalPage=(()=>{
   const addDays=(k,n)=>{ const x=ofDay(k); x.setDate(x.getDate()+n); return dayKey(x); };
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
-  async function gather(){
-    const g=++gen, [td, bd, ents]=await Promise.all([Todo.due().catch(()=>[]), Boards.dueAll().catch(()=>[]), allEntries().catch(()=>[])]);
+  /* quick: from this device alone */
+  async function gather(quick){
+    const g=++gen, [td, bd, ents]=await Promise.all([Todo.due(quick).catch(()=>[]), Boards.dueAll().catch(()=>[]), quick ? loadItems(true).then(L=>L||[]).catch(()=>[]) : allEntries().catch(()=>[])]);
     if (g!==gen) return false;
     const m=new Map(), at=k=>{ let o=m.get(k); if (!o) m.set(k, o={t:[], b:[], g:[]}); return o; };
     for (const x of td) at(x.day).t.push(x);
@@ -19242,32 +19290,34 @@ const CalPage=(()=>{
     if (fk) { const b=el.querySelector('.cday[data-d="'+fk+'"]'); if (b) b.focus({preventScroll:true}); }
   }
   async function show(){
-    if (!ed || ed.hidden || !DEK) return;
+    if (!ed || ed.hidden || !DEK) return; const s=++askSeq;
     GCal.wake(); /* first, while the click still counts for the browser */
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
+    await gather(true); if (s!==askSeq) return;
     try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     /* one history step, like leaving home: the browser's Back comes home */
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
     on=true; drawn=false; root.classList.add('homeon','brdon','cpon'); el.hidden=false; place(); ta.blur();
     const now=new Date(); M=[now.getFullYear(), now.getMonth()]; focusK='';
-    el.innerHTML='<div class="chd"><span class="cti">'+SV.cal+'<b>Calendar</b></span></div><div class="cnone">Opening…</div>';
     try { Inbox.paint(); } catch(e){}
     status('CALENDAR');
-    if (!(await gather()) || !on) return;
     drawn=true; draw(); const b=el.querySelector('.cday.now')||el.querySelector('.cday[tabindex="0"]'); if (b) focusDay(b); else el.focus({preventScroll:true});
+    const sig=()=>JSON.stringify([[...by], [...J]]), was=sig(); /* the cloud is asked behind it, and it is drawn again only if something changed */
+    if (!(await gather()) || !on || sig()===was) return;
+    while (on && nameDown) await new Promise(r=>setTimeout(r, 120)); draw();
   }
   function hide(){
     if (!on) return; gen++; try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on && !Todo.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; el.innerHTML=''; root.classList.remove('cpon');
     if (!Boards.on && !Todo.on) root.classList.remove('brdon'); if (!Home.on && !Boards.on && !Todo.on) root.classList.remove('homeon');
-    try { Menu.fit(true); } catch(e){}
+    Menu.fitSoon();
   }
   async function refresh(){ if (on && drawn && await gather() && on) draw(); }
   /* +2 more: everything on that day, to pick from */
   function all(k, b){
     const o=by.get(k)||{t:[], b:[], g:[]}, r=b.getBoundingClientRect(), T=(a, s)=>(a ? a+'  ' : '')+s;
-    Ctx.open([...o.t.map(x=>({t:T(x.time, x.t), act:()=>{ hide(); Todo.go(x.id); }})), ...o.b.map(c=>({t:T(c.tm, c.t||'(no title)'), act:()=>{ hide(); Boards.open(c.b, c.c); }})), ...o.g.map(v=>({t:T(v.tm, v.t), act:()=>GCal.go(v.i)}))],
+    Ctx.open([...o.t.map(x=>({t:T(x.time, x.t), act:()=>Todo.go(x.id)})), ...o.b.map(c=>({t:T(c.tm, c.t||'(no title)'), act:()=>Boards.open(c.b, c.c)})), ...o.g.map(v=>({t:T(v.tm, v.t), act:()=>GCal.go(v.i)}))],
       r.left, r.bottom, nm(k,{weekday:'short', day:'numeric', month:'short'}));
   }
   function month(v){ const now=new Date(); if (!v) { M=[now.getFullYear(), now.getMonth()]; focusK=today(); } else { M[1]+=v; if (M[1]<0) { M[1]=11; M[0]--; } if (M[1]>11) { M[1]=0; M[0]++; } focusK=''; } draw(); }
@@ -19280,8 +19330,8 @@ const CalPage=(()=>{
   async function goDay(k){ const off=()=>{ hide(); homeOff(); }; if (k!==cur) await openEntry(k, undefined, off); else { off(); ta.focus(); } }
   el.addEventListener('click', e=>{
     const t=e.target;
-    const td=t.closest('[data-td]'); if (td) { const id=td.dataset.td; hide(); return Todo.go(id); }
-    const bb=t.closest('[data-bb]'); if (bb) { const b=bb.dataset.bb, c=bb.dataset.bc; hide(); return Boards.open(b, c); }
+    const td=t.closest('[data-td]'); if (td) { return Todo.go(td.dataset.td); }
+    const bb=t.closest('[data-bb]'); if (bb) { return Boards.open(bb.dataset.bb, bb.dataset.bc); }
     if (t.closest('[data-gr]')) return void GCal.again().catch(e2=>toast(e2.message, 8));
     const gg=t.closest('[data-gg]'); if (gg) return GCal.go(gg.dataset.gg);
     const mr=t.closest('.cmore'); if (mr) return all(mr.closest('.cday').dataset.d, mr);
@@ -19633,7 +19683,7 @@ const Search=(()=>{
   async function go(r, at){
     const d=r.d; close(false);
     if (d.src==='day' || d.src==='scr') return goPage(d, r, at);
-    if (d.src==='todo') { homeOff(); return Todo.go(d.id); }
+    if (d.src==='todo') return Todo.go(d.id);
     if (d.src==='brd') return Boards.open(d.b, d.c);
     if (d.src==='cap') return Inbox.letter(d.id);
     if (d.src==='inb') return Inbox.open(d.id);
