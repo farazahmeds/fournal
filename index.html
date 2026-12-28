@@ -1811,6 +1811,51 @@ html.atlon #toast{background:var(--side,var(--bg));padding:.35em 1.6ch;border-ra
 #atp .ate{display:block;box-sizing:border-box;width:100%;margin:.5em 0 .8em;font:inherit;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.3em 1ch;outline:none} #atp .ate:focus{border-color:var(--num,var(--hi))}
 #atp .bswb.any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media (hover:hover){#atp .atg button:hover,#atp .atr button:hover,#atp .atsh button:hover,#atp .ate2 button:hover{background:color-mix(in srgb,var(--mhi,#888) 26%,transparent)}}
+/* the race (Pix draws the characters): a strip under the map. --f = how far, 0 to 1; --w = as wide as a character, so at 0 it stands before the start line and at 1 behind the finish */
+#atl .arc[hidden],#arp[hidden]{display:none!important}
+#atl .arc{flex:none;position:relative;z-index:3;display:flex;flex-direction:column;max-height:min(56%,30em);background:var(--side,var(--bg));border-top:1px solid #4b4f52;padding:.35em max(14px,2.5vw) .55em;font-size:.9em;user-select:none;-webkit-user-select:none}
+#atl .arh{display:flex;align-items:center;gap:1ch;flex:none} #atl .arh .abt{background:none;padding:.2em .8ch} #atl .arh .abt b{color:var(--ahi)} #atl .arh [data-ra="fold"]{margin-left:-.8ch} #atl .arc .ars1{color:var(--adim);font-size:.92em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#atl .ars{overflow-y:auto;overscroll-behavior:contain;min-height:42px;margin-top:9px;border-radius:4px}
+#atl .rn{--w:40px;flex:none;display:grid;grid-template-columns:clamp(9ch,17%,22ch) minmax(0,1fr) 5ch;align-items:center;gap:1.2ch;width:100%;height:42px;text-align:left}
+#atl .rn.rm{--w:60px;height:62px;margin-top:2px}
+#atl .rl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ahi)} #atl .rm .rl{font-weight:700;font-size:1.12em} #atl .rp{text-align:right;color:var(--ahi);font-variant-numeric:tabular-nums} #atl .rx .rp{color:var(--aok)}
+#atl .rt{position:relative;height:100%;box-sizing:border-box;border-bottom:2px dashed color-mix(in srgb,var(--c) 34%,transparent);background:
+  linear-gradient(var(--ahi),var(--ahi)) var(--w) 0/3px 100% no-repeat,
+  conic-gradient(rgb(240 240 240) 25%,rgb(30 30 32) 0 50%,rgb(240 240 240) 0 75%,rgb(30 30 32) 0) calc(100% - var(--w) + 6px) 0/12px 12px repeat-y,
+  color-mix(in srgb,var(--c) 13%,var(--bg))}
+#atl .rm .rt{border-bottom-style:solid;border-top:2px solid color-mix(in srgb,var(--c) 34%,transparent);background:
+  linear-gradient(var(--ahi),var(--ahi)) var(--w) 0/3px 100% no-repeat,
+  conic-gradient(rgb(243 195 60) 25%,rgb(30 30 32) 0 50%,rgb(243 195 60) 0 75%,rgb(30 30 32) 0) calc(100% - var(--w) + 6px) 0/12px 12px repeat-y,
+  color-mix(in srgb,var(--c) 20%,var(--bg))}
+#atl .rd{position:absolute;left:calc(var(--w) + 8px);bottom:3px;height:4px;width:max(0px,calc((100% - var(--w)*2 - 8px)*var(--f) - 6px));background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 12px);transition:width var(--t,0s) linear}
+#atl .rw{position:absolute;bottom:0;left:calc((100% - var(--w))*var(--f));width:var(--w);height:var(--w);transition:left var(--t,0s) linear}
+#atl .px,#arp .px{display:block;width:var(--w);height:var(--w);background-size:300% 100%;background-position:0 0;background-repeat:no-repeat;image-rendering:pixelated}
+#atl .px.own,#arp .px.own{background-size:contain;background-position:50% 100%;box-sizing:border-box;border:solid transparent;border-width:3px 2px 0;background-origin:content-box}
+#atl .go .px:not(.own){animation:pxwalk .34s step-end infinite} #atl .go .px.own{animation:pxhop .34s ease-in-out infinite} #atl .rb .px{transform:scaleX(-1)} #atl .rb .px.own{animation-name:pxhopb}
+#atl .rx .px{animation:pxhop .42s ease-in-out 5}
+@keyframes pxwalk{0%{background-position:50% 0}50%{background-position:100% 0}} @keyframes pxhop{50%{transform:translateY(-6px)}} @keyframes pxhopb{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-6px)}}
+#atl .ru{position:absolute;right:calc(100% + 2px);bottom:12px;font-weight:700;font-size:.92em;color:var(--ahi);white-space:nowrap}
+#atl .rw u{position:absolute;left:50%;top:40%;width:5px;height:5px;background:rgb(var(--k));opacity:0;animation:pxparty 1.2s ease-out} @keyframes pxparty{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) translateY(26px)}}
+@media (hover:hover){#atl .rn:hover .rl{text-decoration:underline}} #atl .rn:focus-visible{outline:2px solid var(--mhi,var(--fg));outline-offset:-1px}
+@container atl (max-width:34em){#atl .rn{grid-template-columns:minmax(0,1fr) 5ch;grid-template-rows:auto 1fr;height:60px;gap:0 1ch} #atl .rn.rm{height:80px} #atl .rl{grid-column:1/3;padding-top:2px;font-size:.84em;line-height:1.2} #atl .arc{max-height:50%} #atl .rt{grid-row:2}}
+#arp{position:fixed;inset:0;z-index:121;display:flex;align-items:center;justify-content:center;padding:8px;background:rgba(0,0,0,.45);font-family:var(--font);font-size:16px;line-height:1.4;color:#bbbbbb;--ahi:#ececec}
+#arp .arw{display:flex;flex-direction:column;width:min(100%,540px);max-height:100%;background:var(--panel,#000);border:1px solid #555a5e;border-radius:9px;box-shadow:0 18px 50px rgba(0,0,0,.6);outline:none;overflow:hidden}
+#arp button,#arp select{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer} #arp svg{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#arp .arhd,#arp .arf{flex:none;display:flex;align-items:center;gap:1ch;padding:.6em 16px} #arp .arhd{justify-content:space-between;border-bottom:1px solid #4b4f52} #arp .arhd b,#arp .arq b{color:#e2e2e2;font-weight:600} #arp .arhd button{display:flex;padding:.3em;border-radius:5px}
+#arp .arf{border-top:1px solid #4b4f52} #arp .asp{flex:1}
+#arp .arbd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.7em 16px 1em} #arp p{margin:0 0 .8em;font-size:15px} #arp p.arn{margin:.4em 0 1.1em;color:#94989b;font-size:14px}
+#arp .arq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:.3em 0 .45em} #arp .arq button,#arp .abt2{font-size:14px;padding:.25em 1ch;border-radius:6px;background:color-mix(in srgb,var(--mhi,#888) 14%,transparent)} #arp .abt2{white-space:nowrap;font-size:15px;padding:.4em 1.6ch} #arp .abt2.pri{background:#365880;color:#fff} #arp .abt2[disabled]{opacity:.45;cursor:default} #arp .abt2.dng{color:#d98880}
+#arp .arl{border:1px solid #4b4f52;border-radius:7px;padding:3px}
+#arp .arr{display:flex;align-items:center;gap:8px;min-height:44px} #arp .ari{flex:1;min-width:0;display:flex;align-items:center;gap:9px;min-height:42px;padding:0 6px 0 calc(6px + var(--d,0)*20px);text-align:left;border-radius:6px}
+#arp .arc1{flex:none;width:20px;height:20px;box-sizing:border-box;border:2px solid #7b7f82;border-radius:5px;display:flex;align-items:center;justify-content:center} #arp .arc1 svg{width:18px;height:18px;stroke-width:2.8} #arp [aria-checked="true"] .arc1{background:#365880;border-color:#6897bb;color:#fff}
+#arp .ard{flex:none;width:24px;height:24px;border-radius:5px;background:color-mix(in srgb,var(--c) 55%,transparent);display:flex;align-items:center;justify-content:center;font-size:15px;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+#arp .arnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e2e2e2} #arp small{font-size:13px;color:#94989b;flex:none} #arp .arx{padding-right:6px}
+#arp .arv,#arp .arg button[data-av]{--w:40px;flex:none;border:2px solid transparent;border-radius:7px;background:color-mix(in srgb,var(--mhi,#888) 12%,transparent)} #arp .arv{border-color:#555a5e} #arp .arv.big{--w:60px} #arp .on{border-color:var(--num,var(--fg))!important}
+#arp .arg{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;padding:6px;margin:2px 0 6px;border-radius:7px;background:color-mix(in srgb,var(--mhi,#888) 9%,transparent)} #arp .ary{position:relative} #arp .arz{position:absolute;right:-3px;top:-3px;width:18px;height:18px;border-radius:50%;background:#4b4f52;color:#fff;display:flex;align-items:center;justify-content:center} #arp .arz svg{width:12px;height:12px}
+#arp .aru{display:flex;align-items:center;gap:.6ch;font-size:14px;padding:0 1.2ch;border:2px dashed #6b7074;border-radius:7px;min-height:44px}
+#arp select{flex:1;min-width:0;min-height:40px;padding:0 1ch;border:1px solid #555a5e;border-radius:6px;background:var(--bg,#000);color:#e2e2e2} #arp button:focus-visible,#arp select:focus-visible{outline:2px solid var(--mhi,var(--fg));outline-offset:1px}
+@media (hover:hover){#arp .ari:hover,#arp .arv:hover,#arp .arg button[data-av]:hover,#arp .aru:hover,#arp .arq button:hover,#arp .abt2:not(.pri):not([disabled]):hover,#arp .arhd button:hover{background:color-mix(in srgb,var(--mhi,#888) 28%,transparent)} #arp .abt2.pri:not([disabled]):hover{background:#4a73a3}}
+html:not(.modern) #arp *{border-radius:0!important}
 /* by the room there is, in letters: big text in a small window is like a phone */
 @container atl (max-width:50em){#atl .abt span,#atl .bbk span{display:none}} @container atl (max-width:34em){#atl .apr .pb,#atl .abr{display:none} #atl .ahd{gap:.5em .7ch}}
 @media (prefers-reduced-motion:reduce){#atl *{transition:none!important}}
@@ -5187,6 +5232,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [125,'a race on your atlas', ['The three dots on an atlas > Gamify: pick boards and groups, and each gets a pixelated character that walks from','start to finish as its cards get finished, with a main character apart from them. Choose the characters or upload','your own.'], '2026-12-28'],
  [124,'livelier squares on an atlas', ['Right-click a square > Personalize: many more emoji, your own picture, a wavy outline, and shapes for groups. One','click selects a square now and a double click opens it. Backspace deletes it (Ctrl+Z brings it back), Ctrl+drag','(Cmd on a Mac) makes a copy with its cards.'], '2026-12-28'],
  [123,'clearer menus on an atlas', ['Right-click a square: Make it a group (no board inside) leaves its lines as they are, and Separate from takes it','away from the square above it.'], '2026-12-28'],
  [122,'connecting squares on an atlas', ['Right-click a square > Connect to another square, then click the other one: it goes under the first. Dragging the +','does the same. The first main square can go under another one now too.'], '2026-12-28'],
@@ -12188,6 +12234,8 @@ const HELP=['FOURNAL HELP','',
  '                   Personalize: emoji, a picture, a wavy outline, shapes.',
  '                   Right-click a line to remove it. Drag moves things,',
  '                   the wheel or a pinch zooms. ATLAS NEW House makes one.',
+ '                   Its menu > Gamify: squares race as pixelated characters,',
+ '                   as far as their cards are finished.',
  '  FUTUREME         A letter to future me: subject, words, pictures, the day',
  '                   it arrives, seen or a surprise. FUTUREME 1Y Dear me... sends',
  '                   one at once (also 5 min, 2 hours, next week, 2027-03-01 9am, surprise)',
@@ -16790,6 +16838,7 @@ const Boards=(()=>{
        s<id>        a note: {t, c, x, y}
        i<board id>  a picture on a square: {d: a small data URL}. Apart from its q row, so that moving the square does not send it again
        d<board id>  a deleted square, kept for 30 days: {q, k: its two rows, at, mail: what its board mailed}. Its board is whole, out of sight, and mails nothing
+       w            the race: {who, main}, see there in Atlas; y<id>: an avatar somebody uploaded for it, {d: a small data URL}
        g            the first main square: {x, y, ic, h, up: the boards above it, if any, n: its name, once the atlas has more than one or it has something above it, by:'c' = every card counts the same, not every board}
      info.ch = the boards on it (those are not in Boards), info.dl = the deleted ones, info.gr = the groups of them, info.gm = the ones made as groups, info.pc = how far it is, both for home.
      AT = the atlas on show, as B is the board on show. ---- */
@@ -18465,6 +18514,68 @@ const Boards=(()=>{
   /* an atlas counts as Boards for every other screen, as a folder does for T0D0 */
   return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
 })();
+/* ---------- PIX: the small pixelated characters of the race on an atlas ----------
+   Drawn here, square by square, on a grid of 20 by 20, looking to the right; a dark outline is
+   added round what was drawn. Each has three frames side by side in one picture: 0 standing,
+   1 legs apart, 2 legs together (1 and 2 in turn = walking). People and some animals wear the
+   colour of the board they run for (S its colour, s darker). Pix.src(name, colour) gives the
+   picture as an address, made once. A new character: one more line in WHO. */
+const Pix=(()=>{
+  const N=20, SKIN=['#f6cfa8','#e3a877','#b97a4e','#7d4f33'], INK='#17181c';
+  const dark=(c, k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+  /* a person: k = skin, h = hair, p = trousers; back() is drawn behind, top() over it. y = one up while the legs are together */
+  const man=(k, h, p, o={})=>(R, f, S, s)=>{
+    const y=f===2 ? -1 : 0, sk=SKIN[k], d=dark(sk, .82), T=o.top1||S, t=o.top1 ? dark(o.top1, .75) : s; if (o.back) o.back(R, y, S, s, f);
+    if (f===1) { R(5,15,3,2,dark(p,.75)); R(4,17,3,1,o.shoe||'#3a2c25'); R(11,15,3,2,p); R(12,17,3,1,o.shoe||'#3a2c25'); }
+    else { R(7,15,2,2,dark(p,.75)); R(10,15,2,2,p); R(7,17,2,1,o.shoe||'#3a2c25'); R(10,17,3,1,o.shoe||'#3a2c25'); if (f===2) R(7,14,5,1,p); }
+    R(6,11+y,7,4,T); R(6,11+y,2,4,t); R(9,12+y,2,2,t); R(f===1 ? 11 : 9,14+y,2,1,sk);
+    R(6,4+y,8,7,sk); R(6,9+y,2,2,d); R(10,7+y,1,2,INK); R(13,7+y,1,2,INK);
+    if (h) { R(6,3+y,8,2,h); R(5,4+y,2,o.long ? 8 : 4,h); R(7,5+y,2,1,h); if (o.long) R(4,6+y,2,6,h); }
+    if (o.top) o.top(R, y, S, s, f); };
+  /* four legs, or two, under a body that is drawn by f */
+  const beast=(legs, c, foot, body)=>(R, f, S, s)=>{ const y=f===2 ? -1 : 0; legs.forEach((x,i)=>{ const m=f===1 ? (i%2 ? 1 : -1) : f===2 ? (i%2 ? -1 : 1) : 0; R(x+m,14,2,3,i%2 ? c : dark(c,.8)); R(x+m,17,2,1,foot); }); body(R, y, S, s, f); };
+  const scarf=(R, x, y, w, S, s)=>{ R(x,y,w,1,S); R(x,y+1,2,2,s); };
+  const WHO={
+    hero:['Hero', man(1,'#4a2f22','#3b4a78',{shoe:'#b5402f', top1:'#e9e4d6', back:(R,y,S,s,f)=>{ R(3,11+y,4,5,S); R(f===1?1:2,13+y,4,4,S); R(f===1?1:2,16+y,3,1,s); }, top:(R,y)=>{ R(6,2+y,8,2,'#f3c33c'); for (const x of [6,9,10,13]) R(x,1+y,1,1,'#f3c33c'); R(9,3+y,2,1,'#c9402f'); }})],
+    queen:['Queen', man(2,'#2b1b17','#7a4b8c',{long:1, top:(R,y,S,s,f)=>{ R(5,13+y,9,4-y,S); R(4,16,11,1,s); R(7,2+y,6,1,'#f3c33c'); for (const x of [7,9,10,12]) R(x,1+y,1,1,'#f3c33c'); }})],
+    knight:['Knight', man(0,'','#6f7782',{shoe:'#565d66', top1:'#9aa3ad', top:(R,y,S,s)=>{ R(5,3+y,9,8,'#aeb7c1'); R(5,3+y,2,8,'#838c97'); R(9,6+y,5,2,INK); R(9,9+y,5,1,'#838c97'); R(7,1+y,4,2,S); R(5,2+y,3,2,s); R(13,11+y,4,5,S); R(14,12+y,1,3,'#f1ead8'); }})],
+    wizard:['Wizard', man(0,'#d9d9de','#4a3a6e',{long:1, top:(R,y,S,s,f)=>{ R(5,13+y,8,4-y,S); R(10,10+y,4,4,'#e6e6ea'); R(4,4+y,12,1,s); R(6,2+y,7,2,S); R(7,0+y,4,2,S); R(9,3+y,1,1,'#f3c33c'); R(16,6+y,1,12-y,'#8a5a33'); R(15,4+y,3,2,'#6fd3e8'); }})],
+    ninja:['Ninja', man(1,'','#26282f',{shoe:'#26282f', top1:'#2f323b', back:(R,y,S)=>{ R(3,5+y,3,1,S); R(2,6+y,2,2,S); }, top:(R,y,S)=>{ R(6,3+y,8,3,'#2f323b'); R(5,4+y,2,7,'#23252c'); R(7,9+y,7,2,'#2f323b'); R(6,5+y,8,1,S); }})],
+    pirate:['Pirate', man(1,'#3a2418','#5a4a3a',{top:(R,y,S)=>{ R(4,3+y,12,2,'#23252c'); R(6,1+y,8,2,'#23252c'); R(9,2+y,2,1,'#f1f1ee'); R(9,7+y,3,2,INK); R(6,6+y,5,1,INK); R(8,10+y,6,1,'#3a2418'); R(6,14+y,7,1,'#d3a03a'); }})],
+    astro:['Astronaut', man(2,'','#d5dae0',{shoe:'#8f98a3', top1:'#e8ecf0', back:(R,y,S,s)=>{ R(3,10+y,4,5,'#9aa3ad'); }, top:(R,y,S)=>{ R(5,2+y,10,9,'#eef1f4'); R(8,4+y,7,5,'#2f4d73'); R(9,5+y,2,1,'#9cc7ee'); R(5,2+y,2,9,'#c3cad2'); R(6,12+y,7,1,S); }})],
+    explorer:['Explorer', man(0,'#8a5a33','#8b7650',{back:(R,y)=>{ R(3,10+y,4,5,'#8a5a33'); R(3,9+y,4,1,'#b98a55'); }, top:(R,y,S)=>{ R(4,4+y,12,1,'#b08a4e'); R(6,2+y,8,2,'#c9a566'); R(6,3+y,8,1,'#7a5a30'); }})],
+    runner:['Runner', man(3,'#1f1512','#2f3f66',{shoe:'#f2f2f2', top:(R,y,S)=>{ R(5,5+y,9,1,'#f1f1ee'); }})],
+    student:['Student', man(2,'#2b1b17','#4c5566',{back:(R,y)=>{ R(3,11+y,4,4,'#b5402f'); }, top:(R,y)=>{ R(6,2+y,8,2,'#2a2f3a'); R(4,1+y,12,1,'#39404e'); R(4,2+y,1,3,'#f3c33c'); R(9,6+y,3,1,'#c9d3dd'); R(9,9+y,3,1,'#c9d3dd'); R(9,7+y,1,2,'#c9d3dd'); }})],
+    doctor:['Doctor', man(3,'#1f1512','#6fa3b8',{long:1, top1:'#f1f3f4', top:(R,y,S)=>{ R(10,11+y,3,3,S); R(7,3+y,6,1,'#f1f3f4'); R(9,3+y,2,1,'#d6453c'); }})],
+    builder:['Builder', man(1,'#4a2f22','#4a6187',{top:(R,y,S)=>{ R(6,2+y,8,2,'#f2b632'); R(8,1+y,4,1,'#f2b632'); R(5,4+y,11,1,'#d2952a'); R(7,11+y,1,4,'#f2d64a'); R(11,11+y,1,4,'#f2d64a'); }})],
+    cook:['Cook', man(0,'#c0703a','#4c5566',{top1:'#f1f1ee', top:(R,y,S)=>{ R(6,3+y,8,2,'#f6f6f3'); R(5,0+y,10,3,'#f6f6f3'); R(8,1+y,1,2,'#d5d5d0'); R(11,1+y,1,2,'#d5d5d0'); R(7,11+y,6,1,S); }})],
+    artist:['Artist', man(0,'#d98a3a','#39404e',{long:1, top:(R,y,S)=>{ R(5,2+y,9,2,'#b5402f'); R(4,3+y,3,2,'#96331f'); R(9,1+y,2,1,'#96331f'); }})],
+    farmer:['Farmer', man(2,'#3a2418','#3f5f92',{top:(R,y,S)=>{ R(3,4+y,14,1,'#e0bd62'); R(6,2+y,8,2,'#eccb72'); R(6,3+y,8,1,'#b5402f'); R(7,11+y,1,3,'#3f5f92'); R(11,11+y,1,3,'#3f5f92'); R(7,13+y,6,2,'#3f5f92'); }})],
+    singer:['Singer', man(3,'#e05a9b','#2a2f3a',{long:1, top:(R,y)=>{ R(9,7+y,5,1,INK); R(9,8+y,2,1,INK); R(12,8+y,2,1,INK); R(14,10+y,2,2,'#5a6068'); R(13,12+y,1,2,'#33383f'); }})],
+    cat:['Cat', beast([5,8,11,13],'#e8974a','#f8e3c8',(R,y,S,s,f)=>{ R(2,7+y,2,6,'#e8974a'); R(3,12+y,3,2,'#e8974a'); R(4,10+y,11,5,'#e8974a'); R(6,10+y,1,2,'#b96b2a'); R(8,10+y,1,2,'#b96b2a'); R(9,4+y,9,7,'#f0a45a'); R(9,2+y,2,3,'#e8974a'); R(15,2+y,2,3,'#e8974a'); R(13,8+y,5,3,'#f8e3c8'); R(12,6+y,1,2,INK); R(16,6+y,1,2,INK); R(15,8+y,1,1,'#d4596a'); scarf(R,8,11+y,8,S,s); })],
+    dog:['Dog', beast([5,8,11,13],'#a9743f','#f1e4d0',(R,y,S,s)=>{ R(2,8+y,2,4,'#a9743f'); R(3,10+y,12,5,'#b98350'); R(6,10+y,4,3,'#f1e4d0'); R(9,3+y,8,8,'#b98350'); R(8,4+y,3,6,'#6e4626'); R(14,7+y,5,3,'#f1e4d0'); R(18,7+y,1,1,INK); R(13,5+y,1,2,INK); scarf(R,8,11+y,8,S,s); })],
+    fox:['Fox', beast([6,9,11,13],'#5a3522','#2f2320',(R,y,S,s)=>{ R(1,8+y,5,5,'#dd6b2c'); R(1,8+y,2,2,'#f7efe2'); R(5,10+y,10,5,'#dd6b2c'); R(9,4+y,8,7,'#e57a36'); R(9,2+y,2,3,'#5a3522'); R(14,2+y,2,3,'#5a3522'); R(13,8+y,6,3,'#f7efe2'); R(18,8+y,1,1,INK); R(13,6+y,1,2,INK); scarf(R,8,11+y,8,S,s); })],
+    rabbit:['Rabbit', beast([6,11],'#d9d5cf','#f7f5f1',(R,y,S,s)=>{ R(3,12+y,3,3,'#ffffff'); R(5,10+y,9,5,'#e6e2dc'); R(8,5+y,8,6,'#efece7'); R(8,0+y,2,6,'#efece7'); R(12,0+y,2,6,'#efece7'); R(12,1+y,1,4,'#eeb0b8'); R(12,7+y,1,2,INK); R(15,8+y,1,1,'#d4596a'); scarf(R,7,11+y,8,S,s); })],
+    frog:['Frog', beast([4,12],'#4f9a45','#3c7a35',(R,y,S,s)=>{ R(3,9+y,13,6,'#5fb053'); R(5,12+y,10,3,'#cfe8a4'); R(5,5+y,12,6,'#6cc25f'); R(7,3+y,3,3,'#6cc25f'); R(13,3+y,3,3,'#6cc25f'); R(8,4+y,2,2,'#ffffff'); R(14,4+y,2,2,'#ffffff'); R(9,4+y,1,2,INK); R(15,4+y,1,2,INK); R(10,9+y,7,1,'#2f6a2b'); scarf(R,5,11+y,10,S,s); })],
+    duck:['Duck', beast([7,10],'#ec9a2c','#ec9a2c',(R,y,S,s,f)=>{ R(3,9+y,3,3,'#f6d34a'); R(4,10+y,10,5,'#f6d34a'); R(6,11+y,5,f===1?2:3,'#dcb02f'); R(9,3+y,7,8,'#fbdf66'); R(16,7+y,3,2,'#ec9a2c'); R(13,5+y,1,2,INK); scarf(R,8,10+y,7,S,s); })],
+    dino:['Dinosaur', beast([6,11],'#3f8f6f','#2d6b53',(R,y,S,s)=>{ R(1,13+y,4,2,'#4aa681'); R(3,11+y,4,4,'#4aa681'); R(5,9+y,8,6,'#4aa681'); R(9,12+y,4,3,'#cfe8c0'); R(8,2+y,10,7,'#56b88f'); R(14,7+y,4,2,'#cfe8c0'); R(13,4+y,1,2,INK); R(13,10+y,3,1,'#4aa681'); for (const [x,b] of [[7,3],[6,6],[4,9]]) R(x,b+y,2,2,S); R(17,3+y,1,1,INK); })],
+    dragon:['Dragon', beast([6,11],'#9c3440','#5f1f2a',(R,y,S,s,f)=>{ R(1,12+y,5,2,'#b8424d'); R(1,10+y,2,2,'#b8424d'); R(5,9+y,8,6,'#b8424d'); R(9,11+y,4,4,'#f0cf8a'); R(3,f===1?4:6,5,4,S); R(4,f===1?8:9,3,2,s); R(8,3+y,9,7,'#cb5059'); R(15,6+y,4,3,'#cb5059'); R(8,1+y,1,3,'#f0cf8a'); R(12,1+y,1,3,'#f0cf8a'); R(13,5+y,1,2,INK); R(18,6+y,1,1,INK); })],
+    unicorn:['Unicorn', beast([5,8,11,13],'#e6e3ee','#8d80a8',(R,y,S,s)=>{ R(1,8+y,3,6,S); R(4,9+y,11,6,'#f4f2f8'); R(10,4+y,5,7,'#f4f2f8'); R(12,5+y,7,4,'#f4f2f8'); R(8,3+y,3,8,S); R(9,2+y,4,2,s); R(14,1+y,1,3,'#f3c33c'); R(13,3+y,2,1,'#f3c33c'); R(14,5+y,1,2,INK); R(17,7+y,1,1,'#c9a8c0'); })],
+    turtle:['Turtle', beast([5,11],'#7fae5a','#5d8540',(R,y,S,s)=>{ R(2,13+y,2,1,'#8fc066'); R(3,9+y,11,5,S); R(5,7+y,7,2,S); R(5,10+y,2,2,s); R(9,10+y,2,2,s); R(7,8+y,2,1,s); R(3,14+y,11,1,'#e6d9a4'); R(13,6+y,6,6,'#8fc066'); R(16,8+y,1,2,INK); })],
+    robot:['Robot', beast([6,11],'#7b858f','#4d555e',(R,y,S,s,f)=>{ R(5,10+y,9,5,'#a8b2bc'); R(5,10+y,2,5,'#838d97'); R(9,11+y,3,2,S); R(5,3+y,10,7,'#c3ccd4'); R(5,3+y,2,7,'#98a2ac'); R(8,5+y,6,3,'#23303d'); R(9,6+y,1,1,'#7df0e0'); R(12,6+y,1,1,'#7df0e0'); R(9,1+y,1,2,'#838d97'); R(9,0+y,1,1,f===1 ? '#f06a5a' : '#f3c33c'); })],
+    ghost:['Ghost', (R, f, S, s)=>{ const y=f===2 ? -1 : 0; R(6,3+y,8,1,'#f1f3f8'); R(5,4+y,10,2,'#f1f3f8'); R(4,6+y,12,9,'#f1f3f8'); R(4,6+y,2,9,'#cfd5e2'); for (const x of f===1 ? [4,8,12] : [5,9,13]) R(x,15+y,2,2,'#dfe4ee'); R(9,7+y,2,3,INK); R(13,7+y,2,3,INK); R(11,11+y,2,1,INK); scarf(R,4,12+y,12,S,s); }],
+    slime:['Slime', (R, f, S, s)=>{ const a=f===1 ? 2 : f===2 ? -1 : 0; R(5-(a>0),8+a,10+2*(a>0),2,S); R(3-(a>0),10+a,14+2*(a>0),8-a,S); R(3-(a>0),16,14+2*(a>0),2,s); R(6,10+a,2,2,'#ffffff'); R(10,11+a,1,3,INK); R(14,11+a,1,3,INK); R(11,15,3,1,INK); }],
+  };
+  const made=new Map();
+  function src(who, color){
+    const k=who+color; if (made.has(k)) return made.get(k); const S=/^#[0-9a-f]{6}$/i.test(color) ? color : '#6897bb', cv=document.createElement('canvas'), x=cv.getContext('2d'), draw=(WHO[who]||WHO.hero)[1]; cv.width=N*3; cv.height=N;
+    for (let f=0;f<3;f++) { const G=new Array(N*N).fill(''); draw((a, b, w, h, c)=>{ for (let j=Math.max(0,b);j<Math.min(N,b+h);j++) for (let i=Math.max(0,a);i<Math.min(N,a+w);i++) G[j*N+i]=c; }, f, S, dark(S, .72));
+      const at=(i, j)=>i>=0 && j>=0 && i<N && j<N && G[j*N+i];
+      for (let j=0;j<N;j++) for (let i=0;i<N;i++) { const c=at(i, j) || ((at(i-1, j)||at(i+1, j)||at(i, j-1)||at(i, j+1)) && INK); if (c) { x.fillStyle=c; x.fillRect(f*N+i, j, 1, 1); } } }
+    const u=cv.toDataURL(); made.set(k, u); return u;
+  }
+  return {src, has:k=>Object.hasOwn(WHO, k), all:Object.keys(WHO), name:k=>(WHO[k]||[''])[0]};
+})();
 /* ---------- ATLAS: a map of boards, for something bigger than one board ----------
    #atl lies where #brd does. Every square is a board with a progress bar under it (its finished
    cards); lines join it to the square it hangs under, and the main square at the top adds them all
@@ -18488,6 +18599,7 @@ const Atlas=(()=>{
     tidy:S+'<rect x="9" y="3.500" width="6" height="5" rx="1"/><rect x="2.500" y="15.500" width="5" height="5" rx="1"/><rect x="9.500" y="15.500" width="5" height="5" rx="1"/><rect x="16.500" y="15.500" width="5" height="5" rx="1"/><path d="M12 8.500v7M5 15.500V12h14v3.500"/></svg>',
     undo:S+'<path d="M9 6L5 10l4 4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg>',
     dots:S+'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>', x:S+'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    flag:S+'<path d="M6 20.5V4M6 4.500h12v8.500H6M10 4.500V13M14 4.500V13M6 8.700h12"/></svg>', up:S+'<path d="M6 14.500l6-6 6 6"/></svg>', down:S+'<path d="M6 9.500l6 6 6-6"/></svg>',
   };
   const NCOL=['#e3cf86','#a9cdb0','#a9c3dc','#dcb0b8','#c9c5bd'];
   const EMO=[['Life','🏠 🏡 ❤️ 💛 💚 💙 💜 🧡 👥 👪 👶 🐶 🐱 🐰 🦊 🐻 🐼 🦁 🐸 🐢 🦋 🐝 🐬 🦄 🌱 🌳 🌵 🌻 🌸 🌹 🍀 🍄 🌈 ☀️ 🌙 ⭐ 🌊 🔥 ❄️ ⛰️ 🏝️'],
@@ -18518,7 +18630,7 @@ const Atlas=(()=>{
   const coarse=()=>matchMedia('(pointer:coarse)').matches, uid8=()=>b64u(rand(6));
   let on=false, bd=null, P=new Map(), v={x:0,y:0,z:1}, edit=null, hist=[], link='', gen=0, late=false;
   el.innerHTML='<div class="ahd"></div><div class="avp" tabindex="-1"><div class="aw"><svg aria-hidden="true"><path class="e0"/><path class="e1"/><path class="e3"/><path class="e4"/><path class="e5"/><path class="e2"/></svg><div class="al"></div></div>'
-    +'<div class="ahint"></div><div class="azm"><button data-z="f" title="Show everything">Fit</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="1" class="azp" title="Back to 100%"></button><button data-z="+" aria-label="Zoom in">+</button></div></div>';
+    +'<div class="ahint"></div><div class="azm"><button data-z="f" title="Show everything">Fit</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="1" class="azp" title="Back to 100%"></button><button data-z="+" aria-label="Zoom in">+</button></div></div><div class="arc" hidden></div>';
   const hd=el.querySelector('.ahd'), vp=el.querySelector('.avp'), w=el.querySelector('.aw'), al=el.querySelector('.al'), pathOf=c=>el.querySelector('.'+c);
   /* ---- what is on it ---- */
   const born=new Map(); /* boards being made: their name and colour until they are there */
@@ -18593,7 +18705,7 @@ const Atlas=(()=>{
     if (!on || !bd) return; if (g && g.go) { late=true; return; } late=false;
     const ta0=el.querySelector('.ain'), keep=ta0 && edit && {v:ta0.value, a:ta0.selectionStart, b:ta0.selectionEnd}, f=document.activeElement, fk=f && el.contains(f) && !keep && (f.dataset.n!=null ? '[data-n="'+f.dataset.n+'"]' : f.dataset.t ? '[data-t="'+f.dataset.t+'"]' : '');
     if (ta0) ta0._gone=true;
-    P=A().prog(bd.items); if (sel!=null && !P.has(sel)) sel=null; al.innerHTML=notes().map(noteHtml).join('')+all().map(square).join(''); lines(); head();
+    P=A().prog(bd.items); if (sel!=null && !P.has(sel)) sel=null; al.innerHTML=notes().map(noteHtml).join('')+all().map(square).join(''); lines(); head(); drawRace();
     if (edit) typing(keep); else if (fk) { const x=al.querySelector(fk); if (x) x.focus({preventScroll:true}); }
   }
   function head(){
@@ -18731,7 +18843,7 @@ const Atlas=(()=>{
   function mainMenu(x, y){
     const D=[...bd.items].filter(([k,o])=>k[0]==='d' && o && Boards.info(k.slice(1))).sort((a,b)=>b[1].at-a[1].at);
     const set=by=>()=>{ if ((G().by||'')!==by) change([['g', {...pos(''), by:by||undefined}]]); };
-    Ctx.open([{t:'Rename', act:typeAtlas}, {t:'Personalize', act:()=>look('')}, kind(''), {t:'Progress counts', sub:[{t:'Every board the same', on:()=>!byCards(), act:set('')}, {t:'Every card the same', on:byCards, act:set('c')}]}, '-',
+    Ctx.open([{t:'Rename', act:typeAtlas}, {t:'Personalize', act:()=>look('')}, kind(''), {t:'Progress counts', sub:[{t:'Every board the same', on:()=>!byCards(), act:set('')}, {t:'Every card the same', on:byCards, act:set('c')}]}, {t:'Gamify', dis:P.size<2, act:gamify}, '-',
       {t:'Fit everything', act:()=>fit()}, ...(D.length ? [{t:'Deleted squares', sub:[...D.map(([k])=>({t:nameOf(k.slice(1)), act:()=>back(k.slice(1))})), '-', {t:'Delete them for good', dng:1, act:()=>{ hist=[]; return A().empty().then(()=>{ if (on) draw(); }); }}]}] : []), {t:'New atlas', act:make}, '-', {t:'Delete atlas', dng:1, act:()=>Boards.delAtlas(bd.id)}], x, y, title(atName()));
   }
   /* lines: move a square under another, put it under one more too, take one line away, or all (then it is a main square) */
@@ -18760,6 +18872,114 @@ const Atlas=(()=>{
   }
   function back(id){ const o=get('d'+id); if (!o || !info(id)) return; commit(); const u=[o.q.p||'', ...(o.q.ps||[])].filter(p=>P.has(p)), [x,y]=free(o.q.x, o.q.y); if (!o.q.h) A().mute(id, false, o.mail);
     change([['q'+id, {...par(o.q, o.q.m ? [] : u.length ? u : [top()]), x, y}], ['k'+id, o.k||{d:0, t:0}], ['d'+id, null]]); elOf({n:id}).focus({preventScroll:true}); select(id); seen(id); }
+  /* ---- the race: squares that walk from start to finish as far as they are finished, as small characters (Pix), in a strip
+     under the map. Apart from them, larger, the main character: the square above all of them, so it is as far as they are together.
+     Kept in the atlas's row w: {who: [{id, av}], main: {id, av}}, av a name in Pix or y<id>, a picture of one's own (row y<id>: {d}).
+     main.id: a square, '*' = the whole atlas, not there = found by itself (lead). A square that is deleted is left out, and back when it is.
+     Where everyone was seen last is kept per device: what was finished since then is walked when you look. ---- */
+  const RC=el.querySelector('.arc'), PCOL='#d3a03a', still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const race=()=>get('w'), ownAv=k=>{ const o=/^y/.test(k||'') && get(k), d=o && o.d; return d && /^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/.test(d) ? d : ''; };
+  /* who leads the squares in R: the nearest one above every one of them; else the one of them that is above all the others; else, with several main squares, the whole atlas */
+  function lead(R){
+    R=R.filter(id=>P.has(id)); if (!R.length) return top(); const B=new Map(all().map(id=>[id, new Set(branch(id))])), over=(u, S)=>S.every(id=>id!==u && B.get(u).has(id));
+    const C=all().filter(u=>over(u, R)); if (C.length) return C.sort((a,b)=>B.get(a).size-B.get(b).size || (a<b ? -1 : 1))[0];
+    const own=R.length>1 && R.find(u=>over(u, R.filter(id=>id!==u))); return own!==false && own!=null ? own : several() ? '*' : top();
+  }
+  const leadOf=(R, id)=>id==null || (id!=='*' && !P.has(id)) ? lead(R) : id;
+  const rName=id=>id==='*' ? atName() : nameOf(id), rFar=id=>id==='*' ? P.sum : (P.get(id)||{f:0}).f, rCol=id=>colOf(id==='*' ? '' : id);
+  const face=(av, id)=>{ const d=ownAv(av); return '<i class="px'+(d ? ' own' : '')+'" style="background-image:url('+(d||Pix.src(Pix.has(av) ? av : 'hero', rCol(id)))+')"></i>'; };
+  /* a character that suits the name or the icon; else the next one nobody has */
+  const SUIT=[['explorer',/✈|🧳|🌍|🧭|🏔|travel|trip|leav|mov(e|ing)|abroad|visa|passport/i],['runner',/❤|🏃|💪|🏋|health|fit|gym|sport|run/i],['student',/🎓|📚|📖|phd|study|school|uni|thesis|exam|learn|book/i],['pirate',/💶|💵|💰|💳|🪙|financ|money|sav(e|ing)|debt|tax/i],['queen',/💍|marr|wedding/i],['knight',/👥|👪|💛|love|relation|famil|friend/i],['builder',/🔨|🔧|🏠|🏡|🧱|job|work|career|house|renovat|build/i],['cook',/🍳|🍕|cook|kitchen|food/i],['artist',/🎨|🖌|📷|art|paint|design|photo/i],['singer',/🎵|🎤|🎸|music|song/i],['farmer',/🌱|🌳|garden|plant/i],['robot',/💻|🤖|code|app|tech|website/i],['doctor',/🩺|💊|doctor|medic/i],['dog',/🐶|dog/i],['cat',/🐱|cat\b/i],['astro',/🚀|space|launch/i]];
+  function suits(id, used){ const s=nameOf(id)+' '+(pos(id).ic||''), h=SUIT.find(([k,r])=>!used.has(k) && r.test(s)), L=['ninja','fox','wizard','frog','astro','cat','robot','dino','duck','unicorn','slime','rabbit','dragon','turtle','ghost',...Pix.all].filter(k=>k!=='hero'); return h ? h[0] : L.find(k=>!used.has(k)) || L[used.size%L.length]; }
+  let rKey='', rT=new Map(); const folded=()=>!!ls.get('atrf:'+bd.id);
+  function runners(){ const w=race(), M=w && leadOf(w.who.map(r=>r.id), (w.main||{}).id); return w ? {M, R:w.who.filter(r=>r.id!==M && P.has(r.id))} : null; }
+  function drawRace(){
+    const w=race(), x=runners(); if (!x || !(x.R.length || w.who.some(r=>P.has(r.id)))) { if (!RC.hidden) { RC.hidden=true; RC.innerHTML=''; } rKey=''; return; }
+    const {M, R}=x, shut=folded(), key=JSON.stringify([bd.id, shut, atName(), M, w.main.av, [...R, {id:M}].map(r=>[r.id, r.av, rName(r.id), rCol(r.id)])]);
+    if (key!==rKey) {
+      rKey=key; for (const t of rT.values()) clearTimeout(t); rT.clear(); RC.hidden=false; const seen=ls.get('atr:'+bd.id)||{}, sc=(RC.querySelector('.ars')||{}).scrollTop||0;
+      const lane=(id, av, m)=>{ const f=seen[id]==null ? 0 : seen[id]; return '<button class="rn'+(m ? ' rm' : '')+'" data-r="'+E(id)+'" style="--c:'+(m ? PCOL : rCol(id))+';--f:'+f+'"><span class="rl">'+E(rName(id))+'</span><span class="rt"><span class="rd"></span><span class="rw">'+face(av, id)+'</span></span><b class="rp"></b></button>'; };
+      RC.innerHTML='<div class="arh"><button class="abt" data-ra="fold" aria-expanded="'+!shut+'" title="'+(shut ? 'Show the race' : 'Fold it away')+'">'+(shut ? SV.up : SV.down)+SV.flag+'<b>Race</b></button><span class="ars1"></span><span class="asp"></span><button class="abt" data-ra="edit" title="Choose who races, and their characters">Change</button></div>'
+        +(shut ? '' : lane(M, w.main.av, 1)+'<div class="ars">'+R.map(r=>lane(r.id, r.av)).join('')+'</div>'); const s=RC.querySelector('.ars'); if (s) s.scrollTop=sc;
+    }
+    const n=R.filter(r=>rFar(r.id)===1).length; RC.querySelector('.ars1').textContent=shut ? rName(M)+' '+pc(rFar(M))+'%'+(n ? ', '+n+' of '+R.length+' finished' : '') : n ? n+' of '+R.length+' finished' : '';
+    if (!shut) for (const id of [M, ...R.map(r=>r.id)]) walk(id);
+  }
+  /* from where it was seen last to where it is now: longer ways take longer. Back again when there is more to do than before */
+  function walk(id){
+    const n=[...RC.querySelectorAll('.rn')].find(b=>b.dataset.r===id), f=rFar(id); if (!n) return; const seen=ls.get('atr:'+bd.id)||{}, was=n._f==null ? +n.style.getPropertyValue('--f')||0 : n._f, first=n._f==null; if (n._f===f) return; n._f=f;
+    n.querySelector('.rp').textContent=pc(f)+'%'; n.setAttribute('aria-label', rName(id)+', '+pc(f)+'% of the way'); n.title=rName(id)+': '+pc(f)+'% of the way. Click to find it on the map'; n.classList.toggle('rx', f===1 && was===1);
+    if (was===f) { if (seen[id]==null) { seen[id]=f; ls.set('atr:'+bd.id, seen); } return; } clearTimeout(rT.get(id)); const T=still() ? 0 : Math.round(Math.min(4200, 900+Math.abs(f-was)*4200));
+    const b=bd, end=()=>{ rT.delete(id); n.classList.remove('go','rb'); n.classList.toggle('rx', f===1); if (f===1 && T) party(n); };
+    const go=()=>{ if (bd!==b || !on || !n.isConnected) return; seen[id]=f; const s=ls.get('atr:'+bd.id)||{}; s[id]=f; ls.set('atr:'+bd.id, s); n.style.setProperty('--t', T+'ms'); n.style.setProperty('--f', f); if (!T) return end(); n.classList.add('go'); n.classList.toggle('rb', f<was);
+      const d=pc(f)-pc(was); if (d>0) { const t=document.createElement('span'); t.className='ru'; t.textContent='+'+d+'%'; n.querySelector('.rw').append(t); setTimeout(()=>t.remove(), T+900); } rT.set(id, setTimeout(end, T)); };
+    T && first ? rT.set(id, setTimeout(go, 450)) : go();
+  }
+  function party(n){ const w=n.querySelector('.rw'), C=['243 195 60','224 90 155','70 170 215','108 194 95','214 92 70']; for (let i=0;i<(n.classList.contains('rm') ? 34 : 16);i++) { const s=document.createElement('u'); s.style.cssText='--k:'+C[i%5]+';--x:'+Math.round((Math.random()-.6)*150)+'px;--y:'+Math.round(-10-Math.random()*34)+'px;animation-delay:'+Math.round(Math.random()*250)+'ms'; w.append(s); setTimeout(()=>s.remove(), 1700); } }
+  RC.addEventListener('click', e=>{ const a=e.target.closest('[data-ra]'), n=e.target.closest('[data-r]'); commit();
+    if (a) { if (a.dataset.ra==='edit') return gamify(); ls.set('atrf:'+bd.id, folded() ? null : 1); drawRace(); const b=RC.querySelector('[data-ra="fold"]'); if (b) b.focus({preventScroll:true}); return view(); }
+    if (n) { const id=n.dataset.r; if (id==='*') return fit(); select(id); seen(id); } });
+  /* ---- its window: who races, who is the main character, and what they look like. Nothing changes until Start (or Save) ---- */
+  const RP=document.createElement('div'); RP.id='arp'; RP.hidden=true; document.body.append(RP);
+  let rd=null; /* what is chosen so far: {on: Set of squares, av: Map of square -> character, main: square or null, mav, Y: Map of own pictures (null = removed), pick: whose character is being chosen, dirty} */
+  const rFace=(av, id)=>{ const y=/^y/.test(av||''), d=y && (rd.Y.has(av) ? rd.Y.get(av) : ownAv(av)); return d ? '<i class="px own" style="background-image:url('+d+')"></i>' : face(y ? '' : av, id); };
+  /* all squares, each once, under the one it hangs under first */
+  function tree(){ const O=[], go=(id, d)=>{ O.push([id, d]); kids(id).slice().sort((a,b)=>pos(a).x-pos(b).x).forEach(k=>go(k, d+1)); }; goals().sort((a,b)=>pos(a).x-pos(b).x).forEach(id=>go(id, 0)); return O; }
+  const usedAv=()=>new Set([rd.mav, ...[...rd.on].map(id=>rd.av.get(id))]);
+  const enter=id=>{ rd.on.add(id); if (!rd.av.get(id)) rd.av.set(id, suits(id, usedAv())); };
+  function gamify(){
+    commit(); const w=race(); rd={on:new Set(), av:new Map(), main:null, mav:'hero', Y:new Map(), pick:null, dirty:false};
+    if (w) { for (const r of w.who) { rd.av.set(r.id, r.av); rd.on.add(r.id); } if (w.main.id!=null) rd.main=w.main.id; rd.mav=w.main.av||'hero'; }
+    else { const K=kids(top()); (K.length ? K : all().filter(id=>id!==top())).forEach(enter); }
+    RP.innerHTML='<div class="arw" role="dialog" aria-modal="true" aria-label="Gamify" tabindex="-1"><div class="arhd"><b>Gamify</b><button data-g="x" aria-label="Close">'+SV.x+'</button></div><div class="arbd"><p>Everyone you pick gets a character. It walks from start to finish as the cards get finished.</p>'
+      +'<div class="arq"><b>Main character</b></div><div class="arm"></div><p class="arn"></p>'
+      +'<div class="arq"><b>Who races</b><span class="asp"></span><button data-g="kids"></button><button data-g="all">Everything</button><button data-g="none">Nobody</button></div><div class="arl"></div></div><div class="arf"></div></div>';
+    RP.hidden=false; pop(); RP.firstChild.focus({preventScroll:true});
+  }
+  function shutRace(){ if (RP.hidden) return; RP.hidden=true; RP.innerHTML=''; rd=null; if (on) vp.focus({preventScroll:true}); }
+  const chooser=id=>{ const cur=id==='main' ? rd.mav : rd.av.get(id), sq=id==='main' ? leadOf([...rd.on], rd.main) : id, Y=[...new Set([...[...bd.items.keys()].filter(k=>k[0]==='y'), ...rd.Y.keys()])].filter(k=>rd.Y.has(k) ? rd.Y.get(k) : ownAv(k));
+    return '<div class="arg">'+Y.map(k=>'<span class="ary"><button data-av="'+E(k)+'" class="'+(k===cur ? 'on' : '')+'" aria-label="Your own avatar">'+rFace(k, sq)+'</button><button class="arz" data-dy="'+E(k)+'" title="Remove this avatar" aria-label="Remove this avatar">'+SV.x+'</button></span>').join('')
+      +Pix.all.map(k=>'<button data-av="'+k+'" class="'+(k===cur ? 'on' : '')+'" title="'+Pix.name(k)+'" aria-label="'+Pix.name(k)+'">'+rFace(k, sq)+'</button>').join('')+'<button class="aru" data-g="up">'+SV.plus+'Upload your own</button></div>'; };
+  function pop(){
+    const q=s=>RP.querySelector(s), L=q('.arl'), bod=q('.arbd'), st=bod.scrollTop, f=document.activeElement, fk=f && RP.contains(f) && ['s','f','av'].map(k=>f.dataset[k]!=null && '[data-'+k+'="'+f.dataset[k]+'"]').find(Boolean), M=leadOf([...rd.on], rd.main), T=tree(), t=top();
+    L.innerHTML=T.map(([id, d])=>{ const o=rd.on.has(id), m=id===M, i=pos(id).ic; return '<div class="arr" style="--c:'+rCol(id)+';--d:'+Math.min(d, 6)+'"><button class="ari" role="checkbox" aria-checked="'+o+'" data-s="'+E(id)+'"><span class="arc1">'+(o ? SV.tick : '')+'</span><span class="ard">'+(i ? E(i) : '')+'</span><span class="arnm">'+E(nameOf(id))+'</span><small>'+pc(rFar(id))+'%</small></button>'
+      +(m ? '<small class="arx">main character</small>' : o ? '<button class="arv'+(rd.pick===id ? ' on' : '')+'" data-f="'+E(id)+'" title="Change the character" aria-label="Change the character of '+E(nameOf(id))+'">'+rFace(rd.av.get(id), id)+'</button>' : '')+'</div>'+(rd.pick===id && o && !m ? chooser(id) : ''); }).join('');
+    const auto=lead([...rd.on]); q('.arm').innerHTML='<div class="arr"><button class="arv big'+(rd.pick==='main' ? ' on' : '')+'" data-f="main" title="Change the character" aria-label="Change the main character">'+rFace(rd.mav, M)+'</button><select aria-label="Who is the main character"><option value="">Automatic: '+E(rName(auto))+'</option>'+(several() ? '<option value="*"'+(rd.main==='*' ? ' selected' : '')+'>The whole atlas</option>' : '')+T.map(([id, d])=>'<option value="#'+E(id)+'"'+(rd.main===id ? ' selected' : '')+'>'+'\u00a0\u00a0'.repeat(d)+E(nameOf(id))+'</option>').join('')+'</select></div>'+(rd.pick==='main' ? chooser('main') : '');
+    q('.arn').textContent='Walks apart from the others, as far as '+(M==='*' ? 'the whole atlas' : '“'+nameOf(M)+'”')+' is: '+pc(rFar(M))+'%.';
+    const n=[...rd.on].filter(id=>P.has(id) && id!==M).length, k=q('[data-g="kids"]'); k.textContent='Under '+(nameOf(t).length>14 ? nameOf(t).slice(0,13)+'…' : nameOf(t)); k.hidden=!kids(t).length;
+    q('.arf').innerHTML=(race() ? '<button class="abt2 dng" data-g="end">Remove race</button>' : '')+'<span class="asp"></span><button class="abt2" data-g="x">Cancel</button><button class="abt2 pri" data-g="ok"'+(n ? '' : ' disabled')+'>'+(race() ? 'Save' : 'Start the race')+'</button>';
+    bod.scrollTop=st; if (fk) { const b=q(fk); if (b) b.focus({preventScroll:true}); } if (rd.show) { rd.show=false; const g1=q('.arg'); if (g1) { g1.scrollIntoView({block:'nearest'}); g1.previousElementSibling.scrollIntoView({block:'nearest'}); } }
+  }
+  function saveRace(){
+    const w=race(), av=k=>/^y/.test(k) && !(rd.Y.has(k) ? rd.Y.get(k) : ownAv(k)) ? '' : k, order=tree().map(([id])=>id), M=leadOf([...rd.on], rd.main), gone=w ? w.who.filter(r=>!P.has(r.id)) : []; /* squares that are deleted for now stay in it */
+    const who=[...order.filter(id=>rd.on.has(id)).map(id=>({id, av:av(rd.av.get(id))||suits(id, usedAv())})), ...gone], main={...(rd.main!=null ? {id:rd.main} : {}), av:av(rd.mav)||'hero'};
+    const Y=[...rd.Y].filter(([k,d])=>d || get(k)).map(([k,d])=>[k, d ? {d, at:Date.now()} : null]); if (M==null) return; shutRace(); change([['w', {who, main}], ...Y]); if (!w) { ls.set('atrf:'+bd.id, null); drawRace(); fit(); }
+  }
+  /* a picture of one's own: see-through edges cut off, small enough to look like the others, about 3 KB */
+  const YF=document.createElement('input'); YF.type='file'; YF.id='arfile'; YF.accept='image/*'; YF.hidden=true; document.body.append(YF);
+  YF.addEventListener('change', ()=>{ const f=YF.files[0]; YF.value=''; if (f && rd) avatar(f).catch(()=>toast('That file is not a picture Fournal can read.', 6)); });
+  async function avatar(f){
+    const mine=rd, who=rd.pick, u=URL.createObjectURL(f), im=new Image(); try { im.src=u; await im.decode(); } finally { URL.revokeObjectURL(u); }
+    const cv=document.createElement('canvas'), x=cv.getContext('2d', {willReadFrequently:true}), w0=im.naturalWidth||128, h0=im.naturalHeight||128, s0=Math.min(1, 512/Math.max(w0, h0)), w1=cv.width=Math.max(1, Math.round(w0*s0)), h1=cv.height=Math.max(1, Math.round(h0*s0)); x.imageSmoothingEnabled=s0<1; x.drawImage(im, 0, 0, w1, h1);
+    const a=x.getImageData(0, 0, w1, h1).data; let l=w1, t=h1, r=-1, b=-1; for (let j=0;j<h1;j++) for (let i=0;i<w1;i++) if (a[(j*w1+i)*4+3]>20) { if (i<l) l=i; if (i>r) r=i; if (j<t) t=j; if (j>b) b=j; } if (r<0) throw new Error('empty');
+    const w=r-l+1, h=b-t+1, s=Math.min(1, 48/Math.max(w, h)), c2=document.createElement('canvas'), y=c2.getContext('2d'); c2.width=Math.max(1, Math.round(w*s)); c2.height=Math.max(1, Math.round(h*s));
+    /* halved step by step, so that nothing thin gets lost on the way down */
+    let from=document.createElement('canvas'), fw=w, fh=h; from.width=w; from.height=h; from.getContext('2d').drawImage(cv, l, t, w, h, 0, 0, w, h); while (fw>c2.width*2 && fh>c2.height*2) { const n=document.createElement('canvas'); n.width=fw>>1; n.height=fh>>1; n.getContext('2d').drawImage(from, 0, 0, n.width, n.height); from=n; fw=n.width; fh=n.height; }
+    y.imageSmoothingEnabled=s<1; y.imageSmoothingQuality='high'; y.drawImage(from, 0, 0, c2.width, c2.height); const d=c2.toDataURL('image/png'); if (!await A().fits(Math.ceil(d.length*4/3), bd.info)) return A().noRoom(bd.info, 'No room for the avatar');
+    if (rd!==mine) return; const k='y'+uid8(); rd.Y.set(k, d); rd.dirty=true; if (who==='main') rd.mav=k; else if (who!=null) rd.av.set(who, k); pop();
+  }
+  RP.addEventListener('click', e=>{
+    const b=e.target.closest('button'); if (!rd) return; if (e.target===RP && !rd.dirty) return shutRace(); if (!b) return; const d=b.dataset, g1=d.g; rd.dirty=rd.dirty || !!(d.s!=null || d.av || d.dy || /^(kids|all|none)$/.test(g1||''));
+    if (d.s!=null) { if (rd.on.has(d.s)) { rd.on.delete(d.s); if (rd.pick===d.s) rd.pick=null; } else enter(d.s); return pop(); }
+    if (d.f!=null) { rd.pick=rd.pick===d.f ? null : d.f; rd.show=true; return pop(); }
+    if (d.av) { if (rd.pick==='main') rd.mav=d.av; else rd.av.set(rd.pick, d.av); return pop(); }
+    if (d.dy) { rd.Y.set(d.dy, null); if (rd.mav===d.dy) rd.mav='hero'; for (const [id,k] of rd.av) if (k===d.dy) { rd.av.delete(id); if (rd.on.has(id)) enter(id); } return pop(); }
+    if (g1==='x') shutRace(); else if (g1==='up') YF.click(); else if (g1==='ok') saveRace(); else if (g1==='end') { shutRace(); change([['w', null]]); toast('The race is gone. '+(coarse() ? 'Undo at the top' : COPY+'+Z')+' brings it back.', 6); }
+    else { rd.pick=null; rd.on=new Set(); if (g1==='kids') kids(top()).forEach(enter); else if (g1==='all') all().filter(id=>id!==top()).forEach(enter); pop(); } });
+  RP.addEventListener('change', e=>{ if (!e.target.matches('select')) return; const s=e.target.value; rd.dirty=true; rd.main=s==='' ? null : s==='*' ? '*' : s.slice(1); pop(); });
+  /* keys stay in the window: Tab goes round in it, Esc closes the characters first, then the window */
+  addEventListener('keydown', e=>{ if (RP.hidden || Pop.on()) return; const F=[...RP.querySelectorAll('button:not([disabled]):not([hidden]),select')], a=document.activeElement, i=F.indexOf(a); e.stopImmediatePropagation();
+    if (e.key==='Escape') { e.preventDefault(); if (rd.pick!=null) { rd.pick=null; pop(); } else shutRace(); } else if (e.key==='Tab') { if (i<0 || (e.shiftKey ? i===0 : i===F.length-1)) { e.preventDefault(); F[e.shiftKey ? F.length-1 : 0].focus(); } } else if (!RP.contains(a)) e.preventDefault(); }, true);
   /* ---- the small window for a square's look: icon or picture, outline, colour, and the shape of a group ---- */
   const LK=document.createElement('div'); LK.id='atp'; LK.hidden=true; LK.tabIndex=-1; LK.setAttribute('role','dialog'); LK.setAttribute('aria-label','Personalize'); document.body.append(LK); let lk='';
   function lookClose(){ if (LK.hidden) return; LK.hidden=true; LK.innerHTML=''; if (on) vp.focus({preventScroll:true}); }
@@ -18918,11 +19138,11 @@ const Atlas=(()=>{
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } /* one step, like leaving home: Back comes home */
     if (!(bd && bd.id===id)) hist=[]; bd=n; on=true; gen++; edit=o && o.fresh ? {n:'', blank:1} : null; g=pin=null; pt.clear(); link='';
     shapes(); root.classList.add('homeon','brdon','atlon'); el.hidden=false; ta.blur(); try { Inbox.paint(); } catch(e){} place(); ls.set('lastboard', id);
-    P=A().prog(bd.items); const w0=ls.get('atv:'+id); if (w0 && w0.z) { v={x:+w0.x||0, y:+w0.y||0, z:+w0.z}; view(); } else fit(true); draw();
+    P=A().prog(bd.items); drawRace(); const w0=ls.get('atv:'+id); if (w0 && w0.z) { v={x:+w0.x||0, y:+w0.y||0, z:+w0.z}; view(); } else fit(true); draw();
     sel=null; came=false; if (!edit) { const x=back!=null && elOf({n:back}); (x||vp).focus({preventScroll:true}); came=!!x; }
     A().use(bd);
   }
-  function hide(){ if (!on) return; commit(); connEnd(); lookClose(); try { Ctx.close(); } catch(e){} ls.set('atv:'+bd.id, {...v}); on=false; g=pin=null; sel=null; ghostEnd(); pt.clear(); el.hidden=true; al.innerHTML=''; picsDrop(); root.classList.remove('brdon','atlon'); if (!Home.on) root.classList.remove('homeon'); A().close(); Menu.fitSoon(); }
+  function hide(){ if (!on) return; commit(); connEnd(); lookClose(); shutRace(); for (const t of rT.values()) clearTimeout(t); rT.clear(); rKey=''; RC.innerHTML=''; RC.hidden=true; try { Ctx.close(); } catch(e){} ls.set('atv:'+bd.id, {...v}); on=false; g=pin=null; sel=null; ghostEnd(); pt.clear(); el.hidden=true; al.innerHTML=''; picsDrop(); root.classList.remove('brdon','atlon'); if (!Home.on) root.classList.remove('homeon'); A().close(); Menu.fitSoon(); }
   function redraw(){ if (on) draw(); }
   /* what changed elsewhere */
   async function sync(){ if (!on) return; const b=bd; if (await A().pull() && on && bd===b) draw(); await A().check(); }
