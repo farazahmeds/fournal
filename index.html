@@ -5165,10 +5165,11 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [123,'clearer menus on an atlas', ['Right-click a square: Make it a group (no board inside) leaves its lines as they are, and Separate from takes it','away from the square above it.'], '2026-12-28'],
  [122,'connecting squares on an atlas', ['Right-click a square > Connect to another square, then click the other one: it goes under the first. Dragging the +','does the same. The first main square can go under another one now too.'], '2026-12-28'],
  [121,'shared goals on an atlas', ['An atlas can have more than one main square, each with its own progress: right-click > New main square. And a square','can be under several others: drag the + of one onto it. Finish a card there and all of them move. Right-click a line','to remove it.'], '2026-12-28'],
  [120,'Done and Undo in Settings', ['Settings has two buttons at the bottom right now: Done closes it, and Undo changes puts back what you changed','since you opened it. A click beside the window no longer closes it.'], '2026-12-28'],
- [119,'groups on an atlas', ['A square on an atlas can be only a name over the boards under it, with no board inside: right-click > New group, or','Turn into a group on a square you have. Its progress comes from what hangs under it.'], '2026-12-28'],
+ [119,'groups on an atlas', ['A square on an atlas can be only a name over the boards under it, with no board inside: right-click > New group, or','Make it a group on a square you have. Its progress comes from what hangs under it.'], '2026-12-28'],
  [118,'Atlas, a map of boards', ['For something bigger than one board: Boards > new atlas, on home. Every square on it is a board of its own with a','progress bar, and the main square adds them up. Click one to open it, + under it adds the next, notes go anywhere,','and it all zooms. Boards you already have can go on it too.'], '2026-12-28'],
  [117,'quick deleting', ['Deleting pages is quick now, also many at once: they go from the screen right away, and from the cloud and your','other devices just behind it. UNDELETE still brings them back for 30 days.'], '2026-12-28'],
  [116,'numbers on cards', ['Every card on a board has a small number at its top right now. It stays with the card when you move, sort or','finish it, and is never used again. Type #14 in a search to find that card. Settings > Boards hides them.'], '2026-12-28'],
@@ -12152,7 +12153,8 @@ const HELP=['FOURNAL HELP','',
  '  ATLAS            A map of boards, for something big. Every square is a board',
  '                   with a progress bar from its finished cards; the main square',
  '                   adds up the ones under it. A group is a square with no board,',
- '                   only a name over others: right-click makes one.',
+ '                   only a name over others: right-click makes one, or turns',
+ '                   a square into one. Its lines stay.',
  '                   + under a square adds a board. To connect two squares, drag',
  '                   the + of one onto the other, or right-click > Connect: that',
  '                   one goes under this one too, and counts for both.',
@@ -18610,13 +18612,13 @@ const Atlas=(()=>{
     seen(id); toast('The board has cards, so it hangs under the group now.', 7);
   }
   function toBoard(id){ commit(); change([[id ? 'q'+id : 'g', {...pos(id), h:undefined}]]); }
-  const kind=id=>group(id) ? {t:'Turn into a board', act:()=>toBoard(id)} : {t:'Turn into a group', act:()=>toGroup(id)};
+  const kind=id=>group(id) ? {t:'Put a board inside', act:()=>toBoard(id)} : {t:'Make it a group (no board inside)', act:()=>toGroup(id)};
   function squareMenu(id, x, y){
     if (!info(id)) return Ctx.open([{t:'Take off the atlas', act:()=>out(id)}], x, y, title('Not here'));
     const U=ups(id), B=branch(id), can=all().filter(p=>!B.includes(p)), to=can.filter(p=>!(U.length===1 && U[0]===p)), also=[...to].sort((a,b)=>U.includes(b)-U.includes(a));
     const gr=group(id);
     Ctx.open([...(gr ? [] : [{t:'Open board', act:()=>open(id)}]), {t:'Rename', k:'F2', act:()=>typeName(id)}, {t:'Icon and colour', act:()=>look(id)}, '-', {t:'Connect to another square', dis:P.size<2, act:()=>connect(id)}, {t:'Add under it', sub:addItems(id)}, kind(id),
-      ...(P.size>1 ? [{t:'Move under', dis:!to.length, sub:to.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, ...(U.length ? [{t:'Also under', dis:!also.length, sub:also.slice(0,40).map(p=>({t:nameOf(p), on:()=>U.includes(p), act:()=>U.includes(p) ? unlink(p, id) : tie(p, id)}))}, {t:'Make it a main square', act:()=>goal(id)}] : [])] : []), ...(id ? ['-', ...(gr ? [] : [{t:'Move to Boards', act:()=>out(id)}]), ...((info(id)||{}).own!==false ? [{t:gr ? 'Delete group' : 'Delete board', k:'Del', dng:1, act:()=>kill(id)}] : [])] : [])], x, y, title(nameOf(id)));
+      ...(P.size>1 ? [{t:'Move under', dis:!to.length, sub:to.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, ...(U.length ? [{t:'Also under', dis:!also.length, sub:also.slice(0,40).map(p=>({t:nameOf(p), on:()=>U.includes(p), act:()=>U.includes(p) ? unlink(p, id) : tie(p, id)}))}, {t:apartT(id), act:()=>goal(id)}] : [])] : []), ...(id ? ['-', ...(gr ? [] : [{t:'Move to Boards', act:()=>out(id)}]), ...((info(id)||{}).own!==false ? [{t:gr ? 'Delete group' : 'Delete board', k:'Del', dng:1, act:()=>kill(id)}] : [])] : [])], x, y, title(nameOf(id)));
   }
   function noteMenu(key, x, y){ Ctx.open([{t:'Edit', act:()=>{ commit(); edit={t:key}; draw(); }}, {t:'Colour', sub:['Yellow','Green','Blue','Pink','Grey'].map((t,i)=>({t, on:()=>(get(key)||{}).c===NCOL[i], act:()=>change([[key, {...get(key), c:NCOL[i]}]])}))}, '-', {t:'Delete note', k:'Del', dng:1, act:()=>change([[key, null]])}], x, y, title('Note')); }
   function mainMenu(x, y){
@@ -18630,14 +18632,15 @@ const Atlas=(()=>{
   function tie(p, id){ const was=ups(id).filter(u=>!branch(u).includes(p)); change([above(id, [...was, p])]);
     toast(was.length ? '“'+nameOf(id)+'” counts for '+(was.length>1 ? was.length+1+' squares' : '“'+nameOf(was[0])+'” and “'+nameOf(p)+'”')+' now. '+(coarse() ? 'Hold' : 'Right-click')+' a line to remove it.' : '“'+nameOf(id)+'” hangs under “'+nameOf(p)+'” now.', 6); }
   function unlink(p, id){ const a=ups(id).filter(u=>u!==p); if (a.length) change([above(id, a)]); }
-  function goal(id){ change([above(id, [])]); }
+  const clip=n=>n.length>24 ? n.slice(0,23).trim()+'…' : n, apartT=id=>{ const U=ups(id); return U.length===1 ? 'Separate from “'+clip(nameOf(U[0]))+'”' : 'Separate from all above it'; };
+  function goal(id){ change([above(id, [])]); toast('“'+nameOf(id)+'” stands on its own now, as a main square.'+(coarse() ? '' : ' Ctrl+Z puts it back.'), 6); }
   const loops=(p, id)=>toast('“'+nameOf(p)+'” hangs under “'+nameOf(id)+'” already, so it cannot be above it too.', 6);
   /* Connect in the menu: the line follows the pointer, a click on a square puts that one under this one. Dragging the + does the same */
   let conn=null;
   function connect(id){ commit(); conn=id; vp.classList.add('conn'); hint(); vp.focus({preventScroll:true}); }
   function connEnd(){ if (conn==null) return; conn=null; link=''; vp.classList.remove('conn'); al.querySelectorAll('.tgt').forEach(n=>n.classList.remove('tgt')); hint(); lines(); }
   function connTo(t){ const id=conn; if (t==null) return; connEnd(); if (t===id || ups(t).includes(id)) return; branch(t).includes(id) ? loops(id, t) : tie(id, t); }
-  function lineMenu(l, x, y){ Ctx.open([ups(l.b).length>1 ? {t:'Remove this line', act:()=>unlink(l.a, l.b)} : {t:'Cut it: “'+nameOf(l.b)+'” as a main square', act:()=>goal(l.b)}], x, y, title(nameOf(l.a)+' > '+nameOf(l.b))); }
+  function lineMenu(l, x, y){ Ctx.open([ups(l.b).length>1 ? {t:'Remove this line', act:()=>unlink(l.a, l.b)} : {t:apartT(l.b), act:()=>goal(l.b)}], x, y, title(nameOf(l.a)+' > '+nameOf(l.b))); }
   function out(id){ const n=nameOf(id), had=!!info(id); change(A().drop(bd.items, id)); toast(had ? '“'+n+'” is in Boards now.' : 'Taken off.', 5); }
   async function kill(id){ if (!info(id)) return out(id); if (born.has(id)) await born.get(id).ready.catch(()=>{}); await Boards.delBoard(id, group(id) && pos(id).h===1, isMain(id) && all1(id).some(k=>ups(k).length===1) ? (isMain('') ? 'What hangs only under it goes under “'+nameOf('')+'”.' : 'What hangs only under it becomes a main square.') : ''); if (!Boards.info(id)) { hist=[]; if (on) head(); } }
   /* ---- the small window for a square's icon and colour ---- */
