@@ -5572,6 +5572,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [128,'Down goes below the last line', ['Press Down on the last line of a page and you are on a new line below it, as many times as you like. Up takes the','lines you left empty away again.'], '2026-12-28'],
  [127,'your font follows you', ['The font picked in Settings > Themes now goes along to your other computers, like the text size already did. A','computer that does not have that font shows the default one.'], '2026-12-28'],
  [126,'a demo to show around', ['Want to show Fournal to someone without opening your own pages? Help > Open the demo (or DEMO, also at the first','screen) opens a journal full of made-up things in a new tab: pages, boards, an atlas, to-dos. Change anything','you like, nothing is saved.'], '2026-12-28'],
  [125,'a race on your atlas', ['The three dots on an atlas > Gamify: pick boards and groups, and each gets a pixelated character that walks from','start to finish as its cards get finished, with a main character apart from them. Choose the characters or upload','your own.'], '2026-12-28'],
@@ -11772,10 +11773,43 @@ function histMove(back){
   h.kind=''; uncls(); ta.focus(); repaint();
   settle(()=>{ undoing=false; h.at=hstate(); });
 }
+/* Down on the last row goes on to a new line below it, as often as you press it. Up takes the lines
+   nobody wrote on away again and ends where Down started. A held key stops at the last row, so
+   scrolling down through a page adds nothing to it, unless it was pressed there */
+const Below=(()=>{
+  let from=null, held=false; /* from: the page, its text and cursor before the first added line, and how many were added */
+  const added=()=>!!from && from.k===cur && ta.value===from.v+'\n'.repeat(from.n) && ta.selectionStart===ta.value.length;
+  /* is the cursor on the last row on screen? A long last line wraps over several */
+  function lastRow(){
+    const v=ta.value, a=ta.selectionStart; if (a===v.length) return true;
+    if (v.includes('\n', a)) return false;
+    const c=mir.querySelector('.cur'), r=document.createRange(); if (!c) return false;
+    r.selectNodeContents(mir); r.setStartAfter(c);
+    const q=c.getBoundingClientRect(), end=Math.max(...[...r.getClientRects()].map(x=>x.top+x.height/2), 0);
+    return end<=q.bottom;
+  }
+  function key(e){
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing || ta.selectionStart!==ta.selectionEnd || ta.readOnly || lockedHere()) return false;
+    if (e.key==='ArrowUp') {
+      if (!added()) return false;
+      const n=ta.value.length, {a}=from; ta.setSelectionRange(n-1, n); document.execCommand('delete');
+      if (!--from.n) { from=null; ta.setSelectionRange(a, a); }
+      repaint(); return true;
+    }
+    if (e.key!=='ArrowDown') return false;
+    if (!e.repeat) held=lastRow();
+    if (!held || !lastRow()) return false;
+    if (!added()) from={k:cur, v:ta.value, a:ta.selectionStart, n:0};
+    const n=ta.value.length; ta.setSelectionRange(n, n); ins('\n'); from.n++;
+    ta.scrollTop=1e9; repaint(); /* the browser does not scroll along by itself here */ return true;
+  }
+  return {key};
+})();
 ta.addEventListener('beforeinput', e=>{ if (e.inputType==='historyUndo'||e.inputType==='historyRedo') { e.preventDefault(); histMove(e.inputType==='historyUndo'); } });
 ta.addEventListener('keydown', e => {
   if (Share.L && Share.L.guest) { if (e.key==='Escape') { e.preventDefault(); Share.guestExit(); } else if (!(e.ctrlKey||e.metaKey) && !/^(Arrow|Page|Home|End|Shift|Control|Alt|Meta)/.test(e.key)) e.preventDefault(); return; }
   if (SlashMenu.key(e)) return;
+  if (Below.key(e)) { e.preventDefault(); return; }
   if ((e.ctrlKey||e.metaKey) && !e.altKey && (e.key.toLowerCase()==='z' || (e.key.toLowerCase()==='y' && !e.metaKey))) { e.preventDefault(); histMove(e.key.toLowerCase()==='z' && !e.shiftKey); return; }
   if (!lockedHere() && Sty.key(e)) { e.preventDefault(); return; }
   if (e.key.length===1 && !e.ctrlKey && !e.metaKey && !e.altKey) { stampIfNeeded(); click(false); }
