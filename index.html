@@ -13592,9 +13592,9 @@ const Settings=(()=>{
     const set=f=>()=>put('SYSFONT', f||'DEFAULT');
     const add=(f, n)=>{ const b=btn('sop'+(sel===f?' on':''), n, set(f), 'F'+f); b.style.fontFamily=f ? SysFont.css(f) : 'var(--mono)'; b.title=n; b.setAttribute('aria-pressed', sel===f); g.append(b); };
     const fill=()=>{ g.replaceChildren(); const q=sfq.trim().toLowerCase();
-      if (!q) { add('','Fournal default'); add('system-ui','System default'); if (sel && sel!=='system-ui' && !L.includes(sel)) add(sel, sel+(SysFont.has(sel) ? '' : ' (not on this device)')); }
+      if (!q) { add('','Fournal default'); add('system-ui','System default'); if (sel && sel!=='system-ui' && !L.includes(sel)) add(sel, sel); }
       const M=L.filter(f=>!q || f.toLowerCase().includes(q)); M.forEach(f=>add(f, f)); if (q && !M.length) g.append(hEl('span','dim','No font with that name.')); };
-    const x=hEl('div','stx','System fonts'); x.append(hEl('small',null,'Fonts already on this device, for all of Fournal. A page with a table, code or a picture keeps the default, so its columns line up.'+(localMode ? '' : ' Your choice follows your account; a device without that font shows the default.'))); fill();
+    const x=hEl('div','stx','System fonts'); x.append(hEl('small',null,'Fonts already on this device, for all of Fournal. A page with a table, code or a picture keeps the default, so its columns line up.'+(localMode ? '' : ' Your choice follows your account.')+(sel && !SysFont.has(sel) ? ' '+sel+' is not on this device, so you see the default here.' : ''))); fill();
     if (SysFont.every) { const i=hEl('input','sin'); i.value=sfq; i.placeholder='Search '+L.length+' fonts'; i.spellcheck=false; i.autocomplete='off'; i.dataset.id='sfq'; i.setAttribute('aria-label','Search fonts'); i.oninput=()=>{ sfq=i.value; fill(); }; m.append(i); }
     else if (SysFont.can) m.append(btn('sbt','Show every font on this computer', async()=>{ try { const A=await SysFont.all(); if (!A.length) throw 0; } catch(e){ toast('The browser did not allow it. Allow fonts for this site in its settings to see them all.', 7); return; } if (on) draw(); }, 'sfall'));
     box.append(x, ...(SysFont.every ? [m, g] : m.firstChild ? [g, m] : [g])); return box;
