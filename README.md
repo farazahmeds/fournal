@@ -15,7 +15,7 @@
   <a href="https://www.fournal.net">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/tour-dark.gif">
-      <img src="docs/tour-light.gif" alt="A tour of Fournal: typing and drawing on one journal page, boards, scratch pages, stats, an AI assistant, writing together, to-dos and time capsules" width="100%">
+      <img src="docs/tour-light.gif" alt="Type and sketch in a journal entry, move board cards, write code in Scratch, explore stats, use MCP, collaborate, manage tasks and send a time capsule." width="100%">
     </picture>
   </a>
 </p>

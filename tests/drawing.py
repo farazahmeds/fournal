@@ -50,7 +50,35 @@ with sync_playwright() as playwright:
     p.keyboard.press('1')
     p.wait_for_selector('#inkSwitch')
     p.keyboard.type('Hello Journal')
+    p.click('#inkSwitch')
+    for style in ['lined','wide','dots','blank','grid']:
+        p.select_option('#paperStyle',style)
+        assert p.get_attribute('#mir','data-paper') == (None if style=='blank' else style)
+    p.click('#inkSwitch')
+    p.focus('#ta')
     p.mouse.move(0, 0)
+    p.keyboard.down('ShiftLeft')
+    # A previous stroke schedules autosave 1.2s later. Keep the next
+    # stroke down across that deadline and check both arms of a K survive.
+    p.mouse.move(110, 320)
+    p.mouse.down()
+    p.mouse.move(110, 440)
+    p.mouse.up()
+    p.mouse.move(180, 320)
+    p.mouse.down()
+    p.mouse.move(110, 380)
+    p.wait_for_timeout(1500)
+    p.mouse.move(180, 440)
+    p.mouse.up()
+    check(2)
+    assert p.locator('#inkPaths path').last.evaluate('p=>p.getBBox().height') == 120
+    p.keyboard.up('ShiftLeft')
+    p.click('#inkSwitch')
+    p.click('#inkTools [data-act=undo]')
+    check(1)
+    p.click('#inkTools [data-act=undo]')
+    check(0)
+    p.click('#inkSwitch')
     p.keyboard.down('ShiftLeft')
     stroke(12, 330)
     p.keyboard.up('ShiftLeft')
@@ -60,13 +88,81 @@ with sync_playwright() as playwright:
     check(0)
     p.keyboard.press('ShiftLeft')
     p.keyboard.press('ShiftLeft')
+    assert not p.get_attribute('#mir','data-paper')
+    p.select_option('#paperStyle','lined')
+    for content in ['┌───┐', '```python\nprint(1)\n```']:
+        p.fill('#ta',content)
+        p.wait_for_selector('#mir:not([data-paper])')
+        p.fill('#ta','')
+        p.wait_for_selector('#mir[data-paper=lined]')
     p.click('#inkPens button[title=Orange]')
+    # Android can deliver palm contact before the pen, then batch a curve into one move.
+    p.evaluate("""() => {
+      const s=document.querySelector('#inkSurface'), svg=s.querySelector('svg');
+      const {left,top}=svg.getBoundingClientRect();
+      const point=(x,y)=>({clientX:left+x,clientY:top+y});
+      function send(type,id,x,y,batch=[]){
+        const e=new PointerEvent(type,{pointerType:id===1?'pen':'touch',pointerId:id,...point(x,y)});
+        e.getCoalescedEvents=()=>batch;
+        s.dispatchEvent(e);
+      }
+      // Synthetic events have no native capture target.
+      s.setPointerCapture=()=>{};
+      try {
+        send('pointerdown',2,90,90);
+        send('pointerdown',1,10,10);
+        send('pointercancel',2,0,0);
+        send('pointermove',1,40,10,[point(20,30),point(30,30),point(40,10)]);
+        send('pointerup',1,50,20);
+      } finally { delete s.setPointerCapture; }
+    }""")
+    assert p.get_attribute('#inkPaths path','d') == 'M10 10l.01 0 L20 30 L30 30 L40 10 L50 20'
+    p.click('#inkTools [data-act=undo]')
+    check(0)
     stroke(180, 210)
     check(1)
     p.click('#inkTools [data-act=undo]')
     check(0)
     p.click('#inkTools [data-act=redo]')
     check(1)
+    def drag(x,y,end_x,end_y):
+        p.mouse.move(x,y)
+        p.mouse.down()
+        p.mouse.move(end_x,end_y,steps=6)
+        p.mouse.up()
+
+    stroke(180, 285)
+    p.click('#inkSelect')
+    drag(150,180,540,365)
+    box=p.locator('.inkSelection rect')
+    start=box.bounding_box()
+    assert start['height']>125
+    drag(300,260,350,310)
+    moved=box.bounding_box()
+    assert moved['x']==start['x']+50 and moved['y']==start['y']+50
+    handle=p.locator('.inkSelection circle').nth(2).bounding_box()
+    x,y=handle['x']+6,handle['y']+6
+    drag(x,y,x+160,y+70)
+    assert box.bounding_box()['width']>moved['width']+100
+    def rotate():
+        r=box.bounding_box()
+        knob=p.locator('.inkRotate circle').bounding_box()
+        x,y=knob['x']+knob['width']/2,knob['y']+knob['height']/2
+        cx,cy=r['x']+r['width']/2,r['y']+r['height']/2
+        drag(round(x),round(y),cx+300,round(cy))
+        after=box.bounding_box()
+        assert abs(after['height']-r['width'])<7
+        assert abs(after['width']-r['height'])<7
+    rotate()
+    for count in (2,2,2,1):
+        p.click('#inkTools [data-act=undo]')
+        check(count)
+    drag(180,210,225,250)
+    rotate()
+    transformed=p.get_attribute('#inkPaths path','d')
+    p.click('#inkTools [data-act=undo]')
+    assert p.get_attribute('#inkPaths path','d')!=transformed
+    p.click('#inkTools [data-act=redo]')
     p.keyboard.press('Escape')
     assert not p.input_value('#ta')
     with p.expect_download() as locked:
@@ -81,9 +177,11 @@ with sync_playwright() as playwright:
     command('SCRATCH')
     check(0)
     upload(data, True)
+    assert p.get_attribute("#inkPaths path","d")==transformed
     assert p.get_attribute('#inkPaths path','stroke') == 'var(--orange)'
     command('TODAY')
     check(1)
+    assert p.get_attribute('#mir','data-paper') == 'grid'
     assert p.get_attribute('#inkPaths path','stroke') == 'var(--fg)'
     p.reload()
     p.wait_for_timeout(800)
