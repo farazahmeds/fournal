@@ -2764,7 +2764,7 @@ html:not(.modern) #tour * {border-radius:0}
 #tour .sample:after {background:var(--sky)}
 #tour nav {gap:clamp(.55em,2vw,1.6em);flex-wrap:wrap}
 #tour nav button {font-size:1em;font-weight:bold}
-@media(min-width:1150px){#tour nav button {font-size:max(14.5px,min(1.12em,2.12cqw))}} /* the row grows with the demo and stays on one line */
+@media(min-width:1150px){#tour nav button {font-size:max(14.5px,min(1.12em,1.92cqw))}} /* the row grows with the demo and stays on one line */
 #tour #tourPlay {font-size:.85em;min-width:2em}
 @media(max-width:760px){
  #tour .sheet {padding:1em;min-height:18em}
@@ -2898,6 +2898,65 @@ html:not(.modern) #tour * {border-radius:0}
 #tour .expenses .current {outline:2px solid var(--sky);outline-offset:-2px}
 #tour .expenses td:last-child {text-align:right}
 #tour .laneNote {color:var(--sky);margin-top:1em;font-size:.9em}
+/* the Atlas scene: a map of boards, and its race under it. Sizes in em, so it all follows the text size; --f = how far, 0 to 1 */
+#tour .workspace:has(.atlasDemo) {display:block}
+#tour .workspace:has(.atlasDemo) aside {display:none}
+#tour .atlasDemo {position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;--ok:rgb(90 164 105)}
+#tour .atHead {flex:none;display:flex;align-items:center;gap:.7em;padding:.5em 1.1em;font-size:.94em;border-bottom:1px solid var(--edge);background:color-mix(in srgb,#d3a03a 9%,var(--bg));white-space:nowrap}
+#tour .atHead .demoIcon {color:var(--sky)}
+#tour .atHead .bar {width:clamp(3em,16%,9em)}
+#tour .atHead .pct {margin-right:auto}
+#tour .atHead .dots {padding-inline:.8em}
+#tour .atlasDemo .bar {height:.5em;border-radius:1em;background:color-mix(in srgb,var(--fg) 20%,var(--bg));overflow:hidden}
+#tour .atlasDemo .bar i {display:block;height:100%;width:calc(var(--f)*100%);border-radius:1em;background:var(--sky)}
+#tour .atMap {flex:1;min-height:0;position:relative;overflow:hidden;background-image:radial-gradient(circle,var(--edge) 1px,transparent 1.5px);background-size:26px 26px}
+#tour .atWorld {position:absolute;left:0;top:0;width:34em;height:14.8em;transform-origin:0 0}
+#tour .atWorld svg {position:absolute;left:0;top:0;width:34em;height:14.8em;fill:none;stroke:color-mix(in srgb,var(--fg) 45%,var(--bg));stroke-width:.14}
+#tour .atWorld path.fin {stroke:var(--ok)}
+#tour .sq {position:absolute;top:7.9em;width:6.4em;margin-left:-3.2em;text-align:center}
+#tour .sq.apex {top:.3em}
+#tour .sq .box {position:relative;box-sizing:border-box;height:5em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;border-radius:.7em;border:2px solid color-mix(in srgb,var(--c) 85%,var(--fg));background:color-mix(in srgb,var(--c) 32%,var(--bg));color:var(--fg);line-height:1.15}
+#tour .sq .box b {font-size:1.28em;line-height:1.1}
+#tour .sq .emo {font:normal 1.5em/1.15 system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+#tour .sq .bar {margin:.4em .1em 0}
+#tour .sq small {display:block;font-size:.85em;line-height:1.3;color:var(--quiet)}
+#tour .sq.apex small {display:none}
+#tour .sq .tick {position:absolute;right:-.6em;top:-.6em;width:1.4em;height:1.4em;border-radius:50%;background:var(--ok);--on:rgb(255 255 255);color:var(--on);font:bold .95em/1.4 system-ui;display:none}
+#tour .fin .box {border-color:var(--ok)}
+#tour .sel .box {outline:3px solid var(--sun);outline-offset:2px}
+#tour .fin .tick {display:block}
+#tour .fin .bar i {background:var(--ok)}
+#tour .doneCard {position:absolute;left:0;top:0;white-space:nowrap;box-shadow:0 5px 18px #0004;opacity:0}
+#tour .doneCard i {color:var(--ok);font-style:normal;font-weight:bold}
+#tour .atRace {flex:none;box-sizing:border-box;padding:.2em 1.1em .6em;background:var(--side);border-top:1px solid var(--edge);font-size:.9em}
+#tour .raceHead {line-height:1.6;color:var(--quiet)}
+#tour .raceHead b {color:var(--fg);margin-right:.5em}
+#tour .run {--w:1.95em;display:grid;grid-template-columns:7.6em minmax(0,1fr) 2.9em;gap:.8em;align-items:center;height:2em;white-space:nowrap}
+#tour .raceHead + .run {--w:2.8em;height:2.9em;margin-bottom:.3em;font-weight:bold}
+#tour .run>b {text-align:right}
+#tour .run.home>b {color:var(--ok)}
+#tour .way {--white:rgb(240 240 240);--black:rgb(30 30 32);position:relative;height:100%;box-sizing:border-box;border-bottom:2px dashed color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(var(--fg),var(--fg)) var(--w) 0/3px 100% no-repeat,conic-gradient(var(--white) 25%,var(--black) 0 50%,var(--white) 0 75%,var(--black) 0) calc(100% - var(--w) + 5px) 0/10px 10px repeat-y,color-mix(in srgb,var(--c) 15%,var(--bg))}
+#tour .raceHead + .run .way {--white:rgb(243 195 60);border-bottom-style:solid}
+#tour .steps {position:absolute;left:calc(var(--w) + 7px);bottom:3px;height:4px;width:max(0px,calc((100% - var(--w)*2 - 8px)*var(--f) - 6px));background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 12px)}
+#tour .walker {position:absolute;bottom:0;left:calc((100% - var(--w))*var(--f));width:var(--w);height:var(--w)}
+#tour .pix {display:block;width:100%;height:100%;background-size:300% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+#tour .walker u {position:absolute;right:calc(100% + 2px);bottom:.35em;font-weight:bold;text-decoration:none}
+#tour .walker s {position:absolute;left:50%;top:40%;width:5px;height:5px;opacity:0}
+#tour .atMenu {position:absolute;z-index:3;right:1em;top:3em;padding:.4em;background:var(--paper);border:1px solid var(--edge);border-radius:8px;box-shadow:0 5px 24px #0004;font-size:.94em}
+#tour .atMenu div {padding:.35em 1em;border-radius:4px}
+@media(max-width:760px){
+ #tour .atHead {padding:.5em .7em;gap:.5em}
+ #tour .atHead .tag:not(.dots) {display:none}
+ #tour .atWorld {height:13.6em}
+ #tour .sq small {display:none}
+ #tour .atRace {padding:.2em .7em .5em;font-size:.84em}
+ #tour .run {grid-template-columns:7.3em minmax(0,1fr) 2.6em;gap:.4em}
+}
+/* the tour's board, like the boards themselves: numbers on cards, urgent ones red all round, a green edge on the finished list */
+#tour .ticket .no {float:right;font-size:.8em;color:var(--quiet);line-height:1.5}
+#tour .ticket.urgent {border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+#tour .stage:nth-child(3) {box-shadow:inset 0 3px var(--mint)}
+@media(max-width:540px){#tour .ticket .no {display:none}}
 /* Help > Report a bug: a small form, over the landing page and the app alike */
 #bugw {--sky:var(--num,var(--fg)); --edge:color-mix(in srgb,var(--fg) 30%,var(--bg)); --quiet:color-mix(in srgb,var(--fg) 78%,var(--bg));
   box-sizing:border-box;width:min(94vw,40em);max-width:none;max-height:94dvh;padding:1.3em 1.5em 1.4em;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--fg);overflow:auto;box-shadow:0 24px 70px #0006;font:var(--fs)/1.45 var(--font);white-space:normal;cursor:default}
@@ -3043,10 +3102,10 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
 <div id="log"><div id="logo" role="img" aria-label="FOURNAL"><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="6" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="4" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="5" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 7 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="5" y="0" width="2" height="2"/><rect x="0" y="2" width="3" height="2"/><rect x="5" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="3" y="4" width="1" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="3" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="6" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="6" height="2"/></svg></div><div id="vista"><p>A private journal with room for projects.</p><div class="trustline">Encrypted entries · Open source · Free</div>
 </div>
 </div><div id="gtop" hidden></div><div><span id="pl">PASSWORD: </span><span id="pv"></span><span class="cur">&nbsp;</span><button id="emailGo" aria-label="Continue with email">→</button></div><div id="hint" hidden></div><section id="tour" aria-label="Interactive Fournal demo">
-  <nav aria-label="Preview features"><button>Journal</button><button>Boards</button><button>Scratch</button><button>Stats</button><button>MCP agent</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
+  <nav aria-label="Preview features"><button>Atlas</button><button>Boards</button><button>Journal</button><button>Scratch</button><button>Stats</button><button>MCP agent</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
   <div class="window">
     <div class="topline"><b>FOURNAL</b><span>File</span><span>Edit</span><span>Insert</span><span>View</span><span>Tools</span><span>Help</span>DEMO</div>
-    <div class="workspace"><aside><div>▤  Journal</div><div>▥  Boards</div><div>＋  Scratch</div><div>▥  Stats</div><div>◇  MCP agent</div><div>＋  Collaborate</div><div>☑  T0D0</div><div>✉  Time capsule</div></aside>
+    <div class="workspace"><aside><div>▦  Atlas</div><div>▥  Boards</div><div>▤  Journal</div><div>＋  Scratch</div><div>▥  Stats</div><div>◇  MCP agent</div><div>＋  Collaborate</div><div>☑  T0D0</div><div>✉  Time capsule</div></aside>
     <div class="sheet"></div></div>
     <div class="bottomline"><span></span><span></span></div><div class="track"></div>
   </div>
@@ -3276,6 +3335,71 @@ Path("fournal-site.json").write_text(
   </section>
 </dialog>
 <script src="packages.js"></script>
+<script>
+/* ---------- PIX: the small pixelated characters of the race on an atlas ----------
+   Up here, not beside Atlas, because the tour on the first screen has them too.
+   Drawn here, square by square, on a grid of 20 by 20, looking to the right; a dark outline is
+   added round what was drawn. Each has three frames side by side in one picture: 0 standing,
+   1 legs apart, 2 legs together (1 and 2 in turn = walking). People and some animals wear the
+   colour of the board they run for (S its colour, s darker). Pix.src(name, colour) gives the
+   picture as an address, made once. A new character: one more line in WHO. */
+const Pix=(()=>{
+  const N=20, SKIN=['#f6cfa8','#e3a877','#b97a4e','#7d4f33'], INK='#17181c';
+  const dark=(c, k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
+  /* a person: k = skin, h = hair, p = trousers; back() is drawn behind, top() over it. y = one up while the legs are together */
+  const man=(k, h, p, o={})=>(R, f, S, s)=>{
+    const y=f===2 ? -1 : 0, sk=SKIN[k], d=dark(sk, .82), T=o.top1||S, t=o.top1 ? dark(o.top1, .75) : s; if (o.back) o.back(R, y, S, s, f);
+    if (f===1) { R(5,15,3,2,dark(p,.75)); R(4,17,3,1,o.shoe||'#3a2c25'); R(11,15,3,2,p); R(12,17,3,1,o.shoe||'#3a2c25'); }
+    else { R(7,15,2,2,dark(p,.75)); R(10,15,2,2,p); R(7,17,2,1,o.shoe||'#3a2c25'); R(10,17,3,1,o.shoe||'#3a2c25'); if (f===2) R(7,14,5,1,p); }
+    R(6,11+y,7,4,T); R(6,11+y,2,4,t); R(9,12+y,2,2,t); R(f===1 ? 11 : 9,14+y,2,1,sk);
+    R(6,4+y,8,7,sk); R(6,9+y,2,2,d); R(10,7+y,1,2,INK); R(13,7+y,1,2,INK);
+    if (h) { R(6,3+y,8,2,h); R(5,4+y,2,o.long ? 8 : 4,h); R(7,5+y,2,1,h); if (o.long) R(4,6+y,2,6,h); }
+    if (o.top) o.top(R, y, S, s, f); };
+  /* four legs, or two, under a body that is drawn by f */
+  const beast=(legs, c, foot, body)=>(R, f, S, s)=>{ const y=f===2 ? -1 : 0; legs.forEach((x,i)=>{ const m=f===1 ? (i%2 ? 1 : -1) : f===2 ? (i%2 ? -1 : 1) : 0; R(x+m,14,2,3,i%2 ? c : dark(c,.8)); R(x+m,17,2,1,foot); }); body(R, y, S, s, f); };
+  const scarf=(R, x, y, w, S, s)=>{ R(x,y,w,1,S); R(x,y+1,2,2,s); };
+  const WHO={
+    hero:['Hero', man(1,'#4a2f22','#3b4a78',{shoe:'#b5402f', top1:'#e9e4d6', back:(R,y,S,s,f)=>{ R(3,11+y,4,5,S); R(f===1?1:2,13+y,4,4,S); R(f===1?1:2,16+y,3,1,s); }, top:(R,y)=>{ R(6,2+y,8,2,'#f3c33c'); for (const x of [6,9,10,13]) R(x,1+y,1,1,'#f3c33c'); R(9,3+y,2,1,'#c9402f'); }})],
+    queen:['Queen', man(2,'#2b1b17','#7a4b8c',{long:1, top:(R,y,S,s,f)=>{ R(5,13+y,9,4-y,S); R(4,16,11,1,s); R(7,2+y,6,1,'#f3c33c'); for (const x of [7,9,10,12]) R(x,1+y,1,1,'#f3c33c'); }})],
+    knight:['Knight', man(0,'','#6f7782',{shoe:'#565d66', top1:'#9aa3ad', top:(R,y,S,s)=>{ R(5,3+y,9,8,'#aeb7c1'); R(5,3+y,2,8,'#838c97'); R(9,6+y,5,2,INK); R(9,9+y,5,1,'#838c97'); R(7,1+y,4,2,S); R(5,2+y,3,2,s); R(13,11+y,4,5,S); R(14,12+y,1,3,'#f1ead8'); }})],
+    wizard:['Wizard', man(0,'#d9d9de','#4a3a6e',{long:1, top:(R,y,S,s,f)=>{ R(5,13+y,8,4-y,S); R(10,10+y,4,4,'#e6e6ea'); R(4,4+y,12,1,s); R(6,2+y,7,2,S); R(7,0+y,4,2,S); R(9,3+y,1,1,'#f3c33c'); R(16,6+y,1,12-y,'#8a5a33'); R(15,4+y,3,2,'#6fd3e8'); }})],
+    ninja:['Ninja', man(1,'','#26282f',{shoe:'#26282f', top1:'#2f323b', back:(R,y,S)=>{ R(3,5+y,3,1,S); R(2,6+y,2,2,S); }, top:(R,y,S)=>{ R(6,3+y,8,3,'#2f323b'); R(5,4+y,2,7,'#23252c'); R(7,9+y,7,2,'#2f323b'); R(6,5+y,8,1,S); }})],
+    pirate:['Pirate', man(1,'#3a2418','#5a4a3a',{top:(R,y,S)=>{ R(4,3+y,12,2,'#23252c'); R(6,1+y,8,2,'#23252c'); R(9,2+y,2,1,'#f1f1ee'); R(9,7+y,3,2,INK); R(6,6+y,5,1,INK); R(8,10+y,6,1,'#3a2418'); R(6,14+y,7,1,'#d3a03a'); }})],
+    astro:['Astronaut', man(2,'','#d5dae0',{shoe:'#8f98a3', top1:'#e8ecf0', back:(R,y,S,s)=>{ R(3,10+y,4,5,'#9aa3ad'); }, top:(R,y,S)=>{ R(5,2+y,10,9,'#eef1f4'); R(8,4+y,7,5,'#2f4d73'); R(9,5+y,2,1,'#9cc7ee'); R(5,2+y,2,9,'#c3cad2'); R(6,12+y,7,1,S); }})],
+    explorer:['Explorer', man(0,'#8a5a33','#8b7650',{back:(R,y)=>{ R(3,10+y,4,5,'#8a5a33'); R(3,9+y,4,1,'#b98a55'); }, top:(R,y,S)=>{ R(4,4+y,12,1,'#b08a4e'); R(6,2+y,8,2,'#c9a566'); R(6,3+y,8,1,'#7a5a30'); }})],
+    runner:['Runner', man(3,'#1f1512','#2f3f66',{shoe:'#f2f2f2', top:(R,y,S)=>{ R(5,5+y,9,1,'#f1f1ee'); }})],
+    student:['Student', man(2,'#2b1b17','#4c5566',{back:(R,y)=>{ R(3,11+y,4,4,'#b5402f'); }, top:(R,y)=>{ R(6,2+y,8,2,'#2a2f3a'); R(4,1+y,12,1,'#39404e'); R(4,2+y,1,3,'#f3c33c'); R(9,6+y,3,1,'#c9d3dd'); R(9,9+y,3,1,'#c9d3dd'); R(9,7+y,1,2,'#c9d3dd'); }})],
+    doctor:['Doctor', man(3,'#1f1512','#6fa3b8',{long:1, top1:'#f1f3f4', top:(R,y,S)=>{ R(10,11+y,3,3,S); R(7,3+y,6,1,'#f1f3f4'); R(9,3+y,2,1,'#d6453c'); }})],
+    builder:['Builder', man(1,'#4a2f22','#4a6187',{top:(R,y,S)=>{ R(6,2+y,8,2,'#f2b632'); R(8,1+y,4,1,'#f2b632'); R(5,4+y,11,1,'#d2952a'); R(7,11+y,1,4,'#f2d64a'); R(11,11+y,1,4,'#f2d64a'); }})],
+    cook:['Cook', man(0,'#c0703a','#4c5566',{top1:'#f1f1ee', top:(R,y,S)=>{ R(6,3+y,8,2,'#f6f6f3'); R(5,0+y,10,3,'#f6f6f3'); R(8,1+y,1,2,'#d5d5d0'); R(11,1+y,1,2,'#d5d5d0'); R(7,11+y,6,1,S); }})],
+    artist:['Artist', man(0,'#d98a3a','#39404e',{long:1, top:(R,y,S)=>{ R(5,2+y,9,2,'#b5402f'); R(4,3+y,3,2,'#96331f'); R(9,1+y,2,1,'#96331f'); }})],
+    farmer:['Farmer', man(2,'#3a2418','#3f5f92',{top:(R,y,S)=>{ R(3,4+y,14,1,'#e0bd62'); R(6,2+y,8,2,'#eccb72'); R(6,3+y,8,1,'#b5402f'); R(7,11+y,1,3,'#3f5f92'); R(11,11+y,1,3,'#3f5f92'); R(7,13+y,6,2,'#3f5f92'); }})],
+    singer:['Singer', man(3,'#e05a9b','#2a2f3a',{long:1, top:(R,y)=>{ R(9,7+y,5,1,INK); R(9,8+y,2,1,INK); R(12,8+y,2,1,INK); R(14,10+y,2,2,'#5a6068'); R(13,12+y,1,2,'#33383f'); }})],
+    cat:['Cat', beast([5,8,11,13],'#e8974a','#f8e3c8',(R,y,S,s,f)=>{ R(2,7+y,2,6,'#e8974a'); R(3,12+y,3,2,'#e8974a'); R(4,10+y,11,5,'#e8974a'); R(6,10+y,1,2,'#b96b2a'); R(8,10+y,1,2,'#b96b2a'); R(9,4+y,9,7,'#f0a45a'); R(9,2+y,2,3,'#e8974a'); R(15,2+y,2,3,'#e8974a'); R(13,8+y,5,3,'#f8e3c8'); R(12,6+y,1,2,INK); R(16,6+y,1,2,INK); R(15,8+y,1,1,'#d4596a'); scarf(R,8,11+y,8,S,s); })],
+    dog:['Dog', beast([5,8,11,13],'#a9743f','#f1e4d0',(R,y,S,s)=>{ R(2,8+y,2,4,'#a9743f'); R(3,10+y,12,5,'#b98350'); R(6,10+y,4,3,'#f1e4d0'); R(9,3+y,8,8,'#b98350'); R(8,4+y,3,6,'#6e4626'); R(14,7+y,5,3,'#f1e4d0'); R(18,7+y,1,1,INK); R(13,5+y,1,2,INK); scarf(R,8,11+y,8,S,s); })],
+    fox:['Fox', beast([6,9,11,13],'#5a3522','#2f2320',(R,y,S,s)=>{ R(1,8+y,5,5,'#dd6b2c'); R(1,8+y,2,2,'#f7efe2'); R(5,10+y,10,5,'#dd6b2c'); R(9,4+y,8,7,'#e57a36'); R(9,2+y,2,3,'#5a3522'); R(14,2+y,2,3,'#5a3522'); R(13,8+y,6,3,'#f7efe2'); R(18,8+y,1,1,INK); R(13,6+y,1,2,INK); scarf(R,8,11+y,8,S,s); })],
+    rabbit:['Rabbit', beast([6,11],'#d9d5cf','#f7f5f1',(R,y,S,s)=>{ R(3,12+y,3,3,'#ffffff'); R(5,10+y,9,5,'#e6e2dc'); R(8,5+y,8,6,'#efece7'); R(8,0+y,2,6,'#efece7'); R(12,0+y,2,6,'#efece7'); R(12,1+y,1,4,'#eeb0b8'); R(12,7+y,1,2,INK); R(15,8+y,1,1,'#d4596a'); scarf(R,7,11+y,8,S,s); })],
+    frog:['Frog', beast([4,12],'#4f9a45','#3c7a35',(R,y,S,s)=>{ R(3,9+y,13,6,'#5fb053'); R(5,12+y,10,3,'#cfe8a4'); R(5,5+y,12,6,'#6cc25f'); R(7,3+y,3,3,'#6cc25f'); R(13,3+y,3,3,'#6cc25f'); R(8,4+y,2,2,'#ffffff'); R(14,4+y,2,2,'#ffffff'); R(9,4+y,1,2,INK); R(15,4+y,1,2,INK); R(10,9+y,7,1,'#2f6a2b'); scarf(R,5,11+y,10,S,s); })],
+    duck:['Duck', beast([7,10],'#ec9a2c','#ec9a2c',(R,y,S,s,f)=>{ R(3,9+y,3,3,'#f6d34a'); R(4,10+y,10,5,'#f6d34a'); R(6,11+y,5,f===1?2:3,'#dcb02f'); R(9,3+y,7,8,'#fbdf66'); R(16,7+y,3,2,'#ec9a2c'); R(13,5+y,1,2,INK); scarf(R,8,10+y,7,S,s); })],
+    dino:['Dinosaur', beast([6,11],'#3f8f6f','#2d6b53',(R,y,S,s)=>{ R(1,13+y,4,2,'#4aa681'); R(3,11+y,4,4,'#4aa681'); R(5,9+y,8,6,'#4aa681'); R(9,12+y,4,3,'#cfe8c0'); R(8,2+y,10,7,'#56b88f'); R(14,7+y,4,2,'#cfe8c0'); R(13,4+y,1,2,INK); R(13,10+y,3,1,'#4aa681'); for (const [x,b] of [[7,3],[6,6],[4,9]]) R(x,b+y,2,2,S); R(17,3+y,1,1,INK); })],
+    dragon:['Dragon', beast([6,11],'#9c3440','#5f1f2a',(R,y,S,s,f)=>{ R(1,12+y,5,2,'#b8424d'); R(1,10+y,2,2,'#b8424d'); R(5,9+y,8,6,'#b8424d'); R(9,11+y,4,4,'#f0cf8a'); R(3,f===1?4:6,5,4,S); R(4,f===1?8:9,3,2,s); R(8,3+y,9,7,'#cb5059'); R(15,6+y,4,3,'#cb5059'); R(8,1+y,1,3,'#f0cf8a'); R(12,1+y,1,3,'#f0cf8a'); R(13,5+y,1,2,INK); R(18,6+y,1,1,INK); })],
+    unicorn:['Unicorn', beast([5,8,11,13],'#e6e3ee','#8d80a8',(R,y,S,s)=>{ R(1,8+y,3,6,S); R(4,9+y,11,6,'#f4f2f8'); R(10,4+y,5,7,'#f4f2f8'); R(12,5+y,7,4,'#f4f2f8'); R(8,3+y,3,8,S); R(9,2+y,4,2,s); R(14,1+y,1,3,'#f3c33c'); R(13,3+y,2,1,'#f3c33c'); R(14,5+y,1,2,INK); R(17,7+y,1,1,'#c9a8c0'); })],
+    turtle:['Turtle', beast([5,11],'#7fae5a','#5d8540',(R,y,S,s)=>{ R(2,13+y,2,1,'#8fc066'); R(3,9+y,11,5,S); R(5,7+y,7,2,S); R(5,10+y,2,2,s); R(9,10+y,2,2,s); R(7,8+y,2,1,s); R(3,14+y,11,1,'#e6d9a4'); R(13,6+y,6,6,'#8fc066'); R(16,8+y,1,2,INK); })],
+    robot:['Robot', beast([6,11],'#7b858f','#4d555e',(R,y,S,s,f)=>{ R(5,10+y,9,5,'#a8b2bc'); R(5,10+y,2,5,'#838d97'); R(9,11+y,3,2,S); R(5,3+y,10,7,'#c3ccd4'); R(5,3+y,2,7,'#98a2ac'); R(8,5+y,6,3,'#23303d'); R(9,6+y,1,1,'#7df0e0'); R(12,6+y,1,1,'#7df0e0'); R(9,1+y,1,2,'#838d97'); R(9,0+y,1,1,f===1 ? '#f06a5a' : '#f3c33c'); })],
+    ghost:['Ghost', (R, f, S, s)=>{ const y=f===2 ? -1 : 0; R(6,3+y,8,1,'#f1f3f8'); R(5,4+y,10,2,'#f1f3f8'); R(4,6+y,12,9,'#f1f3f8'); R(4,6+y,2,9,'#cfd5e2'); for (const x of f===1 ? [4,8,12] : [5,9,13]) R(x,15+y,2,2,'#dfe4ee'); R(9,7+y,2,3,INK); R(13,7+y,2,3,INK); R(11,11+y,2,1,INK); scarf(R,4,12+y,12,S,s); }],
+    slime:['Slime', (R, f, S, s)=>{ const a=f===1 ? 2 : f===2 ? -1 : 0; R(5-(a>0),8+a,10+2*(a>0),2,S); R(3-(a>0),10+a,14+2*(a>0),8-a,S); R(3-(a>0),16,14+2*(a>0),2,s); R(6,10+a,2,2,'#ffffff'); R(10,11+a,1,3,INK); R(14,11+a,1,3,INK); R(11,15,3,1,INK); }],
+  };
+  const made=new Map();
+  function src(who, color){
+    const k=who+color; if (made.has(k)) return made.get(k); const S=/^#[0-9a-f]{6}$/i.test(color) ? color : '#6897bb', cv=document.createElement('canvas'), x=cv.getContext('2d'), draw=(WHO[who]||WHO.hero)[1]; cv.width=N*3; cv.height=N;
+    for (let f=0;f<3;f++) { const G=new Array(N*N).fill(''); draw((a, b, w, h, c)=>{ for (let j=Math.max(0,b);j<Math.min(N,b+h);j++) for (let i=Math.max(0,a);i<Math.min(N,a+w);i++) G[j*N+i]=c; }, f, S, dark(S, .72));
+      const at=(i, j)=>i>=0 && j>=0 && i<N && j<N && G[j*N+i];
+      for (let j=0;j<N;j++) for (let i=0;i<N;i++) { const c=at(i, j) || ((at(i-1, j)||at(i+1, j)||at(i, j-1)||at(i, j+1)) && INK); if (c) { x.fillStyle=c; x.fillRect(f*N+i, j, 1, 1); } } }
+    const u=cv.toDataURL(); made.set(k, u); return u;
+  }
+  return {src, has:k=>Object.hasOwn(WHO, k), all:Object.keys(WHO), name:k=>(WHO[k]||[''])[0]};
+})();
+</script>
 <script>(() => {
   const tour=document.querySelector('#tour'), find=s=>tour.querySelector(s);
   const sheet=find('.sheet'), play=find('#tourPlay'), track=find('.track');
@@ -3283,8 +3407,9 @@ Path("fournal-site.json").write_text(
   const [left,right]=tour.querySelectorAll('.bottomline span');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const scenes=[
-    ['Journal / Saturday',11500,notes],
+    ['Atlas / This summer',12500,atlas],
     ['Boards / Lake weekend',9700,board],
+    ['Journal / Saturday',11500,notes],
     ['Scratch / Expenses',10800,scratch],
     ['Journal / Stats',7300,stats],
     ['Tools / Fournal MCP',7900,agent],
@@ -3361,7 +3486,7 @@ Path("fournal-site.json").write_text(
     ];
     sheet.innerHTML='<div class="date">Lake weekend <span>Team '+badge('Y')+badge('M')+badge('J')+'</span></div>'+
       '<div class="kanban">'+['To do','Doing','Done'].map(n=>'<div class="stage"><b>'+n+'</b><small></small></div>').join('')+
-      data.map(([name,date,points,owner,color],i)=>'<div class="ticket '+color+'"><div>'+name+'</div><div class="meta"><span class="'+(i===0?'late':'')+'">'+icon(i===0?'clock':'date')+date+(i===0?'<i class="hour">17:00</i>':'')+'</span><span class="pts">'+icon('points')+points+'</span><span class="priority">'+icon('flag')+'</span><span class="threads">'+icon('chat')+(i===0?'2':'')+'</span><span class="person">'+badge(owner||'+')+'</span></div></div>').join('')+
+      data.map(([name,date,points,owner,color],i)=>'<div class="ticket '+color+'"><div><small class="no">#'+(i+1)+'</small>'+name+'</div><div class="meta"><span class="'+(i===0?'late':'')+'">'+icon(i===0?'clock':'date')+date+(i===0?'<i class="hour">17:00</i>':'')+'</span><span class="pts">'+icon('points')+points+'</span><span class="priority">'+icon('flag')+'</span><span class="threads">'+icon('chat')+(i===0?'2':'')+'</span><span class="person">'+badge(owner||'+')+'</span></div></div>').join('')+
       '</div><div class="options"><b>Priority</b>'+['Low','Medium','High','Urgent'].map((n,i)=>'<div class="opt opt'+i+'">'+icon('flag')+n+'</div>').join('')+'</div>'+
       '<div class="options people"><b>Assign to</b><div class="opt">'+badge('J')+' Jules</div><div class="opt">'+badge('M')+' Mia</div></div>'+
       '<div class="reply">'+badge('M')+' <b>Mia</b> · I’ll bring the tent!</div>';
@@ -3398,6 +3523,109 @@ Path("fournal-site.json").write_text(
       }
       cursor(x,y,[a,b,c].some(v=>v>0&&v<1)||[2100,3020,4000,4830].some(n=>Math.abs(t-n)<100));
       right.textContent=t<1450?'RESERVE CAMPSITE → DONE':t<3350?'SET PRIORITY':t<5110?'ASSIGN TO MIA':t<6390?'1 NEW COMMENT':t<7500?'PACK TENT → DOING':'MOVE URGENT TASK FIRST';
+    };
+  }
+  function atlas(){
+    // A map of boards; everyone gets a character and walks on as cards are finished. Then one board is opened: the next scene.
+    const squares=[ // name, icon, colour, character, finished at first, across (in em)
+      ['Lake weekend','🏕️','#4dab9a','explorer',2/7,4.2],
+      ['Run 10K','🏃','#d2874a','fox',.75,12.7],
+      ['Guitar','🎸','#a879d0','singer',.5,21.3],
+      ['Website','💻','#5f9ddd','robot',.4,29.8]
+    ];
+    const OPEN=2350, PICK=3150, RACE=3250, GO=3850, DIVE=11350, GOLD='#d3a03a';
+    const cards=[['Long run',1,1,6250],['Learn a song',2,.75,8250]]; // finished one after the other: card, its square, how far that brings it, when
+    const FLY=750, WALK=1150, HOME=cards[0][3]+FLY+WALK;
+    // How far a square is, on the map. The one above them is as far as they are together.
+    const far=(i,t)=>i<0 ? squares.reduce((n,_,j)=>n+far(j,t),0)/squares.length : cards.reduce((f,[,at,to,when])=>at===i&&t>=when+FLY?to:f,squares[i][4]);
+    const percent=f=>Math.round(f*100)+'%';
+    const square=(i,name,ic,c,x)=>'<div class="sq'+(i<0?' apex':'')+'" style="--c:'+c+';left:'+x+'em"><div class="box"><i class="emo">'+ic+'</i><b>'+name+'</b><em class="tick">✓</em></div><div class="bar"><i></i></div><small></small></div>';
+    const lane=(name,who,c)=>'<div class="run" style="--c:'+c+'"><span>'+name+'</span><div class="way"><i class="steps"></i><div class="walker"><u></u><i class="pix" style="background-image:url('+Pix.src(who,c)+')"></i></div></div><b></b></div>';
+    sheet.innerHTML='<div class="atlasDemo"><div class="atHead"><svg class="demoIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4H15.5V10H8.5ZM2.5 14.5H9V20.500H2.5ZM15 14.500H21.500V20.500H15ZM12 10V12.300M5.750 14.500V12.300H18.250V14.5"/></svg><b>This summer</b><div class="bar"><i></i></div><b class="pct"></b><span class="tag">+ Board</span><span class="tag dots">⋯</span></div>'+
+      '<div class="atMap"><div class="atWorld"><svg viewBox="0 0 34 14.8" aria-hidden="true">'+squares.map(q=>'<path d="M17 6.300C17 7.3 '+q[5]+' 6.8 '+q[5]+' 7.8"/>').join('')+'</svg>'+
+      square(-1,'This summer','☀️',GOLD,17)+squares.map((q,i)=>square(i,q[0],q[1],q[2],q[5])).join('')+'</div>'+cards.map(([s])=>'<div class="tag doneCard"><i>✓</i> '+s+'</div>').join('')+'</div>'+
+      '<div class="atRace"><div class="raceHead"><b>Race</b> <span></span></div>'+lane('This summer','hero',GOLD)+squares.map(q=>lane(q[0],q[3],q[2])).join('')+'</div>'+
+      '<div class="atMenu"><div>Tidy up</div><div>Add a note</div><div>Gamify</div></div></div>';
+    const map=find('.atMap'), world=find('.atWorld'), strip=find('.atRace'), menu=find('.atMenu'), dots=find('.dots');
+    const nodes=[...world.querySelectorAll('.sq')], runs=[...strip.querySelectorAll('.run')], chips=[...map.querySelectorAll('.doneCard')], lines=[...world.querySelectorAll('path')];
+    const cursor=pointer(), arrow=find('.arrow');
+    const confetti=[...Array(18)].map((_,i)=>{
+      const bit=document.createElement('s');
+      bit.style.background='var(--'+['gold','red','blue','mint','purple'][i%5]+')';
+      runs[2].querySelector('.walker').append(bit);
+      return {bit,x:((i*37)%100-60)*1.1,y:-14-(i*23)%34,late:(i*53)%240};
+    });
+    // Everyone walks in from the start line, then on whenever a card is finished.
+    const legs=[-1,0,1,2,3].map(i=>[[GO,0,far(i,0)],...cards.filter(c=>i<0||c[1]===i).map(c=>[c[3]+FLY,far(i,c[3]),far(i,c[3]+FLY)])].map(([at,from,to],n)=>({at,from,to,ms:n?WALK:500+2400*to})));
+    return t=>{
+      if(motion.matches) t=Math.min(t,DIVE-1000); // standing still, the race says more than the way out
+      const up=ease(progress(t,RACE,550))-ease(progress(t,DIVE,450)), away=ease(progress(t,250,1000)), dive=ease(progress(t,DIVE,1050));
+      strip.style.marginBottom=-strip.offsetHeight*(1-up)+'px';
+      // The camera: close on one board, then far enough away for all of them.
+      const W=world.offsetWidth, H=world.offsetHeight, w=map.clientWidth, h=map.clientHeight, em=W/34;
+      const fit=Math.min(1.25,(w-16)/W,(h-10)/H), near=h*.7/(6.3*em), zoom=(near+(fit-near)*away)*(1+dive*(Math.min(h/6,w/7.5)/(em*fit)-1));
+      const cx=(17+(squares[0][5]-17)*dive)*em, cy=(3.2+(H/em/2-3.2)*away+(10.4-H/em/2)*dive)*em;
+      const X=w/2-cx*zoom, Y=h/2-cy*zoom;
+      world.style.transform='translate('+X+'px,'+Y+'px) scale('+zoom+')';
+      nodes.forEach((node,n)=>{
+        const i=n-1, f=far(i,t), k=i<0?1:ease(progress(t,550+n*150,350));
+        node.style.opacity=k;
+        node.style.setProperty('--f',f);
+        node.classList.toggle('fin',f===1);
+        node.classList.toggle('sel',i===0&&t>=DIVE-150&&t<DIVE+200);
+        node.lastChild.textContent=percent(f);
+        const got=cards.find(c=>c[1]===i&&t>=c[3]+FLY), pop=got?Math.sin(Math.PI*progress(t,got[3]+FLY,300)):0;
+        node.firstChild.style.transform='scale('+(.6+.4*k+.09*pop)+')';
+      });
+      lines.forEach((line,i)=>{
+        line.style.opacity=ease(progress(t,750+i*150,350));
+        line.classList.toggle('fin',far(i,t)===1);
+      });
+      const all=far(-1,t);
+      find('.atHead').style.setProperty('--f',all);
+      find('.pct').textContent=percent(all);
+      runs.forEach((run,n)=>{
+        let f=0, gain='', moving=false;
+        for(const leg of legs[n]) if(t>=leg.at){
+          const k=progress(t,leg.at,leg.ms);
+          f=leg.from+(leg.to-leg.from)*k;
+          moving=k<1;
+          gain=t<leg.at+leg.ms+700&&f<1?'+'+(Math.round(leg.to*100)-Math.round(leg.from*100))+'%':'';
+        }
+        const home=f===1, hop=home&&t<HOME+1700?Math.abs(Math.sin((t-HOME)/130)):0;
+        run.style.setProperty('--f',f);
+        run.lastChild.textContent=percent(far(n-1,t));
+        run.classList.toggle('home',home);
+        run.querySelector('u').textContent=gain;
+        const pix=run.querySelector('.pix');
+        pix.style.backgroundPosition=(moving?50+50*(Math.floor(t/170)%2):0)+'% 0';
+        pix.style.transform='translateY('+-5*hop+'px)';
+      });
+      confetti.forEach(({bit,x,y,late})=>{
+        const k=progress(t,HOME+late,1100);
+        bit.style.opacity=k>0&&k<1?Math.min(1,3-3*k):0;
+        bit.style.transform='translate('+x*k+'px,'+(y*Math.sin(Math.PI*Math.min(1,k*.8))*1.3+22*k*k)+'px)';
+      });
+      find('.raceHead span').textContent=t>=HOME?'1 of 4 finished':'';
+      chips.forEach((chip,n)=>{
+        const [,i,,at]=cards[n], k=ease(progress(t,at+250,FLY-250));
+        const x=X+squares[i][5]*em*zoom, y=Y+10.4*em*zoom, half=chip.offsetWidth/2+8, x0=Math.min(w-half,Math.max(half,x+w*(i<2?-.17:.17))), y0=h*.2;
+        chip.style.opacity=t<at+FLY?progress(t,at,160):0;
+        chip.style.transform='translate('+(x0+(x-x0)*k)+'px,'+(y0+(y-y0)*k)+'px) translate(-50%,-50%) scale('+(1-.55*k)+')';
+      });
+      menu.style.visibility=t>=OPEN&&t<PICK+80?'visible':'hidden';
+      menu.lastChild.classList.toggle('chosen',t>=PICK-220);
+      dots.classList.toggle('accent',t>=OPEN&&t<PICK+80);
+      const base=sheet.getBoundingClientRect();
+      let x=base.width*.62, y=base.height*.62;
+      for(const [node,start,ms] of [[dots,1650,620],[menu.lastChild,2500,520],[nodes[1],DIVE-900,620]]){
+        const r=node.getBoundingClientRect(), k=ease(progress(t,start,ms));
+        x+=(r.left-base.left+r.width*.55-x)*k;
+        y+=(r.top-base.top+r.height*.55-y)*k;
+      }
+      cursor(x,y,[OPEN,PICK,DIVE-170,DIVE+60].some(n=>Math.abs(t-n)<80));
+      arrow.style.display=t>=1500&&t<PICK+450||t>=DIVE-1000&&t<DIVE+450?'':'none';
+      right.textContent=t<1650?'A MAP OF BOARDS':t<RACE?'GAMIFY':t<cards[0][3]?'EVERYONE RUNS':t<HOME?'FINISH A CARD':t<cards[1][3]?'RUN 10K IS HOME!':t<DIVE-900?'KEEP GOING':'OPEN ANY BOARD';
     };
   }
   function capsule(){
@@ -18513,68 +18741,6 @@ const Boards=(()=>{
   }
   /* an atlas counts as Boards for every other screen, as a folder does for T0D0 */
   return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
-})();
-/* ---------- PIX: the small pixelated characters of the race on an atlas ----------
-   Drawn here, square by square, on a grid of 20 by 20, looking to the right; a dark outline is
-   added round what was drawn. Each has three frames side by side in one picture: 0 standing,
-   1 legs apart, 2 legs together (1 and 2 in turn = walking). People and some animals wear the
-   colour of the board they run for (S its colour, s darker). Pix.src(name, colour) gives the
-   picture as an address, made once. A new character: one more line in WHO. */
-const Pix=(()=>{
-  const N=20, SKIN=['#f6cfa8','#e3a877','#b97a4e','#7d4f33'], INK='#17181c';
-  const dark=(c, k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
-  /* a person: k = skin, h = hair, p = trousers; back() is drawn behind, top() over it. y = one up while the legs are together */
-  const man=(k, h, p, o={})=>(R, f, S, s)=>{
-    const y=f===2 ? -1 : 0, sk=SKIN[k], d=dark(sk, .82), T=o.top1||S, t=o.top1 ? dark(o.top1, .75) : s; if (o.back) o.back(R, y, S, s, f);
-    if (f===1) { R(5,15,3,2,dark(p,.75)); R(4,17,3,1,o.shoe||'#3a2c25'); R(11,15,3,2,p); R(12,17,3,1,o.shoe||'#3a2c25'); }
-    else { R(7,15,2,2,dark(p,.75)); R(10,15,2,2,p); R(7,17,2,1,o.shoe||'#3a2c25'); R(10,17,3,1,o.shoe||'#3a2c25'); if (f===2) R(7,14,5,1,p); }
-    R(6,11+y,7,4,T); R(6,11+y,2,4,t); R(9,12+y,2,2,t); R(f===1 ? 11 : 9,14+y,2,1,sk);
-    R(6,4+y,8,7,sk); R(6,9+y,2,2,d); R(10,7+y,1,2,INK); R(13,7+y,1,2,INK);
-    if (h) { R(6,3+y,8,2,h); R(5,4+y,2,o.long ? 8 : 4,h); R(7,5+y,2,1,h); if (o.long) R(4,6+y,2,6,h); }
-    if (o.top) o.top(R, y, S, s, f); };
-  /* four legs, or two, under a body that is drawn by f */
-  const beast=(legs, c, foot, body)=>(R, f, S, s)=>{ const y=f===2 ? -1 : 0; legs.forEach((x,i)=>{ const m=f===1 ? (i%2 ? 1 : -1) : f===2 ? (i%2 ? -1 : 1) : 0; R(x+m,14,2,3,i%2 ? c : dark(c,.8)); R(x+m,17,2,1,foot); }); body(R, y, S, s, f); };
-  const scarf=(R, x, y, w, S, s)=>{ R(x,y,w,1,S); R(x,y+1,2,2,s); };
-  const WHO={
-    hero:['Hero', man(1,'#4a2f22','#3b4a78',{shoe:'#b5402f', top1:'#e9e4d6', back:(R,y,S,s,f)=>{ R(3,11+y,4,5,S); R(f===1?1:2,13+y,4,4,S); R(f===1?1:2,16+y,3,1,s); }, top:(R,y)=>{ R(6,2+y,8,2,'#f3c33c'); for (const x of [6,9,10,13]) R(x,1+y,1,1,'#f3c33c'); R(9,3+y,2,1,'#c9402f'); }})],
-    queen:['Queen', man(2,'#2b1b17','#7a4b8c',{long:1, top:(R,y,S,s,f)=>{ R(5,13+y,9,4-y,S); R(4,16,11,1,s); R(7,2+y,6,1,'#f3c33c'); for (const x of [7,9,10,12]) R(x,1+y,1,1,'#f3c33c'); }})],
-    knight:['Knight', man(0,'','#6f7782',{shoe:'#565d66', top1:'#9aa3ad', top:(R,y,S,s)=>{ R(5,3+y,9,8,'#aeb7c1'); R(5,3+y,2,8,'#838c97'); R(9,6+y,5,2,INK); R(9,9+y,5,1,'#838c97'); R(7,1+y,4,2,S); R(5,2+y,3,2,s); R(13,11+y,4,5,S); R(14,12+y,1,3,'#f1ead8'); }})],
-    wizard:['Wizard', man(0,'#d9d9de','#4a3a6e',{long:1, top:(R,y,S,s,f)=>{ R(5,13+y,8,4-y,S); R(10,10+y,4,4,'#e6e6ea'); R(4,4+y,12,1,s); R(6,2+y,7,2,S); R(7,0+y,4,2,S); R(9,3+y,1,1,'#f3c33c'); R(16,6+y,1,12-y,'#8a5a33'); R(15,4+y,3,2,'#6fd3e8'); }})],
-    ninja:['Ninja', man(1,'','#26282f',{shoe:'#26282f', top1:'#2f323b', back:(R,y,S)=>{ R(3,5+y,3,1,S); R(2,6+y,2,2,S); }, top:(R,y,S)=>{ R(6,3+y,8,3,'#2f323b'); R(5,4+y,2,7,'#23252c'); R(7,9+y,7,2,'#2f323b'); R(6,5+y,8,1,S); }})],
-    pirate:['Pirate', man(1,'#3a2418','#5a4a3a',{top:(R,y,S)=>{ R(4,3+y,12,2,'#23252c'); R(6,1+y,8,2,'#23252c'); R(9,2+y,2,1,'#f1f1ee'); R(9,7+y,3,2,INK); R(6,6+y,5,1,INK); R(8,10+y,6,1,'#3a2418'); R(6,14+y,7,1,'#d3a03a'); }})],
-    astro:['Astronaut', man(2,'','#d5dae0',{shoe:'#8f98a3', top1:'#e8ecf0', back:(R,y,S,s)=>{ R(3,10+y,4,5,'#9aa3ad'); }, top:(R,y,S)=>{ R(5,2+y,10,9,'#eef1f4'); R(8,4+y,7,5,'#2f4d73'); R(9,5+y,2,1,'#9cc7ee'); R(5,2+y,2,9,'#c3cad2'); R(6,12+y,7,1,S); }})],
-    explorer:['Explorer', man(0,'#8a5a33','#8b7650',{back:(R,y)=>{ R(3,10+y,4,5,'#8a5a33'); R(3,9+y,4,1,'#b98a55'); }, top:(R,y,S)=>{ R(4,4+y,12,1,'#b08a4e'); R(6,2+y,8,2,'#c9a566'); R(6,3+y,8,1,'#7a5a30'); }})],
-    runner:['Runner', man(3,'#1f1512','#2f3f66',{shoe:'#f2f2f2', top:(R,y,S)=>{ R(5,5+y,9,1,'#f1f1ee'); }})],
-    student:['Student', man(2,'#2b1b17','#4c5566',{back:(R,y)=>{ R(3,11+y,4,4,'#b5402f'); }, top:(R,y)=>{ R(6,2+y,8,2,'#2a2f3a'); R(4,1+y,12,1,'#39404e'); R(4,2+y,1,3,'#f3c33c'); R(9,6+y,3,1,'#c9d3dd'); R(9,9+y,3,1,'#c9d3dd'); R(9,7+y,1,2,'#c9d3dd'); }})],
-    doctor:['Doctor', man(3,'#1f1512','#6fa3b8',{long:1, top1:'#f1f3f4', top:(R,y,S)=>{ R(10,11+y,3,3,S); R(7,3+y,6,1,'#f1f3f4'); R(9,3+y,2,1,'#d6453c'); }})],
-    builder:['Builder', man(1,'#4a2f22','#4a6187',{top:(R,y,S)=>{ R(6,2+y,8,2,'#f2b632'); R(8,1+y,4,1,'#f2b632'); R(5,4+y,11,1,'#d2952a'); R(7,11+y,1,4,'#f2d64a'); R(11,11+y,1,4,'#f2d64a'); }})],
-    cook:['Cook', man(0,'#c0703a','#4c5566',{top1:'#f1f1ee', top:(R,y,S)=>{ R(6,3+y,8,2,'#f6f6f3'); R(5,0+y,10,3,'#f6f6f3'); R(8,1+y,1,2,'#d5d5d0'); R(11,1+y,1,2,'#d5d5d0'); R(7,11+y,6,1,S); }})],
-    artist:['Artist', man(0,'#d98a3a','#39404e',{long:1, top:(R,y,S)=>{ R(5,2+y,9,2,'#b5402f'); R(4,3+y,3,2,'#96331f'); R(9,1+y,2,1,'#96331f'); }})],
-    farmer:['Farmer', man(2,'#3a2418','#3f5f92',{top:(R,y,S)=>{ R(3,4+y,14,1,'#e0bd62'); R(6,2+y,8,2,'#eccb72'); R(6,3+y,8,1,'#b5402f'); R(7,11+y,1,3,'#3f5f92'); R(11,11+y,1,3,'#3f5f92'); R(7,13+y,6,2,'#3f5f92'); }})],
-    singer:['Singer', man(3,'#e05a9b','#2a2f3a',{long:1, top:(R,y)=>{ R(9,7+y,5,1,INK); R(9,8+y,2,1,INK); R(12,8+y,2,1,INK); R(14,10+y,2,2,'#5a6068'); R(13,12+y,1,2,'#33383f'); }})],
-    cat:['Cat', beast([5,8,11,13],'#e8974a','#f8e3c8',(R,y,S,s,f)=>{ R(2,7+y,2,6,'#e8974a'); R(3,12+y,3,2,'#e8974a'); R(4,10+y,11,5,'#e8974a'); R(6,10+y,1,2,'#b96b2a'); R(8,10+y,1,2,'#b96b2a'); R(9,4+y,9,7,'#f0a45a'); R(9,2+y,2,3,'#e8974a'); R(15,2+y,2,3,'#e8974a'); R(13,8+y,5,3,'#f8e3c8'); R(12,6+y,1,2,INK); R(16,6+y,1,2,INK); R(15,8+y,1,1,'#d4596a'); scarf(R,8,11+y,8,S,s); })],
-    dog:['Dog', beast([5,8,11,13],'#a9743f','#f1e4d0',(R,y,S,s)=>{ R(2,8+y,2,4,'#a9743f'); R(3,10+y,12,5,'#b98350'); R(6,10+y,4,3,'#f1e4d0'); R(9,3+y,8,8,'#b98350'); R(8,4+y,3,6,'#6e4626'); R(14,7+y,5,3,'#f1e4d0'); R(18,7+y,1,1,INK); R(13,5+y,1,2,INK); scarf(R,8,11+y,8,S,s); })],
-    fox:['Fox', beast([6,9,11,13],'#5a3522','#2f2320',(R,y,S,s)=>{ R(1,8+y,5,5,'#dd6b2c'); R(1,8+y,2,2,'#f7efe2'); R(5,10+y,10,5,'#dd6b2c'); R(9,4+y,8,7,'#e57a36'); R(9,2+y,2,3,'#5a3522'); R(14,2+y,2,3,'#5a3522'); R(13,8+y,6,3,'#f7efe2'); R(18,8+y,1,1,INK); R(13,6+y,1,2,INK); scarf(R,8,11+y,8,S,s); })],
-    rabbit:['Rabbit', beast([6,11],'#d9d5cf','#f7f5f1',(R,y,S,s)=>{ R(3,12+y,3,3,'#ffffff'); R(5,10+y,9,5,'#e6e2dc'); R(8,5+y,8,6,'#efece7'); R(8,0+y,2,6,'#efece7'); R(12,0+y,2,6,'#efece7'); R(12,1+y,1,4,'#eeb0b8'); R(12,7+y,1,2,INK); R(15,8+y,1,1,'#d4596a'); scarf(R,7,11+y,8,S,s); })],
-    frog:['Frog', beast([4,12],'#4f9a45','#3c7a35',(R,y,S,s)=>{ R(3,9+y,13,6,'#5fb053'); R(5,12+y,10,3,'#cfe8a4'); R(5,5+y,12,6,'#6cc25f'); R(7,3+y,3,3,'#6cc25f'); R(13,3+y,3,3,'#6cc25f'); R(8,4+y,2,2,'#ffffff'); R(14,4+y,2,2,'#ffffff'); R(9,4+y,1,2,INK); R(15,4+y,1,2,INK); R(10,9+y,7,1,'#2f6a2b'); scarf(R,5,11+y,10,S,s); })],
-    duck:['Duck', beast([7,10],'#ec9a2c','#ec9a2c',(R,y,S,s,f)=>{ R(3,9+y,3,3,'#f6d34a'); R(4,10+y,10,5,'#f6d34a'); R(6,11+y,5,f===1?2:3,'#dcb02f'); R(9,3+y,7,8,'#fbdf66'); R(16,7+y,3,2,'#ec9a2c'); R(13,5+y,1,2,INK); scarf(R,8,10+y,7,S,s); })],
-    dino:['Dinosaur', beast([6,11],'#3f8f6f','#2d6b53',(R,y,S,s)=>{ R(1,13+y,4,2,'#4aa681'); R(3,11+y,4,4,'#4aa681'); R(5,9+y,8,6,'#4aa681'); R(9,12+y,4,3,'#cfe8c0'); R(8,2+y,10,7,'#56b88f'); R(14,7+y,4,2,'#cfe8c0'); R(13,4+y,1,2,INK); R(13,10+y,3,1,'#4aa681'); for (const [x,b] of [[7,3],[6,6],[4,9]]) R(x,b+y,2,2,S); R(17,3+y,1,1,INK); })],
-    dragon:['Dragon', beast([6,11],'#9c3440','#5f1f2a',(R,y,S,s,f)=>{ R(1,12+y,5,2,'#b8424d'); R(1,10+y,2,2,'#b8424d'); R(5,9+y,8,6,'#b8424d'); R(9,11+y,4,4,'#f0cf8a'); R(3,f===1?4:6,5,4,S); R(4,f===1?8:9,3,2,s); R(8,3+y,9,7,'#cb5059'); R(15,6+y,4,3,'#cb5059'); R(8,1+y,1,3,'#f0cf8a'); R(12,1+y,1,3,'#f0cf8a'); R(13,5+y,1,2,INK); R(18,6+y,1,1,INK); })],
-    unicorn:['Unicorn', beast([5,8,11,13],'#e6e3ee','#8d80a8',(R,y,S,s)=>{ R(1,8+y,3,6,S); R(4,9+y,11,6,'#f4f2f8'); R(10,4+y,5,7,'#f4f2f8'); R(12,5+y,7,4,'#f4f2f8'); R(8,3+y,3,8,S); R(9,2+y,4,2,s); R(14,1+y,1,3,'#f3c33c'); R(13,3+y,2,1,'#f3c33c'); R(14,5+y,1,2,INK); R(17,7+y,1,1,'#c9a8c0'); })],
-    turtle:['Turtle', beast([5,11],'#7fae5a','#5d8540',(R,y,S,s)=>{ R(2,13+y,2,1,'#8fc066'); R(3,9+y,11,5,S); R(5,7+y,7,2,S); R(5,10+y,2,2,s); R(9,10+y,2,2,s); R(7,8+y,2,1,s); R(3,14+y,11,1,'#e6d9a4'); R(13,6+y,6,6,'#8fc066'); R(16,8+y,1,2,INK); })],
-    robot:['Robot', beast([6,11],'#7b858f','#4d555e',(R,y,S,s,f)=>{ R(5,10+y,9,5,'#a8b2bc'); R(5,10+y,2,5,'#838d97'); R(9,11+y,3,2,S); R(5,3+y,10,7,'#c3ccd4'); R(5,3+y,2,7,'#98a2ac'); R(8,5+y,6,3,'#23303d'); R(9,6+y,1,1,'#7df0e0'); R(12,6+y,1,1,'#7df0e0'); R(9,1+y,1,2,'#838d97'); R(9,0+y,1,1,f===1 ? '#f06a5a' : '#f3c33c'); })],
-    ghost:['Ghost', (R, f, S, s)=>{ const y=f===2 ? -1 : 0; R(6,3+y,8,1,'#f1f3f8'); R(5,4+y,10,2,'#f1f3f8'); R(4,6+y,12,9,'#f1f3f8'); R(4,6+y,2,9,'#cfd5e2'); for (const x of f===1 ? [4,8,12] : [5,9,13]) R(x,15+y,2,2,'#dfe4ee'); R(9,7+y,2,3,INK); R(13,7+y,2,3,INK); R(11,11+y,2,1,INK); scarf(R,4,12+y,12,S,s); }],
-    slime:['Slime', (R, f, S, s)=>{ const a=f===1 ? 2 : f===2 ? -1 : 0; R(5-(a>0),8+a,10+2*(a>0),2,S); R(3-(a>0),10+a,14+2*(a>0),8-a,S); R(3-(a>0),16,14+2*(a>0),2,s); R(6,10+a,2,2,'#ffffff'); R(10,11+a,1,3,INK); R(14,11+a,1,3,INK); R(11,15,3,1,INK); }],
-  };
-  const made=new Map();
-  function src(who, color){
-    const k=who+color; if (made.has(k)) return made.get(k); const S=/^#[0-9a-f]{6}$/i.test(color) ? color : '#6897bb', cv=document.createElement('canvas'), x=cv.getContext('2d'), draw=(WHO[who]||WHO.hero)[1]; cv.width=N*3; cv.height=N;
-    for (let f=0;f<3;f++) { const G=new Array(N*N).fill(''); draw((a, b, w, h, c)=>{ for (let j=Math.max(0,b);j<Math.min(N,b+h);j++) for (let i=Math.max(0,a);i<Math.min(N,a+w);i++) G[j*N+i]=c; }, f, S, dark(S, .72));
-      const at=(i, j)=>i>=0 && j>=0 && i<N && j<N && G[j*N+i];
-      for (let j=0;j<N;j++) for (let i=0;i<N;i++) { const c=at(i, j) || ((at(i-1, j)||at(i+1, j)||at(i, j-1)||at(i, j+1)) && INK); if (c) { x.fillStyle=c; x.fillRect(f*N+i, j, 1, 1); } } }
-    const u=cv.toDataURL(); made.set(k, u); return u;
-  }
-  return {src, has:k=>Object.hasOwn(WHO, k), all:Object.keys(WHO), name:k=>(WHO[k]||[''])[0]};
 })();
 /* ---------- ATLAS: a map of boards, for something bigger than one board ----------
    #atl lies where #brd does. Every square is a board with a progress bar under it (its finished
