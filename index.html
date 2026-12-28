@@ -4005,9 +4005,10 @@ async function getEntry(k){
   if (online) {
     try {
       if (inShorts(k) && shortsDb===false) throw 0;
-      const {data,error} = inShorts(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
+      const t0=Date.now(); let {data,error} = inShorts(k) ? await sb.from('shorts').select('body,updated_at').eq('id',k).maybeSingle() : await sb.from('entries').select('body,updated_at').eq('day',k).maybeSingle();
       if (error && inShorts(k) && noTable(error)) shortsDb=false;
       if (error) throw error;
+      if (data && Trash.late(k, t0)) data=null; /* deleted here, not yet gone from the cloud */
       const theirs0=data ? await dec(data.body) : null;
       l=await mine(); /* read only now: you may have typed on, or a save may have landed, while the cloud answered */
       const o=ls.get('e:'+k)||{};
@@ -4180,10 +4181,10 @@ async function loadItems(quick){
     const goneHere=(k, T)=>{ if (k===cur || !T.all || T.have.has(k)) return false; const o=ls.get('e:'+k); if (!o || o.p || !o.s || o.s!==got.was.get(k)) return false; ls.set('e:'+k, null); m.delete(k); return true; };
     if (got.days && !got.days.error) for (const k of here) if (!inShorts(k)) goneHere(k, got.days);
     if (got.shorts && !got.shorts.error) for (const [k,t] of localShorts) if (got.was.has(k) && !got.shorts.have.has(k) && !goneHere(k, got.shorts) && t.trim() && (ls.get('e:'+k)||{}).s===got.was.get(k)) cloudPut(k,t).catch(()=>{}); /* written before the table existed */
-    for (const k of [...m.keys()]) if (Trash.gone(k) && Trash.d[k].at>=got.t0) { m.delete(k); Cloud.E.delete(k); } /* deleted while this was read */
+    for (const k of [...m.keys()]) if (Trash.late(k, got.t0) && k!==cur && !(ls.get('e:'+k)||{}).p) { m.delete(k); Cloud.E.delete(k); } /* deleted while this was read */
   }
   if (cur && !isShared(cur)) m.set(cur, Ink.body());
-  for (const k of [...m.keys()]) if (Trash.pend(k)) m.delete(k); /* deleted while offline, not yet gone from the cloud */
+  for (const k of [...m.keys()]) if (Trash.pend(k) && k!==cur && !(ls.get('e:'+k)||{}).p) m.delete(k); /* deleted, not yet gone from the cloud */
   if (!quick && [...m.keys()].some(isShort)) await migrateShorts(m);
   return [...m].filter(x=>(isScratch(x[0]) ? typeof x[1]==='string' : x[1] && x[1].trim()) && !isMeta(x[0])).sort((a,b)=> kDate(a[0])<kDate(b[0])?1:-1);
 }
@@ -5092,6 +5093,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [117,'quick deleting', ['Deleting pages is quick now, also many at once: they go from the screen right away, and from the cloud and your','other devices just behind it. UNDELETE still brings them back for 30 days.'], '2026-12-28'],
  [116,'numbers on cards', ['Every card on a board has a small number at its top right now. It stays with the card when you move, sort or','finish it, and is never used again. Type #14 in a search to find that card. Settings > Boards hides them.'], '2026-12-28'],
  [115,'sort any list', ['The two arrows at the bottom right of every list on a board sort its cards: by due date, by priority, or by what','was moved there last. New cards find their place by themselves, and My order brings your own order back.'], '2026-12-28'],
  [114,'urgent cards stand out', ['On a board, cards you flag as urgent have a red border and a solid flag. A card turns red by itself in the','last 24 hours before its deadline, until you finish it or move the date.'], '2026-12-28'],
@@ -5656,7 +5658,7 @@ async function openEntry(k, pre, reveal){
   refFill();
 }
 async function dropDoc(k){
-  await Share.dropped(k);
+  await Share.dropped([k]);
   ls.set('e:'+k, null); await Ver.drop(k);
   if (online && shortsDb && inShorts(k)) { try { await sb.from('shorts').delete().eq('id',k); } catch(e){} }
 }
@@ -5679,11 +5681,17 @@ const Trash={
   d:{}, /* key: {at: deleted, text, f: its folder, back: undeleted, p: still in the cloud} */
   gone(k){ const r=this.d[k]; return !!r && !(r.back>r.at); },
   pend(k){ return this.gone(k) && !!this.d[k].p; },
+  /* what the cloud said when asked at t0 still has k, but it was deleted here since */
+  late(k, t0){ return this.gone(k) && (!!this.d[k].p || Math.max(this.d[k].at, this.left.get(k)||0)>=t0); },
   merge(a, b){ const o={...a}, w=r=>Math.max(r.at||0, r.back||0); for (const k in b) { const x=o[k], y=b[k]; if (y && (!x || w(y)>w(x))) o[k]=y; } return o; },
   /* this device's copy and the cloud's, put together, so two devices never undo each other */
+  parse:t=>{ try { const o=JSON.parse(t||''); return o && o.d || {}; } catch(e){ return {}; } },
+  /* only this device's copy: no wait for the network */
+  async here(){ if (DEK || localMode) { const l=await cacheRead(ls.get('e:ztrash')); this.d=this.merge(this.d, this.parse(l && l.text)); } return this.d; },
+  keep(){ return cachePut('ztrash', JSON.stringify({d:this.d}), Date.now(), 'edit'); },
   async read(){
     if (!DEK && !localMode) return this.d;
-    const parse=t=>{ try { const o=JSON.parse(t||''); return o && o.d || {}; } catch(e){ return {}; } };
+    const parse=this.parse;
     const l=await cacheRead(ls.get('e:ztrash')); let d=this.merge(this.d, parse(l && l.text));
     if (online && shortsDb!==false) { try { const {data}=await sb.from('shorts').select('body').eq('id','ztrash').maybeSingle(); if (data && data.body) d=this.merge(d, parse(await dec(data.body))); } catch(e){} d=this.merge(this.d, d); /* deleted here while it was read */ }
     const old=Date.now()-TRASH_DAYS*864e5;
@@ -5691,38 +5699,68 @@ const Trash={
     for (const k in d) if (Math.max(d[k].at||0, d[k].back||0)<old && !d[k].p) { if (d[k].fo && !(d[k].back>d[k].at)) { Boards.purge(d[k].fo.B).then(ok=>{ if (ok) delete this.d[k]; }, ()=>{}); continue; } /* its boards go for good first */ if (this.gone(k) && !ls.get('e:'+k)) Ver.drop(k).catch(()=>{}); delete d[k]; }
     return this.d=d;
   },
-  async save(){ await this.read(); const t=JSON.stringify({d:this.d}); await cachePut('ztrash', t, Date.now(), 'edit'); try { const ts=await cloudPut('ztrash', t); if (ts) cacheFlag('ztrash', {p:0, s:ts}); } catch(e){} },
+  /* p, s and u are this device's own notes and stay here. True once the cloud has it */
+  async save(){ await this.read(); const t=JSON.stringify({d:this.d}, (k,v)=>v && v.at && v.p ? {...v, p:undefined, s:undefined, u:undefined} : v); await this.keep(); try { const ts=await cloudPut('ztrash', t); if (ts) cacheFlag('ztrash', {p:0, s:ts}); return !!ts; } catch(e){ return false; } },
   /* a deleted folder that had a board or to-dos: key 'zf:'+its id, fo {F: the folders, B: their boards, T: their to-dos, P: pages deleted with it} */
   async delFolder(id, fo){ await this.read(); this.d['zf:'+id]={at:Date.now(), fo}; await this.save(); },
   /* is this board in a deleted folder? */
   away(b){ for (const k in this.d) if (this.d[k].fo && this.gone(k) && this.d[k].fo.B.some(x=>x.id===b)) return true; return false; },
   list(){ return Object.entries(this.d).filter(([k,r])=>this.gone(k) && (r.text || (r.fo && r.at>Date.now()-TRASH_DAYS*864e5))).sort((a,b)=>b[1].at-a[1].at); },
-  /* delete pages (keys); the one you are on closes and you land where you came from */
+  /* delete pages (keys); the one you are on closes and you land where you came from.
+     They go from this device at once, their text into the trash here; the cloud follows behind (sweep) */
   async del(keys){
-    await this.read(); await Folders.load();
+    await this.here(); if (!await Folders.peek()) await Folders.load();
     keys=keys.filter(k=>!Locks.has(k)); if (!keys.length) return; /* a locked page is never deleted */
-    let back=null;
+    let back=null; const gone=[];
     for (const k of keys){
-      if (k===cur) { clearTimeout(tSave); if (inflight) await inflight; dirty=false; await Ver.snap(); }
-      const text = k===cur ? Ink.body() : ((await getEntry(k))||{}).text||'', f=Folders.of(k);
-      await Share.dropped(k);
-      ls.set('e:'+k, null);
-      let ok=false; try { ok=await cloudDel(k); } catch(e){}
-      this.d[k]={at:Date.now(), text, ...(f?{f}:{}), ...(!ok && !localMode ? {p:1} : {})};
-      if (f) delete Folders.d.in[k]; if (Folders.d.pin) delete Folders.d.pin[k];
-      if (k===cur) back = isScratch(k) ? (xBack && !isScratch(xBack) ? xBack : today()) : today();
+      if (k===cur) { clearTimeout(tSave); if (inflight) await inflight; clearTimeout(tSave); dirty=false; await Ver.snap(); }
+      const e=k===cur ? null : await knownEntry(k), o=ls.get('e:'+k)||{};
+      gone.push([k, k===cur ? Ink.body() : (e && e.text)||'', o]);
+      if (k===cur) back = isScratch(k) ? (xBack && !isScratch(xBack) && !keys.includes(xBack) ? xBack : today()) : today();
     }
-    await this.save(); await Folders.save();
+    const at=Date.now();
+    for (const [k, text, o] of gone) { const f=Folders.of(k); this.d[k]={at, text, ...(f?{f}:{}), ...(localMode ? {} : {p:1, s:o.s||0, ...(o.p?{u:1}:{})})}; }
+    await this.keep(); /* safe in the trash before anything goes */
+    for (const [k] of gone) { ls.set('e:'+k, null); Cloud.E.delete(k); delete Folders.d.in[k]; if (Folders.d.pin) delete Folders.d.pin[k]; }
+    Cloud.keep(); Share.dropped(keys); Folders.save(); await Folders.busy;
+    if (!localMode) this.sweep();
     if (back) { ta.value=''; const was=cur; cur=null; await openEntry(back); if (was===back) status('DELETED. UNDELETE BRINGS IT BACK'); }
   },
-  /* the cloud copies of pages deleted with no connection */
-  async finish(){
-    await this.read(); let n=0;
-    for (const k in this.d) if (this.pend(k)) { try { if (await cloudDel(k)) { delete this.d[k].p; n++; } } catch(e){ break; } }
-    if (n) await this.save();
+  /* the cloud copies of deleted pages: all together, once the trash itself is safe in the cloud. What does not
+     get through keeps its p and goes the next time (finish) */
+  left:new Map(), /* key -> when it left the cloud: an answer asked for before that may still have it */
+  sweep(){ return this.busy=(this.busy||Promise.resolve()).then(()=>this.sweepRun()).catch(()=>{}); },
+  async sweepRun(){
+    const who=uid, same=()=>uid===who && DEK && online && !localMode; if (!same()) return;
+    while (inflight) await inflight; /* a page just left may still be on its way up */
+    /* written again since (today's page): that one stays. A copy an answer under way put back is not that */
+    const again=k=>{ const o=ls.get('e:'+k); return k===cur && !!ta.value.trim() || !!o && (!!o.p || (o.s||0)>this.d[k].at); };
+    const done=k=>{ const x=this.d[k]; delete x.p; delete x.s; delete x.u; };
+    let ks=[]; for (const k in this.d) if (this.pend(k)) { if (again(k)) done(k); else ks.push(k); }
+    if (!ks.length) return;
+    const parts=[]; for (const sh of [true, false]) { const L=ks.filter(k=>inShorts(k)===sh); if (sh && shortsDb===false) { L.forEach(done); continue; } for (let i=0;i<L.length;i+=40) parts.push([sh ? 'shorts' : 'entries', sh ? 'id' : 'day', L.slice(i, i+40)]); }
+    /* another device may have written on: the trash keeps the newest text */
+    await Promise.all(parts.map(async p=>{
+      const {data,error}=await sb.from(p[0]).select(p[1]+',body,updated_at').in(p[1], p[2]); if (error) throw error;
+      p[3]=''; for (const row of data||[]) { const x=this.d[String(row[p[1]])], t=Date.parse(row.updated_at)||0; if (!p[3] || t>Date.parse(p[3])) p[3]=row.updated_at;
+        if (x && t>(x.s||0)) { const c=await dec(row.body); if (c.trim() && c!==x.text) { x.text=x.u && x.text.trim() ? x.text.replace(/\s+$/,'')+'\n\n── from another device ──\n'+c : c; } x.s=t; delete x.u; } } }));
+    if (!same()) return;
+    await Folders.up; /* a page locked on another device meanwhile is not deleted */
+    for (const k of ks) if (Locks.has(k)) { this.d[k]={at:this.d[k].at, back:Date.now()}; }
+    if (!await this.save() && shortsDb!==false) return;
+    await Share.dropped(ks.filter(k=>this.pend(k)));
+    await Promise.all(parts.map(async p=>{
+      const L=p[2].filter(k=>this.pend(k) && !again(k)); if (!same()) return;
+      /* nothing newer than what was just read: a page brought back or written again stays */
+      if (L.length && p[3]) { const {error}=await sb.from(p[0]).delete().in(p[1], L).lte('updated_at', p[3]); if (error) throw error; }
+      for (const k of p[2]) if (this.pend(k)) { if (!again(k)) { ls.set('e:'+k, null); Cloud.E.delete(k); this.left.set(k, Date.now()); } done(k); }
+    }));
+    Cloud.keep(); await this.keep(); cacheFlag('ztrash', {p:0});
   },
+  /* the cloud copies of pages deleted with no connection */
+  async finish(){ await this.read(); await this.sweep(); },
   async restore(k){
-    await this.read(); const r=this.d[k]; if (!r || !this.gone(k)) return false;
+    await this.busy; await this.read(); const r=this.d[k]; if (!r || !this.gone(k)) return false;
     if (r.fo) { const {F, B, T, P}=r.fo; await Folders.load();
       for (const f of F) if (!Folders.get(f.id)) Folders.d.f.X.push({...f}); await Folders.save();
       this.d[k]={at:r.at, back:Date.now()}; await this.save(); await Boards.putBack(B); await Todo.putBack(T);
@@ -9834,10 +9872,11 @@ const Share={
     const {data:w}=await sb.rpc('share_save', {p_id:s.id, p_ver:r.ver, p_body:await this.seal(L0, this.body(L0, m.text, m.auth))});
     if (w && w.ok) ls.set('shb:'+s.id, {ver:w.ver, c:await enc(JSON.stringify({text:m.text, auth:rle(m.auth)}))});
   },
-  async dropped(k){
-    const s=this.mine.get(k); if (!s || !online || !sb) return;
-    try { await sb.from('shares').delete().eq('id', s.id); this.mine.delete(k); ls.set('shb:'+s.id, null); } catch(e){}
-    if (this.L && this.L.k===k) { this.quiet(this.L); this.L=null; }
+  /* pages (keys) that were deleted: their links stop working */
+  async dropped(ks){
+    if (this.L && ks.includes(this.L.k) && this.mine.has(this.L.k)) { this.quiet(this.L); this.L=null; }
+    const S=ks.map(k=>[k, this.mine.get(k)]).filter(x=>x[1]); if (!S.length || !online || !sb) return;
+    try { const {error}=await sb.from('shares').delete().in('id', S.map(x=>x[1].id)); if (error) return; for (const [k,s] of S) { this.mine.delete(k); ls.set('shb:'+s.id, null); } } catch(e){}
   },
   async stop(){ const L=this.L; if (L) { clearTimeout(L.timer); clearTimeout(L.ct); this.quiet(L); } this.L=null; this.next=null; this.mine=new Map(); this.got=[]; this.loaded=false; ta.readOnly=false; },
 
