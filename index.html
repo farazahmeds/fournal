@@ -5596,6 +5596,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [130,'any board on home', ['A board on an atlas or in a scratch folder can be under Boards on home as well: right-click it > Show on home,','under Boards. It stays where it is. Opened from home, Esc goes back home.'], '2026-12-28'],
  [129,'goals for every year', ['Every year in your journal now has a page for its goals, the first row under the year on home. Type a goal and press','Enter; tick it when it is done and it is struck through, never removed. 2027 is there already. Not for you?','Right-click the row to delete it.'], '2026-12-28'],
  [128,'Down goes below the last line', ['Press Down on the last line of a page and you are on a new line below it, as many times as you like. Up takes the','lines you left empty away again.'], '2026-12-28'],
  [127,'your font follows you', ['The font picked in Settings > Themes now goes along to your other computers, like the text size already did. A','computer that does not have that font shows the default one.'], '2026-12-28'],
@@ -12666,6 +12667,7 @@ const HELP=['FOURNAL HELP','',
  '                   deletes it (30 days in the menu, Deleted squares);',
  '                   Ctrl+drag copies it with its cards. Right-click >',
  '                   Personalize: emoji, a picture, a wavy outline, shapes.',
+ '                   Right-click > Show on home, under Boards lists it there too.',
  '                   Right-click a line to remove it. Drag moves things,',
  '                   the wheel or a pinch zooms. ATLAS NEW House makes one.',
  '                   Its menu > Gamify: squares race as pixelated characters,',
@@ -15555,7 +15557,7 @@ const Home=(()=>{
     J:['Journal', ()=>data?data.D.length:'', ()=>'<div class="htw" data-c="J">'+treeOf('J')+'</div>'],
     X:['Scratch', ()=>data?data.X.length:'', ()=>'<div class="htw" data-c="X">'+treeOf('X')+'</div>'+starred()],
     T:['T0D0', ()=>Todo.homeCount(), ()=>'<div class="hpl">'+Todo.homeList()+'</div><label class="hpn"><span class="pg">'+I.N+'</span><input id="htn" maxlength="300" autocomplete="off" placeholder="new to-do" aria-label="New to-do"></label>'],
-    B:['Boards', ()=>data?Boards.list().length||'':'', ()=>'<div class="hpl">'+(data ? Boards.homeList(bdue||[]) : '<div class="hnone">Reading…</div>')+'</div>'],
+    B:['Boards', ()=>data?Boards.homeCount()||'':'', ()=>'<div class="hpl">'+(data ? Boards.homeList(bdue||[]) : '<div class="hnone">Reading…</div>')+'</div>'],
     C:['Time capsule', ()=>Inbox.homeCount(), ()=>'<div class="hpl">'+Inbox.homeList()+'</div>'],
   };
   function part(c){
@@ -16111,7 +16113,7 @@ const Home=(()=>{
   }
   /* which row: a page (data-k), a year's goals (data-g; once deleted, the year itself, to bring them back) or a scratch folder (data-f="F...") */
   const goalYear=r=>r.dataset.g || (/^J\d{4}$/.test(r.dataset.f||'') && !Goals.has(r.dataset.f.slice(1)) ? r.dataset.f.slice(1) : '');
-  const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-g],[data-f],[data-bf],[data-tf],.hside [data-b]'); return r && el.contains(r) && (!/^[^F]/.test(r.dataset.f||'') || goalYear(r)) ? r : null; };
+  const target=e=>{ const r=e.target.closest && e.target.closest('[data-k],[data-g],[data-f],[data-bf],[data-tf],[data-b]:not([data-bk])'); return r && el.contains(r) && (!/^[^F]/.test(r.dataset.f||'') || goalYear(r)) ? r : null; };
   const oOf=r=>goalYear(r) ? {goals:goalYear(r)} : r.dataset.k ? {k:r.dataset.k} : r.dataset.bf ? {own:r.dataset.bf, b:1} : r.dataset.tf ? {own:r.dataset.tf} : r.dataset.b ? {board:r.dataset.b} : {fid:r.dataset.f.slice(1)};
   /* ---- holding and dragging. Right-click (or hold a row on a phone and let go) opens the menu.
      Scratch pages also drag: into or out of a folder (the list itself stays last edited first)
@@ -16802,6 +16804,9 @@ const Boards=(()=>{
   /* the boards of Boards itself: a scratch folder's own board opens from the folder only */
   const mainL=()=>{ const inA=new Set(); for (const a of L||[]) if (a.k==='atlas') for (const id of [...a.ch||[], ...a.dl||[]]) inA.add(id);
     return (L||[]).filter(b=>!inA.has(b.id) && !Folders.ofBoard(b.id) && !Trash.away(b.id) && !lost(b)); };
+  /* what home lists under Boards: those, and the boards of an atlas or a folder that were asked for there (homeItem) */
+  const kept=b=>{ if (atlasOf(b.id)) return (L||[]).some(a=>a.k==='atlas' && (a.hm||[]).includes(b.id)); const f=Folders.get(Folders.ofBoard(b.id)); return !!f && f.hm===b.id; };
+  const homeL=()=>{ const M=mainL(), dl=binned(); return [...M, ...(L||[]).filter(b=>!M.includes(b) && !dl.has(b.id) && !Trash.away(b.id) && kept(b))]; };
   /* b.fo (kept in the board itself, in its 'meta'): the folder it was made in; '' once it was moved to Boards.
      lost: its folder is there but does not know it any more, so it is not a board of Boards (Fld.heal gives it back) */
   const lost=b=>{ const f=b.own && b.fo && Folders.get(b.fo); return !!f && !(f.b && byId(f.b)); };
@@ -17294,16 +17299,19 @@ const Boards=(()=>{
        d<board id>  a deleted square, kept for 30 days: {q, k: its two rows, at, mail: what its board mailed}. Its board is whole, out of sight, and mails nothing
        w            the race: {who, main}, see there in Atlas; y<id>: an avatar somebody uploaded for it, {d: a small data URL}
        g            the first main square: {x, y, ic, h, up: the boards above it, if any, n: its name, once the atlas has more than one or it has something above it, by:'c' = every card counts the same, not every board}
-     info.ch = the boards on it (those are not in Boards), info.dl = the deleted ones, info.gr = the groups of them, info.gm = the ones made as groups, info.pc = how far it is, both for home.
+     info.ch = the boards on it (those are not in Boards), info.dl = the deleted ones, info.gr = the groups of them, info.gm = the ones made as groups, info.hm = those that home lists under Boards too (q row: hm), info.pc = how far it is, all for home.
      AT = the atlas on show, as B is the board on show. ---- */
   let AT=null, atT=0, atP=0, tallyT=0, atQ=Promise.resolve();
   const openBd=id=>B && B.id===id ? B : AT && AT.id===id ? AT : null;
   const atlasOf=id=>(L||[]).find(a=>a.k==='atlas' && (a.ch||[]).includes(id));
   const binned=()=>new Set((L||[]).flatMap(a=>a.k==='atlas' && a.dl || [])); /* deleted from an atlas, not yet for good */
   const upOf=i=>i.k==='atlas' ? i : atlasOf(i.id);
-  function goUp(){ const a=B && !Fld.on && upOf(B.info); return a ? Atlas.show(a.id, a.id===B.id ? '' : B.id) : Home.show(); }
+  /* where its back button, Esc and the browser's Back lead: a board opened from home goes back there, not to its atlas */
+  let byHome=false;
+  const backTo=i=>byHome ? null : upOf(i);
+  function goUp(){ const a=B && !Fld.on && backTo(B.info); return a ? Atlas.show(a.id, a.id===B.id ? '' : B.id) : Home.show(); }
   /* the browser's Back, on a board of an atlas: true when it went to the atlas */
-  function goBack(){ if (!on || !B || Fld.on || !upOf(B.info)) return false; goUp(); return true; }
+  function goBack(){ if (!on || !B || Fld.on || !backTo(B.info)) return false; goUp(); return true; }
   const atCount=its=>{ const ok=new Set(); const u=[]; let d=0, t=0; for (const [k,v] of its) if (k[0]==='l' && v && !v.arch) ok.add(k);
     for (const [k,c] of its) if (k[0]==='c' && c && !c.arch && ok.has(c.list)) { t++; if (c.done) d++; else if (c.due) u.push(c.due); } return {d, t, ...(u.length ? {u:u.sort((a,b)=>a-b).slice(0,20)} : {})}; };
   /* how far everything on an atlas is: Map of square ('' = the first main one) ->
@@ -17338,7 +17346,7 @@ const Boards=(()=>{
   }
   const atPc=f=>f===1 ? 100 : Math.min(99, Math.round(f*100));
   /* what home needs to know of it */
-  function atSum(bd){ const i=bd.info, ch=[...bd.items.keys()].filter(k=>k[0]==='q').map(k=>k.slice(1)), h=id=>(bd.items.get('k'+id)||{}).t ? 0 : (bd.items.get('q'+id)||{}).h; i.ch=ch; i.gr=ch.filter(h); i.gm=ch.filter(id=>h(id)===1); i.dl=[...bd.items.keys()].filter(k=>k[0]==='d').map(k=>k.slice(1)); const pc=atPc(atProg(bd.items).sum), was=i._s, s=ch.join()+pc+i.gr+'|'+i.gm+'|'+i.dl; i.pc=pc; if (was!==s) { Object.defineProperty(i, '_s', {value:s, configurable:true, enumerable:false}); listSave(); } }
+  function atSum(bd){ const i=bd.info, ch=[...bd.items.keys()].filter(k=>k[0]==='q').map(k=>k.slice(1)), h=id=>(bd.items.get('k'+id)||{}).t ? 0 : (bd.items.get('q'+id)||{}).h; i.ch=ch; i.gr=ch.filter(h); i.gm=ch.filter(id=>h(id)===1); i.hm=ch.filter(id=>!h(id) && (bd.items.get('q'+id)||{}).hm); i.dl=[...bd.items.keys()].filter(k=>k[0]==='d').map(k=>k.slice(1)); const pc=atPc(atProg(bd.items).sum), was=i._s, s=ch.join()+pc+i.gr+'|'+i.gm+'|'+i.dl+'|'+i.hm; i.pc=pc; if (was!==s) { Object.defineProperty(i, '_s', {value:s, configurable:true, enumerable:false}); listSave(); } }
   async function atRead(info){ const c=await cacheGet(info.id); return {id:info.id, info, c, items:await build(info, c)}; }
   /* the atlas as this device has it; the first time ever, as the cloud has it */
   async function atLoad(id){
@@ -17468,7 +17476,7 @@ const Boards=(()=>{
   async function show(id, cid, o){
     if (!ed || ed.hidden || !DEK) return;
     const at0=byId(id); if (at0 && at0.k==='atlas' && !cid && !(o && o.main)) return Atlas.show(id);
-    const g=++askSeq;
+    const g=++askSeq, fromHome=Home.on;
     if (!await Folders.peek()) await Folders.ready(); if (g!==askSeq) return;
     const fo=Folders.ofBoard(id); if (fo) return Fld.show(fo, {card:cid});
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
@@ -17477,7 +17485,7 @@ const Boards=(()=>{
     const info=await known(id); if (g!==askSeq) return;
     if (info && info.k==='atlas' && !cid && !(o && o.main)) return Atlas.show(id);
     if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.on ? undefined : Home.show(); }
-    return start(info, cid, null, ()=>{ if (g!==askSeq) return false;
+    return start(info, cid, null, ()=>{ if (g!==askSeq) return false; byHome=fromHome;
       try { Atlas.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){} return true; }, o && o.from);
   }
   /* the board as this device knows it, with no wait; the list itself is checked behind */
@@ -17583,7 +17591,7 @@ const Boards=(()=>{
     w.title=here.size ? 'Here now: '+[...here.keys()].map(pName).join(', ') : '';
   }
   function head(){
-    const m=meta(), i=B.info, nf=fCount(), up=upOf(i), solo=i.k==='atlas'; /* an atlas is not shared (yet): its boards are */
+    const m=meta(), i=B.info, nf=fCount(), up=backTo(i), solo=i.k==='atlas'; /* an atlas is not shared (yet): its boards are */
     return '<div class="bhd">'
       +(up ? '<button class="bbk bup" data-a="up" title="Back to the atlas (Esc)">'+SV.back+'<span>'+E(up.name||'Atlas')+'</span></button>' : '<button class="bbk" data-a="home" title="Home (Esc)">'+SV.back+'<span>Home</span></button>')
       +(can() ? '<button class="bsw" data-a="bcol" style="'+swBg(m.color||i.color)+'" title="Board colour" aria-label="Board colour"></button>' : '<span class="bsw" style="'+swBg(m.color||i.color)+'"></span>')
@@ -17962,7 +17970,7 @@ const Boards=(()=>{
     return o;
   }
   /* atlases first, then the boards */
-  const homeOrder=()=>mainL().sort((a,b)=>(b.k==='atlas')-(a.k==='atlas') || String(a.name||'').localeCompare(String(b.name||'')));
+  const homeOrder=()=>homeL().sort((a,b)=>(b.k==='atlas')-(a.k==='atlas') || String(a.name||'').localeCompare(String(b.name||'')));
   const homeIcon=b=>b.k==='atlas' ? '<span class="pg">'+SV.atlas+'</span>' : '<span class="pg bsq" style="'+swBg(b.color||PAL[1][1])+'"></span>';
   /* ---- on home: Boards in the list on the left, only a name; your boards and "new board" are folded under it ---- */
   function homeHtml(isOpen, chev){
@@ -18260,8 +18268,17 @@ const Boards=(()=>{
   /* a board of Boards into a scratch folder that has none */
   const toFolder=id=>({t:'Move to folder', dis:!Folders.all().length, sub:Folders.all().map(f=>({t:Folders.pathName(f.id), dis:Fld.boardName(f.id)!==null, act:()=>Fld.take(f.id, id)}))});
   const colorItem=(id, at)=>({t:'Colour', act:()=>colorPop(id, at())});
-  /* its menu in the list on the left of home */
-  const rowItems=id=>{ const b=byId(id); return !b ? [] : [{t:'Open', act:()=>show(id)}, ...(b.role==='view' ? [] : [colorItem(id, ()=>document.querySelector('#home .hside [data-b="'+CSS.escape(id)+'"]'))]), ...(b.k==='atlas' ? ['-', {t:'Delete atlas', dng:1, act:()=>delAtlas(id)}] : b.own ? [toFolder(id), '-', {t:'Delete board', dng:1, act:()=>delBoard(id)}] : [])]; };
+  /* a board of an atlas or a folder is not in Boards; this lists it on home there as well */
+  const homeItem=id=>({t:'Show on home, under Boards', on:()=>!!byId(id) && kept(byId(id)), act:()=>homeTick(id)});
+  const homeSaid=(id, now)=>toast('“'+((byId(id)||{}).name||'The board')+'” is '+(now ? 'on home now, under Boards.' : 'no longer on home.'), 5);
+  async function homeTick(id){
+    const b=byId(id), a=atlasOf(id), f=Folders.ofBoard(id); if (!b || !(a || f)) return; const now=!kept(b);
+    if (a) await atRows(a, its=>{ const q=its.get('q'+id); return q ? [['q'+id, {...q, hm:now ? 1 : undefined}]] : []; });
+    else await Folders.set(f, x=>{ if (now) x.hm=id; else delete x.hm; });
+    homeSaid(id, now); if (Home.on) Home.redraw();
+  }
+  /* its menu on home */
+  const rowItems=id=>{ const b=byId(id); return !b ? [] : [{t:'Open', act:()=>show(id)}, ...(b.role==='view' ? [] : [colorItem(id, ()=>[...document.querySelectorAll('#home [data-b="'+CSS.escape(id)+'"]:not([data-bk],[data-bf])')].find(r=>r.offsetWidth))]), ...(b.k==='atlas' ? ['-', {t:'Delete atlas', dng:1, act:()=>delAtlas(id)}] : atlasOf(id) || Folders.ofBoard(id) ? [homeItem(id), ...(b.own ? ['-', {t:'Delete board', dng:1, act:()=>delBoard(id)}] : [])] : b.own ? [toFolder(id), '-', {t:'Delete board', dng:1, act:()=>delBoard(id)}] : [])]; };
   function boardMenu(x, y){
     const i=B.info, m=meta();
     Ctx.open([
@@ -18284,6 +18301,7 @@ const Boards=(()=>{
       {t:'Export and import', sub:[
         {t:'Export board', act:()=>exportSheet()},
         {t:'Import a board', act:()=>importPick()}]},
+      ...(atlasOf(i.id) || Folders.ofBoard(i.id) ? [homeItem(i.id)] : []),
       ...(atlasOf(i.id) ? [{t:'Take out of the atlas', act:()=>takeOut(i.id)}] : i.k==='atlas' ? [] : i.own && !Folders.ofBoard(i.id) ? [toFolder(i.id)] : []),
       ...(i.k==='atlas' ? [{t:'Delete atlas', dng:1, act:()=>delAtlas(i.id)}] : i.own ? [{t:'Delete board', dng:1, act:()=>delBoard()}] : [{t:'Leave board', dng:1, act:()=>leave()}]),
     ], x, y, coarse() ? (m.name||'Board') : '');
@@ -18381,7 +18399,7 @@ const Boards=(()=>{
   function rename(blank){ const s=el.querySelector('.bnm'); if (!s || !can()) return; inlineEdit(s, blank ? '' : meta().name||'', v=>edit('meta', o=>{ o.name=v; }).then(()=>{ B.info.name=v; listSave(); if (B.info.mailNames && B.info.own) sb.from('boards').update({name_plain:v.slice(0,200)}).eq('id',B.id).then(()=>{},()=>{}); }), 80, blank); }
   async function delBoard(bid, group, note){
     { const x=bid ? byId(bid) : B.info; if (x && x.k==='atlas') return delAtlas(x.id);
-      const a=!bid && x && !Fld.on && atlasOf(x.id); if (a) { await Atlas.show(a.id, x.id); if (Atlas.on) Atlas.bin(x.id); return; } } /* kept for 30 days, as everything on an atlas */
+      const a=x && (bid || !Fld.on) && atlasOf(x.id); if (a) { await Atlas.show(a.id, x.id); if (Atlas.on) Atlas.bin(x.id); return; } } /* kept for 30 days, as everything on an atlas */
     const i=bid ? byId(bid) : B.info, n=(bid ? i && i.name : meta().name)||'this board'; if (!i) return;
     if (!await ask(group ? 'Delete group' : 'Delete board', group ? ['Delete the group “'+n+'”?', note||'What hangs under it stays, one level up.'] : ['Delete “'+n+'”, all its lists, cards and comments'+(i.n>1?', for everyone on it':'')+'?', ...(note ? [note] : []), 'This cannot be undone.'], group ? 'Delete group' : 'Delete board')) return;
     if (i.cloud && cloud()) { const {error}=await sb.from('boards').delete().eq('id', i.id); if (error) return toast('Could not delete: '+(error.message||'error'), 6); }
@@ -18966,7 +18984,7 @@ const Boards=(()=>{
     return out;
   }
   /* an atlas counts as Boards for every other screen, as a folder does for T0D0 */
-  return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
+  return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, homeItem, homeCount:()=>homeL().length, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
 })();
 /* ---------- ATLAS: a map of boards, for something bigger than one board ----------
    #atl lies where #brd does. Every square is a board with a progress bar under it (its finished
@@ -19206,7 +19224,8 @@ const Atlas=(()=>{
     const color=Boards.PAL[(P.size+1)%Boards.PAL.length][1]; bear(id, w+n, color, ()=>Boards.create(w+n, 'simple', color, id, '', '', true));
     change([['q'+id, par({x, y, h:h||undefined, at:Date.now()}, p==null ? [] : [p])], ['k'+id, {d:0, t:0}]], {made:id, quiet:1}); edit={n:id, blank:1}; draw(); seen(id);
   }
-  function take(p, id, x, y){ commit(); if (P.has(id)) return; [x,y]=spot(p, x, y); change([['q'+id, {p, x, y, at:Date.now()}]]); seen(id); A().check().catch(()=>{}); }
+  function take(p, id, x, y){ commit(); if (P.has(id)) return; [x,y]=spot(p, x, y); change([['q'+id, {p, x, y, at:Date.now()}]]); seen(id); A().check().catch(()=>{});
+    toast('“'+clip(nameOf(id))+'” is on this atlas now, no longer under Boards on home. '+(coarse() ? 'Hold' : 'Right-click')+' it to show it there too.', 8); }
   function addNote(x, y){ commit(); const id='s'+uid8(); change([[id, {t:'', c:NCOL[0], x:Math.round(x), y:Math.round(y)}]], {quiet:1}); edit={t:id, fresh:1}; if (Z()<.5) { const r=box(), z=.85*k; v={z:.85, x:r.width/2-(x+NW/2)*z, y:r.height/2-(y+40)*z}; view(); } draw(); }
   const mine=(p, x, y)=>Boards.list().filter(b=>b.k!=='atlas').sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))).map(b=>({t:b.name||'Board', act:()=>take(p, b.id, x, y)}));
   const addItems=(p, x, y)=>{ const M=mine(p, x, y); return [{t:'New board', act:()=>add(p, x, y)}, {t:'New group', act:()=>add(p, x, y, 1)}, {t:'A board you have', dis:!M.length, sub:M.length ? M : null}]; };
@@ -19231,7 +19250,7 @@ const Atlas=(()=>{
     const U=ups(id), B=branch(id), can=all().filter(p=>!B.includes(p)), to=can.filter(p=>!(U.length===1 && U[0]===p)), also=[...to].sort((a,b)=>U.includes(b)-U.includes(a));
     const gr=group(id);
     Ctx.open([...(gr ? [] : [{t:'Open board', act:()=>open(id)}]), {t:'Rename', k:'F2', act:()=>typeName(id)}, {t:'Personalize', act:()=>look(id)}, {t:'Make a copy', k:COPY+'+drag', act:()=>copy(id)}, '-', {t:'Connect to another square', dis:P.size<2, act:()=>connect(id)}, {t:'Add under it', sub:addItems(id)}, kind(id),
-      ...(P.size>1 ? [{t:'Move under', dis:!to.length, sub:to.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, ...(U.length ? [{t:'Also under', dis:!also.length, sub:also.slice(0,40).map(p=>({t:nameOf(p), on:()=>U.includes(p), act:()=>U.includes(p) ? unlink(p, id) : tie(p, id)}))}, {t:apartT(id), act:()=>goal(id)}] : [])] : []), ...(id ? ['-', ...(gr ? [] : [{t:'Move to Boards', act:()=>out(id)}]), ...((info(id)||{}).own!==false ? [{t:gr ? 'Delete group' : 'Delete board', k:'Del', dng:1, act:()=>bin(id)}] : [])] : [])], x, y, title(nameOf(id)));
+      ...(P.size>1 ? [{t:'Move under', dis:!to.length, sub:to.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, ...(U.length ? [{t:'Also under', dis:!also.length, sub:also.slice(0,40).map(p=>({t:nameOf(p), on:()=>U.includes(p), act:()=>U.includes(p) ? unlink(p, id) : tie(p, id)}))}, {t:apartT(id), act:()=>goal(id)}] : [])] : []), ...(id ? ['-', ...(gr ? [] : [Boards.homeItem(id), {t:'Move to Boards', act:()=>out(id)}]), ...((info(id)||{}).own!==false ? [{t:gr ? 'Delete group' : 'Delete board', k:'Del', dng:1, act:()=>bin(id)}] : [])] : [])], x, y, title(nameOf(id)));
   }
   function noteMenu(key, x, y){ Ctx.open([{t:'Edit', act:()=>{ commit(); edit={t:key}; draw(); }}, {t:'Colour', sub:['Yellow','Green','Blue','Pink','Grey'].map((t,i)=>({t, on:()=>(get(key)||{}).c===NCOL[i], act:()=>change([[key, {...get(key), c:NCOL[i]}]])}))}, '-', {t:'Delete note', k:'Del', dng:1, act:()=>change([[key, null]])}], x, y, title('Note')); }
   function mainMenu(x, y){
@@ -20399,7 +20418,7 @@ const Fld=(()=>{
   /* their menus; ren = type the board's new name in its row */
   function ownItems(o, ren){
     const id=o.own, f=Folders.get(id);
-    return o.b ? [{t:'Open', act:()=>show(id)}, {t:'Rename', k:'F2', act:ren}, Boards.colorItem(f.b, ()=>[...document.querySelectorAll('[data-bf="'+CSS.escape(id)+'"]')].find(r=>r.offsetWidth)), {t:'Move to Boards', act:()=>boardOut(id)}, '-', {t:'Delete board', k:'Del', dng:1, act:()=>Boards.delBoard(f.b)}]
+    return o.b ? [{t:'Open', act:()=>show(id)}, {t:'Rename', k:'F2', act:ren}, Boards.colorItem(f.b, ()=>[...document.querySelectorAll('[data-bf="'+CSS.escape(id)+'"]')].find(r=>r.offsetWidth)), Boards.homeItem(f.b), {t:'Move to Boards', act:()=>boardOut(id)}, '-', {t:'Delete board', k:'Del', dng:1, act:()=>Boards.delBoard(f.b)}]
       : [{t:'Open', act:()=>show(id, {td:1})}, {t:'Move to T0D0', act:()=>todosOut(id)}];
   }
   const addItems=(id, b, t)=>{ const f=Folders.get(id); return !f ? [] : [...(boardName(id)!==null ? [] : [{t:'Add a board', act:()=>b ? b(id) : show(id, {add:'b'})}]), ...(f.td || Todo.countIn(id) ? [] : [{t:'Add to-dos', act:()=>t ? t(id) : show(id, {add:'t'})}])]; };
