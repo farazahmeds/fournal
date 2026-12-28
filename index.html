@@ -1755,6 +1755,23 @@ html.light #atl{--abar:rgb(20 20 10/.14);--sqb:rgb(255 255 255);--sqe:rgb(0 0 0)
 #atl .e0{stroke:var(--aline)} #atl .e1,#atl .e4{stroke:var(--aok)} #atl .e3{stroke:var(--aline)} #atl .e3,#atl .e4{stroke-width:1.3} #atl .e5{stroke:var(--afill);stroke-width:4} #atl .e2{stroke:var(--mhi,var(--fg));stroke-dasharray:7 6}
 #atl .an{position:absolute;left:0;top:0;width:148px;cursor:pointer;contain:layout style;outline:none}
 #atl .an.main{width:184px}
+#atl .sel .sq{outline:3px solid var(--mhi,var(--fg));outline-offset:3px}
+#atl .ghost{pointer-events:none;opacity:.8} #atl .avp.dup,#atl .avp.dup *{cursor:copy}
+#atl .adf{position:absolute;width:0;height:0;overflow:hidden}
+/* an outline that is not a plain square (a group's shape, a wavy edge) is drawn, not a border: .h the ring when selected, .sw shadow, .f filling, .s line, .d the second line of a group */
+#atl .shd .sq,#atl .grp.shd .sq{background:none;border:0;box-shadow:none;border-radius:0;outline:none!important;padding:12px}
+#atl svg.shp{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:none;--l:color-mix(in srgb,var(--c) 82%,var(--sqe));--b:color-mix(in srgb,var(--c) 42%,var(--sqb))} #atl .grp svg.shp{--b:color-mix(in srgb,var(--c) 13%,var(--bg))} #atl .fin svg.shp{--l:var(--aok)}
+#atl .shp .f{fill:var(--b)} #atl .shp .s{fill:none;stroke:var(--l);stroke-width:1.5} #atl .shp .sw{fill:rgb(0 0 0/.24);transform:translate(0,2.6px)} #atl .grp .shp .sw{display:none}
+#atl .grp .shp .s{stroke-width:4.6} #atl .shp .d{fill:none;stroke:var(--b);stroke-width:1.6} #atl .grp.pic .shp .d{stroke:var(--bg)}
+#atl .shp .h{display:none;fill:none;stroke:var(--mhi,var(--fg));stroke-width:9} #atl .sel .shp .h,#atl .tgt .shp .h,#atl .an:focus-visible .shp .h{display:inline}
+#atl .shd.lost .shp .s{stroke-dasharray:4 3}
+#atl .s-diamond .sq{padding:12px 24%} #atl .s-star .sq{padding:16px 22% 12px} #atl .s-heart .sq{padding:0 17% 20%} #atl .s-circle .sq,#atl .s-cloud .sq,#atl .s-hex .sq,#atl .s-shield .sq{padding:12px 13%} #atl .s-diamond .nn,#atl .s-star .nn,#atl .s-heart .nn{font-size:14px} #atl .main.s-diamond .nn,#atl .main.s-star .nn,#atl .main.s-heart .nn{font-size:17px}
+#atl .s-diamond .ic,#atl .s-star .ic,#atl .s-heart .ic{font-size:24px}
+#atl .sq>.ic,#atl .sq>.nn,#atl .sq>.ain,#atl .sq>.pis{position:relative}
+#atl .pim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:11px} #atl .grp .pim{border-radius:7px} #atl .pis{max-width:74%;height:58px;object-fit:contain;border-radius:6px} #atl .main .pis{height:78px} #atl .pim,#atl .pis,#atl .shp{pointer-events:none}
+#atl .pic .sq{justify-content:flex-end} #atl .pic.shd .sq{padding-bottom:17%} #atl .pic.s-heart .sq,#atl .pic.s-diamond .sq{justify-content:center;padding-bottom:0}
+#atl .pic .nn,#atl .pic .ain{--sw:rgb(255 255 255);color:var(--sw);--sb:rgb(0 0 0/.62);background:var(--sb);border-radius:7px;padding:2px 8px;box-sizing:border-box} html.light #atl .pic .nn,html.light #atl .pic .ain{--sw:rgb(255 255 255);--sb:rgb(0 0 0/.62)}
+#atl .ahint.say{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:90%;box-sizing:border-box;background:var(--side);border:1px solid #4b4f52;border-radius:8px;padding:.35em 1.6ch;color:var(--ahi)}
 #atl .sq{position:relative;box-sizing:border-box;width:100%;aspect-ratio:1;border-radius:14px;background:color-mix(in srgb,var(--c) 42%,var(--sqb));border:2px solid color-mix(in srgb,var(--c) 82%,var(--sqe));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.28)}
 #atl .main .sq{border-radius:18px;border-width:3px} #atl .fin .sq{border-color:var(--aok)}
 /* a group: no board inside, so not filled, only an outline */
@@ -1778,17 +1795,22 @@ html.light #atl{--abar:rgb(20 20 10/.14);--sqb:rgb(255 255 255);--sqe:rgb(0 0 0)
 #atl .lift{z-index:5} #atl .lift .sq,#atl .at.lift{box-shadow:0 14px 32px rgba(0,0,0,.5)} #atl .tgt .sq{outline:3px solid var(--mhi,var(--fg));outline-offset:3px}
 #atl .at{position:absolute;left:0;top:0;box-sizing:border-box;width:190px;min-height:60px;padding:11px 12px;border-radius:4px;background:var(--sw);font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 11px rgba(0,0,0,.28);cursor:pointer;outline:none}
 #atl .at,html.light #atl .at{color:#262215} #atl .at i{opacity:.55} #atl .at .ain{font-size:max(14px,1em)}
-#atl .far .pt,#atl .far .po{display:none!important} #atl .far .nn{font-size:20px} #atl .far .main .nn{font-size:27px} #atl .far .ic{font-size:24px} #atl .far .pr .pb{height:14px} #atl .far .main .pr .pb{height:18px} #atl .far .sq{box-shadow:none}
+#atl .far .pt,#atl .far .po{display:none!important} #atl .far .nn{font-size:20px} #atl .far .main .nn{font-size:27px} #atl .far .ic{font-size:24px} #atl .far .pr .pb{height:14px} #atl .far .main .pr .pb{height:18px} #atl .far .sq{box-shadow:none} #atl .far .shp .sw{display:none}
 html.atlon #toast{background:var(--side,var(--bg));padding:.35em 1.6ch;border-radius:8px} html.atlon #toast.on{opacity:1}
 #atl .ahint{position:absolute;left:max(14px,2.5vw);right:max(14px,2.5vw);bottom:4.2em;text-align:center;font-size:.85em;color:var(--adim);pointer-events:none}
 #atl .conn,#atl .conn .an,#atl .conn .at{cursor:crosshair} #atl .conn .ahint{color:var(--ahi);font-size:1em} #atl .conn .ahint{bottom:auto;top:1em;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--side);border:1px solid var(--afill);border-radius:8px;padding:.35em 1.6ch;z-index:4}
 #atl .azm{position:absolute;right:max(14px,2.5vw);bottom:.9em;display:flex;background:var(--side);border:1px solid #4b4f52;border-radius:8px;font-size:.85em;z-index:4;overflow:hidden;cursor:default} #atl .azm button{padding:.4em 1.3ch;min-width:2.6em;text-align:center}
 #atp{position:fixed;z-index:122;box-sizing:border-box;width:min(calc(100vw - 12px),350px);max-height:calc(100vh - 12px);overflow:auto;padding:.7em 1.3ch .9em;background:var(--panel,#000);border:1px solid #555a5e;border-radius:9px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#bbbbbb;font-family:var(--font);font-size:16px;line-height:1.4;outline:none}
 #atp .ath{display:flex;justify-content:space-between;align-items:center;margin:.1em 0 .4em} #atp .ath b{color:#e2e2e2;font-weight:600} #atp .cx{display:flex;padding:.2em;border-radius:5px;cursor:pointer}
-#atp .atg{display:grid;grid-template-columns:repeat(8,1fr);gap:2px} #atp .atg button{height:36px;border-radius:6px;font-size:20px;text-align:center;border:2px solid transparent;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif} #atp .atg button[data-e=""]{font:12px var(--font)} #atp .atg .on{border-color:var(--num,var(--fg))}
+#atp .ats{max-height:min(186px,30vh);overflow-y:auto;overscroll-behavior:contain;margin:0 0 .6em;scrollbar-width:thin} #atp .ats small{display:block;font-size:12px;color:#94989b;margin:.5em 0 .15em} #atp .ats small:first-child{margin-top:0}
+#atp .ate2{display:flex;gap:.8ch;align-items:center;margin:0 0 .5em} #atp .ate2 button{flex:none;font-size:14px;padding:.3em 1ch;border:2px solid transparent;border-radius:6px} #atp .ate2 .ate{flex:1;min-width:0;margin:0}
+#atp .atr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 .7em} #atp .atr button{display:inline-flex;align-items:center;gap:.7ch;font-size:14px;padding:.3em 1ch;border-radius:6px;border:2px solid transparent;background:color-mix(in srgb,var(--mhi,#888) 14%,transparent)} #atp .atf img{width:34px;height:34px;object-fit:cover;border-radius:5px}
+#atp .atsh{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:0 0 .7em} #atp .atsh button{display:flex;align-items:center;justify-content:center;height:36px;border-radius:6px;border:2px solid transparent} #atp svg.shs{width:24px;height:24px;stroke-width:6} #atp .atw svg.shs{width:20px;height:20px}
+#atp .atr .on,#atp .atsh .on,#atp .ate2 .on{border-color:var(--num,var(--fg))}
+#atp .atg{display:grid;grid-template-columns:repeat(8,1fr);gap:2px} #atp .atg button{height:36px;border-radius:6px;font-size:20px;text-align:center;border:2px solid transparent;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif} #atp .atg .on{border-color:var(--num,var(--fg))}
 #atp .ate{display:block;box-sizing:border-box;width:100%;margin:.5em 0 .8em;font:inherit;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.3em 1ch;outline:none} #atp .ate:focus{border-color:var(--num,var(--hi))}
 #atp .bswb.any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-@media (hover:hover){#atp .atg button:hover{background:color-mix(in srgb,var(--mhi,#888) 26%,transparent)}}
+@media (hover:hover){#atp .atg button:hover,#atp .atr button:hover,#atp .atsh button:hover,#atp .ate2 button:hover{background:color-mix(in srgb,var(--mhi,#888) 26%,transparent)}}
 /* by the room there is, in letters: big text in a small window is like a phone */
 @container atl (max-width:50em){#atl .abt span,#atl .bbk span{display:none}} @container atl (max-width:34em){#atl .apr .pb,#atl .abr{display:none} #atl .ahd{gap:.5em .7ch}}
 @media (prefers-reduced-motion:reduce){#atl *{transition:none!important}}
@@ -5165,6 +5187,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [124,'livelier squares on an atlas', ['Right-click a square > Personalize: many more emoji, your own picture, a wavy outline, and shapes for groups. One','click selects a square now and a double click opens it. Backspace deletes it (Ctrl+Z brings it back), Ctrl+drag','(Cmd on a Mac) makes a copy with its cards.'], '2026-12-28'],
  [123,'clearer menus on an atlas', ['Right-click a square: Make it a group (no board inside) leaves its lines as they are, and Separate from takes it','away from the square above it.'], '2026-12-28'],
  [122,'connecting squares on an atlas', ['Right-click a square > Connect to another square, then click the other one: it goes under the first. Dragging the +','does the same. The first main square can go under another one now too.'], '2026-12-28'],
  [121,'shared goals on an atlas', ['An atlas can have more than one main square, each with its own progress: right-click > New main square. And a square','can be under several others: drag the + of one onto it. Finish a card there and all of them move. Right-click a line','to remove it.'], '2026-12-28'],
@@ -12158,7 +12181,11 @@ const HELP=['FOURNAL HELP','',
  '                   + under a square adds a board. To connect two squares, drag',
  '                   the + of one onto the other, or right-click > Connect: that',
  '                   one goes under this one too, and counts for both.',
- '                   Double-click adds a board, a note or one more main square.',
+ '                   Double-click an empty spot adds a board, a note or a goal.',
+ '                   Click a square to select it, double-click to open it. Del',
+ '                   deletes it (30 days in the menu, Deleted squares);',
+ '                   Ctrl+drag copies it with its cards. Right-click >',
+ '                   Personalize: emoji, a picture, a wavy outline, shapes.',
  '                   Right-click a line to remove it. Drag moves things,',
  '                   the wheel or a pinch zooms. ATLAS NEW House makes one.',
  '  FUTUREME         A letter to future me: subject, words, pictures, the day',
@@ -16271,7 +16298,7 @@ const Boards=(()=>{
   let L=null, listP=null, listOk=0;
   const byId=id=>(L||[]).find(b=>b.id===id);
   /* the boards of Boards itself: a scratch folder's own board opens from the folder only */
-  const mainL=()=>{ const inA=new Set(); for (const a of L||[]) if (a.k==='atlas') for (const id of a.ch||[]) inA.add(id);
+  const mainL=()=>{ const inA=new Set(); for (const a of L||[]) if (a.k==='atlas') for (const id of [...a.ch||[], ...a.dl||[]]) inA.add(id);
     return (L||[]).filter(b=>!inA.has(b.id) && !Folders.ofBoard(b.id) && !Trash.away(b.id) && !lost(b)); };
   /* b.fo (kept in the board itself, in its 'meta'): the folder it was made in; '' once it was moved to Boards.
      lost: its folder is there but does not know it any more, so it is not a board of Boards (Fld.heal gives it back) */
@@ -16756,16 +16783,20 @@ const Boards=(()=>{
      these rows beside its own lists and cards (those are the cards of its main square):
        q<board id>  a square: {p: the board above it, '' = the first main square; ps: more boards above it, when it is shared;
                     m:1 = a main square itself, nothing above it; x, y, ic: its icon,
+                    im: 'f' its picture fills it, 's' small, in place of the icon; wv:1 a wavy outline; sh: the shape of a group,
                     h: a group, a square that is only a name over what hangs under it (1: made as one, 2: was a board)}.
                     Its board is kept, empty and out of sight; should cards turn up on it, it is a board again
        k<board id>  that board's cards, counted: {d: finished, t: all, u: when the next ones are due}, so a map opens without opening its boards
        s<id>        a note: {t, c, x, y}
+       i<board id>  a picture on a square: {d: a small data URL}. Apart from its q row, so that moving the square does not send it again
+       d<board id>  a deleted square, kept for 30 days: {q, k: its two rows, at, mail: what its board mailed}. Its board is whole, out of sight, and mails nothing
        g            the first main square: {x, y, ic, h, up: the boards above it, if any, n: its name, once the atlas has more than one or it has something above it, by:'c' = every card counts the same, not every board}
-     info.ch = the boards on it (those are not in Boards), info.gr = the groups of them, info.gm = the ones made as groups, info.pc = how far it is, both for home.
+     info.ch = the boards on it (those are not in Boards), info.dl = the deleted ones, info.gr = the groups of them, info.gm = the ones made as groups, info.pc = how far it is, both for home.
      AT = the atlas on show, as B is the board on show. ---- */
   let AT=null, atT=0, atP=0, tallyT=0, atQ=Promise.resolve();
   const openBd=id=>B && B.id===id ? B : AT && AT.id===id ? AT : null;
   const atlasOf=id=>(L||[]).find(a=>a.k==='atlas' && (a.ch||[]).includes(id));
+  const binned=()=>new Set((L||[]).flatMap(a=>a.k==='atlas' && a.dl || [])); /* deleted from an atlas, not yet for good */
   const upOf=i=>i.k==='atlas' ? i : atlasOf(i.id);
   function goUp(){ const a=B && !Fld.on && upOf(B.info); return a ? Atlas.show(a.id, a.id===B.id ? '' : B.id) : Home.show(); }
   /* the browser's Back, on a board of an atlas: true when it went to the atlas */
@@ -16804,7 +16835,7 @@ const Boards=(()=>{
   }
   const atPc=f=>f===1 ? 100 : Math.min(99, Math.round(f*100));
   /* what home needs to know of it */
-  function atSum(bd){ const i=bd.info, ch=[...bd.items.keys()].filter(k=>k[0]==='q').map(k=>k.slice(1)), h=id=>(bd.items.get('k'+id)||{}).t ? 0 : (bd.items.get('q'+id)||{}).h; i.ch=ch; i.gr=ch.filter(h); i.gm=ch.filter(id=>h(id)===1); const pc=atPc(atProg(bd.items).sum), was=i._s, s=ch.join()+pc+i.gr+'|'+i.gm; i.pc=pc; if (was!==s) { Object.defineProperty(i, '_s', {value:s, configurable:true, enumerable:false}); listSave(); } }
+  function atSum(bd){ const i=bd.info, ch=[...bd.items.keys()].filter(k=>k[0]==='q').map(k=>k.slice(1)), h=id=>(bd.items.get('k'+id)||{}).t ? 0 : (bd.items.get('q'+id)||{}).h; i.ch=ch; i.gr=ch.filter(h); i.gm=ch.filter(id=>h(id)===1); i.dl=[...bd.items.keys()].filter(k=>k[0]==='d').map(k=>k.slice(1)); const pc=atPc(atProg(bd.items).sum), was=i._s, s=ch.join()+pc+i.gr+'|'+i.gm+'|'+i.dl; i.pc=pc; if (was!==s) { Object.defineProperty(i, '_s', {value:s, configurable:true, enumerable:false}); listSave(); } }
   async function atRead(info){ const c=await cacheGet(info.id); return {id:info.id, info, c, items:await build(info, c)}; }
   /* the atlas as this device has it; the first time ever, as the cloud has it */
   async function atLoad(id){
@@ -16816,7 +16847,32 @@ const Boards=(()=>{
   function atUse(bd){
     if (AT && AT!==bd) atClose(); AT=bd; atSum(bd);
     (async()=>{ if (!bd.info.cloud && sb && uid && online && !localMode && dbOk!==false) await upload(bd.info, bd.info._up ? undefined : bd.c).catch(()=>{});
-      if (AT!==bd) return; if (await atPull() && AT===bd) Atlas.redraw(); await push(bd); if (AT===bd) { atListen(bd); atCheck().catch(()=>{}); } })().catch(()=>{});
+      if (AT!==bd) return; if (await atPull() && AT===bd) Atlas.redraw(); await push(bd); await atSweep(bd); if (AT===bd) { atListen(bd); atCheck().catch(()=>{}); } })().catch(()=>{});
+  }
+  /* deleted squares older than 30 days go for good, with their boards */
+  async function atSweep(bd, all){
+    const old=[...bd.items].filter(([k,o])=>k[0]==='d' && o && (all || !(o.at>Date.now()-30*864e5))).map(([k])=>k.slice(1)); if (!old.length || AT!==bd) return;
+    if (old.some(id=>(byId(id)||{}).cloud) && !cloud()) return all ? toast('No connection: deleting boards needs one.', 6) : undefined;
+    if (await atWipe(old) && AT===bd) { await atSet(old.flatMap(id=>[['d'+id, null], ['i'+id, null]])); return true; }
+  }
+  async function atEmpty(){ const bd=AT, n=bd ? [...bd.items.keys()].filter(k=>k[0]==='d').length : 0; if (n && await ask('Delete for good', ['Delete '+plural(n,'square')+' for good, with all cards on '+(n===1?'it':'them')+'?', 'This cannot be undone.'], 'Delete for good')) return atSweep(bd, true); }
+  /* a deleted board mails nothing; m: what it mailed before */
+  function atMute(id, on, m){ const b=byId(id); if (!b) return; if (on) return mailSet(b, {due:false, done:'off', assign:false}); b.mail=m||{due:true, done:'mine', assign:true}; mailSet(b, b.mail); }
+  /* a copy of a board under a new id and key: lists, cards, comments, files. from '' = the cards of the atlas on show itself.
+     The rows keep their ids, so everything in them that points to another row still does. Nobody is on it but me */
+  async function twin(from, id, name, color){
+    const src=from ? byId(from) : AT && AT.info; if (!src) throw new Error('That board is not here.'); if (src._up) await src._up;
+    const o=B && B.id===src.id ? B : null, bd=o || await atRead(src); if (!o) { bd.tmp=1; if (src.cloud && cloud()) await pull(bd).catch(()=>{}); } if (!bd.items.get('meta')) throw new Error('This board has not arrived on this device yet.');
+    const raw=b64u(rand(32)), info={id, raw, key:await keyOf(raw), role:'owner', own:true, cloud:0, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:1, name, color, fo:''}, c={items:{}, since:'', ev:[]}, its=new Map(), now=Date.now();
+    const A=[...bd.items].filter(([k,v])=>v && /^[claomn]/.test(k)), room=await fits(A.reduce((n,[k,v])=>n+(k[0]==='a' ? weigh(v) : 0), 0), info), lost=new Set();
+    for (const [k,v] of A) if (k[0]==='a' && v.parts) { const R=[]; for (let i=0;room && i<v.parts;i++) { const fid='f'+k.slice(1)+'-'+i, x=bd.c.items[fid]; let u=null; try { u=x && x.b && !x.d ? await unsealRaw(src, fid, x.b) : null; } catch(e){} if (!u) break; R.push([fid, {b:await sealRaw(info, fid, u), t:now, p:1}]); }
+      if (R.length<v.parts) lost.add(k); else for (const [fid,x] of R) c.items[fid]=x; }
+    for (const [k,v0] of A) { if (lost.has(k)) continue; let v=v0;
+      if (k==='meta') { v={...v0, name, color, fo:''}; delete v.k; } else if (k[0]==='c') { v={...v0}; if (v.mem) v.mem=v.mem.filter(u=>u===me()); if (lost.has(v.cimg)) delete v.cimg; }
+      its.set(k, v); c.items[k]={b:await seal(info, k, v), t:now, p:1}; }
+    L.push(info); await kv('put', ck(id), c); listSave(); if (lost.size) toast(plural(lost.size,'attachment')+' could not be copied'+(room ? '.' : ': there is not enough of your storage left.'), 7);
+    const due=()=>{ for (const [k,v] of its) if (k[0]==='c' && v.due) dueSync(k, {id, info, items:its}); };
+    if (sb && uid && online && !localMode && dbOk!==false) { info._c=c; info._up=upload(info, c).then(due).catch(()=>{}).finally(()=>{ delete info._up; delete info._c; }); } return id;
   }
   function atClose(){ if (!AT) return; const bd=AT; clearTimeout(atT); clearTimeout(atP); atSum(bd); AT=null; clearInterval(bd.poll); if (bd.ch) { try { sb.removeChannel(bd.ch); } catch(e){} bd.ch=null; }
     if (bd.wait) bd.wait.then(()=>atKeep(bd)); else atKeep(bd); }
@@ -16847,7 +16903,7 @@ const Boards=(()=>{
     }).catch(()=>{});
   }
   /* a square goes: what hung under it moves up to where it was */
-  const atDrop=(its, id)=>{ const q=its.get('q'+id); if (!q) return []; const R=[['q'+id, null], ['k'+id, null]], up=atUps(q), g=its.get('g'), sub=u=>[...new Set(u.flatMap(x=>x===id ? up : [x]))];
+  const atDrop=(its, id)=>{ const q=its.get('q'+id); if (!q) return []; const R=[['q'+id, null], ['k'+id, null], ...(its.has('i'+id) ? [['i'+id, null]] : [])], up=atUps(q), g=its.get('g'), sub=u=>[...new Set(u.flatMap(x=>x===id ? up : [x]))];
     if (g && g.up && g.up.includes(id)) { const b=sub(g.up); R.push(['g', {...g, up:b.length ? b : undefined}]); }
     for (const [k,v] of its) if (k[0]==='q' && v) { const a=atUps(v); if (a.includes(id)) { const b=sub(a); R.push([k, atPar(v, b.length || (g && g.up) ? b : [''])]); /* nothing left above it: under the first main square, if that is one */ } } return R; };
   /* a board's cards, counted, on its square. Not from a board that has not fully arrived on this device */
@@ -16896,7 +16952,7 @@ const Boards=(()=>{
     const how=await new Promise(res=>{ const b=hEl('div','cxq'); (n ? ['Delete '+name+'? It has '+plural(n,'board')+' on it.', 'Keep '+(n===1?'the board and it goes':'the boards and they go')+' back to Boards. The notes and the main square’s own cards are deleted either way. This cannot be undone.'] : ['Delete '+name+', with its notes and the main square’s cards?', 'This cannot be undone.']).forEach(t=>b.append(hEl('div',null,t)));
       Pop.open('Delete atlas', b, [{t:'Cancel', act:()=>res('')}, ...(n ? [{t:'Delete everything', act:()=>res('all')}, {t:'Keep the '+(n===1?'board':'boards'), def:true, act:()=>res('keep')}] : [{t:'Delete atlas', def:true, act:()=>res('keep')}])]); });
     if (!how) return; const showing=(AT && AT.id===id) || (B && upOf(B.info) && upOf(B.info).id===id);
-    if (!await atWipe([...(how==='all' ? i.ch||[] : gm), id])) return;
+    if (!await atWipe([...new Set([...(how==='all' ? i.ch||[] : gm), ...i.dl||[], id])])) return;
     if (B && !byId(B.id)) { unlisten(B); B=null; } if (AT && AT.id===id) { clearTimeout(atT); clearTimeout(atP); clearInterval(AT.poll); if (AT.ch) try { sb.removeChannel(AT.ch); } catch(e){} AT=null; }
     kv('del', ck(id)).catch(()=>{}); toast(how==='all' ? 'Atlas and boards deleted.' : n ? 'Atlas deleted. Its boards are in Boards now.' : 'Atlas deleted.', 5); if (showing) Home.show(); else if (Home.on) Home.redraw();
   }
@@ -17311,7 +17367,7 @@ const Boards=(()=>{
   }
   function moveMenu(x, y, cid){
     const c=B.items.get(cid||card); if (!c) return; const id=cid||card;
-    const gr=new Set((L||[]).flatMap(b=>b.gr||[])), others=(L||[]).filter(b=>b.id!==B.id && b.role!=='view' && !gr.has(b.id));
+    const gr=new Set((L||[]).flatMap(b=>b.gr||[])), dl=binned(), others=(L||[]).filter(b=>b.id!==B.id && b.role!=='view' && !gr.has(b.id) && !dl.has(b.id));
     Ctx.open([...lists().map(l=>({t:l.name, on:()=>c.list===l.id, act:()=>moveCard(id, l.id, null)})), '-',
       {t:'To the top of its list', act:()=>{ const sl=B.items.get(c.list); if (sortOf(sl)) return sortSay(sl); const f=cardsIn(c.list)[0]; return edit(id, o=>{ o.pos=(f?f.pos:1024)-1024; }); }},
       {t:'To the bottom', act:()=>sortOf(B.items.get(c.list)) ? sortSay(B.items.get(c.list)) : edit(id, o=>{ o.pos=posAfter(cardsIn(c.list)); })},
@@ -17348,8 +17404,8 @@ const Boards=(()=>{
     await del(id); closeCard(); toast('Moved to '+(b.name||'the other board')+', into '+ls2[0][1].name+'.', 6);
   }
   /* ---- reminders: the database keeps who and when, for emails ---- */
-  function dueSync(id){
-    if (!B || !B.info.cloud || !cloud()) return; const c=B.items.get(id), bd=B;
+  function dueSync(id, bd=B){
+    if (!bd || !bd.info.cloud || !cloud()) return; const c=bd.items.get(id);
     const off=!c || c.done || c.arch || !c.due || c.rem==null || c.rem<0;
     const who=c && (c.mem&&c.mem.length ? c.mem : [c.by||me()]);
     sb.rpc('board_due_set', {p_id:bd.id, p_card:id, p_due:off?null:new Date(c.due).toISOString(), p_remind:off?null:new Date(c.due-c.rem*60e3).toISOString(), p_uids:off?[]:who, p_title:off?'':String(c.title||'')}).then(()=>{}, ()=>{});
@@ -17821,7 +17877,8 @@ const Boards=(()=>{
   }
   function rename(blank){ const s=el.querySelector('.bnm'); if (!s || !can()) return; inlineEdit(s, blank ? '' : meta().name||'', v=>edit('meta', o=>{ o.name=v; }).then(()=>{ B.info.name=v; listSave(); if (B.info.mailNames && B.info.own) sb.from('boards').update({name_plain:v.slice(0,200)}).eq('id',B.id).then(()=>{},()=>{}); }), 80, blank); }
   async function delBoard(bid, group, note){
-    { const x=bid ? byId(bid) : B.info; if (x && x.k==='atlas') return delAtlas(x.id); }
+    { const x=bid ? byId(bid) : B.info; if (x && x.k==='atlas') return delAtlas(x.id);
+      const a=!bid && x && !Fld.on && atlasOf(x.id); if (a) { await Atlas.show(a.id, x.id); if (Atlas.on) Atlas.bin(x.id); return; } } /* kept for 30 days, as everything on an atlas */
     const i=bid ? byId(bid) : B.info, n=(bid ? i && i.name : meta().name)||'this board'; if (!i) return;
     if (!await ask(group ? 'Delete group' : 'Delete board', group ? ['Delete the group “'+n+'”?', note||'What hangs under it stays, one level up.'] : ['Delete “'+n+'”, all its lists, cards and comments'+(i.n>1?', for everyone on it':'')+'?', ...(note ? [note] : []), 'This cannot be undone.'], group ? 'Delete group' : 'Delete board')) return;
     if (i.cloud && cloud()) { const {error}=await sb.from('boards').delete().eq('id', i.id); if (error) return toast('Could not delete: '+(error.message||'error'), 6); }
@@ -18358,8 +18415,9 @@ const Boards=(()=>{
   function forget(){ hide(); atClose(); seenRow.clear(); L=null; listP=null; news=null; dbOk=null; look=null; if (VW) viewClose(); }
   /* for the due-date calendar on home: every open card with a due date, on every board */
   async function dueAll(){
-    if (!DEK) return []; if (!await own1()) await loadList().catch(()=>{}); const out=[];
+    if (!DEK) return []; if (!await own1()) await loadList().catch(()=>{}); const out=[], dl=binned();
     for (const b of L||[]) {
+      if (dl.has(b.id)) continue;
       let its=null; try { its=(B && B.id===b.id) ? B.items : await build(b, await cacheGet(b.id)); } catch(e){ continue; }
       const ln=id=>{ const l=its.get(id); return l && l.name || ''; };
       for (const [k,c] of its) if (k[0]==='c' && c && !c.arch && !c.done && c.due) out.push({b:b.id, bn:(B && B.id===b.id ? meta().name : '')||b.name||'Board', bc:b.color||PAL[1][1], c:k, t:String(c.title||'').slice(0,160), due:c.due, tm:hasTime(c.due) ? hm(c.due) : '', ln:ln(c.list), mine:!!(c.mem&&c.mem.includes(me())), over:c.due<Date.now()});
@@ -18371,8 +18429,9 @@ const Boards=(()=>{
   const upAt=new Map(), myCard=c=>(c.mem&&c.mem.length) ? c.mem.includes(me()) : (c.by===me() || !c.by);
   async function forGoogle(){
     const c0=listOk; await loadList(true).catch(()=>{}); if (!L) return {all:null, ok:new Set(), cards:[]};
-    const all=!sb || localMode || (dbOk===false) || listOk!==c0 ? new Set(L.map(b=>b.id)) : null, ok=new Set(), cards=[];
+    const all=!sb || localMode || (dbOk===false) || listOk!==c0 ? new Set(L.map(b=>b.id)) : null, ok=new Set(), cards=[], dl=binned();
     for (const b of [...L]) {
+      if (dl.has(b.id)) { ok.add(b.id); continue; } /* deleted: its cards leave the calendar */
       let bd=B && B.id===b.id ? B : null;
       if (!bd) { const c=await cacheGet(b.id); bd={id:b.id, info:b, c, items:await build(b, c), tmp:1}; }
       if (b.cloud && !(Date.now()-(upAt.get(b.id)||0)<60e3)) { bd.ok=0; await pull(bd).catch(()=>{}); if (!bd.ok) continue; upAt.set(b.id, bd.ok); }
@@ -18384,8 +18443,9 @@ const Boards=(()=>{
   /* for SEARCH: every card on every board (archived too), with its words: description,
      checklists, messages, attachment names and its labels as #tags */
   async function searchAll(){
-    if (!DEK) return []; if (!await own1()) await loadList().catch(()=>{}); const out=[];
+    if (!DEK) return []; if (!await own1()) await loadList().catch(()=>{}); const out=[], dl=binned();
     for (const b of L||[]) {
+      if (dl.has(b.id)) continue;
       let its=null; try { its=(B && B.id===b.id) ? B.items : await build(b, await cacheGet(b.id)); } catch(e){ continue; }
       const m=its.get('meta')||{}, bn=m.name||b.name||'Board', lab=m.labels||[], no=numsIn(its).M, ln=id=>{ const l=its.get(id); return l && l.name || ''; };
       const kids=new Map(); for (const [k,v] of its) if ((k[0]==='m'||k[0]==='a') && v && v.c) { if (!kids.has(v.c)) kids.set(v.c, []); kids.get(v.c).push([k,v]); }
@@ -18403,12 +18463,14 @@ const Boards=(()=>{
     return out;
   }
   /* an atlas counts as Boards for every other screen, as a folder does for T0D0 */
-  return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, list:loadList}, setColor, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
+  return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
 })();
 /* ---------- ATLAS: a map of boards, for something bigger than one board ----------
    #atl lies where #brd does. Every square is a board with a progress bar under it (its finished
    cards); lines join it to the square it hangs under, and the main square at the top adds them all
-   up. A click opens the board, Esc or the arrow comes back. Notes lie anywhere between.
+   up. A click selects a square, a double click opens its board, Esc or the arrow comes back. Notes lie anywhere between.
+   Backspace deletes the selected one: it stays whole for 30 days (Ctrl+Z, or Deleted squares in the menu).
+   Ctrl+drag (Cmd on a Mac) leaves the square where it is and makes a copy of it, cards and all, where it is dropped.
    Move around: drag empty space (two fingers on a trackpad); zoom: the mouse wheel or a pinch.
    A square moves with everything under it. The + under a square adds a board there: click it, or
    drag it to where the board should go; drag it onto another square to hang that one under it too (a
@@ -18428,7 +18490,30 @@ const Atlas=(()=>{
     dots:S+'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>', x:S+'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
   };
   const NCOL=['#e3cf86','#a9cdb0','#a9c3dc','#dcb0b8','#c9c5bd'];
-  const EMO=['🏠','🔨','🧱','📐','🛒','🚚','💶','📄','📣','🌐','📷','🎨','🎬','🎵','🎉','🍳','🌱','🧪','⚙️','💻','🚀','📚','🎓','✈️','⚽','❤️','👥','📦','🔑','💡','⭐'];
+  const EMO=[['Life','🏠 🏡 ❤️ 💛 💚 💙 💜 🧡 👥 👪 👶 🐶 🐱 🐰 🦊 🐻 🐼 🦁 🐸 🐢 🦋 🐝 🐬 🦄 🌱 🌳 🌵 🌻 🌸 🌹 🍀 🍄 🌈 ☀️ 🌙 ⭐ 🌊 🔥 ❄️ ⛰️ 🏝️'],
+    ['Work and making','💼 📁 📄 📝 📊 📈 📅 📌 📎 ✂️ 📐 🔨 🔧 ⚙️ 🧱 🏗️ 🧰 🪚 🔑 🔒 💡 🔋 💻 🖥️ 📱 🖨️ 🤖 🧪 🔬 🔭 🧬 🧠 📦 🚚 🏭 🏢 🏦 ⚖️ 📣 📞 ✉️ 🌐'],
+    ['Learning and art','📚 📖 🎓 🏫 ✏️ 🖊️ 🗣️ 🧮 🗺️ 🧩 🎨 🖌️ 📷 🎬 🎥 🎵 🎸 🎹 🎤 🎧 🎮 🎲 ♟️ 🎭 🧵 🧶'],
+    ['Going places','✈️ 🚀 🚗 🚲 🚆 🚢 ⛵ 🏕️ 🧳 🛂 🧭 📍 🌍 🏰 🗽 🏖️ 🏔️ 🌉'],
+    ['Body and food','🏃 🚴 🏊 🧘 🏋️ ⚽ 🏀 🎾 🥾 💪 🩺 💊 🦷 😴 🍎 🥑 🥕 🍞 🧀 🍕 🍜 🍣 🍰 🍪 ☕ 🍵 🍷 🍳 🛒'],
+    ['Money, goals, moods','💶 💵 💳 💰 🪙 🧾 🎯 🏆 🥇 🏁 🚩 ✅ ⏰ ⏳ ⚡ 💎 👑 🎁 🎉 🎈 🎂 🎄 🎃 💍 🔮 😀 😎 🤩 🥳 🤔 😅 🥲 👻 👽 👾 🫶 🙏 👋']];
+  /* ---- outlines: drawn as paths in a box of 100, plain or wavy. Defined once (#ats-…), used by every square that has one ---- */
+  const SHAPES=[['', 'Square'], ['circle','Circle'], ['hex','Hexagon'], ['diamond','Diamond'], ['cloud','Cloud'], ['star','Star'], ['heart','Heart'], ['shield','Shield']];
+  function shapes(){
+    if (el.querySelector('.adf')) return; const T=Math.PI*2, ring=(n, f)=>Array.from({length:n}, (_,i)=>f(i/n));
+    /* corners rounded by r: a curve from r before each to r after it */
+    const poly=(V, r)=>V.flatMap((c,i)=>{ const a=V[(i+V.length-1)%V.length], b=V[(i+1)%V.length], to=p=>{ const d=Math.hypot(p[0]-c[0], p[1]-c[1]), q=Math.min(r, d/2)/d; return [c[0]+(p[0]-c[0])*q, c[1]+(p[1]-c[1])*q]; }, A=to(a), B=to(b); return ring(12, t=>{ t*=12/11; const m=1-t; return [m*m*A[0]+2*m*t*c[0]+t*t*B[0], m*m*A[1]+2*m*t*c[1]+t*t*B[1]]; }); });
+    const F={'':()=>poly([[0,0],[100,0],[100,100],[0,100]], 13), circle:()=>ring(160, t=>[Math.sin(t*T), -Math.cos(t*T)]), hex:()=>poly([[25,4],[75,4],[100,50],[75,96],[25,96],[0,50]], 9), diamond:()=>poly([[50,0],[100,50],[50,100],[0,50]], 14),
+      star:()=>poly(ring(10, t=>{ const q=Math.round(t*10)%2 ? 30 : 50; return [Math.sin(t*T)*q, -Math.cos(t*T)*q]; }), 9), heart:()=>ring(200, t=>{ const a=t*T; return [16*Math.sin(a)**3, -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))]; }), shield:()=>poly([[0,10],[50,0],[100,10],[96,58],[50,100],[4,58]], 16),
+      cloud:()=>{ const C=[[25,60,24],[76,60,23],[36,38,25],[64,36,26],[50,66,26]]; return ring(220, t=>{ const x=Math.sin(t*T), y=-Math.cos(t*T); let q=0; for (const [a,b,r] of C) { const u=a-50, w=b-54, h=u*x+w*y, d=h*h-u*u-w*w+r*r; if (d>=0) q=Math.max(q, h+Math.sqrt(d)); } return [x*q, y*q]; }); }};
+    const path=(P, wavy)=>{
+      const X=P.map(p=>p[0]), Y=P.map(p=>p[1]), x0=Math.min(...X), y0=Math.min(...Y), w=Math.max(...X)-x0, h=Math.max(...Y)-y0, e=wavy ? 2.6 : .8; P=P.map(p=>[e+(p[0]-x0)/w*(100-2*e), e+(p[1]-y0)/h*(100-2*e)]);
+      if (wavy) { /* even steps along the outline, each moved out or in */
+        const D=[0]; for (let i=1;i<=P.length;i++) { const a=P[i-1], b=P[i%P.length]; D.push(D[i-1]+Math.hypot(b[0]-a[0], b[1]-a[1])); } const len=D[P.length], n=Math.round(len/13), N=n*10, R=[]; let i=0;
+        for (let j=0;j<N;j++) { const d=j/N*len; while (D[i+1]<d) i++; const a=P[i], b=P[(i+1)%P.length], l=D[i+1]-D[i]||1, q=(d-D[i])/l, o=1.9*Math.sin(j/10*T); R.push([a[0]+(b[0]-a[0])*q+(b[1]-a[1])/l*o, a[1]+(b[1]-a[1])*q-(b[0]-a[0])/l*o]); } P=R; }
+      return 'M'+P.map(p=>p.map(x=>Math.round(x*10)/10).join(' ')).join('L')+'Z'; };
+    const d=document.createElement('div'); d.className='adf'; d.innerHTML='<svg aria-hidden="true"><defs>'+SHAPES.flatMap(([n])=>['', '~'].map(w=>{ const id=(n||'square')+(w ? '-w' : ''), p=path(F[n](), !!w); return '<path id="ats-'+id+'" d="'+p+'"/><clipPath id="atk-'+id+'"><path d="'+p+'"/></clipPath>'; })).join('')+'</defs></svg>'; el.append(d);
+  }
+  const shapeId=(sh, wv)=>(sh||'square')+(wv ? '-w' : '');
   const W=148, WM=184, NW=190, GX=34, GY=76; /* sizes on the map, before zoom */
   const coarse=()=>matchMedia('(pointer:coarse)').matches, uid8=()=>b64u(rand(6));
   let on=false, bd=null, P=new Map(), v={x:0,y:0,z:1}, edit=null, hist=[], link='', gen=0, late=false;
@@ -18438,6 +18523,10 @@ const Atlas=(()=>{
   /* ---- what is on it ---- */
   const born=new Map(); /* boards being made: their name and colour until they are there */
   const making=id=>born.has(id);
+  /* the picture of a square, as an address the page can show; kept while the atlas is open */
+  const pics=new Map();
+  function picOf(id){ const o=pos(id).im && get('i'+id), d=o && o.d; if (!d || !/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(d)) return ''; const h=pics.get(id); if (h && h.d===d) return h.u; if (h) URL.revokeObjectURL(h.u); let u=''; try { u=URL.createObjectURL(new Blob([unb64(d.slice(d.indexOf(',')+1))], {type:d.slice(5, d.indexOf(';'))})); } catch(e){} pics.set(id, {d, u}); return u; }
+  function picsDrop(){ for (const h of pics.values()) URL.revokeObjectURL(h.u); pics.clear(); }
   const get=k=>bd.items.get(k), G=()=>get('g')||{};
   const info=id=>id ? born.get(id) || Boards.info(id) || null : bd.info;
   const ren=new Map(); /* names on their way */
@@ -18458,14 +18547,14 @@ const Atlas=(()=>{
   const pc=f=>f===1 ? 100 : Math.min(99, Math.round(f*100)), nOfB=(n,t)=>n+'/'+t+' '+(t===1?'board':'boards');
   const byCards=()=>G().by==='c';
   /* a group: a square with no board to open, only a name over the squares under it. One with cards never counts as one */
-  const own=id=>((P.get(id)||{}).own||get('k'+id)||{}).t||0, group=id=>!!pos(id).h && !own(id);
+  const own1=id=>(P.get(id)||{}).own||get('k'+id), own=id=>(own1(id)||{}).t||0, group=id=>!!pos(id).h && !own(id);
   /* ---- changing it, one step at a time for Undo: rows is [[id, row or null], ...] ---- */
   function change(rows, o){ hist.push({was:rows.map(([k])=>[k, bd.items.get(k)||null]), made:o && o.made}); if (hist.length>60) hist.shift(); A().set(rows); if (!(o && o.quiet)) draw(); }
   function undo(){
-    const h=hist.pop(); if (!h || !bd) return; edit=null; A().set(h.was); draw();
-    const m=h.made, i=m && Boards.info(m), its=m && P.get(m); if (!m || its) return;
+    const h=hist.pop(); if (!h || !bd) return; edit=null; for (const [k,o] of h.was) if (k[0]==='d' && !o!==!get(k)) { const x=o||get(k); if (!x.q.h) A().mute(k.slice(1), !!o, x.mail); } A().set(h.was); draw();
+    const m=h.made, i=m && Boards.info(m), its=m && (P.get(m) || get('d'+m)); if (!m || its) return;
     /* the board that came with it goes too, unless something is on it already */
-    (async()=>{ if (born.has(m)) await born.get(m).ready.catch(()=>{}); if (!((Boards.info(m)||i||{}).used)) A().wipe([m]); })().catch(()=>{});
+    (async()=>{ if (born.has(m)) await born.get(m).ready.catch(()=>{}); const x=Boards.info(m)||i||{}; if (x._up) await x._up; if (!x.used) A().wipe([m]); })().catch(()=>{});
   }
   const cards=id=>(get('k'+id)||{}).t||0;
   /* ---- drawing ---- */
@@ -18491,8 +18580,10 @@ const Atlas=(()=>{
   function square(id){
     const r=P.get(id), i=info(id), o=pos(id), n=nameOf(id), soon=(r.own.u||[]).filter(d=>d<Date.now()+864e5).length;
     const say=!i ? 'deleted, or not shared with you' : !r.n && group(id) ? 'nothing under it' : r.n ? (byCards() ? r.d+'/'+r.t+' cards' : nOfB(r.nd, r.n)) : r.t ? r.d+'/'+r.t+' cards' : 'no cards yet';
-    return '<div class="an'+(isMain(id)?' main':'')+(r.f===1?' fin':'')+(i?'':' lost')+(group(id)?' grp':'')+'" tabindex="0" role="button" data-n="'+E(id)+'" aria-label="'+E(n+', '+pc(r.f)+'% finished')+'" style="'+at(o)+';--c:'+colOf(id)+'"><div class="sq">'
-      +(o.ic ? '<span class="ic">'+E(o.ic)+'</span>' : '')+(edit && edit.n===id ? '<textarea class="ain" rows="2" maxlength="80" spellcheck="false" aria-label="Name"></textarea>' : '<span class="nn">'+E(n)+'</span>')
+    const gr=group(id), pic=picOf(id), fill=pic && o.im==='f', sh=gr && o.sh || '', shd=sh || o.wv, K=shd && shapeId(sh, o.wv), use=c=>'<use class="'+c+'" href="#ats-'+K+'"/>';
+    return '<div class="an'+(isMain(id)?' main':'')+(r.f===1?' fin':'')+(i?'':' lost')+(gr?' grp':'')+(id===sel?' sel':'')+(shd?' shd':'')+(sh?' s-'+sh:'')+(fill?' pic':'')+'" tabindex="0" role="button" data-n="'+E(id)+'" aria-label="'+E(n+', '+pc(r.f)+'% finished')+'" style="'+at(o)+';--c:'+colOf(id)+'"><div class="sq">'
+      +(shd ? '<svg class="shp" viewBox="0 0 100 100" aria-hidden="true">'+use('h')+use('sw')+use('f')+(fill ? '<image href="'+pic+'" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#atk-'+K+')"/>' : '')+use('s')+(gr ? use('d') : '')+'</svg>' : fill ? '<img class="pim" src="'+pic+'" alt="">' : '')
+      +(pic && !fill ? '<img class="pis" src="'+pic+'" alt="">' : o.ic && !fill ? '<span class="ic">'+E(o.ic)+'</span>' : '')+(edit && edit.n===id ? '<textarea class="ain" rows="2" maxlength="80" spellcheck="false" aria-label="Name"></textarea>' : '<span class="nn">'+E(n)+'</span>')
       +(r.f===1 ? '<span class="ck">'+SV.tick+'</span>' : '')+(soon && r.f<1 ? '<span class="du" title="Due within a day">'+soon+' due</span>' : '')
       +'</div><div class="pr"><span class="pb"><i style="width:'+pc(r.f)+'%"></i></span><span class="pt"><span>'+say+'</span>'+(i?'<b>'+pc(r.f)+'%</b>':'')+'</span></div>'
       +'<button class="po" tabindex="-1" title="Click: a new board under it. Drag it onto another square: connect them" aria-label="Add a board under '+E(n)+'">'+SV.plus+'</button></div>';
@@ -18502,7 +18593,7 @@ const Atlas=(()=>{
     if (!on || !bd) return; if (g && g.go) { late=true; return; } late=false;
     const ta0=el.querySelector('.ain'), keep=ta0 && edit && {v:ta0.value, a:ta0.selectionStart, b:ta0.selectionEnd}, f=document.activeElement, fk=f && el.contains(f) && !keep && (f.dataset.n!=null ? '[data-n="'+f.dataset.n+'"]' : f.dataset.t ? '[data-t="'+f.dataset.t+'"]' : '');
     if (ta0) ta0._gone=true;
-    P=A().prog(bd.items); al.innerHTML=notes().map(noteHtml).join('')+all().map(square).join(''); lines(); head();
+    P=A().prog(bd.items); if (sel!=null && !P.has(sel)) sel=null; al.innerHTML=notes().map(noteHtml).join('')+all().map(square).join(''); lines(); head();
     if (edit) typing(keep); else if (fk) { const x=al.querySelector(fk); if (x) x.focus({preventScroll:true}); }
   }
   function head(){
@@ -18516,7 +18607,14 @@ const Atlas=(()=>{
     hint();
     status('ATLAS  '+atName().toUpperCase());
   }
-  function hint(){ el.querySelector('.ahint').textContent=conn!=null ? (coarse() ? 'Tap' : 'Click')+' the square that goes under “'+nameOf(conn)+'”.'+(coarse() ? ' Tap empty space to stop.' : ' Esc stops.') : P.size>1 ? '' : coarse() ? 'The + adds the first board. Hold empty space for a note.' : 'The + adds the first board. Double-click anywhere for a board or a note.'; }
+  /* the selected square: one click. What it takes to do more is said the first few times */
+  let sel=null, told=false;
+  function select(id, tell){
+    if (id!==sel) { al.querySelectorAll('.an.sel').forEach(n=>n.classList.remove('sel')); sel=id; const x=id!=null && elOf({n:id}); if (x) x.classList.add('sel'); }
+    if (tell) { const n=+ls.get('athint')||0; told=id!=null && n<8; if (told) ls.set('athint', n+1); } else if (id==null) told=false; hint();
+  }
+  const COPY=/Mac|iP/.test(navigator.platform||'') ? 'Cmd' : 'Ctrl', wantsCopy=e=>COPY==='Cmd' ? e.metaKey : e.ctrlKey;
+  function hint(){ const say=conn==null && told && sel!=null && P.has(sel), h=el.querySelector('.ahint'); h.classList.toggle('say', say); h.textContent=say ? (group(sel) ? 'Double-click to rename it.' : 'Double-click opens the board.')+(sel ? ' Backspace deletes it.' : '')+' '+COPY+'+drag makes a copy.' : conn!=null ? (coarse() ? 'Tap' : 'Click')+' the square that goes under “'+nameOf(conn)+'”.'+(coarse() ? ' Tap empty space to stop.' : ' Esc stops.') : P.size>1 ? '' : coarse() ? 'The + adds the first board. Hold empty space for a note.' : 'The + adds the first board. Double-click anywhere for a board or a note.'; }
   /* ---- typing a name or a note in its place ---- */
   function typing(keep){
     const t=al.querySelector('.ain'); if (!t) { edit=null; return; }
@@ -18587,10 +18685,19 @@ const Atlas=(()=>{
   function free(x, y){ for (let n=0;n<200;n++) { const h=all().find(id=>{ const o=pos(id); return x<o.x+sz(id)+18 && x+W+18>o.x && y<o.y+ht(id)+18 && y+ht(id)+18>o.y; }); if (h==null) break; x=pos(h).x+sz(h)+GX; } return [Math.round(x), Math.round(y)]; }
   /* ---- adding: a new board, or one you have, under square p; without a place, beside its brothers ---- */
   function spot(p, x, y){ if (x==null && p==null) { x=Math.max(...all().map(id=>pos(id).x+sz(id)))+GX*3; y=pos(top()).y; } else if (x==null) { const K=kids(p), l=K.length && K.reduce((a,b)=>pos(b).x>pos(a).x ? b : a), o=pos(p); x=l ? pos(l).x+W+GX : o.x+sz(p)/2-W/2; y=l ? pos(l).y : o.y+ht(p)+GY; } return free(x, y); }
+  const bear=(id, name, color, make)=>{ const b={name, color}; b.ready=make().then(()=>{ setTimeout(()=>{ born.delete(id); if (on) draw(); }, 0); }, e=>{ born.delete(id); throw e; }); b.ready.catch(()=>{}); born.set(id, b); return b; };
+  /* a copy of a square: its look, its cards, and under what it hangs; not what hangs under it */
+  function copy(id, x, y){
+    commit(); if (!info(id)) return; const o=pos(id), g1=group(id), nid=Boards.newId(), color=colOf(id), have=new Set(all().map(nameOf)), n0=nameOf(id).slice(0,70)+' copy'; let name=n0, n=2; while (have.has(name)) name=n0+' '+n++;
+    if (x==null) [x,y]=free(o.x+sz(id)+GX, o.y); const c=!g1 && own1(id), from=id && born.get(id), pic=o.im && get('i'+id);
+    const b=bear(nid, name, color, async()=>{ if (from) await from.ready; return g1 ? Boards.create(name, 'simple', color, nid, '', '', true) : A().twin(id, nid, name, color); });
+    change([['q'+nid, par({x:Math.round(x), y:Math.round(y), h:g1 ? 1 : undefined, ic:o.ic, im:o.im, sh:o.sh, wv:o.wv, at:Date.now()}, ups(id))], ['k'+nid, c ? {...c} : {d:0, t:0}], ...(pic ? [['i'+nid, pic]] : [])], {made:nid, quiet:1});
+    const its=bd; b.ready.catch(e=>{ if (!on || bd!==its) return; change(['q','k','i'].map(k=>[k+nid, null])); hist.length=0; draw(); toast('It could not be copied. '+(e && e.message || ''), 7); });
+    sel=nid; edit={n:nid, blank:1}; draw(); seen(nid);
+  }
   function add(p, x, y, h){
     commit(); [x,y]=spot(p, x, y); const id=Boards.newId(), have=new Set(all().map(nameOf)); const w=p==null ? 'Goal ' : h ? 'Group ' : 'Board '; let n=1; while (have.has(w+n)) n++;
-    const color=Boards.PAL[(P.size+1)%Boards.PAL.length][1], b={name:w+n, color};
-    b.ready=Boards.create(b.name, 'simple', color, id, '', '', true).then(()=>{ setTimeout(()=>{ born.delete(id); if (on) draw(); }, 0); }, e=>{ born.delete(id); throw e; }); b.ready.catch(()=>{}); born.set(id, b);
+    const color=Boards.PAL[(P.size+1)%Boards.PAL.length][1]; bear(id, w+n, color, ()=>Boards.create(w+n, 'simple', color, id, '', '', true));
     change([['q'+id, par({x, y, h:h||undefined, at:Date.now()}, p==null ? [] : [p])], ['k'+id, {d:0, t:0}]], {made:id, quiet:1}); edit={n:id, blank:1}; draw(); seen(id);
   }
   function take(p, id, x, y){ commit(); if (P.has(id)) return; [x,y]=spot(p, x, y); change([['q'+id, {p, x, y, at:Date.now()}]]); seen(id); A().check().catch(()=>{}); }
@@ -18608,7 +18715,7 @@ const Atlas=(()=>{
     const g1=Boards.newId(), nm=nameOf(id), color=colOf(id), b={name:nm, color}, K=all1(id), down=K.length ? Math.max(...K.map(k=>pos(k).x))+W+GX : o.x;
     b.ready=Boards.create(nm, 'simple', color, g1, '', '', true).then(()=>{ setTimeout(()=>{ born.delete(g1); if (on) draw(); }, 0); }, e=>{ born.delete(g1); throw e; }); b.ready.catch(()=>{}); born.set(g1, b);
     const [x,y]=free(down, K.length ? pos(K[0]).y : o.y+ht(id)+GY);
-    change([['q'+g1, par({x:o.x, y:o.y, ic:o.ic, h:1, at:Date.now()}, ups(id))], ['k'+g1, {d:0, t:0}], ['q'+id, par({...o, x, y}, [g1])], ...K.map(k=>above(k, ups(k).map(u=>u===id ? g1 : u)))], {made:g1});
+    change([['q'+g1, par({x:o.x, y:o.y, ic:o.ic, wv:o.wv, h:1, at:Date.now()}, ups(id))], ['k'+g1, {d:0, t:0}], ['q'+id, par({...o, x, y}, [g1])], ...K.map(k=>above(k, ups(k).map(u=>u===id ? g1 : u)))], {made:g1});
     seen(id); toast('The board has cards, so it hangs under the group now.', 7);
   }
   function toBoard(id){ commit(); change([[id ? 'q'+id : 'g', {...pos(id), h:undefined}]]); }
@@ -18617,14 +18724,15 @@ const Atlas=(()=>{
     if (!info(id)) return Ctx.open([{t:'Take off the atlas', act:()=>out(id)}], x, y, title('Not here'));
     const U=ups(id), B=branch(id), can=all().filter(p=>!B.includes(p)), to=can.filter(p=>!(U.length===1 && U[0]===p)), also=[...to].sort((a,b)=>U.includes(b)-U.includes(a));
     const gr=group(id);
-    Ctx.open([...(gr ? [] : [{t:'Open board', act:()=>open(id)}]), {t:'Rename', k:'F2', act:()=>typeName(id)}, {t:'Icon and colour', act:()=>look(id)}, '-', {t:'Connect to another square', dis:P.size<2, act:()=>connect(id)}, {t:'Add under it', sub:addItems(id)}, kind(id),
-      ...(P.size>1 ? [{t:'Move under', dis:!to.length, sub:to.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, ...(U.length ? [{t:'Also under', dis:!also.length, sub:also.slice(0,40).map(p=>({t:nameOf(p), on:()=>U.includes(p), act:()=>U.includes(p) ? unlink(p, id) : tie(p, id)}))}, {t:apartT(id), act:()=>goal(id)}] : [])] : []), ...(id ? ['-', ...(gr ? [] : [{t:'Move to Boards', act:()=>out(id)}]), ...((info(id)||{}).own!==false ? [{t:gr ? 'Delete group' : 'Delete board', k:'Del', dng:1, act:()=>kill(id)}] : [])] : [])], x, y, title(nameOf(id)));
+    Ctx.open([...(gr ? [] : [{t:'Open board', act:()=>open(id)}]), {t:'Rename', k:'F2', act:()=>typeName(id)}, {t:'Personalize', act:()=>look(id)}, {t:'Make a copy', k:COPY+'+drag', act:()=>copy(id)}, '-', {t:'Connect to another square', dis:P.size<2, act:()=>connect(id)}, {t:'Add under it', sub:addItems(id)}, kind(id),
+      ...(P.size>1 ? [{t:'Move under', dis:!to.length, sub:to.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, ...(U.length ? [{t:'Also under', dis:!also.length, sub:also.slice(0,40).map(p=>({t:nameOf(p), on:()=>U.includes(p), act:()=>U.includes(p) ? unlink(p, id) : tie(p, id)}))}, {t:apartT(id), act:()=>goal(id)}] : [])] : []), ...(id ? ['-', ...(gr ? [] : [{t:'Move to Boards', act:()=>out(id)}]), ...((info(id)||{}).own!==false ? [{t:gr ? 'Delete group' : 'Delete board', k:'Del', dng:1, act:()=>bin(id)}] : [])] : [])], x, y, title(nameOf(id)));
   }
   function noteMenu(key, x, y){ Ctx.open([{t:'Edit', act:()=>{ commit(); edit={t:key}; draw(); }}, {t:'Colour', sub:['Yellow','Green','Blue','Pink','Grey'].map((t,i)=>({t, on:()=>(get(key)||{}).c===NCOL[i], act:()=>change([[key, {...get(key), c:NCOL[i]}]])}))}, '-', {t:'Delete note', k:'Del', dng:1, act:()=>change([[key, null]])}], x, y, title('Note')); }
   function mainMenu(x, y){
+    const D=[...bd.items].filter(([k,o])=>k[0]==='d' && o && Boards.info(k.slice(1))).sort((a,b)=>b[1].at-a[1].at);
     const set=by=>()=>{ if ((G().by||'')!==by) change([['g', {...pos(''), by:by||undefined}]]); };
-    Ctx.open([{t:'Rename', act:typeAtlas}, {t:'Icon and colour', act:()=>look('')}, kind(''), {t:'Progress counts', sub:[{t:'Every board the same', on:()=>!byCards(), act:set('')}, {t:'Every card the same', on:byCards, act:set('c')}]}, '-',
-      {t:'Fit everything', act:()=>fit()}, {t:'New atlas', act:make}, '-', {t:'Delete atlas', dng:1, act:()=>Boards.delAtlas(bd.id)}], x, y, title(atName()));
+    Ctx.open([{t:'Rename', act:typeAtlas}, {t:'Personalize', act:()=>look('')}, kind(''), {t:'Progress counts', sub:[{t:'Every board the same', on:()=>!byCards(), act:set('')}, {t:'Every card the same', on:byCards, act:set('c')}]}, '-',
+      {t:'Fit everything', act:()=>fit()}, ...(D.length ? [{t:'Deleted squares', sub:[...D.map(([k])=>({t:nameOf(k.slice(1)), act:()=>back(k.slice(1))})), '-', {t:'Delete them for good', dng:1, act:()=>{ hist=[]; return A().empty().then(()=>{ if (on) draw(); }); }}]}] : []), {t:'New atlas', act:make}, '-', {t:'Delete atlas', dng:1, act:()=>Boards.delAtlas(bd.id)}], x, y, title(atName()));
   }
   /* lines: move a square under another, put it under one more too, take one line away, or all (then it is a main square) */
   function join(p, id){ change([above(id, [p])]); }
@@ -18642,19 +18750,57 @@ const Atlas=(()=>{
   function connTo(t){ const id=conn; if (t==null) return; connEnd(); if (t===id || ups(t).includes(id)) return; branch(t).includes(id) ? loops(id, t) : tie(id, t); }
   function lineMenu(l, x, y){ Ctx.open([ups(l.b).length>1 ? {t:'Remove this line', act:()=>unlink(l.a, l.b)} : {t:apartT(l.b), act:()=>goal(l.b)}], x, y, title(nameOf(l.a)+' > '+nameOf(l.b))); }
   function out(id){ const n=nameOf(id), had=!!info(id); change(A().drop(bd.items, id)); toast(had ? '“'+n+'” is in Boards now.' : 'Taken off.', 5); }
-  async function kill(id){ if (!info(id)) return out(id); if (born.has(id)) await born.get(id).ready.catch(()=>{}); await Boards.delBoard(id, group(id) && pos(id).h===1, isMain(id) && all1(id).some(k=>ups(k).length===1) ? (isMain('') ? 'What hangs only under it goes under “'+nameOf('')+'”.' : 'What hangs only under it becomes a main square.') : ''); if (!Boards.info(id)) { hist=[]; if (on) head(); } }
-  /* ---- the small window for a square's icon and colour ---- */
-  const LK=document.createElement('div'); LK.id='atp'; LK.hidden=true; LK.tabIndex=-1; LK.setAttribute('role','dialog'); LK.setAttribute('aria-label','Icon and colour'); document.body.append(LK); let lk='';
-  function lookClose(){ if (LK.hidden) return; LK.hidden=true; LK.innerHTML=''; if (on) vp.focus({preventScroll:true}); }
-  function look(id){
-    commit(); lk=id; const ic=pos(id).ic||'', x=al.querySelector('[data-n="'+id+'"]').getBoundingClientRect();
-    LK.innerHTML='<div class="ath"><b>Icon</b><span class="cx" data-l="x" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="atg"><button data-e="" class="'+(ic?'':'on')+'">none</button>'+EMO.map(e=>'<button data-e="'+e+'" class="'+(e===ic?'on':'')+'" aria-label="'+e+'">'+e+'</button>').join('')+'</div>'
-      +'<input class="ate" maxlength="12" placeholder="or type any emoji" autocomplete="off" aria-label="Any emoji">'+((info(id)||{}).role==='view' ? '' : '<div class="ath"><b>Colour</b></div>'+Boards.colorBox(colOf(id)));
-    LK.hidden=false; const a=LK.offsetWidth, b=LK.offsetHeight; LK.style.left=Math.max(6, x.right+10+a<innerWidth ? x.right+10 : Math.min(x.left-a-10, innerWidth-a-6))+'px'; LK.style.top=Math.max(6, Math.min(x.top, innerHeight-b-6))+'px'; LK.focus({preventScroll:true});
+  /* deleting: off the map at once, its board whole and out of sight for 30 days. What hung under it moves up */
+  function bin(id){
+    commit(); if (!P.has(id)) return; if (!id) return toast('This square is the atlas itself. Its menu (the dots at the top right) deletes the whole atlas.', 7); if (!info(id)) return out(id);
+    const i=info(id), n=nameOf(id), g1=group(id); if (i.own===false) return out(id); /* somebody else's: only off the atlas */
+    const q=get('q'+id); if (!q.h) A().mute(id, true);
+    change([...A().drop(bd.items, id).filter(([k])=>k!=='i'+id), ['d'+id, {q, k:get('k'+id), at:Date.now(), mail:i.mail}]]); sel=null; vp.focus({preventScroll:true});
+    toast((g1 ? 'Group' : 'Board')+' “'+clip(n)+'” deleted. '+(coarse() ? 'Undo is at the top' : COPY+'+Z brings it back')+'; for 30 days it is also in the atlas menu, Deleted squares.'+(i.n>1 ? ' The people on it keep it until then.' : ''), 8);
   }
-  function icon(e){ const o=pos(lk); change([[lk ? 'q'+lk : 'g', {...o, ic:e||undefined}]]); LK.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on', b.dataset.e===e)); }
+  function back(id){ const o=get('d'+id); if (!o || !info(id)) return; commit(); const u=[o.q.p||'', ...(o.q.ps||[])].filter(p=>P.has(p)), [x,y]=free(o.q.x, o.q.y); if (!o.q.h) A().mute(id, false, o.mail);
+    change([['q'+id, {...par(o.q, o.q.m ? [] : u.length ? u : [top()]), x, y}], ['k'+id, o.k||{d:0, t:0}], ['d'+id, null]]); elOf({n:id}).focus({preventScroll:true}); select(id); seen(id); }
+  /* ---- the small window for a square's look: icon or picture, outline, colour, and the shape of a group ---- */
+  const LK=document.createElement('div'); LK.id='atp'; LK.hidden=true; LK.tabIndex=-1; LK.setAttribute('role','dialog'); LK.setAttribute('aria-label','Personalize'); document.body.append(LK); let lk='';
+  function lookClose(){ if (LK.hidden) return; LK.hidden=true; LK.innerHTML=''; if (on) vp.focus({preventScroll:true}); }
+  const seeShape=(sh, wv)=>'<svg class="shs" viewBox="-4 -4 108 108" aria-hidden="true"><use href="#ats-'+shapeId(sh, wv)+'"/></svg>', opt=(k, v, on1, h, t)=>'<button data-'+k+'="'+v+'" class="'+(on1?'on':'')+'" aria-pressed="'+!!on1+'"'+(t ? ' title="'+t+'" aria-label="'+t+'"' : '')+'>'+h+'</button>';
+  /* what changes with a choice: the picture's own row, the shapes */
+  function lookPic(){ const o=pos(lk), pic=picOf(lk);
+    LK.querySelector('.atf').innerHTML=(pic ? '<img src="'+pic+'" alt="">'+opt('im','f',o.im==='f','Fill')+opt('im','s',o.im!=='f','Small')+opt('im','',false,'Remove') : '')+'<button data-l="pic">'+(pic ? 'Change' : 'Use your own picture…')+'</button>';
+    const s1=LK.querySelector('.atsh'); if (s1) s1.innerHTML=SHAPES.map(([k,t])=>opt('sh', k, (o.sh||'')===k, seeShape(k, o.wv), t)).join('');
+    LK.querySelector('.atw').innerHTML=opt('wv','',!o.wv, seeShape(group(lk) && o.sh, 0)+'Plain')+opt('wv','1',!!o.wv, seeShape(group(lk) && o.sh, 1)+'Wavy');
+    LK.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on', b.dataset.e===(pic ? null : o.ic||''))); lookPlace(); }
+  /* beside the square, all of it on the screen, also when it grew */
+  function lookPlace(){ const at=al.querySelector('[data-n="'+lk+'"]'), x=at && at.getBoundingClientRect(), a=LK.offsetWidth, b=LK.offsetHeight; if (x) LK.style.left=Math.max(6, x.right+10+a<innerWidth ? x.right+10 : Math.min(x.left-a-10, innerWidth-a-6))+'px'; LK.style.top=Math.max(6, Math.min(x ? x.top : 6, innerHeight-b-6))+'px'; }
+  function look(id){
+    commit(); lk=id; const at=al.querySelector('[data-n="'+id+'"]'); if (!at) return;
+    LK.innerHTML='<div class="ath"><b>Icon</b><span class="cx" data-l="x" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="ate2"><button data-e="">No icon</button><input class="ate" maxlength="12" placeholder="or type any emoji" autocomplete="off" aria-label="Any emoji"></div>'
+      +'<div class="ats">'+EMO.map(([t,a])=>'<small>'+t+'</small><div class="atg">'+a.split(' ').map(e=>'<button data-e="'+e+'" aria-label="'+e+'">'+e+'</button>').join('')+'</div>').join('')+'</div><div class="atf atr"></div>'
+      +(group(id) ? '<div class="ath"><b>Shape</b></div><div class="atsh"></div>' : '')+'<div class="ath"><b>Outline</b></div><div class="atw atr"></div>'
+      +((info(id)||{}).role==='view' ? '' : '<div class="ath"><b>Colour</b></div>'+Boards.colorBox(colOf(id)));
+    LK.hidden=false; lookPic(); LK.focus({preventScroll:true});
+    const c=LK.querySelector('.ats .on'); if (c) c.scrollIntoView({block:'center'});
+  }
+  function wear(o, ...more){ change([[key(lk), {...pos(lk), ...o}], ...more]); lookPic(); }
+  const icon=e=>wear({ic:e||undefined, im:undefined}, ...(get('i'+lk) ? [['i'+lk, null]] : [])); /* one or the other */
+  /* a picture is made small before it is kept: at most 360 pixels, about 20 KB. One with see-through parts (a logo) starts as a small one, a photo fills the square */
+  const PF=document.createElement('input'); PF.type='file'; PF.accept='image/*'; PF.hidden=true; document.body.append(PF);
+  PF.addEventListener('change', ()=>{ const f=PF.files[0]; PF.value=''; if (f && on && !LK.hidden) picture(f).catch(()=>toast('That file is not a picture Fournal can read.', 6)); });
+  async function picture(f){
+    const id=lk, was=bd, u=URL.createObjectURL(f), im=new Image(); try { im.src=u; await im.decode(); } finally { URL.revokeObjectURL(u); }
+    const w0=im.naturalWidth||300, h0=im.naturalHeight||300, cv=document.createElement('canvas'), x=cv.getContext('2d', {willReadFrequently:true}), blob=(t, q)=>new Promise(r=>cv.toBlob(r, t, q)); let b=null, clear=false;
+    for (const max of [360, 260, 180, 120]) {
+      const s=Math.min(1, max/Math.max(w0, h0)); cv.width=Math.max(1, Math.round(w0*s)); cv.height=Math.max(1, Math.round(h0*s)); x.imageSmoothingQuality='high'; x.drawImage(im, 0, 0, cv.width, cv.height);
+      const a=x.getImageData(0, 0, cv.width, cv.height).data; clear=false; for (let i=3;i<a.length;i+=4) if (a[i]<200) { clear=true; break; }
+      b=await blob('image/webp', .8); if (!b || b.type!=='image/webp') b=await blob(clear ? 'image/png' : 'image/jpeg', .8); if (b.size<60000) break;
+    }
+    if (bd!==was || !P.has(id)) return; if (!await A().fits(Math.ceil(b.size*16/9), bd.info)) return A().noRoom(bd.info, 'No room for the picture'); const d=await A().shrinkUrl(b); if (bd!==was || !P.has(id)) return;
+    const back=lk; lk=id; change([['i'+id, {d}], [key(id), {...pos(id), im:clear ? 's' : 'f'}]]); if (LK.hidden || back!==id) lk=back; else lookPic();
+  }
   function paint(c){ const id=lk||bd.id, b=lk && born.get(lk); if (b) { b.color=c; b.ready.then(()=>Boards.setColor(id, c)).catch(()=>{}); } else Boards.setColor(id, c); Boards.colorMark(LK, c); draw(); }
-  LK.addEventListener('click', e=>{ const i=e.target.closest('[data-e]'); if (i) return icon(i.dataset.e); const c=e.target.closest('[data-col]'); if (c) return paint(c.dataset.col); if (e.target.closest('[data-l]')) lookClose(); });
+  LK.addEventListener('click', e=>{ const b=e.target.closest('button,[data-l]'), d=b && b.dataset; if (!b) return;
+    if (d.e!=null) return icon(d.e); if (d.im!=null) return d.im ? wear({im:d.im}) : wear({im:undefined}, ['i'+lk, null]); if (d.sh!=null) return wear({sh:d.sh||undefined}); if (d.wv!=null) return wear({wv:d.wv ? 1 : undefined});
+    if (d.col) return paint(d.col); if (d.l==='pic') return PF.click(); if (d.l) lookClose(); });
   let pT=0; LK.addEventListener('input', e=>{ const t=e.target; if (t.matches('[data-anyc]')) { clearTimeout(pT); pT=setTimeout(()=>paint(t.value), 120); } else if (t.matches('.ate')) { const s=t.value.trim(); if (!s) return; let g1=s; try { g1=[...new Intl.Segmenter().segment(s)].pop().segment; } catch(x){ g1=[...s].pop(); } icon(g1); } });
   LK.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter' && e.target.matches('.ate')) lookClose(); });
   onAway(e=>{ if (!LK.hidden && !e.target.closest('#atp')) lookClose(); });
@@ -18666,10 +18812,13 @@ const Atlas=(()=>{
     touch=e.pointerType==='touch'; if (e.target.closest('.azm,.ain')) return; if (e.button) return; commit(); if (!document.activeElement || !vp.contains(document.activeElement)) vp.focus({preventScroll:true});
     const t=document.elementFromPoint(e.clientX, e.clientY)||vp; pt.set(e.pointerId, [e.clientX, e.clientY]); try { vp.setPointerCapture(e.pointerId); } catch(x){}
     if (pt.size===2) { if (g) { clearTimeout(g.h); if (g.mode==='move') drop(true); link=''; } g=null; const [a,b]=[...pt.values()]; pin={d:Math.hypot(a[0]-b[0], a[1]-b[1])||1, z:v.z, m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; draw(); return; }
-    const po=!!(t.closest && t.closest('.po')); g={x:e.clientX, y:e.clientY, vx:v.x, vy:v.y, o:what(t), mode:po ? 'link' : ''};
+    const po=!!(t.closest && t.closest('.po')); g={x:e.clientX, y:e.clientY, vx:v.x, vy:v.y, o:what(t), mode:po ? 'link' : '', dup:!touch && !po && wantsCopy(e)};
     if (touch && !po) { const q=g; g.h=setTimeout(()=>{ if (g!==q || q.go) return; q.armed=true; if (q.o) { const x=elOf(q.o); if (x) x.classList.add('lift'); if (q.o.n!=null) { hl=q.o.n; glow(); } } if (navigator.vibrate) navigator.vibrate(12); }, 380); }
   });
   function lift(){ const L=g.o.t ? [g.o.t] : g.o.n || several() ? along(g.o.n).map(id=>id ? 'q'+id : 'g') : ['g']; g.set=L.map(key=>{ const o=key==='g' ? pos('') : get(key), x=elOf(key[0]==='s' ? {t:key} : {n:key==='g' ? '' : key.slice(1)}); x.classList.add('lift'); return {key, o, x:o.x, y:o.y, el:x}; }); g.mode='move'; }
+  /* Ctrl+drag: the square stays, a copy follows the pointer */
+  function ghost(){ const x=elOf(g.o), o=pos(g.o.n), c=x.cloneNode(true); c.removeAttribute('data-n'); c.classList.add('ghost','lift'); c.classList.remove('sel'); al.append(c); g.el=c; g.at=[o.x, o.y]; g.mode='dup'; vp.classList.add('dup'); }
+  function ghostEnd(){ vp.classList.remove('dup'); link=''; al.querySelectorAll('.ghost').forEach(n=>n.remove()); }
   function drop(no){ const q=g; for (const s of q.set) s.el.classList.remove('lift'); if (no) { for (const s of q.set) if (bd.items.get(s.key)) bd.items.set(s.key, s.o); return; }
     const R=q.set.map(s=>[s.key, {...s.o, x:Math.round(s.nx==null ? s.x : s.nx), y:Math.round(s.ny==null ? s.y : s.ny)}]); for (const s of q.set) s.key==='g' && !q.g0 ? bd.items.delete('g') : bd.items.set(s.key, s.o); change(R); }
   const under=(x, y)=>{ const h=document.elementsFromPoint(x, y).map(n=>n.closest && n.closest('.an')).find(Boolean); return h ? h.dataset.n : null; };
@@ -18684,7 +18833,7 @@ const Atlas=(()=>{
     if (!pt.has(e.pointerId)) return; pt.set(e.pointerId, [e.clientX, e.clientY]);
     if (pin && pt.size>1) { const [a,b]=[...pt.values()], r=box(), mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2; v.x+=mx-pin.m[0]; v.y+=my-pin.m[1]; pin.m=[mx,my]; return zoom(pin.z*Math.hypot(a[0]-b[0], a[1]-b[1])/pin.d, mx-r.left, my-r.top); }
     if (!g) return; const dx=e.clientX-g.x, dy=e.clientY-g.y;
-    if (!g.go) { if (Math.hypot(dx, dy)<(touch ? 8 : 4)) return; g.go=true; clearTimeout(g.h); if (!g.mode) { if (g.o && (!touch || g.armed)) { g.g0=!!get('g'); lift(); } else { g.mode='pan'; vp.classList.add('pan'); } } }
+    if (!g.go) { if (Math.hypot(dx, dy)<(touch ? 8 : 4)) return; g.go=true; clearTimeout(g.h); if (!g.mode) { if (g.o && g.o.n!=null && !touch && (g.dup || wantsCopy(e)) && info(g.o.n)) ghost(); else if (g.o && (!touch || g.armed)) { g.g0=!!get('g'); lift(); } else { g.mode='pan'; vp.classList.add('pan'); } } }
     if (g.mode==='pan') { v.x=g.vx+dx; v.y=g.vy+dy; return view(); }
     g.cx=e.clientX; g.cy=e.clientY; if (fr) return; fr=requestAnimationFrame(()=>{ fr=0; if (g && g.go) dragTo(); });
   });
@@ -18692,25 +18841,33 @@ const Atlas=(()=>{
     const dx=(g.cx-g.x)/Z(), dy=(g.cy-g.y)/Z();
     if (g.mode==='move') { for (const s of g.set) { s.nx=s.x+dx; s.ny=s.y+dy; bd.items.set(s.key, {...s.o, x:s.nx, y:s.ny}); s.el.style.transform='translate('+Math.round(s.nx)+'px,'+Math.round(s.ny)+'px)'; } if (!g.o.t) lines(); }
     else if (g.mode==='link') aim(g.o.n, g.cx, g.cy);
+    else if (g.mode==='dup') { const x=Math.round(g.at[0]+dx), y=Math.round(g.at[1]+dy), bx=x+sz(g.o.n)/2; g.to=[x, y]; g.el.style.transform='translate('+x+'px,'+y+'px)'; link=ups(g.o.n).map(u=>{ const o=pos(u), a=o.x+sz(u)/2, b=o.y+ht(u)+6, d=Math.max(26, (y-b)/2); return 'M'+a+' '+b+'C'+a+' '+(b+d)+' '+bx+' '+(y-d)+' '+bx+' '+y; }).join(''); lines(); }
   }
+  let last={};
   function up(e, no){
     if (!pt.delete(e.pointerId)) return; if (pin) { if (pt.size<2) pin=null; g=null; if (late) draw(); return; }
     const q=g; if (!q) return; if (touch && hl!=null) { hl=null; glow(); } clearTimeout(q.h); vp.classList.remove('pan'); if (fr) { cancelAnimationFrame(fr); fr=0; if (q.go && !no) dragTo(); }
-    if (q.mode==='move') { drop(no); g=null; draw(); return; }
+    if (q.mode==='move') { drop(no); g=null; select(q.o.n==null ? null : q.o.n); draw(); if (q.o.n!=null) elOf(q.o).focus({preventScroll:true}); return; }
+    if (q.mode==='dup') { ghostEnd(); g=null; if (no || !q.to) return draw(); return copy(q.o.n, ...q.to); }
     if (q.armed && q.o) { const x=elOf(q.o); if (x) x.classList.remove('lift'); }
     if (conn!=null) { if (!q.go && !no) { g=null; const t=under(e.clientX, e.clientY); return t==null ? connEnd() : connTo(t); } if (q.mode==='link') connEnd(); }
     if (q.mode==='link') { const t=q.go && !no ? under(e.clientX, e.clientY) : null, good=can(t, q.o.n), loop=t!=null && t!==q.o.n && branch(t).includes(q.o.n); link=''; g=null; if (no) return draw(); if (!q.go) return add(q.o.n); if (good) return tie(q.o.n, t); if (loop) loops(q.o.n, t); if (t==null) { const [x,y]=toMap(e.clientX, e.clientY); return add(q.o.n, x-W/2, y); } return draw(); }
     g=null; if (late) draw(); if (no || q.go) return;
     if (q.armed) return menuAt(q.o, e.clientX, e.clientY);
-    if (q.o && q.o.t) { edit={t:q.o.t}; draw(); } else if (q.o && group(q.o.n) && info(q.o.n)) { if (touch) menuAt(q.o, e.clientX, e.clientY); } else if (q.o) open(q.o.n);
+    if (q.o && q.o.t) { edit={t:q.o.t}; draw(); } else if (!q.o) { select(null); hl=null; glow(); if (!touch) vp.focus({preventScroll:true}); }
+    else if (touch) { if (group(q.o.n) && info(q.o.n)) menuAt(q.o, e.clientX, e.clientY); else open(q.o.n); }
+    else { /* one click selects, a second one soon after opens (a group: its name) */
+      const n=q.o.n, two=last.n===n && e.timeStamp-last.t<450 && Math.hypot(e.clientX-last.x, e.clientY-last.y)<8; last=two ? {} : {n, t:e.timeStamp, x:e.clientX, y:e.clientY};
+      select(n, !two); elOf(q.o).focus({preventScroll:true}); if (two) open(n); }
   }
   vp.addEventListener('pointerup', e=>up(e)); vp.addEventListener('pointercancel', e=>up(e, true));
   /* no made-up mouse events after a tap: they would take the cursor out of the name box that the tap just opened.
      On what was touched itself, since that may be drawn anew (gone from the page) by the time the finger is up */
   vp.addEventListener('touchstart', e=>{ if (!e.target.closest('.azm,.ain')) e.target.addEventListener('touchend', x=>{ if (x.cancelable) x.preventDefault(); }, {passive:false, once:true}); }, {passive:true});
   const menuAt=(o, x, y)=>!o ? (l=>l ? lineMenu(l, x, y) : spaceMenu(x, y))(lineAt(x, y)) : o.t ? noteMenu(o.t, x, y) : squareMenu(o.n, x, y);
-  vp.addEventListener('dblclick', e=>{ const n=!touch && !e.target.closest('.po,.ain') && under(e.clientX, e.clientY); if (n!=null && n!==false && group(n)) return typeName(n); if (!touch && !e.target.closest('.an,.at,.azm') && !under(e.clientX, e.clientY)) spaceMenu(e.clientX, e.clientY); });
-  vp.addEventListener('contextmenu', e=>{ if (e.target.closest('.ain')) return; e.preventDefault(); if (touch || e.target.closest('.azm')) return; commit(); connEnd(); menuAt(what(e.target), e.clientX, e.clientY); });
+  vp.addEventListener('dblclick', e=>{ if (!touch && !e.target.closest('.an,.at,.azm') && !under(e.clientX, e.clientY)) spaceMenu(e.clientX, e.clientY); });
+  vp.addEventListener('contextmenu', e=>{ if (e.target.closest('.ain')) return; e.preventDefault(); if (touch || e.target.closest('.azm')) return; commit(); connEnd(); const o=what(e.target); select(o && o.n!=null ? o.n : null); menuAt(o, e.clientX, e.clientY); });
+  al.addEventListener('focusin', e=>{ const n=e.target.classList.contains('an') && e.target.dataset.n; if (n!==false && n!=null && n!==sel) select(n); });
   /* a mouse wheel zooms, two fingers on a trackpad move, a pinch zooms. A wheel moves in big even steps; told once per movement */
   let wT=0, wheel=false;
   vp.addEventListener('wheel', e=>{ e.preventDefault(); const r=box(), t=e.timeStamp; if (t-wT>250) wheel=!!e.deltaMode || (!e.deltaX && Math.abs(e.deltaY)>=50); wT=t;
@@ -18723,28 +18880,29 @@ const Atlas=(()=>{
     if (a==='home') Home.show(); else if (a==='ren') typeAtlas(); else if (a==='undo') undo(); else if (a==='tidy') tidy(); else if (a==='note') { const [x,y]=middle(); addNote(x-NW/2, y-40); }
     else if (a==='board') Ctx.open([...addItems(top()), newMain()], r.left, r.bottom+4); else if (a==='menu') { const c=hd.querySelector('[data-a="menu"]').getBoundingClientRect(); mainMenu(c.left, c.bottom+4); }
   });
-  /* ---- keys: Enter opens, F2 renames, Del deletes, + adds under it, Ctrl+Z undoes, Esc goes home; letters stay here ---- */
+  /* ---- keys, for the selected square: Enter opens, F2 renames, Del and Backspace delete, + adds under it; Ctrl+Z undoes, Esc lets go of the square, then goes home; letters stay here ---- */
   addEventListener('keydown', e=>{
     if (!on || Pop.on() || Ctx.on() || !$('bdo').hidden) return; const a=document.activeElement;
     if (e.key==='Escape' && !LK.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return lookClose(); }
     if (a && a.closest && a.closest('#srp,#tdp,#dcp,#inp,#mbar,#atp')) return; try { if (Inbox.busy && Inbox.busy()) return; } catch(x){}
     if (a && a!==ta && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
     const take=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
-    if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase()==='z') { take(); return undo(); }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key==='Escape') { take(); if (conn!=null) return connEnd(); if (g) { if (g.mode==='move') { drop(true); g=null; draw(); } else { g=null; link=''; draw(); } return; } return Home.show(); }
-    const o=a && el.contains(a) && what(a);
+    if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase()==='z') { take(); if (!g) undo(); return; }
+    if ((e.ctrlKey || e.metaKey || e.altKey) && !(g && e.key==='Escape')) return;
+    if (e.key==='Escape') { take(); if (conn!=null) return connEnd(); if (g) { if (g.mode==='move') { drop(true); g=null; draw(); } else { ghostEnd(); g=null; draw(); } return; } if (sel!=null && !came) { select(null); return vp.focus({preventScroll:true}); } return Home.show(); }
+    const o=a && el.contains(a) && what(a) || (sel!=null && !(a && a.tagName==='BUTTON') ? {n:sel} : null);
     if (o) { if (e.key==='Enter' || e.key===' ') { take(); if (o.t) { edit={t:o.t}; draw(); } else open(o.n); return; }
       if (e.key==='F2') { take(); if (o.t) { edit={t:o.t}; draw(); } else typeName(o.n); return; }
       if (e.key==='+' && !o.t) { take(); return add(o.n); }
-      if (e.key==='ContextMenu' || (e.key==='F10' && e.shiftKey)) { take(); const r=a.getBoundingClientRect(); return menuAt(o, r.left+20, r.top+20); }
-      if (e.key==='Delete' || e.key==='Backspace') { take(); if (o.t) change([[o.t, null]]); else if (o.n && (info(o.n)||{}).own!==false) kill(o.n); return; } }
+      if (e.key==='ContextMenu' || (e.key==='F10' && e.shiftKey)) { take(); const r=elOf(o).getBoundingClientRect(); return menuAt(o, r.left+20, r.top+20); }
+      if (e.key==='Delete' || e.key==='Backspace') { take(); if (o.t) change([[o.t, null]]); else bin(o.n); return; } }
     if (a===ta) { e.preventDefault(); e.stopImmediatePropagation(); return vp.focus({preventScroll:true}); }
     if (e.key.length===1 && e.key!==' ' && !(a && a.tagName==='BUTTON' && e.key==='Enter')) e.stopImmediatePropagation();
   }, true);
   /* ---- opening and closing ---- */
+  let came=false; /* just back from a board: its square is selected, and Esc goes on home */
   async function open(id){
-    if (info(id) && group(id)) return typeName(id); /* nothing to open: its name */
+    if (info(id) && group(id)) return typeName(id); /* nothing to open: its name */ came=false;
     if (!info(id)) return toast('That board was deleted, or is no longer shared with you.', 5); const x=elOf({n:id}), from=x && x.querySelector('.sq').getBoundingClientRect(), b=id && born.get(id); if (b) await b.ready.catch(()=>{});
     if (id && cards(id)===0) { const i=Boards.info(id); if (i) Object.defineProperty(i, 'used', {value:true, configurable:true, enumerable:false}); }
     return Boards.show(id||bd.id, null, {main:!id, from});
@@ -18759,12 +18917,12 @@ const Atlas=(()=>{
     hide(); try { Boards.hideOwn(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } /* one step, like leaving home: Back comes home */
     if (!(bd && bd.id===id)) hist=[]; bd=n; on=true; gen++; edit=o && o.fresh ? {n:'', blank:1} : null; g=pin=null; pt.clear(); link='';
-    root.classList.add('homeon','brdon','atlon'); el.hidden=false; ta.blur(); try { Inbox.paint(); } catch(e){} place(); ls.set('lastboard', id);
+    shapes(); root.classList.add('homeon','brdon','atlon'); el.hidden=false; ta.blur(); try { Inbox.paint(); } catch(e){} place(); ls.set('lastboard', id);
     P=A().prog(bd.items); const w0=ls.get('atv:'+id); if (w0 && w0.z) { v={x:+w0.x||0, y:+w0.y||0, z:+w0.z}; view(); } else fit(true); draw();
-    if (!edit) { const x=back!=null && elOf({n:back}); (x||vp).focus({preventScroll:true}); }
+    sel=null; came=false; if (!edit) { const x=back!=null && elOf({n:back}); (x||vp).focus({preventScroll:true}); came=!!x; }
     A().use(bd);
   }
-  function hide(){ if (!on) return; commit(); connEnd(); lookClose(); try { Ctx.close(); } catch(e){} ls.set('atv:'+bd.id, {...v}); on=false; g=pin=null; pt.clear(); el.hidden=true; al.innerHTML=''; root.classList.remove('brdon','atlon'); if (!Home.on) root.classList.remove('homeon'); A().close(); Menu.fitSoon(); }
+  function hide(){ if (!on) return; commit(); connEnd(); lookClose(); try { Ctx.close(); } catch(e){} ls.set('atv:'+bd.id, {...v}); on=false; g=pin=null; sel=null; ghostEnd(); pt.clear(); el.hidden=true; al.innerHTML=''; picsDrop(); root.classList.remove('brdon','atlon'); if (!Home.on) root.classList.remove('homeon'); A().close(); Menu.fitSoon(); }
   function redraw(){ if (on) draw(); }
   /* what changed elsewhere */
   async function sync(){ if (!on) return; const b=bd; if (await A().pull() && on && bd===b) draw(); await A().check(); }
@@ -18778,7 +18936,7 @@ const Atlas=(()=>{
     if (b) return show(b.id); if (arg) return toast('No atlas called '+arg+'. ATLAS NEW '+arg+' makes one.', 7); return make(); }
   addEventListener('resize', ()=>{ if (on) { place(); view(); } });
   document.addEventListener('visibilitychange', ()=>{ if (on && !document.hidden) sync().catch(()=>{}); });
-  return {show, hide, redraw, sync, make, making, cmd, get on(){ return on; }};
+  return {show, hide, redraw, sync, make, making, bin, cmd, get on(){ return on; }};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
