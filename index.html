@@ -1120,6 +1120,7 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 .bghost{position:fixed!important;left:0;top:0;z-index:130;pointer-events:none;opacity:.92;box-shadow:0 14px 30px rgba(0,0,0,.55)!important;transition:none}
 .bghost.bc{background:#45494c;border-radius:8px;padding:.5em 1ch .45em;font-family:var(--font);font-size:.9em;color:#d6d8da;box-sizing:border-box}
 .bghost .bcl span{height:.5em;width:4.2ch;border-radius:99px;display:inline-block;margin-right:.35ch}
+.bghost .bcl.txt span{height:auto;width:auto;padding:0 .9ch;font-size:.78em;color:#16171a;font-weight:600;line-height:1.5}
 .bghost.bl{background:#26282b;border-radius:10px;overflow:hidden;font-family:var(--font);font-size:.9em;color:#d6d8da}
 .bghost svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6}
 .bghost .bav{width:1.55em;height:1.55em}
@@ -1139,7 +1140,22 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 #brd.brow .bld,#brd.brow .blc,#brd.brow .blp{order:2}
 #brd.brow .blc:not(.over){padding-left:.3ch}
 #brd.brow .bcs{min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));align-items:start;padding:.6em .7ch}
-#brd.brow .bcs>.badd{margin:0;padding:.5em 1ch;border:1px dashed rgba(255,255,255,.14)}
+/* every card the same size: three lines of title (hover shows the rest, a click opens it), the badges on one line at the bottom.
+   A colour, label names or a picture take their room from the title, never from the size */
+#brd.brow .bc{height:7em;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+#brd.brow .bc:has(.bcte){height:auto;min-height:7em}
+#brd.brow .bcin{flex:1;min-height:0;display:flex;flex-direction:column}
+#brd.brow .bct,.bghost.bcr .bct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#brd.brow .bc .bcv{flex:none;height:.7em}
+#brd.brow .bc:has(.bcv) .bct,#brd.brow .bc:has(.bcl) .bct{-webkit-line-clamp:2}
+#brd.brow .bc .bcl{flex:none;height:1.17em;overflow:hidden}
+#brd.brow .bc .bcim{flex:none;margin-bottom:.3em} #brd.brow .bc .bcim img{height:2.6em}
+#brd.brow .bc:has(.bcim) .bct,#brd.brow .bc:has(.bcv):has(.bcl) .bct{-webkit-line-clamp:1}
+#brd.brow .bc:has(.bcim) :is(.bcl,.bcv){display:none}
+#brd.brow .bcb{margin-top:auto;padding-top:.3em;flex:none;flex-wrap:nowrap}
+#brd.brow .bcbl{flex:1;height:1.6em;overflow-y:clip}
+#brd.brow .bqs{flex:none}
+#brd.brow .bcs>.badd{margin:0;align-self:stretch;padding:.5em 1ch;border:1px dashed rgba(255,255,255,.14)}
 #brd.brow .bcs>.baf{padding:0}
 #brd.bheld .bcs>.badd{display:none}
 #brd.brow .blr{display:none}
@@ -16596,7 +16612,7 @@ const Boards=(()=>{
       +(()=>{ const a=c.cimg && B.items.get(c.cimg), th=a && okThumb(a.th); return th ? '<div class="bcim"><img src="'+th+'" alt="" draggable="false"></div>' : ''; })()
       +(lb.length && showN ? '<div class="bcl txt" data-a="lbtxt">'+lb.map(l=>'<span style="background:'+E(l.c)+'" title="'+E(l.n)+'">'+E(l.n)+'</span>').join('')+'</div>' : '')
       +'<div class="bcin">'+(lb.length ? '<span class="bcbar" title="'+E(lb.map(l=>l.n).join(', '))+'">'+lb.map(l=>'<i style="background:'+E(l.c)+'"></i>').join('')+'</span>' : '')
-      +'<div class="bct">'+E(c.title||'(no title)')+'</div>'
+      +'<div class="bct"'+(rows() ? ' title="'+E(c.title||'')+'"' : '')+'>'+E(c.title||'(no title)')+'</div>'
       +'<div class="bcb"><span class="bcbl">'+badges(c)+'</span>'+quick(c)+'</div></div></div>';
   }
   /* lists as rows, not columns (Settings > Boards). In a row the add button sits after the last card, among them */
@@ -17770,7 +17786,8 @@ const Boards=(()=>{
   el.addEventListener('touchmove', e=>{ if ((armed && armed.ready) || dg) e.preventDefault(); }, {passive:false});
   function dragStart(e){
     const a=armed; armed=null; const src=a.c || a.h.closest('.bl'); const b=src.getBoundingClientRect();
-    const g=src.cloneNode(true); g.classList.add('bghost'); const gw=a.c || !rows() ? b.width : Math.min(b.width, 340); g.style.width=gw+'px'; if (!a.c) { if (rows()) g.classList.add('brg'); else g.style.height=Math.min(b.height, 320)+'px'; }
+    const g=src.cloneNode(true); g.classList.add('bghost'); const gw=a.c || !rows() ? b.width : Math.min(b.width, 340); g.style.width=gw+'px'; if (a.c && rows()) { g.classList.add('bcr'); g.style.height=b.height+'px'; g.style.overflow='hidden'; }
+    if (!a.c) { if (rows()) g.classList.add('brg'); else g.style.height=Math.min(b.height, 320)+'px'; }
     document.body.append(g); src.classList.add('bdrag');
     dg={kind:a.c?'c':'l', id:a.c ? a.c.dataset.c : src.dataset.l, src, g, dx:Math.min(a.x-b.left, gw-20), dy:a.y-b.top, x:e.clientX, y:e.clientY, ph:null};
     const ph=hEl('div', dg.kind==='c' ? 'bph' : 'bph bphl'); ph.style.height=(dg.kind==='c' ? b.height : Math.min(b.height,200))+'px'; if (dg.kind==='l' && !rows()) ph.style.width=b.width+'px';
