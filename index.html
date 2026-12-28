@@ -1727,6 +1727,70 @@ html:not(.modern).brdon #ctx .mi.dis{opacity:.45}
 html:not(.modern).brdon #ctx .mi>.mn{display:none;position:absolute;left:100%;top:0}
 html:not(.modern).brdon #ctx .mi.open>.mn{display:block}
 html:not(.modern).brdon #ctx .ms{border-top:1px solid #444;margin:.2em 0}
+/* ATLAS (Atlas module): #atl lies where #brd does. The map (.aw) is moved and scaled as one; its
+   sizes are pixels before zoom. --c on a square is its board's colour. .far = zoomed far out:
+   bigger names, no small print. */
+#atl{container:atl/inline-size;position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--aok:#5aa469;--aline:#646a6f;--adim:#94989b;--ahi:#ececec;--abar:#1d1e20;--afill:#6897bb;--sqb:rgb(38 40 42);--sqe:rgb(255 255 255);--sqt:rgb(244 244 244);--sqw:rgb(0 0 0/.22)}
+html.light #atl{--abar:rgb(20 20 10/.14);--sqb:rgb(255 255 255);--sqe:rgb(0 0 0);--sqt:rgb(28 28 28);--sqw:rgb(255 255 255/.45)}
+#atl[hidden],#atp[hidden]{display:none!important}
+#atl:focus,#atl .avp:focus{outline:none}
+#atl button,#atp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+#atl svg,#atp svg{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#atl .ahd{flex:none;position:relative;z-index:3;display:flex;align-items:center;gap:.6ch 1.1ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;background:color-mix(in srgb,var(--c) 14%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+#atl .bbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:var(--adim)}
+#atl .aic{display:inline-flex;color:var(--num,var(--fg))}
+#atl .anm{font-size:1.18em;font-weight:600;color:var(--ahi);padding:.1em .5ch;border-radius:6px;min-width:0;max-width:min(40ch,60vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#atl .apr{display:inline-flex;align-items:center;gap:1ch;color:var(--ahi);flex:none} #atl .apr .pb{width:clamp(60px,12vw,190px)}
+#atl .abr{font-size:.82em;color:var(--adim);white-space:nowrap}
+#atl .asp{flex:1}
+#atl .abt{display:inline-flex;align-items:center;gap:.6ch;padding:.28em 1ch;border-radius:6px;color:#c9cbcd;background:rgba(255,255,255,.06);white-space:nowrap;flex:none;min-height:1.9em}
+#atl .abt.pri{background:#365880;color:#fff}
+#atl .pb{display:block;height:8px;border-radius:9px;background:var(--abar);overflow:hidden}
+#atl .pb i{display:block;height:100%;border-radius:9px;background:var(--afill);transition:width .3s}
+#atl .fin .pb i{background:var(--aok)}
+#atl .avp{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background-image:radial-gradient(circle,#43474a 1px,transparent 1.5px)}
+#atl .avp.pan{cursor:grabbing}
+#atl .aw{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;font-size:15px;line-height:1.3}
+#atl .aw>svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;stroke-width:2.5;pointer-events:none}
+#atl .e0{stroke:var(--aline)} #atl .e1{stroke:var(--aok)} #atl .e2{stroke:var(--mhi,var(--fg));stroke-dasharray:7 6}
+#atl .an{position:absolute;left:0;top:0;width:148px;cursor:pointer;contain:layout style;outline:none}
+#atl .an.main{width:184px}
+#atl .sq{position:relative;box-sizing:border-box;width:100%;aspect-ratio:1;border-radius:14px;background:color-mix(in srgb,var(--c) 42%,var(--sqb));border:2px solid color-mix(in srgb,var(--c) 82%,var(--sqe));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.28)}
+#atl .main .sq{border-radius:18px;border-width:3px} #atl .fin .sq{border-color:var(--aok)}
+#atl .an:focus-visible .sq,#atl .at:focus-visible{outline:3px solid var(--mhi,var(--fg));outline-offset:3px}
+#atl .ic{font-size:30px;line-height:1.15;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif} #atl .main .ic{font-size:42px}
+#atl .nn{color:var(--sqt);font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%} #atl .main .nn{font-size:19px}
+#atl .ain{display:block;box-sizing:border-box;width:100%;margin:0;font:inherit;color:inherit;background:none;border:0;outline:none;resize:none;overflow:hidden;user-select:text;-webkit-user-select:text;cursor:text}
+#atl .sq .ain{font-weight:600;font-size:16px;color:var(--sqt);text-align:center;padding:4px;background:var(--sqw);border-radius:6px} #atl .main .ain{font-size:19px}
+#atl .ck{position:absolute;right:-9px;top:-9px;width:26px;height:26px;border-radius:50%;background:var(--aok);--sw:rgb(255 255 255);color:var(--sw);display:flex;align-items:center;justify-content:center;font-size:16px} #atl .ck svg{stroke-width:2.6}
+#atl .du{position:absolute;left:-6px;top:-10px;padding:2px 8px;border-radius:99px;background:rgb(170 98 20);--sw:rgb(255 255 255);color:var(--sw);font-size:12px;font-weight:600;line-height:1.4}
+#atl .lost .sq{border-style:dashed;opacity:.6}
+#atl .pr{padding:9px 2px 0} #atl .main .pr .pb{height:11px}
+#atl .pt{display:flex;justify-content:space-between;gap:6px;font-size:13px;line-height:1;margin-top:7px;color:#b4b8ba;white-space:nowrap} #atl .pt b{color:var(--ahi)} #atl .main .pt{font-size:15px;margin-top:9px} #atl .lost .pt{white-space:normal;line-height:1.2}
+#atl .an .po{position:absolute;left:50%;bottom:-38px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:#33373a;border:2px solid var(--aline);color:#dfe2e4;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:crosshair;transform:scale(.42);transition:transform .12s}
+#atl .an .po::before{content:'';position:absolute;inset:-9px} #atl .po svg{opacity:0}
+@media (hover:hover){#atl .an:hover .po{transform:none;background:#365880;border-color:#6897bb;color:#fff} #atl .an:hover .po svg{opacity:1}
+  #atl .abt:not(.pri):hover,#atl .anm:hover,#atl .bbk:hover,#atl .azm button:hover{background:color-mix(in srgb,var(--mhi,#888) 22%,transparent);color:#fff} #atl .abt.pri:hover{background:#4a73a3}}
+@media (pointer:coarse){#atl .an .po{transform:none;background:#365880;border-color:#6897bb;color:#fff} #atl .po svg{opacity:1}}
+#atl .an:focus-visible .po{transform:none} #atl .an:focus-visible .po svg{opacity:1}
+#atl .lift{z-index:5} #atl .lift .sq,#atl .at.lift{box-shadow:0 14px 32px rgba(0,0,0,.5)} #atl .tgt .sq{outline:3px solid var(--mhi,var(--fg));outline-offset:3px}
+#atl .at{position:absolute;left:0;top:0;box-sizing:border-box;width:190px;min-height:60px;padding:11px 12px;border-radius:4px;background:var(--sw);font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 11px rgba(0,0,0,.28);cursor:pointer;outline:none}
+#atl .at,html.light #atl .at{color:#262215} #atl .at i{opacity:.55} #atl .at .ain{font-size:max(14px,1em)}
+#atl .far .pt,#atl .far .po{display:none!important} #atl .far .nn{font-size:20px} #atl .far .main .nn{font-size:27px} #atl .far .ic{font-size:24px} #atl .far .pr .pb{height:14px} #atl .far .main .pr .pb{height:18px} #atl .far .sq{box-shadow:none}
+html.atlon #toast{background:var(--side,var(--bg));padding:.35em 1.6ch;border-radius:8px} html.atlon #toast.on{opacity:1}
+#atl .ahint{position:absolute;left:max(14px,2.5vw);right:max(14px,2.5vw);bottom:4.2em;text-align:center;font-size:.85em;color:var(--adim);pointer-events:none}
+#atl .azm{position:absolute;right:max(14px,2.5vw);bottom:.9em;display:flex;background:var(--side);border:1px solid #4b4f52;border-radius:8px;font-size:.85em;z-index:4;overflow:hidden;cursor:default} #atl .azm button{padding:.4em 1.3ch;min-width:2.6em;text-align:center}
+#atp{position:fixed;z-index:122;box-sizing:border-box;width:min(calc(100vw - 12px),350px);max-height:calc(100vh - 12px);overflow:auto;padding:.7em 1.3ch .9em;background:var(--panel,#000);border:1px solid #555a5e;border-radius:9px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#bbbbbb;font-family:var(--font);font-size:16px;line-height:1.4;outline:none}
+#atp .ath{display:flex;justify-content:space-between;align-items:center;margin:.1em 0 .4em} #atp .ath b{color:#e2e2e2;font-weight:600} #atp .cx{display:flex;padding:.2em;border-radius:5px;cursor:pointer}
+#atp .atg{display:grid;grid-template-columns:repeat(8,1fr);gap:2px} #atp .atg button{height:36px;border-radius:6px;font-size:20px;text-align:center;border:2px solid transparent;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif} #atp .atg button[data-e=""]{font:12px var(--font)} #atp .atg .on{border-color:var(--num,var(--fg))}
+#atp .ate{display:block;box-sizing:border-box;width:100%;margin:.5em 0 .8em;font:inherit;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.3em 1ch;outline:none} #atp .ate:focus{border-color:var(--num,var(--hi))}
+#atp .bswb.any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media (hover:hover){#atp .atg button:hover{background:color-mix(in srgb,var(--mhi,#888) 26%,transparent)}}
+/* by the room there is, in letters: big text in a small window is like a phone */
+@container atl (max-width:50em){#atl .abt span,#atl .bbk span{display:none}} @container atl (max-width:34em){#atl .apr .pb,#atl .abr{display:none} #atl .ahd{gap:.5em .7ch}}
+@media (prefers-reduced-motion:reduce){#atl *{transition:none!important}}
+html:not(.modern) #atl .sq,html:not(.modern) #atl .abt,html:not(.modern) #atp{border-radius:0}
+#brd .bup span{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* due-date calendar (Due module): #dcb left of the envelope on home, #dcp drops down under it.
    T0D0 days get a round green dot, board days a small blue square; a day opens #dcp .dcd
    beside the calendar (below it on a phone) with what is due there and where. */
@@ -2946,6 +3010,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
   <div id="home" tabindex="-1" hidden></div>
   <button id="lmb" type="button"></button>
   <div id="brd" tabindex="-1" hidden></div>
+  <div id="atl" tabindex="-1" hidden></div>
   <div id="tdo" tabindex="-1" hidden></div>
   <div id="fld" tabindex="-1" hidden></div>
   <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Search all of Fournal (Ctrl+Shift+F)" aria-label="Search all of Fournal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
@@ -4459,7 +4524,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -5093,6 +5158,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [118,'Atlas, a map of boards', ['For something bigger than one board: Boards > new atlas, on home. Every square on it is a board of its own with a','progress bar, and the main square adds them up. Click one to open it, + under it adds the next, notes go anywhere,','and it all zooms. Boards you already have can go on it too.'], '2026-12-28'],
  [117,'quick deleting', ['Deleting pages is quick now, also many at once: they go from the screen right away, and from the cloud and your','other devices just behind it. UNDELETE still brings them back for 30 days.'], '2026-12-28'],
  [116,'numbers on cards', ['Every card on a board has a small number at its top right now. It stays with the card when you move, sort or','finish it, and is never used again. Type #14 in a search to find that card. Settings > Boards hides them.'], '2026-12-28'],
  [115,'sort any list', ['The two arrows at the bottom right of every list on a board sort its cards: by due date, by priority, or by what','was moved there last. New cards find their place by themselves, and My order brings your own order back.'], '2026-12-28'],
@@ -12072,6 +12138,11 @@ const HELP=['FOURNAL HELP','',
  '                   makes a new board from one. Points: in the board menu.',
  '                   Settings > Boards lays the lists out as columns or rows.',
  '                   Every card has a number: type #14 in a search to find it.',
+ '  ATLAS            A map of boards, for something big. Every square is a board',
+ '                   with a progress bar from its finished cards; the main square',
+ '                   adds up the ones under it. + under a square adds a board,',
+ '                   double-click adds a board or a note, drag moves things,',
+ '                   the wheel or a pinch zooms. ATLAS NEW House makes one.',
  '  FUTUREME         A letter to future me: subject, words, pictures, the day',
  '                   it arrives, seen or a surprise. FUTUREME 1Y Dear me... sends',
  '                   one at once (also 5 min, 2 hours, next week, 2027-03-01 9am, surprise)',
@@ -13655,6 +13726,7 @@ async function runCmd(v){
   if (c==='FUTUREME'||c==='CAPSULE'||c==='TIMECAPSULE'){ closeCmd(); return Inbox.cmd(v.trim().slice(c0.length)); }
   if (c==='INBOX'||c==='MAIL'){ closeCmd(); return Inbox.open(); }
   if (c==='BOARD'||c==='BOARDS'||c==='TASKS'){ closeCmd(); return Boards.cmd(v.trim().slice(c0.length)); }
+  if (c==='ATLAS'||c==='ATLASES'){ closeCmd(); return Atlas.cmd(v.trim().slice(c0.length)); }
   if (c==='T0D0'||c==='TODO'||c==='TODOS'){ closeCmd(); return Todo.cmd(v.trim().slice(c0.length)); }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
@@ -13919,6 +13991,7 @@ const Menu=(()=>{
       {t:'Boards', sub:[
         {t:'All boards', k:'BOARDS', act:()=>{ leave(); Boards.cmd(''); }},
         {t:'New board', act:()=>{ leave(); Boards.newBoard(); }},
+        {t:'New atlas', act:()=>{ leave(); Atlas.make(); }},
         {t:'Import a board', act:()=>{ leave(); Boards.importPick(); }}]},
       {t:'Go to', sub:[
         {t:'Home', k:'HOME', act:()=>{ leave(); Home.show(); }},
@@ -15109,7 +15182,7 @@ const Home=(()=>{
   addEventListener('popstate', ()=>{
     if (skipPop) { skipPop--; return; }
     if (!ed || ed.hidden || (Share.L && Share.L.guest) || /^#p\//.test(location.hash||'')) return;
-    if (!isAway()) { if (!on) { fwdK=cur; show(); } return; }
+    if (!isAway()) { if (Boards.goBack()) return away(); if (!on) { fwdK=cur; show(); } return; } /* from a board on an atlas, Back goes to the atlas */
     /* Forward, back to the page Back left */
     if (on) { const k=fwdK; fwdK=null; if (k && k!==cur) openEntry(k, undefined, hide); else { hide(); ta.focus(); } }
   });
@@ -15142,7 +15215,7 @@ const Home=(()=>{
     if (p && inX(p) && (e.shiftKey || e.ctrlKey || e.metaKey || (pt!=='mouse' && sel.size))) { e.preventDefault(); if (e.shiftKey) selShift(p.dataset.k); else selToggle(p.dataset.k); p.focus({preventScroll:true}); return; }
     if (p) return page(p.dataset.k);
     const tf=e.target.closest('[data-tf]'); if (tf) return Fld.show(tf.dataset.tf, {td:1});
-    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='X' && n.closest('.htree') ? newHere(null) : n.dataset.a==='NX' ? newHere(null, false, true) : n.dataset.a==='NF' ? newFolder(false, null, null, true) : n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.openStack('') : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='K' ? CalPage.show() : n.dataset.a==='S' ? Settings.open() : start(n.dataset.a);
+    const n=e.target.closest('[data-a]'); if (n) return n.dataset.a==='X' && n.closest('.htree') ? newHere(null) : n.dataset.a==='NX' ? newHere(null, false, true) : n.dataset.a==='NF' ? newFolder(false, null, null, true) : n.dataset.a==='F' ? newFolder(false) : n.dataset.a==='C' ? Inbox.compose() : n.dataset.a==='T' ? Todo.openStack('') : n.dataset.a==='BN' ? Boards.newBoard() : n.dataset.a==='AN' ? Atlas.make() : n.dataset.a==='K' ? CalPage.show() : n.dataset.a==='S' ? Settings.open() : start(n.dataset.a);
     if (!e.target.closest('button,input,a,label')) selClear(); /* a click on empty space lets go */
   });
   /* double-click a scratch folder's name (mouse) renames it right there. The two clicks before it fold and
@@ -16075,6 +16148,7 @@ const Boards=(()=>{
   const TPL=[['simple','Simple','To do, Doing, Done',['To do','Doing','Done*']],['sprint','Sprint','Backlog, This sprint, In progress, Review, Done',['Backlog','This sprint','In progress','Review','Done*']],['personal','Personal','Someday, This week, Today, Done',['Someday','This week','Today','Done*']],['blank','Blank','no lists yet',[]]];
   const DLAB=[['Bug',4],['Feature',5],['Idea',4+0],['Blocked',3]].map(([n,c],i)=>({id:'g'+i, n, c:LCOL[[3,5,1,2][i]]}));
   const SV={
+    atlas:'<svg viewBox="0 0 24 24"><rect x="8.5" y="3.5" width="7" height="6.500" rx="1.500"/><rect x="2.500" y="14.500" width="6.500" height="6" rx="1.500"/><rect x="15" y="14.500" width="6.500" height="6" rx="1.500"/><path d="M12 10v2.300M5.750 14.500v-2.200h12.500v2.200"/></svg>',
     brd:'<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M9.2 4v16M14.8 4v16"/><path d="M5.6 7.5h1.6M11.2 7.5h1.6M16.8 7.5h1.6M5.6 10.5h1.6M11.2 10.5h1.6"/></svg>',
     back:'<svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
     x:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
@@ -16146,16 +16220,23 @@ const Boards=(()=>{
   let L=null, listP=null, listOk=0;
   const byId=id=>(L||[]).find(b=>b.id===id);
   /* the boards of Boards itself: a scratch folder's own board opens from the folder only */
-  const mainL=()=>(L||[]).filter(b=>!Folders.ofBoard(b.id) && !Trash.away(b.id) && !lost(b));
+  const mainL=()=>{ const inA=new Set(); for (const a of L||[]) if (a.k==='atlas') for (const id of a.ch||[]) inA.add(id);
+    return (L||[]).filter(b=>!inA.has(b.id) && !Folders.ofBoard(b.id) && !Trash.away(b.id) && !lost(b)); };
   /* b.fo (kept in the board itself, in its 'meta'): the folder it was made in; '' once it was moved to Boards.
      lost: its folder is there but does not know it any more, so it is not a board of Boards (Fld.heal gives it back) */
   const lost=b=>{ const f=b.own && b.fo && Folders.get(b.fo); return !!f && !(f.b && byId(f.b)); };
   /* change the 'meta' of a board that may not be open, or was never opened on this device */
   async function metaOf(info, f){
+    info._w=Date.now()+5000; /* names() leaves it alone meanwhile: the cloud still has the old one */
     if (B && B.id===info.id) return edit('meta', f);
-    const c=await cacheGet(info.id); let m=(await build(info, c)).get('meta');
+    if (AT && AT.id===info.id && AT.items.get('meta')) { const m={...AT.items.get('meta')}; f(m); return atSet([['meta', m]]); }
+    info._w=Infinity;
+    try { await metaIn(info, f); } finally { info._w=Date.now(); }
+  }
+  async function metaIn(info, f){
+    const c=info._c||await cacheGet(info.id); let m=(await build(info, c)).get('meta');
     if (!m && info.cloud && cloud()) { try { const {data}=await sb.from('board_items').select('body').eq('board_id', info.id).eq('id','meta').maybeSingle(); m=data && await unseal(info, 'meta', data.body); } catch(e){} }
-    if (!m) return; m={...m}; f(m); c.items.meta={b:await seal(info, 'meta', m), t:Date.now(), p:1}; await kv('put', ck(info.id), c); if (info.cloud && cloud()) await push({id:info.id, info, c});
+    if (!m) return; m={...m}; f(m); c.items.meta={b:await seal(info, 'meta', m), t:Date.now(), p:1}; await kv('put', ck(info.id), c); if (info._up) await info._up; if (info.cloud && cloud()) await push({id:info.id, info, c});
   }
   async function setFo(id, fo){ await loadList(); const b=byId(id); if (!b || !b.own || b.fo===fo) return; b.fo=fo; await metaOf(b, o=>{ o.fo=fo; }); b.fo=fo; await listSave(); }
   /* boards of a deleted folder: out of sight (and no emails about them), but whole until the 30 days are over */
@@ -16164,7 +16245,7 @@ const Boards=(()=>{
     await listSave();
   }
   const mailSet=(b, m)=>{ if (b.cloud && cloud()) sb.rpc('board_me', {p_id:b.id, p_label:null, p_due:m.due, p_done:m.done, p_assign:m.assign, p_tz:tzName()}).then(()=>{},()=>{}); };
-  const bare=b=>{ const o={...b}; delete o.key; delete o._pn; return o; };
+  const bare=b=>{ const o={...b}; delete o.key; delete o._pn; delete o._up; delete o._c; delete o._w; return o; };
   async function putBack(bs){ await loadList(); for (const b of bs) { if (!byId(b.id)) L.push(...await withKeys([{...b}])); else byId(b.id).mail=b.mail; mailSet(b, b.mail||{due:true, done:'mine', assign:true}); } await listSave(); }
   async function purge(bs){ for (const b of bs) { if (b.cloud) { if (!cloud()) return false; const {error}=await sb.from('boards').delete().eq('id', b.id); if (error) return false; } kv('del', ck(b.id)).catch(()=>{}); } return true; }
   async function listSave(){ if (!L) return; try { ls.set('boards', await enc(JSON.stringify(L.map(bare)))); } catch(e){} }
@@ -16197,6 +16278,7 @@ const Boards=(()=>{
           /* boards made while the tables were missing: up they go */
           for (const b of L.filter(x=>!x.cloud)) await upload(b).catch(()=>{});
           await names(rows.map(r=>r.id));
+          await atFresh();
         } catch(e){}
       }
       if (L.some(b=>Trash.away(b.id))) L=L.filter(b=>!Trash.away(b.id)); /* its folder was deleted on another device */
@@ -16208,8 +16290,10 @@ const Boards=(()=>{
   async function names(ids){
     if (!ids.length) return;
     try {
-      const {data}=await sb.from('board_items').select('board_id,body').in('board_id', ids).eq('id','meta');
-      for (const r of data||[]) { const b=byId(r.board_id); if (!b) continue; const m=await unseal(b, 'meta', r.body); if (m) { b.name=String(m.name||''); b.color=m.color||b.color; if (b.own) b.fo=m.fo; } }
+      for (let i=0;i<ids.length;i+=100) { /* a hundred at a time: the ids go in the address, which has a limit */ const t0=Date.now();
+        const {data}=await sb.from('board_items').select('board_id,body').in('board_id', ids.slice(i, i+100)).eq('id','meta');
+        for (const r of data||[]) { const b=byId(r.board_id); if (!b || b._w>=t0 || openBd(b.id)) continue; const m=await unseal(b, 'meta', r.body); if (m && !(b._w>=t0)) { b.name=String(m.name||''); b.color=m.color||b.color; b.k=m.k||undefined; if (b.own) b.fo=m.fo; } }
+      }
     } catch(e){}
   }
   /* ---- the cache of one board on this device ---- */
@@ -16463,12 +16547,12 @@ const Boards=(()=>{
     if (iid[0]==='c' && !bd.items.has(iid)) numSoon();
     bd.items.set(iid, obj);
     const b=await seal(bd.info, iid, obj);
-    bd.c.items[iid]={b, t:Date.now(), p:1}; if (iid[0]==='c') GCal.touch();
+    bd.c.items[iid]={b, t:Date.now(), p:1}; if (iid[0]==='c') GCal.touch(); if (iid[0]==='c' || iid[0]==='l') tallySoon();
     if (B===bd) { cacheSoon(); pushSoon(); if (!quiet) draw(); }
   }
   async function del(iid){
     if (!B || !can()) return;
-    B.items.delete(iid); B.c.items[iid]={b:'', d:1, t:Date.now(), p:1}; if (iid[0]==='c') GCal.touch(); cacheSoon(); pushSoon(); draw();
+    B.items.delete(iid); B.c.items[iid]={b:'', d:1, t:Date.now(), p:1}; if (iid[0]==='c') GCal.touch(); if (iid[0]==='c' || iid[0]==='l') tallySoon(); cacheSoon(); pushSoon(); draw();
   }
   const edit=(iid, f, quiet)=>{ const o=B && B.items.get(iid); if (!o) return; const n=JSON.parse(JSON.stringify(o)); f(n); n.up=Date.now(); if (iid[0]==='c' && n.list!==o.list) n.inl=n.up; return put(iid, n, quiet); };
   function pushSoon(){ clearTimeout(pushT); pushT=setTimeout(()=>push(B), 350); }
@@ -16486,8 +16570,10 @@ const Boards=(()=>{
         let j=i, sz=0; while (j<rows.length && j-i<200 && (j===i || sz+rows[j].body.length<1.1e6)) { sz+=rows[j].body.length; j++; }
         const {error}=await sb.from('board_items').upsert(rows.slice(i,j)); if (error) throw error; i=j;
       }
-      for (const [iid,r] of P) { const now=bd.c.items[iid]; if (now && now.b===r.b && now.d===r.d) delete now.p; }
-      kv('put', ck(bd.id), bd.c).catch(()=>{});
+      /* opened (again) while this was on its way: the open one is what counts, and what is kept */
+      const o=openBd(bd.id), c=o ? o.c : bd.c;
+      for (const [iid,r] of P) { const now=c.items[iid]; if (now && now.b===r.b && !!now.d===!!r.d) delete now.p; }
+      kv('put', ck(bd.id), c).catch(()=>{});
       ping(bd); if (lost && B===bd) setTimeout(()=>{ if (B===bd) pull(bd).catch(()=>{}); }, 0);
     })().catch(e=>{ if (!isNet(e)) status('BOARD NOT SAVED: '+String(e.message||e).toUpperCase().slice(0,50)); }).finally(()=>{ pushing=null; });
   }
@@ -16508,8 +16594,8 @@ const Boards=(()=>{
       }
       if (!data || data.length<1000) break; from+=1000;
     }
-    bd.c.since=last; bd.ok=Date.now(); if (!bd.tmp || !(B && B.id===bd.id)) kv('put', ck(bd.id), bd.c).catch(()=>{});
-    if (got && !bd.tmp) GCal.touch();
+    bd.c.since=last; bd.ok=Date.now(); { const o=openBd(bd.id); if (!bd.keep && (o ? o===bd : 1)) kv('put', ck(bd.id), bd.c).catch(()=>{}); }
+    if (got && !bd.tmp) GCal.touch(); if (got && B===bd) tallySoon();
     if (Date.now()-(bd.pplAt||0)>120000 && bd.people) people(bd).then(()=>{ if (B===bd) faces(); }).catch(()=>{});
     if (got && B===bd) { const m=meta(); if (m.name) { bd.info.name=m.name; bd.info.color=m.color||bd.info.color; listSave(); } draw(); if (card) drawCard(); msgPopDraw(); }
     if (B===bd) numSoon();
@@ -16588,15 +16674,17 @@ const Boards=(()=>{
   function unlisten(bd){ if (!bd) return; clearInterval(bd.poll); if (bd.ch) { try { sb.removeChannel(bd.ch); } catch(e){} bd.ch=null; } }
   /* ---- making a board ---- */
   const newId=()=>b64u(rand(16));
-  async function create(name, tpl, color, id, fo){
-    await loadList(); id=id||newId();
-    const raw=b64u(rand(32)), info={id, raw, key:await keyOf(raw), role:'owner', own:true, cloud:0, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:1, name, color, fo:fo||''};
+  /* k 'atlas': an atlas (see Atlas). quick: back as soon as it is on this device, the cloud follows */
+  async function create(name, tpl, color, id, fo, k, quick){
+    if (!quick || !await own1()) await loadList(); id=id||newId();
+    const raw=b64u(rand(32)), info={id, raw, key:await keyOf(raw), role:'owner', own:true, cloud:0, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:1, name, color, fo:fo||'', ...(k?{k, ch:[]}:{})};
     const c={items:{}, since:'', ev:[]}, bd={id, info, c, items:new Map(), people:new Map()};
     const now=Date.now(), set=async(iid,o)=>{ bd.items.set(iid,o); c.items[iid]={b:await seal(info, iid, o), t:now, p:1}; };
-    await set('meta', {name, color, fo:fo||'', labels:DLAB.map(x=>({...x})), made:now, by:me()});
+    await set('meta', {name, color, fo:fo||'', ...(k?{k}:{}), labels:DLAB.map(x=>({...x})), made:now, by:me()});
     const T=(TPL.find(t=>t[0]===tpl)||TPL[0])[3];
     for (let i=0;i<T.length;i++) await set('l'+uid8(), {name:T[i].replace('*',''), pos:(i+1)*1024, done:T[i].endsWith('*')||undefined});
     L.push(info);
+    if (quick) { await kv('put', ck(id), c); listSave(); if (sb && uid && online && !localMode && dbOk!==false) { info._c=c; info._up=upload(info, c).catch(()=>{}).finally(()=>{ delete info._up; delete info._c; }); } return id; }
     if (sb && uid && online && !localMode && dbOk!==false) await upload(info, c).catch(()=>{});
     await kv('put', ck(id), c); await listSave();
     return id;
@@ -16604,6 +16692,7 @@ const Boards=(()=>{
   /* a board made on this device goes up: its row, me as owner, then every row of it */
   async function upload(info, c){
     if (!(sb && uid && online && !localMode && DEK)) return false;
+    if (info._up) { await info._up; if (info.cloud) { const o=openBd(info.id); if (o) await push(o); return true; } }
     const {data:ok,error}=await sb.rpc('board_create', {p_id:info.id, p_label:await seal(info,'who',{n:myName(), b:authorId()}), p_seal:await enc(info.raw)});
     if (error) { if (noFn(error)) { dbOk=false; return false; } if (!/duplicate|23505/.test((error.message||'')+error.code)) throw error; }
     dbOk=true; info.cloud=1; info.role='owner'; info.own=true;
@@ -16612,11 +16701,141 @@ const Boards=(()=>{
     if (!c) await kv('put', ck(info.id), cc);
     await listSave(); return true;
   }
+  /* ---- atlases: how they are kept. An atlas (Atlas, below) is a board like any other, with k:'atlas' in its 'meta' and
+     these rows beside its own lists and cards (those are the cards of its main square):
+       q<board id>  a square: {p: the board above it, '' = the main square; x, y, ic: its icon}
+       k<board id>  that board's cards, counted: {d: finished, t: all, u: when the next ones are due}, so a map opens without opening its boards
+       s<id>        a note: {t, c, x, y}
+       g            the main square: {x, y, ic, by:'c' = every card counts the same, not every board}
+     info.ch = the boards on it (those are not in Boards), info.pc = how far it is, both for home.
+     AT = the atlas on show, as B is the board on show. ---- */
+  let AT=null, atT=0, atP=0, tallyT=0, atQ=Promise.resolve();
+  const openBd=id=>B && B.id===id ? B : AT && AT.id===id ? AT : null;
+  const atlasOf=id=>(L||[]).find(a=>a.k==='atlas' && (a.ch||[]).includes(id));
+  const upOf=i=>i.k==='atlas' ? i : atlasOf(i.id);
+  function goUp(){ const a=B && !Fld.on && upOf(B.info); return a ? Atlas.show(a.id, a.id===B.id ? '' : B.id) : Home.show(); }
+  /* the browser's Back, on a board of an atlas: true when it went to the atlas */
+  function goBack(){ if (!on || !B || Fld.on || !upOf(B.info)) return false; goUp(); return true; }
+  const atCount=its=>{ const ok=new Set(); const u=[]; let d=0, t=0; for (const [k,v] of its) if (k[0]==='l' && v && !v.arch) ok.add(k);
+    for (const [k,c] of its) if (k[0]==='c' && c && !c.arch && ok.has(c.list)) { t++; if (c.done) d++; else if (c.due) u.push(c.due); } return {d, t, ...(u.length ? {u:u.sort((a,b)=>a-b).slice(0,20)} : {})}; };
+  /* how far everything on an atlas is: Map of square ('' = the main one) -> {f: 0 to 1, d, t: cards, n, nd: squares under it, own: its own cards}.
+     A square's own cards count as one share and every square under it as one more; by 'c' it is simply all cards together.
+     A square whose board is gone does not count */
+  function atProg(its){
+    const by=((its.get('g')||{}).by)==='c', kids=new Map([['', []]]), P=new Map(), Q=new Map();
+    for (const [k,v] of its) if (k[0]==='q' && v) Q.set(k.slice(1), v);
+    const up=new Map(); for (const [id,v] of Q) { let p=v.p||''; for (let q=p, seen=new Set([id]); q; q=(Q.get(q)||{}).p||'') if (!Q.has(q) || seen.has(q)) { p=''; break; } else seen.add(q); up.set(id, p); }
+    for (const [id,p] of up) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(id); }
+    const go=id=>{ const c=id ? its.get('k'+id)||{d:0,t:0} : atCount(its), K=(kids.get(id)||[]), r={d:c.d, t:c.t, own:c, n:0, nd:0, f:0, up:id ? up.get(id) : null, kids:K}; P.set(id, r); let sum=c.t ? c.d/c.t : 0, sh=c.t ? 1 : 0;
+      for (const k of K) { const x=go(k); if (L && !byId(k) && !Atlas.making(k)) continue; r.d+=x.d; r.t+=x.t; sum+=x.f; sh++; r.n++; if (x.f===1) r.nd++; }
+      const f=by ? (r.t ? r.d/r.t : 0) : (sh ? sum/sh : 0); r.f=f>.99999 ? 1 : f; return r; };
+    go(''); return P;
+  }
+  const atPc=f=>f===1 ? 100 : Math.min(99, Math.round(f*100));
+  /* what home needs to know of it */
+  function atSum(bd){ const i=bd.info, ch=[...bd.items.keys()].filter(k=>k[0]==='q').map(k=>k.slice(1)); i.ch=ch; const pc=atPc(atProg(bd.items).get('').f), was=i._s, s=ch.join()+pc; i.pc=pc; if (was!==s) { Object.defineProperty(i, '_s', {value:s, configurable:true, enumerable:false}); listSave(); } }
+  async function atRead(info){ const c=await cacheGet(info.id); return {id:info.id, info, c, items:await build(info, c)}; }
+  /* the atlas as this device has it; the first time ever, as the cloud has it */
+  async function atLoad(id){
+    if (B) tally(B); await atQ; const info=await known(id); if (!info || info.k!=='atlas') return null;
+    const bd=await atRead(info);
+    if (info.cloud && cloud() && !Object.keys(bd.c.items).length) { status('OPENING...'); await Promise.race([pull(bd).catch(()=>{}), new Promise(r=>setTimeout(r, 5000))]); }
+    return bd;
+  }
+  function atUse(bd){
+    if (AT && AT!==bd) atClose(); AT=bd; atSum(bd);
+    (async()=>{ if (!bd.info.cloud && sb && uid && online && !localMode && dbOk!==false) await upload(bd.info, bd.info._up ? undefined : bd.c).catch(()=>{});
+      if (AT!==bd) return; if (await atPull() && AT===bd) Atlas.redraw(); await push(bd); if (AT===bd) { atListen(bd); atCheck().catch(()=>{}); } })().catch(()=>{});
+  }
+  function atClose(){ if (!AT) return; const bd=AT; clearTimeout(atT); clearTimeout(atP); atSum(bd); AT=null; clearInterval(bd.poll); if (bd.ch) { try { sb.removeChannel(bd.ch); } catch(e){} bd.ch=null; }
+    if (bd.wait) bd.wait.then(()=>atKeep(bd)); else atKeep(bd); }
+  function atKeep(bd){ const o=openBd(bd.id); if (o && o!==bd) return; kv('put', ck(bd.id), bd.c).catch(()=>{}); push(bd); }
+  async function atPull(){ const bd=AT; if (!bd) return false; const got=await pull(bd).catch(()=>false); if (got && AT===bd) atSum(bd); return got; }
+  async function atListen(bd){
+    bd.poll=setInterval(()=>{ if (AT===bd && !document.hidden) Atlas.sync(); }, 30000);
+    if (!sb || !sb.channel || !bd.info.cloud || !cloud()) return;
+    try { const h=new Uint8Array(await crypto.subtle.digest('SHA-256', te.encode('fournal-atlas:'+bd.id))); if (AT!==bd) return;
+      bd.ch=sb.channel('fa-'+b64u(h).slice(0,24), {config:{broadcast:{self:false}}}); bd.ch.on('broadcast', {event:'ch'}, ()=>{ clearTimeout(bd.pt); bd.pt=setTimeout(()=>{ if (AT===bd) Atlas.sync(); }, 250); }); bd.ch.subscribe(); } catch(e){}
+  }
+  /* rows of the atlas on show: here at once, sealed, kept and sent behind it. [[id, row or null], ...] */
+  function atSet(rows){
+    const bd=AT; if (!bd || !rows.length) return Promise.resolve(); for (const [k,o] of rows) o ? bd.items.set(k, o) : bd.items.delete(k);
+    atSum(bd);
+    const w=bd.wait=Promise.all(rows.map(async([k,o])=>{ const b=o ? await seal(bd.info, k, o) : ''; if (bd.items.get(k)!==(o||undefined)) return; bd.c.items[k]={b, t:Date.now(), p:1, ...(o ? {} : {d:1})}; })).then(()=>{
+      if (AT!==bd) return; clearTimeout(atT); atT=setTimeout(()=>{ if (AT===bd) kv('put', ck(bd.id), bd.c).catch(()=>{}); }, 200); clearTimeout(atP); atP=setTimeout(()=>push(bd), 350); });
+    return w;
+  }
+  /* rows of any atlas, on show or not: f(its rows) says which to change. One after the other, never waiting for the cloud */
+  function atRows(info, f){
+    return atQ=atQ.then(async()=>{
+      if (AT && AT.id===info.id) { const R=f(AT.items)||[]; if (R.length) { await atSet(R); Atlas.redraw(); } return; }
+      const mine=B && B.id===info.id ? B : null, bd=mine || await atRead(info), R=f(bd.items)||[];
+      for (const [k,o] of R) { o ? bd.items.set(k, o) : bd.items.delete(k); bd.c.items[k]=o ? {b:await seal(info, k, o), t:Date.now(), p:1} : {b:'', d:1, t:Date.now(), p:1}; }
+      atSum(bd); if (!R.length) return; if (mine) { cacheSoon(); pushSoon(); return; }
+      await kv('put', ck(info.id), bd.c); push(bd);
+    }).catch(()=>{});
+  }
+  /* a square goes: what hung under it moves up to where it was */
+  const atDrop=(its, id)=>{ const q=its.get('q'+id); if (!q) return []; const R=[['q'+id, null], ['k'+id, null]]; for (const [k,v] of its) if (k[0]==='q' && v && v.p===id) R.push([k, {...v, p:q.p||''}]); return R; };
+  /* a board's cards, counted, on its square. Not from a board that has not fully arrived on this device */
+  function tally(bd){
+    if (!bd || !bd.items.has('meta') || (bd.info.cloud && !bd.c.since && !Object.values(bd.c.items).some(r=>r.p))) return;
+    const i=bd.info, n=atCount(bd.items), s=JSON.stringify(n); if (i.k==='atlas') { if (bd!==AT) atSum(bd); return; }
+    const a=atlasOf(i.id); if (a) atRows(a, its=>{ const o=its.get('k'+i.id); return !its.has('q'+i.id) || (o && JSON.stringify(o)===s) ? [] : [['k'+i.id, n]]; });
+  }
+  function tallySoon(){ clearTimeout(tallyT); const bd=B; tallyT=setTimeout(()=>{ if (B===bd) tally(bd); }, 300); }
+  /* count a board that is not open, after asking the cloud for what is new on it */
+  async function atRecount(id){ const i=byId(id); if (!i) return; if (B && B.id===id) return tally(B); const bd=await atRead(i); bd.tmp=1; if (i.cloud && cloud()) await pull(bd).catch(()=>{}); if (!bd.items.has('meta')) return; tally(bd); noteDue(bd); }
+  /* were any of its boards changed somewhere else (another device, somebody they are shared with)? Asks only when, not what */
+  async function atCheck(){
+    const bd=AT; if (!bd || bd.busy) return; bd.busy=1;
+    try {
+      const ids=[...bd.items.keys()].filter(k=>k[0]==='q').map(k=>k.slice(1)).filter(byId), todo=new Set(ids.filter(id=>!bd.items.has('k'+id)));
+      if (cloud()) {
+        const at=id=>{ const r=bd.c.items['k'+id]; return r && r.t || 0; }, up=ids.filter(id=>byId(id).cloud); let first=!bd.c.cs, last=bd.c.cs||'';
+        const from=bd.c.cs ? new Date(Date.parse(bd.c.cs)+1) : new Date(Math.min(Date.now(), ...up.map(at).filter(Boolean)));
+        for (let i=0;i<up.length;i+=100) {
+          const {data,error}=await sb.from('board_items').select('board_id,id,updated_at').in('board_id', up.slice(i,i+100)).gte('updated_at', from.toISOString()).order('updated_at',{ascending:false}).limit(1000); if (error) return;
+          for (const r of data||[]) { if (r.updated_at>last) last=r.updated_at; if ((r.id[0]==='c' || r.id[0]==='l') && !(first && Date.parse(r.updated_at)<at(r.board_id)+5000)) todo.add(r.board_id); }
+        }
+        if (last) bd.c.cs=last;
+      }
+      const T=[...todo]; await Promise.all([0,1,2,3].map(async()=>{ while (T.length && AT===bd) await atRecount(T.pop()).catch(()=>{}); }));
+      if (AT===bd) kv('put', ck(bd.id), bd.c).catch(()=>{});
+    } finally { bd.busy=0; }
+  }
+  /* what home shows of the atlases not on show: their rows, once a minute at most */
+  let atAt=0;
+  async function atFresh(){
+    const A=L.filter(b=>b.k==='atlas' && b.cloud); if (!A.length || (Date.now()-atAt<60e3 && A.every(a=>a.ch))) return; atAt=Date.now();
+    await Promise.all(A.map(async info=>{ if (openBd(info.id)) return; const bd=await atRead(info); bd.keep=1; const got=await pull(bd).catch(()=>false); if (!got && info.ch) return;
+      await (atQ=atQ.then(async()=>{ if (openBd(info.id)) return; const c=await cacheGet(info.id); for (const [k,r] of Object.entries(bd.c.items)) if (!(c.items[k] && c.items[k].p)) c.items[k]=r; c.since=bd.c.since; await kv('put', ck(info.id), c); atSum({id:info.id, info, c, items:await build(info, c)}); }).catch(()=>{})); }));
+  }
+  /* boards go without asking (it was asked, or there is nothing on them) */
+  async function atWipe(ids){
+    const own=ids.map(byId).filter(b=>b && b.own), up=own.filter(b=>b.cloud).map(b=>b.id);
+    if (up.length) { if (!cloud()) { toast('No connection: deleting boards needs one.', 6); return false; }
+      for (let i=0;i<up.length;i+=100) { const {error}=await sb.from('boards').delete().in('id', up.slice(i,i+100)); if (error) { toast('Could not delete: '+(error.message||'error'), 6); return false; } } }
+    const S=new Set(own.map(b=>b.id)); L=L.filter(b=>!S.has(b.id)); await listSave(); for (const id of S) kv('del', ck(id)).catch(()=>{}); return true;
+  }
+  async function delAtlas(id){
+    const i=byId(id); if (!i) return; const n=(i.ch||[]).filter(byId).length, name='“'+(i.name||'this atlas')+'”';
+    const how=await new Promise(res=>{ const b=hEl('div','cxq'); (n ? ['Delete '+name+'? It has '+plural(n,'board')+' on it.', 'Keep '+(n===1?'the board and it goes':'the boards and they go')+' back to Boards. The notes and the main square’s own cards are deleted either way. This cannot be undone.'] : ['Delete '+name+', with its notes and the main square’s cards?', 'This cannot be undone.']).forEach(t=>b.append(hEl('div',null,t)));
+      Pop.open('Delete atlas', b, [{t:'Cancel', act:()=>res('')}, ...(n ? [{t:'Delete everything', act:()=>res('all')}, {t:'Keep the '+(n===1?'board':'boards'), def:true, act:()=>res('keep')}] : [{t:'Delete atlas', def:true, act:()=>res('keep')}])]); });
+    if (!how) return; const showing=(AT && AT.id===id) || (B && upOf(B.info) && upOf(B.info).id===id);
+    if (!await atWipe(how==='all' ? [...(i.ch||[]), id] : [id])) return;
+    if (B && !byId(B.id)) { unlisten(B); B=null; } if (AT && AT.id===id) { clearTimeout(atT); clearTimeout(atP); clearInterval(AT.poll); if (AT.ch) try { sb.removeChannel(AT.ch); } catch(e){} AT=null; }
+    kv('del', ck(id)).catch(()=>{}); toast(how==='all' ? 'Atlas and boards deleted.' : n ? 'Atlas deleted. Its boards are in Boards now.' : 'Atlas deleted.', 5); if (showing) Home.show(); else if (Home.on) Home.redraw();
+  }
+  /* a board of an atlas goes back to Boards */
+  async function takeOut(id){ const a=atlasOf(id), i=byId(id); if (!a) return; await atRows(a, its=>atDrop(its, id)); toast('“'+(i && i.name||'The board')+'” is in Boards now.', 5); if (on) draw(); }
   /* ---- showing a board ---- */
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s); const er=ed.getBoundingClientRect();
     el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
-  async function show(id, cid){
+  /* o.main: the board of an atlas itself (its main square), not the atlas; o.from: the square it grows out of */
+  async function show(id, cid, o){
     if (!ed || ed.hidden || !DEK) return;
+    const at0=byId(id); if (at0 && at0.k==='atlas' && !cid && !(o && o.main)) return Atlas.show(id);
     const g=++askSeq;
     if (!await Folders.peek()) await Folders.ready(); if (g!==askSeq) return;
     const fo=Folders.ofBoard(id); if (fo) return Fld.show(fo, {card:cid});
@@ -16624,16 +16843,17 @@ const Boards=(()=>{
     try { await sendAway(); } catch(e){}
     /* what lies over the page stays until the board is ready, so the page under it never shows */
     const info=await known(id); if (g!==askSeq) return;
+    if (info && info.k==='atlas' && !cid && !(o && o.main)) return Atlas.show(id);
     if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.on ? undefined : Home.show(); }
     return start(info, cid, null, ()=>{ if (g!==askSeq) return false;
-      try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){} return true; });
+      try { Atlas.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){} return true; }, o && o.from);
   }
   /* the board as this device knows it, with no wait; the list itself is checked behind */
   async function known(id){ await own1(); const b=byId(id); if (!b) { await loadList(); return byId(id); } loadList().catch(()=>{}); return b; }
   /* inside a scratch folder's screen (Fld), which has moved #brd into itself; ok() = still that folder */
   async function host(id, cid, ok){ const info=await known(id); if (!info || !ok()) return false; await start(info, cid, ok); return true; }
   /* reveal: takes away what lies over the board, once the board is ready to be drawn; false = something else was asked for meanwhile */
-  async function start(info, cid, ok, reveal){
+  async function start(info, cid, ok, reveal, from){
     const id=info.id, inF=!!ok; let nw=null, fresh=false;
     if (!B || B.id!==id) {
       const c=await cacheGet(id); await lookLoad(); nw={id, info, c, items:await build(info, c)};
@@ -16647,10 +16867,12 @@ const Boards=(()=>{
     on=true; root.classList.add('homeon','brdon'); if (nw) el.innerHTML=''; el.hidden=false; if (!inF) ta.blur();
     try { Inbox.paint(); } catch(e){}
     draw(); if (!inF) { place(); status('BOARD  '+(meta().name||info.name||'').toUpperCase()); if (!cid) el.focus({preventScroll:true}); ls.set('lastboard', id); }
+    if (from && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const t=el.getBoundingClientRect(); /* out of its square on the atlas */
+      el.animate([{transformOrigin:'0 0', transform:'translate('+(from.left-t.left)+'px,'+(from.top-t.top)+'px) scale('+from.width/t.width+','+from.height/t.height+')', opacity:.35}, {transformOrigin:'0 0', transform:'none', opacity:1}], {duration:160, easing:'cubic-bezier(.2,.7,.3,1)'}); }
     const bd=B;
     if (cloud() && info.cloud) { await Promise.all([fresh ? null : pull(bd).catch(()=>{}), people(bd).catch(()=>{})]); if (B===bd) { draw(); push(bd); listen(bd); } }
     else if (!info.cloud && sb && uid && online && !localMode && dbOk!==false) { upload(info).then(ok=>{ if (ok && B===bd) { draw(); listen(bd); } }).catch(()=>{}); }
-    if (B===bd) { noteDue(bd); numSoon(); }
+    if (B===bd) { noteDue(bd); numSoon(); tallySoon(); }
     if (cid && B===bd && B.items.has(cid)) openCard(cid);
   }
   /* back online: send every board's changes made here meanwhile (not only the open one) */
@@ -16660,12 +16882,13 @@ const Boards=(()=>{
     for (const info of (L||[]).slice()) {
       if (!cloud()) return;
       if (!info.cloud) { if (dbOk!==false) { try { const ok=await upload(info, B && B.id===info.id ? B.c : null); if (ok && B && B.id===info.id) { draw(); listen(B); } } catch(e){} } continue; }
+      if (AT && AT.id===info.id) { await push(AT); await Atlas.sync(); continue; }
       if (B && B.id===info.id) { const bd=B; await push(bd); if (await pull(bd).catch(()=>false) && B===bd) draw(); continue; }
       const c=await cacheGet(info.id);
       if (Object.values(c.items).some(r=>r.p)) await push({id:info.id, info, c});
     }
   }
-  function leaveBoard(){ if (!B) return; clearTimeout(saveT); kv('put', ck(B.id), B.c).catch(()=>{}); push(B); unlisten(B); noteDue(B); B=null; card=null; }
+  function leaveBoard(){ if (!B) return; clearTimeout(saveT); kv('put', ck(B.id), B.c).catch(()=>{}); push(B); unlisten(B); noteDue(B); tally(B); B=null; card=null; }
   function hide(){
     if (!on) return; closeCard(); closePop(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Todo.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; if (!Fld.on) { root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon'); } leaveBoard();
@@ -16673,10 +16896,10 @@ const Boards=(()=>{
   }
   function gone(msg){ if (!B) return; const id=B.id; hide(); L=(L||[]).filter(b=>b.id!==id); listSave(); kv('del', ck(id)).catch(()=>{}); toast(msg, 8); after(id); }
   /* the open board went: back to home, or on in its folder, now without a board */
-  function after(id){ return Fld.on || Folders.ofBoard(id) ? Fld.noBoard(id) : Home.show(); }
+  function after(id){ const a=atlasOf(id); if (a) { atRows(a, its=>atDrop(its, id)); if (Atlas.on) return Atlas.redraw(); return Atlas.show(a.id); } if (Atlas.on) return; return Fld.on || Folders.ofBoard(id) ? Fld.noBoard(id) : Home.show(); }
   /* a new name for any board. was: only if it is still called that (a folder's board follows the folder's name until it gets its own) */
   async function setName(id, name, was){
-    await loadList(); const info=byId(id); if (!info || (was!=null && info.name!==was) || !name || info.role==='view' || info.name===name) return;
+    if (!byId(id)) await loadList(); const info=byId(id); if (!info || (was!=null && info.name!==was) || !name || info.role==='view' || info.name===name) return;
     info.name=name;
     await metaOf(info, o=>{ o.name=name; });
     await listSave(); if (info.mailNames && info.own && cloud()) sb.from('boards').update({name_plain:name.slice(0,200)}).eq('id', id).then(()=>{},()=>{});
@@ -16686,7 +16909,7 @@ const Boards=(()=>{
   function setColor(id, color){
     if (!okCol(color)) return colQ; const info=byId(id); if (!info || info.role==='view') return colQ;
     info.color=color; const open=B && B.id===id ? edit('meta', o=>{ o.color=color; }) : null;
-    return colQ=colQ.then(async()=>{ await (open || metaOf(info, o=>{ o.color=color; })); await listSave(); if (Home.on) Home.redraw(); }).catch(()=>{});
+    return colQ=colQ.then(async()=>{ await (open || metaOf(info, o=>{ o.color=color; })); await listSave(); if (Home.on) Home.redraw(); if (Atlas.on) Atlas.redraw(); }).catch(()=>{});
   }
   /* the small window to pick it: a click takes at once and it stays open, to try another */
   let colId=null, colNew=null, colT=0;
@@ -16728,16 +16951,16 @@ const Boards=(()=>{
     w.title=here.size ? 'Here now: '+[...here.keys()].map(pName).join(', ') : '';
   }
   function head(){
-    const m=meta(), i=B.info, nf=fCount();
+    const m=meta(), i=B.info, nf=fCount(), up=upOf(i), solo=i.k==='atlas'; /* an atlas is not shared (yet): its boards are */
     return '<div class="bhd">'
-      +'<button class="bbk" data-a="home" title="Home (Esc)">'+SV.back+'<span>Home</span></button>'
+      +(up ? '<button class="bbk bup" data-a="up" title="Back to the atlas (Esc)">'+SV.back+'<span>'+E(up.name||'Atlas')+'</span></button>' : '<button class="bbk" data-a="home" title="Home (Esc)">'+SV.back+'<span>Home</span></button>')
       +(can() ? '<button class="bsw" data-a="bcol" style="'+swBg(m.color||i.color)+'" title="Board colour" aria-label="Board colour"></button>' : '<span class="bsw" style="'+swBg(m.color||i.color)+'"></span>')
       +'<button class="bnm" data-a="rename" title="'+(can()?'Rename':'')+'">'+E(m.name||i.name||'Board')+'</button>'
       +(i.role==='view' ? '<span class="brole">'+SV.lock+'view only</span>' : '')
       +(!i.cloud && !localMode ? '<span class="brole" title="Boards go up to your account once the boards tables exist (boards.sql), or in an online journal.">this device only</span>' : '')
       +'<span class="bsp"></span>'
-      +'<span class="bfaces" data-a="invite" role="button" tabindex="0"></span>'
-      +'<button class="bbt'+(i.n>1?' on':'')+'" data-a="invite">'+SV.ppl+'<span>'+(i.own ? 'Invite' : 'People')+'</span></button>'
+      +(solo ? '' : '<span class="bfaces" data-a="invite" role="button" tabindex="0"></span>'
+      +'<button class="bbt'+(i.n>1?' on':'')+'" data-a="invite">'+SV.ppl+'<span>'+(i.own ? 'Invite' : 'People')+'</span></button>')
       +(ptsOn() ? '<button class="bbt" data-a="points" title="Points: everyone’s, or one person’s">'+SV.pts+'<span>Points</span></button>' : '')
       +'<button class="bbt'+(nf||fOpen?' on':'')+'" data-a="filter" title="Filter cards (F)">'+SV.filt+'<span>Filter'+(nf?' '+nf:'')+'</span></button>'
       +'<span class="bviews" role="tablist">'+[['board','Board'],['table','Table'],['cal','Calendar']].map(([v,t])=>'<button role="tab" data-v="'+v+'" class="'+(view===v?'on':'')+'" aria-selected="'+(view===v)+'">'+t+'</button>').join('')+'</span>'
@@ -17072,7 +17295,7 @@ const Boards=(()=>{
     if (!cloud() || !L || !L.length) return;
     await newsLoad(); let got=0;
     const names2=async b=>{ if (b._pn) return b._pn; const m=new Map(); try { const {data}=await sb.rpc('board_people', {p_id:b.id}); for (const r of data||[]) { const lb=await unseal(b,'who',r.label); if (lb && lb.n) m.set(r.uid, String(lb.n).slice(0,60)); } } catch(e){} return b._pn=m; };
-    for (const b of L.filter(x=>x.cloud)) {
+    for (const b of L.filter(x=>x.cloud && x.n>1)) { /* on a board of my own nobody else does anything */
       const since=news.n[b.id]||0;
       try {
         let q=sb.from('board_events').select('n,at,actor,kind,card,body,target').eq('board_id', b.id).neq('actor', uid).order('n',{ascending:false}).limit(30);
@@ -17106,23 +17329,26 @@ const Boards=(()=>{
     }
     return o;
   }
+  /* atlases first, then the boards */
+  const homeOrder=()=>mainL().sort((a,b)=>(b.k==='atlas')-(a.k==='atlas') || String(a.name||'').localeCompare(String(b.name||'')));
+  const homeIcon=b=>b.k==='atlas' ? '<span class="pg">'+SV.atlas+'</span>' : '<span class="pg bsq" style="'+swBg(b.color||PAL[1][1])+'"></span>';
   /* ---- on home: Boards in the list on the left, only a name; your boards and "new board" are folded under it ---- */
   function homeHtml(isOpen, chev){
     if (!DEK) return '';
-    const bs=mainL().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+    const bs=homeOrder();
     const row='<div class="hsn hsl"><span class="pg">'+SV.brd+'</span><span class="nm">Boards</span></div>';
     return '<div class="hf'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="BRD" aria-expanded="'+isOpen+'" aria-label="Show your boards">'+chev+'</button></div><div class="hk">'
-      +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'" title="'+E(b.name||'Board')+(b.n>1?', shared by '+b.n+' people':'')+'"><span class="pg bsq" style="'+swBg(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
-      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button></div></div>';
+      +bs.map(b=>{ const soon=(b.due||[]).filter(d=>d.due<Date.now()+864e5).length; return '<button class="hr" data-b="'+E(b.id)+'" title="'+E(b.name||'Board')+(b.n>1?', shared by '+b.n+' people':'')+'">'+homeIcon(b)+'<span class="nm">'+E(b.name||'Board')+'</span>'+(b.k==='atlas' && b.pc!=null ? '<span class="wd" title="Finished so far">'+b.pc+'%</span>' : '')+(soon?'<span class="wd bdue" title="Due within a day">'+soon+' due</span>':'')+'</button>'; }).join('')
+      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button><button class="hr add" data-a="AN" title="A map of boards, for something big"><span class="pg">'+SV.plus+'</span><span class="nm">new atlas</span></button></div></div>';
   }
   /* Boards in the middle of home: each board with its cards that have a due date (D, from dueAll) */
   function homeList(D){
-    const bs=mainL().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+    const bs=homeOrder();
     const day=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
     return bs.map(b=>{ const cs=D.filter(c=>c.b===b.id).sort((x,y)=>x.due-y.due), more=cs.length-6;
-      return '<button class="hr" data-b="'+E(b.id)+'"><span class="pg bsq" style="'+swBg(b.color||PAL[1][1])+'"></span><span class="nm">'+E(b.name||'Board')+'</span>'+(b.n>1?'<span class="wd">'+b.n+' people</span>':'')+'</button>'
+      return '<button class="hr" data-b="'+E(b.id)+'">'+homeIcon(b)+'<span class="nm">'+E(b.name||'Board')+'</span>'+(b.k==='atlas' && b.pc!=null ? '<span class="wd">'+b.pc+'%</span>' : '')+(b.n>1?'<span class="wd">'+b.n+' people</span>':'')+'</button>'
         +(cs.length ? '<div class="hk">'+cs.slice(0,6).map(c=>'<button class="hr" data-b="'+E(b.id)+'" data-bk="'+E(c.c)+'"><span class="nm">'+E(c.t||'(no title)')+'</span><span class="wd'+(c.over?' over':'')+'">'+E(day(c.due)+(c.tm?', '+c.tm:''))+'</span></button>').join('')+(more>0 ? '<div class="hnone">'+more+' more with a due date</div>' : '')+'</div>' : ''); }).join('')
-      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button>';
+      +'<button class="hr add" data-a="BN"><span class="pg">'+SV.plus+'</span><span class="nm">new board</span></button><button class="hr add" data-a="AN" title="A map of boards, for something big"><span class="pg">'+SV.plus+'</span><span class="nm">new atlas</span></button>';
   }
   /* ---- new board window ---- */
   function newBoard(){
@@ -17403,7 +17629,7 @@ const Boards=(()=>{
   const toFolder=id=>({t:'Move to folder', dis:!Folders.all().length, sub:Folders.all().map(f=>({t:Folders.pathName(f.id), dis:Fld.boardName(f.id)!==null, act:()=>Fld.take(f.id, id)}))});
   const colorItem=(id, at)=>({t:'Colour', act:()=>colorPop(id, at())});
   /* its menu in the list on the left of home */
-  const rowItems=id=>{ const b=byId(id); return !b ? [] : [{t:'Open', act:()=>show(id)}, ...(b.role==='view' ? [] : [colorItem(id, ()=>document.querySelector('#home .hside [data-b="'+CSS.escape(id)+'"]'))]), ...(b.own ? [toFolder(id), '-', {t:'Delete board', dng:1, act:()=>delBoard(id)}] : [])]; };
+  const rowItems=id=>{ const b=byId(id); return !b ? [] : [{t:'Open', act:()=>show(id)}, ...(b.role==='view' ? [] : [colorItem(id, ()=>document.querySelector('#home .hside [data-b="'+CSS.escape(id)+'"]'))]), ...(b.k==='atlas' ? ['-', {t:'Delete atlas', dng:1, act:()=>delAtlas(id)}] : b.own ? [toFolder(id), '-', {t:'Delete board', dng:1, act:()=>delBoard(id)}] : [])]; };
   function boardMenu(x, y){
     const i=B.info, m=meta();
     Ctx.open([
@@ -17415,7 +17641,7 @@ const Boards=(()=>{
       {t:'Points', on:()=>!!m.pon, act:()=>ptsSheet('')},
       {t:'Lists as', sub:[['COLUMNS','Columns'],['ROWS','Rows']].map(([v,t])=>({t, on:()=>rows()===(v==='ROWS'), act:()=>{ CFG_ITEMS.find(x=>x.k==='BOARDLISTS').set(v); prefStore().catch(()=>{}); }}))},
       '-',
-      {t:i.own?'Invite people':'People', act:()=>invite()},
+      ...(i.k==='atlas' ? [] : [{t:i.own?'Invite people':'People', act:()=>invite()}]),
       {t:'You on this board', sub:[
         {t:'Email me', act:()=>mailSheet()},
         {t:'How you look', act:()=>lookSheet()}]},
@@ -17426,8 +17652,8 @@ const Boards=(()=>{
       {t:'Export and import', sub:[
         {t:'Export board', act:()=>exportSheet()},
         {t:'Import a board', act:()=>importPick()}]},
-      ...(i.own && !Folders.ofBoard(i.id) ? [toFolder(i.id)] : []),
-      ...(i.own ? [{t:'Delete board', dng:1, act:()=>delBoard()}] : [{t:'Leave board', dng:1, act:()=>leave()}]),
+      ...(atlasOf(i.id) ? [{t:'Take out of the atlas', act:()=>takeOut(i.id)}] : i.k==='atlas' ? [] : i.own && !Folders.ofBoard(i.id) ? [toFolder(i.id)] : []),
+      ...(i.k==='atlas' ? [{t:'Delete atlas', dng:1, act:()=>delAtlas(i.id)}] : i.own ? [{t:'Delete board', dng:1, act:()=>delBoard()}] : [{t:'Leave board', dng:1, act:()=>leave()}]),
     ], x, y, coarse() ? (m.name||'Board') : '');
   }
   function listMenu(lid, x, y){
@@ -17522,6 +17748,7 @@ const Boards=(()=>{
   }
   function rename(blank){ const s=el.querySelector('.bnm'); if (!s || !can()) return; inlineEdit(s, blank ? '' : meta().name||'', v=>edit('meta', o=>{ o.name=v; }).then(()=>{ B.info.name=v; listSave(); if (B.info.mailNames && B.info.own) sb.from('boards').update({name_plain:v.slice(0,200)}).eq('id',B.id).then(()=>{},()=>{}); }), 80, blank); }
   async function delBoard(bid){
+    { const x=bid ? byId(bid) : B.info; if (x && x.k==='atlas') return delAtlas(x.id); }
     const i=bid ? byId(bid) : B.info, n=(bid ? i && i.name : meta().name)||'this board'; if (!i) return;
     if (!await ask('Delete board', ['Delete “'+n+'”, all its lists, cards and comments'+(i.n>1?', for everyone on it':'')+'?', 'This cannot be undone.'], 'Delete board')) return;
     if (i.cloud && cloud()) { const {error}=await sb.from('boards').delete().eq('id', i.id); if (error) return toast('Could not delete: '+(error.message||'error'), 6); }
@@ -17570,6 +17797,7 @@ const Boards=(()=>{
     const fc=e.target.closest('[data-fk]'); if (fc) { const k=fc.dataset.fk, val=fc.dataset.fv; if (k==='due') F.due=F.due===val?'':val; else { const S=F[k], x=k==='pr'?+val:val; S.has(x)?S.delete(x):S.add(x); } return draw(); }
     const a=e.target.closest('[data-a]'), act=a && a.dataset.a;
     if (act==='home') return Home.show();
+    if (act==='up') return goUp();
     if (act==='bcol') return colorPop(B.id, a);
     if (act==='rename') return rename();
     if (act==='invite') return invite();
@@ -17631,7 +17859,7 @@ const Boards=(()=>{
       if (!O.hidden) { e.preventDefault(); e.stopImmediatePropagation(); if (card) closeCard(); else closeSheet(); return; }
       if (!on || typing) return;
       if (Inbox.busy && Inbox.busy()) return;
-      e.preventDefault(); e.stopImmediatePropagation(); return Home.show();
+      e.preventDefault(); e.stopImmediatePropagation(); return goUp();
     }
     /* a board window over a page or home: its keys stay in it (the editor and the command line keep out) */
     if (!O.hidden || !PP.hidden) return;
@@ -18054,7 +18282,7 @@ const Boards=(()=>{
     const M=mainL(); if (M.length) return show(M[0].id);
     return newBoard();
   }
-  function forget(){ hide(); seenRow.clear(); L=null; listP=null; news=null; dbOk=null; look=null; if (VW) viewClose(); }
+  function forget(){ hide(); atClose(); seenRow.clear(); L=null; listP=null; news=null; dbOk=null; look=null; if (VW) viewClose(); }
   /* for the due-date calendar on home: every open card with a due date, on every board */
   async function dueAll(){
     if (!DEK) return []; if (!await own1()) await loadList().catch(()=>{}); const out=[];
@@ -18101,7 +18329,319 @@ const Boards=(()=>{
     }
     return out;
   }
-  return {show, hide, relayout, get on(){ return on; }, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
+  /* an atlas counts as Boards for every other screen, as a folder does for T0D0 */
+  return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, list:loadList}, setColor, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
+})();
+/* ---------- ATLAS: a map of boards, for something bigger than one board ----------
+   #atl lies where #brd does. Every square is a board with a progress bar under it (its finished
+   cards); lines join it to the square it hangs under, and the main square at the top adds them all
+   up. A click opens the board, Esc or the arrow comes back. Notes lie anywhere between.
+   Move around: drag empty space (two fingers on a trackpad); zoom: the mouse wheel or a pinch.
+   A square moves with everything under it. The + under a square adds a board there: click it, or
+   drag it to where the board should go; drag it onto another square to hang that one under it.
+   On a touch screen a tap opens, holding gives the menu, holding and then dragging moves.
+   How it is kept, and how the counting works: "atlases" in Boards. The map only knows the counts,
+   so it opens as fast with 300 boards as with 3. Where you were (place, zoom) is kept per device. */
+const Atlas=(()=>{
+  const el=$('atl'), root=document.documentElement, A=()=>Boards.A;
+  const E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
+  const S='<svg viewBox="0 0 24 24">', SV={
+    atlas:S+'<rect x="8.5" y="3.5" width="7" height="6.5" rx="1.5"/><rect x="2.5" y="14.5" width="6.5" height="6" rx="1.5"/><rect x="15" y="14.5" width="6.5" height="6" rx="1.5"/><path d="M12 10v2.3M5.75 14.5v-2.2h12.5v2.2"/></svg>',
+    back:S+'<path d="M14.5 6l-6 6 6 6"/></svg>', plus:S+'<path d="M12 5v14M5 12h14"/></svg>', tick:S+'<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>',
+    note:S+'<path d="M4.5 4.5h15v9.5l-5.5 5.5H4.500z"/><path d="M19.500 14h-5.500v5.500"/></svg>',
+    tidy:S+'<rect x="9" y="3.500" width="6" height="5" rx="1"/><rect x="2.500" y="15.500" width="5" height="5" rx="1"/><rect x="9.500" y="15.500" width="5" height="5" rx="1"/><rect x="16.500" y="15.500" width="5" height="5" rx="1"/><path d="M12 8.500v7M5 15.500V12h14v3.500"/></svg>',
+    undo:S+'<path d="M9 6L5 10l4 4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg>',
+    dots:S+'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>', x:S+'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+  };
+  const NCOL=['#e3cf86','#a9cdb0','#a9c3dc','#dcb0b8','#c9c5bd'];
+  const EMO=['🏠','🔨','🧱','📐','🛒','🚚','💶','📄','📣','🌐','📷','🎨','🎬','🎵','🎉','🍳','🌱','🧪','⚙️','💻','🚀','📚','🎓','✈️','⚽','❤️','👥','📦','🔑','💡','⭐'];
+  const W=148, WM=184, NW=190, GX=34, GY=76; /* sizes on the map, before zoom */
+  const coarse=()=>matchMedia('(pointer:coarse)').matches, uid8=()=>b64u(rand(6));
+  let on=false, bd=null, P=new Map(), v={x:0,y:0,z:1}, edit=null, hist=[], link='', gen=0, late=false;
+  el.innerHTML='<div class="ahd"></div><div class="avp" tabindex="-1"><div class="aw"><svg aria-hidden="true"><path class="e0"/><path class="e1"/><path class="e2"/></svg><div class="al"></div></div>'
+    +'<div class="ahint"></div><div class="azm"><button data-z="f" title="Show everything">Fit</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="1" class="azp" title="Back to 100%"></button><button data-z="+" aria-label="Zoom in">+</button></div></div>';
+  const hd=el.querySelector('.ahd'), vp=el.querySelector('.avp'), w=el.querySelector('.aw'), al=el.querySelector('.al'), pathOf=c=>el.querySelector('.'+c);
+  /* ---- what is on it ---- */
+  const born=new Map(); /* boards being made: their name and colour until they are there */
+  const making=id=>born.has(id);
+  const get=k=>bd.items.get(k), G=()=>get('g')||{};
+  const info=id=>id ? born.get(id) || Boards.info(id) || null : bd.info;
+  const ren=new Map(); /* names on their way */
+  const nameOf=id=>{ const i=info(id), r=ren.get(id||bd.id); return r ? r : i ? i.name||'Board' : 'Not here'; };
+  const colOf=id=>Boards.okCol((info(id)||{}).color)||Boards.PAL[1][1];
+  const pos=id=>id ? get('q'+id) : {x:0, y:0, ...G()};
+  const sz=id=>id ? W : WM, ht=id=>(id ? W : WM)+(id ? 42 : 50);
+  const all=()=>[...P.keys()], notes=()=>[...bd.items].filter(([k,o])=>k[0]==='s' && o);
+  const kids=id=>(P.get(id)||{kids:[]}).kids;
+  const branch=id=>{ const a=[id]; for (let i=0;i<a.length;i++) a.push(...kids(a[i])); return a; };
+  const pc=f=>f===1 ? 100 : Math.min(99, Math.round(f*100)), nOfB=(n,t)=>n+'/'+t+' '+(t===1?'board':'boards');
+  const byCards=()=>G().by==='c';
+  /* ---- changing it, one step at a time for Undo: rows is [[id, row or null], ...] ---- */
+  function change(rows, o){ hist.push({was:rows.map(([k])=>[k, bd.items.get(k)||null]), made:o && o.made}); if (hist.length>60) hist.shift(); A().set(rows); if (!(o && o.quiet)) draw(); }
+  function undo(){
+    const h=hist.pop(); if (!h || !bd) return; edit=null; A().set(h.was); draw();
+    const m=h.made, i=m && Boards.info(m), its=m && P.get(m); if (!m || its) return;
+    /* the board that came with it goes too, unless something is on it already */
+    (async()=>{ if (born.has(m)) await born.get(m).ready.catch(()=>{}); if (!((Boards.info(m)||i||{}).used)) A().wipe([m]); })().catch(()=>{});
+  }
+  const cards=id=>(get('k'+id)||{}).t||0;
+  /* ---- drawing ---- */
+  function line(a, b){
+    const p=pos(a), q=pos(b), sa=sz(a), sb=sz(b), ax=p.x+sa/2, bx=q.x+sb/2, ay=p.y+sa/2, by=q.y+sb/2; let c;
+    if (q.y>p.y+ht(a)+12) { const y=p.y+ht(a)+6, d=Math.max(26, (q.y-y)/2); c=[ax,y,ax,y+d,bx,q.y-d,bx,q.y]; }
+    else if (p.y>q.y+ht(b)+12) { const y=q.y+ht(b)+6, d=(p.y-y)/2; c=[ax,p.y,ax,p.y-d,bx,y+d,bx,y]; }
+    else { const r=bx>ax, x1=r?p.x+sa:p.x, x2=r?q.x:q.x+sb, d=(r?1:-1)*Math.max(26, Math.abs(x2-x1)/2); c=[x1,ay,x1+d,ay,x2-d,by,x2,by]; }
+    c=c.map(Math.round); return 'M'+c[0]+' '+c[1]+'C'+c.slice(2).join(' ');
+  }
+  function lines(){ let a='', b=''; for (const [id,r] of P) if (id) { const d=line(r.up, id); r.f===1 ? b+=d : a+=d; } pathOf('e0').setAttribute('d', a); pathOf('e1').setAttribute('d', b); pathOf('e2').setAttribute('d', link); }
+  const at=o=>'transform:translate('+Math.round(o.x)+'px,'+Math.round(o.y)+'px)';
+  function square(id){
+    const r=P.get(id), i=info(id), o=pos(id), n=nameOf(id), soon=(r.own.u||[]).filter(d=>d<Date.now()+864e5).length;
+    const say=!i ? 'deleted, or not shared with you' : r.n ? (byCards() ? r.d+'/'+r.t+' cards' : nOfB(r.nd, r.n)) : r.t ? r.d+'/'+r.t+' cards' : 'no cards yet';
+    return '<div class="an'+(id?'':' main')+(r.f===1?' fin':'')+(i?'':' lost')+'" tabindex="0" role="button" data-n="'+E(id)+'" aria-label="'+E(n+', '+pc(r.f)+'% finished')+'" style="'+at(o)+';--c:'+colOf(id)+'"><div class="sq">'
+      +(o.ic ? '<span class="ic">'+E(o.ic)+'</span>' : '')+(edit && edit.n===id ? '<textarea class="ain" rows="2" maxlength="80" spellcheck="false" aria-label="Name"></textarea>' : '<span class="nn">'+E(n)+'</span>')
+      +(r.f===1 ? '<span class="ck">'+SV.tick+'</span>' : '')+(soon && r.f<1 ? '<span class="du" title="Due within a day">'+soon+' due</span>' : '')
+      +'</div><div class="pr"><span class="pb"><i style="width:'+pc(r.f)+'%"></i></span><span class="pt"><span>'+say+'</span>'+(i?'<b>'+pc(r.f)+'%</b>':'')+'</span></div>'
+      +'<button class="po" tabindex="-1" title="Click: a new board under it. Drag: join" aria-label="Add a board under '+E(n)+'">'+SV.plus+'</button></div>';
+  }
+  const noteHtml=([k,o])=>'<div class="at" tabindex="0" role="button" data-t="'+E(k)+'" style="'+at(o)+';--sw:'+(Boards.okCol(o.c)||NCOL[0])+'">'+(edit && edit.t===k ? '<textarea class="ain" rows="2" maxlength="2000" aria-label="Note"></textarea>' : E(o.t)||'<i>Empty note</i>')+'</div>';
+  function draw(){
+    if (!on || !bd) return; if (g && g.go) { late=true; return; } late=false;
+    const ta0=el.querySelector('.ain'), keep=ta0 && edit && {v:ta0.value, a:ta0.selectionStart, b:ta0.selectionEnd}, f=document.activeElement, fk=f && el.contains(f) && !keep && (f.dataset.n!=null ? '[data-n="'+f.dataset.n+'"]' : f.dataset.t ? '[data-t="'+f.dataset.t+'"]' : '');
+    if (ta0) ta0._gone=true;
+    P=A().prog(bd.items); al.innerHTML=notes().map(noteHtml).join('')+all().map(square).join(''); lines(); head();
+    if (edit) typing(keep); else if (fk) { const x=al.querySelector(fk); if (x) x.focus({preventScroll:true}); }
+  }
+  function head(){
+    const r=P.get(''), n=P.size-1, i=bd.info;
+    hd.style.setProperty('--c', colOf(''));
+    hd.innerHTML='<button class="bbk" data-a="home" title="Home (Esc)">'+SV.back+'<span>Home</span></button><span class="aic">'+SV.atlas+'</span><button class="anm" data-a="ren" title="Rename">'+E(nameOf(''))+'</button>'
+      +'<span class="apr'+(r.f===1?' fin':'')+'"><span class="pb"><i style="width:'+pc(r.f)+'%"></i></span><b>'+pc(r.f)+'%</b></span>'+(!i.cloud && !localMode && !i._up ? '<span class="abr">this device only</span>' : '')+'<span class="asp"></span>'
+      +(hist.length ? '<button class="abt" data-a="undo" title="Undo (Ctrl+Z)" aria-label="Undo">'+SV.undo+'</button>' : '')
+      +'<button class="abt pri" data-a="board" aria-haspopup="menu" aria-label="Add a board">'+SV.plus+'<span>Board</span></button><button class="abt" data-a="note" aria-label="Add a note">'+SV.note+'<span>Note</span></button>'
+      +'<button class="abt" data-a="tidy" title="Line everything up" aria-label="Tidy up">'+SV.tidy+'<span>Tidy up</span></button><button class="abt" data-a="menu" title="Atlas menu" aria-label="Atlas menu">'+SV.dots+'</button>';
+    el.querySelector('.ahint').textContent=n ? '' : coarse() ? 'The + adds the first board. Hold empty space for a note.' : 'The + adds the first board. Double-click anywhere for a board or a note.';
+    status('ATLAS  '+nameOf('').toUpperCase());
+  }
+  /* ---- typing a name or a note in its place ---- */
+  function typing(keep){
+    const t=al.querySelector('.ain'); if (!t) { edit=null; return; }
+    const nt=!!edit.t, fit=()=>{ t.style.height='auto'; t.style.height=t.scrollHeight+'px'; };
+    t.value=keep ? keep.v : nt ? (get(edit.t)||{}).t||'' : edit.blank ? '' : nameOf(edit.n); t.focus({preventScroll:true}); keep ? t.setSelectionRange(keep.a, keep.b) : nt ? t.setSelectionRange(t.value.length, t.value.length) : t.select(); fit();
+    t.oninput=fit; t.onblur=()=>{ if (!t._gone) commit(); };
+    t.onkeydown=e=>{ e.stopPropagation(); if (e.key==='Escape') { e.preventDefault(); if (!nt && !edit.blank) t.value=nameOf(edit.n); commit(); vp.focus({preventScroll:true}); } else if (e.key==='Enter' && !e.isComposing && (nt ? e.ctrlKey||e.metaKey : 1)) { e.preventDefault(); const n=edit.n; commit(); const x=n!=null && al.querySelector('[data-n="'+n+'"]'); (x||vp).focus({preventScroll:true}); } };
+  }
+  function commit(){
+    if (!edit) return; const d=edit, t=al.querySelector('.ain'); edit=null; if (!t || !bd) return; const s=t.value.replace(/\r/g,''); t._gone=true;
+    if (d.t) { const o=get(d.t), x=s.trim() ? s.replace(/\s+$/,'') : ''; if (!o) return draw();
+      if (!x) { if (d.fresh) { A().set([[d.t, null]]); hist.pop(); draw(); } else change([[d.t, null]]); } else if (x!==o.t) { if (d.fresh) { A().set([[d.t, {...o, t:x}]]); draw(); } else change([[d.t, {...o, t:x}]]); } else draw(); return; }
+    const n=s.trim().replace(/\s+/g,' ').slice(0,80); if (n && n!==nameOf(d.n)) rename(d.n, n); draw();
+  }
+  function rename(id, n){
+    const b=id ? born.get(id) : born.get(bd.id); if (b) { b.name=n; const k=id||bd.id; ren.set(k, n); b.ready.then(()=>Boards.setName(k, n)).catch(()=>{}).then(()=>{ if (ren.get(k)===n) ren.delete(k); }); return; }
+    const i=info(id); if (!i) return; if (i.role==='view') return toast('You can only view that board.', 5); const k=id||bd.id; ren.set(k, n); Boards.setName(k, n).catch(()=>{}).then(()=>{ if (ren.get(k)===n) ren.delete(k); });
+  }
+  const typeName=(id, blank)=>{ commit(); if (!info(id)) return; edit={n:id, blank}; seen(id); draw(); };
+  /* ---- moving around: v = where the map lies and its zoom. k = text size, so that 100% reads like the rest of Fournal ---- */
+  let raf=0, k=1, keepT=0;
+  const box=()=>vp.getBoundingClientRect(), Z=()=>v.z*k;
+  function view(){ if (raf) return; raf=requestAnimationFrame(()=>{ raf=0; const z=Z(); w.style.transform='translate('+v.x+'px,'+v.y+'px) scale('+z+')'; w.classList.toggle('far', z<.5);
+    let s=24*z; while (s<13) s*=4; vp.style.backgroundSize=s+'px '+s+'px'; vp.style.backgroundPosition=v.x+'px '+v.y+'px'; el.querySelector('.azp').textContent=Math.round(v.z*100)+'%'; });
+    clearTimeout(keepT); keepT=setTimeout(()=>{ if (on && bd) ls.set('atv:'+bd.id, {...v}); }, 400); }
+  function zoom(z, cx, cy){ const r=box(); if (cx==null) { cx=r.width/2; cy=r.height/2; } z=Math.max(Math.min(.05, v.z), Math.min(3, z)); const q=z/v.z; v={x:cx-(cx-v.x)*q, y:cy-(cy-v.y)*q, z}; view(); }
+  const toMap=(cx, cy)=>{ const r=box(); return [(cx-r.left-v.x)/Z(), (cy-r.top-v.y)/Z()]; }, middle=()=>{ const r=box(); return toMap(r.left+r.width/2, r.top+r.height/2); };
+  /* everything in view; soft: not so small that it cannot be read (a phone), then the main square stays in view */
+  function fit(soft){
+    const r=box(), a=[...all().map(id=>{ const o=pos(id); return [o.x, o.y, o.x+sz(id), o.y+ht(id)+20]; }), ...notes().map(([,o])=>[o.x, o.y, o.x+NW, o.y+90])], M=(i,f)=>a.reduce((m,b)=>f(m,b[i]), a[0][i]);
+    const x=M(0,Math.min), y=M(1,Math.min), X=M(2,Math.max), Y=M(3,Math.max), f=Math.min((r.width-48)/(X-x), (r.height-96)/(Y-y), k), lo=soft ? .55 : .02, z=Math.max(f, lo);
+    if (z>f) { const m=pos(''); v={z:z/k, x:r.width/2-(m.x+WM/2)*z, y:24-Math.max(y, m.y-40)*z}; } else v={z:z/k, x:(r.width-(X-x)*z)/2-x*z, y:(r.height-40-(Y-y)*z)/2-y*z}; view();
+  }
+  /* a square into view */
+  function seen(id){ const r=box(), o=pos(id), z0=Z(); if (z0<.5) { const z=.85*k; v={z:.85, x:r.width/2-(o.x+sz(id)/2)*z, y:r.height/2-(o.y+ht(id)/2)*z}; return view(); }
+    const x=o.x*z0+v.x, y=o.y*z0+v.y, a=sz(id)*z0, b=ht(id)*z0; if (x+a>r.width-12) v.x-=x+a-r.width+24; if (x<12) v.x+=24-x; if (y+b>r.height-64) v.y-=y+b-r.height+76; if (y<12) v.y+=24-y; view(); }
+  /* ---- lining up: a tree, the main square on top; many squares with nothing under them stand in a block ---- */
+  function tidy(){
+    commit(); const N=new Map();
+    /* a square and what hangs under it, as one box: {w, h, a: [[square, x, y], ...]}. Boxes stand in a row; where that
+       would be very wide, in several rows, so a big atlas is about as wide as a screen and not one endless line */
+    const lay=id=>{
+      const K=kids(id).map(lay), s=sz(id); if (!K.length) return {w:s, h:ht(id), a:[[id, 0, 0]]};
+      const all1=K.reduce((t,b)=>t+b.w+GX, -GX), area=K.reduce((t,b)=>t+(b.w+GX)*(b.h+GY), 0), flat=K.every(b=>b.a.length===1);
+      const max=K.length<=5 && all1<9*(W+GX) ? 1e9 : Math.max(flat ? 3*(W+GX) : 0, ...K.map(b=>b.w), Math.sqrt(area*(flat ? 1 : 1.7)))+1, a=[]; let y=ht(id)+GY, x=0, hi=0, w=0, row=[];
+      const end=()=>{ row.rw=x-GX; w=Math.max(w, x-GX); rows.push(row); y+=hi+(flat ? 48 : GY); x=0; hi=0; row=[]; }, rows=[];
+      for (const b of K) { if (x && x+b.w>max) end(); row.push([b, x, y]); x+=b.w+GX; hi=Math.max(hi, b.h); } end();
+      const d=Math.max(0, (s-w)/2); w=Math.max(w, s);
+      for (const r of rows) { const c=flat || rows.length===1 ? d : (w-r.rw)/2; for (const [b,bx,by] of r) for (const [n,nx,ny] of b.a) a.push([n, nx+bx+c, ny+by]); }
+      a.push([id, (w-s)/2, 0]); return {w, h:y-(flat ? 48 : GY), a};
+    };
+    for (const id of all()) P.get(id).kids.sort((a,b)=>pos(a).x-pos(b).x || pos(a).y-pos(b).y);
+    for (const [n,x,y] of lay('').a) N.set(n, [x, y]); const m=N.get(''), m0=pos(''), dx=m0.x-m[0], dy=m0.y-m[1], R=[];
+    for (const [id,[x,y]] of N) { const o=pos(id), X=Math.round(x+dx), Y=Math.round(y+dy); if (id && (X!==o.x || Y!==o.y)) R.push(['q'+id, {...o, x:X, y:Y}]); }
+    /* a note that would lie under a square steps aside, to the right of everything */
+    const B=[...N].map(([id,[x,y]])=>[x+dx, y+dy, x+dx+sz(id), y+dy+ht(id)]), right=Math.max(...B.map(b=>b[2]))+50; let ny=m0.y;
+    for (const [key,o] of notes()) if (B.some(b=>o.x<b[2]+8 && o.x+NW+8>b[0] && o.y<b[3]+8 && o.y+80>b[1])) { R.push([key, {...o, x:right, y:ny}]); ny+=130; }
+    if (R.length) change(R); fit(true);
+  }
+  function free(x, y){ for (let n=0;n<200;n++) { const h=all().find(id=>{ const o=pos(id); return x<o.x+sz(id)+18 && x+W+18>o.x && y<o.y+ht(id)+18 && y+ht(id)+18>o.y; }); if (h==null) break; x=pos(h).x+sz(h)+GX; } return [Math.round(x), Math.round(y)]; }
+  /* ---- adding: a new board, or one you have, under square p; without a place, beside its brothers ---- */
+  function spot(p, x, y){ if (x==null) { const K=kids(p), l=K.length && K.reduce((a,b)=>pos(b).x>pos(a).x ? b : a), o=pos(p); x=l ? pos(l).x+W+GX : o.x+sz(p)/2-W/2; y=l ? pos(l).y : o.y+ht(p)+GY; } return free(x, y); }
+  function add(p, x, y){
+    commit(); [x,y]=spot(p, x, y); const id=Boards.newId(), have=new Set(all().map(nameOf)); let n=1; while (have.has('Board '+n)) n++;
+    const color=Boards.PAL[(P.size+1)%Boards.PAL.length][1], b={name:'Board '+n, color};
+    b.ready=Boards.create(b.name, 'simple', color, id, '', '', true).then(()=>{ setTimeout(()=>{ born.delete(id); if (on) draw(); }, 0); }, e=>{ born.delete(id); throw e; }); b.ready.catch(()=>{}); born.set(id, b);
+    change([['q'+id, {p, x, y, at:Date.now()}], ['k'+id, {d:0, t:0}]], {made:id, quiet:1}); edit={n:id, blank:1}; draw(); seen(id);
+  }
+  function take(p, id, x, y){ commit(); if (P.has(id)) return; [x,y]=spot(p, x, y); change([['q'+id, {p, x, y, at:Date.now()}]]); seen(id); A().check().catch(()=>{}); }
+  function addNote(x, y){ commit(); const id='s'+uid8(); change([[id, {t:'', c:NCOL[0], x:Math.round(x), y:Math.round(y)}]], {quiet:1}); edit={t:id, fresh:1}; if (Z()<.5) { const r=box(), z=.85*k; v={z:.85, x:r.width/2-(x+NW/2)*z, y:r.height/2-(y+40)*z}; view(); } draw(); }
+  const mine=(p, x, y)=>Boards.list().filter(b=>b.k!=='atlas').sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))).map(b=>({t:b.name||'Board', act:()=>take(p, b.id, x, y)}));
+  const addItems=(p, x, y)=>{ const M=mine(p, x, y); return [{t:'New board', act:()=>add(p, x, y)}, {t:'A board you have', dis:!M.length, sub:M.length ? M : null}]; };
+  /* ---- menus ---- */
+  const title=s=>coarse() ? s : '';
+  function spaceMenu(cx, cy){ const [x,y]=toMap(cx, cy); Ctx.open([...addItems('', x-W/2, y-20), {t:'Note', act:()=>addNote(x-20, y-16)}, '-', {t:'Tidy up', act:tidy}, {t:'Fit everything', act:()=>fit()}], cx, cy, title('Add')); }
+  function squareMenu(id, x, y){
+    if (!info(id)) return Ctx.open([{t:'Take off the atlas', act:()=>out(id)}], x, y, title('Not here'));
+    const ups=id ? all().filter(p=>p!==P.get(id).up && !branch(id).includes(p)) : [];
+    Ctx.open([{t:'Open board', act:()=>open(id)}, {t:'Rename', k:'F2', act:()=>typeName(id)}, {t:'Icon and colour', act:()=>look(id)}, '-', {t:'Add under it', sub:addItems(id)},
+      ...(id ? [{t:'Move under', dis:!ups.length, sub:ups.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, '-', {t:'Move to Boards', act:()=>out(id)}, ...((info(id)||{}).own!==false ? [{t:'Delete board', k:'Del', dng:1, act:()=>kill(id)}] : [])] : [])], x, y, title(nameOf(id)));
+  }
+  function noteMenu(key, x, y){ Ctx.open([{t:'Edit', act:()=>{ commit(); edit={t:key}; draw(); }}, {t:'Colour', sub:['Yellow','Green','Blue','Pink','Grey'].map((t,i)=>({t, on:()=>(get(key)||{}).c===NCOL[i], act:()=>change([[key, {...get(key), c:NCOL[i]}]])}))}, '-', {t:'Delete note', k:'Del', dng:1, act:()=>change([[key, null]])}], x, y, title('Note')); }
+  function mainMenu(x, y){
+    const set=by=>()=>{ if ((G().by||'')!==by) change([['g', {...pos(''), by:by||undefined}]]); };
+    Ctx.open([{t:'Rename', act:()=>typeName('')}, {t:'Icon and colour', act:()=>look('')}, {t:'Progress counts', sub:[{t:'Every board the same', on:()=>!byCards(), act:set('')}, {t:'Every card the same', on:byCards, act:set('c')}]}, '-',
+      {t:'Fit everything', act:()=>fit()}, {t:'New atlas', act:make}, '-', {t:'Delete atlas', dng:1, act:()=>Boards.delAtlas(bd.id)}], x, y, title(nameOf('')));
+  }
+  function join(p, id){ const o=get('q'+id); if (o && o.p!==p) change([['q'+id, {...o, p}]]); }
+  function out(id){ const n=nameOf(id), had=!!info(id); change(A().drop(bd.items, id)); toast(had ? '“'+n+'” is in Boards now.' : 'Taken off.', 5); }
+  async function kill(id){ if (!info(id)) return out(id); if (born.has(id)) await born.get(id).ready.catch(()=>{}); await Boards.delBoard(id); if (!Boards.info(id)) { hist=[]; if (on) head(); } }
+  /* ---- the small window for a square's icon and colour ---- */
+  const LK=document.createElement('div'); LK.id='atp'; LK.hidden=true; LK.tabIndex=-1; LK.setAttribute('role','dialog'); LK.setAttribute('aria-label','Icon and colour'); document.body.append(LK); let lk='';
+  function lookClose(){ if (LK.hidden) return; LK.hidden=true; LK.innerHTML=''; if (on) vp.focus({preventScroll:true}); }
+  function look(id){
+    commit(); lk=id; const ic=pos(id).ic||'', x=al.querySelector('[data-n="'+id+'"]').getBoundingClientRect();
+    LK.innerHTML='<div class="ath"><b>Icon</b><span class="cx" data-l="x" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="atg"><button data-e="" class="'+(ic?'':'on')+'">none</button>'+EMO.map(e=>'<button data-e="'+e+'" class="'+(e===ic?'on':'')+'" aria-label="'+e+'">'+e+'</button>').join('')+'</div>'
+      +'<input class="ate" maxlength="12" placeholder="or type any emoji" autocomplete="off" aria-label="Any emoji">'+((info(id)||{}).role==='view' ? '' : '<div class="ath"><b>Colour</b></div>'+Boards.colorBox(colOf(id)));
+    LK.hidden=false; const a=LK.offsetWidth, b=LK.offsetHeight; LK.style.left=Math.max(6, x.right+10+a<innerWidth ? x.right+10 : Math.min(x.left-a-10, innerWidth-a-6))+'px'; LK.style.top=Math.max(6, Math.min(x.top, innerHeight-b-6))+'px'; LK.focus({preventScroll:true});
+  }
+  function icon(e){ const o=pos(lk); change([[lk ? 'q'+lk : 'g', {...o, ic:e||undefined}]]); LK.querySelectorAll('[data-e]').forEach(b=>b.classList.toggle('on', b.dataset.e===e)); }
+  function paint(c){ const id=lk||bd.id, b=lk && born.get(lk); if (b) { b.color=c; b.ready.then(()=>Boards.setColor(id, c)).catch(()=>{}); } else Boards.setColor(id, c); Boards.colorMark(LK, c); draw(); }
+  LK.addEventListener('click', e=>{ const i=e.target.closest('[data-e]'); if (i) return icon(i.dataset.e); const c=e.target.closest('[data-col]'); if (c) return paint(c.dataset.col); if (e.target.closest('[data-l]')) lookClose(); });
+  let pT=0; LK.addEventListener('input', e=>{ const t=e.target; if (t.matches('[data-anyc]')) { clearTimeout(pT); pT=setTimeout(()=>paint(t.value), 120); } else if (t.matches('.ate')) { const s=t.value.trim(); if (!s) return; let g1=s; try { g1=[...new Intl.Segmenter().segment(s)].pop().segment; } catch(x){ g1=[...s].pop(); } icon(g1); } });
+  LK.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter' && e.target.matches('.ate')) lookClose(); });
+  onAway(e=>{ if (!LK.hidden && !e.target.closest('#atp')) lookClose(); });
+  /* ---- pointer ---- */
+  let g=null, pin=null, touch=false; const pt=new Map();
+  const what=t=>{ const n=t.closest && t.closest('.an'), s=t.closest && t.closest('.at'); return n ? {n:n.dataset.n} : s ? {t:s.dataset.t} : null; };
+  const elOf=o=>al.querySelector(o.t ? '[data-t="'+o.t+'"]' : '[data-n="'+o.n+'"]');
+  vp.addEventListener('pointerdown', e=>{
+    touch=e.pointerType==='touch'; if (e.target.closest('.azm,.ain')) return; if (e.button) return; commit(); if (!document.activeElement || !vp.contains(document.activeElement)) vp.focus({preventScroll:true});
+    const t=document.elementFromPoint(e.clientX, e.clientY)||vp; pt.set(e.pointerId, [e.clientX, e.clientY]); try { vp.setPointerCapture(e.pointerId); } catch(x){}
+    if (pt.size===2) { if (g) { clearTimeout(g.h); if (g.mode==='move') drop(true); link=''; } g=null; const [a,b]=[...pt.values()]; pin={d:Math.hypot(a[0]-b[0], a[1]-b[1])||1, z:v.z, m:[(a[0]+b[0])/2, (a[1]+b[1])/2]}; draw(); return; }
+    const po=!!(t.closest && t.closest('.po')); g={x:e.clientX, y:e.clientY, vx:v.x, vy:v.y, o:what(t), mode:po ? 'link' : ''};
+    if (touch && !po) { const q=g; g.h=setTimeout(()=>{ if (g!==q || q.go) return; q.armed=true; if (q.o) { const x=elOf(q.o); if (x) x.classList.add('lift'); } if (navigator.vibrate) navigator.vibrate(12); }, 380); }
+  });
+  function lift(){ const L=g.o.t ? [g.o.t] : g.o.n ? branch(g.o.n).map(id=>'q'+id) : ['g']; g.set=L.map(key=>{ const o=key==='g' ? pos('') : get(key), x=elOf(key[0]==='s' ? {t:key} : {n:key==='g' ? '' : key.slice(1)}); x.classList.add('lift'); return {key, o, x:o.x, y:o.y, el:x}; }); g.mode='move'; }
+  function drop(no){ const q=g; for (const s of q.set) s.el.classList.remove('lift'); if (no) { for (const s of q.set) if (bd.items.get(s.key)) bd.items.set(s.key, s.o); return; }
+    const R=q.set.map(s=>[s.key, {...s.o, x:Math.round(s.nx==null ? s.x : s.nx), y:Math.round(s.ny==null ? s.y : s.ny)}]); for (const s of q.set) s.key==='g' && !q.g0 ? bd.items.delete('g') : bd.items.set(s.key, s.o); change(R); }
+  const under=(x, y)=>{ const h=document.elementsFromPoint(x, y).map(n=>n.closest && n.closest('.an')).find(Boolean); return h ? h.dataset.n : null; };
+  const can=t=>t && t!==g.o.n && !branch(t).includes(g.o.n) && P.get(t).up!==g.o.n;
+  let fr=0;
+  vp.addEventListener('pointermove', e=>{
+    if (!pt.has(e.pointerId)) return; pt.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pin && pt.size>1) { const [a,b]=[...pt.values()], r=box(), mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2; v.x+=mx-pin.m[0]; v.y+=my-pin.m[1]; pin.m=[mx,my]; return zoom(pin.z*Math.hypot(a[0]-b[0], a[1]-b[1])/pin.d, mx-r.left, my-r.top); }
+    if (!g) return; const dx=e.clientX-g.x, dy=e.clientY-g.y;
+    if (!g.go) { if (Math.hypot(dx, dy)<(touch ? 8 : 4)) return; g.go=true; clearTimeout(g.h); if (!g.mode) { if (g.o && (!touch || g.armed)) { g.g0=!!get('g'); lift(); } else { g.mode='pan'; vp.classList.add('pan'); } } }
+    if (g.mode==='pan') { v.x=g.vx+dx; v.y=g.vy+dy; return view(); }
+    g.cx=e.clientX; g.cy=e.clientY; if (fr) return; fr=requestAnimationFrame(()=>{ fr=0; if (g && g.go) dragTo(); });
+  });
+  function dragTo(){
+    const dx=(g.cx-g.x)/Z(), dy=(g.cy-g.y)/Z();
+    if (g.mode==='move') { for (const s of g.set) { s.nx=s.x+dx; s.ny=s.y+dy; bd.items.set(s.key, {...s.o, x:s.nx, y:s.ny}); s.el.style.transform='translate('+Math.round(s.nx)+'px,'+Math.round(s.ny)+'px)'; } if (!g.o.t) lines(); }
+    else if (g.mode==='link') { const [x,y]=toMap(g.cx, g.cy), o=pos(g.o.n), a=o.x+sz(g.o.n)/2, b=o.y+ht(g.o.n)+6, t=under(g.cx, g.cy); link='M'+a+' '+b+'C'+a+' '+(b+60)+' '+x+' '+(y-60)+' '+x+' '+y; lines(); al.querySelectorAll('.tgt').forEach(n=>n.classList.remove('tgt')); if (t && can(t)) elOf({n:t}).classList.add('tgt'); }
+  }
+  function up(e, no){
+    if (!pt.delete(e.pointerId)) return; if (pin) { if (pt.size<2) pin=null; g=null; if (late) draw(); return; }
+    const q=g; if (!q) return; clearTimeout(q.h); vp.classList.remove('pan'); if (fr) { cancelAnimationFrame(fr); fr=0; if (q.go && !no) dragTo(); }
+    if (q.mode==='move') { drop(no); g=null; draw(); return; }
+    if (q.armed && q.o) { const x=elOf(q.o); if (x) x.classList.remove('lift'); }
+    if (q.mode==='link') { const t=q.go && !no && under(e.clientX, e.clientY), good=t && can(t); link=''; g=null; if (no) return draw(); if (!q.go) return add(q.o.n); if (good) return join(q.o.n, t); if (t==null) { const [x,y]=toMap(e.clientX, e.clientY); return add(q.o.n, x-W/2, y); } return draw(); }
+    g=null; if (late) draw(); if (no || q.go) return;
+    if (q.armed) return menuAt(q.o, e.clientX, e.clientY);
+    if (q.o && q.o.t) { edit={t:q.o.t}; draw(); } else if (q.o) open(q.o.n);
+  }
+  vp.addEventListener('pointerup', e=>up(e)); vp.addEventListener('pointercancel', e=>up(e, true));
+  /* no made-up mouse events after a tap: they would take the cursor out of the name box that the tap just opened.
+     On what was touched itself, since that may be drawn anew (gone from the page) by the time the finger is up */
+  vp.addEventListener('touchstart', e=>{ if (!e.target.closest('.azm,.ain')) e.target.addEventListener('touchend', x=>{ if (x.cancelable) x.preventDefault(); }, {passive:false, once:true}); }, {passive:true});
+  const menuAt=(o, x, y)=>!o ? spaceMenu(x, y) : o.t ? noteMenu(o.t, x, y) : squareMenu(o.n, x, y);
+  vp.addEventListener('dblclick', e=>{ if (!touch && !e.target.closest('.an,.at,.azm') && !under(e.clientX, e.clientY)) spaceMenu(e.clientX, e.clientY); });
+  vp.addEventListener('contextmenu', e=>{ if (e.target.closest('.ain')) return; e.preventDefault(); if (touch || e.target.closest('.azm')) return; commit(); menuAt(what(e.target), e.clientX, e.clientY); });
+  /* a mouse wheel zooms, two fingers on a trackpad move, a pinch zooms. A wheel moves in big even steps; told once per movement */
+  let wT=0, wheel=false;
+  vp.addEventListener('wheel', e=>{ e.preventDefault(); const r=box(), t=e.timeStamp; if (t-wT>250) wheel=!!e.deltaMode || (!e.deltaX && Math.abs(e.deltaY)>=50); wT=t;
+    if (e.ctrlKey || e.metaKey || wheel) { const d=Math.max(-120, Math.min(120, e.deltaY*(e.deltaMode ? 33 : 1))); zoom(v.z*Math.exp(-d*(wheel ? .0016 : .008)), e.clientX-r.left, e.clientY-r.top); }
+    else { v.x-=e.deltaX; v.y-=e.deltaY; view(); } }, {passive:false});
+  for (const n of ['gesturestart','gesturechange']) vp.addEventListener(n, e=>e.preventDefault());
+  el.querySelector('.azm').addEventListener('click', e=>{ const z=e.target.dataset.z; if (z==='f') fit(); else if (z) zoom(z==='1' ? 1 : v.z*(z==='+' ? 1.25 : .8)); });
+  hd.addEventListener('click', e=>{
+    const b=e.target.closest('[data-a]'); if (!b) return; const a=b.dataset.a, r=b.getBoundingClientRect(); commit();
+    if (a==='home') Home.show(); else if (a==='ren') typeName(''); else if (a==='undo') undo(); else if (a==='tidy') tidy(); else if (a==='note') { const [x,y]=middle(); addNote(x-NW/2, y-40); }
+    else if (a==='board') { const M=mine(''); if (!M.length) add(''); else Ctx.open(addItems(''), r.left, r.bottom+4); } else if (a==='menu') { const c=hd.querySelector('[data-a="menu"]').getBoundingClientRect(); mainMenu(c.left, c.bottom+4); }
+  });
+  /* ---- keys: Enter opens, F2 renames, Del deletes, + adds under it, Ctrl+Z undoes, Esc goes home; letters stay here ---- */
+  addEventListener('keydown', e=>{
+    if (!on || Pop.on() || Ctx.on() || !$('bdo').hidden) return; const a=document.activeElement;
+    if (e.key==='Escape' && !LK.hidden) { e.preventDefault(); e.stopImmediatePropagation(); return lookClose(); }
+    if (a && a.closest && a.closest('#srp,#tdp,#dcp,#inp,#mbar,#atp')) return; try { if (Inbox.busy && Inbox.busy()) return; } catch(x){}
+    if (a && a!==ta && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    const take=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
+    if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase()==='z') { take(); return undo(); }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key==='Escape') { take(); if (g) { if (g.mode==='move') { drop(true); g=null; draw(); } else { g=null; link=''; draw(); } return; } return Home.show(); }
+    const o=a && el.contains(a) && what(a);
+    if (o) { if (e.key==='Enter' || e.key===' ') { take(); if (o.t) { edit={t:o.t}; draw(); } else open(o.n); return; }
+      if (e.key==='F2') { take(); if (o.t) { edit={t:o.t}; draw(); } else typeName(o.n); return; }
+      if (e.key==='+' && !o.t) { take(); return add(o.n); }
+      if (e.key==='ContextMenu' || (e.key==='F10' && e.shiftKey)) { take(); const r=a.getBoundingClientRect(); return menuAt(o, r.left+20, r.top+20); }
+      if (e.key==='Delete' || e.key==='Backspace') { take(); if (o.t) change([[o.t, null]]); else if (o.n && (info(o.n)||{}).own!==false) kill(o.n); return; } }
+    if (a===ta) { e.preventDefault(); e.stopImmediatePropagation(); return vp.focus({preventScroll:true}); }
+    if (e.key.length===1 && e.key!==' ' && !(a && a.tagName==='BUTTON' && e.key==='Enter')) e.stopImmediatePropagation();
+  }, true);
+  /* ---- opening and closing ---- */
+  async function open(id){
+    if (!info(id)) return toast('That board was deleted, or is no longer shared with you.', 5); const x=elOf({n:id}), from=x && x.querySelector('.sq').getBoundingClientRect(), b=id && born.get(id); if (b) await b.ready.catch(()=>{});
+    if (id && cards(id)===0) { const i=Boards.info(id); if (i) Object.defineProperty(i, 'used', {value:true, configurable:true, enumerable:false}); }
+    return Boards.show(id||bd.id, null, {main:!id, from});
+  }
+  function place(){ const t=document.querySelector('#ed .top'), s=$('st'), cl0=$('cl'), b=(s.hidden?cl0:s), er=ed.getBoundingClientRect();
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); k=Math.max(.6, (parseFloat(getComputedStyle(el).fontSize)||19)/19); }
+  async function show(id, back, o){
+    if (!ed || ed.hidden || !DEK) return; const s=++askSeq;
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    try { await sendAway(); } catch(e){}
+    const n=await A().load(id); if (s!==askSeq) return; if (!n) { toast('That atlas is not here.', 5); return Home.on ? undefined : Home.show(); }
+    hide(); try { Boards.hideOwn(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } /* one step, like leaving home: Back comes home */
+    if (!(bd && bd.id===id)) hist=[]; bd=n; on=true; gen++; edit=o && o.fresh ? {n:'', blank:1} : null; g=pin=null; pt.clear(); link='';
+    root.classList.add('homeon','brdon','atlon'); el.hidden=false; ta.blur(); try { Inbox.paint(); } catch(e){} place(); ls.set('lastboard', id);
+    P=A().prog(bd.items); const w0=ls.get('atv:'+id); if (w0 && w0.z) { v={x:+w0.x||0, y:+w0.y||0, z:+w0.z}; view(); } else fit(true); draw();
+    if (!edit) { const x=back!=null && elOf({n:back}); (x||vp).focus({preventScroll:true}); }
+    A().use(bd);
+  }
+  function hide(){ if (!on) return; commit(); lookClose(); try { Ctx.close(); } catch(e){} ls.set('atv:'+bd.id, {...v}); on=false; g=pin=null; pt.clear(); el.hidden=true; al.innerHTML=''; root.classList.remove('brdon','atlon'); if (!Home.on) root.classList.remove('homeon'); A().close(); Menu.fitSoon(); }
+  function redraw(){ if (on) draw(); }
+  /* what changed elsewhere */
+  async function sync(){ if (!on) return; const b=bd; if (await A().pull() && on && bd===b) draw(); await A().check(); }
+  function make(name){
+    if (!DEK) return; const id=Boards.newId(), nm=typeof name==='string' && name ? name.slice(0,80) : '', b={name:nm||'New atlas', color:Boards.PAL[1][1]};
+    b.ready=Boards.create(b.name, 'simple', b.color, id, '', 'atlas', true); born.set(id, b); b.ready.catch(()=>{}).then(()=>setTimeout(()=>born.delete(id), 0));
+    return b.ready.then(()=>show(id, null, {fresh:!nm}));
+  }
+  async function cmd(arg){ arg=String(arg||'').trim(); await A().list(); const L=Boards.list().filter(b=>b.k==='atlas');
+    if (/^new\b/i.test(arg)) return make(arg.slice(3).trim()); const q=arg.toLowerCase(), b=q ? L.find(x=>String(x.name||'').toLowerCase().includes(q)) : L.find(x=>x.id===ls.get('lastboard'))||L[0];
+    if (b) return show(b.id); if (arg) return toast('No atlas called '+arg+'. ATLAS NEW '+arg+' makes one.', 7); return make(); }
+  addEventListener('resize', ()=>{ if (on) { place(); view(); } });
+  document.addEventListener('visibilitychange', ()=>{ if (on && !document.hidden) sync().catch(()=>{}); });
+  return {show, hide, redraw, sync, make, making, cmd, get on(){ return on; }};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -20044,7 +20584,7 @@ const Palette=(()=>{
        if(item.sub){walk(item.sub,item.t);continue}
        const name=item.t;
        if(!item.act||seen.has(name)||/^(Sign out|Delete page|Clear the screen|Lock page|Load a journal file)/.test(name))continue;
-       if(!editor && !/^(Home|Settings|New scratch page|All boards|New board|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;
+       if(!editor && !/^(Home|Settings|New scratch page|All boards|New board|New atlas|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;
        seen.add(name);
        const title=name==='Today'?'Today · Journal':name==='T0D0'?'Todo · T0D0':name==='All boards'?'Boards':name;
        add(title,group,item.act,[name,item.k||'',name==='Today'?'daily':name==='T0D0'?'tasks':''].join(' '));
