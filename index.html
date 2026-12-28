@@ -1133,13 +1133,22 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 @media (pointer:coarse){#brd .blr{display:none}}
 /* lists as rows (Settings > Boards): the name at the left, its cards run across and wrap */
 #brd.brow .bcan{flex-direction:column;align-items:stretch;width:100%;gap:.7em}
-#brd.brow .bl{width:auto;flex-direction:row;align-items:flex-start;border-top:1px solid rgba(255,255,255,.05);border-left:3px solid var(--lc,transparent)}
-#brd.brow .blh{flex:none;width:clamp(10em,17%,16em);box-sizing:border-box;flex-wrap:wrap;gap:.1em .8ch;padding:.6em .6ch .6em 1.1ch}
+#brd.brow .bl:not(.fold):not(.bnew){display:grid;grid-template:auto minmax(0,1fr)/clamp(10em,17%,16em) minmax(0,1fr)}
+#brd.brow .bl{width:auto;border-top:1px solid rgba(255,255,255,.05);border-left:3px solid var(--lc,transparent)}
+#brd.brow .blh{box-sizing:border-box;align-content:flex-start;flex-wrap:wrap;gap:.1em .8ch;padding:.6em .6ch .6em 1.1ch}
+/* under the name: what the coloured bars on this list's cards stand for, most used first. contain:size = it takes the
+   room the cards leave and never makes the row taller; with more labels than fit, it scrolls */
+#brd .blk{contain:size;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.1em .3ch;padding:0 .5ch 0 .6ch;margin-bottom:.5em;font-size:.82em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+#brd .blk button{display:inline-flex;align-items:center;gap:.8ch;max-width:100%;box-sizing:border-box;padding:.12em .7ch;border-radius:5px;color:#a9adb0;line-height:1.35}
+#brd .blk i{flex:none;width:4px;height:1.05em;border-radius:3px}
+#brd .blk span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#brd .blk button.on{background:rgba(104,151,187,.22);color:#dbe9f5}
+@media (hover:hover){#brd .blk button:not(.on):hover{background:rgba(255,255,255,.08);color:#fff}}
 #brd.brow .bln{flex:1 1 calc(100% - 5ch);white-space:normal;overflow-wrap:anywhere}
 #brd.brow .blh .bic{order:1}
 #brd.brow .bld,#brd.brow .blc,#brd.brow .blp{order:2}
 #brd.brow .blc:not(.over){padding-left:.3ch}
-#brd.brow .bcs{min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));align-items:start;padding:.6em .7ch}
+#brd.brow .bcs{grid-area:1/2/3/3;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15em),1fr));align-items:start;padding:.6em .7ch}
 /* every card the same size: three lines of title (hover shows the rest, a click opens it), the badges on one line at the bottom.
    A colour, label names or a picture take their room from the title, never from the size */
 #brd.brow .bc{height:7em;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
@@ -1167,8 +1176,9 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 /* a phone, or large text in a small window: the name on top, the cards in one strip you swipe; + stays at its end, in sight */
 #brd.brow .blists{container-type:inline-size}
 @container (max-width:46em){
-  #brd.brow .bl:not(.fold):not(.bnew){flex-direction:column;align-items:stretch}
-  #brd.brow .blh{width:auto;flex-wrap:nowrap;padding:.4em .6ch .1em 1.1ch}
+  #brd.brow .bl:not(.fold):not(.bnew){display:flex;flex-direction:column;align-items:stretch}
+  #brd .blk{display:none}
+  #brd.brow .blh{flex-wrap:nowrap;padding:.4em .6ch .1em 1.1ch}
   #brd.brow .blh .bic{order:3}
   #brd.brow .bln{flex:1;white-space:nowrap}
   #brd.brow .bcs{display:flex;flex-direction:row;overflow-x:auto;overscroll-behavior-x:contain;padding:.35em .7ch .6em;gap:.5em}
@@ -16618,6 +16628,12 @@ const Boards=(()=>{
   /* lists as rows, not columns (Settings > Boards). In a row the add button sits after the last card, among them */
   const rows=()=>ls.get('boardlists')==='ROWS';
   function relayout(){ if (dg) dragEnd(false); draw(); }
+  /* the labels on these cards; a click shows only the cards with it, as in Filter */
+  function keyHtml(cs){
+    const n=new Map(); for (const c of cs) for (const i of c.labels||[]) n.set(i, (n.get(i)||0)+1);
+    const L=labels().filter(l=>n.has(l.id)).sort((a,b)=>n.get(b.id)-n.get(a.id));
+    return L.length ? '<div class="blk" role="group" aria-label="Labels in this list">'+L.map(l=>{ const t=E(l.n||'no name'), on=F.lb.has(l.id); return '<button class="bfk'+(on?' on':'')+'" data-fk="lb" data-fv="'+E(l.id)+'" aria-pressed="'+on+'" title="'+t+': '+plural(n.get(l.id),'card')+(on?'. Click to show all cards':'. Click to show only these')+'"><i style="background:'+E(l.c)+'"></i><span>'+t+'</span></button>'; }).join('')+'</div>' : '';
+  }
   function boardHtml(){
     const Ls=lists(), all=cards(), dl=doneList(), addb=can() ? '<button class="badd" data-a="addc" aria-label="Add a card">'+SV.plus+'<span>Add a card</span></button>' : '';
     const cols=Ls.map(l=>{
@@ -16628,6 +16644,7 @@ const Boards=(()=>{
         +'<span class="blc'+(over?' over':'')+'" title="'+(l.wip?'Work-in-progress limit '+l.wip:'Cards')+'">'+(fCount()&&vis.length!==cs.length ? vis.length+'/'+cs.length : cs.length+(l.wip?' / '+l.wip:''))+'</span>'
         +(ptsOn() ? '<span class="blp" title="Points in this list'+(fCount()?' (cards the filter shows)':'')+'">'+SV.pts+pfmt(vis.reduce((n,c)=>n+ptsOf(c),0))+'</span>' : '')
         +'<button class="bbt bic" data-a="lmenu" aria-label="List menu">'+SV.dots+'</button></div>'
+        +(rows() ? keyHtml(cs) : '')
         +'<div class="bcs">'+vis.map(tile).join('')+(rows() ? addb : '')+'</div>'+(rows() ? '' : addb)+'<i class="blr" title="Drag to make lists wider or narrower; double-click for the default"></i></section>';
     }).join('');
     return '<div class="blists"><div class="bcan" style="zoom:'+zoom+'">'+cols+(can() ? '<section class="bl bnew"><button class="badd" data-a="addl">'+SV.plus+'<span>Add a list</span></button></section>' : '')
