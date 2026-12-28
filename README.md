@@ -15,7 +15,7 @@
   <a href="https://www.fournal.net">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/tour-dark.gif">
-      <img src="docs/tour-light.gif" alt="See a map of boards with characters racing as cards get finished, move board cards, type and sketch in a journal entry, write code in Scratch, explore stats, use MCP, collaborate, manage tasks and send a time capsule." width="100%">
+      <img src="docs/tour-light.gif" alt="See a map of boards with characters racing as cards get finished, move board cards, type and sketch in a journal entry, see it encrypted before it leaves your device, write code in Scratch, explore stats, use MCP, collaborate, manage tasks and send a time capsule." width="100%">
     </picture>
   </a>
 </p>
