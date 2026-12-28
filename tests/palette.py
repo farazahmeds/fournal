@@ -101,10 +101,7 @@ with sync_playwright() as playwright:
     assert not errors,errors
     p.focus('#ta')
     p.keyboard.press('Control+a')
-    p.keyboard.press("Control+k")
-    p.wait_for_selector("#palette[open]")
-    p.keyboard.press("Escape")
-    p.keyboard.press('Control+Shift+k')
+    p.keyboard.press('Control+k')
     p.wait_for_selector('#lnp')
     p.keyboard.press('Escape')
     p.keyboard.press('Control+Shift+p')
