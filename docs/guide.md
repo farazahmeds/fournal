@@ -62,6 +62,7 @@ the heading opens a menu with the same moves. **Restore default layout** brings 
 | `FAQ` | How your privacy works (also works at the login screen) |
 | `HELP` | Show commands |
 | `BUG` | Report something that is broken |
+| `DEMO` | A journal full of made-up things to show someone, in a tab of its own (also at the first screen, or `/?demo`). It lives in that tab's memory (`demo.js`), never touches your journal, and starts fresh each time. New features get sample content there |
 
 ### While writing
 
