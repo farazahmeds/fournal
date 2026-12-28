@@ -1115,6 +1115,14 @@ html.brdon #inb:not([hidden]){margin-left:auto}
   #brd .badd:hover{background:rgba(255,255,255,.07);color:#fff}
   #brd .bln:hover{background:rgba(255,255,255,.06)}
 }
+/* urgent (see urgent()): red all the way round, a label is only a bar at the left. A solid flag = flagged by hand */
+#brd .bc.urg,#brd .bc.urg:hover,.bghost.bc.urg{border:1px solid #b9544e;box-shadow:0 0 0 1px rgba(185,84,78,.38)}
+#brd .bc.flg .bq.on[data-q="prio"]{color:#d9655f;opacity:1}
+#brd .bc.flg .bq.on[data-q="prio"] svg{fill:currentColor}
+#brd .blk button.urg{color:#e08a84;font-weight:600}
+#brd .blk .urg svg{width:1em;height:1em;flex:none;fill:currentColor}
+#brd .blk .urg b{font-weight:600;font-variant-numeric:tabular-nums}
+#brd .blk hr{flex:0 0 100%;height:0;margin:0;border:0} /* the labels start on the next line */
 #brd .bc:focus-visible{box-shadow:0 0 0 2px var(--mhi,var(--fg))}
 /* dragging */
 .bghost{position:fixed!important;left:0;top:0;z-index:130;pointer-events:none;opacity:.92;box-shadow:0 14px 30px rgba(0,0,0,.55)!important;transition:none}
@@ -5064,6 +5072,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [114,'urgent cards stand out', ['On a board, cards you flag as urgent have a red border and a solid flag. A card turns red by itself in the','last 24 hours before its deadline, until you finish it or move the date.'], '2026-12-28'],
  [113,'boards in rows', ['The lists on a board can lie as rows now, one under another, with their cards running across, instead','of columns side by side. Pick it in Settings > Boards, or on a board: the ... menu > Lists as.'], '2026-12-28'],
  [112,'faster boards and calendar', ['Boards, T0D0 and the calendar open at once now, straight from home. The page under them no longer','shows for a moment first.'], '2026-12-28'],
  [111,'faster everywhere', ['Home, scratch pages and tabs open at once now, straight to the page you clicked. Fournal shows what','this device has and checks for changes from your other devices behind it.'], '2026-12-28'],
@@ -16547,12 +16556,19 @@ const Boards=(()=>{
     const t=c.due, now=Date.now(), d0=new Date(); d0.setHours(0,0,0,0); const end=+d0+864e5;
     if (t<now) return 'over'; if (t<end) return 'today'; if (t<+d0+7*864e5) return 'week'; return 'later';
   }
+  /* urgent = not finished, and flagged so by hand or due within a day (or overdue). Worked out when drawn, never saved:
+     finish the card or move its date and it is over. A date with no time counts to the end of that day */
+  const soon=c=>!!c.due && !c.done && c.due-Date.now()<864e5, urgent=c=>!c.done && (c.prio===4 || soon(c));
+  /* a deadline comes near while the board is open: draw again once the red ones change, not in the middle of typing or dragging */
+  let urgSeen='';
+  const urgNow=()=>cards().filter(urgent).map(c=>c.id).join();
+  setInterval(()=>{ if (!on || !B || document.hidden || dg || armed || pan || rz || pinch || adding || cren) return; if (urgNow()!==urgSeen) draw(); }, 30e3);
   function match(c){
     if (F.q) { const q=F.q.toLowerCase(), lbn=(c.labels||[]).map(i=>(labels().find(l=>l.id===i)||{}).n||'').join(' ');
       if (!((c.title||'')+' '+(c.desc||'')+' '+lbn).toLowerCase().includes(q)) return false; }
     if (F.lb.size && !(c.labels||[]).some(i=>F.lb.has(i)) && !(F.lb.has('-') && !(c.labels||[]).length)) return false;
     if (F.mb.size && !(c.mem||[]).some(u=>F.mb.has(u)) && !(F.mb.has('-') && !(c.mem||[]).length)) return false;
-    if (F.pr.size && !F.pr.has(c.prio||0)) return false;
+    if (F.pr.size && !F.pr.has(c.prio||0) && !(F.pr.has(4) && urgent(c))) return false;
     if (F.due) { const k=dueKind(c); if (F.due==='week' ? !(k==='over'||k==='today'||k==='week') : k!==F.due) return false; }
     return true;
   }
@@ -16604,7 +16620,7 @@ const Boards=(()=>{
   }
   function badges(c){
     const o=[], ck=(c.checks||[]).flatMap(x=>x.items||[]), cd=ck.filter(x=>x.d).length, nc=0;
-    if (c.due) { const k=dueKind(c); o.push('<span class="bbg due '+k+'" title="'+E((c.done?'Finished. ':'')+'Due '+dLong(c.due)+(hasTime(c.due)?' '+hm(c.due):''))+'">'+(c.done?SV.tick:SV.clock)+'<span>'+E(dueText(c.due))+'</span></span>'); }
+    if (c.due) { const k=dueKind(c); o.push('<span class="bbg due '+k+'" title="'+E((c.done?'Finished. ':soon(c)&&dueKind(c)!=='over'?'Urgent, less than a day left. ':'')+'Due '+dLong(c.due)+(hasTime(c.due)?' '+hm(c.due):''))+'">'+(c.done?SV.tick:SV.clock)+'<span>'+E(dueText(c.due))+'</span></span>'); }
     else if (c.done) o.push('<span class="bbg due done">'+SV.tick+'<span>Done</span></span>');
     if (!c.due && c.made) o.push('<span class="bbg mk" title="'+E('Added '+dLong(c.made)+' '+hm(c.made)+(c.by?' by '+pName(c.by):''))+'">'+SV.cal+'<span>'+E(dShort(c.made))+'</span></span>');
     if (c.desc) o.push('<span class="bbg" title="Has a description">'+SV.text+'</span>');
@@ -16617,7 +16633,7 @@ const Boards=(()=>{
   }
   function tile(c){
     const lb=(c.labels||[]).map(i=>labels().find(l=>l.id===i)).filter(Boolean), showN=!!meta().lbText;
-    return '<div class="bc'+(c.done?' fin':'')+'" data-c="'+E(c.id)+'" tabindex="0" role="button" aria-label="'+E(c.title)+'">'
+    return '<div class="bc'+(c.done?' fin':urgent(c)?' urg':'')+(!c.done&&c.prio===4?' flg':'')+'" data-c="'+E(c.id)+'" tabindex="0" role="button" aria-label="'+(urgent(c)?'Urgent: ':'')+E(c.title)+'">'
       +(c.cover ? '<div class="bcv" style="background:'+E(c.cover)+'"></div>' : '')
       +(()=>{ const a=c.cimg && B.items.get(c.cimg), th=a && okThumb(a.th); return th ? '<div class="bcim"><img src="'+th+'" alt="" draggable="false"></div>' : ''; })()
       +(lb.length && showN ? '<div class="bcl txt" data-a="lbtxt">'+lb.map(l=>'<span style="background:'+E(l.c)+'" title="'+E(l.n)+'">'+E(l.n)+'</span>').join('')+'</div>' : '')
@@ -16632,7 +16648,9 @@ const Boards=(()=>{
   function keyHtml(cs){
     const n=new Map(); for (const c of cs) for (const i of c.labels||[]) n.set(i, (n.get(i)||0)+1);
     const L=labels().filter(l=>n.has(l.id)).sort((a,b)=>n.get(b.id)-n.get(a.id));
-    return L.length ? '<div class="blk" role="group" aria-label="Labels in this list">'+L.map(l=>{ const t=E(l.n||'no name'), on=F.lb.has(l.id); return '<button class="bfk'+(on?' on':'')+'" data-fk="lb" data-fv="'+E(l.id)+'" aria-pressed="'+on+'" title="'+t+': '+plural(n.get(l.id),'card')+(on?'. Click to show all cards':'. Click to show only these')+'"><i style="background:'+E(l.c)+'"></i><span>'+t+'</span></button>'; }).join('')+'</div>' : '';
+    const u=cs.filter(urgent).length, uon=F.pr.has(4);
+    const urg=u ? '<button class="bfk urg'+(uon?' on':'')+'" data-fk="pr" data-fv="4" aria-pressed="'+uon+'" title="'+plural(u,'urgent card')+(uon?'. Click to show all cards':'. Click to show only these')+'">'+SV.flag+'<span>Urgent</span><b>'+u+'</b></button><hr>' : '';
+    return u || L.length ? '<div class="blk" role="group" aria-label="Urgent cards and labels in this list">'+urg+L.map(l=>{ const t=E(l.n||'no name'), on=F.lb.has(l.id); return '<button class="bfk'+(on?' on':'')+'" data-fk="lb" data-fv="'+E(l.id)+'" aria-pressed="'+on+'" title="'+t+': '+plural(n.get(l.id),'card')+(on?'. Click to show all cards':'. Click to show only these')+'"><i style="background:'+E(l.c)+'"></i><span>'+t+'</span></button>'; }).join('')+'</div>' : '';
   }
   function boardHtml(){
     const Ls=lists(), all=cards(), dl=doneList(), addb=can() ? '<button class="badd" data-a="addc" aria-label="Add a card">'+SV.plus+'<span>Add a card</span></button>' : '';
@@ -16680,7 +16698,7 @@ const Boards=(()=>{
     const sx=el.querySelector('.blists'), sl=sx?sx.scrollLeft:0, st=sx?sx.scrollTop:0, ys=[...el.querySelectorAll('.bcs')].map(x=>[x.closest('.bl').dataset.l, x.scrollTop, x.scrollLeft]);
     const fa=document.activeElement, fq=fa && fa.id==='bfq', fsel=fq ? fa.selectionStart : 0, nt=fa && fa.id==='bnew' ? fa.value : null, ntl=fa && fa.id==='bnewl' ? fa.value : null;
     const ren=cren && fa && fa.classList && fa.classList.contains('bcte') ? {id:cren.id, k:fa._keep()} : null; if (ren) { fa._gone=true; cren=null; }
-    const m=meta();
+    const m=meta(); urgSeen=urgNow();
     el.style.setProperty('--bc', m.color||B.info.color||PAL[1][1]); setW(); el.classList.toggle('brow', rows()); if (!sx) zoom=Math.min(2, Math.max(.3, +ls.get('bzoom')||1));
     el.innerHTML='<div class="bwrap">'+head()+filterBar()+'<div class="bbody">'+(view==='table'?tableHtml():view==='cal'?calHtml():boardHtml())+'</div></div>';
     faces();
