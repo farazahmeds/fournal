@@ -3973,7 +3973,8 @@ function applyTheme(t, keep){
   try{ Side.sync(); }catch(e){}
 }
 /* the typeface of THEME MODERN: JetBrains Mono, or a font that is already on this device
-   (Settings > Themes > System fonts; ls fournal:sysfont, this device only, since the next one has other fonts) */
+   (Settings > Themes > System fonts; ls fournal:sysfont). The pick follows the account like the other settings (SYSFONT);
+   a device that does not have the font shows JetBrains Mono and keeps the pick. '' = the default was picked, no key = never picked */
 const SysFont=(()=>{
   const root=document.documentElement, OKN=/^[^"'\\;{}<>]{1,80}$/, KEY='fournal:sysfont';
   /* common ones on Windows, Mac, iPhone, Android and Linux; only those found here are listed */
@@ -3986,18 +3987,20 @@ const SysFont=(()=>{
   const css=f=>(f==='system-ui' ? f : '"'+f+'"')+',var(--mono)';
   const on=()=>root.classList.contains('sysf');
   function sync(){ const f=root.classList.contains('modern') ? get() : ''; root.classList.toggle('sysf', !!f); if (f) root.style.setProperty('--font', css(f)); else root.style.removeProperty('--font'); }
-  function set(f){ try{ if (f && OKN.test(f)) localStorage.setItem(KEY, f); else localStorage.removeItem(KEY); }catch(e){} sync(); }
+  function set(f){ try{ localStorage.setItem(KEY, f && OKN.test(f) ? f : ''); }catch(e){} sync(); }
+  const picked=()=>{ try{ return localStorage.getItem(KEY)!==null; }catch(e){ return false; } };
   /* a font is here if text in it is not as wide as in all of the plain ones it would fall back to */
-  function found(){
-    if (list) return list; const c=document.createElement('canvas').getContext('2d'), T='mmMWwlli@Qgf&019', w=f=>{ c.font='64px '+f; return c.measureText(T).width; }, B=['monospace','serif','sans-serif'], b=B.map(w);
-    return list=NAMES.filter(n=>B.some((g,i)=>w('"'+n+'",'+g)!==b[i]));
+  function here(L){
+    const c=document.createElement('canvas').getContext('2d'), T='mmMWwlli@Qgf&019', w=f=>{ c.font='64px '+f; return c.measureText(T).width; }, B=['monospace','serif','sans-serif'], b=B.map(w);
+    return L.filter(n=>B.some((g,i)=>w('"'+n+'",'+g)!==b[i]));
   }
+  const found=()=>list||(list=here(NAMES));
   /* every font on the computer: Chrome and Edge can list them, once allowed */
   async function all(){ const L=await queryLocalFonts(); return every=[...new Set(L.map(x=>x.family))].filter(n=>OKN.test(n) && n[0]!=='.').sort((a,b)=>a.localeCompare(b)); }
   /* what only lines up in the even font: tables, code blocks, pictures, text placed with spaces */
   const COLS=/^(?:[┌│├└]|```|\[img | {6,}\S)|\S {4,}\S/m;
   const mark=(el, v)=>{ if (el) el.classList.toggle('pgmono', on() && COLS.test(v)); };
-  return {get, set, sync, found, all, css, on, mark, get every(){ return every; }, can:typeof queryLocalFonts==='function'};
+  return {get, set, sync, found, all, css, on, mark, picked, ok:f=>OKN.test(f), has:f=>f==='system-ui' || here([f]).length>0, get every(){ return every; }, can:typeof queryLocalFonts==='function'};
 })();
 const themeNow=()=>{ try{ return localStorage.getItem('fournal:theme')==='DOS'?'DOS':'MODERN'; }catch(e){ return 'MODERN'; } }; /* MODERN unless DOS was chosen */
 /* LIGHT and DARK (THEME MODERN only). The dark look stays the one written in the
@@ -5492,6 +5495,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [127,'your font follows you', ['The font picked in Settings > Themes now goes along to your other computers, like the text size already did. A','computer that does not have that font shows the default one.'], '2026-12-28'],
  [126,'a demo to show around', ['Want to show Fournal to someone without opening your own pages? Help > Open the demo (or DEMO, also at the first','screen) opens a journal full of made-up things in a new tab: pages, boards, an atlas, to-dos. Change anything','you like, nothing is saved.'], '2026-12-28'],
  [125,'a race on your atlas', ['The three dots on an atlas > Gamify: pick boards and groups, and each gets a pixelated character that walks from','start to finish as its cards get finished, with a main character apart from them. Choose the characters or upload','your own.'], '2026-12-28'],
  [124,'livelier squares on an atlas', ['Right-click a square > Personalize: many more emoji, your own picture, a wavy outline, and shapes for groups. One','click selects a square now and a double click opens it. Backspace deletes it (Ctrl+Z brings it back), Ctrl+drag','(Cmd on a Mac) makes a copy with its cards.'], '2026-12-28'],
@@ -13216,6 +13220,9 @@ const CFG_ITEMS=[
  {k:'COLOR', d:'Screen colour in THEME DOS', vals:'GREY GREEN BRIGHTGREEN AMBER WHITE CRT',
   now:()=>{ const c=localStorage.getItem('fournal:color'); return COLORS[c]?c:'GREY'; },
   ok:v=>COLORS[v]?v:CODES[v]||null, set:v=>{ applyColor(v); saveColor(v); }},
+ {k:'SYSFONT', raw:1, d:'Font in THEME MODERN', vals:'DEFAULT, or the name of a font on your computer',
+  now:()=>SysFont.get()||'DEFAULT', ok:v=>{ v=v.trim(); return !v||/^default$/i.test(v) ? 'DEFAULT' : /^system-ui$/i.test(v) ? 'system-ui' : SysFont.ok(v) ? v : null; },
+  set:v=>{ SysFont.set(v==='DEFAULT' ? '' : v); repaint(); try { Menu.fit(true); } catch(e){} }},
  {k:'SIZE', d:'Font size', vals:'10 to 64 pixels, or AUTO (16 24 32 are sharpest)',
   now:()=>localStorage.getItem('fournal:size')||'AUTO',
   ok:v=>v==='AUTO' ? v : /^\d{2}$/.test(v) && +v>=SIZE_MIN && +v<=SIZE_MAX ? String(+v) : null, set:v=>applySize(v==='AUTO'?0:+v)},
@@ -13256,7 +13263,7 @@ const CFG_ITEMS=[
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','BOARDLISTS','BOARDNUMBERS','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
+const PREF_KEYS = ['THEME','COLOR','SYSFONT','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','BOARDLISTS','BOARDNUMBERS','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -13264,6 +13271,7 @@ function prefSnap(){
   if (gget('autolock')==='DEFAULT') p.AUTOLOCK='DEFAULT'; else if (typeof gget('autolock')!=='number') delete p.AUTOLOCK; /* left to the device's default */
   if (!localStorage.getItem('fournal:cursor2')) delete p.CURSOR;
   if (!localStorage.getItem('fournal:theme')) delete p.THEME;
+  if (!SysFont.picked()) delete p.SYSFONT;
   return p;
 }
 const samePrefs = (a,b) => !!a && !!b && PREF_KEYS.every(k=>a[k]===b[k]);
@@ -13311,7 +13319,10 @@ async function prefStore(){
 }
 /* at unlock: this journal's settings come back, each one the newer of here and the account */
 async function prefLoad(){
-  prefApply(ls.get('prefs'));
+  const p=ls.get('prefs'); prefApply(p);
+  /* a setting that was not kept with the others before (the font): what this device has goes along, but as an old
+     choice (no time in at), so it only fills in what the account does not have yet */
+  if (p) { const now=prefSnap(); if (PREF_KEYS.some(k=>now[k]!==undefined && p[k]===undefined)) ls.set('prefs', {...now, ...p}); }
   if (!localMode && sb) await prefSync(true);
 }
 /* one at a time, so a change made while the account is still being read goes after it */
@@ -13445,7 +13456,6 @@ const Settings=(()=>{
   let q='', find=null, found=[], sel=0, idx=null, scanning=false; /* the search over the list */
   /* choices that are not in CONFIG */
   const OWN={
-    SYSFONT:{now:()=>SysFont.get(), set:f=>{ SysFont.set(f); repaint(); try { Menu.fit(true); } catch(e){} }},
     LEAD:{now:()=>((Todo.data||{}).lead)||0, set:m=>Todo.set(D=>{ if (m) D.lead=m; else delete D.lead; })},
   };
   const it=k=>OWN[k]||CFG_ITEMS.find(x=>x.k===k), now=k=>it(k).now();
@@ -13579,12 +13589,12 @@ const Settings=(()=>{
   let sfq='';
   function fonts(){
     const box=hEl('div','sit col'), g=hEl('div','sfl'), sel=SysFont.get(), m=hEl('div','sfm'), L=SysFont.every||SysFont.found(); box.dataset.t='System fonts';
-    const set=f=>()=>put('SYSFONT', f);
+    const set=f=>()=>put('SYSFONT', f||'DEFAULT');
     const add=(f, n)=>{ const b=btn('sop'+(sel===f?' on':''), n, set(f), 'F'+f); b.style.fontFamily=f ? SysFont.css(f) : 'var(--mono)'; b.title=n; b.setAttribute('aria-pressed', sel===f); g.append(b); };
     const fill=()=>{ g.replaceChildren(); const q=sfq.trim().toLowerCase();
-      if (!q) { add('','Fournal default'); add('system-ui','System default'); if (sel && sel!=='system-ui' && !L.includes(sel)) add(sel, sel); }
+      if (!q) { add('','Fournal default'); add('system-ui','System default'); if (sel && sel!=='system-ui' && !L.includes(sel)) add(sel, sel+(SysFont.has(sel) ? '' : ' (not on this device)')); }
       const M=L.filter(f=>!q || f.toLowerCase().includes(q)); M.forEach(f=>add(f, f)); if (q && !M.length) g.append(hEl('span','dim','No font with that name.')); };
-    const x=hEl('div','stx','System fonts'); x.append(hEl('small',null,'Fonts already on this device, for all of Fournal. A page with a table, code or a picture keeps the default, so its columns line up. This choice stays on this device.')); fill();
+    const x=hEl('div','stx','System fonts'); x.append(hEl('small',null,'Fonts already on this device, for all of Fournal. A page with a table, code or a picture keeps the default, so its columns line up.'+(localMode ? '' : ' Your choice follows your account; a device without that font shows the default.'))); fill();
     if (SysFont.every) { const i=hEl('input','sin'); i.value=sfq; i.placeholder='Search '+L.length+' fonts'; i.spellcheck=false; i.autocomplete='off'; i.dataset.id='sfq'; i.setAttribute('aria-label','Search fonts'); i.oninput=()=>{ sfq=i.value; fill(); }; m.append(i); }
     else if (SysFont.can) m.append(btn('sbt','Show every font on this computer', async()=>{ try { const A=await SysFont.all(); if (!A.length) throw 0; } catch(e){ toast('The browser did not allow it. Allow fonts for this site in its settings to see them all.', 7); return; } if (on) draw(); }, 'sfall'));
     box.append(x, ...(SysFont.every ? [m, g] : m.firstChild ? [g, m] : [g])); return box;
