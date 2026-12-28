@@ -198,10 +198,12 @@ const Packages = (() => {
       const item = installed.get(option.p.id);
       if (!item) return option.origin !== 'bundled' && reserved.has(option.p.id)
         ? {...option,conflict:true} : option;
-      // Migrate old bundled installs only when publisher and snapshot both match.
-      const legacy = !item.origin && option.origin === 'bundled' &&
-        item.publisher === option.publisher && JSON.stringify(item.p) === JSON.stringify(option.p);
-      if (!legacy && (!item.origin || item.origin !== option.origin || item.publisher !== option.publisher))
+      // The catalog's publisher handle may change, so a bundled install is known by its origin.
+      // Migrate old bundled installs (no origin) only when they carry a handle and the snapshot matches.
+      const bundled = option.origin === 'bundled';
+      const legacy = !item.origin && bundled &&
+        /^@/.test(item.publisher || '') && JSON.stringify(item.p) === JSON.stringify(option.p);
+      if (!legacy && (!item.origin || item.origin !== option.origin || (!bundled && item.publisher !== option.publisher)))
         return {...option, conflict:true};
       matched.add(item.p.id);
       const update = newer(option.p.version,item.p.version) && option.p.action === item.p.action;
@@ -459,7 +461,7 @@ const Packages = (() => {
       const rows = entries.map(entry => {
         const p = manifests.get(entry.id);
         if (!p || !['Official','Community'].includes(entry.source) || !entry.publisher) throw Error();
-        return {...entry,p,origin:'bundled',publisher:window.FDEMO ? '@fournal' : '@' + entry.publisher};
+        return {...entry,p,origin:'bundled',publisher:'@' + entry.publisher};
       });
       if (request !== generation) return;
       catalog = rows;
