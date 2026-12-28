@@ -32,6 +32,6 @@
 
 Hold **Left Shift** and drag anywhere on an editable personal page to draw in the current text color. Release to write again. Double-tap the key or select **Draw** in the top bar to keep drawing. Double-tap again or press Escape to stop.
 
-The drawing toolbar has colors, three pen widths, a whole-stroke eraser, undo, redo and Clear ink. The shortcut selector also offers Right Shift, Backquote, F2 and Off. While drawing is locked, Ctrl/Cmd+Z undoes ink.
+The drawing toolbar has colors, three pen widths, a whole-stroke eraser, undo, redo and Clear ink. The shortcut selector also offers Right Shift, Backquote, F2 and Off. Ctrl/Cmd+Z undoes the last thing you did, writing or drawing; the toolbar's undo and redo are for drawings only.
 
 Ink scrolls with the page and stays at its page coordinates when text reflows. It saves with the encrypted entry, even on an otherwise blank page. Use `/export locked` for a password-protected copy or `/export fpage` for an unencrypted one. Use `/upload` to add the contents to an editable page. Text and PDF exports omit strokes. Live collaboration does not transmit ink.
