@@ -2778,7 +2778,8 @@ html:not(.modern) #tour * {border-radius:0}
 #tour .sample:after {background:var(--sky)}
 #tour nav {gap:clamp(.55em,2vw,1.6em);flex-wrap:wrap}
 #tour nav button {font-size:1em;font-weight:bold}
-@media(min-width:1150px){#tour nav button {font-size:max(14.5px,min(1.12em,1.92cqw))}} /* the row grows with the demo and stays on one line */
+@media(min-width:1150px){#tour nav button {font-size:max(14.5px,min(1.12em,1.88cqw))}} /* the row grows with the demo and stays on one line */
+@container (max-width:760px){#tour nav button {font-size:16px}} /* two lines here, and not the pause button alone on the second */
 #tour #tourPlay {font-size:.85em;min-width:2em}
 @media(max-width:760px){
  #tour .sheet {padding:1em;min-height:18em}
@@ -2966,6 +2967,38 @@ html:not(.modern) #tour * {border-radius:0}
  #tour .atRace {padding:.2em .7em .5em;font-size:.84em}
  #tour .run {grid-template-columns:7.3em minmax(0,1fr) 2.6em;gap:.4em}
 }
+/* the Encrypted scene: a page on your device, what the server gets of it, and the knight who carries it over */
+#tour .workspace:has(.sealDemo) {display:block}
+#tour .workspace:has(.sealDemo) aside {display:none}
+#tour .sealDemo {position:absolute;inset:0;display:flex;flex-direction:column;padding:1.1em 1.4em;gap:.7em}
+#tour .sealSides {flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.4em}
+#tour .side {display:flex;flex-direction:column;min-width:0;border:1px solid var(--edge);border-radius:8px;background:var(--paper);overflow:hidden}
+#tour .side header {display:flex;align-items:center;gap:.6em;padding:.5em .9em;border-bottom:1px solid var(--edge);color:var(--quiet)}
+#tour .side header .demoIcon {color:var(--sky);width:1.3em;height:1.3em}
+#tour .side .page {padding:.8em .9em;line-height:1.5}
+#tour .side b {color:var(--fg)}
+#tour .side p {margin:.5em 0 0;min-height:3em}
+#tour .side .kept {color:var(--quiet);font-weight:normal}
+#tour .side .code {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;color:var(--sky);overflow-wrap:anywhere;word-break:break-all}
+#tour .road {--w:3.2em;flex:none;position:relative;height:4.9em;border-bottom:2px dashed var(--edge)}
+#tour .road .walker {left:calc(8% + (84% - var(--w))*var(--f))}
+#tour .parcel {position:absolute;left:50%;bottom:92%;margin-left:-.95em;display:grid;place-items:center;width:1.9em;height:1.6em;box-sizing:border-box;border-radius:4px;background:var(--sky);color:var(--bg)}
+#tour .parcel .demoIcon {width:1.2em;height:1.2em;stroke-width:2.2}
+#tour .copy {position:absolute;left:0;top:0;line-height:1.5;transform-origin:0 0;color:var(--sky);font-weight:bold;pointer-events:none;overflow-wrap:anywhere}
+#tour .keyLine {flex:none;display:flex;align-items:center;gap:.8em;min-height:2.9em;line-height:1.45;color:var(--fg)}
+#tour .keyLine .demoIcon {width:1.7em;height:1.7em;color:var(--sun)}
+@media(max-width:1149px){#tour .side .code {-webkit-line-clamp:4}}
+@media(max-width:760px){
+ #tour .sealDemo {padding:.7em;gap:.4em}
+ #tour .sealSides {gap:.6em}
+ #tour .side {font-size:.92em}
+ #tour .side header {padding:.4em .6em}
+ #tour .side .page {padding:.5em .6em;line-height:1.35}
+ #tour .side p {margin-top:.3em}
+ #tour .side .code {-webkit-line-clamp:6}
+ #tour .road {--w:2.6em;height:4.3em}
+ #tour .keyLine {font-size:.92em;min-height:4.4em}
+}
 /* the tour's board, like the boards themselves: numbers on cards, urgent ones red all round, a green edge on the finished list */
 #tour .ticket .no {float:right;font-size:.8em;color:var(--quiet);line-height:1.5}
 #tour .ticket.urgent {border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
@@ -3116,10 +3149,10 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
 <div id="log"><div id="logo" role="img" aria-label="FOURNAL"><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="6" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="4" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="4" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="1" y="8" width="4" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="5" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="5" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="3" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 7 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="5" y="0" width="2" height="2"/><rect x="0" y="2" width="3" height="2"/><rect x="5" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="3" y="4" width="1" height="2"/><rect x="5" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="3" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="1" y="0" width="4" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="2" height="2"/><rect x="0" y="4" width="6" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="2" height="2"/><rect x="0" y="8" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/></svg><svg viewBox="0 0 6 10" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="2" height="2"/><rect x="0" y="2" width="2" height="2"/><rect x="0" y="4" width="2" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="0" y="8" width="6" height="2"/></svg></div><div id="vista"><p>A private journal with room for projects.</p><div class="trustline">Encrypted entries · Open source · Free</div>
 </div>
 </div><div id="gtop" hidden></div><div><span id="pl">PASSWORD: </span><span id="pv"></span><span class="cur">&nbsp;</span><button id="emailGo" aria-label="Continue with email">→</button></div><div id="hint" hidden></div><section id="tour" aria-label="Interactive Fournal demo">
-  <nav aria-label="Preview features"><button>Atlas</button><button>Boards</button><button>Journal</button><button>Scratch</button><button>Stats</button><button>MCP agent</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
+  <nav aria-label="Preview features"><button>Atlas</button><button>Boards</button><button>Journal</button><button>Encrypted</button><button>Scratch</button><button>Stats</button><button>MCP</button><button>Collaborate</button><button>T0D0</button><button>Time capsule</button><button id="tourPlay" aria-label="Pause tour">Ⅱ</button></nav>
   <div class="window">
     <div class="topline"><b>FOURNAL</b><span>File</span><span>Edit</span><span>Insert</span><span>View</span><span>Tools</span><span>Help</span>DEMO</div>
-    <div class="workspace"><aside><div>▦  Atlas</div><div>▥  Boards</div><div>▤  Journal</div><div>＋  Scratch</div><div>▥  Stats</div><div>◇  MCP agent</div><div>＋  Collaborate</div><div>☑  T0D0</div><div>✉  Time capsule</div></aside>
+    <div class="workspace"><aside><div>▦  Atlas</div><div>▥  Boards</div><div>▤  Journal</div><div>◆  Encrypted</div><div>＋  Scratch</div><div>▥  Stats</div><div>◇  MCP agent</div><div>＋  Collaborate</div><div>☑  T0D0</div><div>✉  Time capsule</div></aside>
     <div class="sheet"></div></div>
     <div class="bottomline"><span></span><span></span></div><div class="track"></div>
   </div>
@@ -3424,6 +3457,7 @@ const Pix=(()=>{
     ['Atlas / This summer',12500,atlas],
     ['Boards / Lake weekend',9700,board],
     ['Journal / Saturday',11500,notes],
+    ['Journal / Encrypted',11300,sealed],
     ['Scratch / Expenses',10800,scratch],
     ['Journal / Stats',7300,stats],
     ['Tools / Fournal MCP',7900,agent],
@@ -3640,6 +3674,44 @@ const Pix=(()=>{
       cursor(x,y,[OPEN,PICK,DIVE-170,DIVE+60].some(n=>Math.abs(t-n)<80));
       arrow.style.display=t>=1500&&t<PICK+450||t>=DIVE-1000&&t<DIVE+450?'':'none';
       right.textContent=t<1650?'A MAP OF BOARDS':t<RACE?'GAMIFY':t<cards[0][3]?'EVERYONE RUNS':t<HOME?'FINISH A CARD':t<cards[1][3]?'RUN 10K IS HOME!':t<DIVE-900?'KEEP GOING':'OPEN ANY BOARD';
+    };
+  }
+  function sealed(){
+    // Saturday's page again: scrambled on this device, carried over by a knight, and that is all the server gets.
+    // The scrambled text is a real one: this page, encrypted the way enc() does it.
+    const title='First light at the lake', text='Mia pitched the tent. I drew the view.', cipher='enc1:3IrvosYJJa4d3DMbhDMZNm9Rz9WltbYutpTLtbWf3q6X9LyWFYcQ4REtCWB+8GiwyHpCmGvCSErWLs54sQstcKJPsxGh/iTVEvbVlqfvvoQIh8flUbzIMTJuxQY=';
+    const PACK=1900, WALK=3800, THERE=6100, KEY=7900;
+    const lock='<path d="M6 11H18V20H6ZM8.5 11V7.5A3.5 3.5 0 0 1 15.5 7.5V11"/>';
+    const svg=d=>'<svg class="demoIcon" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';
+    sheet.innerHTML='<div class="sealDemo"><div class="sealSides">'+
+      '<div class="side"><header>'+svg('<path d="M4 5H20V16H4ZM2 19.5H22"/>')+'Your device</header><div class="page"><b>'+title+'</b><p class="mine"></p></div></div>'+
+      '<div class="side"><header>'+svg('<path d="M4 4H20V11H4ZM4 13H20V20H4ZM7 7.5H7.1M7 16.5H7.1"/>')+'Our server</header><div class="page"><b class="kept">14 June · '+(title+' '+text).split(' ').length+' words</b><p class="code"></p></div></div></div>'+
+      '<div class="road"><div class="walker"><span class="parcel">'+svg(lock)+'</span><i class="pix" style="background-image:url('+Pix.src('knight','#6897bb')+')"></i></div></div>'+
+      '<div class="keyLine">'+svg('<path d="M12 12A4 4 0 1 1 11.9 11.9ZM12 12L20 20M17 17L19.5 14.5"/>')+'<span>It opens with your password or your Google account. We have neither, so we can’t read it.</span></div>'+
+      '<div class="copy" aria-hidden="true"></div></div>';
+    const mine=find('.mine'), code=find('.code'), when=find('.kept'), road=find('.road'), walker=find('.walker'), pix=find('.pix'), parcel=find('.parcel'), copy=find('.copy'), key=find('.keyLine');
+    return t=>{
+      mine.textContent=typing(text,t,-300);
+      mine.classList.toggle('writing',t<PACK);
+      // A copy of the words slides out under them, turns into scrambled ones, and shrinks into the parcel.
+      const out=ease(progress(t,PACK,350)), mix=progress(t,PACK+300,650), k=ease(progress(t,PACK+1100,550)), base=sheet.getBoundingClientRect(), from=mine.getBoundingClientRect(), to=parcel.getBoundingClientRect();
+      copy.style.display=t>=PACK&&t<WALK-200?'':'none';
+      if(!copy.style.display){
+        const turn=Math.floor(t/70)*7;
+        copy.textContent=[...text].map((c,i)=>c===' '||i>=mix*text.length?c:cipher[5+(i*3+turn)%(cipher.length-7)]).join('');
+        copy.style.width=from.width+'px';
+        const x=from.left-base.left, y=from.top-base.top+(from.height+6)*out, s=1-.86*k;
+        copy.style.transform='translate('+(x+(to.left-base.left-x)*k)+'px,'+(y+(to.top-base.top-y)*k)+'px) scale('+s+')';
+        copy.style.opacity=1-.6*k;
+      }
+      const f=progress(t,WALK,THERE-WALK-150), moving=f>0&&f<1;
+      road.style.setProperty('--f',f);
+      pix.style.backgroundPosition=(moving?50+50*(Math.floor(t/170)%2):0)+'% 0';
+      parcel.style.opacity=progress(t,WALK-350,200)*(1-progress(t,THERE-100,250));
+      when.style.visibility=t>=THERE?'visible':'hidden';
+      code.textContent=cipher.slice(0,Math.floor(progress(t,THERE,1100)*cipher.length));
+      key.style.opacity=progress(t,KEY,450);
+      right.textContent=t<PACK?'WRITING':t<WALK?'ENCRYPTED HERE':t<THERE?'THEN SENT':t<KEY?'WHAT WE GET':'THE KEY IS YOURS';
     };
   }
   function capsule(){
