@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 129;
+  const UPTO = 130;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -182,7 +182,7 @@ const Demo = (() => {
       for (const p of people) T.board_members.push({board_id:id, uid:p.id, role:p === ME ? 'owner' : 'edit', state:'in', label:await label(bk, id, p), seal:p === ME ? await A.enc(raw) : '', mail_due:true, mail_done:'mine', mail_assign:true, joined_at:iso(ago(28))});
       /* this device has them already, as if they had been open before: the calendar and home read them from here */
       await A.kv('put', 'b:' + ID + ':' + id, {items:Object.fromEntries(T.board_items.filter(r => r.board_id === id).map(r => [r.id, {b:r.body, d:0, t:at}])), since:iso(at), ev:[]});
-      const info = {id, raw, name, color:o.color, role:'owner', own:true, cloud:1, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:people.length, fo:o.fo || '', ...(o.atlas ? {k:'atlas', ch:[...rows.keys()].filter(k => k[0] === 'q').map(k => k.slice(1))} : {})};
+      const info = {id, raw, name, color:o.color, role:'owner', own:true, cloud:1, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:people.length, fo:o.fo || '', ...(o.atlas ? {k:'atlas', ch:[...rows.keys()].filter(k => k[0] === 'q').map(k => k.slice(1)), hm:[...rows].filter(([k, v]) => k[0] === 'q' && v.hm).map(([k]) => k.slice(1))} : {})};
       L0.push(info); return {id, rows, cards:C};
     }
 
@@ -220,7 +220,7 @@ const Demo = (() => {
       await make('Open the café', {atlas:true, color:'#6897bb', lists:['To do', 'Doing', 'Done*'], cards:[['Set the opening date', 2], ['Tell everyone', 0]], rows:() => [
         ['g', {x:-92, y:0, ic:'☕', n:'Open the café', wv:1}],
         q('place', '', -560, 300, {ic:'🔑'}), q('paper', '', -190, 300, {ic:'🗂️', h:1, sh:'cloud'}), q('menu', '', 40, 300, {im:'f', ps:[Q.stall.id]}), q('brand', '', 240, 300, {ic:'🎨', wv:1, ps:[Q.stall.id]}),
-        q('kitchen', 'place', -650, 574, {ic:'🍳'}), q('seats', 'place', -468, 574, {ic:'🪑'}), q('permits', 'paper', -282, 574, {ic:'📜'}), q('money', 'paper', -100, 574, {ic:'💶'}),
+        q('kitchen', 'place', -650, 574, {ic:'🍳', hm:1}), q('seats', 'place', -468, 574, {ic:'🪑'}), q('permits', 'paper', -282, 574, {ic:'📜'}), q('money', 'paper', -100, 574, {ic:'💶'}),
         ['q' + Q.stall.id, {m:1, x:480, y:0, ic:'🎪', at:ago(9)}], q('van', 'stall', 560, 300, {ic:'🚚'}),
         ...Object.values(Q).map(v => ['k' + v.id, v.n]), ['i' + Q.menu.id, {d:pic}],
         ['s' + id8(), {t:'Doors open Saturday at nine.\nBe there at six.', c:'#e3cf86', x:-420, y:20}], ['s' + id8(), {t:'The stall uses the same menu and the same sign', c:'#a9c3dc', x:700, y:30}],
