@@ -1106,7 +1106,7 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 #brd .bls.hd{display:none}
 #brd .bbg.mk+.bbg.due{margin-left:0}
 #brd .bl .badd{margin-right:4.5ch}
-#brd .bl.srt .badd{margin-right:15ch}
+#brd .bl.srt .badd{margin-right:16ch;padding-right:0;white-space:nowrap}
 #brd .bl.bnew .badd{margin-right:.4ch}
 @media (hover:hover){#brd .bls:hover{color:#fff;background:rgba(255,255,255,.1)}}
 @media (pointer:coarse){#brd .bls{padding:.4em .9ch}}
@@ -16175,8 +16175,10 @@ const Boards=(()=>{
   /* ---- how a list shows its cards: l.sort, one of these, or nothing for the order they were put in (pos, which a sort never
      touches, so My order is always there to go back to). It goes by what is on the cards, not by the list's name.
      c.inl = when the card came into its list; edit() keeps it, inlFill() finds it for cards moved before it was kept ---- */
-  const SORTS=[['','My order','My order'],['due','Due date, soonest first','Due date'],['prio','Priority, urgent first','Priority'],['in','Last moved here first','Last moved'],['made','Newest first','Newest'],['old','Oldest first','Oldest'],['az','Name, A to Z','A to Z']];
-  const sortOf=l=>l && l.sort && SORTS.find(x=>x[0]===l.sort) || null, inAt=c=>c.inl||c.made||0;
+  const SORTS=[['','My order','My order'],['due','Due date, soonest first','Due date'],['prio','Priority, urgent first','Priority'],['in','Last moved here first','Last moved'],['made','Date created, newest first','Newest created'],['old','Date created, oldest first','Oldest created'],['az','Name, A to Z','A to Z']];
+  /* in the finished list, coming in = being finished: that one is called so there, and stands first */
+  const FINSORT=['in','Last finished first','Last finished'], sortsOf=l=>l && l.done ? [FINSORT, ...SORTS.filter(x=>x[0]!=='in')] : SORTS;
+  const sortOf=l=>l && l.sort && sortsOf(l).find(x=>x[0]===l.sort) || null, inAt=c=>c.inl||c.made||0;
   const SORTBY={due:(a,b)=>(!!a.done-!!b.done) || (a.due||9e15)-(b.due||9e15), prio:(a,b)=>(!!a.done-!!b.done) || urgent(b)-urgent(a) || (b.prio||0)-(a.prio||0) || (a.due||9e15)-(b.due||9e15),
     in:(a,b)=>inAt(b)-inAt(a), made:(a,b)=>(b.made||0)-(a.made||0), old:(a,b)=>(a.made||0)-(b.made||0), az:(a,b)=>String(a.title||'').localeCompare(String(b.title||''), undefined, {numeric:true})};
   const inOrder=(l, cs)=>sortOf(l) ? cs.slice().sort(SORTBY[l.sort]) : cs; /* cs comes by pos, and sort keeps that among equals */
@@ -16202,7 +16204,7 @@ const Boards=(()=>{
     draw();
   }
   function sortMenu(lid, x, y){ const l=B.items.get(lid); if (l) Ctx.open(sortItems(lid), x, y, coarse() ? 'Sort '+(l.name||'List') : ''); }
-  const sortItems=lid=>SORTS.map(([k,t])=>({t, on:()=>((B.items.get(lid)||{}).sort||'')===k, act:()=>sortSet(lid, k)}));
+  const sortItems=lid=>sortsOf(B.items.get(lid)).map(([k,t])=>({t, on:()=>((B.items.get(lid)||{}).sort||'')===k, act:()=>sortSet(lid, k)}));
   const comments=c=>[...B.items.entries()].filter(([k,v])=>k[0]==='m' && v && v.c===c).map(([k,v])=>({...v, id:k})).sort((a,b)=>a.at-b.at);
   const labels=()=>(meta().labels||[]);
   const doneList=()=>lists().find(l=>l.done);
@@ -16665,7 +16667,7 @@ const Boards=(()=>{
       +'</span>';
   }
   function badges(c, moved){
-    const o=moved && inAt(c)>1 ? ['<span class="bbg mk" title="'+E('In this list since '+dLong(inAt(c))+' '+hm(inAt(c)))+'">'+SV.move+'<span>'+E(dShort(inAt(c)))+'</span></span>'] : [], ck=(c.checks||[]).flatMap(x=>x.items||[]), cd=ck.filter(x=>x.d).length, nc=0;
+    const o=moved && inAt(c)>1 ? ['<span class="bbg mk" title="'+E(((B.items.get(c.list)||{}).done ? 'Finished ' : 'In this list since ')+dLong(inAt(c))+' '+hm(inAt(c)))+'">'+SV.move+'<span>'+E(dShort(inAt(c)))+'</span></span>'] : [], ck=(c.checks||[]).flatMap(x=>x.items||[]), cd=ck.filter(x=>x.d).length, nc=0;
     if (c.due) { const k=dueKind(c); o.push('<span class="bbg due '+k+'" title="'+E((c.done?'Finished. ':soon(c)&&dueKind(c)!=='over'?'Urgent, less than a day left. ':'')+'Due '+dLong(c.due)+(hasTime(c.due)?' '+hm(c.due):''))+'">'+(c.done?SV.tick:SV.clock)+'<span>'+E(dueText(c.due))+'</span></span>'); }
     else if (c.done) o.push('<span class="bbg due done">'+SV.tick+'<span>Done</span></span>');
     if (!moved && !c.due && c.made) o.push('<span class="bbg mk" title="'+E('Added '+dLong(c.made)+' '+hm(c.made)+(c.by?' by '+pName(c.by):''))+'">'+SV.cal+'<span>'+E(dShort(c.made))+'</span></span>');
