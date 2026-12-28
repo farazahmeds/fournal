@@ -386,7 +386,7 @@ html.modern.cu-line #mir .cur.tag{background:linear-gradient(to right,#bbbbbb 0 
 @keyframes mblink{0%,45%{opacity:1}55%,95%{opacity:.15}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){html.modern .cur,html.modern #mir .cur,html.modern #cmir .cur{animation:none}}
 html.modern #ta::selection,html.modern #cta::selection{background:rgba(33,66,131,.85);color:transparent}
-/* writing: bold is heavier, not another colour (Faraz: orange bold looked wrong); markers are comments (grey), #labels are strings (green) */
+/* writing: bold is heavier, not another colour (orange bold looked wrong); markers are comments (grey), #labels are strings (green) */
 html.modern #mir .b{color:inherit;-webkit-text-stroke:.03em currentColor}
 html.modern #mir .tag{color:var(--str);background:color-mix(in srgb,var(--str) 16%,transparent);border-radius:3px}
 html.modern #mir .cur.b{background:var(--fg);color:var(--bg)}
@@ -5320,7 +5320,7 @@ let cur=null, dirty=false, tSave=0, inflight=null;
    links keep working), and no new edit link can be made. The list rides with the
    folders (zfolders: lock {pageKey: time}), encrypted, so it follows you to your devices. */
 let lockTx=null, lockK=null, lockSaid=0;
-/* days before today are read only by default (Faraz): they open, scroll, copy and find,
+/* days before today are read only by default: they open, scroll, copy and find,
    but nothing can be typed, pasted, dropped, restored or deleted, and links to them
    only read. PASTLOCK OFF (or CONFIG) lets past days change again. */
 const pastLockOn=()=>ls.get('pastlock')!=='OFF';
@@ -6060,7 +6060,7 @@ async function openEntry(k, pre, reveal){
   let e=pre, check=false;
   if (e===undefined) { e=await knownEntry(k); check=!!e && online && !localMode; if (!e) { status('OPENING...'); e=await getEntry(k); } }
   if (g!==openSeq) return; /* another page was asked for meanwhile */
-  /* a new scratch page stays even while it is empty (Faraz: it must not vanish when you go to another tab) */
+  /* a new scratch page stays even while it is empty (it must not vanish when you go to another tab) */
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   cur=k; out.hidden=true; uncls();
   ta.value = Ink.mount(k,e ? e.text : ''); lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k);
@@ -6311,7 +6311,7 @@ const Scratch={
   },
   /* its title if it has one, else the name it was given */
   name(k, text){ return Folders.named(k) || this.auto(k, text); },
-  /* without a name given by hand: the name it was made with. What you write on the page never renames it (Faraz's call) */
+  /* without a name given by hand: the name it was made with. What you write on the page never renames it */
   auto(k, text){ const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
   /* fresh: a new page even when the open one is blank (it is shared or locked) */
   async start(name, fresh){
@@ -6745,7 +6745,7 @@ function guestHead(){
 function xHead(){
   const d=$('day'); if (d.querySelector('input.xi')) return;
   /* with tabs showing (MODERN), the tab already names the page and double-clicking it renames it,
-     so the top bar stays free of "scratch" and the name (Faraz: no redundancy) */
+     so the top bar stays free of "scratch" and the name (no redundancy) */
   if (document.documentElement.classList.contains('xon')) { if (d.firstChild) d.replaceChildren(); return; }
   const nm=Scratch.name(cur, ta.value), b=d.querySelector('.xn');
   if (b && b.dataset.k===cur) { if (b.firstChild.textContent!==nm) b.firstChild.textContent=nm; return; }
@@ -9919,7 +9919,7 @@ const Share={
   color(b){ try { if (typeof authorColor==='function') return authorColor(b); } catch(e){} return chipColor(String(b||'')); },
   metaOf(k, text){ return {kind:isScratch(k)?'scratch':'day', day:isScratch(k)?'':kDay(k), time:'', title:isScratch(k) ? Scratch.name(k, text) : titleOf(text)}; },
   title(L){ const m=(L&&L.meta)||{};
-    if (m.kind==='scratch' || m.kind==='short') return m.title || 'Shared page'; /* a scratch page keeps its own name: what is written on it never names it (Faraz's rule) */
+    if (m.kind==='scratch' || m.kind==='short') return m.title || 'Shared page'; /* a scratch page keeps its own name: what is written on it never names it */
     const t=titleOf(L && L.k===cur ? ta.value : '') || m.title;
     const d=m.day ? sharedWhen(L.k).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase() : '';
     return d || t || 'Shared page'; },
@@ -11487,8 +11487,8 @@ const Chars=(()=>{
    With nothing selected (typing [[, /link, or /link name + ENTER) the page's name goes in at the cursor as the link.
    A link is one more invisible style mark (Sty kind 'l', value = the page key, URI-encoded), so it is saved,
    encrypted, synced, shared and kept in HISTORY with the words, and it still works after the page is renamed
-   or moved (its key never changes). The pointer turns into a hand over a link and a click opens its page
-   (Faraz's ask); right-click it to change or remove it. On a phone a tap shows a small bar: Open / Change / Remove. */
+   or moved (its key never changes). The pointer turns into a hand over a link and a click opens its page;
+   right-click it to change or remove it. On a phone a tap shows a small bar: Open / Change / Remove. */
 const Lnk=(()=>{
   let W=null, B=null, S=null, items=null, itemsAt=0, bar=null;
   const E=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
@@ -16531,7 +16531,7 @@ const Inbox=(()=>{
    others pull; presence shows who is looking (names sealed with the board key).
    Inbox: events aimed at you (given a task, @mentioned, your task finished, someone
    joined your board) and your own tasks due within a day. Email reminders and
-   "finished" emails come from the database (supabase/boards-email.sql) once Faraz
+   "finished" emails come from the database (supabase/boards-email.sql) once the owner
    adds a Resend key: they say only "a task is due" unless the board's owner turns
    on task names in emails. */
 const Boards=(()=>{
