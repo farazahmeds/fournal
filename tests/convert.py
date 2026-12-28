@@ -46,11 +46,46 @@ with sync_playwright() as playwright:
         p.click('#convert button[type=submit]')
         p.wait_for_selector('#convert',state='hidden')
         assert p.input_value('#ta')==original
-    select()
-    p.dispatch_event('#ta','contextmenu',dict(clientX=300,clientY=160))
-    p.get_by_text('Convert selection',exact=True).filter(visible=True).first.click()
+    def context():
+        select()
+        p.dispatch_event('#ta','contextmenu',dict(clientX=300,clientY=160))
+    context()
+    p.locator('#mbar .mt').get_by_text('Tools',exact=True).click()
+    assert not p.is_visible('#sm')
     p.keyboard.press('Escape')
-    assert p.input_value('#ta')==original
+    p.evaluate("""() => {
+        document.documentElement.style.setProperty('--font','system-ui')
+        document.documentElement.style.setProperty('--fs','21px')
+    }""")
+    def check_font(selector):
+        assert p.eval_on_selector(selector,'e=>[getComputedStyle(e).fontFamily,getComputedStyle(e).fontSize]')==['system-ui','21px']
+    palette()
+    check_font('#paletteQuery')
+    p.keyboard.press('Escape')
+    for label,kind in [('Boards','card'),('Scratch','scratch'),('TODO','task')]:
+        context()
+        p.locator('#sm').get_by_text('Send to',exact=True).hover()
+        p.locator('#sm2').get_by_text(label,exact=True).click()
+        assert p.input_value('#cvKind')==kind
+        check_font('#cvBoard' if kind=='card' else '#cvText')
+        p.keyboard.press('Escape')
+        assert p.input_value('#ta')==original
+    palette('>settings')
+    p.keyboard.press('Enter')
+    p.locator('#setw .snl').get_by_text('Shortcuts',exact=True).click()
+    p.select_option('[data-id=shortcut-search]','Ctrl+Shift+K')
+    assert p.input_value('[data-id=shortcut-link]')=='Ctrl+K'
+    p.click('#setw .sxx')
+    select()
+    p.keyboard.press('Control+k')
+    p.wait_for_selector('#lnp')
+    p.keyboard.press('Escape')
+    p.keyboard.press('Control+Shift+k')
+    p.fill('#paletteQuery','>settings')
+    p.keyboard.press('Enter')
+    p.locator('#setw .snl').get_by_text('Shortcuts',exact=True).click()
+    p.get_by_text('Reset defaults',exact=True).click()
+    p.click('#setw .sxx')
     convert()
     assert p.input_value('#cvText')=='Visit /museum Bring lunch'
     submit()
