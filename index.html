@@ -1066,6 +1066,10 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 #brd .bc .bcl span{height:.5em;width:4.2ch;border-radius:99px;display:inline-block}
 #brd .bc .bcl.txt span{height:auto;width:auto;padding:0 .9ch;font-size:.78em;color:#16171a;font-weight:600;line-height:1.5}
 #brd .bct{color:var(--btext);line-height:1.32;word-break:break-word;white-space:pre-wrap}
+/* the card's number (nums()): small, at the top right, and it takes its room from the title only */
+.bcth{display:flex;align-items:flex-start;gap:1ch} .bcth>.bct{flex:1;min-width:0}
+.bcno{flex:none;color:#8c8f91;font-size:.74em;line-height:1.78;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bcno:empty,.bcth:has(.bcte) .bcno{display:none}
 #brd .bc textarea.bcte{display:block;width:calc(100% + 1.2ch);margin:-.2em -.6ch;padding:.2em .6ch;font:inherit;color:var(--btext);line-height:1.32;background:var(--bg);border:1px solid var(--num,#6897bb);border-radius:5px;outline:none;resize:none;overflow:hidden;box-sizing:border-box;user-select:text;-webkit-user-select:text;cursor:text}
 #brd .bcb{display:flex;align-items:center;flex-wrap:wrap;gap:.3em 1ch;margin-top:.35em;font-size:.82em;color:var(--bdim)}
 #brd .bcb:empty{display:none}
@@ -1180,6 +1184,7 @@ html.brdon #inb:not([hidden]){margin-left:auto}
 #brd.brow .bc .bcim{flex:none;margin-bottom:.3em} #brd.brow .bc .bcim img{height:2.6em}
 #brd.brow .bc:has(.bcim) .bct,#brd.brow .bc:has(.bcv):has(.bcl) .bct{-webkit-line-clamp:1}
 #brd.brow .bc:has(.bcim) :is(.bcl,.bcv){display:none}
+#brd.brow .bcth{flex:none}
 #brd.brow .bcb{margin-top:auto;padding-top:.3em;flex:none;flex-wrap:nowrap}
 #brd.brow .bcbl{flex:1;height:1.6em;overflow-y:clip}
 #brd.brow .bqs{flex:none}
@@ -1221,6 +1226,7 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #brd .btb th.on{color:#e2e2e2}
 #brd .btb td{padding:.45em 1ch;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;color:#c9cbcd}
 #brd .btb td.tt{color:#e6e6e6;max-width:40ch}
+#brd .btb td.no{color:#8c8f91;font-variant-numeric:tabular-nums;white-space:nowrap}
 #brd .btb tr.fin td.tt{text-decoration:line-through;color:#8c8f91}
 #brd .btb tbody tr{cursor:pointer;outline:none}
 .btl{display:inline-block;padding:0 .9ch;border-radius:4px;color:#16171a;font-weight:600;font-size:.86em;margin:.1em .5ch .1em 0;min-width:2ch;line-height:1.55}
@@ -1249,6 +1255,7 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #bdw .bcwh{display:flex;align-items:flex-start;gap:1.2ch;padding:1em 2.2ch .4em}
 #bdw .bcwh .ci{color:var(--num,var(--hi));display:flex;padding-top:.35em} #bdw .bcwh .ci svg{width:1.4em;height:1.4em}
 #bdw .bcwt{flex:1;min-width:0}
+#bdw .bcwn:not(:empty){margin-right:1.2ch;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
 #bdw .bcwt .dim{color:#8c8f91;font-size:.92em}
 #bdw .bttl{color:#f0f0f0;font-size:1.15em;font-weight:600;display:block;margin-top:.2em}
 #bdw #bctitle{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:1.22em;font-weight:600;color:#f0f0f0;background:transparent;border:1px solid transparent;border-radius:6px;padding:.15em .6ch;margin-left:-.6ch;resize:none;outline:none;overflow:hidden;line-height:1.3}
@@ -5085,6 +5092,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [116,'numbers on cards', ['Every card on a board has a small number at its top right now. It stays with the card when you move, sort or','finish it, and is never used again. Type #14 in a search to find that card. Settings > Boards hides them.'], '2026-12-28'],
  [115,'sort any list', ['The two arrows at the bottom right of every list on a board sort its cards: by due date, by priority, or by what','was moved there last. New cards find their place by themselves, and My order brings your own order back.'], '2026-12-28'],
  [114,'urgent cards stand out', ['On a board, cards you flag as urgent have a red border and a solid flag. A card turns red by itself in the','last 24 hours before its deadline, until you finish it or move the date.'], '2026-12-28'],
  [113,'boards in rows', ['The lists on a board can lie as rows now, one under another, with their cards running across, instead','of columns side by side. Pick it in Settings > Boards, or on a board: the ... menu > Lists as.'], '2026-12-28'],
@@ -12024,6 +12032,7 @@ const HELP=['FOURNAL HELP','',
  '                   BOARD EXPORT saves the open board in a file; BOARD IMPORT',
  '                   makes a new board from one. Points: in the board menu.',
  '                   Settings > Boards lays the lists out as columns or rows.',
+ '                   Every card has a number: type #14 in a search to find it.',
  '  FUTUREME         A letter to future me: subject, words, pictures, the day',
  '                   it arrives, seen or a surprise. FUTUREME 1Y Dear me... sends',
  '                   one at once (also 5 min, 2 hours, next week, 2027-03-01 9am, surprise)',
@@ -12759,6 +12768,8 @@ const CFG_ITEMS=[
   now:homeParts, ok:homePartsOk, set:v=>{ ls.set('homeparts', v); try { Home.relayout(); } catch(e){} }},
  {k:'BOARDLISTS', d:'Lists on a board', vals:'COLUMNS (side by side) or ROWS (one under another, cards run across)',
   now:()=>ls.get('boardlists')==='ROWS'?'ROWS':'COLUMNS', ok:v=>/^(COLUMNS?|VERTICAL)$/.test(v)?'COLUMNS':/^(ROWS?|HORIZONTAL)$/.test(v)?'ROWS':null, set:v=>{ ls.set('boardlists', v); try { Boards.relayout(); } catch(e){} }},
+ {k:'BOARDNUMBERS', d:'A small number on every board card (#14)', vals:'ON or OFF (cards keep their numbers)',
+  now:()=>ls.get('boardnums')==='OFF'?'OFF':'ON', ok:onOff, set:v=>{ ls.set('boardnums', v); try { Boards.relayout(); } catch(e){} }},
  {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
   now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
  {k:'SOUND', d:'Typewriter clicks', vals:'ON or OFF',
@@ -12778,7 +12789,7 @@ const CFG_ITEMS=[
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','BOARDLISTS','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
+const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','BOARDLISTS','BOARDNUMBERS','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -13117,7 +13128,7 @@ const Settings=(()=>{
       ? R(8,8+i*21,104,18,'var(--sl)',.6)+R(12,12+i*21,13,2.6,C[i])+Array.from({length:n},(_,j)=>R(32+j*19.5,11.5+i*21,17,11,'var(--sd)',.55)).join('')
       : R(8+i*35.5,8,33,14+n*12,'var(--sl)',.6)+R(12+i*35.5,12,15,2.6,C[i])+Array.from({length:n},(_,j)=>R(11+i*35.5,18+j*12,27,10,'var(--sd)',.55)).join('')).join('')+'</svg>';
     [['COLUMNS','Columns'],['ROWS','Rows']].forEach(([v,n])=>{ const has=v===cur, b=btn(has?'on':'', '', ()=>put('BOARDLISTS', v), 'BL'+v); b.innerHTML=art(v==='ROWS'); b.append(hEl('span',null,n)); b.setAttribute('aria-pressed', has); g.append(b); });
-    box.append(x, g); return [box];
+    box.append(x, g); return [box, sw('Numbers on cards','A small number at the top right of every card. It stays with the card for good, so #14 is always the same one. Off only hides them.','BOARDNUMBERS')];
   }
   const stepIn=(L, v, d)=>d>0 ? L.find(x=>x>v)||L[L.length-1] : [...L].reverse().find(x=>x<v)||L[0];
   const WID=[30,40,50,60,70,80,90,100,110,120], wNow=()=>+now('WIDTH')||0;
@@ -13167,7 +13178,7 @@ const Settings=(()=>{
   /* ---- search: every row of every kind, read from the rows themselves, so a new setting is found with no list to keep.
      ALSO = other words people look for it by. ---- */
   const ALSO={
-    'What we should call you':'name your username greeting me profile', 'Fournal as an app':'install download desktop pwa icon', 'What home shows':'layout sections customize customise hide todo', 'Ready layouts':'home columns customize customise', 'Lists on a board':'boards layout horizontal vertical rows columns stacks sideways',
+    'What we should call you':'name your username greeting me profile', 'Fournal as an app':'install download desktop pwa icon', 'What home shows':'layout sections customize customise hide todo', 'Ready layouts':'home columns customize customise', 'Lists on a board':'boards layout horizontal vertical rows columns stacks sideways', 'Numbers on cards':'boards numbering id ticket hash hide',
     'Start on the home screen':'startup launch open first', 'Theme':'dark mode light mode night colours colors appearance look', 'System fonts':'typeface family', 'Screen colour':'color green amber', 'Text size':'font size bigger smaller larger zoom',
     'Text width':'line length column margin', 'Cursor':'caret blinking underscore', 'Focus mode':'center centre distraction', 'Line numbers':'numbering', 'Typewriter sound':'sounds audio mute volume click noise', 'Past days are read only':'lock edit old protect history',
     'Public links work for':'expiry expire share sharing', 'Shared links':'sharing public', 'Remind me':'reminders notifications alerts todo', 'Show my Google events':'gcal sync calendar', 'Write to Google Calendar':'gcal sync export',
@@ -15992,6 +16003,8 @@ const Inbox=(()=>{
    link (#b/<id>.<key>) and, for each person, sealed with their journal key in their
    own board_members row (enc/DEK), so it opens on any device without the link.
    Last writer wins per row; this device's unsent change wins over the cloud's.
+   Card numbers (#14) are rows of their own, 'n14' = {c: card id}: the table takes each id once, so two
+   people adding a card at the same moment can never get the same number (see nums, number).
    Each board is cached on the device (IndexedDB kv 'b:<uid>:<id>', still encrypted),
    so it opens at once and works offline; changes wait (p) and go up when online.
    Without boards.sql (or in an offline journal) boards stay on this device and go up
@@ -16205,6 +16218,47 @@ const Boards=(()=>{
   }
   function sortMenu(lid, x, y){ const l=B.items.get(lid); if (l) Ctx.open(sortItems(lid), x, y, coarse() ? 'Sort '+(l.name||'List') : ''); }
   const sortItems=lid=>sortsOf(B.items.get(lid)).map(([k,t])=>({t, on:()=>((B.items.get(lid)||{}).sort||'')===k, act:()=>sortSet(lid, k)}));
+  /* ---- card numbers: row 'n14' says which card is #14. A row is added once and never changed or deleted, so a number
+     stays with its card and is not used again. Should a card have two, the lower one counts (it was there first).
+     The number is not kept in the card itself: somebody else's change to the card could write over it there ---- */
+  const NROW=/^n([1-9]\d{0,14})$/;
+  function numsIn(items){ const M=new Map(); let max=0;
+    for (const [k,v] of items) { const m=k[0]==='n' && NROW.exec(k); if (!m) continue; const n=+m[1]; if (n>max) max=n; if (v && typeof v.c==='string' && !(M.get(v.c)<n)) M.set(v.c, n); }
+    return {M, max}; }
+  const nums=bd=>bd.nums || (bd.nums=numsIn(bd.items));
+  const numOf=id=>nums(B).M.get(id)||0, numShow=()=>ls.get('boardnums')!=='OFF', numText=id=>{ const n=numShow() && numOf(id); return n ? '#'+n : ''; };
+  const numHtml=(id, cls)=>'<span class="'+cls+'" data-no="'+E(id)+'" title="The number of this card">'+numText(id)+'</span>';
+  /* numbers that just came: into place, without drawing the board again under somebody's hands */
+  function numPaint(){ for (const x of [...el.querySelectorAll('[data-no]'), ...W.querySelectorAll('[data-no]')]) { const t=numText(x.dataset.no); if (x.textContent!==t) x.textContent=t; } }
+  /* adds number rows to the cloud and says which were free: one already there is left alone, whoever put it there */
+  async function reserve(bd, rows){
+    const {data,error}=await sb.from('board_items').upsert(rows, {onConflict:'board_id,id', ignoreDuplicates:true}).select('id'); if (error) throw error;
+    return new Set((data||[]).map(r=>r.id));
+  }
+  let numT=0, numbering=false;
+  function numSoon(){ clearTimeout(numT); numT=setTimeout(()=>{ if (B) number(B).catch(()=>{}); }, 40); }
+  /* a number for every card without one, oldest first (archived ones too). On a board in the cloud only the cloud gives
+     them, so a card added offline has none until it is back online; a board on this device only numbers its own */
+  async function number(bd){
+    if (numbering) return; numbering=true; let ch=false;
+    try {
+      for (let go=0; go<8 && B===bd && can(); go++) {
+        const {M,max}=nums(bd), need=cards(true).filter(c=>!M.has(c.id)).sort((a,b)=>(a.made||0)-(b.made||0) || (a.pos||0)-(b.pos||0) || (a.id<b.id?-1:1)).slice(0,200);
+        if (!need.length) break; const up=!!bd.info.cloud;
+        if (up) { if (!cloud()) break;
+          /* several at once (a board from before numbers): first be sure nobody else numbered them */
+          if (need.length>1 && Date.now()-(bd.ok||0)>3000) { const was=bd.ok; await pull(bd); if (bd.ok===was) break; continue; } }
+        const rows=await Promise.all(need.map(async(c,i)=>{ const id='n'+(max+i+1), o={c:c.id}; return {id, o, b:await seal(bd.info, id, o)}; }));
+        if (!!bd.info.cloud!==up) continue; /* it went up to the cloud meanwhile */
+        const got=up ? await reserve(bd, rows.map(r=>({board_id:bd.id, id:r.id, body:r.b, deleted:false}))) : null;
+        for (const r of rows) if (!up || got.has(r.id)) { bd.items.set(r.id, r.o); bd.c.items[r.id]={b:r.b, t:Date.now(), ...(up ? {} : {p:1})}; ch=true; }
+        bd.nums=null;
+        if (up && got.size<rows.length) await pull(bd); /* taken by someone else a moment ago: read theirs, then the next ones */
+      }
+    } finally { numbering=false;
+      if (ch) { kv('put', ck(bd.id), bd.c).catch(()=>{}); if (B===bd) numPaint(); if (bd.info.cloud) ping(bd); }
+      if (B && B!==bd) numSoon(); }
+  }
   const comments=c=>[...B.items.entries()].filter(([k,v])=>k[0]==='m' && v && v.c===c).map(([k,v])=>({...v, id:k})).sort((a,b)=>a.at-b.at);
   const labels=()=>(meta().labels||[]);
   const doneList=()=>lists().find(l=>l.done);
@@ -16367,6 +16421,7 @@ const Boards=(()=>{
   function cacheSoon(){ clearTimeout(saveT); saveT=setTimeout(()=>{ if (B) kv('put', ck(B.id), B.c).catch(()=>{}); }, 250); }
   async function put(iid, obj, quiet){
     if (!B || !can()) return; const bd=B;
+    if (iid[0]==='c' && !bd.items.has(iid)) numSoon();
     bd.items.set(iid, obj);
     const b=await seal(bd.info, iid, obj);
     bd.c.items[iid]={b, t:Date.now(), p:1}; if (iid[0]==='c') GCal.touch();
@@ -16383,7 +16438,10 @@ const Boards=(()=>{
     if (pushing) { await pushing.catch(()=>{}); }
     return pushing=(async()=>{
       const P=Object.entries(bd.c.items).filter(([,r])=>r.p); if (!P.length) return;
-      const rows=P.map(([iid,r])=>({board_id:bd.id, id:iid, body:r.d ? '' : r.b, deleted:!!r.d}));
+      const all=P.map(([iid,r])=>({board_id:bd.id, id:iid, body:r.d ? '' : r.b, deleted:!!r.d})), rows=all.filter(r=>!NROW.test(r.id)), nr=all.filter(r=>NROW.test(r.id));
+      /* card numbers given while the board was only on this device go first, and never over a number that is there */
+      let lost=false; for (let i=0;i<nr.length;i+=200) { const part=nr.slice(i,i+200); if ((await reserve(bd, part)).size<part.length) lost=true; }
+      if (lost) bd.c.since=''; /* read the whole board again: the numbers in the cloud are the ones that count */
       /* in batches of up to 200 rows or about a megabyte (attachments are big rows) */
       for (let i=0;i<rows.length;) {
         let j=i, sz=0; while (j<rows.length && j-i<200 && (j===i || sz+rows[j].body.length<1.1e6)) { sz+=rows[j].body.length; j++; }
@@ -16391,7 +16449,7 @@ const Boards=(()=>{
       }
       for (const [iid,r] of P) { const now=bd.c.items[iid]; if (now && now.b===r.b && now.d===r.d) delete now.p; }
       kv('put', ck(bd.id), bd.c).catch(()=>{});
-      ping(bd);
+      ping(bd); if (lost && B===bd) setTimeout(()=>{ if (B===bd) pull(bd).catch(()=>{}); }, 0);
     })().catch(e=>{ if (!isNet(e)) status('BOARD NOT SAVED: '+String(e.message||e).toUpperCase().slice(0,50)); }).finally(()=>{ pushing=null; });
   }
   /* ---- reading the cloud: rows changed since we last looked (a minute of overlap) ---- */
@@ -16406,7 +16464,7 @@ const Boards=(()=>{
         const h=bd.c.items[r.id]; if (r.updated_at>last) last=r.updated_at;
         if (h && h.p) continue; /* mine, not sent yet: mine wins */
         const nb=r.deleted ? '' : r.body; if (h && h.b===nb && !!h.d===!!r.deleted) continue;
-        bd.c.items[r.id]={b:nb, d:r.deleted?1:0, t:Date.parse(r.updated_at)}; got++;
+        bd.c.items[r.id]={b:nb, d:r.deleted?1:0, t:Date.parse(r.updated_at)}; got++; if (r.id[0]==='n') bd.nums=null;
         if (r.deleted) bd.items.delete(r.id); else if (r.id[0]!=='f') { const o=await unseal(bd.info, r.id, nb); if (o) bd.items.set(r.id, o); }
       }
       if (!data || data.length<1000) break; from+=1000;
@@ -16415,6 +16473,7 @@ const Boards=(()=>{
     if (got && !bd.tmp) GCal.touch();
     if (Date.now()-(bd.pplAt||0)>120000 && bd.people) people(bd).then(()=>{ if (B===bd) faces(); }).catch(()=>{});
     if (got && B===bd) { const m=meta(); if (m.name) { bd.info.name=m.name; bd.info.color=m.color||bd.info.color; listSave(); } draw(); if (card) drawCard(); msgPopDraw(); }
+    if (B===bd) numSoon();
     return got>0;
   }
   async function people(bd){
@@ -16552,7 +16611,7 @@ const Boards=(()=>{
     const bd=B;
     if (cloud() && info.cloud) { await Promise.all([fresh ? null : pull(bd).catch(()=>{}), people(bd).catch(()=>{})]); if (B===bd) { draw(); push(bd); listen(bd); } }
     else if (!info.cloud && sb && uid && online && !localMode && dbOk!==false) { upload(info).then(ok=>{ if (ok && B===bd) { draw(); listen(bd); } }).catch(()=>{}); }
-    if (B===bd) noteDue(bd);
+    if (B===bd) { noteDue(bd); numSoon(); }
     if (cid && B===bd && B.items.has(cid)) openCard(cid);
   }
   /* back online: send every board's changes made here meanwhile (not only the open one) */
@@ -16613,7 +16672,8 @@ const Boards=(()=>{
   setInterval(()=>{ if (!on || !B || document.hidden || dg || armed || pan || rz || pinch || adding || cren) return; if (urgNow()!==urgSeen) draw(); }, 30e3);
   function match(c){
     if (F.q) { const q=F.q.toLowerCase(), lbn=(c.labels||[]).map(i=>(labels().find(l=>l.id===i)||{}).n||'').join(' ');
-      if (!((c.title||'')+' '+(c.desc||'')+' '+lbn).toLowerCase().includes(q)) return false; }
+      const n=/^#?(\d+)$/.exec(q.trim()); /* a number finds its card, and still any card with it in its words */
+      if (!(n && numOf(c.id)===+n[1]) && !((c.title||'')+' '+(c.desc||'')+' '+lbn).toLowerCase().includes(q)) return false; }
     if (F.lb.size && !(c.labels||[]).some(i=>F.lb.has(i)) && !(F.lb.has('-') && !(c.labels||[]).length)) return false;
     if (F.mb.size && !(c.mem||[]).some(u=>F.mb.has(u)) && !(F.mb.has('-') && !(c.mem||[]).length)) return false;
     if (F.pr.size && !F.pr.has(c.prio||0) && !(F.pr.has(4) && urgent(c))) return false;
@@ -16653,7 +16713,7 @@ const Boards=(()=>{
     const du=[['over','Overdue'],['today','Due today'],['week','Due this week'],['none','No date'],['done','Finished']].map(([v,t])=>chip('due', v, F.due===v, t)).join('');
     const pr=[4,3,2,1,0].map(p=>chip('pr', p, F.pr.has(p), (p?'<span class="bfl" style="color:'+PRIO[p][1]+'">'+SV.flag+'</span>':'')+PRIO[p][0])).join('');
     const n=cards().filter(match).length, all=cards().length;
-    return '<div class="bfb"><div class="bfr"><input id="bfq" type="search" placeholder="Search cards" value="'+E(F.q)+'" autocomplete="off" spellcheck="false"><span class="bfn">'+(fCount() ? n+' of '+plural(all,'card') : plural(all,'card'))+(ptsOn() ? ' · '+pfmt(cards().filter(match).reduce((x,c)=>x+ptsOf(c),0))+' points' : '')+'</span>'+(fCount()?'<button class="bbt" data-a="fclear">Clear</button>':'')+'<button class="bbt bic" data-a="filter" aria-label="Close filters">'+SV.x+'</button></div>'
+    return '<div class="bfb"><div class="bfr"><input id="bfq" type="search" placeholder="Search cards, or #number" value="'+E(F.q)+'" autocomplete="off" spellcheck="false"><span class="bfn">'+(fCount() ? n+' of '+plural(all,'card') : plural(all,'card'))+(ptsOn() ? ' · '+pfmt(cards().filter(match).reduce((x,c)=>x+ptsOf(c),0))+' points' : '')+'</span>'+(fCount()?'<button class="bbt" data-a="fclear">Clear</button>':'')+'<button class="bbt bic" data-a="filter" aria-label="Close filters">'+SV.x+'</button></div>'
       +'<div class="bfg"><span class="bfh">Labels</span>'+lb+'</div><div class="bfg"><span class="bfh">People</span>'+mb+'</div><div class="bfg"><span class="bfh">Due</span>'+du+'</div><div class="bfg"><span class="bfh">Priority</span>'+pr+'</div></div>';
   }
   /* the small buttons at the bottom right of every card: priority, messages, people */
@@ -16686,7 +16746,7 @@ const Boards=(()=>{
       +(()=>{ const a=c.cimg && B.items.get(c.cimg), th=a && okThumb(a.th); return th ? '<div class="bcim"><img src="'+th+'" alt="" draggable="false"></div>' : ''; })()
       +(lb.length && showN ? '<div class="bcl txt" data-a="lbtxt">'+lb.map(l=>'<span style="background:'+E(l.c)+'" title="'+E(l.n)+'">'+E(l.n)+'</span>').join('')+'</div>' : '')
       +'<div class="bcin">'+(lb.length ? '<span class="bcbar" title="'+E(lb.map(l=>l.n).join(', '))+'">'+lb.map(l=>'<i style="background:'+E(l.c)+'"></i>').join('')+'</span>' : '')
-      +'<div class="bct"'+(rows() ? ' title="'+E(c.title||'')+'"' : '')+'>'+E(c.title||'(no title)')+'</div>'
+      +'<div class="bcth"><div class="bct"'+(rows() ? ' title="'+E(c.title||'')+'"' : '')+'>'+E(c.title||'(no title)')+'</div>'+numHtml(c.id, 'bcno')+'</div>'
       +'<div class="bcb"><span class="bcbl">'+badges(c, moved)+'</span>'+quick(c)+'</div></div></div>';
   }
   /* lists as rows, not columns (Settings > Boards). In a row the add button sits after the last card, among them */
@@ -16722,12 +16782,12 @@ const Boards=(()=>{
   }
   function tableHtml(){
     const Ls=lists(), lname=id=>(Ls.find(l=>l.id===id)||{}).name||'', cs=cards().filter(c=>Ls.some(l=>l.id===c.list)).filter(match);
-    const key={title:c=>(c.title||'').toLowerCase(), list:c=>Ls.findIndex(l=>l.id===c.list)*1e6+(c.pos||0), prio:c=>-(c.prio||0), due:c=>c.due||9e15, mem:c=>(c.mem||[]).map(pName).join(','), check:c=>{ const a=(c.checks||[]).flatMap(x=>x.items||[]); return a.length ? a.filter(x=>x.d).length/a.length : -1; }, pts:c=>ptsOn() ? -ptsOf(c) : -(+c.pts||0)};
+    const key={no:c=>numOf(c.id)||9e15, title:c=>(c.title||'').toLowerCase(), list:c=>Ls.findIndex(l=>l.id===c.list)*1e6+(c.pos||0), prio:c=>-(c.prio||0), due:c=>c.due||9e15, mem:c=>(c.mem||[]).map(pName).join(','), check:c=>{ const a=(c.checks||[]).flatMap(x=>x.items||[]); return a.length ? a.filter(x=>x.d).length/a.length : -1; }, pts:c=>ptsOn() ? -ptsOf(c) : -(+c.pts||0)};
     const tPts=ptsOn() || cs.some(c=>c.pts), k=sort.k && (sort.k!=='pts' || tPts) ? sort.k : 'list'; cs.sort((a,b)=>{ const x=key[k](a), y=key[k](b); return (x<y?-1:x>y?1:0)*sort.d; });
     const th=(k2,t)=>'<th data-sort="'+k2+'" class="'+(k===k2?'on':'')+'">'+t+(k===k2?(sort.d>0?' ↑':' ↓'):'')+'</th>';
-    return '<div class="btw"><table class="btb"><thead><tr>'+th('title','Card')+th('list','List')+'<th>Labels</th>'+th('mem','People')+th('prio','Priority')+th('due','Due')+th('check','Checklist')+(tPts?th('pts','Points'):'')+'</tr></thead><tbody>'
+    return '<div class="btw"><table class="btb"><thead><tr>'+(numShow() ? th('no','#') : '')+th('title','Card')+th('list','List')+'<th>Labels</th>'+th('mem','People')+th('prio','Priority')+th('due','Due')+th('check','Checklist')+(tPts?th('pts','Points'):'')+'</tr></thead><tbody>'
       +cs.map(c=>{ const a=(c.checks||[]).flatMap(x=>x.items||[]), lb=(c.labels||[]).map(i=>labels().find(l=>l.id===i)).filter(Boolean);
-        return '<tr data-c="'+E(c.id)+'" tabindex="0" class="'+(c.done?'fin':'')+'"><td class="tt">'+E(c.title||'(no title)')+'</td><td>'+E(lname(c.list))+'</td><td>'+lb.map(l=>'<span class="btl" style="background:'+E(l.c)+'">'+E(l.n)+'</span>').join('')+'</td><td>'+(c.mem||[]).map(u=>av(u,'sm')).join('')+'</td><td>'+(c.prio?'<span class="bbg pr" style="--pc:'+PRIO[c.prio][1]+'">'+SV.flag+'<span>'+PRIO[c.prio][0]+'</span></span>':'')+'</td><td>'+(c.due?'<span class="bbg due '+dueKind(c)+'">'+E(dueText(c.due))+'</span>':'')+'</td><td>'+(a.length?a.filter(x=>x.d).length+'/'+a.length:'')+'</td>'+(tPts?'<td class="'+(ptsOn()&&!ptsOwn(c)?'dim':'')+'">'+E(ptsOn() ? pfmt(ptsOf(c)) : c.pts||'')+'</td>':'')+'</tr>'; }).join('')
+        return '<tr data-c="'+E(c.id)+'" tabindex="0" class="'+(c.done?'fin':'')+'">'+(numShow() ? '<td class="no"><span data-no="'+E(c.id)+'">'+numText(c.id)+'</span></td>' : '')+'<td class="tt">'+E(c.title||'(no title)')+'</td><td>'+E(lname(c.list))+'</td><td>'+lb.map(l=>'<span class="btl" style="background:'+E(l.c)+'">'+E(l.n)+'</span>').join('')+'</td><td>'+(c.mem||[]).map(u=>av(u,'sm')).join('')+'</td><td>'+(c.prio?'<span class="bbg pr" style="--pc:'+PRIO[c.prio][1]+'">'+SV.flag+'<span>'+PRIO[c.prio][0]+'</span></span>':'')+'</td><td>'+(c.due?'<span class="bbg due '+dueKind(c)+'">'+E(dueText(c.due))+'</span>':'')+'</td><td>'+(a.length?a.filter(x=>x.d).length+'/'+a.length:'')+'</td>'+(tPts?'<td class="'+(ptsOn()&&!ptsOwn(c)?'dim':'')+'">'+E(ptsOn() ? pfmt(ptsOf(c)) : c.pts||'')+'</td>':'')+'</tr>'; }).join('')
       +'</tbody></table>'+(cs.length?'':'<div class="bempty">No cards'+(fCount()?' match the filter':' yet')+'.</div>')+'</div>';
   }
   function calHtml(){
@@ -16836,7 +16896,7 @@ const Boards=(()=>{
       +[['pmove',SV.move,'Move'],['copy',SV.copy,'Copy'],['done',SV.tick,c.done?'Not finished':'Mark finished'],['arch',SV.box,c.arch?'Send back to board':'Archive'],['cdel',SV.bin,'Delete']].map(([a,i,t])=>'<button class="bsb'+(a==='cdel'?' dng':'')+'" data-a="'+a+'">'+i+'<span>'+t+'</span></button>').join('')
       +'<button class="bsb" data-a="clink">'+SV.link+'<span>Copy link</span></button></div>';
     W.innerHTML=(c.cover?'<div class="bcwc" style="background:'+E(c.cover)+'"></div>':'')
-      +'<div class="bcwh"><span class="ci">'+SV.brd+'</span><div class="bcwt"><textarea id="bctitle" rows="1" maxlength="500" '+(ro?'readonly':'')+' spellcheck="true" aria-label="Card title">'+E(c.title||'')+'</textarea><div class="dim">in list <button class="blink" data-a="pmove">'+E(l.name||'?')+'</button>'+(c.arch?' · <b class="warn">archived</b>':'')+(c.done?' · <b class="ok">finished</b>':'')+'</div></div><span class="cx" data-a="cclose" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div>'
+      +'<div class="bcwh"><span class="ci">'+SV.brd+'</span><div class="bcwt"><textarea id="bctitle" rows="1" maxlength="500" '+(ro?'readonly':'')+' spellcheck="true" aria-label="Card title">'+E(c.title||'')+'</textarea><div class="dim">'+numHtml(card, 'bcwn')+'in list <button class="blink" data-a="pmove">'+E(l.name||'?')+'</button>'+(c.arch?' · <b class="warn">archived</b>':'')+(c.done?' · <b class="ok">finished</b>':'')+'</div></div><span class="cx" data-a="cclose" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div>'
       +'<div class="bcwb"><div class="bcwm"><div class="bfds">'+fields+'</div>'
       +'<div class="bsec"><div class="bsh">'+SV.text+'<b>Description</b></div><textarea id="bcdesc" placeholder="'+(ro?'':'Add more detail: notes, links, steps…')+'" '+(ro?'readonly':'')+'>'+E(c.desc||'')+'</textarea></div>'
       +(at.length || !ro ? '<div class="bsec"><div class="bsh">'+SV.clip+'<b>Attachments</b>'+(at.length?'<span class="dim">'+at.length+'</span>':'')+'<span class="bsp"></span>'+(ro?'':'<button class="bbt" data-a="aadd">'+SV.plus+'<span>File</span></button><button class="bbt" data-a="acode">'+SV.code+'<span>Snippet</span></button>')+'</div>'
@@ -17987,7 +18047,7 @@ const Boards=(()=>{
     if (!DEK) return []; if (!await own1()) await loadList().catch(()=>{}); const out=[];
     for (const b of L||[]) {
       let its=null; try { its=(B && B.id===b.id) ? B.items : await build(b, await cacheGet(b.id)); } catch(e){ continue; }
-      const m=its.get('meta')||{}, bn=m.name||b.name||'Board', lab=m.labels||[], ln=id=>{ const l=its.get(id); return l && l.name || ''; };
+      const m=its.get('meta')||{}, bn=m.name||b.name||'Board', lab=m.labels||[], no=numsIn(its).M, ln=id=>{ const l=its.get(id); return l && l.name || ''; };
       const kids=new Map(); for (const [k,v] of its) if ((k[0]==='m'||k[0]==='a') && v && v.c) { if (!kids.has(v.c)) kids.set(v.c, []); kids.get(v.c).push([k,v]); }
       for (const [k,c] of its) if (k[0]==='c' && c) {
         const parts=[], days=new Set(), dk=t=>{ if (t) days.add(dayKey(new Date(t))); };
@@ -17997,7 +18057,7 @@ const Boards=(()=>{
         const tags=(c.labels||[]).map(i=>lab.find(l=>l.id===i)).filter(l=>l && l.n).map(l=>'#'+String(l.n).trim().replace(/\s+/g,'-'));
         if (tags.length) parts.push(tags.join(' '));
         dk(c.made); dk(c.due); dk(c.start);
-        out.push({b:b.id, bn, bc:b.color||PAL[1][1], c:k, title:String(c.title||''), text:parts.join('\n'), ln:ln(c.list), due:c.due||0, done:!!c.done, arch:!!c.arch, at:c.up||c.made||0, days:[...days]});
+        out.push({b:b.id, bn, bc:b.color||PAL[1][1], c:k, no:no.get(k)||0, title:String(c.title||''), text:parts.join('\n'), ln:ln(c.list), due:c.due||0, done:!!c.done, arch:!!c.arch, at:c.up||c.made||0, days:[...days]});
       }
     }
     return out;
@@ -19630,8 +19690,8 @@ const Search=(()=>{
       }
       for (const x of td) out.push({src:'todo', id:x.id, title:x.t, text:'', at:x.made||0, days:[x.day, x.made && dayKey(new Date(x.made)), x.done>1 && dayKey(new Date(x.done))].filter(Boolean), done:!!x.done, urg:x.urg, sc:x.sc,
         sub:[x.fn || (x.sn ? '/'+x.sn : 'T0D0'), x.day ? 'due '+dayName(x.day)+(x.time?' '+x.time:'') : '', x.done ? 'finished' : ''].filter(Boolean).join(' · ')});
-      for (const c of bd) out.push({src:'brd', b:c.b, c:c.c, bc:c.bc, title:c.title||'(no title)', text:c.text, at:c.at, days:c.days, done:c.done,
-        sub:[c.bn+(c.ln?' › '+c.ln:''), c.due ? 'due '+new Date(c.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '', c.done ? 'finished' : '', c.arch ? 'archived' : ''].filter(Boolean).join(' · ')});
+      for (const c of bd) out.push({src:'brd', no:c.no, b:c.b, c:c.c, bc:c.bc, title:c.title||'(no title)', text:c.text, at:c.at, days:c.days, done:c.done,
+        sub:[c.no && ls.get('boardnums')!=='OFF' ? '#'+c.no : '', c.bn+(c.ln?' › '+c.ln:''), c.due ? 'due '+new Date(c.due).toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : '', c.done ? 'finished' : '', c.arch ? 'archived' : ''].filter(Boolean).join(' · ')});
       for (const l of ib.L) out.push({src:'cap', id:l.id, title:l.s, text:l.b, at:l.came ? l.at : l.made, days:[l.made && dayKey(new Date(l.made)), l.came && dayKey(new Date(l.at))].filter(Boolean),
         sub:(l.came ? 'arrived '+dateOf(l.at) : 'arrives '+dateOf(l.at))+' · written '+dateOf(l.made)});
       for (const mm of ib.M) out.push({src:'inb', id:mm.id, title:mm.s, text:mm.b, at:mm.at, days:[dayKey(new Date(mm.at))], kind:mm.kind,
@@ -19680,7 +19740,8 @@ const Search=(()=>{
       let score=0, ok=true; const hx=[];
       for (const x of pos) {
         const a=hitsOf(T.t, x, opt.w), b=hitsOf(X.t, x, opt.w);
-        if (!a.length && !b.length) { ok=false; break; }
+        if (d.no && (x.t==='#'+d.no || x.t===String(d.no))) score+=20; /* a card, by its number */
+        else if (!a.length && !b.length) { ok=false; break; }
         score+=a.length*6+Math.min(b.length,8)+(x.kind==='p'?6:0);
         const wb=(s,h)=>h.some(([i,e])=>!isW(s[i-1]) && !isW(s[e])); if (x.kind==='w' && (wb(T.t,a) || wb(X.t,b))) score+=2;
         hx.push(b);
