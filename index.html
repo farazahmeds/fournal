@@ -2351,6 +2351,10 @@ html:not(.modern) #setw .snl button.on,html:not(.modern) #setw .snl button.on sm
 #setw .sph{display:flex;align-items:center;gap:1ch;margin:0 0 .5em}
 #setw .sph h3{flex:1;margin:0;font-size:1.15em;font-weight:600;color:var(--sx)}
 #setw .sbk{display:none}
+#setw .sft{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5em .8em;padding:.8em 1.2em;border-top:1px solid var(--sl)}
+#setw .sft .sbt{padding:.4em 2ch} #setw .sft .sbt:disabled{opacity:.45;cursor:default}
+html.modern #setw .sft .dn{background:#365880;border-color:#365880;color:#fff}
+html:not(.modern) #setw .sft .dn{background:var(--fg);color:var(--bg)}
 #setw .sit{display:flex;align-items:center;justify-content:space-between;gap:.7em 2.4em;padding:1.05em 0;border-top:1px solid color-mix(in srgb,var(--sl) 60%,transparent)}
 #setw .sph+.sit{border-top:0}
 #setw .sit.sub{padding:.7em 0 .7em 2.4ch;border-top:0}
@@ -2402,7 +2406,7 @@ html:not(.modern) #setw .stb,html:not(.modern) #setw .stb i{border-radius:0}
 #setw .stk span{flex:1;min-width:0} #setw .stk em{font-style:normal;color:var(--sd);white-space:nowrap;font-variant-numeric:tabular-nums}
 #setw .stn{margin:1.1em 0 0;color:var(--sd);font-size:.86em;line-height:1.45} #setw .stn.full{color:var(--sx);font-size:1em}
 #setw .dim{color:var(--sd)}
-@media (hover:hover){html.modern #setw .snl button:not(.on):hover{color:var(--hot-ink)} html:not(.modern) #setw .snl button:not(.on):hover,#setw .sop:not(.on):hover,#setw .sth button:not(.on):hover,#setw .shk button:not(.on):hover{color:var(--mhi,var(--hi))} #setw .sbt:hover,#setw .shd .sxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}}
+@media (hover:hover){html.modern #setw .snl button:not(.on):hover{color:var(--hot-ink)} html:not(.modern) #setw .snl button:not(.on):hover,#setw .sop:not(.on):hover,#setw .sth button:not(.on):hover,#setw .shk button:not(.on):hover{color:var(--mhi,var(--hi))} #setw .sbt:not(:disabled):hover,html #setw .sft .dn:hover,#setw .shd .sxx:hover{background:var(--mhi,var(--fg));border-color:var(--mhi,var(--fg));color:var(--mhi-ink,var(--bg))}}
 @container setw (max-width:42em){
   #setw .sgr{display:block} #setw .snv,#setw .spn{height:100%} #setw .snv{font-size:1em} #setw .spn{padding:1.3em 1.4em}
   #setw .sfd{padding:1.1em 1.4em .8em} #setw .snl{height:auto;padding:0 1.4em 1.2em} #setw .snl p{margin-inline:0}
@@ -5160,6 +5164,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [120,'Done and Undo in Settings', ['Settings has two buttons at the bottom right now: Done closes it, and Undo changes puts back what you changed','since you opened it. A click beside the window no longer closes it.'], '2026-12-28'],
  [119,'groups on an atlas', ['A square on an atlas can be only a name over the boards under it, with no board inside: right-click > New group, or','Turn into a group on a square you have. Its progress comes from what hangs under it.'], '2026-12-28'],
  [118,'Atlas, a map of boards', ['For something bigger than one board: Boards > new atlas, on home. Every square on it is a board of its own with a','progress bar, and the main square adds them up. Click one to open it, + under it adds the next, notes go anywhere,','and it all zooms. Boards you already have can go on it too.'], '2026-12-28'],
  [117,'quick deleting', ['Deleting pages is quick now, also many at once: they go from the screen right away, and from the cloud and your','other devices just behind it. UNDELETE still brings them back for 30 days.'], '2026-12-28'],
@@ -12893,7 +12898,7 @@ const CFG_ITEMS=[
   now:()=>saverKind(), ok:v=>SAVERS.includes(v)?v:null, set:v=>gset('saver', v)},
  {k:'AUTOLOCK', d:'Lock after quiet minutes, with the screen saver', vals:'1 to 999, or OFF (never)',
   now:()=>lockMins() ? String(lockMins()) : 'OFF',
-  ok:v=>v==='OFF'||v==='0' ? 'OFF' : /^\d{1,3}$/.test(v) ? String(+v) : null, set:v=>{ gset('autolock', v==='OFF'?0:+v); armLock(); }},
+  ok:v=>v==='OFF'||v==='0' ? 'OFF' : v==='DEFAULT' || /^\d{1,3}$/.test(v) ? v.replace(/^0+(?=\d)/,'') : null, set:v=>{ gset('autolock', v==='DEFAULT' ? v : v==='OFF'?0:+v); armLock(); }}, /* DEFAULT: put back to not picked (Undo in Settings), so each device goes by its own again */
  {k:'NAME', raw:1, d:'What we call you (home greeting, HISTORY, people you write with)', vals:'any name, or blank for your email',
   now:()=>String(ls.get('name')||''), ok:v=>{ v=cleanName(v); return v.length<=40 && !cmdName(v) ? v : null; }, set:v=>ls.set('name', v)},
  {k:'LINKEXPIRY', d:'PUBLIC share links work for', vals:'12H 1D 7D 2W 30D 3M ..., or NEVER',
@@ -12909,7 +12914,7 @@ const PREF_KEYS = ['THEME','COLOR','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEP
 function prefSnap(){
   const p={};
   for (const it of CFG_ITEMS) if (PREF_KEYS.includes(it.k)) p[it.k]=it.now();
-  if (typeof gget('autolock')!=='number') delete p.AUTOLOCK; /* left to the device's default */
+  if (gget('autolock')==='DEFAULT') p.AUTOLOCK='DEFAULT'; else if (typeof gget('autolock')!=='number') delete p.AUTOLOCK; /* left to the device's default */
   if (!localStorage.getItem('fournal:cursor2')) delete p.CURSOR;
   if (!localStorage.getItem('fournal:theme')) delete p.THEME;
   return p;
@@ -13085,16 +13090,47 @@ cta.addEventListener('keydown', async e=>{
 /* ---------- SETTINGS: every setting in one big window ----------
    Kinds of setting down the left as plain words, the picked one on the right. A change
    takes at once (nothing to save) and is kept the same way CONFIG keeps it: each row uses
-   its CFG_ITEMS entry, then prefStore(). A new setting = an entry there and a row here. */
+   its CFG_ITEMS entry, then prefStore(). A new setting = an entry there and a row here.
+   Undo changes puts back what was changed since the window opened: everything set through put().
+   Google, connected apps and backups do more than keep a choice, so they are not in it. */
 const Settings=(()=>{
   const O=$('seto'), W=$('setw'); let on=false, at='General', back=null, inside=false, nav=null, pane=null, grid=null;
   let q='', find=null, found=[], sel=0, idx=null, scanning=false; /* the search over the list */
-  const it=k=>CFG_ITEMS.find(x=>x.k===k), now=k=>it(k).now();
-  async function put(k, v){
-    try { await it(k).set(v); if (k==='AUTOLOCK') gset('lockasked', true); } catch(e){ toast('That could not be set.', 5); }
-    repaint(); if (PREF_KEYS.includes(k)) prefStore().catch(()=>{});
+  /* choices that are not in CONFIG */
+  const OWN={
+    SYSFONT:{now:()=>SysFont.get(), set:f=>{ SysFont.set(f); repaint(); try { Menu.fit(true); } catch(e){} }},
+    LEAD:{now:()=>((Todo.data||{}).lead)||0, set:m=>Todo.set(D=>{ if (m) D.lead=m; else delete D.lead; })},
+  };
+  const it=k=>OWN[k]||CFG_ITEMS.find(x=>x.k===k), now=k=>it(k).now();
+  /* what each setting was before it was first changed in this window, and the change still being made */
+  let was=new Map(), doing=Promise.resolve();
+  const kept=k=>k==='AUTOLOCK' && typeof gget('autolock')!=='number' ? 'DEFAULT' : now(k);
+  const changed=()=>[...was].filter(([k,v])=>kept(k)!==v);
+  const NOUNDO=['BACKUP'];
+  function put(k, v){
+    if (!was.has(k) && !NOUNDO.includes(k)) was.set(k, kept(k));
+    const p=(async()=>{
+      try { await it(k).set(v); if (k==='AUTOLOCK') gset('lockasked', true); } catch(e){ toast('That could not be set.', 5); }
+      after([k]);
+    })();
+    doing=Promise.allSettled([doing, p]); return p;
+  }
+  function after(K){
+    repaint(); if (K.some(k=>PREF_KEYS.includes(k))) prefStore().catch(()=>{});
     try { Home.fit(); if (Home.on) Home.hello(); } catch(e){}
     idx=null; if (on) { if (q) { search(); list(); } draw(); }
+  }
+  function undo(){
+    return doing=doing.catch(()=>{}).then(async()=>{
+      const L=changed(); let bad=false; if (!L.length) return;
+      for (const [k,v] of L) try { await it(k).set(v); } catch(e){ bad=true; }
+      after(L.map(x=>x[0])); toast(bad ? 'Some changes could not be undone.' : 'Your changes are undone.', 4);
+    });
+  }
+  /* Undo changes is grey until something differs; a name still being typed counts */
+  function foot(){
+    const u=W.querySelector('.sft .un'), d=W.querySelector('.sft .dn'), i=pane && pane.querySelector('[data-id=NAME]'); if (!u) return;
+    const off=!changed().length && !(i && i.value!==now('NAME')); if (off && document.activeElement===u) d.focus({preventScroll:true}); u.disabled=off;
   }
   /* run a typed command from here: the window goes, the command line shows what it says */
   const cmd=v=>()=>{ close(true); if (mode==='hist') closeHist(); openCmd(); return run(v); };
@@ -13129,7 +13165,7 @@ const Settings=(()=>{
     if (!Todo.data && !scanning) Todo.load().then(()=>{ if (on && at==='Calendar') draw(); }).catch(()=>{});
     const now=((Todo.data||{}).lead)||0, c=hEl('div'), L=[];
     c.setAttribute('role','group'); c.setAttribute('aria-label','Remind me');
-    Todo.LEAD.forEach(([m,l])=>{ const b=btn('sop'+(m===now?' on':''), l, async()=>{ await Todo.set(D=>{ if (m) D.lead=m; else delete D.lead; }); draw(); }, 'LEAD'+m); b.setAttribute('aria-pressed', m===now); c.append(b); });
+    Todo.LEAD.forEach(([m,l])=>{ const b=btn('sop'+(m===now?' on':''), l, async()=>{ if (!Todo.data) await Todo.load(); return put('LEAD', m); }, 'LEAD'+m); b.setAttribute('aria-pressed', m===now); c.append(b); });
     L.push(row('Remind me','What a new reminder starts with. You can change it on each one. Right-click a day on the calendar (hold it on a phone) to set a reminder.', c));
     if (!GCal.offered()) return L;
     if (!scanning) loadGis().catch(()=>{}); /* ready before the click, or the browser blocks Google's window */
@@ -13188,7 +13224,7 @@ const Settings=(()=>{
     const g=hEl('div','sth st5'), sel=!isModern() ? 'DOS' : Light.pref(), box=hEl('div','sit col'); box.dataset.t='Theme';
     [['LIGHT','Light',art('#f5f2ea','#ebe6da','#a9a59a','#2f6496')],['OFFWHITE','Off-white',art('#ece6d8','#e0d8c6','#a39b89','#a0531a')],['DARK','Dark',art('#2b2b2b','#3c3f41','#7d8790','#6897bb')],
      ['AUTO','Same as computer',art('#f5f2ea','#8c8f91','#a9a59a','#2f6496',['#2b2b2b','#8f9499'])],['DOS','DOS',art('#000000','#aaaaaa','#aaaaaa','#ffffff')]].forEach(([v,l,s])=>{
-      const b=btn(sel===v?'on':'', '', async()=>{ if (v==='DOS') return put('THEME','DOS'); Light.set(v); await put('THEME','MODERN'); }, 'T'+v);
+      const b=btn(sel===v?'on':'', '', async()=>{ if (v==='DOS') return put('THEME','DOS'); put('MODE', v); await put('THEME','MODERN'); }, 'T'+v);
       b.innerHTML=s; b.append(hEl('span',null,l)); b.setAttribute('aria-pressed', sel===v); g.append(b); });
     box.append(g); return box;
   }
@@ -13196,7 +13232,7 @@ const Settings=(()=>{
   let sfq='';
   function fonts(){
     const box=hEl('div','sit col'), g=hEl('div','sfl'), sel=SysFont.get(), m=hEl('div','sfm'), L=SysFont.every||SysFont.found(); box.dataset.t='System fonts';
-    const set=f=>()=>{ SysFont.set(f); repaint(); try { Menu.fit(true); } catch(e){} draw(); };
+    const set=f=>()=>put('SYSFONT', f);
     const add=(f, n)=>{ const b=btn('sop'+(sel===f?' on':''), n, set(f), 'F'+f); b.style.fontFamily=f ? SysFont.css(f) : 'var(--mono)'; b.title=n; b.setAttribute('aria-pressed', sel===f); g.append(b); };
     const fill=()=>{ g.replaceChildren(); const q=sfq.trim().toLowerCase();
       if (!q) { add('','Fournal default'); add('system-ui','System default'); if (sel && sel!=='system-ui' && !L.includes(sel)) add(sel, sel); }
@@ -13251,7 +13287,7 @@ const Settings=(()=>{
   const S=[
     ['General', ()=>{
       const i=hEl('input','sin'), c=hEl('div'); i.value=now('NAME'); i.maxLength=40; i.placeholder='Your name'; i.spellcheck=false; i.autocomplete='off'; i.dataset.id='NAME'; i.setAttribute('aria-label','What we should call you');
-      i.onchange=()=>{ const v=it('NAME').ok(i.value); if (v===null) { toast('That word is a Fournal command, so it cannot be a name.', 6); i.value=now('NAME'); return; } if (v!==now('NAME')) put('NAME', v); };
+      i.onchange=()=>{ const v=it('NAME').ok(i.value); if (v===null) { toast('That word is a Fournal command, so it cannot be a name.', 6); i.value=now('NAME'); foot(); return; } if (v!==now('NAME')) put('NAME', v); else { i.value=v; foot(); } }; i.oninput=foot;
       c.append(i);
       return [row('What we should call you','In the greeting on home, in page history, and for people you write with.', c),
         acts('Fournal as an app','Its own window and icon on this device.',[['Install',cmd('INSTALL')]])]; }],
@@ -13343,13 +13379,14 @@ const Settings=(()=>{
     if (r && r.t && r.s===at) { const e=[...pane.children].find(e=>e.dataset.t===r.t); if (e) e.classList.add('hit'); }
     pane.scrollTop=top;
     if (f) { const b=[...W.querySelectorAll('[data-id]')].find(e=>e.dataset.id===f); if (b) b.focus({preventScroll:true}); else W.focus({preventScroll:true}); }
+    foot();
   }
   const focusNav=()=>{ const b=nav.querySelector('.snl .on'); if (b) b.focus({preventScroll:true}); };
   function go(n, deep){ at=n; inside=!!deep; pane.scrollTop=0; draw(); }
   function open(which){
     if (!DEK || !unlockedNow()) return;
     if (mode==='cfg') return closeConfig().then(()=>open(which)); if (mode==='cmd') closeCmd();
-    if (!on) back=document.activeElement;
+    if (!on) { back=document.activeElement; was=new Map(); }
     if (S.some(s=>s[0]===which)) at=which; inside=!!which; on=true; q=''; idx=null; found=[]; sel=0;
     grid=hEl('div','sgr'); nav=hEl('nav','snv'); pane=hEl('div','spn');
     const h=hEl('div','shd'), x=btn('sxx','✕',()=>close(),'x'), d=hEl('div','sfd'), c=btn('scl','✕',clear,'scl');
@@ -13357,7 +13394,8 @@ const Settings=(()=>{
     d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2l5.3 5.3"/></svg>';
     find=hEl('input','sin'); find.placeholder='Search settings'; find.spellcheck=false; find.autocomplete='off'; find.enterKeyHint='search'; find.dataset.id='find'; find.setAttribute('aria-label','Search settings'); find.oninput=()=>ask(find.value);
     c.setAttribute('aria-label','Clear search'); d.append(find, c); nav.append(d, hEl('div','snl')); list();
-    grid.append(nav, pane); W.replaceChildren(h, grid); O.hidden=false; draw(); focusNav();
+    const ft=hEl('div','sft'); ft.append(btn('sbt un','Undo changes',undo,'undo'), btn('sbt dn','Done',()=>close(),'done'));
+    grid.append(nav, pane); W.replaceChildren(h, grid, ft); O.hidden=false; draw(); focusNav();
   }
   /* quiet: something else opens next, so the focus is not given back */
   function close(quiet){
@@ -13367,7 +13405,7 @@ const Settings=(()=>{
     if (Home.on) { const b=$('home').querySelector('.hset'); (b||$('home')).focus({preventScroll:true}); }
     else (back && document.contains(back) && back!==document.body ? back : ta).focus({preventScroll:true});
   }
-  O.addEventListener('pointerdown', e=>{ if (e.target===O) { e.preventDefault(); close(); } });
+  O.addEventListener('pointerdown', e=>{ if (e.target===O) e.preventDefault(); }); /* a stray click beside the window does nothing */
   /* its keys stay here: nothing under the window hears them */
   addEventListener('keydown', e=>{
     if (!on || sv || Pop.on()) return;
@@ -13388,7 +13426,7 @@ const Settings=(()=>{
       e.preventDefault(); const i=S.findIndex(s=>s[0]===a.dataset.s)+(e.key==='ArrowDown'?1:-1); if (S[i]) { go(S[i][0], false); focusNav(); } else if (i<0) toFind(); return;
     }
     if (e.key==='Tab') {
-      const F=[...W.querySelectorAll('button,input,[tabindex="0"]')].filter(x=>x.offsetParent), i=F.indexOf(a), n=e.shiftKey ? i-1 : i+1;
+      const F=[...W.querySelectorAll('button,input,[tabindex="0"]')].filter(x=>x.offsetParent && !x.disabled), i=F.indexOf(a), n=e.shiftKey ? i-1 : i+1;
       if (i<0 || n<0 || n>=F.length) { e.preventDefault(); F[e.shiftKey ? F.length-1 : 0].focus(); } return;
     }
     if (/^F\d+$/.test(e.key) || ((e.ctrlKey||e.metaKey) && /^[sfhkp]$/i.test(e.key))) e.preventDefault();
