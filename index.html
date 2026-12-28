@@ -1757,6 +1757,8 @@ html.light #atl{--abar:rgb(20 20 10/.14);--sqb:rgb(255 255 255);--sqe:rgb(0 0 0)
 #atl .an.main{width:184px}
 #atl .sq{position:relative;box-sizing:border-box;width:100%;aspect-ratio:1;border-radius:14px;background:color-mix(in srgb,var(--c) 42%,var(--sqb));border:2px solid color-mix(in srgb,var(--c) 82%,var(--sqe));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.28)}
 #atl .main .sq{border-radius:18px;border-width:3px} #atl .fin .sq{border-color:var(--aok)}
+/* a group: no board inside, so not filled, only an outline */
+#atl .grp .sq{background:color-mix(in srgb,var(--c) 13%,var(--bg));border-style:double;border-width:6px;box-shadow:none;cursor:default} #atl .grp .nn{color:var(--ahi)}
 #atl .an:focus-visible .sq,#atl .at:focus-visible{outline:3px solid var(--mhi,var(--fg));outline-offset:3px}
 #atl .ic{font-size:30px;line-height:1.15;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif} #atl .main .ic{font-size:42px}
 #atl .nn{color:var(--sqt);font-weight:600;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%} #atl .main .nn{font-size:19px}
@@ -5158,6 +5160,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [119,'groups on an atlas', ['A square on an atlas can be only a name over the boards under it, with no board inside: right-click > New group, or','Turn into a group on a square you have. Its progress comes from what hangs under it.'], '2026-12-28'],
  [118,'Atlas, a map of boards', ['For something bigger than one board: Boards > new atlas, on home. Every square on it is a board of its own with a','progress bar, and the main square adds them up. Click one to open it, + under it adds the next, notes go anywhere,','and it all zooms. Boards you already have can go on it too.'], '2026-12-28'],
  [117,'quick deleting', ['Deleting pages is quick now, also many at once: they go from the screen right away, and from the cloud and your','other devices just behind it. UNDELETE still brings them back for 30 days.'], '2026-12-28'],
  [116,'numbers on cards', ['Every card on a board has a small number at its top right now. It stays with the card when you move, sort or','finish it, and is never used again. Type #14 in a search to find that card. Settings > Boards hides them.'], '2026-12-28'],
@@ -12140,8 +12143,10 @@ const HELP=['FOURNAL HELP','',
  '                   Every card has a number: type #14 in a search to find it.',
  '  ATLAS            A map of boards, for something big. Every square is a board',
  '                   with a progress bar from its finished cards; the main square',
- '                   adds up the ones under it. + under a square adds a board,',
- '                   double-click adds a board or a note, drag moves things,',
+ '                   adds up the ones under it. A group is a square with no board,',
+ '                   only a name over others: right-click makes one.',
+ '                   + under a square adds a board, double-click adds a',
+ '                   board or a note, drag moves things,',
  '                   the wheel or a pinch zooms. ATLAS NEW House makes one.',
  '  FUTUREME         A letter to future me: subject, words, pictures, the day',
  '                   it arrives, seen or a surprise. FUTUREME 1Y Dear me... sends',
@@ -16703,11 +16708,13 @@ const Boards=(()=>{
   }
   /* ---- atlases: how they are kept. An atlas (Atlas, below) is a board like any other, with k:'atlas' in its 'meta' and
      these rows beside its own lists and cards (those are the cards of its main square):
-       q<board id>  a square: {p: the board above it, '' = the main square; x, y, ic: its icon}
+       q<board id>  a square: {p: the board above it, '' = the main square; x, y, ic: its icon,
+                    h: a group, a square that is only a name over what hangs under it (1: made as one, 2: was a board)}.
+                    Its board is kept, empty and out of sight; should cards turn up on it, it is a board again
        k<board id>  that board's cards, counted: {d: finished, t: all, u: when the next ones are due}, so a map opens without opening its boards
        s<id>        a note: {t, c, x, y}
-       g            the main square: {x, y, ic, by:'c' = every card counts the same, not every board}
-     info.ch = the boards on it (those are not in Boards), info.pc = how far it is, both for home.
+       g            the main square: {x, y, ic, h, by:'c' = every card counts the same, not every board}
+     info.ch = the boards on it (those are not in Boards), info.gr = the groups of them, info.gm = the ones made as groups, info.pc = how far it is, both for home.
      AT = the atlas on show, as B is the board on show. ---- */
   let AT=null, atT=0, atP=0, tallyT=0, atQ=Promise.resolve();
   const openBd=id=>B && B.id===id ? B : AT && AT.id===id ? AT : null;
@@ -16733,7 +16740,7 @@ const Boards=(()=>{
   }
   const atPc=f=>f===1 ? 100 : Math.min(99, Math.round(f*100));
   /* what home needs to know of it */
-  function atSum(bd){ const i=bd.info, ch=[...bd.items.keys()].filter(k=>k[0]==='q').map(k=>k.slice(1)); i.ch=ch; const pc=atPc(atProg(bd.items).get('').f), was=i._s, s=ch.join()+pc; i.pc=pc; if (was!==s) { Object.defineProperty(i, '_s', {value:s, configurable:true, enumerable:false}); listSave(); } }
+  function atSum(bd){ const i=bd.info, ch=[...bd.items.keys()].filter(k=>k[0]==='q').map(k=>k.slice(1)), h=id=>(bd.items.get('k'+id)||{}).t ? 0 : (bd.items.get('q'+id)||{}).h; i.ch=ch; i.gr=ch.filter(h); i.gm=ch.filter(id=>h(id)===1); const pc=atPc(atProg(bd.items).get('').f), was=i._s, s=ch.join()+pc+i.gr+'|'+i.gm; i.pc=pc; if (was!==s) { Object.defineProperty(i, '_s', {value:s, configurable:true, enumerable:false}); listSave(); } }
   async function atRead(info){ const c=await cacheGet(info.id); return {id:info.id, info, c, items:await build(info, c)}; }
   /* the atlas as this device has it; the first time ever, as the cloud has it */
   async function atLoad(id){
@@ -16819,11 +16826,11 @@ const Boards=(()=>{
     const S=new Set(own.map(b=>b.id)); L=L.filter(b=>!S.has(b.id)); await listSave(); for (const id of S) kv('del', ck(id)).catch(()=>{}); return true;
   }
   async function delAtlas(id){
-    const i=byId(id); if (!i) return; const n=(i.ch||[]).filter(byId).length, name='“'+(i.name||'this atlas')+'”';
+    const i=byId(id); if (!i) return; const gm=i.gm||[], n=(i.ch||[]).filter(b=>byId(b) && !gm.includes(b)).length, name='“'+(i.name||'this atlas')+'”';
     const how=await new Promise(res=>{ const b=hEl('div','cxq'); (n ? ['Delete '+name+'? It has '+plural(n,'board')+' on it.', 'Keep '+(n===1?'the board and it goes':'the boards and they go')+' back to Boards. The notes and the main square’s own cards are deleted either way. This cannot be undone.'] : ['Delete '+name+', with its notes and the main square’s cards?', 'This cannot be undone.']).forEach(t=>b.append(hEl('div',null,t)));
       Pop.open('Delete atlas', b, [{t:'Cancel', act:()=>res('')}, ...(n ? [{t:'Delete everything', act:()=>res('all')}, {t:'Keep the '+(n===1?'board':'boards'), def:true, act:()=>res('keep')}] : [{t:'Delete atlas', def:true, act:()=>res('keep')}])]); });
     if (!how) return; const showing=(AT && AT.id===id) || (B && upOf(B.info) && upOf(B.info).id===id);
-    if (!await atWipe(how==='all' ? [...(i.ch||[]), id] : [id])) return;
+    if (!await atWipe([...(how==='all' ? i.ch||[] : gm), id])) return;
     if (B && !byId(B.id)) { unlisten(B); B=null; } if (AT && AT.id===id) { clearTimeout(atT); clearTimeout(atP); clearInterval(AT.poll); if (AT.ch) try { sb.removeChannel(AT.ch); } catch(e){} AT=null; }
     kv('del', ck(id)).catch(()=>{}); toast(how==='all' ? 'Atlas and boards deleted.' : n ? 'Atlas deleted. Its boards are in Boards now.' : 'Atlas deleted.', 5); if (showing) Home.show(); else if (Home.on) Home.redraw();
   }
@@ -17238,7 +17245,7 @@ const Boards=(()=>{
   }
   function moveMenu(x, y, cid){
     const c=B.items.get(cid||card); if (!c) return; const id=cid||card;
-    const others=(L||[]).filter(b=>b.id!==B.id && b.role!=='view');
+    const gr=new Set((L||[]).flatMap(b=>b.gr||[])), others=(L||[]).filter(b=>b.id!==B.id && b.role!=='view' && !gr.has(b.id));
     Ctx.open([...lists().map(l=>({t:l.name, on:()=>c.list===l.id, act:()=>moveCard(id, l.id, null)})), '-',
       {t:'To the top of its list', act:()=>{ const sl=B.items.get(c.list); if (sortOf(sl)) return sortSay(sl); const f=cardsIn(c.list)[0]; return edit(id, o=>{ o.pos=(f?f.pos:1024)-1024; }); }},
       {t:'To the bottom', act:()=>sortOf(B.items.get(c.list)) ? sortSay(B.items.get(c.list)) : edit(id, o=>{ o.pos=posAfter(cardsIn(c.list)); })},
@@ -17747,12 +17754,12 @@ const Boards=(()=>{
     t.addEventListener('blur', ()=>{ if (t._gone) removeEventListener('pointerdown', away, true); else fin(true); });
   }
   function rename(blank){ const s=el.querySelector('.bnm'); if (!s || !can()) return; inlineEdit(s, blank ? '' : meta().name||'', v=>edit('meta', o=>{ o.name=v; }).then(()=>{ B.info.name=v; listSave(); if (B.info.mailNames && B.info.own) sb.from('boards').update({name_plain:v.slice(0,200)}).eq('id',B.id).then(()=>{},()=>{}); }), 80, blank); }
-  async function delBoard(bid){
+  async function delBoard(bid, group){
     { const x=bid ? byId(bid) : B.info; if (x && x.k==='atlas') return delAtlas(x.id); }
     const i=bid ? byId(bid) : B.info, n=(bid ? i && i.name : meta().name)||'this board'; if (!i) return;
-    if (!await ask('Delete board', ['Delete “'+n+'”, all its lists, cards and comments'+(i.n>1?', for everyone on it':'')+'?', 'This cannot be undone.'], 'Delete board')) return;
+    if (!await ask(group ? 'Delete group' : 'Delete board', group ? ['Delete the group “'+n+'”? What hangs under it stays, one level up.'] : ['Delete “'+n+'”, all its lists, cards and comments'+(i.n>1?', for everyone on it':'')+'?', 'This cannot be undone.'], group ? 'Delete group' : 'Delete board')) return;
     if (i.cloud && cloud()) { const {error}=await sb.from('boards').delete().eq('id', i.id); if (error) return toast('Could not delete: '+(error.message||'error'), 6); }
-    const id=i.id; if (B && B.id===id) hide(); L=L.filter(b=>b.id!==id); await listSave(); kv('del', ck(id)).catch(()=>{}); toast('Board deleted.', 5); after(id);
+    const id=i.id; if (B && B.id===id) hide(); L=L.filter(b=>b.id!==id); await listSave(); kv('del', ck(id)).catch(()=>{}); toast(group ? 'Group deleted.' : 'Board deleted.', 5); after(id);
   }
   async function leave(){
     const i=B.info;
@@ -18376,6 +18383,8 @@ const Atlas=(()=>{
   const branch=id=>{ const a=[id]; for (let i=0;i<a.length;i++) a.push(...kids(a[i])); return a; };
   const pc=f=>f===1 ? 100 : Math.min(99, Math.round(f*100)), nOfB=(n,t)=>n+'/'+t+' '+(t===1?'board':'boards');
   const byCards=()=>G().by==='c';
+  /* a group: a square with no board to open, only a name over the squares under it. One with cards never counts as one */
+  const own=id=>((P.get(id)||{}).own||get('k'+id)||{}).t||0, group=id=>!!pos(id).h && !own(id);
   /* ---- changing it, one step at a time for Undo: rows is [[id, row or null], ...] ---- */
   function change(rows, o){ hist.push({was:rows.map(([k])=>[k, bd.items.get(k)||null]), made:o && o.made}); if (hist.length>60) hist.shift(); A().set(rows); if (!(o && o.quiet)) draw(); }
   function undo(){
@@ -18397,8 +18406,8 @@ const Atlas=(()=>{
   const at=o=>'transform:translate('+Math.round(o.x)+'px,'+Math.round(o.y)+'px)';
   function square(id){
     const r=P.get(id), i=info(id), o=pos(id), n=nameOf(id), soon=(r.own.u||[]).filter(d=>d<Date.now()+864e5).length;
-    const say=!i ? 'deleted, or not shared with you' : r.n ? (byCards() ? r.d+'/'+r.t+' cards' : nOfB(r.nd, r.n)) : r.t ? r.d+'/'+r.t+' cards' : 'no cards yet';
-    return '<div class="an'+(id?'':' main')+(r.f===1?' fin':'')+(i?'':' lost')+'" tabindex="0" role="button" data-n="'+E(id)+'" aria-label="'+E(n+', '+pc(r.f)+'% finished')+'" style="'+at(o)+';--c:'+colOf(id)+'"><div class="sq">'
+    const say=!i ? 'deleted, or not shared with you' : !r.n && group(id) ? 'nothing under it' : r.n ? (byCards() ? r.d+'/'+r.t+' cards' : nOfB(r.nd, r.n)) : r.t ? r.d+'/'+r.t+' cards' : 'no cards yet';
+    return '<div class="an'+(id?'':' main')+(r.f===1?' fin':'')+(i?'':' lost')+(group(id)?' grp':'')+'" tabindex="0" role="button" data-n="'+E(id)+'" aria-label="'+E(n+', '+pc(r.f)+'% finished')+'" style="'+at(o)+';--c:'+colOf(id)+'"><div class="sq">'
       +(o.ic ? '<span class="ic">'+E(o.ic)+'</span>' : '')+(edit && edit.n===id ? '<textarea class="ain" rows="2" maxlength="80" spellcheck="false" aria-label="Name"></textarea>' : '<span class="nn">'+E(n)+'</span>')
       +(r.f===1 ? '<span class="ck">'+SV.tick+'</span>' : '')+(soon && r.f<1 ? '<span class="du" title="Due within a day">'+soon+' due</span>' : '')
       +'</div><div class="pr"><span class="pb"><i style="width:'+pc(r.f)+'%"></i></span><span class="pt"><span>'+say+'</span>'+(i?'<b>'+pc(r.f)+'%</b>':'')+'</span></div>'
@@ -18485,34 +18494,47 @@ const Atlas=(()=>{
   function free(x, y){ for (let n=0;n<200;n++) { const h=all().find(id=>{ const o=pos(id); return x<o.x+sz(id)+18 && x+W+18>o.x && y<o.y+ht(id)+18 && y+ht(id)+18>o.y; }); if (h==null) break; x=pos(h).x+sz(h)+GX; } return [Math.round(x), Math.round(y)]; }
   /* ---- adding: a new board, or one you have, under square p; without a place, beside its brothers ---- */
   function spot(p, x, y){ if (x==null) { const K=kids(p), l=K.length && K.reduce((a,b)=>pos(b).x>pos(a).x ? b : a), o=pos(p); x=l ? pos(l).x+W+GX : o.x+sz(p)/2-W/2; y=l ? pos(l).y : o.y+ht(p)+GY; } return free(x, y); }
-  function add(p, x, y){
-    commit(); [x,y]=spot(p, x, y); const id=Boards.newId(), have=new Set(all().map(nameOf)); let n=1; while (have.has('Board '+n)) n++;
-    const color=Boards.PAL[(P.size+1)%Boards.PAL.length][1], b={name:'Board '+n, color};
+  function add(p, x, y, h){
+    commit(); [x,y]=spot(p, x, y); const id=Boards.newId(), have=new Set(all().map(nameOf)); const w=h ? 'Group ' : 'Board '; let n=1; while (have.has(w+n)) n++;
+    const color=Boards.PAL[(P.size+1)%Boards.PAL.length][1], b={name:w+n, color};
     b.ready=Boards.create(b.name, 'simple', color, id, '', '', true).then(()=>{ setTimeout(()=>{ born.delete(id); if (on) draw(); }, 0); }, e=>{ born.delete(id); throw e; }); b.ready.catch(()=>{}); born.set(id, b);
-    change([['q'+id, {p, x, y, at:Date.now()}], ['k'+id, {d:0, t:0}]], {made:id, quiet:1}); edit={n:id, blank:1}; draw(); seen(id);
+    change([['q'+id, {p, x, y, h:h||undefined, at:Date.now()}], ['k'+id, {d:0, t:0}]], {made:id, quiet:1}); edit={n:id, blank:1}; draw(); seen(id);
   }
   function take(p, id, x, y){ commit(); if (P.has(id)) return; [x,y]=spot(p, x, y); change([['q'+id, {p, x, y, at:Date.now()}]]); seen(id); A().check().catch(()=>{}); }
   function addNote(x, y){ commit(); const id='s'+uid8(); change([[id, {t:'', c:NCOL[0], x:Math.round(x), y:Math.round(y)}]], {quiet:1}); edit={t:id, fresh:1}; if (Z()<.5) { const r=box(), z=.85*k; v={z:.85, x:r.width/2-(x+NW/2)*z, y:r.height/2-(y+40)*z}; view(); } draw(); }
   const mine=(p, x, y)=>Boards.list().filter(b=>b.k!=='atlas').sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))).map(b=>({t:b.name||'Board', act:()=>take(p, b.id, x, y)}));
-  const addItems=(p, x, y)=>{ const M=mine(p, x, y); return [{t:'New board', act:()=>add(p, x, y)}, {t:'A board you have', dis:!M.length, sub:M.length ? M : null}]; };
+  const addItems=(p, x, y)=>{ const M=mine(p, x, y); return [{t:'New board', act:()=>add(p, x, y)}, {t:'New group', act:()=>add(p, x, y, 1)}, {t:'A board you have', dis:!M.length, sub:M.length ? M : null}]; };
   /* ---- menus ---- */
   const title=s=>coarse() ? s : '';
   function spaceMenu(cx, cy){ const [x,y]=toMap(cx, cy); Ctx.open([...addItems('', x-W/2, y-20), {t:'Note', act:()=>addNote(x-20, y-16)}, '-', {t:'Tidy up', act:tidy}, {t:'Fit everything', act:()=>fit()}], cx, cy, title('Add')); }
+  /* a board becomes a group. With cards on it the board stays as it is, and hangs under a new group in its place */
+  function toGroup(id){
+    commit(); const o=pos(id); if (!own(id)) return change([[id ? 'q'+id : 'g', {...o, h:2}]]);
+    if (!id) return toast('This square has cards of its own. Move or delete them first, then it can be a group.', 7);
+    const g1=Boards.newId(), nm=nameOf(id), color=colOf(id), b={name:nm, color}, K=kids(id), down=K.length ? Math.max(...K.map(k=>pos(k).x))+W+GX : o.x;
+    b.ready=Boards.create(nm, 'simple', color, g1, '', '', true).then(()=>{ setTimeout(()=>{ born.delete(g1); if (on) draw(); }, 0); }, e=>{ born.delete(g1); throw e; }); b.ready.catch(()=>{}); born.set(g1, b);
+    const [x,y]=free(down, K.length ? pos(K[0]).y : o.y+W+42+GY);
+    change([['q'+g1, {p:o.p||'', x:o.x, y:o.y, ic:o.ic, h:1, at:Date.now()}], ['k'+g1, {d:0, t:0}], ['q'+id, {...o, p:g1, x, y}], ...K.map(k=>['q'+k, {...get('q'+k), p:g1}])], {made:g1});
+    seen(id); toast('The board has cards, so it hangs under the group now.', 7);
+  }
+  function toBoard(id){ commit(); change([[id ? 'q'+id : 'g', {...pos(id), h:undefined}]]); }
+  const kind=id=>group(id) ? {t:'Turn into a board', act:()=>toBoard(id)} : {t:'Turn into a group', act:()=>toGroup(id)};
   function squareMenu(id, x, y){
     if (!info(id)) return Ctx.open([{t:'Take off the atlas', act:()=>out(id)}], x, y, title('Not here'));
     const ups=id ? all().filter(p=>p!==P.get(id).up && !branch(id).includes(p)) : [];
-    Ctx.open([{t:'Open board', act:()=>open(id)}, {t:'Rename', k:'F2', act:()=>typeName(id)}, {t:'Icon and colour', act:()=>look(id)}, '-', {t:'Add under it', sub:addItems(id)},
-      ...(id ? [{t:'Move under', dis:!ups.length, sub:ups.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, '-', {t:'Move to Boards', act:()=>out(id)}, ...((info(id)||{}).own!==false ? [{t:'Delete board', k:'Del', dng:1, act:()=>kill(id)}] : [])] : [])], x, y, title(nameOf(id)));
+    const gr=group(id);
+    Ctx.open([...(gr ? [] : [{t:'Open board', act:()=>open(id)}]), {t:'Rename', k:'F2', act:()=>typeName(id)}, {t:'Icon and colour', act:()=>look(id)}, '-', {t:'Add under it', sub:addItems(id)}, kind(id),
+      ...(id ? [{t:'Move under', dis:!ups.length, sub:ups.slice(0,40).map(p=>({t:nameOf(p), act:()=>join(p, id)}))}, '-', ...(gr ? [] : [{t:'Move to Boards', act:()=>out(id)}]), ...((info(id)||{}).own!==false ? [{t:gr ? 'Delete group' : 'Delete board', k:'Del', dng:1, act:()=>kill(id)}] : [])] : [])], x, y, title(nameOf(id)));
   }
   function noteMenu(key, x, y){ Ctx.open([{t:'Edit', act:()=>{ commit(); edit={t:key}; draw(); }}, {t:'Colour', sub:['Yellow','Green','Blue','Pink','Grey'].map((t,i)=>({t, on:()=>(get(key)||{}).c===NCOL[i], act:()=>change([[key, {...get(key), c:NCOL[i]}]])}))}, '-', {t:'Delete note', k:'Del', dng:1, act:()=>change([[key, null]])}], x, y, title('Note')); }
   function mainMenu(x, y){
     const set=by=>()=>{ if ((G().by||'')!==by) change([['g', {...pos(''), by:by||undefined}]]); };
-    Ctx.open([{t:'Rename', act:()=>typeName('')}, {t:'Icon and colour', act:()=>look('')}, {t:'Progress counts', sub:[{t:'Every board the same', on:()=>!byCards(), act:set('')}, {t:'Every card the same', on:byCards, act:set('c')}]}, '-',
+    Ctx.open([{t:'Rename', act:()=>typeName('')}, {t:'Icon and colour', act:()=>look('')}, kind(''), {t:'Progress counts', sub:[{t:'Every board the same', on:()=>!byCards(), act:set('')}, {t:'Every card the same', on:byCards, act:set('c')}]}, '-',
       {t:'Fit everything', act:()=>fit()}, {t:'New atlas', act:make}, '-', {t:'Delete atlas', dng:1, act:()=>Boards.delAtlas(bd.id)}], x, y, title(nameOf('')));
   }
   function join(p, id){ const o=get('q'+id); if (o && o.p!==p) change([['q'+id, {...o, p}]]); }
   function out(id){ const n=nameOf(id), had=!!info(id); change(A().drop(bd.items, id)); toast(had ? '“'+n+'” is in Boards now.' : 'Taken off.', 5); }
-  async function kill(id){ if (!info(id)) return out(id); if (born.has(id)) await born.get(id).ready.catch(()=>{}); await Boards.delBoard(id); if (!Boards.info(id)) { hist=[]; if (on) head(); } }
+  async function kill(id){ if (!info(id)) return out(id); if (born.has(id)) await born.get(id).ready.catch(()=>{}); await Boards.delBoard(id, group(id) && pos(id).h===1); if (!Boards.info(id)) { hist=[]; if (on) head(); } }
   /* ---- the small window for a square's icon and colour ---- */
   const LK=document.createElement('div'); LK.id='atp'; LK.hidden=true; LK.tabIndex=-1; LK.setAttribute('role','dialog'); LK.setAttribute('aria-label','Icon and colour'); document.body.append(LK); let lk='';
   function lookClose(){ if (LK.hidden) return; LK.hidden=true; LK.innerHTML=''; if (on) vp.focus({preventScroll:true}); }
@@ -18566,14 +18588,14 @@ const Atlas=(()=>{
     if (q.mode==='link') { const t=q.go && !no && under(e.clientX, e.clientY), good=t && can(t); link=''; g=null; if (no) return draw(); if (!q.go) return add(q.o.n); if (good) return join(q.o.n, t); if (t==null) { const [x,y]=toMap(e.clientX, e.clientY); return add(q.o.n, x-W/2, y); } return draw(); }
     g=null; if (late) draw(); if (no || q.go) return;
     if (q.armed) return menuAt(q.o, e.clientX, e.clientY);
-    if (q.o && q.o.t) { edit={t:q.o.t}; draw(); } else if (q.o) open(q.o.n);
+    if (q.o && q.o.t) { edit={t:q.o.t}; draw(); } else if (q.o && group(q.o.n) && info(q.o.n)) { if (touch) menuAt(q.o, e.clientX, e.clientY); } else if (q.o) open(q.o.n);
   }
   vp.addEventListener('pointerup', e=>up(e)); vp.addEventListener('pointercancel', e=>up(e, true));
   /* no made-up mouse events after a tap: they would take the cursor out of the name box that the tap just opened.
      On what was touched itself, since that may be drawn anew (gone from the page) by the time the finger is up */
   vp.addEventListener('touchstart', e=>{ if (!e.target.closest('.azm,.ain')) e.target.addEventListener('touchend', x=>{ if (x.cancelable) x.preventDefault(); }, {passive:false, once:true}); }, {passive:true});
   const menuAt=(o, x, y)=>!o ? spaceMenu(x, y) : o.t ? noteMenu(o.t, x, y) : squareMenu(o.n, x, y);
-  vp.addEventListener('dblclick', e=>{ if (!touch && !e.target.closest('.an,.at,.azm') && !under(e.clientX, e.clientY)) spaceMenu(e.clientX, e.clientY); });
+  vp.addEventListener('dblclick', e=>{ const n=!touch && !e.target.closest('.po,.ain') && under(e.clientX, e.clientY); if (n!=null && n!==false && group(n)) return typeName(n); if (!touch && !e.target.closest('.an,.at,.azm') && !under(e.clientX, e.clientY)) spaceMenu(e.clientX, e.clientY); });
   vp.addEventListener('contextmenu', e=>{ if (e.target.closest('.ain')) return; e.preventDefault(); if (touch || e.target.closest('.azm')) return; commit(); menuAt(what(e.target), e.clientX, e.clientY); });
   /* a mouse wheel zooms, two fingers on a trackpad move, a pinch zooms. A wheel moves in big even steps; told once per movement */
   let wT=0, wheel=false;
@@ -18585,7 +18607,7 @@ const Atlas=(()=>{
   hd.addEventListener('click', e=>{
     const b=e.target.closest('[data-a]'); if (!b) return; const a=b.dataset.a, r=b.getBoundingClientRect(); commit();
     if (a==='home') Home.show(); else if (a==='ren') typeName(''); else if (a==='undo') undo(); else if (a==='tidy') tidy(); else if (a==='note') { const [x,y]=middle(); addNote(x-NW/2, y-40); }
-    else if (a==='board') { const M=mine(''); if (!M.length) add(''); else Ctx.open(addItems(''), r.left, r.bottom+4); } else if (a==='menu') { const c=hd.querySelector('[data-a="menu"]').getBoundingClientRect(); mainMenu(c.left, c.bottom+4); }
+    else if (a==='board') Ctx.open(addItems(''), r.left, r.bottom+4); else if (a==='menu') { const c=hd.querySelector('[data-a="menu"]').getBoundingClientRect(); mainMenu(c.left, c.bottom+4); }
   });
   /* ---- keys: Enter opens, F2 renames, Del deletes, + adds under it, Ctrl+Z undoes, Esc goes home; letters stay here ---- */
   addEventListener('keydown', e=>{
@@ -18608,6 +18630,7 @@ const Atlas=(()=>{
   }, true);
   /* ---- opening and closing ---- */
   async function open(id){
+    if (info(id) && group(id)) return typeName(id); /* nothing to open: its name */
     if (!info(id)) return toast('That board was deleted, or is no longer shared with you.', 5); const x=elOf({n:id}), from=x && x.querySelector('.sq').getBoundingClientRect(), b=id && born.get(id); if (b) await b.ready.catch(()=>{});
     if (id && cards(id)===0) { const i=Boards.info(id); if (i) Object.defineProperty(i, 'used', {value:true, configurable:true, enumerable:false}); }
     return Boards.show(id||bd.id, null, {main:!id, from});
