@@ -8,7 +8,7 @@ FILES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'files')
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM', '/usr/bin/chromium'))
-    errors = []
+    errors, accepts = [], []
     context = browser.new_context(service_workers='block', viewport={'width': 1440, 'height': 900},
                                   device_scale_factor=2 if SHOTS else 1, accept_downloads=True)
     context.route('**/*', lambda r: r.continue_() if '127.0.0.1' in r.request.url else r.abort())
@@ -28,10 +28,14 @@ with sync_playwright() as playwright:
             p.wait_for_timeout(500)
             p.screenshot(path=f'{SHOTS}/{name}.png')
 
-    def pick(name):
+    def pick(name, kind='Any of these'):
         with p.expect_file_chooser() as chooser:
             p.locator('#mbar .mt', has_text='File').click()
-            p.locator('#mbar .ml:text-is("Open")').click()
+            p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("Open")')).hover()
+            if kind != 'Any of these':
+                shot('menu')
+            p.locator(f'#mbar .ml:text-is("{kind}")').click()
+        accepts.append(chooser.value.element.get_attribute('accept'))
         chooser.value.set_files(name if isinstance(name, dict) else os.path.join(FILES, name))
 
     def value():
@@ -67,11 +71,11 @@ with sync_playwright() as playwright:
     pick('plan.docx')
     text('ADDED')
     # the older kinds
-    pick('plan.rtf')
+    pick('plan.rtf', 'Rich text (.rtf)')
     text('The end.')
     p.wait_for_function("!document.querySelector('#ta').value.includes('ADDED')")
     assert '• Flour\n• Sugar' in value() and '**Saturday**' in value()
-    pick('plan.doc')
+    pick('plan.doc', 'Word (.docx, .doc)')
     p.wait_for_function("!document.querySelector('#ta').value.includes('• Flour')")
     assert 'fresh bread' in value() and '│ Chairs │ 240   │' in value()
 
@@ -109,7 +113,8 @@ with sync_playwright() as playwright:
     text('naïve')
 
     # a PDF: read only, page number, find, zoom, its words on the page
-    pick('oven.pdf')
+    pick('oven.pdf', 'PDF (.pdf)')
+    assert {'.rtf', '.docx,.docm,.dotx,.dotm,.doc,.dot', '.pdf'} <= set(accepts), accepts
     drawn()
     p.wait_for_function("document.querySelector('#ta').value.includes('sourdough')")
     assert p.evaluate("document.querySelector('#ta').readOnly && document.activeElement.className === 'rdp'")
@@ -166,7 +171,7 @@ with sync_playwright() as playwright:
     with p.expect_download() as got:
         p.locator('#mbar .mt', has_text='File').click()
         p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("Export page")')).hover()
-        p.locator('#mbar .ml', has_text='Fournal page').first.click()
+        p.locator('#mbar .ml', has_text='Fournal page').locator('visible=true').click()
     assert json.load(open(got.value.path()))['file']['name'] == 'oven.pdf'
 
     # moved to a folder of one's own or to the top, it keeps its icon; deleted and brought back, it is still a PDF

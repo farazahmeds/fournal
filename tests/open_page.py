@@ -33,11 +33,11 @@ with sync_playwright() as playwright:
         p.locator('#mbar .mt', has_text='File').click()
         for name in path[:-1]:
             p.locator('#mbar .mi', has=p.locator(f':scope > .ml:text-is("{name}")')).hover()
-        p.locator(f'#mbar .ml:text-is("{path[-1]}")').click()
+        p.locator(f'#mbar .ml:text-is("{path[-1]}")').locator('visible=true').click()
 
     def choose(p, name, body):
         with p.expect_file_chooser() as chooser:
-            menu(p, 'Open')
+            menu(p, 'Open', 'Any of these')
         chooser.value.set_files({'name': name, 'mimeType': 'application/json',
                                  'buffer': body if isinstance(body, bytes) else json.dumps(body).encode()})
 

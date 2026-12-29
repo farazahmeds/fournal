@@ -558,7 +558,7 @@ html.modern .mt>.mn{top:calc(100% + 2px)}
 html.modern .mt.open>.mn,html.modern .mi.open>.mn{display:block}
 html.modern .mi{position:relative;display:flex;align-items:center;gap:2.2em;padding:var(--rowp,.36em) .75em;border-radius:6px;cursor:default}
 html.modern .mi .mg{width:1.15em;height:1.15em;flex:none;margin-right:-1.4em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-html.modern .mi .ml{flex:1}
+html.modern .mi .ml{flex:1} .mi .mfi{display:inline-flex;flex:none;width:1.25em;margin-right:-1.3em} .mi .mfi svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round} html:not(.modern) .mi .mfi{display:none}
 html.modern .mi .mk{color:#8c8c8c;font-size:.8em;line-height:1.35;padding:.05em .45em;border:1px solid var(--ln);border-bottom-width:2px;border-radius:5px} /* a key */
 html.modern .mi .ma{font-size:0;flex:none;width:calc(var(--menu) * .42);height:calc(var(--menu) * .42);margin-right:.15rem;border:solid #8c8c8c;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)} /* the › drawn as a line */
 html.modern .mi .mc{order:9;color:var(--num)} html.modern .mi .mc:empty{display:none} /* the tick, at the right end */
@@ -5653,6 +5653,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [137,'Open, by kind of file', ['File > Open has a list beside it now: Word, PDF, rich text, plain text or a Fournal page. Pick one and only files of that','kind are offered, or take Any of these.'], '2026-12-29'],
  [136,'opening text files', ['File > Open takes .txt files too, or drop one on home. It becomes a page you can change, in the folder Opened in Scratch,','with an icon and colour of its own.'], '2026-12-29'],
  [135,'opening Word files and PDFs', ['File > Open takes Word files (.docx, .doc, .rtf) and PDFs too, or drop them on home. A Word file becomes a page you can','change, with its headings, lists, tables and pictures. A PDF opens in a reader, with find and zoom. Both are kept by','themselves, in the folder Opened in Scratch, each with its own icon and colour.'], '2026-12-29'],
  [134,'opening page files', ['File > Open takes a .fpage file and opens it as the page it was: a day in the journal, a scratch page in Scratch, with its','name, pictures and drawing. An encrypted one asks for its password first. What you already have is never written over.','Or drop the file on home.'], '2026-12-29'],
@@ -6965,7 +6966,8 @@ const OpenPage=(()=>{
     else await scratch('', nice, body, j.exported);
     status(said);
   }
-  async function pick(){ const f=await pickFile(/iP(hone|ad|od)/.test(navigator.userAgent) ? '' : '.'+FPAGE+','+Opened.ACCEPT); if (f) return file(f); } /* iPhones grey out endings they do not know */
+  /* only: one kind of file ('word' 'pdf' 'rtf' 'text' 'page'), or all of them */
+  async function pick(only){ const f=await pickFile(/iP(hone|ad|od)/.test(navigator.userAgent) ? '' : only==='page' ? '.'+FPAGE : only ? Opened.KINDS[only] : '.'+FPAGE+','+Object.values(Opened.KINDS).join(',')); if (f) return file(f); } /* iPhones grey out endings they do not know */
   return {pick, file, close:()=>end(null)};
 })();
 /* ---------- opened files: Word files, text files and PDFs (File > Open, or dropped on home) ----------
@@ -6988,7 +6990,7 @@ const Opened=(()=>{
   const takes=f=>isWord(f) || isText(f) || PDF.test(f.name||'') || f.type==='application/pdf';
   const what=o=>o.t==='pdf' ? 'PDF' : o.t==='rtf' ? 'RTF file' : o.t==='text' ? 'text file' : 'Word file';
   const tip=k=>{ const o=of(k); return o ? 'Opened from the '+what(o)+' '+o.n : ''; };
-  const icon=o=>'<svg viewBox="0 0 24 24" class="oic" data-src="'+o.t+'">'+(o.t==='word' ? '<rect class="f" x="2.5" y="2.5" width="19" height="19" rx="3.5"/><path class="w" d="m6.4 7.6 2.5 8.8L12 8.4l3.1 8 2.5-8.8"/>'
+  const icon=o=>o.t==='page' ? '<svg viewBox="0 0 24 24">'+FICONS.scratch+'</svg>' : '<svg viewBox="0 0 24 24" class="oic" data-src="'+o.t+'">'+(o.t==='word' ? '<rect class="f" x="2.5" y="2.5" width="19" height="19" rx="3.5"/><path class="w" d="m6.4 7.6 2.5 8.8L12 8.4l3.1 8 2.5-8.8"/>'
     : '<path d="M5 9V5a2 2 0 0 1 2-2h7l5 5v1M14 3v5h5"/><rect class="f" x="1" y="10.5" width="22" height="11" rx="2"/><text x="12" y="18.7" text-anchor="middle">'+({pdf:'PDF', text:'TXT'}[o.t] || 'RTF')+'</text>')+'</svg>';
   const markOf=async u=>b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', u))).slice(0,12);
   const say=t=>toast(t, 8);
@@ -7119,7 +7121,7 @@ const Opened=(()=>{
     if (same() && !Trash.gone(k)) await saveDay(k, t.slice(0, WORDS).trimEnd());
   }
   async function save(k){ const o=of(k), u=o && await bytes(o).catch(()=>null); if (!u) return false; saveFile(o.n, new Blob([u], {type:'application/pdf'})); return true; }
-  return {of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, syncPending, ACCEPT:'.docx,.docm,.dotx,.dotm,.doc,.dot,.rtf,.pdf,.txt,.text', get store(){ return store; }, mark};
+  return {of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, syncPending, KINDS:{word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text'}, get store(){ return store; }, mark};
 })();
 /* the reader: the open page's PDF over its text. Pages are drawn as they come near (pdf.js), with their words on top
    so they can be selected, copied and found, and their links. It remembers the page and size per device. */
@@ -15166,7 +15168,11 @@ const Menu=(()=>{
       {get t(){ const n=String(ls.get('name')||'').trim(); return n ? 'Sign out '+(n.length>24 ? n.slice(0,23)+'…' : n) : 'Sign out'; }, act:()=>{ leave(); signOut(); }}]},
     {t:'File', items:[
       {t:'New scratch page', act:write(()=>Scratch.start())},
-      {t:'Open', act:()=>{ leave(); return OpenPage.pick(); }},
+      {t:'Open', sub:[ /* say: its name where it stands alone (Ctrl+K) */
+        ...[['word','Word (.docx, .doc)','Word file'],['pdf','PDF (.pdf)','PDF'],['rtf','Rich text (.rtf)','rich text file'],['text','Plain text (.txt)','text file'],['page','Fournal page (.'+FPAGE+')','Fournal page']]
+          .map(([o,t,n])=>({t, say:'Open '+n, ic:Opened.icon({t:o}), act:()=>{ leave(); return OpenPage.pick(o); }})),
+        '-',
+        {t:'Any of these', say:'Open', get ic(){ return '<svg viewBox="0 0 24 24">'+ICONS['Open']+'</svg>'; }, act:()=>{ leave(); return OpenPage.pick(); }}]},
       {t:'Write to future me', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
       {t:'Boards', sub:[
         {t:'All boards', k:'BOARDS', act:()=>{ leave(); Boards.cmd(''); }},
@@ -15380,6 +15386,7 @@ const Menu=(()=>{
       if (it==='-') return mn.append(el('div','ms'));
       const r=el('div','mi'+(it.dis?' dis':'')); r.setAttribute('role','menuitem'); if (it.dis) r.setAttribute('aria-disabled','true'); r._it=it; r._i=i; r._d=depth;
       if (depth===(narrow ? 1 : 0) && !it.dis) r.insertAdjacentHTML('beforeend', icon(it.t));
+      if (it.ic) { const s=el('span','mfi'); s.innerHTML=it.ic; r.append(s); } /* a file's own picture (File > Open) */
       if (it.on) r.append(el('span','mc', it.on() ? '✓' : ''));
       r.append(el('span','ml', it.t));
       if (it.k) r.append(el('span','mk', it.k));
@@ -22404,9 +22411,9 @@ const Palette=(()=>{
      for(const item of items){
        if(item==='-'||item.dis||item.palette)continue;
        if(item.sub){walk(item.sub,item.t);continue}
-       const name=item.t;
+       const name=item.say||item.t;
        if(!item.act||seen.has(name)||/^(Sign out|Delete page|Clear the screen|Lock page|Load a journal file)/.test(name))continue;
-       if(!editor && !/^(Home|Settings|New scratch page|Open|All boards|New board|New atlas|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;
+       if(!editor && !item.say && !/^(Home|Settings|New scratch page|All boards|New board|New atlas|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;
        seen.add(name);
        const title=name==='Today'?'Today · Journal':name==='T0D0'?'Todo · T0D0':name==='All boards'?'Boards':name;
        add(title,group,item.act,[name,item.k||'',name==='Today'?'daily':name==='T0D0'?'tasks':''].join(' '));
