@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 130;
+  const UPTO = 131;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -237,7 +237,7 @@ const Demo = (() => {
       add('home', 'Travel insurance', {in:6, f:'trips'}); add('home', 'Learn ten words of Portuguese', {in:14, f:'trips'}); add('home', 'Print the tickets', {in:20, f:'trips'});
       add('cafe', 'Yesterday\'s bank run', {in:-1, time:'10:00', rem:true, done:ago(1, 10, 30)});
       ['Pick up the keys', 'Buy light bulbs', 'Send the invoice', 'Call the insurance back', 'Bake for the tasting', 'Stretch, for once'].forEach((t, i) => add(['cafe', 'home', 'cafe', 'home', 'cafe', 'run'][i], t, {in:-i - 1, done:ago(i + 1, 17)}));
-      await meta('ztodo', {v:1, made:ago(200), S:[{id:'home', n:'Home', c:'#7fa66f'}, {id:'cafe', n:'Café', c:'#6897bb'}, {id:'run', n:'Running', c:'#c9a95c'}], T:I, kb:41});
+      await meta('ztodo', {v:1, made:ago(200), S:[{id:'home', n:'Home', c:'#7fa66f', i:'home'}, {id:'cafe', n:'Café', c:'#6897bb', i:'cup'}, {id:'run', n:'Running', c:'#c9a95c', i:'🏃'}], T:I, kb:41});
     });
 
     await part('goals', async () => {

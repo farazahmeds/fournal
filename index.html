@@ -1440,6 +1440,22 @@ html.tdon #brd{display:none!important}
 #tdo .tsc{color:#7b7f82;font-size:.85em;font-variant-numeric:tabular-nums}
 #tdo .tsi{flex:1;min-width:0;font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid var(--num,#6897bb);border-radius:5px;padding:.1em .6ch;outline:none}
 #tdo .tdot,#tdp .tdot{display:inline-block;width:.62em;height:.62em;border-radius:50%;flex:none}
+/* the symbol of a stack (Todo's mark): a dot, a line drawing in the stack's colour or an emoji, all as wide as each other */
+.tsy{box-sizing:content-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:1em;height:1em;font-style:normal;line-height:1}
+.tsy .tdot{display:inline-block;width:.62em;height:.62em;border-radius:50%;flex:none}
+.tsy svg{width:1.12em!important;height:1.12em!important;flex:none;fill:none;stroke:currentColor;stroke-width:1.9!important;stroke-linecap:round;stroke-linejoin:round}
+.tsy.em{font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;letter-spacing:0} .tsy.em b{font-size:.86em;font-weight:400;color:#e2e2e2}
+#tdo .tsr .tsy svg{color:inherit}
+#tdo .tsr[data-ts] .tsy{padding:.2em;margin:-.2em;border-radius:5px}
+#tdo .tsr .tsyb{display:inline-flex;flex:none;padding:.24em;margin:-.3em -.3ch -.3em -.35em;border:1px solid #6d7174;border-radius:6px}
+#tdo .tce .tsy{width:.9em;height:.9em;vertical-align:-.1em;margin-right:.2em}
+#dcp .dcr .tsy,#cpg .cr i.tsy,#cpg .cit i.tsy{width:1em;height:1em;background:none;border-radius:0}
+#dcp .dcr .tsy,#cpg .cr i.tsy{margin:.16em -.19em 0} #cpg .cit i.tsy{margin:0 -.1em 0 -.15em}
+#tsp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer} #tsp input{font-family:inherit}
+#tsp .cx svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+#tsp .ath b{display:inline-flex;align-items:center;gap:.8ch;min-width:0} #tsp .ath b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tsp .atg button{display:flex;align-items:center;justify-content:center} #tsp .ats{max-height:min(15em,42vh)}
+#tsp .tsw{display:flex;gap:.55em} #tsp .tsw button{width:1.5em;height:1.5em;border-radius:50%;box-sizing:border-box} #tsp .tsw .on{box-shadow:0 0 0 2px var(--panel,#2b2b2b),0 0 0 4px var(--num,#6897bb)}
 #tdo .tmain{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#55595c transparent}
 #tdo .tcol{width:min(100%,64em);margin:0 auto;padding:1.6em max(14px,2.5vw) 4em;box-sizing:border-box}
 #tdo .tin{position:relative;margin-bottom:1.4em}
@@ -1504,7 +1520,7 @@ html.tdon #brd{display:none!important}
 #tdo .trow:hover .tmo,#tdo .tmo:focus-visible{opacity:1}
 @media (pointer:coarse){#tdo .tmo{opacity:.7}}
 @media (hover:hover){
-  #tdo .tbk:hover,#tdo .tbt:hover,#tdp .tbt:not(.pri):hover,#tdo .tsr:not(.ren):hover,#tdo .tib:hover,#tdo .tmo:hover,#tdo .tdu:hover,#tdo .tch button:hover,#tdp .tq:hover,#tdp .tpd:hover{background:color-mix(in srgb,var(--mhi,#888) 22%,transparent);color:#fff}
+  #tdo .tbk:hover,#tdo .tbt:hover,#tdp .tbt:not(.pri):hover,#tdo .tsr:not(.ren):hover,#tdo .tsr[data-ts]:not([data-ts=""]) .tsy:hover,#tdo .tsyb:hover,#tdo .tib:hover,#tdo .tmo:hover,#tdo .tdu:hover,#tdo .tch button:hover,#tdp .tq:hover,#tdp .tpd:hover{background:color-mix(in srgb,var(--mhi,#888) 22%,transparent);color:#fff}
   #tdp .tbt.pri:hover{background:#4a73a3}
   #tdo .trow:hover{background:rgba(255,255,255,.025)}
   .tck:hover{border-color:#8fbf86!important}
@@ -1744,7 +1760,7 @@ html:not(.modern).brdon #ctx .ms{border-top:1px solid #444;margin:.2em 0}
    bigger names, no small print. */
 #atl{container:atl/inline-size;position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--aok:#5aa469;--aline:#646a6f;--adim:#94989b;--ahi:#ececec;--abar:#1d1e20;--afill:#6897bb;--sqb:rgb(38 40 42);--sqe:rgb(255 255 255);--sqt:rgb(244 244 244);--sqw:rgb(0 0 0/.22)}
 html.light #atl{--abar:rgb(20 20 10/.14);--sqb:rgb(255 255 255);--sqe:rgb(0 0 0);--sqt:rgb(28 28 28);--sqw:rgb(255 255 255/.45)}
-#atl[hidden],#atp[hidden]{display:none!important}
+#atl[hidden],#atp[hidden],#tsp[hidden]{display:none!important}
 #atl:focus,#atl .avp:focus{outline:none}
 #atl input,#atp input{font-family:inherit}
 #atl button,#atp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
@@ -1813,18 +1829,18 @@ html.atlon #toast{background:var(--side,var(--bg));padding:.35em 1.6ch;border-ra
 #atl .ahint{position:absolute;left:max(14px,2.5vw);right:max(14px,2.5vw);bottom:4.2em;text-align:center;font-size:.85em;color:var(--adim);pointer-events:none}
 #atl .conn,#atl .conn .an,#atl .conn .at{cursor:crosshair} #atl .conn .ahint{color:var(--ahi);font-size:1em} #atl .conn .ahint{bottom:auto;top:1em;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--side);border:1px solid var(--afill);border-radius:8px;padding:.35em 1.6ch;z-index:4}
 #atl .azm{position:absolute;right:max(14px,2.5vw);bottom:.9em;display:flex;background:var(--side);border:1px solid #4b4f52;border-radius:8px;font-size:.85em;z-index:4;overflow:hidden;cursor:default} #atl .azm button{padding:.4em 1.3ch;min-width:2.6em;text-align:center}
-#atp{position:fixed;z-index:122;box-sizing:border-box;width:min(calc(100vw - 12px),22em);max-height:calc(100vh - 12px);overflow:auto;padding:.7em 1.3ch .9em;background:var(--panel,#000);border:1px solid #555a5e;border-radius:9px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#bbbbbb;font-family:var(--font);font-size:var(--fs);line-height:1.4;outline:none}
-#atp .ath{display:flex;justify-content:space-between;align-items:center;margin:.1em 0 .4em} #atp .ath b{color:#e2e2e2;font-weight:600} #atp .cx{display:flex;padding:.2em;border-radius:5px;cursor:pointer}
-#atp .ats{max-height:min(11.6em,30vh);overflow-y:auto;overscroll-behavior:contain;margin:0 0 .6em;scrollbar-width:thin} #atp .ats small{display:block;font-size:.75em;color:#94989b;margin:.5em 0 .15em} #atp .ats small:first-child{margin-top:0}
-#atp .ate2{display:flex;gap:.8ch;align-items:center;margin:0 0 .5em} #atp .ate2 button{flex:none;font-size:.875em;padding:.3em 1ch;border:2px solid transparent;border-radius:6px} #atp .ate2 .ate{flex:1;min-width:0;margin:0}
-#atp .atr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 .7em} #atp .atr button{display:inline-flex;align-items:center;gap:.7ch;font-size:.875em;padding:.3em 1ch;border-radius:6px;border:2px solid transparent;background:color-mix(in srgb,var(--mhi,#888) 14%,transparent)} #atp .atf img{width:34px;height:34px;object-fit:cover;border-radius:5px}
-#atp .atsh{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:0 0 .7em} #atp .atsh button{display:flex;align-items:center;justify-content:center;height:2.25em;border-radius:6px;border:2px solid transparent} #atp svg.shs{width:1.5em;height:1.5em;stroke-width:6} #atp .atw svg.shs{width:1.4em;height:1.4em}
-#atp .atr .on,#atp .atsh .on,#atp .ate2 .on{border-color:var(--num,var(--fg))}
-#atp .atg{display:grid;grid-template-columns:repeat(8,1fr);gap:2px} #atp .atg button{height:1.8em;border-radius:6px;font-size:1.25em;text-align:center;border:2px solid transparent;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif} #atp .atg .on{border-color:var(--num,var(--fg))}
-#atp .ate{display:block;box-sizing:border-box;width:100%;margin:.5em 0 .8em;font:inherit;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.3em 1ch;outline:none} #atp .ate:focus{border-color:var(--num,var(--hi))}
-#atp .bswb.any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-@media (pointer:coarse){#atp .ate,#arp select{font-size:max(16px,1em)}} /* below 16px an iPhone zooms in */
-@media (hover:hover){#atp .atg button:hover,#atp .atr button:hover,#atp .atsh button:hover,#atp .ate2 button:hover{background:color-mix(in srgb,var(--mhi,#888) 26%,transparent)}}
+:is(#atp,#tsp){position:fixed;z-index:122;box-sizing:border-box;width:min(calc(100vw - 12px),22em);max-height:calc(100vh - 12px);overflow:auto;padding:.7em 1.3ch .9em;background:var(--panel,#000);border:1px solid #555a5e;border-radius:9px;box-shadow:0 14px 40px rgba(0,0,0,.6);color:#bbbbbb;font-family:var(--font);font-size:var(--fs);line-height:1.4;outline:none}
+:is(#atp,#tsp) .ath{display:flex;justify-content:space-between;align-items:center;margin:.1em 0 .4em} :is(#atp,#tsp) .ath b{color:#e2e2e2;font-weight:600} :is(#atp,#tsp) .cx{display:flex;padding:.2em;border-radius:5px;cursor:pointer}
+:is(#atp,#tsp) .ats{max-height:min(11.6em,30vh);overflow-y:auto;overscroll-behavior:contain;margin:0 0 .6em;scrollbar-width:thin} :is(#atp,#tsp) .ats small{display:block;font-size:.75em;color:#94989b;margin:.5em 0 .15em} :is(#atp,#tsp) .ats small:first-child{margin-top:0}
+:is(#atp,#tsp) .ate2{display:flex;gap:.8ch;align-items:center;margin:0 0 .5em} :is(#atp,#tsp) .ate2 button{flex:none;font-size:.875em;padding:.3em 1ch;border:2px solid transparent;border-radius:6px} :is(#atp,#tsp) .ate2 .ate{flex:1;min-width:0;margin:0}
+:is(#atp,#tsp) .atr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 .7em} :is(#atp,#tsp) .atr button{display:inline-flex;align-items:center;gap:.7ch;font-size:.875em;padding:.3em 1ch;border-radius:6px;border:2px solid transparent;background:color-mix(in srgb,var(--mhi,#888) 14%,transparent)} :is(#atp,#tsp) .atf img{width:34px;height:34px;object-fit:cover;border-radius:5px}
+:is(#atp,#tsp) .atsh{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:0 0 .7em} :is(#atp,#tsp) .atsh button{display:flex;align-items:center;justify-content:center;height:2.25em;border-radius:6px;border:2px solid transparent} :is(#atp,#tsp) svg.shs{width:1.5em;height:1.5em;stroke-width:6} :is(#atp,#tsp) .atw svg.shs{width:1.4em;height:1.4em}
+:is(#atp,#tsp) .atr .on,:is(#atp,#tsp) .atsh .on,:is(#atp,#tsp) .ate2 .on{border-color:var(--num,var(--fg))}
+:is(#atp,#tsp) .atg{display:grid;grid-template-columns:repeat(8,1fr);gap:2px} :is(#atp,#tsp) .atg button{height:1.8em;border-radius:6px;font-size:1.25em;text-align:center;border:2px solid transparent;font-family:system-ui,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif} :is(#atp,#tsp) .atg .on{border-color:var(--num,var(--fg))}
+:is(#atp,#tsp) .ate{display:block;box-sizing:border-box;width:100%;margin:.5em 0 .8em;font:inherit;color:#e2e2e2;background:var(--bg,#000);border:1px solid #555a5e;border-radius:6px;padding:.3em 1ch;outline:none} :is(#atp,#tsp) .ate:focus{border-color:var(--num,var(--hi))}
+:is(#atp,#tsp) .bswb.any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media (pointer:coarse){:is(#atp,#tsp) .ate,#arp select{font-size:max(16px,1em)}} /* below 16px an iPhone zooms in */
+@media (hover:hover){:is(#atp,#tsp) .atg button:hover,:is(#atp,#tsp) .atr button:hover,:is(#atp,#tsp) .atsh button:hover,:is(#atp,#tsp) .ate2 button:hover{background:color-mix(in srgb,var(--mhi,#888) 26%,transparent)}}
 /* the race (Pix draws the characters): a strip under the map. --f = how far, 0 to 1; --w = as wide as a character, so at 0 it stands before the start line and at 1 behind the finish */
 #atl .arc[hidden],#arp[hidden]{display:none!important}
 #atl .arc{flex:none;position:relative;z-index:3;display:flex;flex-direction:column;max-height:min(56%,30em);background:var(--side,var(--bg));border-top:1px solid #4b4f52;padding:.35em max(14px,2.5vw) .55em;font-size:.9em;user-select:none;-webkit-user-select:none}
@@ -1873,7 +1889,7 @@ html:not(.modern) #arp *{border-radius:0!important}
 /* by the room there is, in letters: big text in a small window is like a phone */
 @container atl (max-width:50em){#atl .abt span,#atl .bbk span{display:none}} @container atl (max-width:34em){#atl .apr .pb,#atl .abr{display:none} #atl .ahd{gap:.5em .7ch}}
 @media (prefers-reduced-motion:reduce){#atl *{transition:none!important}}
-html:not(.modern) #atl .sq,html:not(.modern) #atl .abt,html:not(.modern) #atp{border-radius:0}
+html:not(.modern) #atl .sq,html:not(.modern) #atl .abt,html:not(.modern) :is(#atp,#tsp){border-radius:0}
 #brd .bup span{max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* due-date calendar (Due module): #dcb left of the envelope on home, #dcp drops down under it.
    T0D0 days get a round green dot, board days a small blue square; a day opens #dcp .dcd
@@ -5596,6 +5612,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [131,'symbols for your stacks', ['A T0D0 stack can have its own symbol now, not just a colour: a house, a briefcase, a cart, or any emoji. Click the','symbol beside its name to change it (on a phone, hold the stack), or pick one while you make a new stack.'], '2026-12-29'],
  [130,'any board on home', ['A board on an atlas or in a scratch folder can be under Boards on home as well: right-click it > Show on home,','under Boards. It stays where it is. Opened from home, Esc goes back home.'], '2026-12-28'],
  [129,'goals for every year', ['Every year in your journal now has a page for its goals, the first row under the year on home. Type a goal and press','Enter; tick it when it is done and it is struck through, never removed. 2027 is there already. Not for you?','Right-click the row to delete it.'], '2026-12-28'],
  [128,'Down goes below the last line', ['Press Down on the last line of a page and you are on a new line below it, as many times as you like. Up takes the','lines you left empty away again.'], '2026-12-28'],
@@ -12644,6 +12661,7 @@ const HELP=['FOURNAL HELP','',
  '                   a time and a reminder in the inbox (#t0d0), the flag = urgent.',
  '                   Tick it off for a karma point. TODO buy milk /home adds one.',
  '                   Your stacks are under T0D0 on home: click one to see just it.',
+ '                   Click the symbol of a stack in T0D0 to pick another, or a colour.',
  '  GOALS            Your goals for this year (on home they are the first row under',
  '                   the year). GOALS 2027 for another year.',
  '  BOARDS           Task boards: lists of cards you drag along (To do, Doing,',
@@ -15832,7 +15850,7 @@ const Home=(()=>{
     if (a && a.classList && a.classList.contains('hin')) return; /* renaming in the tree */
     if (a && (a.id==='callme' || a.id==='htn')) return; /* typing a name, or a to-do */
     if (a && a.closest && a.closest('#srp')) return; /* typing in the search */
-    if (a && a.closest && a.closest('#tdp')) return; /* a to-do added from the calendar */
+    if (a && a.closest && a.closest('#tdp,#tsp')) return; /* a to-do added from the calendar, a stack's symbol */
     if (dg) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key==='Escape') dragEnd(false); return; }
     if (e.key==='Escape' && sel.size) { e.preventDefault(); e.stopImmediatePropagation(); selClear(); return; }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==='a') { e.preventDefault(); e.stopImmediatePropagation(); return selAll(); }
@@ -19570,7 +19588,7 @@ const Atlas=(()=>{
     if (b) return show(b.id); if (arg) return toast('No atlas called '+arg+'. ATLAS NEW '+arg+' makes one.', 7); return make(); }
   addEventListener('resize', ()=>{ if (on) { const k0=k; place(); rescale(k0); view(); } });
   document.addEventListener('visibilitychange', ()=>{ if (on && !document.hidden) sync().catch(()=>{}); });
-  return {show, hide, redraw, sync, make, making, bin, cmd, get on(){ return on; }};
+  return {EMO, show, hide, redraw, sync, make, making, bin, cmd, get on(){ return on; }};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -19582,13 +19600,15 @@ const Atlas=(()=>{
    earns a karma point; untick takes it back. The calendar button at the top right shows what
    is due on each day, the dots open the menu (Points, sound, finished ones).
    Everything is one encrypted row, ztodo, in the shorts table like zinbox (no SQL):
-   {v, made, S:[{id,n,c}], T:{id:{id,t,s,day,time,rem,urg,done,made,gone}}, kb}
+   {v, made, S:[{id,n,c,i}], T:{id:{id,t,s,day,time,rem,urg,done,made,gone}}, kb}
+   (i = a stack's symbol: a name from SYM or an emoji, none = a dot in its colour c)
    (kb = karma kept from finished to-dos that were deleted). T0D0, TODO. */
 const Todo=(()=>{
   const K='ztodo', el=$('tdo'), root=document.documentElement, DAY=864e5;
   const PP=document.createElement('div'); PP.id='tdp'; PP.hidden=true; PP.setAttribute('role','dialog'); PP.setAttribute('aria-label','Due date'); PP.tabIndex=-1; document.body.append(PP);
   const E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
   const SCOL=['#6897bb','#7fa66f','#c9a95c','#b8796a','#9a83b8','#5f9ea0','#b07aa1','#8c8f91'];
+  const CNAME=['Blue','Green','Amber','Clay','Lilac','Teal','Rose','Grey'], coarse=()=>matchMedia('(pointer:coarse)').matches;
   const SV={
     note:'<svg viewBox="0 0 24 24"><rect x="6" y="3.5" width="13.5" height="17" rx="2"/><path d="M4 7.5h4M4 12h4M4 16.5h4M10.5 8.5h6M10.5 12h6M10.5 15.5h3.5"/></svg>',
     cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -19603,6 +19623,21 @@ const Todo=(()=>{
     all:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9.5h8M8 14.5h5"/></svg>',
     pts:'<svg viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.3v8.4L12 20.5l-7.5-4.3V7.8z"/></svg>',
   };
+  /* symbols for a stack, drawn in its colour in a box of 24; any emoji does as well */
+  const SYM={
+    home:['House','M4 11.5L12 4.5l8 7M6 10v9.5h12V10M10 19.5v-5h4v5'], case:['Briefcase','M4 8h16v11.5H4zM9 8V5h6v3M4 13h16'], book:['Book','M12 6.5C10 5 7 4.7 4 5v13.5c3-.3 6 0 8 1.5 2-1.5 5-1.8 8-1.5V5c-3-.3-6 0-8 1.5zM12 6.5V20'], cap:['Studies','M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5V16c3 2.7 8 2.7 11 0v-4.5M21.5 9.5V15'],
+    cart:['Shopping','M3 4.5h2.5l2.2 10.5h9.8l2-7.5H6.2M9 19.5h.01M16.5 19.5h.01'], food:['Food','M7 4v16M4.5 4v4a2.5 2.5 0 0 0 5 0V4M17 20v-6M17 14c-3 0-3-10 0-10z'], cup:['Coffee','M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10.5h1.5a2.25 2.25 0 0 1 0 4.5H16M8.5 3.5v2.5M12.5 3.5v2.5'], leaf:['Plants','M5 19C4 10 9 5 19.5 4.5 20 15 14 19.5 7 17M5 20c2-5 5-8 9-10'],
+    heart:['Heart','M12 19.5C4 14 3 10.5 4 8c1.5-3.5 6-3.5 8 0 2-3.5 6.5-3.5 8 0 1 2.5 0 6-8 11.5z'], star:['Star','M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z'], flag:['Flag','M6 20.5V4M6 4.5h12l-3 4.2 3 4.3H6'], pin:['Place','M12 20.5c-4.5-5-6.5-8-6.5-10.7a6.5 6.5 0 0 1 13 0c0 2.7-2 5.7-6.5 10.7zM12 12a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z'],
+    bulb:['Idea','M9 17c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7zM10 20.5h4'], bolt:['Quick','M13.5 3.5L5.5 13.5H11l-.5 7 8-10H13z'], clock:['Clock','M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3 2'], cal:['Calendar','M4 6h16v14H4zM4 10.5h16M8 3.5V7M16 3.5V7'],
+    mail:['Mail','M3.5 6h17v12.5h-17zM4 7l8 6 8-6'], phone:['Calls','M5 4.5h4l1.5 4.5-2.2 1.7a12 12 0 0 0 5 5L15 13.5l4.5 1.5v4C11 20.5 3.5 13 5 4.5z'], man:['Person','M12 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5zM4.5 20c.7-4 3.6-6 7.5-6s6.8 2 7.5 6'], two:['People','M9 11.5A3.2 3.2 0 1 0 9 5a3.2 3.2 0 0 0 0 6.5zM3 19.5c.5-3.5 2.8-5.2 6-5.2s5.5 1.7 6 5.2M15.5 5.5a3 3 0 0 1 0 5.7M17.5 14.5c2 .6 3.2 2.3 3.5 5'],
+    paw:['Pets','M12 12c-2.8 0-5 2.9-5 5.1 0 2.6 2.7 2.4 5 2.4s5 .2 5-2.4C17 14.9 14.8 12 12 12zM3.5 11a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0zM7.7 6.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0zM13.7 6.2a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0zM17.9 11a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z'], gift:['Gift','M4 9h16v4H4zM5.5 13v7h13v-7M12 9v11M12 9C8 9 7 7.5 7.5 5.8 8.2 3.5 11.5 4 12 9c.5-5 3.8-5.5 4.5-3.2C17 7.5 16 9 12 9z'], car:['Car','M4 17v-5l2-5.5h12l2 5.5v5zM4 12h16M7 17v2.5M17 17v2.5M7.5 14.5h.01M16.5 14.5h.01'], send:['Travel','M20.5 3.5L3.5 10.5l6.5 3.5 3.5 6.5zM20.5 3.5L10 14'],
+    gym:['Sport','M7 6.5v11M17 6.5v11M4 9v6M20 9v6M7 12h10'], pulse:['Health','M3 12h4l2.5-6.5 4.5 13L16.5 12H21'], money:['Money','M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM14.8 9c-.6-1-1.6-1.4-2.8-1.4-3.7 0-3.7 4 0 4.3 3.9.4 3.9 4.5 0 4.5-1.3 0-2.4-.5-3-1.6M12 6v12'], tool:['Repairs','M14.5 9.5a4.5 4.5 0 0 1 5.5-5.2l-2.7 2.7 1.7 1.7 1.7-1.2c.4 3.5-2.7 5.7-5.7 5L8 19.5a2.1 2.1 0 0 1-3.5-3z'],
+    code:['Code','M8.5 7l-5 5 5 5M15.5 7l5 5-5 5'], brush:['Art','M19.5 4.5c-4 1.5-8 5.5-9.5 8.5l1.5 1.5c3.5-1.5 7-6 8-10zM9.5 13.5c-3 0-3 4-5.5 5 3 1.5 7 .5 7.5-3'], note:['Music','M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z'], cam:['Photos','M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z'],
+    sun:['Sun','M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1 1M17.4 17.4l1 1M18.4 5.6l-1 1M6.6 17.4l-1 1'], moon:['Moon','M19.5 14A8 8 0 0 1 10 4.5a8 8 0 1 0 9.5 9.5z'], globe:['World','M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM3.5 12h17M12 3.5c-5 5-5 12 0 17 5-5 5-12 0-17z'], lock:['Private','M5.5 11h13v9h-13zM8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+    ring:['Circle','M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14z'], box:['Square','M5.5 5.5h13v13h-13z'], tri:['Triangle','M12 5l8 14H4z'], gem:['Diamond','M12 4l8 8-8 8-8-8z'],
+  };
+  const mark=(c, i, more)=>SYM[i] && Object.hasOwn(SYM, i) ? '<i class="tsy" style="color:'+E(c)+'"'+(more||'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+SYM[i][1]+'"/></svg></i>'
+    : i ? '<i class="tsy em"'+(more||'')+'><b>'+E(i)+'</b></i>' : '<i class="tsy"'+(more||'')+'><i class="tdot" style="background:'+E(c)+'"></i></i>';
   let d=null, saving=null, loading=null, on=false, sel='', view='list', men=null, editing=null, flash=null;
   const fading=new Map(); /* id -> timer: ticked to-dos still on show while their line is drawn, then they vanish */
   let draft={t:'', s:'', day:'', time:'', rem:false, urg:false};
@@ -19629,7 +19664,7 @@ const Todo=(()=>{
   /* what is on show came from this device: ask the cloud, and draw again only if something changed */
   async function check(){
     const was=JSON.stringify(d); await load();
-    while (on && (nameDown || editing || P)) await new Promise(r=>setTimeout(r, 200));
+    while (on && (nameDown || editing || P || sy || el.querySelector('.tsr.ren'))) await new Promise(r=>setTimeout(r, 200));
     if (!on || JSON.stringify(d)===was) return;
     const i=$('tdi'); if (i) draft.t=i.value; draw();
   }
@@ -19718,7 +19753,7 @@ const Todo=(()=>{
   const putBack=T=>T.length ? mut(D=>{ for (const x of T) { const id=id8(); D.T[id]={...x, id}; } }) : null;
   const countIn=f=>alive().filter(x=>x.f===f).length, doneIn=f=>alive().filter(x=>x.f===f && !shown(x)).length;
   function hide(){
-    if (!on) return; closePick(); menHide(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on) Due.close(); } catch(e){}
+    symClose(); if (!on) return; closePick(); menHide(); try { Ctx.close(); } catch(e){} try { if (!Home.on && !Boards.on) Due.close(); } catch(e){}
     on=false; el.hidden=true; root.classList.remove('tdon'); if (!Boards.on) root.classList.remove('brdon'); if (!Home.on && !Boards.on) root.classList.remove('homeon');
     Menu.fitSoon();
   }
@@ -19733,13 +19768,13 @@ const Todo=(()=>{
   }
   function side(){
     const open=items().filter(x=>!x.done), cnt=id=>open.filter(x=>id==='' ? true : x.s===id).length;
-    const row=(id,n,c,ic)=>'<button class="tsr'+(sel===id?' on':'')+'" data-ts="'+E(id)+'">'+(ic||'<i class="tdot" style="background:'+E(c)+'"></i>')+'<span class="tsn">'+E(n)+'</span><span class="tsc">'+(cnt(id)||'')+'</span></button>';
-    return '<nav class="tside" aria-label="Stacks"><div class="tsh">Stacks</div>'+row('', 'All to-dos', '', SV.all)+d.S.map(s=>row(s.id, s.n, s.c)).join('')
+    const row=(id,n,c,ic,i)=>'<button class="tsr'+(sel===id?' on':'')+'" data-ts="'+E(id)+'">'+(ic||mark(c, i, coarse() ? '' : ' title="Change the symbol"'))+'<span class="tsn">'+E(n)+'</span><span class="tsc">'+(cnt(id)||'')+'</span></button>';
+    return '<nav class="tside" aria-label="Stacks"><div class="tsh">Stacks</div>'+row('', 'All to-dos', '', SV.all)+d.S.map(s=>row(s.id, s.n, s.c, '', s.i)).join('')
       +'<button class="tsr add" data-ta="snew">'+SV.plus+'<span class="tsn">new stack</span></button></nav>';
   }
   function chips(){
     const o=[], s=stack(draft.s||sel);
-    if (s) o.push('<span class="tch"><i class="tdot" style="background:'+E(s.c)+'"></i>/'+E(s.n)+(draft.s?'<button data-tc="s" aria-label="No stack">'+SV.x+'</button>':'')+'</span>');
+    if (s) o.push('<span class="tch">'+mark(s.c, s.i)+'/'+E(s.n)+(draft.s?'<button data-tc="s" aria-label="No stack">'+SV.x+'</button>':'')+'</span>');
     if (draft.day) o.push('<span class="tch" data-ta="cal" role="button">'+SV.cal+E(dueText(draft))+'<button data-tc="day" aria-label="No date">'+SV.x+'</button></span>');
     if (draft.rem && draft.day) o.push('<span class="tch rem">'+SV.bell+'inbox <span class="tlb">#t0d0</span><button data-tc="rem" aria-label="No reminder">'+SV.x+'</button></span>');
     if (draft.urg) o.push('<span class="tch urg">'+SV.flag+'Urgent<button data-tc="urg" aria-label="Not urgent">'+SV.x+'</button></span>');
@@ -19758,7 +19793,7 @@ const Todo=(()=>{
       +'<button class="tck" data-tck="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button>'
       +'<span class="ttx"><span class="tt">'+E(it.t)+'</span></span>'
       +'<span class="tme">'
-        +(s ? '<span class="tsg"><i class="tdot" style="background:'+E(s.c)+'"></i>'+E(s.n)+'</span>' : '')
+        +(s ? '<span class="tsg">'+mark(s.c, s.i)+E(s.n)+'</span>' : '')
         +(it.rem && it.day ? '<span class="tbl" title="A reminder goes to your inbox (#t0d0)">'+SV.bell+'</span>' : '')
         +(it.urg ? '<span class="tfl" title="Urgent">'+SV.flag+'</span>' : '')
         +(it.day ? '<button class="tdu'+(over?' over':'')+'" data-tdu="'+E(it.id)+'" title="Change the date">'+E(fold ? dueText(it) : it.time||'')+'</button>' : '')
@@ -19800,7 +19835,7 @@ const Todo=(()=>{
     let g=''; for (let i=0;i<42;i++) { const x=new Date(start); x.setDate(start.getDate()+i); const k=dayKey(x); if (i===35 && x.getMonth()!==m) break;
       const xs=(by.get(k)||[]).sort(order);
       g+='<div class="tcd'+(x.getMonth()!==m?' out':'')+(k===today()?' td':'')+'" data-day="'+k+'" title="Add a to-do for this day"><span class="tcn">'+x.getDate()+'</span>'
-        +xs.map(it=>{ const s=stack(it.s); return '<button class="tce'+(it.done?' fin':'')+'" data-tce="'+E(it.id)+'" style="--ec:'+E(it.urg?'#d9776f':s?s.c:'#6d7174')+'" title="'+E(it.t)+'">'+(it.time?'<i>'+it.time+'</i> ':'')+E(it.t)+'</button>'; }).join('')+'</div>'; }
+        +xs.map(it=>{ const s=stack(it.s); return '<button class="tce'+(it.done?' fin':'')+'" data-tce="'+E(it.id)+'" style="--ec:'+E(it.urg?'#d9776f':s?s.c:'#6d7174')+'" title="'+E(it.t)+'">'+(s && s.i ? mark(s.c, s.i) : '')+(it.time?'<i>'+it.time+'</i> ':'')+E(it.t)+'</button>'; }).join('')+'</div>'; }
     const nod=items().filter(x=>!x.day && !x.done && (!sel || x.s===sel)).length;
     return '<div class="tcal"><div class="tch2"><button class="tbt tic" data-cal="-1" aria-label="Last month">'+SV.back+'</button><b>'+E(first.toLocaleDateString('en-GB',{month:'long',year:'numeric'}))+'</b><button class="tbt tic fl" data-cal="1" aria-label="Next month">'+SV.back+'</button><button class="tbt" data-cal="0">Today</button><span class="tsp"></span><span class="dim">'+(nod?nod+' to-do'+(nod===1?'':'s')+' with no date':'')+'</span></div>'
       +'<div class="tcg"><i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+g+'</div></div>';
@@ -19901,7 +19936,7 @@ const Todo=(()=>{
     const s=stack(sid); if (!s) return;
     Ctx.open([
       {t:'Rename', act:()=>stackRename(sid)},
-      {t:'Colour', sub:SCOL.map((c,i)=>({t:['Blue','Green','Amber','Clay','Lilac','Teal','Rose','Grey'][i], on:()=>s.c===c, act:()=>mut(D=>{ const z=D.S.find(q=>q.id===sid); if (z) z.c=c; })}))},
+      {t:'Symbol and colour', act:()=>symStack(sid)},
       '-',
       {t:'Delete stack', dng:1, act:()=>stackDel(sid)},
     ], x, y, matchMedia('(pointer:coarse)').matches ? s.n : '');
@@ -19909,14 +19944,54 @@ const Todo=(()=>{
   function stackRename(sid, isNew){
     const b=el.querySelector(sid ? '.tsr[data-ts="'+CSS.escape(sid)+'"]' : '.tsr.add'); if (!b) return;
     const s=sid && stack(sid), r=hEl('div','tsr ren'), i=document.createElement('input'); i.className='tsi'; i.maxLength=40; i.value=s ? s.n : ''; i.placeholder='Stack name'; i.setAttribute('aria-label','Stack name');
-    r.innerHTML=s ? '<i class="tdot" style="background:'+E(s.c)+'"></i>' : SV.plus; r.append(i); b.replaceWith(r); i.focus(); i.select(); let fin=false;
-    const end=async ok=>{ if (fin) return; fin=true; const v=i.value.replace(/\s+/g,' ').trim().slice(0,40);
-      if (ok && v) { if (s) { if (v!==s.n) await mut(D=>{ const z=D.S.find(q=>q.id===sid); if (z) z.n=v; }); else draw(); }
-        else { const ex=findStack(v); if (ex) { sel=ex.id; draw(); } else { let ns; await mut(D=>{ ns={id:id8(), n:v, c:SCOL[D.S.length%SCOL.length]}; D.S.push(ns); }); sel=ns.id; draw(); } } }
+    /* its symbol is a button beside the name; what is picked there is kept together with the name */
+    let look=s ? {c:s.c, i:s.i||''} : {c:SCOL[d.S.length%SCOL.length], i:''}, fin=false; const was=look, sb=hEl('button','tsyb'), face=()=>{ sb.innerHTML=mark(look.c, look.i); };
+    sb.type='button'; sb.title='Pick a symbol'; sb.setAttribute('aria-label','Pick a symbol'); face();
+    r.append(sb, i); b.replaceWith(r); i.focus(); i.select();
+    const end=async ok=>{ if (fin) return; fin=true; const v=i.value.replace(/\s+/g,' ').trim().slice(0,40), put=id=>D=>{ const z=D.S.find(q=>q.id===id); if (z) wear(z, look); };
+      if (ok && v) { if (s) { if (v!==s.n || look!==was) await mut(D=>{ const z=D.S.find(q=>q.id===sid); if (z) { z.n=v; if (look!==was) wear(z, look); } }); else draw(); }
+        else { const ex=findStack(v); if (ex) { sel=ex.id; if (look!==was) await mut(put(ex.id)); else draw(); } else { let ns; await mut(D=>{ ns=wear({id:id8(), n:v}, look); D.S.push(ns); }); sel=ns.id; draw(); } } }
       else draw(); };
-    i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter') { e.preventDefault(); end(true); } else if (e.key==='Escape') { e.preventDefault(); end(false); } });
-    i.addEventListener('blur', ()=>end(true));
+    sb.addEventListener('pointerdown', e=>e.preventDefault()); /* the name keeps the caret */
+    sb.addEventListener('click', e=>{ e.stopPropagation(); if (sy) return symClose(); symOpen(r, ()=>i.value.trim()||'New stack', look, l=>{ look=l; face(); }, ()=>i.focus(), true); });
+    r.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape') { e.preventDefault(); end(false); } else if (e.key==='Enter' && e.target===i) { e.preventDefault(); end(true); } });
+    r.addEventListener('focusout', e=>{ if (!sy && !r.contains(e.relatedTarget)) end(true); });
   }
+  /* ---- the small window that picks a stack's symbol and colour ---- */
+  const wear=(z, l)=>{ z.c=l.c; if (l.i) z.i=l.i; else delete z.i; return z; };
+  const SY=document.createElement('div'); SY.id='tsp'; SY.hidden=true; SY.tabIndex=-1; SY.setAttribute('role','dialog'); SY.setAttribute('aria-label','Symbol and colour'); document.body.append(SY);
+  let sy=null; /* {name(), look:{c,i}, put(look), back(), once: a symbol closes it} */
+  function symOpen(at, name, look, put, back, once){
+    symClose(); sy={name, look, put, back, once}; const g=a=>'<div class="atg">'+a.join('')+'</div>', b=(k,t,h)=>'<button data-e="'+E(k)+'" title="'+E(t)+'" aria-label="'+E(t)+'">'+h+'</button>';
+    SY.innerHTML='<div class="ath"><b></b><span class="cx" data-l="x" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div>'
+      +'<div class="ate2"><button data-e="">Plain dot</button><input class="ate" maxlength="12" placeholder="or type any emoji" autocomplete="off" aria-label="Any emoji"></div>'
+      +'<div class="ats"><small>In the stack\'s colour</small>'+g(Object.entries(SYM).map(([k,v])=>b(k, v[0], mark(look.c, k))))+Atlas.EMO.map(([t,a])=>'<small>'+t+'</small>'+g(a.split(' ').map(e=>b(e, e, e)))).join('')+'</div>'
+      +'<div class="ath"><b>Colour</b></div><div class="tsw">'+SCOL.map((c,i)=>'<button data-c="'+c+'" style="background:'+c+'" title="'+CNAME[i]+'" aria-label="'+CNAME[i]+'"></button>').join('')+'</div>';
+    const r=at.getBoundingClientRect(); SY.hidden=false; symDraw(); const w=SY.offsetWidth, h=SY.offsetHeight, right=r.right+10;
+    SY.style.left=Math.max(6, Math.min(innerWidth<700 ? r.left : right, innerWidth-w-6))+'px'; SY.style.top=Math.max(6, Math.min(innerWidth<700 ? r.bottom+8 : r.top-8, innerHeight-h-6))+'px';
+    SY.focus({preventScroll:true}); const c=SY.querySelector('.ats .on'); if (c) c.scrollIntoView({block:'nearest'});
+  }
+  function symDraw(){
+    const l=sy.look; SY.querySelector('.ath b').innerHTML=mark(l.c, l.i)+'<span>'+E(sy.name())+'</span>';
+    SY.querySelectorAll('[data-e]').forEach(b=>{ const o=b.dataset.e===(l.i||''); b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); const m=b.querySelector('.tsy'); if (m) m.outerHTML=mark(l.c, b.dataset.e); });
+    SY.querySelectorAll('[data-c]').forEach(b=>{ const o=b.dataset.c===l.c; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); });
+  }
+  function symPick(x, shut){ sy.look={...sy.look, ...x}; sy.put(sy.look); if (shut && sy.once) symClose(); else symDraw(); }
+  function symClose(){ if (!sy) return; const b=sy.back; sy=null; SY.hidden=true; SY.innerHTML=''; b(); }
+  /* for a stack that is there already: each pick shows at once */
+  function symStack(sid, home){
+    const s=stack(sid), at=(home ? $('home') : el).querySelector('['+(home ? 'data-st' : 'data-ts')+'="'+CSS.escape(sid)+'"]'); if (!s || !at) return;
+    symOpen(at, ()=>s.n, {c:s.c, i:s.i||''}, l=>mut(D=>{ const z=D.S.find(q=>q.id===sid); if (z) wear(z, l); }), ()=>{ if (on) el.focus({preventScroll:true}); else if (Home.on) $('home').focus({preventScroll:true}); });
+  }
+  SY.addEventListener('click', e=>{ const b=e.target.closest('button,[data-l]'); if (!b || !sy) return; const q=b.dataset; if (q.e!=null) symPick({i:q.e}, true); else if (q.c) symPick({c:q.c}); else symClose(); });
+  SY.addEventListener('input', e=>{ const t=e.target.value.trim(); if (!t || !sy) return; let g; try { g=[...new Intl.Segmenter().segment(t)].pop().segment; } catch(x){ g=[...t].pop(); } symPick({i:g}); });
+  SY.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape' || (e.key==='Enter' && e.target.matches('.ate,.cx'))) { e.preventDefault(); symClose(); } });
+  onAway(e=>{ if (sy && !e.target.closest('#tsp,.tsyb')) symClose(); });
+  addEventListener('resize', ()=>{ if (sy && !SY.contains(document.activeElement)) symClose(); }); /* not when a phone's keyboard opens for the emoji box */
+  /* a stack in the list on home: right-click it, or hold it */
+  $('home').addEventListener('contextmenu', e=>{ const r=e.target.closest('[data-st]'); if (!r) return; e.preventDefault(); const id=r.dataset.st, s=stack(id); if (!s) return;
+    Ctx.open([{t:'Open', act:()=>openStack(id)}, {t:'Symbol and colour', act:()=>symStack(id, true)}], e.clientX, e.clientY, coarse() ? s.n : ''); });
+  holdMenu($('home'), '[data-st]');
   function stackDel(sid){
     const s=stack(sid); if (!s) return; const n=items().filter(x=>x.s===sid).length;
     const b=hEl('div','cxq'); b.append(hEl('div',null, n ? 'Its '+n+' to-do'+(n===1?'':'s')+' stay, with no stack.' : 'It has no to-dos.'));
@@ -19950,7 +20025,7 @@ const Todo=(()=>{
       +'<div class="tprow"><span>Today</span><b>'+dn.filter(x=>dk(x.done)===t).length+'</b></div>'
       +'<div class="tprow"><span>Last 7 days</span><b>'+dn.filter(x=>dk(x.done)>=wk).length+'</b></div>'
       +'<div class="tprow"><span>Still to do</span><b>'+all.filter(x=>!x.done).length+'</b></div>'
-      +(d.S.length ? '<div class="tpsh">By stack</div>'+d.S.map(s=>'<div class="tprow"><span><i class="tdot" style="background:'+E(s.c)+'"></i>'+E(s.n)+'</span><b>'+dn.filter(x=>x.s===s.id).length+'</b></div>').join('') : '')
+      +(d.S.length ? '<div class="tpsh">By stack</div>'+d.S.map(s=>'<div class="tprow"><span>'+mark(s.c, s.i)+E(s.n)+'</span><b>'+dn.filter(x=>x.s===s.id).length+'</b></div>').join('') : '')
       +'<div class="tpsh">Last two weeks</div><div class="tpbars">'+days.map(([k,n])=>'<span title="'+E(dayName(k, true))+': '+n+'"><i style="height:'+Math.round(n/mx*100)+'%"></i></span>').join('')+'</div>'
       +'<div class="dim tpn">One point for each to-do you tick off. Unticking takes it back.</div>';
     Pop.open('Points', box, [{t:'Close', def:true}]);
@@ -20073,7 +20148,7 @@ const Todo=(()=>{
     const opts=S.map(s=>({s})); if (q && !d.S.some(s=>s.n.toLowerCase()===q)) opts.push({n:m[2]});
     if (!opts.length) return menHide();
     men={at:i.selectionStart-m[2].length-1, len:m[2].length+1, opts, i:Math.min(men && men.i||0, opts.length-1)};
-    box.hidden=false; box.innerHTML='<div class="tmh">Put it in a stack</div>'+opts.map((o,k)=>'<button class="tmi'+(k===men.i?' on':'')+'" data-mi="'+k+'" tabindex="-1">'+(o.s ? '<i class="tdot" style="background:'+E(o.s.c)+'"></i>'+E(o.s.n) : SV.plus+'New stack “'+E(o.n)+'”')+'</button>').join('');
+    box.hidden=false; box.innerHTML='<div class="tmh">Put it in a stack</div>'+opts.map((o,k)=>'<button class="tmi'+(k===men.i?' on':'')+'" data-mi="'+k+'" tabindex="-1">'+(o.s ? mark(o.s.c, o.s.i)+E(o.s.n) : SV.plus+'New stack “'+E(o.n)+'”')+'</button>').join('');
   }
   function menHide(){ men=null; const b=el.querySelector('.tmen'); if (b) { b.hidden=true; b.innerHTML=''; } }
   async function menPick(k){
@@ -20100,7 +20175,7 @@ const Todo=(()=>{
     const tc=t.closest('[data-tc]'); if (tc) { const k=tc.dataset.tc; draft.t=($('tdi')||{}).value||''; if (k==='s') draft.s=''; else if (k==='day') { draft.day=''; draft.time=''; draft.rem=false; } else draft[k]=false; draw(); return bar0(); }
     const du=t.closest('[data-tdu]'); if (du) return pick(du.dataset.tdu, du);
     const mo=t.closest('[data-tmo]'); if (mo) { const r=mo.getBoundingClientRect(); return itemMenu(mo.dataset.tmo, r.right, r.bottom); }
-    const ts=t.closest('[data-ts]'); if (ts) { sel=ts.dataset.ts; draft.s=''; draft.t=($('tdi')||{}).value||draft.t; draw(); return; }
+    const ts=t.closest('[data-ts]'); if (ts && ts.dataset.ts && t.closest('.tsy') && !coarse()) return symStack(ts.dataset.ts); if (ts) { sel=ts.dataset.ts; draft.s=''; draft.t=($('tdi')||{}).value||draft.t; draw(); return; }
     const cl=t.closest('[data-cal]'); if (cl) { const v=+cl.dataset.cal; if (!v) calM=null; else { calM[1]+=v; if (calM[1]<0) { calM[1]=11; calM[0]--; } if (calM[1]>11) { calM[1]=0; calM[0]++; } } return draw(); }
     const ce=t.closest('[data-tce]'); if (ce) return pick(ce.dataset.tce, ce);
     /* one click on a to-do's words edits it there (Enter or a click away saves, Esc puts it back);
@@ -20146,13 +20221,13 @@ const Todo=(()=>{
      click is on the bar itself, its date picker, a day in the calendar view, or a menu) */
   document.addEventListener('pointerdown', e=>{
     if (!on || e.button>0) return; const i=$('tdi'); if (!i || !i.value.trim()) return;
-    const t=e.target; if (!t.closest || t.closest('.tin,#tdp,#ctx,#pop,.tmen') || (view==='cal' && t.closest('[data-day]'))) return;
+    const t=e.target; if (!t.closest || t.closest('.tin,#tdp,#tsp,#ctx,#pop,.tmen') || (view==='cal' && t.closest('[data-day]'))) return;
     if (Pop.on() || Ctx.on() || P) return;
     draft.t=i.value; add();
   }, true);
   /* keys anywhere on the page: Esc goes home, a letter goes to the bar */
   addEventListener('keydown', e=>{
-    if (!on) return;
+    if (!on || sy) return;
     if (Pop.on() || Ctx.on() || P || !$('bdo').hidden || !$('bpp').hidden) return; const sa=document.activeElement; if (sa && sa.closest && sa.closest('#srp')) return; /* the search takes its own keys */
     try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
     const a=document.activeElement, typing=a && a!==ta && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');
@@ -20189,7 +20264,7 @@ const Todo=(()=>{
     const row='<button class="hr hsn" data-a="T"><span class="pg">'+SV.note+'</span><span class="nm">T0D0</span>'+(due ? '<span class="tdh" title="Due today or overdue">'+due+' due</span>' : '')+'</button>', S=d ? d.S : [];
     if (!S.length) return '<div class="htd">'+row+'</div>';
     return '<div class="hf htd'+(isOpen?' open':'')+'"><div class="hsr">'+row+'<button class="hsx" data-f="TDO" aria-expanded="'+isOpen+'" aria-label="Show your stacks">'+chev+'</button></div><div class="hk">'
-      +S.map(s=>{ const n=left.filter(x=>x.s===s.id).length; return '<button class="hr" data-st="'+E(s.id)+'"><span class="pg bsq" style="background:'+E(s.c)+';border-radius:50%"></span><span class="nm">'+E(s.n)+'</span>'+(n?'<span class="wd" title="Still to do">'+n+'</span>':'')+'</button>'; }).join('')+'</div></div>';
+      +S.map(s=>{ const n=left.filter(x=>x.s===s.id).length; return '<button class="hr" data-st="'+E(s.id)+'">'+(s.i ? '<span class="pg">'+mark(s.c, s.i)+'</span>' : '<span class="pg bsq" style="background:'+E(s.c)+';border-radius:50%"></span>')+'<span class="nm">'+E(s.n)+'</span>'+(n?'<span class="wd" title="Still to do">'+n+'</span>':'')+'</button>'; }).join('')+'</div></div>';
   }
   /* T0D0 with one stack showing, or all of them ('') */
   function openStack(id){ sel=stack(id) ? id : ''; draft.s=''; if (sel && view!=='list') { view='list'; ls.set('tdview', view); } return show(); }
@@ -20221,7 +20296,7 @@ const Todo=(()=>{
   function forget(){ hide(); d=null; sel=''; draft=none(); }
   view=ls.get('tdview')==='cal' ? 'cal' : 'list';
   /* for the due-date calendar on home: open to-dos with a day, and going to one */
-  async function due(quick){ if (!DEK) return []; if (quick) await peek(); else await load(); return alive().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:x.t, day:x.day, time:x.time||'', urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:''}; }); }
+  async function due(quick){ if (!DEK) return []; if (quick) await peek(); else await load(); return alive().filter(x=>!x.done && x.day).map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:x.t, day:x.day, time:x.time||'', urg:!!x.urg, over:isOver(x), sn:s?s.n:'', sc:s?s.c:'', sy:s && s.i ? mark(s.c, s.i) : ''}; }); }
   /* for SEARCH: every to-do, finished ones too */
   async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ if (!await peek() || !d.T[id]) await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
@@ -20937,7 +21012,7 @@ const Due=(()=>{
     const jt=daily && J.get(selDay);
     if (typeof jt==='string') { const g=gist(jt, 2); h+='<div class="dcs"><i class="dci jb" style="margin:0"></i>Daily</div><button class="dcr" data-jk="'+E(selDay)+'"><i class="dci jb"></i><span class="dct"><span class="dct1 j">'+(g.title?'<b>'+E(g.title)+'</b> ':'')+E(g.L.join(' '))+'</span><span class="dct2">'+g.w+' word'+(g.w===1?'':'s')+'</span></span><span class="dcgo">open ›</span></button>'; }
     if (!o.t.length && !o.b.length && !o.g.length) h+='<div class="dce">Nothing due on this day.</div>';
-    if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'"><i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i><span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.fn || (it.sn ? '/'+it.sn : 'T0D0'))+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
+    if (o.t.length) h+='<div class="dcs"><span class="dcm"><i class="t"></i></span>T0D0</div>'+o.t.map(it=>'<button class="dcr" data-td="'+E(it.id)+'">'+(it.sy || '<i class="dci" style="background:'+E(it.sc||'#7fa66f')+'"></i>')+'<span class="dct"><span class="dct1">'+E(it.t)+'</span><span class="dct2">'+E(it.fn || (it.sn ? '/'+it.sn : 'T0D0'))+(it.time?' · '+E(it.time):'')+(it.over?' · <span class="ov">overdue</span>':'')+'</span></span>'+(it.urg?'<span class="dcf" title="Urgent">'+SV.flag+'</span>':'')+'<span class="dcgo">open ›</span></button>').join('');
     if (o.b.length) h+='<div class="dcs"><span class="dcm"><i class="b"></i></span>Boards</div>'+o.b.map(c=>'<button class="dcr" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'"><i class="dci sq" style="--sw:'+E(c.bc)+';background:var(--sw)"></i><span class="dct"><span class="dct1">'+E(c.t||'(no title)')+'</span><span class="dct2">'+E(c.bn)+(c.ln?' › '+E(c.ln):'')+(c.tm?' · '+E(c.tm):'')+(c.over?' · <span class="ov">overdue</span>':'')+'</span></span><span class="dcgo">open ›</span></button>').join('');
     if (o.g.length) h+='<div class="dcs"><span class="dcm"><i class="g"></i></span>Google</div>'+o.g.map(v=>'<button class="dcr" data-gg="'+E(v.i)+'" title="Open in Google Calendar"><i class="dci gg"></i><span class="dct"><span class="dct1">'+E(v.t)+'</span><span class="dct2">'+E(GCal.span(v))+(v.l?' · '+E(v.l):'')+'</span></span><span class="dcgo">open ↗</span></button>').join('');
     return h+'</div></div>';
@@ -21108,7 +21183,7 @@ const CalPage=(()=>{
     for (let i=0;i<weeks*7;i++) {
       const dd=new Date(start); dd.setDate(start.getDate()+i); const k=dayKey(dd), o=by.get(k)||{t:[], b:[], g:[]}, n=o.t.length+o.b.length;
       const ov=o.t.some(x=>x.over) || o.b.some(x=>x.over), wd=(dd.getDay()+6)%7;
-      const its=[...o.t.map(x=>'<button class="cit'+(x.over?' ov':'')+'" data-td="'+E(x.id)+'" title="'+E(x.t)+'"><i'+(x.sc?' style="background:'+E(x.sc)+'"':'')+'></i>'+(x.time?'<em>'+E(x.time)+'</em>':'')+'<span>'+E(x.t)+'</span></button>'),
+      const its=[...o.t.map(x=>'<button class="cit'+(x.over?' ov':'')+'" data-td="'+E(x.id)+'" title="'+E(x.t)+'">'+(x.sy || '<i'+(x.sc?' style="background:'+E(x.sc)+'"':'')+'></i>')+(x.time?'<em>'+E(x.time)+'</em>':'')+'<span>'+E(x.t)+'</span></button>'),
         ...o.b.map(c=>'<button class="cit b'+(c.over?' ov':'')+'" data-bb="'+E(c.b)+'" data-bc="'+E(c.c)+'" title="'+E((c.t||'(no title)')+' · '+c.bn)+'"><i style="--sw:'+E(c.bc)+';background:var(--sw)"></i>'+(c.tm?'<em>'+E(c.tm)+'</em>':'')+'<span>'+E(c.t||'(no title)')+'</span></button>'),
         ...o.g.map(v=>'<button class="cit g" data-gg="'+E(v.i)+'" title="'+E(v.t+' · '+GCal.span(v)+' · Google Calendar')+'"><i></i>'+(v.tm?'<em>'+E(v.tm)+'</em>':'')+'<span>'+E(v.t)+'</span></button>')];
       const lab=nm(k)+(n ? ': '+n+' due'+(ov?', overdue':'') : '')+(o.g.length ? ', '+o.g.length+' Google event'+(o.g.length>1?'s':'') : '')+(J.has(k)?', you wrote on this day':'')+'. Enter adds a to-do.';
@@ -21126,7 +21201,7 @@ const CalPage=(()=>{
     /* Google events: the next two weeks only, so a daily meeting does not push the to-dos out of sight; one over several days once */
     let ng=0; { const end=addDays(t,14), seen=new Set(), now=Date.now(); for (const k of [...by.keys()].filter(k=>k>=t && k<end).sort()) for (const v of by.get(k).g) { if (seen.has(v.i) || (v.t1 && v.t1<=now)) continue; seen.add(v.i); ng++; rows.push({...v, k:'g', day:k}); } }
     const row=x=>x.k==='g' ? '<button class="cr g" data-gg="'+E(x.i)+'" title="Open in Google Calendar"><i></i><span class="crt"><b>'+E(x.t)+'</b><small>'+E(GCal.span(x))+(x.l?' · '+E(x.l):'')+'</small></span></button>' : x.k==='t'
-      ? '<button class="cr" data-td="'+E(x.id)+'"><i style="background:'+E(x.sc||'#7fa66f')+'"></i><span class="crt"><b>'+E(x.t)+'</b><small>'+E(x.fn || (x.sn ? '/'+x.sn : 'T0D0'))+(x.time?' · '+E(x.time):'')+'</small></span>'+(x.urg?'<span class="cf" title="Urgent">'+SV.flag+'</span>':'')+'</button>'
+      ? '<button class="cr" data-td="'+E(x.id)+'">'+(x.sy || '<i style="background:'+E(x.sc||'#7fa66f')+'"></i>')+'<span class="crt"><b>'+E(x.t)+'</b><small>'+E(x.fn || (x.sn ? '/'+x.sn : 'T0D0'))+(x.time?' · '+E(x.time):'')+'</small></span>'+(x.urg?'<span class="cf" title="Urgent">'+SV.flag+'</span>':'')+'</button>'
       : '<button class="cr b" data-bb="'+E(x.b)+'" data-bc="'+E(x.c)+'"><i style="--sw:'+E(x.bc)+';background:var(--sw)"></i><span class="crt"><b>'+E(x.t||'(no title)')+'</b><small>'+E(x.bn)+(x.ln?' › '+E(x.ln):'')+(x.tm?' · '+E(x.tm):'')+'</small></span></button>';
     const tm=x=>x.k==='t' ? (x.time||'99') : x.tm||(x.k==='g'?'':'99');
     rows.sort((a,b)=>a.day.localeCompare(b.day) || tm(a).localeCompare(tm(b)));
