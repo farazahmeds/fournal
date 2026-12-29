@@ -129,8 +129,8 @@ const World = (() => {
   /* ---- colours of the map ---- */
   const SAND = new Set('EG LY DZ MR ML NE TD SD SA YE OM AE QA KW IQ IR TM UZ NA EH DJ JO SO AF AU'.split(' ')), WOOD = new Set('BR CD CG GA CM GQ CF ID MY PG CO VE GY SR GF PE EC LA KH VN TH MM PH PA CR NI LR CI SL'.split(' '));
   const SKIN = {
-    dark:{sea:['#1d3044','#1b2d40'], land:['#4f7550','#587f57','#48694a'], sand:['#a08a5b','#aa9364','#947f53'], wood:['#3f6b45','#47764c','#38603f'], ice:['#a9b8c0','#b6c3ca','#9aabb4'], been:['#d99a3c','#e5a748','#cb8d32'], dots:'#f4efe0', done:'#ffce6a', rim:'#14212f'},
-    light:{sea:['#b9d5df','#b3d0db'], land:['#93b77c','#9cbf85','#88ac72'], sand:['#dfc78d','#e6cf98','#d6bd82'], wood:['#72a368','#7bab70','#69985f'], ice:['#f3f6f6','#ffffff','#e6ecee'], been:['#e79b3a','#efa748','#db8e2e'], dots:'#3b3024', done:'#b2451f', rim:'#8fb3c0'}};
+    dark:{sea:['#1d3044','#1b2d40'], land:['#4f7550','#587f57','#48694a'], sand:['#a08a5b','#aa9364','#947f53'], wood:['#3f6b45','#47764c','#38603f'], ice:['#a9b8c0','#b6c3ca','#9aabb4'], been:['#bd8058','#c78b64','#b1754e'], dots:'#f4efe0', done:'#ffce6a', rim:'#14212f'},
+    light:{sea:['#b9d5df','#b3d0db'], land:['#93b77c','#9cbf85','#88ac72'], sand:['#dccda5','#e2d5b0','#d3c49a'], wood:['#72a368','#7bab70','#69985f'], ice:['#f3f6f6','#ffffff','#e6ecee'], been:['#db9c76','#e2a883','#cf906a'], dots:'#3b3024', done:'#b2451f', rim:'#8fb3c0'}};
   const SET = CODES.map(c => SAND.has(c) ? 'sand' : WOOD.has(c) ? 'wood' : c === 'GL' ? 'ice' : 'land');
 
   /* ================= the panel over the goals ================= */
