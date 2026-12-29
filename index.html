@@ -441,8 +441,8 @@ html.modern #hacc{background:var(--panel);border-color:#555a5e;border-radius:8px
 #hacc b:hover{background:rgba(255,255,255,.08)} #hacc b.hot{background:var(--mhi,#cc7832);color:var(--mhi-ink,#111)} #hacc b.hot i{color:inherit}
 /* links between pages (Lnk): the link in the text, the box that picks a page, the bar under a clicked link */
 #mir .lnk{color:var(--num,#6897bb);text-decoration:underline;text-decoration-color:rgba(104,151,187,.55);text-underline-offset:.2em}
-#printv .lnk{color:#337ea9;text-decoration:underline}
-#lnp{position:fixed;z-index:72;width:min(54ch,calc(100vw - 16px));padding:.45em;background:#1e1e1e;border:1px solid #555;color:#ccc;font:var(--menu)/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#printv .lnk{color:#337ea9;text-decoration:underline} #printv .lnk a{color:inherit}
+#lnp{position:fixed;z-index:130;width:min(54ch,calc(100vw - 16px));padding:.45em;background:#1e1e1e;border:1px solid #555;color:#ccc;font:var(--menu)/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 html.modern #lnp,html.modern #lnb{background:var(--panel);border-color:#555a5e;border-radius:8px;color:#bbbbbb}
 #lnp .lh{display:flex;align-items:center;gap:.8ch;flex-wrap:wrap;padding:.15em .3ch .45em;border-bottom:1px solid #4b4f52;margin-bottom:.3em}
 #lnp .lw{color:#7d7d7d;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -461,10 +461,12 @@ html.modern #lnp,html.modern #lnb{background:var(--panel);border-color:#555a5e;b
 #lnp .none{padding:.4em .8ch;color:#888}
 #lnp .ft{padding:.35em .8ch 0;color:#777;font-size:.85em;border-top:1px solid #4b4f52;margin-top:.3em}
 @media (pointer:coarse){ #lnp .ft{display:none} }
+a.wl{color:var(--num,#6897bb);text-decoration:underline;text-decoration-color:rgba(104,151,187,.55);text-underline-offset:.2em;cursor:pointer;overflow-wrap:anywhere}
 #lnb{position:fixed;z-index:71;display:flex;align-items:center;gap:.4ch;padding:.2em .3ch;background:#1e1e1e;border:1px solid #555;color:#ccc;font:var(--menu)/1.35 var(--font);box-shadow:0 6px 18px rgba(0,0,0,.45);max-width:calc(100vw - 16px)}
 #lnb [data-a]{padding:.2em .8ch;border-radius:4px;cursor:pointer;white-space:nowrap;color:#9a9a9a}
 #lnb .lg{color:var(--num,#6897bb);overflow:hidden;text-overflow:ellipsis}
 #lnb [data-a]:hover{background:#3a3f44;color:#e6e6e6}
+#lnb [data-a],#lnb .sp{flex:none} #lnb .lg{flex:0 1 auto;min-width:0} #lnb{box-sizing:border-box}
 #lnb .sp{width:1px;align-self:stretch;background:#4b4f52;margin:0 .3ch}
 #schr{position:fixed;z-index:70;width:min(46ch,calc(100vw - 16px));padding:.6em;background:#1e1e1e;border:1px solid #555;color:#ccc;font:var(--menu)/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5);outline:none}
 html.modern #schr{background:var(--panel);border-color:#555a5e;border-radius:8px;color:#bbbbbb}
@@ -1293,6 +1295,7 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 #bdw .bsh b{color:#e8e8e8;font-weight:600}
 #bdw .bsh b[data-a]{cursor:text;padding:0 .3ch;border-radius:4px}
 #bdw #bcdesc{width:100%;box-sizing:border-box;font:inherit;color:#e2e2e2;background:rgba(0,0,0,.18);border:1px solid #4b4f52;border-radius:7px;padding:.6em 1.2ch;outline:none;resize:none;min-height:5em;line-height:1.5}
+#bdw #bcdv{box-sizing:border-box;border:1px solid transparent;border-radius:7px;padding:.6em 1.2ch;min-height:5em;line-height:1.5;color:#e2e2e2;background:rgba(0,0,0,.18);white-space:pre-wrap;overflow-wrap:anywhere;cursor:text} #bdw #bcdv[hidden]{display:none}
 #bdw #bcdesc:focus{border-color:var(--num,var(--hi));background:var(--bg)}
 #bdw .bpb{display:flex;align-items:center;gap:1.2ch;margin:.2em 0 .5em;font-size:.86em;color:#8c8f91}
 #bdw .bpb span{width:4ch;text-align:right;font-variant-numeric:tabular-nums}
@@ -5613,6 +5616,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [133,'links to websites', ['Select some words, right-click and pick Add link (or press Ctrl+K), then type or paste a web address: the words open it in','a new tab. Or just paste an address over the words. The same box still links to your pages. Works in a board card\'s','description and messages too, and addresses in to-dos and letters can be clicked.'], '2026-12-29'],
  [132,'icons in the menus', ['The menus at the top have a small picture on every row, no empty strip down the left, softer edges, and shortcuts drawn as','keys. Right-click menus have the same look. Every command is where it was.'], '2026-12-29'],
  [131,'symbols for your stacks', ['A T0D0 stack can have its own symbol now, not just a colour: a house, a briefcase, a cart, or any emoji. Click the','symbol beside its name to change it (on a phone, hold the stack), or pick one while you make a new stack.'], '2026-12-29'],
  [130,'any board on home', ['A board on an atlas or in a scratch folder can be under Boards on home as well: right-click it > Show on home,','under Boards. It stays where it is. Opened from home, Esc goes back home.'], '2026-12-28'],
@@ -6565,11 +6569,11 @@ async function makePdf(text, head, dark, key){
       const cx=cv.getContext('2d'); cx.fillStyle=dark?'#000':'#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
       const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); return {pos, wrap, K, w:cv.width, h:cv.height, data:new Uint8Array(await b.arrayBuffer())}; } catch(e){ return null; } }));
   /* the text as lines of styled cells [char, style]; a line with box lines or code is monospaced */
-  const lines=[[]];
+  const lines=[[]]; let url='';
   for (const [t,c0] of Code.parts(text.replace(/\t/g,'    '), key)){
-    const c=c0||'';
+    const c=c0||'', to=/\blnk\b/.test(c) ? url : ''; url=Sty.href(t, url);
     if (/\b(um|zm)\b/.test(c) || (/\bmk\b/.test(c) && /^(\*\*|\*|~~)$/.test(t))) continue;
-    for (const ch of t) { if (ch==='\n') lines.push([]); else lines[lines.length-1].push([ch, c]); }
+    for (const ch of t) { if (ch==='\n') lines.push([]); else lines[lines.length-1].push([ch, c, to]); }
   }
   /* which font draws a character: the line's own, else the other one, else '?' */
   const isBold=st=>/\bb\b|\bsh[1-3]\b/.test(st||'');
@@ -6607,8 +6611,9 @@ async function makePdf(text, head, dark, key){
     pages.push(pg); }
   const FN={s:'/F1', sb:'/F2', m:'/F3', mb:'/F4'}; Object.keys(F).filter(id=>!FN[id]).forEach((id,i)=>{ FN[id]='/F'+(5+i); });
   let picN=0; const picUse=[];
+  const annots=[]; /* where each page's web links are, so they can be clicked in the PDF */
   const streams=pages.map(pg=>{
-    let s=''; if (C.bg) s+=C.bg+' rg 0 0 '+f2(PW)+' '+f2(PH)+' re f\n';
+    const an=[]; annots.push(an); let s=''; if (C.bg) s+=C.bg+' rg 0 0 '+f2(PW)+' '+f2(PH)+' re f\n';
     /* one run of text in one font and style; returns its width */
     const run=(x,y,str,col,st,mono)=>{
       st=st||''; const bold=isBold(st), it=/\bi\b/.test(st), Z=mono?1:hz(st), I=Sty.info(st)||{};
@@ -6647,13 +6652,15 @@ async function makePdf(text, head, dark, key){
       if (r.length===1 && r[0][0]===PIC_FILL) { y-=LH; continue; }
       if (Zr>1) y-=LH*(Zr-1)+(gap?LH*0.5:0);
       let x=MX, i=0;
-      while (i<r.length){ let j=i; while (j<r.length && r[j][1]===r[i][1] && (r[j][0]===PIC_FILL)===(r[i][0]===PIC_FILL)) j++;
+      while (i<r.length){ let j=i; while (j<r.length && r[j][1]===r[i][1] && r[j][2]===r[i][2] && (r[j][0]===PIC_FILL)===(r[i][0]===PIC_FILL)) j++;
         const st=r[i][1];
         if (r[i][0]===PIC_FILL) { x+=(j-i)*CW; i=j; continue; } /* the room beside a picture */
         const str=r.slice(i,j).map(c=>c[0]).join('');
         const col = /\bmk\b|\bcfence\b|\bccom\b/.test(st) ? C.dim : /\bb\b/.test(st) ? C.hi : C.fg;
+        const x0=x;
         if (str.trim() || /\b[us]\b/.test(st)) x+=run(x, y, str, col, st, mono);
         else x+=mono ? str.length*CW : [...str].reduce((a,ch)=>a+wOf(ch,st,false),0);
+        if (r[i][2]) an.push('<</Type /Annot /Subtype /Link /Border [0 0 0] /Rect ['+f2(x0)+' '+f2(y-FS*0.3)+' '+f2(x)+' '+f2(y+FS*hz(st))+'] /A <</S /URI /URI ('+r[i][2].replace(/[\\()]/g,'\\$&')+')>>>>');
         i=j; }
       y-=LH;
     }
@@ -6683,7 +6690,7 @@ async function makePdf(text, head, dark, key){
   objs[2]='<</Type /Pages /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] /Count '+pages.length+'>>';
   for (let i=0;i<pages.length;i++){
     const z=await zpipe(enc.encode(streams[i]), new CompressionStream('deflate'));
-    objs[pageIds[i]]='<</Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(PW)+' '+f2(PH)+'] /Resources <</Font '+fontRes+(picUse.length ? ' /XObject <<'+picUse.map((_,n)=>'/Im'+n+' '+(imgAt+n)+' 0 R').join(' ')+'>>' : '')+'>> /Contents '+(pageIds[i]+1)+' 0 R>>';
+    objs[pageIds[i]]='<</Type /Page /Parent 2 0 R /MediaBox [0 0 '+f2(PW)+' '+f2(PH)+'] /Resources <</Font '+fontRes+(picUse.length ? ' /XObject <<'+picUse.map((_,n)=>'/Im'+n+' '+(imgAt+n)+' 0 R').join(' ')+'>>' : '')+'>>'+(annots[i].length ? ' /Annots ['+annots[i].join(' ')+']' : '')+' /Contents '+(pageIds[i]+1)+' 0 R>>';
     objs[pageIds[i]+1]=[ '<</Length '+z.length+' /Filter /FlateDecode>>', z ];
   }
   picUse.forEach((im,n)=>{ objs[imgAt+n]=[ '<</Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Interpolate false /Filter /DCTDecode /Length '+im.data.length+'>>', im.data ]; });
@@ -6738,7 +6745,7 @@ async function exportPage(c, a){
     if(!c.text.trim())return;
   }
   const P=await pageInfo(c);
-  if (how==='txt'||how==='text') { const cn=Code.pageLang(c.key) && c.name; if (cn) { saveFile(cn, c.text, 'text/plain'); return c.status('SAVED '+cn.toUpperCase()); } saveFile(P.base+'.txt', Sty.strip(c.text), 'text/plain'); return c.status('SAVED '+P.base.toUpperCase()+'.TXT'); }
+  if (how==='txt'||how==='text') { const cn=Code.pageLang(c.key) && c.name; if (cn) { saveFile(cn, c.text, 'text/plain'); return c.status('SAVED '+cn.toUpperCase()); } saveFile(P.base+'.txt', Sty.text(c.text), 'text/plain'); return c.status('SAVED '+P.base.toUpperCase()+'.TXT'); }
   if (LOCKED_RE.test(how) || /^(fpage|page) (locked|encrypted)$/.test(how)) return exportLocked(c, P);
   if (how===FPAGE||how==='page') {
     const j=await pageObj(c, P);
@@ -6820,12 +6827,12 @@ function printFill(k){
   let h='';
   /* paper uses a normal font; table lines (box characters) stay monospaced so their columns line up */
   const v=Code.open(ta.value).replace(/\s+$/,''), boxL=new Set(v.split('\n').map((l,i)=>BOXCH.test(l) ? i : -1));
-  let ln=0;
+  let ln=0, url='';
   for (let [t,c] of Code.parts(v, k)){
-    const at=ln; ln+=t.split('\n').length-1;
+    const at=ln, to=/\blnk\b/.test(c||'') ? url : ''; ln+=t.split('\n').length-1; url=Sty.href(t, url);
     if (/\b(um|zm)\b/.test(c||'') || (/\bmk\b/.test(c||'') && /^(\*\*|\*|~~)$/.test(t))) continue;
     if (c==='mk' && BOXCH.test(t[0])) c='mk bx'; /* box lines stretched to the line height, so tables join up */
-    const sx=Sty.css(c, true), one = x => c ? '<span class="'+c+'"'+(/\btag\b/.test(c) ? ' style="background:'+chipColor(x)+'"' : sx ? ' style="'+sx.replace(/"/g,"'")+'"' : '')+'>'+htm(x)+'</span>' : htm(x);
+    const sx=Sty.css(c, true), one = x => c ? '<span class="'+c+'"'+(/\btag\b/.test(c) ? ' style="background:'+chipColor(x)+'"' : sx ? ' style="'+sx.replace(/"/g,"'")+'"' : '')+'>'+(to ? '<a href="'+htm(to).replace(/"/g,'&quot;')+'">'+htm(x)+'</a>' : htm(x))+'</span>' : htm(x);
     if (!t.split('\n').some((_,j)=>boxL.has(at+j))) { h+=one(t); continue; }
     h += t.split('\n').map((x,j)=>x && boxL.has(at+j) ? '<span class="pmono">'+one(x)+'</span>' : one(x)).join('\n');
   }
@@ -6986,17 +6993,52 @@ const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p
    synced, shared and kept in HISTORY like the words themselves; nothing else changes.
    A mark is one private-use character (U+F0100) and then Unicode tag characters
    (U+E0020-E007E, plain ASCII moved up to plane 14): TAG"{c:red}" starts red text, TAG"{/c}" ends it. Kinds: c colour, g highlight,
-   f font, k inline code, l link to another page (its value is the page key, URI-encoded; see Lnk),
+   f font, k inline code, l link (its value is a page's key or a web address, URI-encoded; see Lnk),
    h heading (anywhere on a line, it makes the line a heading).
    Marks are zero wide on screen (the StyleZero font), and each is one unit for the
    cursor (the tag characters join the private-use one), so it steps over a mark at once
    and stops on both sides: just inside a style or just outside it. A style ends with its line. On screen the text
    stays cell for cell over the textarea: a word in another font is drawn with its letters
    spread or tightened to fill exactly its own cells. */
+/* ---------- web links ----------
+   What counts as a web address, and web links in plain words (a card's description, messages, to-dos, letters):
+   an address written out, or [words](https://address). Only http, https and mailto ever open. */
+const Web=(()=>{
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const HOST=/^(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}[\p{L}\p{N}-]*\p{L}(?::\d{1,5})?(?:[\/?#]\S*)?$/u, MAIL=/^(?:mailto:)?[^\s@\/:<>"]+@[\p{L}\p{N}.-]+\.\p{L}{2,}(?:\?\S*)?$/iu;
+  /* what was typed as a full address, or '' when it is not one */
+  function norm(x){
+    x=String(x||'').trim(); if (!x || /\s/.test(x) || x.length>2000) return '';
+    if (MAIL.test(x)) x='mailto:'+x.replace(/^mailto:/i,''); else if (HOST.test(x)) x='https://'+x; else if (!/^https?:\/\/[^\s\/]/i.test(x)) return '';
+    try { const u=new URL(x); return /^(https?|mailto):$/.test(u.protocol) ? u.href : ''; } catch(e){ return ''; }
+  }
+  /* surely an address, not a page called a.py or notes.md */
+  const sure=x=>{ x=String(x||'').trim(); return !!norm(x) && (/^(https?:\/\/|mailto:|www\.)/i.test(x) || MAIL.test(x) || /^[^\/]+\.[^\/]+\/\S/.test(x)); };
+  const show=u=>String(u).replace(/^(https?:\/\/(www\.)?|mailto:)/i,'').replace(/\/$/,'');
+  const open=u=>{ u=norm(u); if (!u) return false; if (/^mailto:/.test(u)) location.href=u; else window.open(u, '_blank', 'noopener,noreferrer'); return true; };
+  const RX=()=>/\[([^\[\]\n]+)\]\(([^\s()]+)\)|(?<![\p{L}\p{N}@\/.])(?:https?:\/\/|www\.)[^\s<>"]+/giu;
+  /* the text cut into plain pieces and links: {t} or {t, u} */
+  function parts(t){
+    t=String(t||''); const R=RX(), out=[]; let at=0, m;
+    while ((m=R.exec(t))){ let w=m[1], n=m[0].length;
+      if (w==null) { w=m[0]; for (;;) { const e=w[w.length-1]; if (/[.,;:!?'*_\]}]/.test(e) || (e===')' && w.split(')').length>w.split('(').length)) w=w.slice(0,-1); else break; } n=w.length; }
+      const u=norm(m[1]!=null ? m[2] : w); if (!u) continue;
+      if (m.index>at) out.push({t:t.slice(at,m.index)}); out.push({t:w, u, md:m[1]!=null}); at=R.lastIndex=m.index+n; }
+    if (at<t.length) out.push({t:t.slice(at)}); return out;
+  }
+  const has=t=>parts(t).some(x=>x.u);
+  const html=(t, f=esc)=>parts(t).map(x=>x.u ? '<a class="wl" href="'+esc(x.u)+'" target="_blank" rel="noopener noreferrer" draggable="false" title="'+esc(x.u)+'">'+esc(x.t)+'</a>' : f(x.t)).join('');
+  const plain=t=>parts(t).map(x=>x.t).join(''); /* for one-line previews */
+  const md=(w, u)=>'['+w.replace(/\[/g,'(').replace(/\]/g,')').replace(/\s+/g,' ')+']('+u.replace(/\(/g,'%28').replace(/\)/g,'%29')+')';
+  /* a link inside a to-do or a card opens; the click does nothing else there */
+  for (const ev of ['click','dblclick']) document.addEventListener(ev, e=>{ if (e.target.closest && e.target.closest('a.wl')) e.stopPropagation(); }, true);
+  return {norm, sure, show, open, parts, has, html, plain, md};
+})();
 const Sty=(()=>{
   const T=s=>String.fromCodePoint(0xF0100, ...[...s].map(ch=>0xE0000+ch.charCodeAt(0)));
   const TOK='\\u{F0100}\\u{E007B}[\\u{E0020}-\\u{E007A}\\u{E007C}\\u{E007E}]*\\u{E007D}';
   const ANY=/[\u{E0020}-\u{E007F}\u{F0100}]/u, ALL=/[\u{E0020}-\u{E007F}\u{F0100}]/gu, ENDTOK=new RegExp(TOK+'$','u'), STARTTOK=new RegExp('^'+TOK,'u');
+  const LONG=14000; /* the longest a mark can be: a web address of 2000 characters, URI-encoded */
   const un=s=>String.fromCharCode(...[...s].slice(1).map(ch=>ch.codePointAt(0)-0xE0000));
   const parse=m=>{ const x=un(m).slice(1,-1), c=x[0]==='/', [k,v='']=(c?x.slice(1):x).split(':'); return {k, v, c}; };
   const open=(k,v)=>T('{'+k+(v?':'+v:'')+'}'), close=k=>T('{/'+k+'}');
@@ -7051,6 +7093,17 @@ const Sty=(()=>{
     while ((m=R.exec(v))){ if (m[0]==='\n') { end(m.index); continue; } const t=parse(m[0]); if (t.k!==k) continue;
       end(m.index); if (!t.c) o={a:m.index+m[0].length, v:t.v}; }
     end(v.length); return out;
+  }
+  /* walking the pieces of a page: the web address the next piece is linked to, after piece t ('' for none) */
+  function href(t, u){
+    if (t.includes('\n')) u=''; if (!ANY.test(t)) return u;
+    for (const [m] of t.matchAll(new RegExp(TOK,'gu'))) { const x=parse(m); if (x.k==='l') { u=''; if (!x.c) try { u=Web.norm(decodeURIComponent(x.v)); } catch(e){} } }
+    return u;
+  }
+  /* the page as plain text, with the address after the words of a web link */
+  function text(v){
+    for (const L of runs(v,'l').reverse()) { let u=''; try { u=Web.norm(decodeURIComponent(L.v)); } catch(e){} const w=strip(v.slice(L.a,L.b)).trim(); if (u && w && Web.norm(w)!==u) v=v.slice(0,L.b)+' ('+u+')'+v.slice(L.b); }
+    return strip(v);
   }
   /* the pieces to draw, with style classes added: sc-red, sg-yellow, sf-serif, sk, sh1-3; marks are 'zm' */
   function apply(parts){
@@ -7187,9 +7240,9 @@ const Sty=(()=>{
     const v=ta.value, a=ta.selectionStart; if (a!==ta.selectionEnd) return false;
     if (e.key==='Backspace'){
       if (a===0 || v[a-1]==='\n') { /* at the very start of a heading line: it becomes normal text */
-        let q=a, m; while ((m=STARTTOK.exec(v.slice(q,q+60)))){ if (parse(m[0]).k==='h') { ta.setSelectionRange(q, q+m[0].length); document.execCommand('delete'); return true; } q+=m[0].length; }
+        let q=a, m; while ((m=STARTTOK.exec(v.slice(q,q+LONG)))){ if (parse(m[0]).k==='h') { ta.setSelectionRange(q, q+m[0].length); document.execCommand('delete'); return true; } q+=m[0].length; }
       }
-      let q=a, hd=-1, m; while ((m=ENDTOK.exec(v.slice(Math.max(0,q-60),q)))){ if (parse(m[0]).k==='h') hd=q-m[0].length; q-=m[0].length; }
+      let q=a, hd=-1, m; while ((m=ENDTOK.exec(v.slice(Math.max(0,q-LONG),q)))){ if (parse(m[0]).k==='h') hd=q-m[0].length; q-=m[0].length; }
       if (hd<0 && q>0 && v[q-1]!=='\n' && ANY.test(v.slice(q,a)||'')===false) return false;
       if (q===a) return false;
       if (hd>=0) { const w=v.slice(q,a).replace(new RegExp(TOK,'gu'), t=>parse(t).k==='h'?'':t); ta.setSelectionRange(q,a); if (w) ins(w); else document.execCommand('delete'); return true; }
@@ -7197,7 +7250,7 @@ const Sty=(()=>{
       const n=q>=2 && /[\uDC00-\uDFFF]/.test(v[q-1]) ? 2 : 1;
       ta.setSelectionRange(q-n, q); document.execCommand('delete'); ta.setSelectionRange(a-n, a-n); return true;
     }
-    let q=a, m; while ((m=STARTTOK.exec(v.slice(q,q+60)))) q+=m[0].length;
+    let q=a, m; while ((m=STARTTOK.exec(v.slice(q,q+LONG)))) q+=m[0].length;
     if (q===a || q>=v.length) return false;
     const n=/[\uD800-\uDBFF]/.test(v[q]) ? 2 : 1;
     ta.setSelectionRange(q, q+n); document.execCommand('delete'); ta.setSelectionRange(a, a); return true;
@@ -7210,7 +7263,7 @@ const Sty=(()=>{
     const cl=KINDS.filter(k=>s[k]).reverse().map(close).join(''), op=(s.h?open('h',String(s.h)):'')+KINDS.filter(k=>s[k]).map(k=>open(k,k==='k'?'':s[k])).join('');
     ins(cl+'\n'+op); return true;
   }
-  return {apply, info, css, color, node, headHtml, fitHead, set, calc, clear, key, enter, at, has, strip, edit, put, runs, FONTS, COLORS, font, open, close, ANY};
+  return {apply, info, css, color, node, headHtml, fitHead, set, calc, clear, key, enter, at, has, strip, text, href, edit, put, runs, FONTS, COLORS, font, open, close, ANY};
 })();
 function segs(v){
   const h=hashLine(v);
@@ -9102,7 +9155,7 @@ const SLASH={
   symbol:{help:'special characters (same as /symbols)', run:()=>Chars.open()},
   chars:{help:'special characters (same as /symbols)', run:()=>Chars.open()},
   code:{help:'a code block in colour (pasted code becomes one too)', run:()=>Code.insert()},
-  link:{help:'link to another page (select words first; /link name, or [[ too)', run:()=>Lnk.open()},
+  link:{help:'link to a website or another page (select words first; /link name, or [[ too)', run:()=>Lnk.open()},
   cls:{help:'clear the screen (text stays)', run:()=>cls()},
   clear:{help:'clear the screen (text stays)', run:()=>cls()},
   lock:{help:'save and lock the journal now', run:()=>lock('Journal locked.')},
@@ -11256,7 +11309,7 @@ const SlashMenu=(()=>{
     {name:'Color', ic:'<span style="color:#d9822b">A</span>', al:'colour text highlight background', go:()=>Col.open()},
     {name:'Heading', ic:'H', al:'title headline h1 h2 h3', sub:heads},
     {name:'Format', ic:'<b>B</b>', al:'bold italic underline strike style extra', sub:fmt},
-    {name:'Link to page', ic:'↗', ky:'Ctrl+K', al:'link connect hyperlink page [[', go:()=>Lnk.open()}];
+    {name:'Add link', ic:'↗', ky:'Ctrl+K', al:'link to page web website url address connect hyperlink [[', go:()=>Lnk.open()}];
   function search(q){
     const out=[], score=it=>{ const n=it.name.toLowerCase(), a=(it.al||'').toLowerCase();
       return n.startsWith(q) ? 1 : n.split(/\s+/).some(x=>x.startsWith(q)) ? 2 : a.split(/\s+/).some(x=>x.startsWith(q)) ? 3 : (n+' '+a).includes(q) ? 4 : 0; }, hit=it=>(it.sc=score(it))>0;
@@ -11284,9 +11337,9 @@ const SlashMenu=(()=>{
     if (!ro) L.push({name:'Paste', ic:'📋', ky:C+'+V', run:()=>paste(false)}, {name:'Paste as plain text', ic:'T', ky:C+'+Shift+V', run:()=>paste(true)}, {name:'Delete', ic:'⌫', off:!sel, run:()=>{ ta.focus(); document.execCommand('delete'); }});
     L.push({name:'Select all', ic:'▭', ky:C+'+A', run:()=>{ ta.focus(); ta.select(); }});
     const lk=Lnk.linkAt(ta.selectionStart);
-    if (lk) L.push({sep:1}, {name:'Open link', ic:'↗', ky:C+'+click', run:()=>Lnk.follow(lk.v)}, ...(ro ? [] : [{name:'Change link', ic:'⇄', run:()=>Lnk.open()}, {name:'Remove link', ic:'⌀', run:()=>Lnk.remove(lk)}]));
-    else if (!ro) L.push({sep:1}, {name:'Link to page', ic:'↗', ky:C+'+K', run:()=>Lnk.open()});
-    if (!ro) L.push({sep:1}, ...GROUPS().filter(g=>g.name!=='Link to page'));
+    if (lk) L.push({sep:1}, {name:'Open link', ic:'↗', ky:C+'+click', run:()=>Lnk.follow(lk.v)}, ...(Lnk.web(lk) ? [{name:'Copy address', ic:'⧉', run:()=>Lnk.copy(lk)}] : []), ...(ro ? [] : [{name:'Change link', ic:'⇄', run:()=>Lnk.open()}, {name:'Remove link', ic:'⌀', run:()=>Lnk.remove(lk)}]));
+    else if (!ro) L.push({sep:1}, {name:'Add link', ic:'↗', ky:C+'+K', run:()=>Lnk.open()});
+    if (!ro) L.push({sep:1}, ...GROUPS().filter(g=>g.name!=='Add link'));
     if (isModern()) L.push({sep:1}, {name:'Find and replace', ic:'⌕', ky:C+'+F', run:()=>Find.open(false)});
     return L; };
   function build(){
@@ -11622,15 +11675,18 @@ const Chars=(()=>{
   function close(soft){ if (!W || W.hidden) return; W.hidden=true; const s=sel; sel=null; if (!soft) { ta.focus(); if (s) try { ta.setSelectionRange(s.a, s.b); } catch(e){} } }
   return {open, close, on:()=>!!(W && !W.hidden), holding:()=>!!H, HOLD};
 })();
-/* ---------- links between pages ----------
-   Select some words, then right-click > Link to page (or Ctrl+K, or / > Link to page): a small box opens
+/* ---------- links: to a website, or between pages ----------
+   Select some words, then right-click > Add link (or Ctrl+K, or / > Add link): a small box opens
    right at the words, showing them dimmed with "link to" after them. Type a few letters and pages come up by
    their path (/Folder/page name, /page name, /journal/17 Dec 2026); arrows and ENTER pick, TAB fills in the
    path, ESC leaves the words as they were. With nothing typed the whole Scratch tree
    comes first, blank pages too, then the latest days; picking a folder shows what is in it. "+ New page" makes a scratch page with that name (in a folder
    when the name is folder/page, made if missing) and links to it.
    With nothing selected (typing [[, /link, or /link name + ENTER) the page's name goes in at the cursor as the link.
-   A link is one more invisible style mark (Sty kind 'l', value = the page key, URI-encoded), so it is saved,
+   A web address typed or pasted in the box links to that site; an address pasted over selected words links them
+   at once, and one pasted alone becomes a link of itself. A web link opens in a new tab, on shared pages too.
+   The same box works in a card's description and messages (S.el), where a link is written [words](address).
+   A link is one more invisible style mark (Sty kind 'l', value = the page key or the address, URI-encoded), so it is saved,
    encrypted, synced, shared and kept in HISTORY with the words, and it still works after the page is renamed
    or moved (its key never changes). The pointer turns into a hand over a link and a click opens its page;
    right-click it to change or remove it. On a phone a tap shows a small bar: Open / Change / Remove. */
@@ -11642,6 +11698,7 @@ const Lnk=(()=>{
   const canType=()=>mode==='edit' && !ed.hidden && !ta.readOnly && !lockedHere() && !(Share.L && Share.L.guest);
   const DAY='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   const dayName=k=>kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const WEB='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg>';
   const DIR='<svg viewBox="0 0 24 24"><path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H19A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg>';
   /* every page you could link to, with its path */
   function entry(k, t){
@@ -11664,7 +11721,7 @@ const Lnk=(()=>{
   }
   /* the open page is listed too, blank or not: a list without it looks as if it had lost a page */
   function find(q){
-    if (!items) return [];
+    if (!items || S.el || Web.sure(q)) return [];
     const s=q.toLowerCase().replace(/^\/+/,'').trim(), X=tree(items), D=items.filter(x=>x.day && x.k!==S.key);
     if (!s) return [...X, ...D.sort((a,b)=>b.when-a.when).slice(0,12)];
     const L=[...X.filter(x=>x.f==null || x.hay!==s), ...D];
@@ -11674,8 +11731,8 @@ const Lnk=(()=>{
   }
   /* ---- the box ---- */
   function ui(){
-    if (W) return; W=document.createElement('div'); W.id='lnp'; W.hidden=true; W.setAttribute('role','dialog'); W.setAttribute('aria-label','Link to page'); document.body.append(W);
-    W.innerHTML='<div class="lh"><span class="lw"></span><span class="la">link to</span><input type="text" spellcheck="false" autocomplete="off" placeholder="page name or /folder/page" aria-label="Page to link to"></div>'
+    if (W) return; W=document.createElement('div'); W.id='lnp'; W.hidden=true; W.setAttribute('role','dialog'); W.setAttribute('aria-label','Add link'); document.body.append(W);
+    W.innerHTML='<div class="lh"><span class="lw"></span><span class="la">link to</span><input type="text" spellcheck="false" autocomplete="off" placeholder="web address or page name" aria-label="Web address or page to link to"></div>'
       +'<div class="ll" role="listbox"></div><div class="ft">↑↓ pick · ENTER link · TAB fill in · ESC cancel</div>';
     const inp=W.querySelector('input');
     W.addEventListener('mousedown', e=>{ if (e.target.tagName!=='INPUT') e.preventDefault(); });
@@ -11687,7 +11744,7 @@ const Lnk=(()=>{
       if (k==='Escape') { e.preventDefault(); return close(false); }
       if (k==='ArrowDown'||k==='ArrowUp') { e.preventDefault(); if (n) { S.hot=(S.hot+(k==='ArrowDown'?1:-1)+n)%n; S.auto=false; mark(); } return; }
       if (k==='Enter') { e.preventDefault(); if (S.list[S.hot]) pick(S.list[S.hot]); return; }
-      if (k==='Tab') { e.preventDefault(); const it=S.list[S.hot]; if (it && it.f!=null) into(it); else if (it && !it.nw) type((it.dir+it.name).replace(/ · .*$/,'')); return; }
+      if (k==='Tab') { e.preventDefault(); const it=S.list[S.hot]; if (it && it.f!=null) into(it); else if (it && !it.nw && !it.w) type((it.dir+it.name).replace(/ · .*$/,'')); return; }
     });
     onAway(e=>{ if (S && !e.target.closest('#lnp')) close(false); });
     addEventListener('resize', ()=>{ if (S) place(); });
@@ -11698,18 +11755,21 @@ const Lnk=(()=>{
   function into(f){ type(f.dir+f.name+'/'); W.querySelector('input').focus({preventScroll:true}); }
   function draw(){
     const q=S.q.trim(), L=find(q), exact=q && L.some(x=>x.f==null && x.name.toLowerCase()===q.replace(/^\/+/,'').split('/').pop().toLowerCase());
-    S.list=L.slice(); if (q && !exact && !/\/$/.test(q) && !/^\/?journal\//i.test(q)) S.list.push({nw:1, name:q.replace(/^\/+/,'')});
-    if (S.auto) S.hot=Math.max(0, S.list.findIndex(x=>x.k && x.k!==S.key));
+    const u=Web.norm(q), w=u && {w:u, name:Web.show(u)};
+    S.list=L.slice(); if (w && (S.el || Web.sure(q))) S.list=[w]; else if (w && !(items||[]).some(x=>x.name.toLowerCase()===q.toLowerCase())) S.list.push(w);
+    if (q && !S.el && !Web.sure(q) && !exact && !/\/$/.test(q) && !/^\/?journal\//i.test(q)) S.list.push({nw:1, name:q.replace(/^\/+/,'')});
+    if (S.auto) S.hot=Math.max(0, S.list.findIndex(x=>x.w || x.k && x.k!==S.key));
     if (S.hot>=S.list.length) S.hot=Math.max(0,S.list.length-1);
     const ll=W.querySelector('.ll');
-    ll.innerHTML=S.list.length ? S.list.map((x,i)=>x.nw
+    ll.innerHTML=S.list.length ? S.list.map((x,i)=>x.w
+        ? '<div class="li" data-i="'+i+'" role="option"><span class="ic">'+WEB+'</span><span class="nm">'+E(x.name)+'</span><span class="ky">'+(/^mailto:/.test(x.w) ? 'email' : 'website')+'</span></div>' : x.nw
         ? '<div class="li nw" data-i="'+i+'" role="option"><span class="ic">+</span><span class="nm">New page <b>'+E(x.name)+'</b></span></div>'
         : '<div class="li" data-i="'+i+'" role="option"><span class="ic">'+(x.f!=null?DIR:x.day?DAY:fileIcon(x.k))+'</span><span class="nm"><span class="dd">'+E(x.dir)+'</span>'+E(x.name)+(x.f!=null?'<span class="dd">/</span>':'')+'</span><span class="ky">'+E(x.k && x.k===S.key ? 'this page' : x.meta||'')+'</span></div>').join('')
-      : '<div class="none">'+(items ? (/\/$/.test(q) ? 'Nothing in here yet. Type a name after the / to make a page.' : 'No pages yet. Type a name to make one.') : 'Reading your pages...')+'</div>';
+      : '<div class="none">'+(S.el ? (q ? 'That is not a web address yet.' : 'Type or paste a web address.') : items ? (/\/$/.test(q) ? 'Nothing in here yet. Type a name after the / to make a page.' : 'No pages yet. Type a name to make one.') : 'Reading your pages...')+'</div>';
     mark();
   }
   function mark(){ W.querySelectorAll('.li').forEach(r=>r.classList.toggle('hot', +r.dataset.i===S.hot)); const h=W.querySelector('.li.hot'); if (h) h.scrollIntoView({block:'nearest'}); }
-  function anchor(){ const r=SlashMenu.offRect(S.a+1) || SlashMenu.offRect(S.a) || caretBox(); return r; }
+  function anchor(){ if (S.el) return S.el.getBoundingClientRect(); const r=SlashMenu.offRect(S.a+1) || SlashMenu.offRect(S.a) || caretBox(); return r; }
   function place(){ const r=anchor(), w=W.offsetWidth, h=W.offsetHeight;
     let x=Math.min(Math.max(8, r.left-12), innerWidth-w-8), y=r.top-6; /* over the words, so they read on in the box */
     if (y+h>innerHeight-8) y=Math.max(8, innerHeight-h-8);
@@ -11720,14 +11780,32 @@ const Lnk=(()=>{
     hideBar(); try { SlashMenu.close(); } catch(e){}
     let a=ta.selectionStart, b=ta.selectionEnd; const L=linkAt(a); if (L && (a===b || (a>=L.a && b<=L.b))) { a=L.a; b=L.b; }
     ui(); S={a, b, key:cur, q:q0||'', hot:0, auto:true, list:[], br:!!br, was:L ? dec(L.v) : null};
-    const words=Sty.strip(ta.value.slice(a,b)).replace(/\s+/g,' ').trim();
+    if (!S.q && S.was && Web.norm(S.was)) S.q=S.was;
+    show(Sty.strip(ta.value.slice(a,b)));
+    pages(true).then(()=>{ if (S && !S.el) { draw(); place(); } }).catch(()=>{});
+  }
+  function show(words){
+    words=words.replace(/\s+/g,' ').trim();
     W.querySelector('.lw').textContent=words.length>40 ? words.slice(0,39)+'…' : words;
     W.querySelector('.la').textContent=words ? (S.was ? '→ change link to' : '→ link to') : 'link to';
-    const inp=W.querySelector('input'); inp.value=S.q; W.hidden=false; draw(); place(); inp.focus({preventScroll:true});
-    pages(true).then(()=>{ if (S) { draw(); place(); } }).catch(()=>{});
+    const inp=W.querySelector('input'); inp.value=S.q; W.hidden=false; draw(); place(); inp.focus({preventScroll:true}); if (S.was) inp.select();
+    inp.placeholder=S.el ? 'web address' : 'web address or page name';
+  }
+  /* the same box over a plain text field (a card's description or message): web addresses only */
+  function openIn(el){
+    if (!el || el.readOnly || el.disabled) return; ui();
+    let a=el.selectionStart, b=el.selectionEnd, was=null, words=el.value.slice(a,b), at=0;
+    for (const x of Web.parts(el.value)) { const n=x.md ? el.value.indexOf('](', at+x.t.length)+2 : 0, len=x.md ? el.value.indexOf(')', n)+1-at : x.t.length;
+      if (x.u && a>=at && b<=at+len) { words=x.md ? x.t : ''; was=x.u; a=at; b=at+len; break; } at+=len; }
+    S={el, id:el.id, a, b, words, was, q:was||'', hot:0, auto:true, list:[]}; show(words);
+  }
+  function backIn(s, text){
+    const el=s.el.isConnected ? s.el : s.id && document.getElementById(s.id); if (!el) return; el.hidden=false; el.focus();
+    try { el.setSelectionRange(s.a, s.b); } catch(e){} if (text!=null) ins(text);
   }
   function close(done){
     if (!S) return; const s=S; S=null; W.hidden=true;
+    if (s.el) { if (!done) backIn(s); return; }
     if (s.key!==cur) return; ta.focus();
     if (!done) { try { ta.setSelectionRange(s.a, s.b); } catch(e){} if (s.br && s.a===s.b && canType()) ins('[['); }
     repaint();
@@ -11748,25 +11826,28 @@ const Lnk=(()=>{
   }
   async function pick(it){
     if (!S || !it) return; if (it.f!=null) return into(it); const s=S;
+    if (s.el) { close(true); return backIn(s, s.words.trim() ? Web.md(s.words.trim(), it.w) : it.w); }
     if (it.nw) { const m=await make(it.name); it={k:m.k, name:m.name}; }
     close(true); if (s.key!==cur || !canType()) return;
-    put(it.k, s.a, s.b, it.day ? dayName(it.k) : it.name);
+    put(it.w||it.k, s.a, s.b, it.w ? it.name : it.day ? dayName(it.k) : it.name);
   }
   /* words a..b become a link to page k; with nothing selected, name goes in as the link */
   function put(k, a, b, name){
     ta.focus(); if (a===b) { ta.setSelectionRange(a,a); ins(name); b=a+name.length; }
     const r=Sty.calc('l', enc(k), ta.value, a, b); if (!r) return; Sty.put(r);
     const c=Sty.close('l'), i=ta.value.indexOf(c, r.b); if (i>=0 && i-r.b<400) { const q=i+c.length; ta.setSelectionRange(q,q); }
-    repaint(); status('LINKED TO '+String(isScratch(k) ? Scratch.name(k,'') : dayName(k)).toUpperCase());
+    repaint(); status('LINKED TO '+String(Web.norm(k) ? Web.show(k) : isScratch(k) ? Scratch.name(k,'') : dayName(k)).toUpperCase());
   }
   function remove(L){
     if (!L || !canType()) return; hideBar();
     const r=Sty.calc('l', '', ta.value, L.a, L.b); if (r) { Sty.put(r); ta.setSelectionRange(r.b, r.b); } repaint(); status('LINK REMOVED');
   }
+  const web=L=>Web.norm(dec(L.v));
+  const copy=L=>navigator.clipboard.writeText(web(L)).then(()=>status('ADDRESS COPIED'), ()=>status('COPY IS BLOCKED BY THE BROWSER'));
   /* the link the cursor is in (or right at the end of) */
   function linkAt(p, v){ v=v==null?ta.value:v; if (v.indexOf('\u{F0100}')<0) return null; return Sty.runs(v,'l').find(r=>p>=r.a && p<=r.b && r.b>r.a) || null; }
   async function follow(v){
-    hideBar(); const k=dec(v);
+    hideBar(); const k=dec(v); if (Web.open(k)) return;
     if (isShared(cur) || (Share.L && Share.L.guest)) return status('LINKS OPEN ONLY IN THE JOURNAL THAT MADE THEM');
     if (k===cur) return status('THAT IS THIS PAGE');
     if (isScratch(k)) { const L=await pages(true); if (!L.some(x=>x.k===k)) return status('THAT PAGE IS GONE. UNDELETE MAY BRING IT BACK'); }
@@ -11781,27 +11862,33 @@ const Lnk=(()=>{
       B.addEventListener('mousedown', e=>e.preventDefault());
       B.addEventListener('click', e=>{ const t=e.target.closest('[data-a]'); if (!t || !bar) return; const L=bar, a=t.dataset.a;
         if (a==='go') follow(L.v); else if (a==='ch') { ta.setSelectionRange(L.a, L.b); open(); } else if (a==='rm') remove(L); }); }
-    const k=dec(L.v), it=(items||[]).find(x=>x.k===k), nm=it ? it.dir+it.name : isScratch(k) ? '/'+Scratch.name(k,'') : /^\d{4}-/.test(k) ? '/journal/'+dayName(k) : 'a page';
+    const k=dec(L.v), it=(items||[]).find(x=>x.k===k), u=Web.norm(k), nm=u ? Web.show(u) : it ? it.dir+it.name : isScratch(k) ? '/'+Scratch.name(k,'') : /^\d{4}-/.test(k) ? '/journal/'+dayName(k) : 'a page';
     const ro=!canType(), mac=/Mac|iP/.test(navigator.platform||'');
     B.innerHTML='<span class="lg" data-a="go" role="button" title="Open ('+(mac?'Cmd':'Ctrl')+'+click)">↗ '+E(nm.length>48 ? nm.slice(0,47)+'…' : nm)+'</span>'
       +(ro ? '' : '<span class="sp"></span><span data-a="ch" role="button">Change</span><span data-a="rm" role="button">Remove</span>');
     bar=L; B.hidden=false;
     const c=mir.querySelector('.cur'), r=c ? c.getBoundingClientRect() : caretBox(), w=B.offsetWidth;
     B.style.left=Math.max(8, Math.min(r.left-8, innerWidth-w-8))+'px'; B.style.top=Math.min(innerHeight-B.offsetHeight-8, r.bottom+4)+'px';
-    if (!it) pages().then(()=>{ if (bar===L) showBar(L); }).catch(()=>{});
+    if (!it && !u) pages().then(()=>{ if (bar===L) showBar(L); }).catch(()=>{});
   }
   /* is the pointer over a link's words? (the text you see is drawn under the textarea, so ask its spans) */
-  const over=(x,y)=>{ for (const el of mir.querySelectorAll('.lnk')) for (const r of el.getClientRects()) if (x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) return true; return false; };
-  let pdx=null, hand=false;
+  const over=(x,y)=>{ for (const el of mir.querySelectorAll('.lnk')) for (const r of el.getClientRects()) if (x>=r.left && x<=r.right && y>=r.top && y<=r.bottom) return el; return null; };
+  /* where the words of a drawn link start in the page's text, for the address shown on hover */
+  function address(el){
+    const w=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT); let n, o=0;
+    while ((n=w.nextNode())){ if (n.parentNode.closest('.mr,.hr')) continue; if (el.contains(n)) { const L=linkAt(o+1); return L ? web(L) : ''; } o+=n.data.length; }
+    return '';
+  }
+  let pdx=null, hand=null;
   ta.addEventListener('pointerdown', e=>{ pdx={x:e.clientX, y:e.clientY, t:e.pointerType}; });
-  ta.addEventListener('mousemove', e=>{ if (e.buttons) return; const h=mode==='edit' && over(e.clientX, e.clientY); if (h!==hand) { hand=h; ta.style.cursor=h ? 'pointer' : ''; } });
-  ta.addEventListener('mouseleave', ()=>{ if (hand) { hand=false; ta.style.cursor=''; } });
+  ta.addEventListener('mousemove', e=>{ if (e.buttons) return; const h=mode==='edit' && over(e.clientX, e.clientY); if (h!==hand) { hand=h; ta.style.cursor=h ? 'pointer' : ''; ta.title=h ? address(h) : ''; } });
+  ta.addEventListener('mouseleave', ()=>{ if (hand) { hand=null; ta.style.cursor=ta.title=''; } });
   /* a mouse click on a link opens its page; a tap (phone) shows the small bar: open, change, remove */
   ta.addEventListener('click', e=>{
     if (S || mode!=='edit' || ta.selectionStart!==ta.selectionEnd) return hideBar();
     const L=linkAt(ta.selectionStart); if (!L) return hideBar();
     const touch=pdx && pdx.t==='touch', still=!pdx || Math.abs(e.clientX-pdx.x)<4 && Math.abs(e.clientY-pdx.y)<4;
-    if (!touch && still && over(e.clientX, e.clientY)) { e.preventDefault(); hand=false; ta.style.cursor=''; follow(L.v); return; }
+    if (!touch && still && over(e.clientX, e.clientY)) { e.preventDefault(); hand=null; ta.style.cursor=ta.title=''; follow(L.v); return; }
     if (!touch) return hideBar();
     if (ta.readOnly || lockedHere()) { follow(L.v); return; }
     setTimeout(()=>{ if (linkAt(ta.selectionStart)===null || ta.selectionStart!==ta.selectionEnd) return; showBar(L); }, 0);
@@ -11816,7 +11903,30 @@ const Lnk=(()=>{
     try { if (Code.pageLang(cur) || Code.blocks(ta.value).some(b=>p>b.s && p<=b.e)) return; } catch(e){}
     ta.setSelectionRange(p-2,p); document.execCommand('delete'); open('', true);
   });
-  return {open, linkAt, follow, remove, on:()=>!!S, close};
+  /* a web address pasted over selected words links them; pasted alone it is a link of itself.
+     Not in code, on a /command's line or in a [ref] line, where the address is read as text */
+  const only=e=>{ const t=((e.clipboardData && e.clipboardData.getData('text/plain'))||'').trim(); return Web.sure(t) ? t : ''; };
+  ta.addEventListener('paste', e=>{
+    const t=only(e); if (!t || !canType()) return;
+    const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd, ls=v.lastIndexOf('\n',a-1)+1;
+    if (/(^|\s)\/\w[^\n]*$|^\[ref\]/.test(v.slice(ls,a))) return;
+    try { if (Code.pageLang(cur) || Code.blocks(v).some(x=>a>x.s && a<=x.e)) return; } catch(err){}
+    if (a===b) { if (linkAt(a)) return; e.preventDefault(); ins(Sty.open('l',enc(Web.norm(t)))+t+Sty.close('l')); return; }
+    if (!Sty.strip(v.slice(a,b)).trim() || v.slice(a,b).includes('\n')) return;
+    e.preventDefault(); put(Web.norm(t), a, b);
+  }, true);
+  /* the same in a card's description and messages, and Ctrl+K there */
+  const field=e=>{ const t=e.target; return t.tagName==='TEXTAREA' && t.matches('#bcdesc,#bccmt,#bpmt,#bdw .bie') && !t.readOnly ? t : null; };
+  document.addEventListener('paste', e=>{
+    const el=field(e), t=el && only(e); if (!t || el.selectionStart===el.selectionEnd) return;
+    const w=el.value.slice(el.selectionStart, el.selectionEnd); if (!w.trim() || /\n/.test(w) || Web.has(w)) return;
+    e.preventDefault(); ins(Web.md(w, Web.norm(t)));
+  }, true);
+  document.addEventListener('keydown', e=>{
+    if (!(e.ctrlKey||e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase()!=='k') return;
+    const el=field(e); if (!el || !el.id || el.selectionStart===el.selectionEnd) return; e.preventDefault(); e.stopPropagation(); openIn(el);
+  }, true);
+  return {open, openIn, field, web, copy, linkAt, follow, remove, on:()=>!!S, close};
 })();
 /* /link page name + ENTER: the box opens with that name typed (and the line's /link goes) */
 function linkArgs(){
@@ -14667,7 +14777,7 @@ const Menu=(()=>{
       {t:'Divider line', k:'/line', act:write(()=>SLASH.line.run())},
       {t:'Special characters', k:'/symbols', act:write(()=>Chars.open())},
       {t:'Code block', k:'/code', act:write(()=>Code.insert())},
-      {t:'Link to page', k:K('Ctrl+K with selection'), act:write(()=>Lnk.open())},
+      {t:'Link', k:K('Ctrl+K with selection'), act:write(()=>Lnk.open())},
       '-',
       {t:'Date and time', sub:[
         {t:'Date', k:'/date', act:write(()=>SLASH.date.run())},
@@ -14767,7 +14877,7 @@ const Menu=(()=>{
     'Divider line':'<path d="M5 12h14"/>',
     'Special characters':'<path d="M3 20h4.5a.5.5 0 0 0 .5-.5v-.282a.52.52 0 0 0-.247-.437 8 8 0 1 1 8.494-.001.52.52 0 0 0-.247.438v.282a.5.5 0 0 0 .5.5H21"/>',
     'Code block':'<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
-    'Link to page':'<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>',
+    'Link':'<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>',
     'Date and time':'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
     'Label':'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
     'Mood':'<path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/>',
@@ -16475,7 +16585,7 @@ const Inbox=(()=>{
     drawPanel(); P.focus({preventScroll:true});
   }
   function close(back){ if (!on) return; on=false; view=null; P.hidden=true; btn.classList.remove('open'); btn.setAttribute('aria-expanded','false'); if (back) btn.focus({preventScroll:true}); }
-  const row=m=>'<div class="ir'+(m.st.r?'':' un')+'" role="button" tabindex="0" data-m="'+E(m.id)+'"><span class="ic'+(m.f?' fo':m.bd||m.td?' bdi':'')+'">'+(m.f?'F':m.td?SV.note:m.bd?SV.brd:SV.env)+'</span><span class="im"><span class="i1"><span class="ifr">'+(m.f?'Fournal':m.td?'T0D0 <span class="tlb">#'+E(m.lb)+'</span>':m.bd?E(m.bn||'Board'):'Past you')+'</span><span class="iw">'+E(when(m.at))+'</span></span><span class="is">'+E(m.subj)+'</span><span class="ip">'+E(m.body.replace(/\s+/g,' ').slice(0,120) || (m.img&&m.img.length ? 'A picture' : ''))+'</span></span>'+(tab==='bin' ? '<span class="ix" data-act="restore" role="button" title="Restore" aria-label="Restore">'+SV.undo+'</span>' : '<span class="ix" data-act="del" role="button" title="Delete" aria-label="Delete">'+SV.bin+'</span>')+'</div>';
+  const row=m=>'<div class="ir'+(m.st.r?'':' un')+'" role="button" tabindex="0" data-m="'+E(m.id)+'"><span class="ic'+(m.f?' fo':m.bd||m.td?' bdi':'')+'">'+(m.f?'F':m.td?SV.note:m.bd?SV.brd:SV.env)+'</span><span class="im"><span class="i1"><span class="ifr">'+(m.f?'Fournal':m.td?'T0D0 <span class="tlb">#'+E(m.lb)+'</span>':m.bd?E(m.bn||'Board'):'Past you')+'</span><span class="iw">'+E(when(m.at))+'</span></span><span class="is">'+E(m.subj)+'</span><span class="ip">'+E(Web.plain(m.body).replace(/\s+/g,' ').slice(0,120) || (m.img&&m.img.length ? 'A picture' : ''))+'</span></span>'+(tab==='bin' ? '<span class="ix" data-act="restore" role="button" title="Restore" aria-label="Restore">'+SV.undo+'</span>' : '<span class="ix" data-act="del" role="button" title="Delete" aria-label="Delete">'+SV.bin+'</span>')+'</div>';
   function drawPanel(){
     if (!on || !d) return;
     const all=msgs(), m=view && all.find(x=>x.id===view);
@@ -16484,7 +16594,7 @@ const Inbox=(()=>{
       if (!m.st.r) { d.S[m.id]={...m.st, r:Date.now()}; m.st=d.S[m.id]; save(); btn.innerHTML=SV.env+(unread() ? '<span class="bd">'+(unread()>9?'9+':unread())+'</span>' : ''); }
       const l=m.l, meta = m.f ? 'From Fournal · '+dateMid(m.at) : m.td ? 'From T0D0 · '+dateMid(m.at)+' at '+hm(m.at)+' · #'+m.lb : m.bd ? 'From the board '+(m.bn||'')+' · '+dateMid(m.at) : 'From past you · written '+dateMid(l.made)+' ('+rel(l.made)+') · arrived '+dateMid(l.at);
       P.innerHTML='<div class="ih"><span class="ib" data-act="back" role="button" tabindex="0">'+SV.back+'Inbox</span><span class="ia2">'+(m.st.d ? '<span class="bt" data-act="restore" role="button" tabindex="0">'+SV.undo+'Restore</span><span class="bt dng" data-act="forever" role="button" tabindex="0">Delete for good</span>' : '<span class="bt" data-act="unread" role="button" tabindex="0">Mark unread</span><span class="bt" data-act="del" role="button" tabindex="0">'+SV.bin+'Delete</span>')+'</span></div>'
-        +'<div class="irb"><div class="irs">'+E(m.subj)+'</div><div class="irm">'+E(meta)+'</div><div class="irt">'+E(m.body)+'</div>'
+        +'<div class="irb"><div class="irs">'+E(m.subj)+'</div><div class="irm">'+E(meta)+'</div><div class="irt">'+Web.html(m.body)+'</div>'
         +(m.img && m.img.length ? '<div class="irp">'+m.img.map(h=>'<img data-h="'+E(h)+'" alt="A picture">').join('')+'</div>' : '')
         +(l ? '<div class="ira"><span class="bt pri" data-act="reply" role="button" tabindex="0">'+SV.pen+'Write back to future me</span></div>' : '')
         +(m.go && m.td ? '<div class="ira"><span class="bt pri" data-act="todo" role="button" tabindex="0">'+SV.note+'Open T0D0</span></div>' : m.go ? '<div class="ira"><span class="bt pri" data-act="board" role="button" tabindex="0">'+SV.brd+(m.go.c ? 'Open the card' : 'Open the board')+'</span></div>' : '')+'</div>';
@@ -17869,12 +17979,12 @@ const Boards=(()=>{
   const menRe=/(^|\s)(@[\p{L}\p{N}._-]+)/gu;
   function msgHtml(x, ro, c){
     const mineN=[myName(), (myName()||'').split(/[\s@]/)[0]].filter(Boolean).map(s2=>'@'+s2.toLowerCase());
-    const body=E(x.text||'').replace(menRe, (m0,a1,a2)=>a1+'<b class="men'+(mineN.includes(a2.toLowerCase())?' me':'')+'">'+a2+'</b>');
+    const body=Web.html(x.text, t=>E(t).replace(menRe, (m0,a1,a2)=>a1+'<b class="men'+(mineN.includes(a2.toLowerCase())?' me':'')+'">'+a2+'</b>'));
     const rp=x.r && B.items.get(x.r);
     const am=atts(card, x.id.slice(0));
     return '<div class="bcmx'+(x.by===me()?' mine':'')+'" data-m="'+E(x.id)+'">'+av(x.by)+'<div><div class="bcmh"><b>'+E(pName(x.by))+'</b><span class="dim" title="'+E(dLong(x.at)+' '+hm(x.at))+'">'+E(ago(x.at))+(x.ed?' (edited)':'')+'</span>'
       +(ro?'':'<button class="blink" data-a="cmrep">Reply</button>')+(x.by===me()&&!ro?'<button class="blink" data-a="cmed">Edit</button><button class="blink" data-a="cmdel">Delete</button>':'')+'</div>'
-      +(rp ? '<button class="bcmq" data-a="cmgo" data-to="'+E(x.r)+'">'+SV.reply+'<b>'+E(pName(rp.by))+'</b> '+E(String(rp.text||'').slice(0,90))+'</button>' : '')
+      +(rp ? '<button class="bcmq" data-a="cmgo" data-to="'+E(x.r)+'">'+SV.reply+'<b>'+E(pName(rp.by))+'</b> '+E(Web.plain(rp.text).slice(0,90))+'</button>' : '')
       +(x.text ? '<div class="bcmb">'+body+'</div>' : '')
       +(am.length ? '<div class="bats sm">'+am.map(a=>attHtml(a, ro, c)).join('')+'</div>' : '')+'</div></div>';
   }
@@ -17898,7 +18008,7 @@ const Boards=(()=>{
     const checks=chk.map(x=>{ const it=x.items||[], d=it.filter(i=>i.d).length, pc=it.length ? Math.round(d*100/it.length) : 0;
       return '<div class="bck" data-k="'+E(x.id)+'"><div class="bsh">'+SV.check+'<b data-a="ckren">'+E(x.name||'Checklist')+'</b><span class="bsp"></span>'+(d&&!ro?'<button class="bbt" data-a="ckhide">'+(x.hide?'Show checked':'Hide checked')+'</button>':'')+(ro?'':'<button class="bbt" data-a="ckdel">Delete</button>')+'</div>'
         +'<div class="bpb"><span>'+pc+'%</span><i><b style="width:'+pc+'%"'+(pc===100?' class="all"':'')+'></b></i></div>'
-        +it.filter(i=>!(x.hide && i.d)).map(i=>'<div class="bci'+(i.d?' d':'')+'" data-i="'+E(i.id)+'"><input type="checkbox" data-a="citem" '+(i.d?'checked':'')+(ro?' disabled':'')+'><span class="bcit" data-a="ciren">'+E(i.t)+'</span>'+(i.u?av(i.u,'sm'):'')+(ro?'':'<button class="bbt bic" data-a="cidel" aria-label="Remove item">'+SV.x+'</button>')+'</div>').join('')
+        +it.filter(i=>!(x.hide && i.d)).map(i=>'<div class="bci'+(i.d?' d':'')+'" data-i="'+E(i.id)+'"><input type="checkbox" data-a="citem" '+(i.d?'checked':'')+(ro?' disabled':'')+'><span class="bcit" data-a="ciren">'+Web.html(i.t)+'</span>'+(i.u?av(i.u,'sm'):'')+(ro?'':'<button class="bbt bic" data-a="cidel" aria-label="Remove item">'+SV.x+'</button>')+'</div>').join('')
         +(ro?'':'<div class="bcadd"><input placeholder="Add an item" maxlength="300" data-ck="'+E(x.id)+'"></div>')+'</div>'; }).join('');
     const side=ro ? '' : '<div class="bcws"><div class="bsh2">Add to card</div>'
       +[['pmem',SV.ppl,'People'],['plab',SV.tag,'Labels'],['pcheck',SV.check,'Checklist'],['pdate',SV.cal,'Dates'],['pprio',SV.flag,'Priority'],['ppts',SV.pts,'Points'],['pcover',SV.cover,'Cover'],['aadd',SV.clip,'Attachment']].map(([a,i,t])=>'<button class="bsb" data-a="'+a+'">'+i+'<span>'+t+'</span></button>').join('')
@@ -17908,22 +18018,23 @@ const Boards=(()=>{
     W.innerHTML=(c.cover?'<div class="bcwc" style="background:'+E(c.cover)+'"></div>':'')
       +'<div class="bcwh"><span class="ci">'+SV.brd+'</span><div class="bcwt"><textarea id="bctitle" rows="1" maxlength="500" '+(ro?'readonly':'')+' spellcheck="true" aria-label="Card title">'+E(c.title||'')+'</textarea><div class="dim">'+numHtml(card, 'bcwn')+'in list <button class="blink" data-a="pmove">'+E(l.name||'?')+'</button>'+(c.arch?' · <b class="warn">archived</b>':'')+(c.done?' · <b class="ok">finished</b>':'')+'</div></div><span class="cx" data-a="cclose" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div>'
       +'<div class="bcwb"><div class="bcwm"><div class="bfds">'+fields+'</div>'
-      +'<div class="bsec"><div class="bsh">'+SV.text+'<b>Description</b></div><textarea id="bcdesc" placeholder="'+(ro?'':'Add more detail: notes, links, steps…')+'" '+(ro?'readonly':'')+'>'+E(c.desc||'')+'</textarea></div>'
+      +'<div class="bsec"><div class="bsh">'+SV.text+'<b>Description</b><span class="bsp"></span>'+(ro?'':'<button class="bbt" data-a="dlink" title="Link the selected words (Ctrl+K)">'+SV.link+'<span>Link</span></button>')+'</div><div id="bcdv" hidden></div><textarea id="bcdesc" placeholder="'+(ro?'':'Add more detail: notes, links, steps…')+'" '+(ro?'readonly':'')+'>'+E(c.desc||'')+'</textarea></div>'
       +(at.length || !ro ? '<div class="bsec"><div class="bsh">'+SV.clip+'<b>Attachments</b>'+(at.length?'<span class="dim">'+at.length+'</span>':'')+'<span class="bsp"></span>'+(ro?'':'<button class="bbt" data-a="aadd">'+SV.plus+'<span>File</span></button><button class="bbt" data-a="acode">'+SV.code+'<span>Snippet</span></button>')+'</div>'
         +(at.length ? '<div class="bats">'+at.map(a=>attHtml(a, ro, c)).join('')+'</div>' : '<div class="dim bdrop" data-a="aadd" role="button" tabindex="0">Drop files here, paste a picture, or add a code snippet. Pictures are made smaller; everything is encrypted.</div>')+'</div>' : '')
       +checks
       +'<div class="bsec bmsg"><div class="bsh">'+SV.talk+'<b>Messages</b>'+(cms.length?'<span class="dim">'+cms.length+'</span>':'')+'<span class="bsp"></span><button class="bbt" data-a="cact">'+(B.showAct?'Hide activity':'Show activity')+'</button></div>'
       +'<div class="bacts"></div>'
       +'<div class="bcms">'+(cms.length ? cms.map(x=>msgHtml(x, ro, c)).join('') : '<div class="dim bnone">No messages yet.'+(ro?'':' Write one below; @name tells someone, and Reply answers a message.')+'</div>')+'</div>'
-      +(ro?'':'<div class="bcmt">'+av(me(), 'mebtn')+'<div class="bcmti">'+(replyTo && B.items.get(replyTo) ? '<div class="bcmq on">'+SV.reply+'<span>Replying to <b>'+E(pName(B.items.get(replyTo).by))+'</b>: '+E(String(B.items.get(replyTo).text||'').slice(0,70))+'</span><button class="bbt bic" data-a="crx" aria-label="Stop replying">'+SV.x+'</button></div>' : '')
+      +(ro?'':'<div class="bcmt">'+av(me(), 'mebtn')+'<div class="bcmti">'+(replyTo && B.items.get(replyTo) ? '<div class="bcmq on">'+SV.reply+'<span>Replying to <b>'+E(pName(B.items.get(replyTo).by))+'</b>: '+E(Web.plain(B.items.get(replyTo).text).slice(0,70))+'</span><button class="bbt bic" data-a="crx" aria-label="Stop replying">'+SV.x+'</button></div>' : '')
         +'<div class="bcmbox"><textarea id="bccmt" rows="2" placeholder="Write a message. @name tells someone." maxlength="4000" autocomplete="off"></textarea><div class="bmen" hidden></div></div>'
         +(stage.length ? '<div class="bstgs">'+stageHtml()+'</div>' : '')
-        +'<div class="bafb"><button class="bbt pri" data-a="csend">Send</button><button class="bbt" data-a="cfile" title="Attach a file or picture">'+SV.clip+'<span>Attach</span></button><button class="bbt" data-a="ccode" title="Add a code snippet">'+SV.code+'<span>Snippet</span></button><span class="dim bkh">Ctrl+Enter sends</span></div></div></div>')
+        +'<div class="bafb"><button class="bbt pri" data-a="csend">Send</button><button class="bbt" data-a="cfile" title="Attach a file or picture">'+SV.clip+'<span>Attach</span></button><button class="bbt" data-a="ccode" title="Add a code snippet">'+SV.code+'<span>Snippet</span></button><button class="bbt" data-a="mlink" title="Link the selected words (Ctrl+K)">'+SV.link+'<span>Link</span></button><span class="dim bkh">Ctrl+Enter sends</span></div></div></div>')
       +'</div></div>'+side+'</div>';
     if (dval!=null) $('bcdesc').value=dval;
     if (cmtDraft && $('bccmt')) $('bccmt').value=cmtDraft;
     grow($('bctitle')); grow($('bcdesc'), 4);
     const nb=W.querySelector('.bcwb'); if (nb) nb.scrollTop=sc;
+    descView(af==='bcdesc');
     if (af && $(af)) $(af).focus(); else if (first) W.focus({preventScroll:true});
     if (B.showAct) cardActs();
   }
@@ -17931,6 +18042,11 @@ const Boards=(()=>{
     const w=W.querySelector('.bacts'); if (!w) return; w.innerHTML='<div class="dim">Reading…</div>';
     const a=await activity(B, card); if (!W.querySelector('.bacts')) return;
     W.querySelector('.bacts').innerHTML=a.length ? a.map(x=>'<div class="bax">'+av(x.u,'sm')+'<span>'+E(evLine(x))+'</span><span class="dim">'+E(ago(x.at))+'</span></div>').join('') : '<div class="dim">Nothing yet.</div>';
+  }
+  /* a description with links in it is shown as words with links; a click on it (not on a link) goes back to writing */
+  function descView(edit){
+    const t=$('bcdesc'), v=$('bcdv'); if (!t || !v) return; const sh=!edit && !Lnk.on() && Web.has(t.value);
+    v.hidden=!sh; t.hidden=sh; if (sh) v.innerHTML=Web.html(t.value); else grow(t, 4);
   }
   function grow(t, min){ if (!t) return; t.style.height='auto'; t.style.height=Math.max(t.scrollHeight+2, (min||1)*20)+'px'; }
   function saveDesc(){
@@ -18687,6 +18803,7 @@ const Boards=(()=>{
     if (act==='csend') return sendComment();
     if (act==='ckdel') { const k=a.closest('[data-k]').dataset.k; return edit(card, o=>{ o.checks=(o.checks||[]).filter(x=>x.id!==k); }).then(()=>drawCard()); }
     if (act==='ckhide') { const k=a.closest('[data-k]').dataset.k; return edit(card, o=>{ const x=o.checks.find(y=>y.id===k); if (x) x.hide=!x.hide||undefined; }).then(()=>drawCard()); }
+    if (act==='dlink' || act==='mlink') { if (act==='dlink') descView(true); const t=$(act==='dlink' ? 'bcdesc' : 'bccmt'); if (document.activeElement!==t) t.focus(); return Lnk.openIn(t); }
     if (act==='cidel') { const k=a.closest('[data-k]').dataset.k, i=a.closest('[data-i]').dataset.i; return edit(card, o=>{ const x=o.checks.find(y=>y.id===k); if (x) x.items=x.items.filter(z=>z.id!==i); }).then(()=>drawCard()); }
     if (act==='ciren' || act==='ckren') {
       const k=a.closest('[data-k]').dataset.k, i=act==='ciren' && a.closest('[data-i]').dataset.i, x=c.checks.find(y=>y.id===k), it=i ? x.items.find(z=>z.id===i) : null;
@@ -18715,8 +18832,11 @@ const Boards=(()=>{
     if (t.dataset.pu) return setMember(t.dataset.pu, t.value);
   });
   W.addEventListener('input', e=>{ if (LK && (e.target.id==='lkini' || e.target.id==='lkname')) { LK.i=($('lkini')||{}).value; const pv=W.querySelector('.blkp .bav'); if (pv) pv.outerHTML=lookAv(LK, ($('lkname')||{}).value); } if (e.target.id==='bccmt') { cmtDraft=e.target.value; menShow(e.target); } if (e.target.id==='bctitle') grow(e.target); if (e.target.id==='bcdesc') { grow(e.target, 4); clearTimeout(W._dt); W._dt=setTimeout(saveDesc, 1500); } if (e.target.id==='bnname') e.target.classList.remove('bad'); });
-  W.addEventListener('focusout', e=>{ if (e.target.id==='bctitle' || e.target.id==='bcdesc') saveDesc(); if (e.target.id==='bccmt') setTimeout(()=>{ if (document.activeElement!==e.target) menHide(); }, 150); });
+  W.addEventListener('focusout', e=>{ if (e.target.id==='bctitle' || e.target.id==='bcdesc') saveDesc(); if (e.target.id==='bcdesc') setTimeout(()=>descView(document.activeElement===$('bcdesc'))); if (e.target.id==='bccmt') setTimeout(()=>{ if (document.activeElement!==e.target) menHide(); }, 150); });
   /* files dropped on a card, or pasted into it: on the card; dropped on or pasted into the message box: with the message */
+  W.addEventListener('click', e=>{ if (!e.target.closest('#bcdv') || !can() || !getSelection().isCollapsed) return; descView(true); const t=$('bcdesc'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); });
+  /* the Link buttons: the field keeps its selection while they are pressed */
+  W.addEventListener('mousedown', e=>{ if (e.target.closest('[data-a=dlink],[data-a=mlink]')) e.preventDefault(); });
   const hasFiles=e=>e.dataTransfer && [...e.dataTransfer.types].includes('Files');
   W.addEventListener('dragover', e=>{ if (!card || !hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect=can()?'copy':'none'; W.classList.add('bdrag'); });
   W.addEventListener('dragleave', e=>{ if (e.target===W || !W.contains(e.relatedTarget)) W.classList.remove('bdrag'); });
@@ -18829,8 +18949,8 @@ const Boards=(()=>{
     const cms=comments(mcard), mineN=[myName(), (myName()||'').split(/[\s@]/)[0]].filter(Boolean).map(s2=>'@'+s2.toLowerCase());
     box.innerHTML=cms.length ? cms.map(x=>{ const am=atts(mcard, x.id), rp=x.r && B.items.get(x.r);
       return '<div class="bpm'+(x.by===me()?' mine':'')+'">'+av(x.by,'sm')+'<div><div class="bcmh"><b>'+E(pName(x.by))+'</b><span class="dim" title="'+E(dLong(x.at)+' '+hm(x.at))+'">'+E(ago(x.at))+'</span></div>'
-        +(rp?'<div class="bpmq">'+SV.reply+E(pName(rp.by))+': '+E(String(rp.text||'').slice(0,60))+'</div>':'')
-        +(x.text?'<div class="bcmb">'+E(x.text).replace(menRe, (m0,a1,a2)=>a1+'<b class="men'+(mineN.includes(a2.toLowerCase())?' me':'')+'">'+a2+'</b>')+'</div>':'')
+        +(rp?'<div class="bpmq">'+SV.reply+E(pName(rp.by))+': '+E(Web.plain(rp.text).slice(0,60))+'</div>':'')
+        +(x.text?'<div class="bcmb">'+Web.html(x.text, t=>E(t).replace(menRe, (m0,a1,a2)=>a1+'<b class="men'+(mineN.includes(a2.toLowerCase())?' me':'')+'">'+a2+'</b>'))+'</div>':'')
         +(am.length?'<div class="bpma">'+am.map(a=>'<button class="blink" data-pa="mview" data-at="'+E(a.id)+'">'+(a.k==='img'?SV.pic:a.k==='code'?SV.code:SV.clip)+E(a.n)+'</button>').join('')+'</div>':'')+'</div></div>'; }).join('')
       : '<div class="dim bnone">No messages yet.'+(can()?' Write the first one below.':'')+'</div>';
     box.scrollTop=box.scrollHeight;
@@ -18888,7 +19008,7 @@ const Boards=(()=>{
   PP.addEventListener('keydown', e=>{
     if (e.key==='Enter' && e.target.tagName==='INPUT' && !/^(checkbox|color)$/.test(e.target.type)) { e.preventDefault(); const b=PP.querySelector('.bbt.pri,[data-pa="lquick"]'); if (e.target.id==='bppq') { const q=PP.querySelector('[data-pa="lquick"]'); if (q) q.click(); else { const r=[...PP.querySelectorAll('.bplr[data-lid]')].find(x=>!x.hidden); if (r) r.querySelector('input').click(); } return; } if (b) b.click(); }
   });
-  addEventListener('pointerdown', e=>{ if (!PP.hidden && !PP.contains(e.target) && !e.target.closest('#pop')) closePop(); }, true);
+  addEventListener('pointerdown', e=>{ if (!PP.hidden && !PP.contains(e.target) && !e.target.closest('#pop,#lnp')) closePop(); }, true);
   addEventListener('resize', ()=>{ if (on) place(); if (on || ppKind==='bcol') closePop(); });
   /* ---- the board is a canvas: whole lists, scroll or drag empty space to move around, pinch (or Ctrl+wheel) to zoom,
      drag a list's right edge to set the width of every list (this device, ls 'blw'; zoom in ls 'bzoom'). ---- */
@@ -19881,7 +20001,7 @@ const Todo=(()=>{
     const s=!sel && !fold && stack(it.s), over=isOver(it);
     return '<div class="trow'+(it.done?' done':'')+(it.done && !fading.has(it.id)?' infin':'')+(it.urg?' urg':'')+(flash===it.id?' flash':'')+'" data-id="'+E(it.id)+'">'
       +'<button class="tck" data-tck="'+E(it.id)+'" role="checkbox" aria-checked="'+!!it.done+'" aria-label="Done">'+SV.tick+'</button>'
-      +'<span class="ttx"><span class="tt">'+E(it.t)+'</span></span>'
+      +'<span class="ttx"><span class="tt">'+Web.html(it.t)+'</span></span>'
       +'<span class="tme">'
         +(s ? '<span class="tsg">'+mark(s.c, s.i)+E(s.n)+'</span>' : '')
         +(it.rem && it.day ? '<span class="tbl" title="A reminder goes to your inbox (#t0d0)">'+SV.bell+'</span>' : '')
@@ -20445,7 +20565,7 @@ const Goals=(()=>{
     draw(); return true;
   }
   /* ---- the page ---- */
-  const row=x=>'<div class="trow'+(x.done?' done':'')+'" data-id="'+E(x.id)+'"><button class="tck" role="checkbox" aria-checked="'+!!x.done+'" aria-label="Done: '+E(x.t)+'">'+SV.tick+'</button><span class="ttx"><span class="tt">'+E(x.t)+'</span></span><button class="gdt" aria-label="More">'+SV.dots+'</button></div>';
+  const row=x=>'<div class="trow'+(x.done?' done':'')+'" data-id="'+E(x.id)+'"><button class="tck" role="checkbox" aria-checked="'+!!x.done+'" aria-label="Done: '+E(x.t)+'">'+SV.tick+'</button><span class="ttx"><span class="tt">'+Web.html(x.t)+'</span></span><button class="gdt" aria-label="More">'+SV.dots+'</button></div>';
   function draw(){
     if (!on || editing) return;
     const a=document.activeElement, i=$('gin'), at=i && a===i ? i.selectionStart : -1, r=a && el.contains(a) && a.closest('.trow'), top=(el.querySelector('.gbd')||{}).scrollTop||0;
@@ -21930,7 +22050,7 @@ const Palette=(()=>{
    const k=e.key.toLowerCase(),shortcut=(e.ctrlKey||e.metaKey)&&!e.altKey&&((!e.shiftKey&&k==='k')||(e.shiftKey&&k==='p'));
    if(!box.open){
      if(!shortcut||!DEK||!unlockedNow()||e.isComposing||document.documentElement.classList.contains('guestview'))return;
-     if(k==='k'&&e.target===ta&&ta.selectionStart!==ta.selectionEnd)return;
+     if(k==='k'&&(e.target===ta||Lnk.field(e))&&e.target.selectionStart!==e.target.selectionEnd)return; /* Lnk: a link on the words */
      e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)open();return;
    }
    e.stopImmediatePropagation();

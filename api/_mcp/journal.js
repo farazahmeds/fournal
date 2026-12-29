@@ -11,9 +11,18 @@ const ZA = 0xF0000;
 /* folded code blocks keep their code as bytes in U+F0000-F00FF on the ``` line; open them out */
 const unfold = v => !/[\u{F0000}-\u{F00FF}]/u.test(v) ? v : v.replace(/^```([\w+#.-]*)[ \t]*([\u{F0000}-\u{F00FF}]+)$/gmu,
   (m, l, z) => { const b = []; for (const ch of z) b.push(ch.codePointAt(0) - ZA); return '```' + l + '\n' + td.decode(new Uint8Array(b)) + '\n```'; });
-/* what a person reads: no invisible style marks, pictures as [picture] */
-function clean(t) {
+/* a link to a website is an invisible mark, {l:address}words{/l}, in tag characters: the address goes after the words */
+const tag = s => [...s].map(c => '\\u{' + (0xE0000 + c.charCodeAt(0)).toString(16) + '}').join('');
+const LINK = new RegExp('\\u{F0100}' + tag('{l:') + '([\\u{E0020}-\\u{E007A}\\u{E007C}\\u{E007E}]*)' + tag('}') + '([^\\n]*?)(?=\\u{F0100}' + tag('{/l}') + '|\\n|$)', 'gu');
+const linkText = (m, v, w) => {
+  let u = ''; try { u = decodeURIComponent(String.fromCharCode(...[...v].map(c => c.codePointAt(0) - 0xE0000))); } catch (e) {}
+  const seen = w.replace(/[\u{F0100}\u{E0000}-\u{E007F}]/gu, '').trim();
+  return /^(https?|mailto):/.test(u) && seen && u.replace(/\/$/, '') !== seen.replace(/\/$/, '') ? w + ' (' + u + ')' : w;
+};
+/* what a person reads: no invisible style marks, pictures as [picture]; links: also where web links go */
+function clean(t, links) {
   t = unfold(String(t || ''));
+  if (links) t = t.replace(LINK, linkText);
   t = t.replace(/[\u{F0100}\u{E0000}-\u{E007F}\uE001]/gu, '');
   const out = [];
   for (const l of t.split('\n')) {
