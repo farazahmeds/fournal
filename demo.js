@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 132;
+  const UPTO = 133;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -137,7 +137,7 @@ const Demo = (() => {
         ['fg', 4, ring(130, 214, 62, 11)], ['fg', 4, 'M68 216 q4 76 38 84 l48 0 q34 -8 38 -84'], ['fg', 4, 'M190 232 q38 -4 32 24 q-6 24 -42 22'], ['orange', 3, steam(110)], ['orange', 3, steam(131)], ['orange', 3, steam(152)], ['blue', 4, wave(82, 262, 2)], ['blue', 3, wave(58, 326, 3)],
         ['green', 3, 'M66 366 q66 22 134 -2']]), ago(1, 11));
       await page(K.pack, 'Lisbon, six days, one small bag.\n\n• good shoes\n• raincoat, sadly\n• notebook, two pens\n• charger\n• the book Ana lent me\n• ~~the big camera~~ the small one', ago(3, 20));
-      await page(K.lisbon, head(1, 'Lisbon') + '\n\n' + A.picText(hills) + '\n\n' + head(3, 'Friday') + '\nLand at eleven. Soup. Walk uphill until there is a view.\n\n' + head(3, 'Saturday') + '\nMarket early, tiles after, music in the evening.\n\n' + head(3, 'Sunday') + '\nTrain to the sea. __Nothing planned__, on purpose.\n\nPack with the ' + link(K.pack, 'packing list') + '.', ago(3, 19));
+      await page(K.lisbon, head(1, 'Lisbon') + '\n\n' + A.picText(hills) + '\n\n' + head(3, 'Friday') + '\nLand at eleven. Soup. Walk uphill until there is a view.\n\n' + head(3, 'Saturday') + '\nMarket early, tiles after, music in the evening.\n\n' + head(3, 'Sunday') + '\nTrain to the sea. __Nothing planned__, on purpose.\n\nPack with the ' + link(K.pack, 'packing list') + '. The ' + link('https://www.openstreetmap.org/#map=14/38.7139/-9.1394', 'map of the hills') + ' and the ' + link('https://en.wikipedia.org/wiki/Trams_in_Lisbon', 'old trams') + ' are worth a look before we go.', ago(3, 19));
       await page(K.price, 'from dataclasses import dataclass\n\n\n@dataclass\nclass Item:\n    name: str\n    cost: float\n    price: float\n\n    @property\n    def margin(self) -> float:\n        """What is left of the price, as a share."""\n        return (self.price - self.cost) / self.price\n\n\nMENU = [\n    Item("Flat white", 0.62, 3.40),\n    Item("Lemon tart", 1.10, 4.20),\n    Item("Oat biscuit", 0.31, 1.90),\n]\n\nfor item in sorted(MENU, key=lambda i: i.margin, reverse=True):\n    print(f"{item.name:<14}{item.margin:6.0%}")', ago(11, 11));
       await page(K.sql, '-- what sells best on a rainy day\nSELECT item, SUM(qty) AS sold\nFROM sales\nJOIN weather USING (day)\nWHERE weather.rain_mm > 2\nGROUP BY item\nORDER BY sold DESC\nLIMIT 5;', ago(13, 15));
       await page(K.invoice, '\\documentclass{article}\n\\begin{document}\n\\section*{Invoice 001}\nLow Tide Café\n\n\\begin{tabular}{lr}\nTwelve lemon tarts & 50.40 \\\\\nDelivery & 6.00 \\\\\n\\hline\nTotal & 56.40\n\\end{tabular}\n\nThank you!\n\\end{document}', ago(19, 15));
@@ -190,10 +190,10 @@ const Demo = (() => {
       await make('Street fair', {color:'#944d60', people:[MIA, TOM, ANA], lists:['Ideas', 'To do', 'Doing', 'Done*'], sort:{1:'due'}, meta:{pon:true, pdef:'1'}, cards:[
         ['A lantern walk at dusk', 0, {lb:[1], by:MIA.id, talk:[[MIA, 'Paper lanterns are cheap and children love them.'], [TOM, 'I am a child in this respect.']]}],
         ['Swap table for books', 0, {lb:[1]}],
-        ['Ask the council for the street permit', 1, {prio:4, due:ahead(1, 12), rem:180, mem:[ME], lb:[0], pts:'3', desc:'They need a map with the stalls on it, and a phone number for the day.', checks:['+find the form', '+draw the map', 'get two signatures', 'send it'], talk:[[MIA, '@Robin they close at noon on Fridays!']]}],
+        ['Ask the council for the street permit', 1, {prio:4, due:ahead(1, 12), rem:180, mem:[ME], lb:[0], pts:'3', desc:'They need [a map](https://www.openstreetmap.org/) with the stalls on it, and a phone number for the day.', checks:['+find the form', '+draw the map', 'get two signatures', 'send it'], talk:[[MIA, '@Robin they close at noon on Fridays!']]}],
         ['Borrow twelve tables', 1, {due:ahead(6), mem:[TOM], pts:'2', prio:2}],
         ['Book the brass band', 1, {due:ahead(9, 18), mem:[ANA], prio:3, lb:[2]}],
-        ['Poster', 2, {mem:[MIA, ME], start:ago(4), due:ahead(3), pts:'5', img:'hills', prio:3, desc:'Big type, one picture, the date twice.', checks:['+sketch', '+colours', 'print fifty'], talk:[[MIA, 'Second version is up. The sun is bigger.'], [ME, 'The sun is perfect. Print it.']]}],
+        ['Poster', 2, {mem:[MIA, ME], start:ago(4), due:ahead(3), pts:'5', img:'hills', prio:3, desc:'Big type, one picture, the date twice.', checks:['+sketch', '+colours', 'print fifty'], talk:[[MIA, 'Second version is up. The sun is bigger. Colours are from [this wheel](https://en.wikipedia.org/wiki/Color_wheel).'], [ME, 'The sun is perfect. Print it.']]}],
         ['Stall list', 2, {mem:[ANA], pts:'2', code:['stalls.csv', 'stall,who,table\nbread,Robin,1\nlemonade,Ana,2\nbooks,Tom,3', 'csv']}],
         ['Pick a date', 3, {mem:[ME], pts:'1'}], ['Tell the neighbours', 3, {mem:[TOM], pts:'2'}], ['Find a rain plan', 3, {mem:[MIA], pts:'3'}]],
         events:[[MIA, 'add', 'Poster', 6, false, {l:'To do'}], [TOM, 'move', 'Tell the neighbours', 2, false, {from:'Doing', to:'Done'}], [TOM, 'done', 'Tell the neighbours', 2, true], [MIA, 'assign', 'Poster', 1, true, {n:'Robin'}], [MIA, 'mention', 'Ask the council for the street permit', 0, true, {n:'Robin', text:'@Robin they close at noon on Fridays!'}]]});

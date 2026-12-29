@@ -157,7 +157,7 @@ async function call(name, a, J) {
     need((Date.parse(to) - Date.parse(from)) / 864e5 <= 31, 'Read at most 31 days at a time.');
     const L = await J.days(from, to);
     if (!L.length) return { text: 'Nothing written ' + (from === to ? 'on ' + from : 'from ' + from + ' to ' + to) + '.', data: { days: [] } };
-    return { text: L.map(d => '=== ' + longDay(d.k) + ' (' + d.k + ') ===\n' + clean(d.text).trim()).join('\n\n'), data: { days: L.map(d => ({ date: d.k, text: clean(d.text) })) } };
+    return { text: L.map(d => '=== ' + longDay(d.k) + ' (' + d.k + ') ===\n' + clean(d.text, true).trim()).join('\n\n'), data: { days: L.map(d => ({ date: d.k, text: clean(d.text, true) })) } };
   }
   if (name === 'list_scratch_pages') {
     let L = await J.scratch();
@@ -171,7 +171,7 @@ async function call(name, a, J) {
     const L = await J.scratch(), f = fold(q);
     const p = L.find(x => x.k === q) || L.find(x => fold(x.name) === f) || L.find(x => fold(x.name).includes(f));
     need(p, 'No scratch page called "' + q + '". Use list_scratch_pages to see them.');
-    return { text: '=== ' + p.name + (p.folder ? ' (in ' + p.folder + ')' : '') + ' ===\n' + clean(p.text), data: { id: p.k, name: p.name, folder: p.folder, text: clean(p.text) } };
+    return { text: '=== ' + p.name + (p.folder ? ' (in ' + p.folder + ')' : '') + ' ===\n' + clean(p.text, true), data: { id: p.k, name: p.name, folder: p.folder, text: clean(p.text, true) } };
   }
   if (name === 'list_todos') {
     const T = await J.todo();
