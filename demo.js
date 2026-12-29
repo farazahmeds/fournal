@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 134;
+  const UPTO = 135;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -66,6 +66,18 @@ const Demo = (() => {
   const MOODS = ['calm', 'happy', 'focused', 'tired', 'content', 'hopeful', 'curious', 'proud', 'anxious', 'grateful', 'restless', 'calm, grateful', 'tired, content', 'excited', 'stressed', 'creative', 'relaxed', 'nostalgic'];
 
   /* ---------- everything in the demo. A: what index.html hands over ---------- */
+  /* a small PDF, for the reader. Plain letters only */
+  const MANUAL = [['Oven manual', 'Deck oven no. 2, for small bakeries', '', '1. Before the first loaf', 'Let the oven warm up for forty minutes.', 'The green lamp means it is ready. The smell means it is too late.', '', '2. Baking bread', 'Start at 240 degrees, with steam for the first ten minutes.', 'Then 210 degrees until the crust sounds hollow.', 'Do not open the door to look. Everybody opens the door to look.'],
+    ['3. Cleaning', 'Wait until the stone is cold. Brush it, and never use soap.', '', '4. When something is wrong', 'No heat: check the plug, then the other plug.', 'Uneven heat: turn the tray halfway.', 'Smoke: open the window, then this manual.', '', 'Example Ovens, made up for this demo.']];
+  function manual() {
+    const out = ['%PDF-1.4\n'], at = []; let n = 0; const obj = t => { at.push(out.join('').length); out.push(++n + ' 0 obj\n' + t + '\nendobj\n'); }, esc = t => t.replace(/[\\()]/g, '\\$&');
+    obj('<</Type/Catalog/Pages 2 0 R>>'); obj('<</Type/Pages/Count ' + MANUAL.length + '/Kids[' + MANUAL.map((_, i) => 5 + i * 2 + ' 0 R').join(' ') + ']>>');
+    obj('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'); obj('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>');
+    MANUAL.forEach((L, i) => { let y = 760, s = i ? '' : '0.85 0.51 0.23 rg 0 812 595 30 re f\n'; for (const t of L) { const big = t === 'Oven manual', b = big || /^\d\. /.test(t); s += '0.15 0.15 0.15 rg BT /' + (b ? 'B' : 'F') + ' ' + (big ? 26 : b ? 15 : 12) + ' Tf 64 ' + y + ' Td (' + esc(t) + ') Tj ET\n'; y -= big ? 30 : b ? 24 : 20; }
+      obj('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F 3 0 R/B 4 0 R>>>>/Contents ' + (6 + i * 2) + ' 0 R>>'); obj('<</Length ' + s.length + '>>\nstream\n' + s + 'endstream'); });
+    const x = out.join('').length; return out.join('') + 'xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n' + at.map(a => String(a).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size ' + (n + 1) + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF\n';
+  }
+
   async function fill(A) {
     api.news = A.news;
     const T = {entries:[], shorts:[], settings:[], boards:[], board_members:[], board_items:[], board_events:[], shares:[], share_people:[], share_log:[], mcp_grants:[]};
@@ -85,14 +97,15 @@ const Demo = (() => {
     const image = async kind => { const d = picture(kind, 320, 200), h = await A.sha12(d); if (!T.shorts.some(r => r.id === 'i' + h)) await row('i' + h, await A.enc(d), ago(3)); return h; };
 
     /* folders, and where every scratch page is. Pages are named here, so they can link to each other */
-    const F = {f:{S:[], X:[]}, in:{}, names:{}, pin:{}, star:{}, lock:{}};
+    const F = {f:{S:[], X:[]}, in:{}, names:{}, pin:{}, star:{}, lock:{}, src:{}};
     const folder = (id, name, more) => { F.f.X.push({id, name, ...more}); return id; };
     const key = (name, t, fo) => { const k = 'x' + Math.floor(t).toString(36) + '-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); F.names[k] = name; if (fo) F.in[k] = fo; return k; };
     const page = async (k, text, t) => row(k, await A.enc(text), t, count(text));
-    folder('cafe', 'Low Tide Café'); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips'); folder('code', 'Code'); folder('read', 'Reading');
+    folder('cafe', 'Low Tide Café'); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips'); folder('code', 'Code'); folder('read', 'Reading'); folder('opened', 'Opened');
     const K = {week:key('Opening week', ago(9, 10), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
-      heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8))};
+      heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
+      lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened')};
 
     await part('journal', async () => {
       const start = deck(START), then = deck(THEN), more = deck(MORE), end = deck(END), title = deck(TITLES), mood = deck(MOODS);
@@ -145,6 +158,13 @@ const Demo = (() => {
       await page(K.books, '# Books this year\n\n' + table([['Title', 'Again?'], ['The keeper', 'yes'], ['Salt and smoke', 'maybe'], ['A walk north', 'yes'], ['Easy ledgers', 'no']]) + '\n\n#books', ago(8, 22));
       /* came in with File > Open */
       await page(K.cakes, '# Cakes from Mia\n\nMia wrote this in her own Fournal and sent it to me as a .fpage file. File > Open put it here, table and all.\n\n' + table([['Day', 'Cake'], ['Mon', 'Carrot'], ['Wed', 'Plum'], ['Fri', 'Almond'], ['Sat', 'Lemon tart']]) + '\n\nNo cake on Tuesdays. Nobody knows why, but the numbers are clear. #cafe', ago(1, 13));
+      /* a Word file and a PDF, opened the same way: they are in the folder Opened */
+      F.src[K.lease] = {t:'word', n:'Lease notes.docx', h:'demoLeaseDoc', s:18432};
+      await page(K.lease, head(1, 'Lease notes') + '\n\nMia typed this up in ' + sty('c', 'blue', 'Word') + ' after we met the landlord. It opened here as a page I can change.\n\n' + head(2, 'What we agreed') + '\n\n1. Three years, from the first of March\n2. We paint, they fix the roof\n3. ' + mark('yellow', 'No rent') + ' for the first month\n\n' + table([['What', 'A month'], ['Rent', '780'], ['Water', '35'], ['Harbour fee', '20']]) + '\n\n' + head(2, 'Still to ask') + '\n\n• May we put tables outside?\n• Who holds the **second key**?', ago(2, 9));
+      const book = manual(), mark12 = await A.sha12(book);
+      F.src[K.oven] = {t:'pdf', n:'Oven manual.pdf', h:mark12, s:book.length, c:1};
+      await row('iF' + mark12 + '-0', (await A.enc(book)).slice(5), ago(3, 12));
+      await page(K.oven, 'Oven manual.pdf\n\n' + MANUAL.map(p => p.join('\n')).join('\n\n'), ago(3, 12));
       await page(K.party, 'Opening party, Saturday at six.\n\nMia: I can do lights and the playlist.\nTom: I bring the long table and the good glasses.\n\nWho else should come? Add names here:\n• Ana\n• the neighbours\n• the man with the drill', ago(0, 10, 20));
       await page(K.ideas, '• a loyalty card that is a drawing you finish, one line a coffee\n• bread for the harbour kiosk?\n• soup on Thursdays\n• a shelf where people leave books #cafe\n\n' + font('type', 'Name for the sourdough starter: Doughlores.'), ago(0, 7, 40));
       await page(K.promise, '# Rules for myself\n\n1. Outside every day.\n2. Finish before starting.\n3. Ask for help early.\n4. No work on Sundays.\n\nThis page is locked, so I cannot quietly change them.', ago(88, 8));

@@ -28,6 +28,10 @@
 
 <sub>DOS font by [VileR](https://int10h.org/oldschool-pc-fonts/), [CC BY-SA 4.0](fonts/oldschool-pc-fonts-LICENSE.txt).</sub>
 
+### Opening Word files and PDFs
+
+**File > Open**, or a file dropped on home, takes Word files (`.docx`, `.docm`, `.dotx`, `.dotm`, `.doc`, `.dot`, `.rtf`) and PDFs. A Word file becomes a scratch page you can change; `.docx` brings headings, formatting, links, lists, tables, pictures and footnotes, `.doc` its words and tables. A PDF stays as it is and opens in a reader with find, zoom, links and download; its words are searchable. Everything is read on the device. Opened files are saved, encrypted, in the Scratch folder **Opened**. A PDF over 4 MB stays on the device it was opened on; other devices get its words.
+
 ### Drawing in Journal and Scratch
 
 Hold **Left Shift** and drag anywhere on an editable personal page to draw in the current text color. Release to write again. Double-tap the key or select **Draw** in the top bar to keep drawing. Double-tap again or press Escape to stop.
