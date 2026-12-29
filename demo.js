@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 135;
+  const UPTO = 136;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -105,7 +105,7 @@ const Demo = (() => {
     const K = {week:key('Opening week', ago(9, 10), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
       heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
-      lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened')};
+      lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened')};
 
     await part('journal', async () => {
       const start = deck(START), then = deck(THEN), more = deck(MORE), end = deck(END), title = deck(TITLES), mood = deck(MOODS);
@@ -158,9 +158,11 @@ const Demo = (() => {
       await page(K.books, '# Books this year\n\n' + table([['Title', 'Again?'], ['The keeper', 'yes'], ['Salt and smoke', 'maybe'], ['A walk north', 'yes'], ['Easy ledgers', 'no']]) + '\n\n#books', ago(8, 22));
       /* came in with File > Open */
       await page(K.cakes, '# Cakes from Mia\n\nMia wrote this in her own Fournal and sent it to me as a .fpage file. File > Open put it here, table and all.\n\n' + table([['Day', 'Cake'], ['Mon', 'Carrot'], ['Wed', 'Plum'], ['Fri', 'Almond'], ['Sat', 'Lemon tart']]) + '\n\nNo cake on Tuesdays. Nobody knows why, but the numbers are clear. #cafe', ago(1, 13));
-      /* a Word file and a PDF, opened the same way: they are in the folder Opened */
+      /* a Word file, a PDF and a text file, opened the same way: they are in the folder Opened */
       F.src[K.lease] = {t:'word', n:'Lease notes.docx', h:'demoLeaseDoc', s:18432};
       await page(K.lease, head(1, 'Lease notes') + '\n\nMia typed this up in ' + sty('c', 'blue', 'Word') + ' after we met the landlord. It opened here as a page I can change.\n\n' + head(2, 'What we agreed') + '\n\n1. Three years, from the first of March\n2. We paint, they fix the roof\n3. ' + mark('yellow', 'No rent') + ' for the first month\n\n' + table([['What', 'A month'], ['Rent', '780'], ['Water', '35'], ['Harbour fee', '20']]) + '\n\n' + head(2, 'Still to ask') + '\n\n• May we put tables outside?\n• Who holds the **second key**?', ago(2, 9));
+      F.src[K.shop] = {t:'text', n:'Shop list.txt', h:'demoShopText', s:164};
+      await page(K.shop, 'SHOP LIST\n\nflour      25 kg\nbutter     6 kg\nlemons     40\noat milk   12\n\nTom typed this in Notepad. It opened as it was.', ago(2, 15));
       const book = manual(), mark12 = await A.sha12(book);
       F.src[K.oven] = {t:'pdf', n:'Oven manual.pdf', h:mark12, s:book.length, c:1};
       await row('iF' + mark12 + '-0', (await A.enc(book)).slice(5), ago(3, 12));
