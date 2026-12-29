@@ -11626,7 +11626,8 @@ const Chars=(()=>{
    Select some words, then right-click > Link to page (or Ctrl+K, or / > Link to page): a small box opens
    right at the words, showing them dimmed with "link to" after them. Type a few letters and pages come up by
    their path (/Folder/page name, /page name, /journal/17 Dec 2026); arrows and ENTER pick, TAB fills in the
-   path, ESC leaves the words as they were. "+ New page" makes a scratch page with that name (in a folder
+   path, ESC leaves the words as they were. With nothing typed the whole Scratch tree
+   comes first, blank pages too, then the latest days; picking a folder shows what is in it. "+ New page" makes a scratch page with that name (in a folder
    when the name is folder/page, made if missing) and links to it.
    With nothing selected (typing [[, /link, or /link name + ENTER) the page's name goes in at the cursor as the link.
    A link is one more invisible style mark (Sty kind 'l', value = the page key, URI-encoded), so it is saved,
@@ -11641,6 +11642,7 @@ const Lnk=(()=>{
   const canType=()=>mode==='edit' && !ed.hidden && !ta.readOnly && !lockedHere() && !(Share.L && Share.L.guest);
   const DAY='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
   const dayName=k=>kDate(k).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const DIR='<svg viewBox="0 0 24 24"><path d="M3.5 6.5a1.5 1.5 0 0 1 1.5-1.5h4.5l2 2.5H19A1.5 1.5 0 0 1 20.5 9v8.5A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg>';
   /* every page you could link to, with its path */
   function entry(k, t){
     if (isScratch(k)) { const n=Scratch.name(k,t), id=Folders.of(k), fp=id ? Folders.path(id).join('/')+'/' : '';
@@ -11653,12 +11655,22 @@ const Lnk=(()=>{
     const [all]=await Promise.all([loadItems(), Folders.load()]);
     items=all.filter(([k])=>!isShared(k) && !isMeta(k)).map(([k,t])=>entry(k,t)); itemsAt=Date.now(); return items;
   }
+  /* the scratch pages as they stand in the Scratch tree, each folder before what is in it */
+  function tree(L){
+    const list=xOrder(L.filter(x=>!x.day).map(x=>[x.k,x])), out=[];
+    const walk=pid=>{ for (const n of Folders.level(pid, list)) if (n.f) { const P=Folders.path(n.f.id), p=P.slice(0,-1).map(x=>x+'/').join('');
+      out.push({f:n.f.id, name:n.f.name, dir:'/'+p, when:0, hay:(p+n.f.name+'/').toLowerCase()}); walk(n.f.id); } else out.push(n.p[1]); };
+    walk(null); return out;
+  }
+  /* the open page is listed too, blank or not: a list without it looks as if it had lost a page */
   function find(q){
-    const L=(items||[]).filter(x=>x.k!==S.key), s=q.toLowerCase().replace(/^\/+/,'').trim();
-    if (!s) return L.slice().sort((a,b)=>(!!a.day-!!b.day) || b.when-a.when).slice(0,12);
+    if (!items) return [];
+    const s=q.toLowerCase().replace(/^\/+/,'').trim(), X=tree(items), D=items.filter(x=>x.day && x.k!==S.key);
+    if (!s) return [...X, ...D.sort((a,b)=>b.when-a.when).slice(0,12)];
+    const L=[...X.filter(x=>x.f==null || x.hay!==s), ...D];
     const ws=s.split(/\s+/), sc=x=>{ const n=x.name.toLowerCase(), p=(x.dir+x.name).toLowerCase().replace(/^\//,'');
       return n.startsWith(s) || p.startsWith(s) ? 0 : n.split(/[\s\-_.]+/).some(w=>w.startsWith(ws[0])) ? 1 : 2; };
-    return L.filter(x=>ws.every(w=>x.hay.includes(w))).map(x=>({x, s:sc(x)})).sort((a,b)=>a.s-b.s || (!!a.x.day-!!b.x.day) || b.x.when-a.x.when).slice(0,30).map(o=>o.x);
+    return L.filter(x=>ws.every(w=>x.hay.includes(w))).map(x=>({x, s:sc(x)})).sort((a,b)=>a.s-b.s || (!!a.x.day-!!b.x.day) || (b.x.f!=null)-(a.x.f!=null) || b.x.when-a.x.when).slice(0,30).map(o=>o.x);
   }
   /* ---- the box ---- */
   function ui(){
@@ -11668,27 +11680,32 @@ const Lnk=(()=>{
     const inp=W.querySelector('input');
     W.addEventListener('mousedown', e=>{ if (e.target.tagName!=='INPUT') e.preventDefault(); });
     W.addEventListener('click', e=>{ const r=e.target.closest('.li'); if (r && S) pick(S.list[+r.dataset.i]); });
-    W.addEventListener('mousemove', e=>{ const r=e.target.closest('.li'); if (r && S && S.hot!==+r.dataset.i) { S.hot=+r.dataset.i; mark(); } });
-    inp.addEventListener('input', ()=>{ if (!S) return; S.q=inp.value; S.hot=0; draw(); });
+    W.addEventListener('mousemove', e=>{ const r=e.target.closest('.li'); if (r && S && S.hot!==+r.dataset.i) { S.hot=+r.dataset.i; S.auto=false; mark(); } });
+    inp.addEventListener('input', ()=>{ if (S) type(inp.value); });
     inp.addEventListener('keydown', e=>{
       e.stopPropagation(); if (!S || e.isComposing) return; const k=e.key, n=S.list.length;
       if (k==='Escape') { e.preventDefault(); return close(false); }
-      if (k==='ArrowDown'||k==='ArrowUp') { e.preventDefault(); if (n) { S.hot=(S.hot+(k==='ArrowDown'?1:-1)+n)%n; mark(); } return; }
+      if (k==='ArrowDown'||k==='ArrowUp') { e.preventDefault(); if (n) { S.hot=(S.hot+(k==='ArrowDown'?1:-1)+n)%n; S.auto=false; mark(); } return; }
       if (k==='Enter') { e.preventDefault(); if (S.list[S.hot]) pick(S.list[S.hot]); return; }
-      if (k==='Tab') { e.preventDefault(); const it=S.list[S.hot]; if (it && !it.nw) { inp.value=S.q=(it.dir+it.name).replace(/ · .*$/,''); S.hot=0; draw(); } return; }
+      if (k==='Tab') { e.preventDefault(); const it=S.list[S.hot]; if (it && it.f!=null) into(it); else if (it && !it.nw) type((it.dir+it.name).replace(/ · .*$/,'')); return; }
     });
     onAway(e=>{ if (S && !e.target.closest('#lnp')) close(false); });
     addEventListener('resize', ()=>{ if (S) place(); });
   }
+  /* words in the field: the highlight goes back to the first page there is to link to */
+  function type(q){ const inp=W.querySelector('input'); if (inp.value!==q) inp.value=q; S.q=q; S.auto=true; draw(); }
+  /* a folder is not a page: picking it shows what is in it */
+  function into(f){ type(f.dir+f.name+'/'); W.querySelector('input').focus({preventScroll:true}); }
   function draw(){
-    const q=S.q.trim(), L=find(q), exact=q && L.some(x=>x.name.toLowerCase()===q.replace(/^\/+/,'').split('/').pop().toLowerCase());
-    S.list=L.slice(); if (q && !exact && !/^\/?journal\//i.test(q)) S.list.push({nw:1, name:q.replace(/^\/+/,'')});
+    const q=S.q.trim(), L=find(q), exact=q && L.some(x=>x.f==null && x.name.toLowerCase()===q.replace(/^\/+/,'').split('/').pop().toLowerCase());
+    S.list=L.slice(); if (q && !exact && !/\/$/.test(q) && !/^\/?journal\//i.test(q)) S.list.push({nw:1, name:q.replace(/^\/+/,'')});
+    if (S.auto) S.hot=Math.max(0, S.list.findIndex(x=>x.k && x.k!==S.key));
     if (S.hot>=S.list.length) S.hot=Math.max(0,S.list.length-1);
     const ll=W.querySelector('.ll');
     ll.innerHTML=S.list.length ? S.list.map((x,i)=>x.nw
         ? '<div class="li nw" data-i="'+i+'" role="option"><span class="ic">+</span><span class="nm">New page <b>'+E(x.name)+'</b></span></div>'
-        : '<div class="li" data-i="'+i+'" role="option"><span class="ic">'+(x.day?DAY:fileIcon(x.k))+'</span><span class="nm"><span class="dd">'+E(x.dir)+'</span>'+E(x.name)+'</span><span class="ky">'+E(x.meta||'')+'</span></div>').join('')
-      : '<div class="none">'+(items ? 'No pages yet. Type a name to make one.' : 'Reading your pages...')+'</div>';
+        : '<div class="li" data-i="'+i+'" role="option"><span class="ic">'+(x.f!=null?DIR:x.day?DAY:fileIcon(x.k))+'</span><span class="nm"><span class="dd">'+E(x.dir)+'</span>'+E(x.name)+(x.f!=null?'<span class="dd">/</span>':'')+'</span><span class="ky">'+E(x.k && x.k===S.key ? 'this page' : x.meta||'')+'</span></div>').join('')
+      : '<div class="none">'+(items ? (/\/$/.test(q) ? 'Nothing in here yet. Type a name after the / to make a page.' : 'No pages yet. Type a name to make one.') : 'Reading your pages...')+'</div>';
     mark();
   }
   function mark(){ W.querySelectorAll('.li').forEach(r=>r.classList.toggle('hot', +r.dataset.i===S.hot)); const h=W.querySelector('.li.hot'); if (h) h.scrollIntoView({block:'nearest'}); }
@@ -11702,12 +11719,12 @@ const Lnk=(()=>{
     if (!canType()) { if (lockedHere()) lockSay(); else status('OPEN A PAGE FIRST'); return; }
     hideBar(); try { SlashMenu.close(); } catch(e){}
     let a=ta.selectionStart, b=ta.selectionEnd; const L=linkAt(a); if (L && (a===b || (a>=L.a && b<=L.b))) { a=L.a; b=L.b; }
-    ui(); S={a, b, key:cur, q:q0||'', hot:0, list:[], br:!!br, was:L ? dec(L.v) : null};
+    ui(); S={a, b, key:cur, q:q0||'', hot:0, auto:true, list:[], br:!!br, was:L ? dec(L.v) : null};
     const words=Sty.strip(ta.value.slice(a,b)).replace(/\s+/g,' ').trim();
     W.querySelector('.lw').textContent=words.length>40 ? words.slice(0,39)+'…' : words;
     W.querySelector('.la').textContent=words ? (S.was ? '→ change link to' : '→ link to') : 'link to';
     const inp=W.querySelector('input'); inp.value=S.q; W.hidden=false; draw(); place(); inp.focus({preventScroll:true});
-    pages(true).then(()=>{ if (S) draw(); }).catch(()=>{});
+    pages(true).then(()=>{ if (S) { draw(); place(); } }).catch(()=>{});
   }
   function close(done){
     if (!S) return; const s=S; S=null; W.hidden=true;
@@ -11730,7 +11747,7 @@ const Lnk=(()=>{
     return {k, name:nm};
   }
   async function pick(it){
-    if (!S || !it) return; const s=S;
+    if (!S || !it) return; if (it.f!=null) return into(it); const s=S;
     if (it.nw) { const m=await make(it.name); it={k:m.k, name:m.name}; }
     close(true); if (s.key!==cur || !canType()) return;
     put(it.k, s.a, s.b, it.day ? dayName(it.k) : it.name);
