@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 133;
+  const UPTO = 134;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -92,7 +92,7 @@ const Demo = (() => {
     folder('cafe', 'Low Tide Café'); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips'); folder('code', 'Code'); folder('read', 'Reading');
     const K = {week:key('Opening week', ago(9, 10), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
-      heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8))};
+      heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8))};
 
     await part('journal', async () => {
       const start = deck(START), then = deck(THEN), more = deck(MORE), end = deck(END), title = deck(TITLES), mood = deck(MOODS);
@@ -143,6 +143,8 @@ const Demo = (() => {
       await page(K.invoice, '\\documentclass{article}\n\\begin{document}\n\\section*{Invoice 001}\nLow Tide Café\n\n\\begin{tabular}{lr}\nTwelve lemon tarts & 50.40 \\\\\nDelivery & 6.00 \\\\\n\\hline\nTotal & 56.40\n\\end{tabular}\n\nThank you!\n\\end{document}', ago(19, 15));
       await page(K.heat, '# Why bread browns\n\nTwo things happen above 140 °C: sugars meet amino acids, and sugars alone start to break down. The rate climbs with heat roughly as $k = A e^{-E/RT}$, so ten degrees matter more than ten minutes.\n\nA quick look at what that means for the oven:\n\n```python\nimport math\nrate = lambda c: math.exp(-12000 / (c + 273))\nprint(rate(220) / rate(200))  # nearly three times as fast\n```\n\nTo read:\n[ref] McGee (2004) On Food and Cooking.\n\n#baking #books', ago(18, 21));
       await page(K.books, '# Books this year\n\n' + table([['Title', 'Again?'], ['The keeper', 'yes'], ['Salt and smoke', 'maybe'], ['A walk north', 'yes'], ['Easy ledgers', 'no']]) + '\n\n#books', ago(8, 22));
+      /* came in with File > Open */
+      await page(K.cakes, '# Cakes from Mia\n\nMia wrote this in her own Fournal and sent it to me as a .fpage file. File > Open put it here, table and all.\n\n' + table([['Day', 'Cake'], ['Mon', 'Carrot'], ['Wed', 'Plum'], ['Fri', 'Almond'], ['Sat', 'Lemon tart']]) + '\n\nNo cake on Tuesdays. Nobody knows why, but the numbers are clear. #cafe', ago(1, 13));
       await page(K.party, 'Opening party, Saturday at six.\n\nMia: I can do lights and the playlist.\nTom: I bring the long table and the good glasses.\n\nWho else should come? Add names here:\n• Ana\n• the neighbours\n• the man with the drill', ago(0, 10, 20));
       await page(K.ideas, '• a loyalty card that is a drawing you finish, one line a coffee\n• bread for the harbour kiosk?\n• soup on Thursdays\n• a shelf where people leave books #cafe\n\n' + font('type', 'Name for the sourdough starter: Doughlores.'), ago(0, 7, 40));
       await page(K.promise, '# Rules for myself\n\n1. Outside every day.\n2. Finish before starting.\n3. Ask for help early.\n4. No work on Sundays.\n\nThis page is locked, so I cannot quietly change them.', ago(88, 8));
