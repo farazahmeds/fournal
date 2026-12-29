@@ -144,12 +144,15 @@ const World = (() => {
 
     /* ---- what part of the world is in sight: z = how close, x and y = the middle, 0 to 1 ---- */
     const V = {z:1, x:.52, y:.45}, dim = {w:map.clientWidth, h:map.clientHeight};
+    /* z = 1 fills the box; in a box a little too high for the world you can go out until all of it shows, with sea above and below */
+    const minZ = () => { const z = dim.w ? dim.w / Math.max(dim.w, dim.h / ASP) : 1; return z > .62 ? z : 1; };
     const wide = () => Math.max(dim.w, dim.h / ASP) * V.z, X = lon => (lon + 180) / 360, Y = lat => (TOP - lat) / LAT, left = () => V.x * wide() - dim.w / 2, top = () => V.y * wide() * ASP - dim.h / 2;
     const tame = () => { const w = wide(), a = dim.w / 2 / w, b = dim.h / 2 / (w * ASP); V.x = a >= .5 ? .5 : Math.max(a, Math.min(1 - a, V.x)); V.y = b >= .5 ? .5 : Math.max(b, Math.min(1 - b, V.y)); };
     const where = e => { const b = map.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, w = wide(); return {x, y, lon:(x + left()) / w * 360 - 180, lat:TOP - (y + top()) / (w * ASP) * LAT}; };
     const kmPx = lat => 40030 * Math.cos(lat * RAD) / wide(), cityAt = (w, px = 9, max = 60) => { const k = Math.max(.02, kmPx(w.lat)); return near(w.lon, w.lat, px * k, Math.min(max * k, 700)); };
-    function zoomTo(z, x = dim.w / 2, y = dim.h / 2) { z = Math.max(1, Math.min(MAXZ, z)); const w = wide(), u = (x + left()) / w, v = (y + top()) / (w * ASP); V.z = z; const n = wide(); V.x = (u * n - x + dim.w / 2) / n; V.y = (v * n * ASP - y + dim.h / 2) / (n * ASP); tame(); look(true); }
-    let met = false, easeT = 0; function glide(z, x, y) { const a = V.z, t0 = performance.now(); z = Math.max(1, Math.min(MAXZ, z)); if (still.matches) return zoomTo(z, x, y); cancelAnimationFrame(easeT); const f = t => { const u = Math.min(1, (t - t0) / 200); zoomTo(a * (z / a) ** u, x, y); if (u < 1 && !dead) easeT = requestAnimationFrame(f); }; easeT = requestAnimationFrame(f); }
+    function zoomTo(z, x = dim.w / 2, y = dim.h / 2) { z = Math.max(minZ(), Math.min(MAXZ, z)); const w = wide(), u = (x + left()) / w, v = (y + top()) / (w * ASP); V.z = z; const n = wide(); V.x = (u * n - x + dim.w / 2) / n; V.y = (v * n * ASP - y + dim.h / 2) / (n * ASP); tame(); look(true); }
+    V.z = minZ();
+    let met = false, easeT = 0; function glide(z, x, y) { const a = V.z, t0 = performance.now(); z = Math.max(minZ(), Math.min(MAXZ, z)); if (still.matches) return zoomTo(z, x, y); cancelAnimationFrame(easeT); const f = t => { const u = Math.min(1, (t - t0) / 200); zoomTo(a * (z / a) ** u, x, y); if (u < 1 && !dead) easeT = requestAnimationFrame(f); }; easeT = requestAnimationFrame(f); }
     let frame = 0, sized = false; function look(size) { sized = sized || size; if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (dead) return; if (sized) { sized = false; lay(); } paint(); }); }
     const middle = p => { V.x = X(p.lon); V.y = Y(p.lat); tame(); };
 
@@ -237,11 +240,11 @@ const World = (() => {
     const latOf = r => TOP - (r + .5) * DY;
     /* the line as points, 0 to 1, with the leg and how far along it (km) */
     function trail() { if (lines) return lines; lines = []; if (!R) return lines; for (let k = 1; k <= R.n; k++) { const L = R.legs[k], P = []; let s = 0; for (let i = 0; i < L.d.length; i++) { const n = Math.max(1, Math.ceil(L.d[i] / 130)); for (let j = i ? 1 : 0; j <= n; j++) { const p = along(L.pts[i], L.pts[i + 1], j / n); P.push([X(p.lon), Y(p.lat), s + L.d[i] * j / n]); } s += L.d[i]; } lines.push(P); } return lines; }
-    function measure() { dim.w = map.clientWidth; dim.h = map.clientHeight; if (dim.w) { tame(); look(true); } }
+    function measure() { const all = !dim.w || Math.abs(V.z - minZ()) < .001; dim.w = map.clientWidth; dim.h = map.clientHeight; if (all) V.z = minZ(); if (dim.w) { tame(); look(true); } }
     const ro = new ResizeObserver(() => { if (map.clientWidth !== dim.w || map.clientHeight !== dim.h) measure(); }); ro.observe(map);
     function paint() {
       if (!S || S.shut || !dim.w) return; const dpr = Math.min(3, devicePixelRatio || 1), cw = Math.round(dim.w * dpr), ch = Math.round(dim.h * dpr), w = wide(), h = w * ASP, L = left(), O = top(); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-      map.classList.toggle('near', V.z > 1.02); ov.style.transform = 'translate(' + -L + 'px,' + -O + 'px)'; ground(); const x = cv.getContext('2d'), lit = api.light(), C = SKIN[lit ? 'light' : 'dark'], cell = w / W; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = C.sea[0]; x.fillRect(0, 0, cw, ch); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      map.classList.toggle('near', V.z > minZ() + .02 && V.z > 1.02); ov.style.transform = 'translate(' + -L + 'px,' + -O + 'px)'; ground(); const x = cv.getContext('2d'), lit = api.light(), C = SKIN[lit ? 'light' : 'dark'], cell = w / W; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = C.sea[0]; x.fillRect(0, 0, cw, ch); x.setTransform(dpr, 0, 0, dpr, 0, 0);
       x.imageSmoothingEnabled = cell * dpr < 2.5; x.imageSmoothingQuality = 'high'; x.drawImage(pict, -L, -O, w, h); if (cell > .95) x.drawImage(edges, -L, -O, w, h);
       if (cell >= 6) { x.globalAlpha = Math.min(1, (cell - 5) / 6); x.fillStyle = lit ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.13)'; const ch2 = h / H; for (let i = Math.floor(L / cell); i * cell < L + dim.w; i++) x.fillRect(i * cell - L, 0, 1, dim.h); for (let i = Math.floor(O / ch2); i * ch2 < O + dim.h; i++) x.fillRect(0, i * ch2 - O, dim.w, 1); x.globalAlpha = 1; }
       if (R) { const g = S.n ? (shown == null ? R.prog : Math.min(shown, R.n)) : 0, big = Math.max(2, Math.min(5, 1.4 + cell * .7)), gap = big * 2.6 + 2.5;
@@ -326,7 +329,7 @@ const World = (() => {
     }
     function tap(e) { if (e.target.closest && e.target.closest('.wmk')) return; const c = cityAt(where(e), 14, 40); if (c) { show(X(c.lon) * wide() - left(), Y(c.lat) * wide() * ASP - top(), cityTip(c) + (onLine(where(e), 14) ? '<small>hold the line, then move it to change the route</small>' : '')); clearTimeout(tapT); tapT = setTimeout(() => { if (!drag) tip.hidden = true; }, 2600); } } let tapT = 0;
     /* the wheel zooms, but a page that is being scrolled past goes on scrolling, and zooming out ends in scrolling */
-    map.addEventListener('wheel', e => { const pinch = e.ctrlKey; if (!pinch && (Date.now() - scrollAt < 350 || (V.z <= 1.001 && e.deltaY > 0))) return; e.preventDefault(); const w = where(e); tip.hidden = true; zoomTo(V.z * Math.exp(-Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1))) * (pinch ? .012 : .0022)), w.x, w.y); }, {passive:false});
+    map.addEventListener('wheel', e => { const pinch = e.ctrlKey; if (!pinch && (Date.now() - scrollAt < 350 || (V.z <= minZ() + .001 && e.deltaY > 0))) return; e.preventDefault(); const w = where(e); tip.hidden = true; zoomTo(V.z * Math.exp(-Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode ? 30 : 1))) * (pinch ? .012 : .0022)), w.x, w.y); }, {passive:false});
 
     /* ---- buttons ---- */
     function route() {
@@ -352,7 +355,7 @@ const World = (() => {
     }
     box.addEventListener('click', e => {
       if (ate && e.target.closest('.wsc') && !e.target.closest('.wzm')) { ate = 0; return; } const b = e.target.closest('[data-w]'), m = e.target.closest('.wmk'), a = b && b.dataset.w, z = b && b.getBoundingClientRect(), c = e.target.closest('[data-c]');
-      if (c) return chose(found[+c.dataset.c]); if (a === 'fold') return api.fold(!S.shut); if (a === 'cancel') return endPick(); if (a === 'who') return who(); if (a === 'pass') return passport(); if (a === 'in') return glide(V.z * 1.8); if (a === 'out') return glide(V.z / 1.8); if (a === 'all') return glide(1); if (a === 'route') return api.menu(route(), z.left, z.bottom + 4, !e.detail);
+      if (c) return chose(found[+c.dataset.c]); if (a === 'fold') return api.fold(!S.shut); if (a === 'cancel') return endPick(); if (a === 'who') return who(); if (a === 'pass') return passport(); if (a === 'in') return glide(V.z * 1.8); if (a === 'out') return glide(V.z / 1.8); if (a === 'all') return glide(minZ()); if (a === 'route') return api.menu(route(), z.left, z.bottom + 4, !e.detail);
       if (pick && e.target.closest('.wsc')) return chose(cityAt(where(e), e.pointerType === 'mouse' ? 5 : 10, 70));
       if (m) { const y = m.getBoundingClientRect(); tip.hidden = true; return api.menu(stopMenu(+m.dataset.k), y.left, y.bottom + 4, !e.detail); }
     });
