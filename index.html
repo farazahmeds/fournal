@@ -2040,29 +2040,101 @@ html:not(.modern) #dcp{color:var(--fg)}
 html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;background:var(--bg);color:var(--fg)}
 /* Calendar page (View > Calendar): a big month on the left, what is coming up on the right.
    Click a day to add a to-do on it; Back (or Esc) goes home. */
-/* the goals of a year (Goals module): #gol lies where #home does. Its rows are T0D0's: .trow, .tck and the strike of .tt */
+/* the goals of a year (Goals module): #gol lies where #home does. Its rows are T0D0's: .trow, .tck and the strike of .tt.
+   New parts take their ink from currentColor, so they fit every theme and every paper */
 #home .hgl .pg,#gol .gti{color:#d0a24c}
-#gol{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent}
-#gol[hidden]{display:none} #gol:focus{outline:none}
+#gol{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--in:#d6d8da;--dm:#8c8f91;--ln:#3f4245}
+#gol[hidden],#gol [hidden]{display:none!important} #gol:focus{outline:none}
 #gol button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
 #gol svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#gol .ghd{display:flex;align-items:center;gap:.6ch 1.2ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;border-bottom:1px solid #3f4245;flex:none}
-#gol button.gbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:#8c8f91}
-#gol .gti{flex:1;display:inline-flex;align-items:center;gap:.7ch} #gol .gti svg{width:1.25em;height:1.25em}
-#gol .gti b{font-size:1.18em;font-weight:600;color:#ececec;letter-spacing:.04em}
-#gol button.gdt{display:inline-flex;padding:.3em .5ch;border-radius:6px;color:#8c8f91}
+#gol .ghd{display:flex;align-items:center;gap:.6ch 1.2ch;padding:.55em max(14px,2.5vw) .5em;font-size:.9em;border-bottom:1px solid var(--ln);flex:none}
+#gol button.gbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:var(--dm)}
+#gol .gti{flex:1;min-width:0;display:inline-flex;align-items:center;gap:.7ch;font-family:var(--gof,var(--font))} #gol .gti svg{width:1.25em;height:1.25em}
+#gol .gti b{font-size:1.18em;font-weight:600;color:var(--in);letter-spacing:.04em}
+#gol button.gdt{display:inline-flex;align-items:center;gap:.6ch;padding:.3em .5ch;border-radius:6px;color:var(--dm)}
 #gol .gbd{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent}
-#gol .gcol{width:min(100%,46em);margin:0 auto;padding:1.6em max(14px,2.5vw) 4em;box-sizing:border-box}
-#gol #gin{display:block;width:100%;box-sizing:border-box;font:inherit;color:#e2e2e2;background:#313335;border:1px solid #4b4f52;border-radius:10px;padding:.8em 1.4ch;margin:0 0 1em;outline:none} #gol #gin:focus{border-color:var(--num,#6897bb)}
+#gol .gwrap{display:flex;align-items:flex-start;justify-content:center;gap:2.6em;max-width:80em;margin:0 auto;padding:1.4em max(14px,2.5vw) 5em;box-sizing:border-box;font-family:var(--gof,var(--font));color:var(--in)}
+#gol .gside{flex:0 0 15.5em;position:sticky;top:1.4em;font-size:.92em}
+#gol .gcol{flex:1 1 auto;min-width:0;max-width:45em}
+#gol.nar .gwrap{flex-direction:column;align-items:stretch;gap:1em;padding-top:.9em} #gol.nar .gside,#gol.nar .gcol{display:contents}
+#gol.nar .wld{order:1} #gol.nar .gct{order:2;display:flex;gap:.5em;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(14px,2.5vw));padding:0 max(14px,2.5vw)} #gol.nar .gls{order:3} #gol.nar .gst{order:4;font-size:.92em;border-top:1px solid var(--ln);padding-top:.6em}
+#gol .glab{font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:var(--dm);margin:0 0 .5em .9ch} #gol .gst .glab{margin-top:1.5em} #gol.nar .gct .glab,#gol.nar .gct .gtip{display:none}
+#gol button.gcat{display:flex;align-items:center;gap:1ch;width:100%;box-sizing:border-box;padding:.28em .9ch;border-radius:7px;line-height:1.5} #gol .gcat .gci{width:1.5em;flex:none;text-align:center;color:var(--dm)} #gol .gcat svg{vertical-align:-.12em}
+#gol .gcat .gcn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #gol .gcat .gcc{color:var(--dm);font-size:.88em;font-variant-numeric:tabular-nums}
+#gol .gcat.on{background:color-mix(in srgb,currentColor 13%,transparent)} #gol.nar button.gcat{width:auto;flex:none;border:1px solid var(--ln);border-radius:2em;padding:.3em 1.4ch;gap:.7ch} #gol.nar .gcat .gci{width:auto} #gol.nar .gcat .gcn{max-width:12em}
+#gol .gsl{display:flex;justify-content:space-between;gap:1ch;padding:.16em .9ch} #gol .gsl b{font-weight:600;font-variant-numeric:tabular-nums} #gol .gtip{color:var(--dm);font-size:.9em;line-height:1.45;padding:.3em .9ch}
+#gol .gbar,#gol .wbar{height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden;margin:.45em .9ch .3em} #gol .gbar i,#gol .wbar i{display:block;height:100%;background:#8fbf86;border-radius:3px;transition:width .8s}
+#gol .gmo{display:flex;gap:3px;height:4.6em;padding:.7em .9ch 0;align-items:flex-end} #gol .gmo span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0} #gol .gmo i{width:100%;max-width:1.4em;min-height:2px;background:color-mix(in srgb,currentColor 32%,transparent);border-radius:2px 2px 0 0} #gol .gmo span.on i{background:#8fbf86} #gol .gmo small{font-size:.72em;color:var(--dm);line-height:1.5} #gol.nar .gmo{max-width:30em}
+#gol .gfor{display:flex;align-items:center;justify-content:space-between;gap:1ch;margin:0 0 .6em .3ch} #gol .gfor b{font-weight:600;font-size:1.1em} #gol .gfor button{color:var(--dm);text-decoration:underline;text-underline-offset:.2em;font-size:.9em}
+#gol #gin{display:block;width:100%;box-sizing:border-box;font:inherit;color:#e2e2e2;background:#313335;border:1px solid #4b4f52;border-radius:10px;padding:.8em 1.4ch;margin:0 0 .8em;outline:none} #gol #gin:focus{border-color:var(--num,#6897bb)}
 #gol #gin::placeholder{color:#8c8f91;opacity:1}
-#gol .trow{display:flex;align-items:flex-start;gap:1.2ch;padding:.62em .4ch;border-bottom:1px solid #3f4245;line-height:1.4}
-#gol .tck{margin-top:.1em;color:transparent} #gol .done>.tck{background:rgba(143,191,134,.18);border-color:#8fbf86!important;color:#8fbf86}
-#gol .ttx{flex:1;min-width:0;color:#d6d8da;overflow-wrap:anywhere} #gol .tt{cursor:text}
-#gol .tre{flex:1;min-width:0;font:inherit;color:#e2e2e2;background:var(--bg);border:1px solid var(--num,#6897bb);border-radius:5px;padding:.1em .6ch;margin:-.17em 0;outline:none}
-#gol button:focus-visible{outline:1px solid var(--mhi,var(--fg));outline-offset:1px}
-#gol .trow .gdt{opacity:0;padding:.2em .3ch} #gol .trow:hover .gdt,#gol .gdt:focus-visible{opacity:1} @media (pointer:coarse){#gol .trow .gdt{opacity:.7}}
-@media (hover:hover){#gol button.gbk:hover,#gol button.gdt:hover{background:#3e4245;color:#e2e2e2}}
+#gol .gsug{display:flex;flex-wrap:wrap;gap:.4em;margin:-.3em 0 .8em} #gol .gsug button{border:1px solid var(--ln);border-radius:2em;padding:.15em 1.1ch;font-size:.9em}
+#gol .trow{display:flex;align-items:flex-start;gap:1.1ch;padding:.6em .3ch;line-height:1.4} #gol .gol1{border-bottom:1px solid var(--ln);position:relative}
+#gol .gn{flex:none;min-width:2.6ch;text-align:right;color:var(--dm);font-variant-numeric:tabular-nums}
+#gol .tck{margin-top:.1em;color:transparent} #gol .done>.tck{background:rgba(143,191,134,.18);border-color:#8fbf86!important;color:#8fbf86} #gol .half>.tck{background:linear-gradient(to top,rgba(143,191,134,.55) var(--p,0%),transparent var(--p,0%));border-color:#8fbf86!important}
+#gol .ttx{flex:1;min-width:0;overflow-wrap:anywhere} #gol .tt{cursor:text} #gol .gem{margin-right:.8ch} #gol .gtag{color:var(--dm);font-size:.92em;white-space:nowrap} #gol .gtag i{margin-right:.35ch;font-size:.9em} #gol .ej,#gol .gpg button{font-style:normal;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',var(--font)}
+#gol .tre,#gol .gsi{flex:1;min-width:0;font:inherit;color:inherit;background:color-mix(in srgb,currentColor 5%,transparent);border:1px solid var(--num,#6897bb);border-radius:5px;padding:.1em .6ch;margin:-.17em 0;outline:none} #gol .gsi::placeholder,#gol .gta::placeholder{color:var(--dm);opacity:1}
+#gol button:focus-visible{outline:1px solid var(--mhi,currentColor);outline-offset:1px}
+#gol .gac{flex:none;display:inline-flex;align-items:center;gap:.1ch;color:var(--dm);margin:-.1em 0} #gol .gac button{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;height:1.55em;padding:0 .3ch;border-radius:6px;color:var(--dm)}
+#gol .gac button:not(.set){opacity:0} #gol .gol1:hover .grow .gac button,#gol .gac button:focus-visible{opacity:1} #gol .gac .gpc{font-size:.84em;font-variant-numeric:tabular-nums;height:1.8em} #gol .gac .gpc.set{border:1px solid var(--ln);border-radius:2em;padding:0 .9ch} #gol .gcm.set svg{fill:color-mix(in srgb,currentColor 35%,transparent)}
+#gol .gsu{margin:-.25em 0 .5em 4.1ch} #gol .srow{padding:.28em 0;font-size:.94em} #gol .srow .gn{min-width:4ch;font-size:.9em;padding-top:.08em} #gol .srow .tck{width:1.05em;height:1.05em;margin-top:.17em} #gol .gx{opacity:0;color:var(--dm);padding:.15em .5ch!important} #gol .srow:hover .gx,#gol .gx:focus-visible{opacity:.8}
+#gol .gnt{margin:-.3em .5ch .65em calc(5.1ch + 1.2em);color:var(--dm);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text} #gol .gta{display:block;width:100%;box-sizing:border-box;font:inherit;color:var(--in);background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid var(--ln);border-radius:7px;padding:.45em 1ch;resize:none;overflow:hidden;outline:none;min-height:2.6em} #gol .gta:focus{border-color:var(--num,#6897bb)}
+@media (hover:none){#gol .gac button:not(.set){opacity:.75} #gol .gx{opacity:.7}} #gol.nar .gac .gsb{display:none} #gol.tiny .gac .gcm:not(.set),#gol.tiny .gac .gpc:not(.set){display:none}  #gol.tiny .gsu{margin-left:2ch} #gol.tiny .glk span{display:none}
+@media (hover:hover){#gol button.gbk:hover,#gol button.gdt:hover,#gol .gac button:hover,#gol button.gcat:not(.on):hover,#gol .wld button.wfo:hover{background:color-mix(in srgb,currentColor 12%,transparent)} #gol .gtag:hover{text-decoration:underline}}
 html:not(.modern) #gol #gin{border-radius:0;border-color:var(--fg)}
+/* paper: colours of its own in every theme (the light looks leave rules that name .light alone) */
+:is(.light,:root) #gol[data-bg=legal]{--pb:#eedf9f;--in:#33302a;--dm:#6f6646;--ln:#c9b878;--rl:#9db3bd;--mg:#cf7f74;--tk:#7d744f;--ok:#2f7a3c}
+:is(.light,:root) #gol[data-bg=note]{--pb:#f6f3ea;--in:#2c3340;--dm:#6c7079;--ln:#d3d0c5;--rl:#b9cde0;--mg:#dd8f8f;--tk:#80858f;--ok:#2f7a3c}
+:is(.light,:root) #gol[data-bg=kraft]{--pb:#c9a476;--in:#33230f;--dm:#644a29;--ln:#a9834f;--tk:#6d5230;--ok:#23602f}
+:is(.light,:root) #gol[data-bg=graph]{--pb:#f3f5ee;--in:#2b3a37;--dm:#61726d;--ln:#c4d3cb;--tk:#7c8d88;--ok:#2f7a3c}
+:is(.light,:root) #gol[data-bg=chalk]{--pb:#2c4237;--in:#eef2e6;--dm:#a9bcae;--ln:#4a6355;--tk:#a9bcae;--ok:#bfe3a4}
+:is(.light,:root) #gol[data-bg=blue]{--pb:#1d4474;--in:#e8f1fb;--dm:#a5bfdc;--ln:#3c6394;--tk:#a5bfdc;--ok:#a8e0c0}
+:is(.light,:root) #gol[data-bg=night]{--pb:#141a33;--in:#e9e8f4;--dm:#a3a6c9;--ln:#333b63;--tk:#a3a6c9;--ok:#a7dcb0}
+#gol:is([data-bg=legal],[data-bg=note],[data-bg=kraft]),#gol .gsw:is([data-sw=legal],[data-sw=note],[data-sw=kraft]){background:url(/world/crumple.webp) 0 0/820px var(--pb);background-blend-mode:multiply}
+#gol[data-bg=legal]{background-size:960px}
+#gol[data-bg=graph]{--gr:color-mix(in srgb,var(--ln) 55%,transparent);background:repeating-linear-gradient(var(--gr) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,var(--gr) 0 1px,transparent 1px 22px),var(--pb)}
+#gol[data-bg=blue]{background:repeating-linear-gradient(var(--ln) 0 1px,transparent 1px 110px),repeating-linear-gradient(90deg,var(--ln) 0 1px,transparent 1px 110px),repeating-linear-gradient(color-mix(in srgb,var(--ln) 40%,transparent) 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--ln) 40%,transparent) 0 1px,transparent 1px 22px),var(--pb)}
+#gol[data-bg=chalk]{background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--in) 9%,transparent),transparent 60%),radial-gradient(90% 70% at 85% 80%,color-mix(in srgb,var(--in) 7%,transparent),transparent 65%),var(--pb)}
+#gol[data-bg=night]{background:radial-gradient(1.5px 1.5px at 30px 40px,var(--in),transparent),radial-gradient(1px 1px at 120px 95px,var(--in),transparent),radial-gradient(1px 1px at 210px 30px,var(--dm),transparent),radial-gradient(2px 2px at 260px 170px,var(--in),transparent),radial-gradient(1px 1px at 70px 190px,var(--dm),transparent),radial-gradient(1px 1px at 170px 240px,var(--in),transparent),var(--pb);background-size:300px 270px,300px 270px,300px 270px,300px 270px,300px 270px,300px 270px,auto}
+#gol[data-bg=own]{background:var(--own) center/cover var(--bg)} #gol[data-bg=own] .ghd{background:color-mix(in srgb,var(--bg) 82%,transparent)} #gol[data-bg=own]:not(.nar) .gside>*,#gol[data-bg=own] .wld,#gol[data-bg=own] .gls,#gol[data-bg=own].nar .gst{background:color-mix(in srgb,var(--bg) 84%,transparent);border-radius:12px;padding:.9em 1.2ch} #gol[data-bg=own] .gside>*+*{margin-top:1em} #gol[data-bg=own] .gst .glab:first-child{margin-top:0} #gol[data-bg=own].nar button.gcat{background:color-mix(in srgb,var(--bg) 84%,transparent)}
+#gol[data-bg]:not([data-bg=own]) #gin{color:var(--in);background:color-mix(in srgb,var(--in) 6%,transparent);border-color:color-mix(in srgb,var(--in) 30%,transparent)} #gol[data-bg]:not([data-bg=own]) #gin::placeholder{color:var(--dm)}
+#gol[data-bg]:not([data-bg=own]) .gti{color:var(--in)} #gol[data-bg]:not([data-bg=own]) .tck{border-color:var(--tk)!important} #gol[data-bg]:not([data-bg=own]) :is(.done,.half)>.tck{border-color:var(--ok)!important;color:var(--ok)} #gol[data-bg]:not([data-bg=own]) .half>.tck{color:transparent;background:linear-gradient(to top,color-mix(in srgb,var(--ok) 45%,transparent) var(--p,0%),transparent var(--p,0%))} #gol[data-bg]:not([data-bg=own]) .done>.tck{background:color-mix(in srgb,var(--ok) 15%,transparent)}
+#gol[data-bg]:not([data-bg=own]) :is(.gbar i,.wbar i,.gmo span.on i){background:var(--ok)} #gol[data-bg]:not([data-bg=own]) .trow.done .tt{color:var(--dm)} #gol[data-bg]:not([data-bg=own]) a.wl{color:inherit}
+/* ruled paper: every line of words sits on a line */
+#gol.ruled .glist{--rp:calc(var(--lh)*1);position:relative;line-height:var(--lh);min-height:calc(var(--lh)*12);background:repeating-linear-gradient(transparent 0 calc(var(--rp) - 1px),var(--rl) calc(var(--rp) - 1px) var(--rp))}
+#gol.ruled .glist::before{content:'';position:absolute;top:0;bottom:0;left:3.6ch;border-left:1px solid var(--mg);border-right:1px solid var(--mg);width:2px} #gol.ruled .gol1{border:0} #gol.ruled .trow{padding:0 .3ch;line-height:var(--lh);gap:1.6ch;min-height:var(--lh)} #gol.ruled .grow .gn{min-width:2.6ch;margin-right:.3ch}
+#gol.ruled .trow .tck{margin-top:calc(var(--lh)/2 - .6em)} #gol.ruled .srow .tck{margin-top:calc(var(--lh)/2 - .53em)} #gol.ruled .srow .gn{padding:0} #gol.ruled .gsu{margin:0 0 0 5ch} #gol.ruled .gnt{margin:0 .5ch 0 calc(6.4ch + 1.2em);line-height:var(--lh)} #gol.ruled .gta{line-height:var(--lh);padding:0 1ch;border-width:0;box-shadow:inset 0 0 0 1px var(--ln);min-height:var(--lh)} #gol.ruled .gac{height:var(--lh);margin:0} #gol.ruled .tre,#gol.ruled .gsi{line-height:1.3;height:calc(var(--lh) - 6px);margin:3px 0;box-sizing:border-box} #gol.ruled .gx{height:var(--lh)} #gol.ruled .gfl{line-height:1}
+#gol.ruled .ttx,#gol.ruled .gem,#gol.ruled .gtag{line-height:var(--lh)} #gol.ruled .gem{height:var(--lh);vertical-align:top}
+/* the small windows: look, emoji, traveller, passport, percent */
+#gol .gpo{position:fixed;z-index:60;left:50%;top:50%;translate:-50% -50%;box-sizing:border-box;width:min(calc(100vw - 16px),32em);max-height:min(calc(100dvh - 24px),40em);display:flex;flex-direction:column;background:#2b2d30;color:#d6d8da;border:1px solid #4b4f52;border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.45);font-family:var(--font);font-size:.92em;outline:none;--ln:#4b4f52;--dm:#8c8f91;--in:#d6d8da}
+#gol .gpo.by{translate:none;width:min(calc(100vw - 16px),23em);max-height:min(calc(100dvh - 24px),26em)} #gol .gpt{display:flex;align-items:center;justify-content:space-between;padding:.7em 1.4ch .5em;flex:none} #gol .gpt b{font-weight:600} #gol .gpx{padding:.25em!important;color:#8c8f91!important} #gol .gpb{overflow:auto;padding:0 1.4ch 1.1em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
+@media (max-width:599px){#gol .gpo{left:8px;right:8px;top:auto;bottom:8px;translate:none;width:auto;max-height:70dvh}}
+#gol .gph{color:var(--dm);font-size:.86em;margin:.4em 0 .5em} #gol .gpp{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.6em,1fr));gap:.7em} #gol .gpp button small,#gol .wpk button small{display:block;text-align:center;font-size:.8em;margin-top:.3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gol .gsw{display:flex;align-items:center;justify-content:center;height:3.6em;border-radius:8px;border:1px solid var(--ln);font-size:1.05em;background:var(--bg) center/cover;color:var(--fg)} #gol .gpp .on .gsw,#gol .wpk .on,#gol .gpf .on{outline:2px solid var(--num,#6897bb);outline-offset:1px}
+:is(.light,:root) #gol .gsw[data-sw=legal]{--pb:#eedf9f;color:#33302a} :is(.light,:root) #gol .gsw[data-sw=note]{--pb:#f6f3ea;color:#2c3340} :is(.light,:root) #gol .gsw[data-sw=kraft]{--pb:#c9a476;color:#33230f} :is(.light,:root) #gol .gsw[data-sw=graph]{color:#2b3a37;background:repeating-linear-gradient(#c4d3cb 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,#c4d3cb 0 1px,transparent 1px 10px),#f3f5ee} :is(.light,:root) #gol .gsw[data-sw=chalk]{color:#eef2e6;background:#2c4237} :is(.light,:root) #gol .gsw[data-sw=blue]{color:#e8f1fb;background:repeating-linear-gradient(#3c6394 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,#3c6394 0 1px,transparent 1px 12px),#1d4474} :is(.light,:root) #gol .gsw[data-sw=night]{color:#e9e8f4;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 75% 60%,#fff,transparent),radial-gradient(1px 1px at 55% 20%,#fff,transparent),#141a33}
+#gol .gpf{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:.5em} #gol .gpf button{border:1px solid var(--ln);border-radius:8px;padding:.5em 1ch;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #gol button.gbt{border:1px solid var(--ln);border-radius:7px;padding:.35em 1.4ch;margin-top:.8em} #gol .gpe{display:flex;gap:.8ch;align-items:center;margin-bottom:.6em} #gol .gpe>button{border:1px solid var(--ln);border-radius:7px;padding:.3em 1ch;margin:0;white-space:nowrap} #gol .gei{flex:1;min-width:0;font:inherit;color:inherit;background:rgba(127,127,127,.12);border:1px solid var(--ln);border-radius:7px;padding:.3em 1ch;outline:none} #gol .gei:focus{border-color:var(--num,#6897bb)}
+#gol .gpg small{display:block;color:var(--dm);font-size:.8em;margin:.5em 0 .2em} #gol .gpg div{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.1em,1fr))} #gol .gpg button{font-size:1.15em;padding:.2em 0;text-align:center;border-radius:6px} #gol .gpg button.on{background:color-mix(in srgb,currentColor 20%,transparent)}
+#gol .gpr{display:flex;align-items:center;gap:1.4ch} #gol .gpr input{flex:1;min-width:0;accent-color:#8fbf86} #gol .gpr b{min-width:5ch;text-align:right;font-variant-numeric:tabular-nums} #gol .gpq{display:flex;flex-wrap:wrap;gap:.5em} #gol .gpq .gbt{flex:1;text-align:center;padding:.35em .6ch;white-space:nowrap}
+/* the world tour (world/world.js) */
+#gol .wld{--z:1;margin:0 0 1.3em} #gol .whd{display:flex;align-items:center;flex-wrap:wrap;gap:.1em .8ch;cursor:default} #gol .whd b[data-w]{font-weight:600;cursor:pointer} #gol .wfo{border-radius:5px;padding:.1em!important;display:inline-flex} #gol .wfo svg{transition:transform .15s} #gol .shut .wfo svg{transform:rotate(-90deg)}
+#gol .wst{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 1.6ch;color:var(--dm);font-size:.92em;font-variant-numeric:tabular-nums} #gol .wst b{color:var(--in);font-weight:600} #gol .wbar{margin:.35em 0 .55em} #gol .shut .win{display:none} #gol .noway .wbar{visibility:hidden;height:0} #gol .pip .wsc{position:fixed;right:18px;bottom:calc(var(--hbot,2em) + 18px);z-index:55;width:min(420px,calc(100vw - 36px));height:220px;border:1px solid var(--ln);border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.45);animation:wpop .25s ease-out} #gol .pip .wmap{width:1000px!important}
+#gol .win{border:1px solid var(--ln);border-radius:10px;overflow:hidden} #gol .wsc{position:relative;overflow:auto;scrollbar-width:none;overscroll-behavior:contain} #gol .wsc::-webkit-scrollbar{display:none} #gol .wmap{position:relative;isolation:isolate;overflow:hidden;width:calc(100%*var(--z));user-select:none;-webkit-user-select:none;line-height:1.3;font-family:var(--font)} #gol .tiny .wmap,#gol.tiny .wmap{width:calc(max(100%,38em)*var(--z))} #gol .wsc{max-height:min(62vh,34em)} #gol .wmap canvas{display:block;width:100%;height:100%} #gol .picking .wmap{cursor:crosshair}
+#gol .wov{position:absolute;inset:0}
+#gol .wfl{--s:1;display:inline-block;width:calc(20px*var(--s));height:calc(15px*var(--s));background:url(/world/flags.png) calc(var(--x)*-20px*var(--s)) calc(var(--y)*-15px*var(--s))/calc(320px*var(--s)) calc(225px*var(--s)) no-repeat;image-rendering:pixelated;vertical-align:-.12em;box-shadow:0 0 0 1px rgba(0,0,0,.28)} #gol .wfl.x2{--s:2} #gol .gfl{margin-left:.9ch;white-space:nowrap} #gol .gfl .wfl{--s:.9}
+#gol .wmk{position:absolute;width:20px;height:24px;translate:-1px -100%} #gol .wmk::before{content:'';position:absolute;left:0;bottom:0;width:2px;height:21px;background:#f4efe0;box-shadow:0 0 0 1px rgba(0,0,0,.45)} #gol .wmk .wfl{position:absolute;left:2px;bottom:10px;--s:.8;opacity:.86;filter:saturate(.8)} #gol .wmk::after{content:'';position:absolute;inset:-4px} #gol .wmk.sm .wfl{--s:.55} #gol .wmk.sm::before{height:16px} #gol .wmk.been .wfl,#gol .wmk.next .wfl,#gol .wmk.home .wfl,#gol .wmk:hover .wfl{opacity:1;filter:none} #gol .wmk.next .wfl{animation:wnext 1.6s ease-in-out infinite} #gol .wmk.home .wfl{--s:1;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 0 3px #f2c53a} #gol .wmk.home::before{height:25px} #gol .wmk.home{z-index:200!important} #gol .wmk.next,#gol .wmk:hover{z-index:210!important} #gol .wmk.hop .wfl{animation:whop .7s ease-out} #gol .wmk.drag{z-index:400!important;cursor:grabbing} #gol .wmk{touch-action:none}
+@keyframes wnext{50%{translate:0 -3px}} @keyframes whop{30%{translate:0 -10px;scale:1.5}60%{translate:0 0}80%{translate:0 -4px}}
+#gol .wtr{--k:1.5;display:inline-block;position:relative;overflow:hidden;width:calc(var(--w)*var(--k)*1px);height:calc(var(--h)*var(--k)*1px);vertical-align:bottom} #gol .wtr i{position:absolute;inset:0;background:var(--u) 0 0/300% 100% no-repeat;image-rendering:pixelated} #gol .wtr.own i{background-size:cover;image-rendering:auto;border-radius:50%;box-shadow:inset 0 0 0 2px #f4efe0} #gol .wtr.big{--k:2}
+#gol .wme{position:absolute;width:0;height:0;z-index:300;pointer-events:none} #gol .wme .wtr{position:absolute;bottom:-3px;left:calc(var(--w)*var(--k)*-.62px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))} #gol .wme.mine .wtr{left:-15px} #gol .wme.left .wtr:not(.own){transform:scaleX(-1);left:calc(var(--w)*var(--k)*-.38px)} #gol .wme[data-f="1"] .wtr i{background-position:50% 0} #gol .wme[data-f="2"] .wtr i{background-position:100% 0} #gol .wme.mine .wtr i{background-position:0 0!important} #gol .wme.mine:is([data-f="1"]) .wtr{bottom:0}
+#gol .wbt{display:none;position:absolute;left:-24px;bottom:-8px;width:52px;image-rendering:pixelated} #gol .wme.sea .wbt{display:block;animation:wsea 1.4s ease-in-out infinite} #gol .wme.sea .wtr{bottom:0;clip-path:inset(0 0 14% 0)} @keyframes wsea{50%{translate:0 2px;rotate:-2deg}}
+#gol .wbb{position:absolute;bottom:42px;left:0;translate:-50% 0;white-space:nowrap;background:#fffdf5;color:#2b2620;border-radius:8px;padding:.3em 1.1ch;font-size:.86em;box-shadow:0 3px 12px rgba(0,0,0,.4);animation:wpop .25s ease-out} #gol .wme.lo .wbb{bottom:auto;top:12px} #gol .wme[data-s=l] .wbb{translate:-15% 0} #gol .wme[data-s=r] .wbb{translate:-85% 0} @keyframes wpop{from{scale:.6;opacity:0}}
+:is(.light,:root) #gol .wbb,:is(.light,:root) #gol .wtip{background:#fffdf5;color:#2b2620} :is(.light,:root) #gol .wmk::before{background:#f4efe0} :is(.light,:root) #gol .wmk.home .wfl{box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 0 3px #f2c53a}
+#gol .wtip{position:absolute;z-index:500;pointer-events:none;translate:-50% calc(-100% - 30px);white-space:nowrap;border-radius:7px;padding:.2em .9ch;font-size:.82em;box-shadow:0 2px 9px rgba(0,0,0,.35)} #gol .wtip.lo{translate:-50% 16px} #gol .wtip[data-s=l]{translate:-10% calc(-100% - 30px)} #gol .wtip[data-s=r]{translate:-90% calc(-100% - 30px)} #gol .wtip.lo[data-s=l]{translate:-10% 16px} #gol .wtip.lo[data-s=r]{translate:-90% 16px} #gol .wtip small{opacity:.7;margin-left:1ch}
+#gol .wask{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1ch;padding:.55em 1.2ch;border-bottom:1px solid var(--ln);background:color-mix(in srgb,currentColor 6%,transparent)} #gol .wask select{font:inherit;font-family:var(--font);color:#e2e2e2;background:#313335;border:1px solid #4b4f52;border-radius:6px;padding:.2em .6ch;max-width:100%} #gol .wask button{text-decoration:underline;text-underline-offset:.2em;color:var(--dm)}
+#gol .wft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35em 1.4ch;padding:.5em 1.2ch;border-top:1px solid var(--ln);background:color-mix(in srgb,currentColor 4%,transparent)} #gol .wft:empty{display:none} #gol .wdm{color:var(--dm)} #gol .wnx{min-width:0} #gol .wbs{display:flex;flex-wrap:wrap;gap:.4em} #gol .wbs button{border:1px solid var(--ln);border-radius:7px;padding:.15em 1.1ch;font-size:.92em;display:inline-flex;align-items:center;gap:.6ch}
+#gol .wpk{display:grid;grid-template-columns:repeat(auto-fill,minmax(6em,1fr));gap:.6em} #gol .wpk button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:.5em .2ch .3em;border-radius:8px;min-width:0} #gol .wpk button small{max-width:100%} #gol .wpk button:hover .wtr:not(.own) i{animation:wstep .4s steps(1) infinite} @keyframes wstep{0%{background-position:50% 0}50%{background-position:100% 0}}
+#gol .wps{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5em,1fr));gap:.9em;margin-top:.8em} #gol .wsp{border:2px dashed var(--ln);border-radius:9px;padding:.8em .8ch .6em;text-align:center;rotate:var(--r);display:flex;flex-direction:column;align-items:center;gap:.15em} #gol .wsp small{color:var(--dm)} #gol .wsp span:last-child:not(.wfl){font-size:.88em;overflow-wrap:anywhere}
+#gol .wcf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:600;--k0:#e8702a;--k1:#f2c53a;--k2:#4f9a45;--k3:#4a7fc0;--k4:#d23b72} #gol .wcf i{position:absolute;top:-10px;left:var(--l);width:7px;height:7px;background:var(--k);animation:wfall var(--t) var(--d) linear both} @keyframes wfall{to{top:104%;rotate:540deg}}
+@media (prefers-reduced-motion:reduce){#gol *{animation:none!important;transition:none!important}}
 #cpg{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--cpl:#3f4245;--cpt:#7fa66f;--cpb:#6897bb;--cpo:#c98a80;--cpj:#9b84c4}
 #cpg[hidden]{display:none}
 #cpg:focus{outline:none}
@@ -2625,6 +2697,11 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
 @font-face{font-family:'Fournal Hand';src:url(fonts/styles/FournalCaveat.ttf) format('truetype');size-adjust:125%}
 @font-face{font-family:'Fournal Display';src:url(fonts/styles/FournalPlayfair.ttf) format('truetype')}
 @font-face{font-family:'Fournal Rounded';src:url(fonts/styles/FournalNunito.ttf) format('truetype')}
+/* only for the page of yearly goals (Look) */
+@font-face{font-family:'Fournal Neat Hand';src:url(fonts/styles/PatrickHandExt.woff2) format('woff2');size-adjust:112%;unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF}
+@font-face{font-family:'Fournal Neat Hand';src:url(fonts/styles/PatrickHand.woff2) format('woff2');size-adjust:112%;unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Fournal Pen';src:url(fonts/styles/KalamExt.woff2) format('woff2');unicode-range:U+100-24F,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF}
+@font-face{font-family:'Fournal Pen';src:url(fonts/styles/Kalam.woff2) format('woff2');unicode-range:U+0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:'Fournal DOS';src:url(fonts/styles/FournalVGA.ttf) format('truetype')}
 @media print{
   html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#111!important}
@@ -4127,7 +4204,7 @@ const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
 const isScratch = k => typeof k==='string' && k[0]==='x';
-const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox' || k==='ztodo' || k==='zgoals'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), the inbox with letters to future me, to-dos and yearly goals, saved like a page */
+const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox' || k==='ztodo' || k==='zgoals' || k==='zgoalbg'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), the inbox with letters to future me, to-dos and yearly goals, saved like a page */
 /* a page someone shared with you, open by its link: p + the share's id (never saved in your journal) */
 const isShared = k => typeof k==='string' && k[0]==='p';
 const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
@@ -5689,6 +5766,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [140,'yearly goals: a trip round the world', ['Every goal is a leg of a trip round the world now. Tap the map to pick where it starts, choose your traveller (or use your own','picture), and each goal you tick takes them on to the next country. Drag a flag to change the route.','Goals are numbered, and a #word in one is its category, listed on the left. A goal can have an emoji, a comment, a percent','done, and subgoals: tick them all and the goal is done.','Look, at the top right, puts the page on a cozy legal pad, a chalkboard or your own picture, and in handwriting if you like.'], '2026-12-29'],
  [139,'a garden on your atlas', ['The three dots on an atlas > Gamify has a garden beside the race: every board you pick is a small plant on the right that','grows into a big tree as its cards get finished. Nine kinds to choose from.'], '2026-12-29'],
  [138,'symbols for your boards', ['A board can have more than a plain colour: a design, a drawing, any emoji or a small picture of your own. Click the square','beside its name, or right-click the board on home and pick Symbol and colour. It shows on home, in the calendar and in','search too.'], '2026-12-29'],
  [137,'Open, by kind of file', ['File > Open has a list beside it now: Word, PDF, rich text, plain text or a Fournal page. Pick one and only files of that','kind are offered, or take Any of these.'], '2026-12-29'],
@@ -13289,7 +13367,9 @@ const HELP=['FOURNAL HELP','',
  '                   Your stacks are under T0D0 on home: click one to see just it.',
  '                   Click the symbol of a stack in T0D0 to pick another, or a colour.',
  '  GOALS            Your goals for this year (on home they are the first row under',
- '                   the year). GOALS 2027 for another year.',
+ '                   the year). GOALS 2027 for another year. A #word in a goal is its',
+ '                   category; a goal can have a comment, subgoals or be half done.',
+ '                   Every goal done is a leg of a trip round the world',
  '  BOARDS           Task boards: lists of cards you drag along (To do, Doing,',
  '                   Done), with people, due dates, reminders, priority flags,',
  '                   labels, checklists and comments. BOARD NEW Launch makes one;',
@@ -21200,22 +21280,42 @@ const Todo=(()=>{
 })();
 /* ---------- GOALS: one page of goals for every year ----------
    The first row under each year in the journal tree on home, there by itself for every year (from
-   December on for the next one too). A box to type a goal in, the goals under it in the order they
-   were added; a ticked one is struck through and stays where it is. The page can be deleted
-   (right-click); right-click the year, or GOALS 2026, brings it back.
+   December on for the next one too). A box to type a goal in, the goals under it, numbered; a ticked
+   one is struck through and stays where it is. The page can be deleted (right-click); right-click
+   the year, or GOALS 2026, brings it back.
+   A goal can have an emoji, a comment, a percent (half done), subgoals (all of them done = the goal is
+   done) and #tags in its words, which are the categories listed on the left; those without one are
+   under Uncategorized. Below the categories: how this month goes. On top: the world tour, where
+   every goal is a leg of a trip round the world (world/world.js, loaded when a page opens).
+   Paper and handwriting: the Look button; the same for every year.
    Everything is one encrypted row, zgoals, in the shorts table like ztodo (no SQL):
-   {v, Y:{2026:{gone, G:{id:{id,t,at,done,gone}}}}}. Nothing is written until a year is changed. */
+   {v, Y:{2026:{gone, T, G:{id:{id,t,at,done,gone, e emoji, c comment, p percent, o order, S:{id:{id,t,at,done,gone}}}}}},
+    C:{tag:{e emoji}}, L:{bg, f} the look, me: your own traveller}. T: see world.js. Two devices' changes are
+   joined key by key (mergeMeta), so things are set to 0 or '' and never taken out, and lists are maps.
+   Your own background is a row of its own, zgoalbg {d: data address}, so it is not sent with every tick. */
 const Goals=(()=>{
-  const K='zgoals', el=$('gol'), root=document.documentElement, E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
+  const K='zgoals', KB='zgoalbg', el=$('gol'), root=document.documentElement, E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
   const icon='<svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="7.8"/><circle cx="11" cy="13" r="3.4"/><path d="M11 13l8.5-8.5M16.6 7.4V4l2.6-1.6v2.4h2.4L20 7.4z"/></svg>';
-  const SV={
-    back:'<svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>',
-    dots:'<svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>',
-    tick:'<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>'};
-  let d=null, saving=null, loading=null, on=false, y='', draft='', editing=false;
-  const name=y=>y+' Goals';
+  const S0='<svg viewBox="0 0 24 24">', SV={
+    back:S0+'<path d="M14.5 6l-6 6 6 6"/></svg>',
+    dots:S0+'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>',
+    tick:S0+'<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>',
+    note:S0+'<path d="M4.500 5.500h15v10.500h-8l-4 3.500V16h-3z"/></svg>',
+    sub:S0+'<path d="M5 4.500v11.500h5M5 9h5"/><rect x="13" y="6.500" width="6.500" height="5" rx="1.200"/><rect x="13" y="13.500" width="6.500" height="5" rx="1.200"/></svg>',
+    look:S0+'<path d="M12 3.800a8.200 8.200 0 1 0 0 16.400c1.700 0 1.900-1.200 1.300-2.200-.7-1.300.1-2.600 1.700-2.600h2.300c1.800 0 2.900-1.300 2.900-3.200 0-4.700-3.700-8.400-8.200-8.400z"/><circle cx="8" cy="11" r="1"/><circle cx="11.500" cy="7.800" r="1"/><circle cx="15.700" cy="9.700" r="1"/></svg>',
+    face:S0+'<circle cx="12" cy="12" r="7.800"/><path d="M9 10v.6M15 10v.6M8.800 14.300c1.700 2 4.700 2 6.400 0"/></svg>',
+    x:S0+'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'};
+  let d=null, saving=null, loading=null, on=false, y='', draft='', editing=false, cat=null, subIn='', note='', world=null, wbox=null, bgUrl='', bgKnown=false, pan=null;
+  const name=y=>y+' Goals', coarse=()=>matchMedia('(pointer:coarse)').matches;
   const of=y=>(d && d.Y[y]) || {G:{}};
-  const list=y=>Object.values(of(y).G).filter(x=>x && !x.gone).sort((a,b)=>a.at-b.at);
+  const list=y=>Object.values(of(y).G).filter(x=>x && !x.gone).sort((a,b)=>(a.o||a.at)-(b.o||b.at));
+  const subs=x=>Object.values(x.S||{}).filter(s=>s && !s.gone).sort((a,b)=>a.at-b.at);
+  /* how much of a goal is done, 0 to 1: its subgoals say it, or the percent given by hand */
+  const part=x=>{ if (x.done) return 1; const L=subs(x); return L.length ? L.filter(s=>s.done).length/L.length : Math.min(99, x.p||0)/100; };
+  /* how many legs of the world tour that is. A flag is reached with a goal that is done; what is done of the others takes him a part of the next leg, always short of it */
+  const way=L=>{ const open=L.filter(x=>!x.done); return L.length-open.length+Math.min(.97, 1-open.reduce((a,x)=>a*(1-part(x)), 1)); };
+  /* an emoji in its own font, or some fonts draw it black and white */
+  const ej=e=>'<i class="ej">'+E(e)+'</i>';
   /* unknown until read, so a deleted page never flashes by */
   const has=y=>!!d && !of(y).gone;
   /* the years to show even with no days written: this one, in December the next, and any with goals in it */
@@ -21224,6 +21324,13 @@ const Goals=(()=>{
     if (d) for (const y in d.Y) if (has(y) && list(y).length) Y.add(y);
     return [...Y];
   }
+  /* ---- categories: the #tags in the words of a goal (not #1, a number is not a category) ---- */
+  const TAG=()=>/(^|[\s(])#((?=[\p{N}_-]*\p{L})[\p{L}\p{N}_-]+)/gu, low=s=>s.toLocaleLowerCase();
+  const tags=t=>[...String(t||'').matchAll(TAG())].map(m=>m[2]);
+  function cats(L){ const M=new Map(); for (const x of L) for (const k of new Set(tags(x.t).map(low))) { const c=M.get(k)||{k, n:tags(x.t).find(t=>low(t)===k), all:0, done:0}; c.all++; if (x.done) c.done++; M.set(k, c); } return [...M.values()].sort((a,b)=>a.n.localeCompare(b.n)); }
+  const emo=k=>((d && d.C && d.C[k])||{}).e||'', inCat=(x, k)=>{ const T=tags(x.t).map(low); return k==='' ? !T.length : T.includes(k); };
+  const swapTag=(t, k, to)=>t.replace(TAG(), (m, a, g)=>low(g)===k ? (to ? a+'#'+to : a.trim() ? a : '') : m).replace(/\s+/g,' ').trim();
+  const tagOf=s=>{ const m=String(s||'').trim().replace(/^#+/,'').replace(/\s+/g,'_').replace(/[^\p{L}\p{N}_-]/gu,''); return /\p{L}/u.test(m) ? m.slice(0,40) : ''; };
   /* ---- storage, as T0D0 does it: change the newest copy, saves wait for each other ---- */
   const read=e=>{ try { const x=e && e.text ? JSON.parse(e.text) : null; return x && x.Y ? x : null; } catch(e2){ return null; } };
   function load(){
@@ -21241,103 +21348,277 @@ const Goals=(()=>{
     if (!d && DEK && e) d=read(e) || {v:1, Y:{}};
     return d;
   }
-  async function mut(y, f){
+  async function mutAll(f){
     await load(); if (!d) return toast('Your goals could not be read just now. Try again in a moment.', 6);
-    f(d.Y[y]=d.Y[y] || {G:{}}); const t=JSON.stringify(d);
+    f(d); const t=JSON.stringify(d);
     saving=(saving||Promise.resolve()).catch(()=>{}).then(async()=>{ await cachePut(K, t, Date.now(), 'edit'); try { const ts=await cloudPut(K, t); if (ts) cacheFlag(K, {p:0, s:ts}); } catch(e){} });
     draw(); return true;
   }
-  /* ---- the page ---- */
-  const row=x=>'<div class="trow'+(x.done?' done':'')+'" data-id="'+E(x.id)+'"><button class="tck" role="checkbox" aria-checked="'+!!x.done+'" aria-label="Done: '+E(x.t)+'">'+SV.tick+'</button><span class="ttx"><span class="tt">'+Web.html(x.t)+'</span></span><button class="gdt" aria-label="More">'+SV.dots+'</button></div>';
+  const mut=(y, f)=>mutAll(d=>f(d.Y[y]=d.Y[y] || {G:{}}));
+  /* one goal; its subgoals have the last word on whether it is done */
+  const change=(id, f, yr=y)=>mut(yr, Y=>{ const x=Y.G[id]; if (!x || x.gone) return; if (typeof f==='function') f(x); else Object.assign(x, f); const L=subs(x); if (L.length) { const all=L.every(s=>s.done); if (all && !x.done) x.done=Date.now(); else if (!all && x.done) x.done=0; } });
+
+  /* ================= the page ================= */
+  const foldK=id=>'gsf:'+id;
+  function words(t){ /* links stay links, #tags become small buttons */
+    return Web.html(t, s=>{ let out='', at=0; for (const m of s.matchAll(TAG())) { const i=m.index+m[1].length; out+=E(s.slice(at, i))+'<button class="gtag" data-tag="'+E(low(m[2]))+'" title="Show '+E(m[2])+' only">'+(emo(low(m[2])) ? ej(emo(low(m[2]))) : '#')+E(m[2])+'</button>'; at=m.index+m[0].length; } return out+E(s.slice(at)); });
+  }
+  const subRow=(s, n)=>'<div class="trow srow'+(s.done?' done':'')+'" data-s="'+E(s.id)+'"><span class="gn">'+n+'</span><button class="tck" role="checkbox" aria-checked="'+!!s.done+'" aria-label="Done: '+E(s.t)+'">'+SV.tick+'</button><span class="ttx"><span class="tt">'+Web.html(s.t)+'</span></span><button class="gx" aria-label="Delete this subgoal" title="Delete">'+SV.x+'</button></div>';
+  function row(x, n, stop){
+    const L=subs(x), pc=Math.round(part(x)*100), shut=L.length && ls.get(foldK(x.id))===true, dn=L.filter(s=>s.done).length;
+    return '<div class="gol1" data-id="'+E(x.id)+'"><div class="trow grow'+(x.done?' done':pc?' half':'')+'"><span class="gn">'+n+'</span><button class="tck" role="checkbox" aria-checked="'+(x.done ? 'true' : pc ? 'mixed' : 'false')+'" aria-label="Done: '+E(x.t)+'" style="--p:'+pc+'%">'+SV.tick+'</button>'
+      +'<span class="ttx">'+(x.e ? '<button class="gem" title="Change the emoji" aria-label="Change the emoji">'+ej(x.e)+'</button>' : '')+'<span class="tt">'+words(x.t)+'</span>'+(stop ? '<span class="gfl" title="This goal brought you to '+E(stop.n)+'">'+World.flag(stop.c)+'</span>' : '')+'</span>'
+      +'<span class="gac">'+(L.length ? '<button class="gpc set" title="'+(shut ? 'Show' : 'Hide')+' the subgoals" aria-expanded="'+!shut+'">'+dn+'/'+L.length+'</button>' : x.done ? '' : '<button class="gpc'+(pc?' set':'')+'" title="How far along is it?" aria-label="How far along: '+pc+' percent">'+(pc ? pc+'%' : '%')+'</button>')
+      +'<button class="gsb" title="Add a subgoal" aria-label="Add a subgoal">'+SV.sub+'</button><button class="gcm'+(x.c?' set':'')+'" title="Comment" aria-label="Comment">'+SV.note+'</button><button class="gdt" title="More" aria-label="More">'+SV.dots+'</button></span></div>'
+      +(note===x.id ? '<div class="gnt"><textarea class="gta" rows="1" maxlength="6000" placeholder="Write about this goal…" aria-label="Comment">'+E(x.c||'')+'</textarea></div>' : x.c ? '<div class="gnt" title="Click to change">'+Web.html(x.c)+'</div>' : '')
+      +(L.length && !shut || subIn===x.id ? '<div class="gsu">'+(shut ? '' : L.map((s,i)=>subRow(s, n+'.'+(i+1))).join(''))+(subIn===x.id ? '<div class="trow srow add"><span class="gn">'+n+'.'+(L.length+1)+'</span><span class="tck"></span><input class="gsi" maxlength="300" autocomplete="off" placeholder="A step on the way, then Enter" aria-label="Add a subgoal"></div>' : '')+'</div>' : '')+'</div>';
+  }
+  const bar=(a, b)=>'<div class="gbar"><i style="width:'+(b ? Math.round(a/b*100) : 0)+'%"></i></div>';
+  function sideCats(L){
+    const C=cats(L), none=L.filter(x=>!tags(x.t).length), one=(k, i, n, a, b)=>'<button class="gcat'+(cat===k?' on':'')+'"'+(k==null ? ' data-all="1"' : ' data-cat="'+E(k)+'"')+' aria-pressed="'+(cat===k)+'"><span class="gci">'+i+'</span><span class="gcn">'+E(n)+'</span><span class="gcc">'+a+'/'+b+'</span></button>';
+    return '<div class="glab">Categories</div>'+one(null, icon, 'All goals', L.filter(x=>x.done).length, L.length)+C.map(c=>one(c.k, emo(c.k) ? ej(emo(c.k)) : '#', c.n, c.done, c.all)).join('')+(C.length ? !none.length ? '' : one('', '·', 'Uncategorized', none.filter(x=>x.done).length, none.length) : '<div class="gtip">Write #health in a goal and it becomes a category here.</div>');
+  }
+  function sideStats(L){
+    const now=new Date(), cy=String(now.getFullYear()), m=now.getMonth(), M=Array.from({length:12}, ()=>[0,0]), mon=(i, w)=>new Date(+y, i, 1).toLocaleDateString(undefined, {month:w});
+    const put=(t, k)=>{ const x=new Date(t); if (t && String(x.getFullYear())===y) M[x.getMonth()][k]++; }; let steps=0, sd=0;
+    for (const x of L) { put(x.done, 0); for (const s of subs(x)) { steps++; if (s.done) sd++; put(s.done, 1); } }
+    const all=L.length, done=L.filter(x=>x.done).length, sum=L.reduce((a,x)=>a+part(x), 0), half=L.filter(x=>!x.done && part(x)>0).length, pct=all ? Math.round(sum/all*100) : 0, top=Math.max(1, ...M.map(a=>a[0]+a[1])), li=(a, b)=>'<div class="gsl"><span>'+a+'</span><b>'+b+'</b></div>';
+    let h='<div class="glab">'+(y===cy ? E(now.toLocaleDateString(undefined, {month:'long'})) : 'The year')+'</div>';
+    if (y===cy) { h+=li('Goals done', M[m][0])+(steps ? li('Subgoals done', M[m][1]) : ''); if (half) h+=li('Under way', half); if (m) { const a=M[m-1][0]+M[m-1][1], b=M[m][0]+M[m][1]; if (a || b) h+='<div class="gtip">'+(b>a ? (b-a)+' more than in '+mon(m-1,'long') : b<a ? 'In '+mon(m-1,'long')+' it was '+a : 'The same as '+mon(m-1,'long'))+'.</div>'; } }
+    if (M.some(a=>a[0]+a[1])) h+='<div class="gmo" role="img" aria-label="Done in each month: '+M.map((a,i)=>mon(i,'short')+' '+(a[0]+a[1])).join(', ')+'">'+M.map((a,i)=>'<span'+(y===cy && i===m ? ' class="on"' : '')+' title="'+mon(i,'long')+': '+(a[0]+a[1])+' done"><i style="height:'+Math.round((a[0]+a[1])/top*100)+'%"></i><small>'+E(mon(i,'narrow'))+'</small></span>').join('')+'</div>';
+    h+='<div class="glab">'+E(y)+' so far</div>'+li('Goals done', done+' of '+all)+(steps ? li('Subgoals done', sd+' of '+steps) : '')+li('All in all', pct+'%')+bar(sum, all);
+    if (y===cy && all) { const a=+new Date(+y, 0, 1), b=+new Date(+y+1, 0, 1), t=Math.round((now-a)/(b-a)*100), left=Math.ceil((b-now)/864e5); h+='<div class="gtip">'+(done===all ? 'Every goal done. What a year.' : t+'% of the year is gone, '+nOf(left,'day')+' left.'+(pct>=t ? ' You are ahead of it.' : ''))+'</div>'; }
+    return h;
+  }
+  function skeleton(){
+    el.innerHTML='<div class="ghd"><button class="gbk" title="Home (Esc)">'+SV.back+'<span>Home</span></button><span class="gti">'+icon+'<b></b></span><button class="gdt glk" title="Background and font">'+SV.look+'<span>Look</span></button><button class="gdt gpm" title="Menu" aria-label="Menu">'+SV.dots+'</button></div>'
+      +'<div class="gbd"><div class="gwrap"><aside class="gside"><nav class="gct" aria-label="Categories"></nav><section class="gst" aria-label="Progress"></section></aside><div class="gcol"><div class="wld" hidden></div><div class="gls"><div class="gfor" hidden></div><input id="gin" maxlength="300" autocomplete="off" aria-label="Add a goal"><div class="gsug" hidden></div><div class="glist"></div></div></div></div></div>';
+    wbox=el.querySelector('.wld'); world=null; $('gin').value=draft;
+  }
   function draw(){
-    if (!on || editing) return;
-    const a=document.activeElement, i=$('gin'), at=i && a===i ? i.selectionStart : -1, r=a && el.contains(a) && a.closest('.trow'), top=(el.querySelector('.gbd')||{}).scrollTop||0;
-    const back=r && '.trow[data-id="'+CSS.escape(r.dataset.id)+'"] .'+a.classList[0];
-    el.setAttribute('aria-label', name(y));
-    el.innerHTML='<div class="ghd"><button class="gbk" title="Home (Esc)">'+SV.back+'<span>Home</span></button><span class="gti">'+icon+'<b>'+E(name(y))+'</b></span><button class="gdt gpm" title="Menu" aria-label="Menu">'+SV.dots+'</button></div>'
-      +'<div class="gbd"><div class="gcol"><input id="gin" maxlength="300" autocomplete="off" placeholder="Add a goal and press Enter" aria-label="Add a goal" value="'+E(draft)+'"><div class="glist">'+list(y).map(row).join('')+'</div></div></div>';
-    el.querySelector('.gbd').scrollTop=top;
-    if (at>=0) { $('gin').focus({preventScroll:true}); $('gin').setSelectionRange(at, at); } else if (back) { const n=el.querySelector(back); if (n) n.focus({preventScroll:true}); }
+    if (!on) return; const L=list(y); if (cat && !cats(L).some(c=>c.k===cat)) cat=null; else if (cat==='' && !cats(L).length) cat=null;
+    el.setAttribute('aria-label', name(y)); el.querySelector('.gti b').textContent=name(y);
+    el.querySelector('.gct').innerHTML=sideCats(L); el.querySelector('.gst').innerHTML=sideStats(L); tour();
+    const c=cat && cats(L).find(c=>c.k===cat), f=el.querySelector('.gfor'); f.hidden=cat==null; if (cat!=null) f.innerHTML='<b>'+(cat==='' ? 'Uncategorized' : (emo(cat) ? ej(emo(cat))+' ' : '#')+E(c.n))+'</b><button data-all="1">Show all goals</button>';
+    $('gin').placeholder=cat ? 'Add a goal to '+c.n+' and press Enter' : 'Add a goal and press Enter';
+    if (!editing) { if (down) settle(); else rows(L); }
+  }
+  function rows(L=list(y)){
+    const G=el.querySelector('.glist'), a=document.activeElement, r=a && G.contains(a) && a.closest('.gol1'), s=r && a.closest('[data-s]'), inp=a && a.classList.contains('gsi') ? a.value : null, keep=r && '.gol1[data-id="'+CSS.escape(r.dataset.id)+'"] '+(s ? '[data-s="'+CSS.escape(s.dataset.s)+'"] ' : '')+'.'+a.classList[0];
+    /* the flags of what is done, in the order it was done */
+    const by=new Map(); if (world) L.filter(x=>x.done).sort((a,b)=>a.done-b.done).forEach((x,i)=>{ const s=world.stopOf(i+1); if (s) by.set(x.id, s); });
+    const show=L.map((x,i)=>[x, i+1]).filter(([x])=>cat==null || inCat(x, cat));
+    G.innerHTML=show.map(([x,n])=>row(x, n, by.get(x.id))).join('') || (L.length ? '<div class="gtip">Nothing here yet.</div>' : '');
+    if (el.classList.contains('ruled')) { G.style.marginTop=''; const f=G.getBoundingClientRect().top%1; G.style.marginTop=(f ? 1-f : 0)+'px'; } else G.style.marginTop=''; /* on whole pixels, or the lines blur */
+    if (keep) { const n=G.querySelector(keep); if (n) { if (inp!=null) n.value=inp; n.focus({preventScroll:true}); } }
+  }
+  /* a box that is left redraws the list, but not under a click that is on its way */
+  let down=false; addEventListener('pointerdown', ()=>{ down=true; }, true); for (const n of ['pointerup','pointercancel']) addEventListener(n, ()=>{ setTimeout(()=>{ down=false; }, 40); }, true);
+  const settle=async()=>{ while (down) await new Promise(r=>setTimeout(r, 30)); if (on && !editing) rows(); };
+  /* ---- the world tour ---- */
+  let wlib=null;
+  const lib=()=>wlib || (wlib=new Promise((res, rej)=>{ const t=document.createElement('script'); t.src='/world/world.js'; t.onload=()=>res(); t.onerror=()=>{ wlib=null; t.remove(); rej(new Error('load')); }; document.head.append(t); }));
+  const lightNow=()=>{ const p=PAPERS.find(p=>p[0]===look().bg); return p && p[2] ? p[2]==='l' : root.classList.contains('light'); };
+  function whoNow(){ const Y=d.Y; if (of(y).T && of(y).T.who) return of(y).T.who; const k=Object.keys(Y).filter(k=>Y[k].T && Y[k].T.who).sort().pop(); return k ? Y[k].T.who : 'cart'; }
+  function tour(){
+    const off=!!(of(y).T||{}).off; wbox.hidden=off; if (off) { if (world) { world.stop(); world=null; wbox.innerHTML=''; } return; }
+    if (world) return world.draw(); const w=wbox;
+    lib().then(()=>{ if (!on || w!==wbox || world || (of(y).T||{}).off) return; const yr=y, setT=o=>mut(yr, Y=>{ const T=Y.T=Y.T||{}; for (const k in o) if (k==='V' || k==='O') T[k]={...(T[k]||{}), ...o[k]}; else T[k]=o[k]; });
+      world=World.view(w, {state:()=>{ const L=list(yr); return {T:of(yr).T||{}, n:L.length, done:L.filter(x=>x.done).length, prog:way(L), who:whoNow(), own:d.me||'', shut:ls.get('gwf')===true}; },
+        set:setT, keep:setT, setWho:(k, pic)=>mutAll(d=>{ if (pic) d.me=pic; const Y=d.Y[yr]=d.Y[yr]||{G:{}}; (Y.T=Y.T||{}).who=k; }), fold:v=>{ ls.set('gwf', v); draw(); }, last:()=>ls.get('gtr:'+yr), seen:v=>{ if (ls.get('gtr:'+yr)!==v) ls.set('gtr:'+yr, v); }, fresh:()=>ls.set('gtr:'+yr, null),
+        seat:()=>el.querySelector('.gbd'), light:lightNow, menu:(it, x, y, keys)=>Ctx.open(it, x, y, '', keys), toast, panel, goal:k=>{ const x=list(yr).filter(x=>x.done).sort((a,b)=>a.done-b.done)[k-1]; return x ? Web.plain(x.t).replace(TAG(), '').trim() : ''; },
+        away:()=>{ setT({off:1}); toast('The world tour is put away. The menu at the top right brings it back.', 6); }});
+      world.draw(); if (!editing) rows(); }).catch(()=>{ if (w===wbox) w.hidden=true; });
+  }
+  /* ---- the look: paper and font, the same for all years ---- */
+  const PAPERS=[['','Like Fournal',''],['legal','Legal pad','l',1],['note','Notebook','l',1],['kraft','Brown paper','l'],['graph','Graph paper','l'],['chalk','Chalkboard','d'],['blue','Blueprint','d'],['night','Night sky','d'],['own','Your own','']];
+  const FONTS=[['','Like Fournal',''],['hand','Handwriting',"'Fournal Hand'"],['neat','Neat handwriting',"'Fournal Neat Hand'"],['pen','Brush pen',"'Fournal Pen'"],['type','Typewriter',"'Fournal Typewriter'"],['serif','Book',"'Fournal Serif'"],['round','Rounded',"'Fournal Rounded'"],['display','Headline',"'Fournal Display'"],['dos','Old computer',"'Fournal DOS'"]];
+  const look=()=>(d && d.L)||{};
+  function dress(){
+    const L=look(), p=PAPERS.find(p=>p[0]===L.bg) || PAPERS[0], f=FONTS.find(f=>f[0]===L.f) || FONTS[0]; if (p[0]) el.dataset.bg=p[0]; else delete el.dataset.bg; el.classList.toggle('ruled', !!p[3]);
+    if (f[2]) el.style.setProperty('--gof', f[2]+',var(--font)'); else el.style.removeProperty('--gof');
+    el.style.setProperty('--own', p[0]==='own' && bgUrl ? 'url('+bgUrl+')' : 'none'); if (p[0]==='own' && !bgKnown) ownBg();
+    el.style.setProperty('--lh', Math.round(parseFloat(getComputedStyle(el).fontSize)*2.05)+'px'); fit();
+  }
+  async function ownBg(){ bgKnown=true; const use=e=>{ try { const x=e && e.text && JSON.parse(e.text), u=x && x.d; if (/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u||'') && u!==bgUrl) { bgUrl=u; if (on) dress(); } } catch(e2){} }; try { use(await knownEntry(KB)); use(await getEntry(KB)); } catch(e){} }
+  const setLook=o=>mutAll(d=>{ d.L={...(d.L||{}), ...o}; }).then(()=>{ if (on) { dress(); draw(); } });
+  function lookPanel(){
+    const paint=()=>'<div class="gph">Background</div><div class="gpp">'+PAPERS.map(([k,t])=>'<button data-bg1="'+k+'" class="'+((look().bg||'')===k?'on':'')+'"><span class="gsw" data-sw="'+(k||'none')+'"'+(k==='own' && bgUrl ? ' style="background-image:url('+bgUrl+')"' : '')+'>'+(k==='own' && !bgUrl ? '+' : 'Aa')+'</span><small>'+t+'</small></button>').join('')+'</div>'+(look().bg==='own' ? '<button class="gbt" data-bg1="+">Another picture…</button>' : '')
+      +'<div class="gph">Font</div><div class="gpf">'+FONTS.map(([k,t,f])=>'<button data-f1="'+k+'" class="'+((look().f||'')===k?'on':'')+'" style="font-family:'+(f || 'var(--font)').replace(/"/g,'')+'">'+t+'</button>').join('')+'</div>';
+    if (look().bg!=='own' && !bgKnown) ownBg();
+    panel('Look', paint(), async(e, p)=>{ const b=e.target.closest('button'); if (!b) return; const k=b.dataset.bg1, f=b.dataset.f1;
+      if (k==='+' || (k==='own' && !bgUrl)) return BF.click(); if (k!=null) await setLook({bg:k}); else if (f!=null) await setLook({f}); else return; p.innerHTML=paint(); });
+  }
+  const BF=document.createElement('input'); BF.type='file'; BF.accept='image/*'; BF.hidden=true; document.body.append(BF);
+  /* your own picture is made small before it is kept: at most 1600 pixels, about 200 KB */
+  BF.addEventListener('change', async()=>{ const f=BF.files[0]; BF.value=''; if (!f || !on) return; const u=URL.createObjectURL(f), im=new Image();
+    try { im.src=u; await im.decode(); const w=im.naturalWidth||1200, h=im.naturalHeight||800, c=document.createElement('canvas'), x=c.getContext('2d'); let s='';
+      for (const [max, q] of [[1600,.72],[1600,.5],[1200,.5],[900,.4]]) { const k=Math.min(1, max/Math.max(w, h)); c.width=Math.round(w*k); c.height=Math.round(h*k); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.imageSmoothingQuality='high'; x.drawImage(im, 0, 0, c.width, c.height); s=c.toDataURL('image/webp', q); if (!s.startsWith('data:image/webp')) s=c.toDataURL('image/jpeg', q); if (s.length<280000) break; }
+      bgUrl=s; bgKnown=true; const t=JSON.stringify({d:s}); await cachePut(KB, t, Date.now(), 'edit'); cloudPut(KB, t).then(ts=>{ if (ts) cacheFlag(KB, {p:0, s:ts}); }).catch(()=>{});
+      await setLook({bg:'own'}); if (pan) lookPanel();
+    } catch(e){ toast('That file is not a picture Fournal can read.', 6); } finally { URL.revokeObjectURL(u); } });
+  /* ---- a small window over the page: look, emoji, traveller, passport, percent. By its button, or at the bottom on a phone ---- */
+  function panel(title, html, click, at){
+    shut(); const p=hEl('div','gpo'+(at ? ' by' : '')); p.setAttribute('role','dialog'); p.setAttribute('aria-label', title); p.tabIndex=-1; p.innerHTML='<div class="gpt"><b>'+E(title)+'</b><button class="gpx" aria-label="Close">'+SV.x+'</button></div><div class="gpb">'+html+'</div>'; el.append(p); pan={p, back:document.activeElement};
+    const b=p.querySelector('.gpb'); p.addEventListener('click', e=>{ if (e.target.closest('.gpx')) return shut(true); if (click) click(e, b); });
+    if (at && innerWidth>=600) { const r=at.getBoundingClientRect(), w=p.offsetWidth, h=p.offsetHeight; p.style.left=Math.max(8, Math.min(r.left, innerWidth-w-8))+'px'; p.style.top=Math.max(8, r.bottom+6+h>innerHeight-8 ? r.top-h-6 : r.bottom+6)+'px'; } else p.classList.remove('by');
+    p.focus({preventScroll:true}); return b;
+  }
+  function shut(back){ if (!pan) return false; const x=pan; pan=null; x.p.remove(); if (back) (x.back && x.back.isConnected ? x.back : el).focus({preventScroll:true}); return true; }
+  addEventListener('pointerdown', e=>{ if (pan && !pan.p.contains(e.target) && !e.target.closest('#ctx,#pop')) shut(); }, true);
+  function emoPanel(title, now, set, at){
+    const b=panel(title, '<div class="gpe"><button data-e="">No emoji</button><input class="gei" maxlength="12" placeholder="or type any emoji" autocomplete="off" aria-label="Any emoji"></div><div class="gpg">'+Atlas.EMO.map(([t,a])=>'<small>'+E(t)+'</small><div>'+a.split(' ').map(e=>'<button data-e="'+e+'" class="'+(e===now?'on':'')+'" aria-label="'+e+'">'+e+'</button>').join('')+'</div>').join('')+'</div>', e=>{ const x=e.target.closest('[data-e]'); if (x) { shut(true); set(x.dataset.e); } }, at);
+    b.querySelector('.gei').addEventListener('keydown', e=>{ if (e.key!=='Enter' || e.isComposing) return; e.preventDefault(); e.stopPropagation(); const v=e.target.value.trim(); shut(true); if (v) set([...new Intl.Segmenter().segment(v)][0].segment); });
+  }
+  /* how far along: drag it, or one of the ready ones */
+  function pcPanel(id, at){
+    const x=of(y).G[id]; if (!x) return; let v=Math.round(part(x)*100); const save=()=>change(id, x=>{ if (v>=100) { x.done=x.done||Date.now(); x.p=0; } else { x.p=v; x.done=0; } });
+    const b=panel('How far along is it?', '<div class="gpr"><input type="range" min="0" max="100" step="5" value="'+v+'" aria-label="Percent done"><b>'+v+'%</b></div><div class="gpq">'+[0,25,50,75,100].map(n=>'<button class="gbt" data-n="'+n+'">'+(n===100 ? 'Done' : n+'%')+'</button>').join('')+'</div>', e=>{ const q=e.target.closest('[data-n]'); if (!q) return; v=+q.dataset.n; shut(true); if (v===100 && !of(y).G[id].done) return tick(id); save(); }, at), r=b.querySelector('input');
+    r.addEventListener('input', ()=>{ v=+r.value; b.querySelector('b').textContent=v===100 ? 'Done' : v+'%'; const t=el.querySelector('.gol1[data-id="'+CSS.escape(id)+'"] .grow .tck'); if (t) t.style.setProperty('--p', v+'%'); }); r.addEventListener('change', save); r.focus({preventScroll:true});
   }
   function place(){ const t=document.querySelector('#ed .top'), s=$('st'), b=s.hidden?$('cl'):s, er=ed.getBoundingClientRect();
-    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top)+'px'); }
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top)+'px'); fit(); }
+  /* one column where two do not fit; it goes by the size of the letters, which can be 12 to 40 pixels */
+  function fit(){ if (!on) return; const f=parseFloat(getComputedStyle(el).fontSize)||16, w=el.clientWidth; el.classList.toggle('nar', w<f*47); el.classList.toggle('tiny', w<f*30); }
   async function show(year){
     if (!ed || ed.hidden || !DEK) return; const s=++askSeq;
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
     if (!await peek()) await load(); if (s!==askSeq) return;
     if (of(year).gone) { await mut(year, Y=>{ Y.gone=0; }); if (s!==askSeq) return; }
-    homeOff(); draft=''; y=year;
+    homeOff(); draft=''; y=year; cat=null; subIn=note=''; editing=false;
     /* one history step, like leaving home: the browser's Back comes home */
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
-    on=true; root.classList.add('homeon','brdon'); el.hidden=false; place(); ta.blur(); draw();
+    on=true; root.classList.add('homeon','brdon'); el.hidden=false; ta.blur(); skeleton(); place(); dress(); draw();
     try { Inbox.paint(); } catch(e){}
     status(name(y).toUpperCase());
-    if (matchMedia('(pointer:coarse)').matches) el.focus({preventScroll:true}); else $('gin').focus({preventScroll:true});
+    if (coarse()) el.focus({preventScroll:true}); else $('gin').focus({preventScroll:true});
     const was=JSON.stringify(d); await load(); /* the cloud is asked behind it */
-    if (on && JSON.stringify(d)!==was) { while (on && nameDown) await new Promise(r=>setTimeout(r, 120)); draw(); }
+    if (on && JSON.stringify(d)!==was) { while (on && down) await new Promise(r=>setTimeout(r, 120)); if (on) { dress(); draw(); } }
   }
   function hide(){
     if (!on) return; try { Ctx.close(); } catch(e){}
-    if (DEK) add(); /* typed, but Enter not pressed */
-    on=false; editing=false; el.hidden=true; el.innerHTML=''; root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon');
+    if (DEK) { leaveNote(); addSub(el.querySelector('.gsi')); add(); } /* typed, but Enter not pressed */
+    if (world) world.stop(); world=null; wbox=null; shut(); on=false; editing=false; el.hidden=true; el.innerHTML=''; root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon');
     Menu.fitSoon();
   }
-  function forget(){ draft=''; hide(); d=null; }
-  /* ---- changing them ---- */
+  function forget(){ draft=''; hide(); d=null; bgUrl=''; bgKnown=false; el.style.removeProperty('--own'); }
+
+  /* ================= changing them ================= */
+  const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6), G=id=>el.querySelector('.gol1[data-id="'+CSS.escape(id)+'"]');
   function add(){
-    const t=draft.replace(/\s+/g,' ').trim(); draft=''; const i=$('gin'); if (i) i.value='';
-    if (!t) return; const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    return mut(y, Y=>{ Y.G[id]={id, t, at:Date.now(), done:0}; });
+    let t=draft.replace(/\s+/g,' ').trim(); draft=''; const i=$('gin'); if (i) i.value=''; suggest();
+    if (!t) return; if (cat && !tags(t).map(low).includes(cat)) { const c=cats(list(y)).find(c=>c.k===cat); t+=' #'+(c ? c.n : cat); } else if (cat==='' && tags(t).length) cat=null;
+    const id=newId(); return mut(y, Y=>{ Y.G[id]={id, t, at:Date.now(), done:0}; });
   }
-  const change=(id, o, yr=y)=>mut(yr, Y=>{ if (Y.G[id]) Object.assign(Y.G[id], o); });
+  function addSub(i){
+    if (!i) return; const t=i.value.replace(/\s+/g,' ').trim(), id=i.closest('.gol1').dataset.id, s=newId(); i.value=''; if (!t) return;
+    ls.set(foldK(id), false); return change(id, x=>{ (x.S=x.S||{})[s]={id:s, t, at:Date.now(), done:0}; });
+  }
+  function askSub(id){ if (note) leaveNote(); subIn=id; ls.set(foldK(id), false); editing=false; rows(); const i=G(id) && G(id).querySelector('.gsi'); if (i) { i.focus({preventScroll:true}); i.scrollIntoView({block:'nearest'}); } }
+  /* the line is drawn first, then it is kept */
+  function strike(r, now){ r.classList.add('just'); r.classList.toggle('done', now); r.querySelector('.tck').setAttribute('aria-checked', now); if (now) Todo.scratch(); }
   function tick(id){
-    const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'), x=of(y).G[id]; if (!r || !x) return; const now=!x.done;
-    r.classList.add('just'); r.classList.toggle('done', now); r.querySelector('.tck').setAttribute('aria-checked', now); if (now) Todo.scratch();
-    const yr=y; setTimeout(()=>change(id, {done:now ? Date.now() : 0}, yr), now ? 450 : 0); /* the line is drawn first */
+    const g=G(id), x=of(y).G[id]; if (!g || !x) return; const now=!x.done, yr=y, t=Date.now(), n=subs(x).filter(s=>!s.done).length; strike(g.querySelector('.grow'), now); if (now) for (const r of g.querySelectorAll('.srow[data-s]:not(.done)')) { r.classList.add('just','done'); }
+    /* ticking a goal ticks what is left of its subgoals; undoing it opens those again (or the last one, when they were done one by one) */
+    setTimeout(()=>change(id, x=>{ const L=subs(x); if (now) { x.done=t; for (const s of L) if (!s.done) s.done=t; } else { const was=x.done; x.done=0; if ((x.p||0)>=100) x.p=0; const same=L.filter(s=>s.done===was); if (same.length) for (const s of same) s.done=0; else if (L.length) L.reduce((a,b)=>b.done>a.done ? b : a).done=0; } }, yr), now ? 450 : 0);
+    if (now && n) toast(nOf(n,'subgoal')+' ticked with it.');
+  }
+  function tickSub(id, sid){
+    const g=G(id), x=of(y).G[id], s=x && x.S && x.S[sid], r=g && g.querySelector('[data-s="'+CSS.escape(sid)+'"]'); if (!s || !r) return; const now=!s.done, yr=y, t=Date.now(); strike(r, now);
+    if (now && subs(x).every(z=>z.done || z.id===sid)) { g.querySelector('.grow').classList.add('just','done'); toast('All its subgoals are done, so the goal is too.'); }
+    setTimeout(()=>change(id, x=>{ if (x.S && x.S[sid]) x.S[sid].done=now ? t : 0; }, yr), now ? 450 : 0);
   }
   const drop=id=>mut(y, Y=>{ Y.G[id]={id, gone:Date.now()}; });
-  function edit(id){
-    const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'), x=of(y).G[id]; if (!r || !x || editing) return;
-    const i=hEl('input','tre'); i.value=x.t; i.maxLength=300; i.setAttribute('aria-label','Goal'); r.querySelector('.ttx').replaceWith(i); editing=true; i.focus();
-    let fin=false;
-    const end=ok=>{ if (fin) return; fin=true; editing=false; const v=i.value.replace(/\s+/g,' ').trim(); if (ok && v && v!==x.t) change(id, {t:v}); else draw(); };
+  function edit(id, sid, end0){
+    const g=G(id), x=of(y).G[id], r=g && g.querySelector(sid ? '[data-s="'+CSS.escape(sid)+'"]' : '.grow'), o=sid ? x && x.S && x.S[sid] : x; if (!r || !o || editing) return;
+    const i=hEl('input','tre'); i.value=o.t+(end0||''); i.maxLength=300; i.setAttribute('aria-label', sid ? 'Subgoal' : 'Goal'); r.querySelector('.ttx').replaceWith(i); editing=true; i.focus(); if (end0) i.setSelectionRange(i.value.length, i.value.length);
+    let fin=false; const yr=y;
+    const end=ok=>{ if (fin) return; fin=true; editing=false; const v=i.value.replace(/\s+/g,' ').trim(); if (ok && v && v!==o.t) change(id, x=>{ const z=sid ? x.S && x.S[sid] : x; if (z) z.t=v; }, yr); settle(); };
     i.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.isComposing) return; if (e.key==='Enter' || e.key==='Escape') { e.preventDefault(); end(e.key==='Enter'); if (on) el.focus({preventScroll:true}); } });
     i.addEventListener('blur', ()=>end(true));
   }
+  /* ---- the comment under a goal: saved while it is typed ---- */
+  let noteT=0;
+  const grow=t=>{ t.style.height='auto'; t.style.height=t.scrollHeight+'px'; };
+  function openNote(id){ if (note===id) return; leaveNote(); subIn=''; note=id; editing=false; rows(); const t=G(id) && G(id).querySelector('.gta'); if (!t) { note=''; return; } grow(t); t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length); t.scrollIntoView({block:'nearest'}); }
+  function saveNote(){ clearTimeout(noteT); const t=el.querySelector('.gta'); if (!t || !note) return; const id=note, v=t.value.replace(/\s+$/,''), x=of(y).G[id]; if (x && v!==(x.c||'')) change(id, {c:v}); }
+  function leaveNote(){ if (!note) return; saveNote(); note=''; editing=false; }
+  el.addEventListener('focusin', e=>{ if (e.target.classList.contains('gta')) editing=true; });
+  el.addEventListener('focusout', e=>{ const t=e.target; if (t.classList.contains('gta') && document.hasFocus()) { leaveNote(); settle(); } else if (t.classList.contains('gsi') && document.hasFocus() && t.isConnected) setTimeout(()=>{ if (!on || !t.isConnected || document.activeElement===t) return; const id=t.closest('.gol1').dataset.id; addSub(t); if (subIn===id) subIn=''; settle(); }, 0); });
   /* deleting the whole page keeps its goals, so bringing it back brings them too */
   function del(y){
-    const go=async()=>{ if (!await mut(y, Y=>{ Y.gone=Date.now(); })) return; toast(name(y)+' deleted. '+(matchMedia('(pointer:coarse)').matches ? 'Hold ' : 'Right-click ')+y+' on home to bring it back.', 7); return on ? Home.show() : Home.redraw(); };
+    const go=async()=>{ if (!await mut(y, Y=>{ Y.gone=Date.now(); })) return; toast(name(y)+' deleted. '+(coarse() ? 'Hold ' : 'Right-click ')+y+' on home to bring it back.', 7); return on ? Home.show() : Home.redraw(); };
     const n=list(y).length; if (!n) return go();
     const b=hEl('div','cxq'); b.append(hEl('div',null,'Delete '+name(y)+'?'), hEl('div','dim','It has '+nOf(n,'goal')+'. Right-click '+y+' on home (hold it on a phone) to bring the page back with its goals.'));
     Pop.open('Delete goals', b, [{t:'Cancel'}, {t:'Delete', def:true, act:go}]);
   }
+  /* ---- menus ---- */
   const items=y=>has(y) ? [{t:'Open', k:'Enter', act:()=>show(y)}, '-', {t:'Delete '+name(y), k:'Del', dng:1, act:()=>del(y)}] : [{t:'Bring back '+name(y), act:async()=>{ if (await mut(y, Y=>{ Y.gone=0; })) return Home.redraw(); }}];
-  const rowItems=id=>[{t:of(y).G[id].done ? 'Not done yet' : 'Done', act:()=>tick(id)}, {t:'Edit', act:()=>edit(id)}, '-', {t:'Delete', dng:1, act:()=>drop(id)}];
-  el.addEventListener('input', e=>{ if (e.target.id==='gin') draft=e.target.value; });
+  function move(id, by){ const L=list(y), i=L.findIndex(x=>x.id===id), j=i+by; if (i<0 || !L[j]) return; [L[i], L[j]]=[L[j], L[i]]; const O=L.map(x=>x.id); return mut(y, Y=>{ const t=Math.min(...L.map(x=>x.o||x.at)); O.forEach((k,n)=>{ if (Y.G[k]) Y.G[k].o=t+n; }); }); }
+  const setEmo=(id, at)=>emoPanel('Emoji', (of(y).G[id]||{}).e, e=>change(id, {e}), at || G(id).querySelector('.gem,.ttx'));
+  function rowItems(id){
+    const x=of(y).G[id], L=list(y), i=L.findIndex(z=>z.id===id), mine=tags(x.t).map(low), C=cats(L), has1=subs(x).length;
+    return [{t:x.done ? 'Not done yet' : 'Done', act:()=>tick(id)}, ...(has1 || x.done ? [] : [{t:'Partly done…', act:()=>pcPanel(id, G(id).querySelector('.gpc'))}]), {t:'Edit', act:()=>edit(id)}, '-',
+      {t:'Add a subgoal', act:()=>askSub(id)}, {t:x.c ? 'Comment' : 'Add a comment', act:()=>openNote(id)}, {t:x.e ? 'Change the emoji…' : 'Add an emoji…', act:()=>setEmo(id)},
+      {t:'Category', sub:[...C.map(c=>({t:(emo(c.k) ? emo(c.k)+' ' : '')+c.n, on:()=>mine.includes(c.k), act:()=>change(id, x=>{ x.t=mine.includes(c.k) ? swapTag(x.t, c.k, '')||x.t : x.t+' #'+c.n; })})), ...(C.length ? ['-'] : []), {t:'New category…', act:()=>edit(id, '', ' #')}]},
+      '-', {t:'Move up', dis:i<1, act:()=>move(id, -1)}, {t:'Move down', dis:i>L.length-2, act:()=>move(id, 1)}, '-', {t:'Delete', dng:1, act:()=>drop(id)}];
+  }
+  const subItems=(id, s)=>[{t:of(y).G[id].S[s].done ? 'Not done yet' : 'Done', act:()=>tickSub(id, s)}, {t:'Edit', act:()=>edit(id, s)}, {t:'Make it a goal of its own', act:()=>{ const t=of(y).G[id].S[s], n=newId(); return mut(y, Y=>{ Y.G[n]={id:n, t:t.t, at:Date.now(), done:t.done||0}; const x=Y.G[id]; x.S[s]={id:s, gone:Date.now()}; const L=subs(x); if (L.length && L.every(z=>z.done) && !x.done) x.done=Date.now(); }); }}, '-', {t:'Delete', dng:1, act:()=>dropSub(id, s)}];
+  const dropSub=(id, s)=>change(id, x=>{ if (x.S && x.S[s]) x.S[s]={id:s, gone:Date.now()}; });
+  function catItems(k, at){
+    const c=cats(list(y)).find(c=>c.k===k); if (!c) return [];
+    /* the words of every goal of this year that has it are changed */
+    const all=(to)=>mut(y, Y=>{ for (const x of Object.values(Y.G)) if (x && !x.gone && tags(x.t).map(low).includes(k)) x.t=swapTag(x.t, k, to)||x.t; });
+    return [{t:emo(k) ? 'Change the emoji…' : 'Add an emoji…', act:()=>emoPanel(c.n, emo(k), e=>mutAll(d=>{ (d.C=d.C||{})[k]={...((d.C||{})[k]||{}), e}; }), at)},
+      {t:'Rename…', act:()=>{ const b=panel('Rename category', '<div class="gpe"><input class="gei" maxlength="40" value="'+E(c.n)+'" autocomplete="off" aria-label="Name"><button class="gbt" data-ok="1">Rename</button></div>', e=>{ if (e.target.closest('[data-ok]')) go(); }, at), i=b.querySelector('input'); i.select(); i.focus();
+        const go=async()=>{ const n=tagOf(i.value); if (!n) return i.focus(); shut(true); const e=emo(k), was=cat===k; await all(n); if (e && low(n)!==k && !emo(low(n))) await mutAll(d=>{ (d.C=d.C||{})[low(n)]={e}; }); if (was) { cat=low(n); draw(); } }; i.addEventListener('keydown', e=>{ if (e.key==='Enter' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); go(); } }); }},
+      '-', {t:'Take it off its goals', dng:1, act:()=>all('')}];
+  }
+  const pageItems=()=>[{t:'Background and font…', act:lookPanel}, {t:'World tour', on:()=>!(of(y).T||{}).off, act:()=>mut(y, Y=>{ (Y.T=Y.T||{}).off=Y.T.off ? 0 : 1; })}, '-', {t:'Delete '+name(y), dng:1, act:()=>del(y)}];
+  /* while a # is typed: the categories there are */
+  function suggest(){
+    const s=el.querySelector('.gsug'), i=$('gin'); if (!s || !i) return; const m=/(?:^|\s)#([\p{L}\p{N}_-]*)$/u.exec(i.value.slice(0, i.selectionStart)), C=m ? cats(list(y)).filter(c=>c.k.startsWith(low(m[1])) && c.k!==low(m[1])).slice(0,8) : [];
+    s.hidden=!C.length; s.innerHTML=C.map(c=>'<button data-sg="'+E(c.n)+'">'+(emo(c.k) ? ej(emo(c.k))+' ' : '#')+E(c.n)+'</button>').join('');
+  }
+  el.addEventListener('input', e=>{ const t=e.target; if (t.id==='gin') { draft=t.value; suggest(); } else if (t.classList.contains('gta')) { grow(t); clearTimeout(noteT); noteT=setTimeout(saveNote, 900); } });
+  el.addEventListener('pointerdown', e=>{ if (e.target.closest('.gsug')) e.preventDefault(); });
+  const filter=k=>{ cat=k; draw(); };
   el.addEventListener('click', e=>{
-    const t=e.target, r=t.closest('.trow'), b=t.closest('.gdt');
+    const t=e.target; if (t.closest('.gpo,.wld')) return; const g=t.closest('.gol1'), id=g && g.dataset.id, sr=t.closest('.srow'), sid=sr && sr.dataset.s, q=t.closest('button'), z=q && q.getBoundingClientRect();
     if (t.closest('.gbk')) return Home.show();
-    if (b) { const q=b.getBoundingClientRect(); return Ctx.open(r ? rowItems(r.dataset.id) : [{t:'Delete '+name(y), dng:1, act:()=>del(y)}], q.left, q.bottom, '', !e.detail); }
-    if (t.closest('.tck')) return tick(r.dataset.id);
-    if (t.closest('.tt')) return edit(r.dataset.id);
+    if (t.closest('.glk')) return pan ? shut() : lookPanel(); if (t.closest('.gpm')) return Ctx.open(pageItems(), z.left, z.bottom, '', !e.detail);
+    if (t.closest('[data-all]')) return filter(null); const c=t.closest('[data-cat]'); if (c) return filter(cat===c.dataset.cat ? null : c.dataset.cat);
+    const s=t.closest('[data-sg]'); if (s) { const i=$('gin'), a=i.selectionStart, h=i.value.slice(0,a).replace(/#[\p{L}\p{N}_-]*$/u, '#'+s.dataset.sg+' '); i.value=draft=h+i.value.slice(a); i.focus(); i.setSelectionRange(h.length, h.length); return suggest(); }
+    if (!g) return; if (t.closest('.gtag')) { const k=t.closest('.gtag').dataset.tag; return filter(cat===k ? null : k); }
+    if (sid) { if (t.closest('.tck')) return tickSub(id, sid); if (t.closest('.gx')) return dropSub(id, sid); if (t.closest('.tt')) return edit(id, sid); return; }
+    if (t.closest('.tck')) return tick(id); if (t.closest('.gem')) return setEmo(id, q);
+    if (t.closest('.gpc')) { if (!subs(of(y).G[id]).length) return pcPanel(id, q); ls.set(foldK(id), ls.get(foldK(id))!==true); return rows(); }
+    if (t.closest('.gsb')) return askSub(id); if (t.closest('.gcm')) return note===id ? (leaveNote(), rows()) : openNote(id); if (t.closest('.gdt')) return Ctx.open(rowItems(id), z.left, z.bottom, '', !e.detail);
+    if (t.closest('.gnt') && !t.closest('textarea')) return openNote(id);
+    if (t.closest('.tt')) return edit(id);
   });
-  holdMenu(el, '.trow');
-  el.addEventListener('contextmenu', e=>{ const r=e.target.closest('.trow'); if (!r || e.target.closest('input')) return; e.preventDefault(); Ctx.open(rowItems(r.dataset.id), e.clientX, e.clientY); });
-  /* Enter adds, Esc goes home, a letter typed anywhere goes to the box */
+  holdMenu(el, '.gol1,[data-cat]');
+  el.addEventListener('contextmenu', e=>{ const t=e.target, c=t.closest('[data-cat]'), g=t.closest('.gol1'), s=t.closest('[data-s]'); if (t.closest('input,textarea')) return; const it=c && c.dataset.cat ? catItems(c.dataset.cat, c) : g ? s ? subItems(g.dataset.id, s.dataset.s) : rowItems(g.dataset.id) : null; if (!it) return; e.preventDefault(); Ctx.open(it, e.clientX, e.clientY); });
+  /* Enter adds, Esc closes what is open and then goes home, a letter typed anywhere goes to the box */
   addEventListener('keydown', e=>{
     if (!on || Pop.on() || Ctx.on() || !$('bdo').hidden || !$('bpp').hidden) return;
-    const a=document.activeElement, i=$('gin'); if (a && a!==ta && a!==i && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    const a=document.activeElement, i=$('gin'), esc=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
     try { if (Inbox.busy && Inbox.busy()) return; } catch(e2){}
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key==='Enter' && a===i) { e.preventDefault(); e.stopImmediatePropagation(); return add(); }
-    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (a===i && draft) { draft=i.value=''; return; } return Home.show(); }
+    if (pan) { if (e.key==='Escape') { esc(); return shut(true); } if (e.key==='Tab') { const F=[...pan.p.querySelectorAll('button,input')], n=F.indexOf(a); if (n<0 || (e.shiftKey ? n===0 : n===F.length-1)) { e.preventDefault(); (F[e.shiftKey ? F.length-1 : 0]||pan.p).focus(); } } if (pan.p.contains(a)) return; }
+    if (a && a.classList.contains('gta')) { if (e.key==='Escape') { esc(); leaveNote(); rows(); el.focus({preventScroll:true}); } return; }
+    if (a && a.classList.contains('gsi')) { if (e.key==='Enter') { esc(); if (!a.value.trim()) { subIn=''; el.focus({preventScroll:true}); return rows(); } const id=subIn; Promise.resolve(addSub(a)).then(()=>{ if (on && subIn===id) { const n=G(id) && G(id).querySelector('.gsi'); if (n) n.focus({preventScroll:true}); } }); } else if (e.key==='Escape') { esc(); a.value=''; subIn=''; el.focus({preventScroll:true}); rows(); } return; }
+    if (a && a!==ta && a!==i && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    if (e.key==='Enter' && a===i) { esc(); return add(); }
+    if (e.key==='Escape') { esc(); if (world && world.esc()) return; if (a===i && draft) { draft=i.value=''; return suggest(); } if (cat!=null) return filter(null); return Home.show(); }
     if (e.key.length===1 && a!==i && (e.key!==' ' || a===ta)) { e.stopImmediatePropagation(); i.focus({preventScroll:true}); }
   }, true);
   addEventListener('resize', ()=>{ if (on) place(); });
+  new MutationObserver(()=>{ if (on) requestAnimationFrame(()=>{ if (on) { place(); dress(); if (world) world.draw(); } }); }).observe(root, {attributes:true, attributeFilter:['class','style']}); /* another theme, another text size */
   function cmd(a){ a=String(a||'').trim(); if (!a) return show(today().slice(0,4)); return /^(19|20)\d\d$/.test(a) ? show(a) : toast('GOALS opens this year, GOALS 2027 another year.', 6); }
   /* for SEARCH */
-  async function searchAll(){ await load(); return years().filter(has).map(y=>{ const L=list(y); return {y, text:L.map(x=>x.t).join('\n'), at:Math.max(0, ...L.map(x=>x.done||x.at)), days:L.flatMap(x=>[x.at, x.done]).filter(Boolean).map(t=>dayKey(new Date(t)))}; }); }
+  async function searchAll(){ await load(); return years().filter(has).map(y=>{ const L=list(y); return {y, text:L.map(x=>[x.t, ...subs(x).map(s=>s.t), x.c||''].filter(Boolean).join('\n')).join('\n'), at:Math.max(0, ...L.map(x=>x.done||x.at)), days:L.flatMap(x=>[x.at, x.done]).filter(Boolean).map(t=>dayKey(new Date(t)))}; }); }
   return {icon, name, has, years, load, peek, show, hide, forget, del, items, cmd, searchAll, get on(){ return on; }};
 })();
 /* ---------- a scratch folder's own screen: its pages, its to-dos and its board ----------

@@ -95,7 +95,15 @@ with sync_playwright() as playwright:
     command(demo, 'HOME')
     home.get_by_text(f'{year} Goals', exact=True).click()
     demo.wait_for_timeout(500)
-    assert goal.inner_text().strip() == 'Learn to whistle' and 'done' in goal.get_attribute('class')
+    assert goal.locator('.tt').inner_text().strip() == 'Learn to whistle' and 'done' in goal.get_attribute('class')
+    # its categories, a goal half done, subgoals, and the world tour
+    demo.wait_for_selector('#gol .wmk.been')
+    demo.locator('#gol .gcat', has_text='café').click()
+    demo.wait_for_timeout(200)
+    assert demo.locator('#gol .grow').count() == 2 and demo.locator('#gol .srow').count() == 4
+    demo.locator('#gol .gcat', has_text='All goals').click()
+    demo.wait_for_timeout(200)
+    assert demo.locator('#gol .gpc.set').all_inner_texts() == ['2/4', '60%']
 
     # changes are gone when it is opened again, and it locks and opens like any journal
     command(demo, 'HOME')
