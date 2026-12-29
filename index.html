@@ -1901,6 +1901,30 @@ html.atlon #toast{background:var(--side,var(--bg));padding:.35em 1.6ch;border-ra
 #arp .aru{display:flex;align-items:center;gap:.6ch;font-size:.875em;padding:0 1.2ch;border:2px dashed #6b7074;border-radius:7px;min-height:44px}
 #arp select{flex:1;min-width:0;min-height:40px;padding:0 1ch;border:1px solid #555a5e;border-radius:6px;background:var(--bg,#000);color:#e2e2e2} #arp button:focus-visible,#arp select:focus-visible{outline:2px solid var(--mhi,var(--fg));outline-offset:1px}
 @media (hover:hover){#arp .ari:hover,#arp .arv:hover,#arp .arg button[data-av]:hover,#arp .aru:hover,#arp .arq button:hover,#arp .abt2:not(.pri):not([disabled]):hover,#arp .arhd button:hover{background:color-mix(in srgb,var(--mhi,#888) 28%,transparent)} #arp .abt2.pri:not([disabled]):hover{background:#4a73a3}}
+/* the garden (Trees draws the plants): a strip on the right, beside the map and the race. A drawing's square is 3 pixels for the big plant, 2 for the others */
+#atl .abd{flex:1;min-height:0;position:relative;display:flex;overflow:hidden} #atl .abl{flex:1;min-width:0;display:flex;flex-direction:column}
+#atl .agd[hidden]{display:none!important}
+#atl .agd{flex:none;position:relative;z-index:4;box-sizing:border-box;width:clamp(236px,24%,330px);display:flex;flex-direction:column;background:var(--side,var(--bg));border-left:1px solid #4b4f52;font-size:.9em;user-select:none;-webkit-user-select:none}
+#atl .agd.in{animation:gdin .32s ease-out} @keyframes gdin{from{transform:translateX(100%)}}
+#atl .agd .arh{padding:.35em 14px} #atl .gb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 14px;scrollbar-width:thin}
+#atl .gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));margin-top:12px;row-gap:12px}
+#atl .gp{display:flex;flex-direction:column;min-width:0;text-align:center}
+#atl .gt{position:relative;box-sizing:border-box;height:104px;display:flex;align-items:flex-end;justify-content:center;border-bottom:4px solid rgb(var(--soil));background:linear-gradient(rgb(var(--grass)),rgb(var(--grass))) 0 100%/100% 5px no-repeat,repeating-linear-gradient(90deg,rgb(var(--grass)) 0 2px,transparent 2px 6px,rgb(var(--grass)) 6px 8px,transparent 8px 14px) 0 calc(100% - 5px)/100% 3px no-repeat,color-mix(in srgb,var(--c) 13%,var(--bg));--grass:88 142 70;--soil:104 72 48}
+#atl .gt img{display:block;width:88px;height:88px;margin-bottom:3px;image-rendering:pixelated;pointer-events:none}
+#atl .gm{width:100%} #atl .gm .gt{height:214px;border-top:2px solid color-mix(in srgb,var(--c) 34%,transparent);background-color:color-mix(in srgb,var(--c) 20%,var(--bg))} #atl .gm .gt img{width:192px;height:192px}
+#atl .gl{display:block;padding:.35em 2px 0;line-height:1.3} #atl .gl span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:var(--ahi)} #atl .gl b{color:var(--adim);font-weight:600} #atl .gm .gl{font-size:1.12em} #atl .gm .gl span{font-weight:700} #atl .gm .gl b{color:var(--ahi)} #atl .gx .gl b{color:var(--aok)}
+#atl .gu{position:absolute;left:0;right:0;top:4px;font-weight:700;color:var(--ahi)}
+#atl .gt u{position:absolute;width:5px;height:5px;background:rgb(var(--k));opacity:0;animation:gdleaf 2.1s ease-in} @keyframes gdleaf{0%{opacity:0;transform:none}12%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--x),84px)}} #atl .gm .gt u{width:6px;height:6px}
+#atl .agd.shut{width:auto} #atl .gtab{flex:1;display:flex;flex-direction:column;align-items:center;gap:.6em;padding:.8em .7ch!important;color:var(--ahi)!important} #atl .gtab b{font-size:.86em}
+#atl .gp:focus-visible,#atl .gtab:focus-visible{outline:2px solid var(--mhi,var(--fg));outline-offset:-1px}
+@media (hover:hover){#atl .gp:hover .gl span{text-decoration:underline} #atl .gtab:hover{background:color-mix(in srgb,var(--mhi,#888) 22%,transparent)}}
+@container atl (max-width:50em){#atl .agd:not(.shut){position:absolute;right:0;top:0;bottom:0;width:min(86%,330px);box-shadow:-14px 0 40px rgba(0,0,0,.45)}
+  #atl .agd.shut{position:absolute;right:0;top:14px;border:1px solid #4b4f52;border-right:0;border-radius:8px 0 0 8px;overflow:hidden}}
+#arp .arw2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 1em} #arp .arw2 button{display:flex;align-items:center;gap:9px;min-width:0;padding:6px 9px;border:2px solid #4b4f52;border-radius:8px;text-align:left} #arp .arw2 button[aria-checked="true"]{border-color:#6897bb}
+#arp .arw2 .px{--w:40px} #arp .tr{display:block;width:var(--w);height:var(--w);image-rendering:pixelated} #arp .arw2 .tr{--w:44px;margin:-4px 0} #arp .arw2 b{display:block;color:#e2e2e2;font-weight:600} #arp .arw2 small{display:block;line-height:1.25}
+#arp .arv .tr,#arp .arg .tr{--w:44px;margin:-2px;} #arp .arv.big .tr{--w:64px;margin:-2px} #arp .arg button[data-tr]{flex:none;padding:2px;border:2px solid transparent;border-radius:7px;background:color-mix(in srgb,var(--mhi,#888) 12%,transparent)} #arp .arg button[data-tr] .tr{--w:64px;margin:0}
+@container arw (max-width:24em){#arp .arw2 small{display:none}} #arp .arw{container:arw/inline-size}
+@media (hover:hover){#arp .arg button[data-tr]:hover,#arp .arw2 button:hover{background:color-mix(in srgb,var(--mhi,#888) 28%,transparent)}}
 html:not(.modern) #arp *{border-radius:0!important}
 /* by the room there is, in letters: big text in a small window is like a phone */
 @container atl (max-width:50em){#atl .abt span,#atl .bbk span{display:none}} @container atl (max-width:34em){#atl .apr .pb,#atl .abr{display:none} #atl .ahd{gap:.5em .7ch}}
@@ -5665,6 +5689,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [139,'a garden on your atlas', ['The three dots on an atlas > Gamify has a garden beside the race: every board you pick is a small plant on the right that','grows into a big tree as its cards get finished. Nine kinds to choose from.'], '2026-12-29'],
  [138,'symbols for your boards', ['A board can have more than a plain colour: a design, a drawing, any emoji or a small picture of your own. Click the square','beside its name, or right-click the board on home and pick Symbol and colour. It shows on home, in the calendar and in','search too.'], '2026-12-29'],
  [137,'Open, by kind of file', ['File > Open has a list beside it now: Word, PDF, rich text, plain text or a Fournal page. Pick one and only files of that','kind are offered, or take Any of these.'], '2026-12-29'],
  [136,'opening text files', ['File > Open takes .txt files too, or drop one on home. It becomes a page you can change, in the folder Opened in Scratch,','with an icon and colour of its own.'], '2026-12-29'],
@@ -13290,7 +13315,7 @@ const HELP=['FOURNAL HELP','',
  '                   Right-click a line to remove it. Drag moves things,',
  '                   the wheel or a pinch zooms. ATLAS NEW House makes one.',
  '                   Its menu > Gamify: squares race as pixelated characters,',
- '                   as far as their cards are finished.',
+ '                   as far as their cards are finished, or grow into trees.',
  '  FUTUREME         A letter to future me: subject, words, pictures, the day',
  '                   it arrives, seen or a surprise. FUTUREME 1Y Dear me... sends',
  '                   one at once (also 5 min, 2 hours, next week, 2027-03-01 9am, surprise)',
@@ -18022,7 +18047,7 @@ const Boards=(()=>{
        s<id>        a note: {t, c, x, y}
        i<board id>  a picture on a square: {d: a small data URL}. Apart from its q row, so that moving the square does not send it again
        d<board id>  a deleted square, kept for 30 days: {q, k: its two rows, at, mail: what its board mailed}. Its board is whole, out of sight, and mails nothing
-       w            the race: {who, main}, see there in Atlas; y<id>: an avatar somebody uploaded for it, {d: a small data URL}
+       w            the race and the garden: {who, main, v}, see there in Atlas; y<id>: an avatar somebody uploaded for it, {d: a small data URL}
        g            the first main square: {x, y, ic, h, up: the boards above it, if any, n: its name, once the atlas has more than one or it has something above it, by:'c' = every card counts the same, not every board}
      info.ch = the boards on it (those are not in Boards), info.dl = the deleted ones, info.gr = the groups of them, info.gm = the ones made as groups, info.hm = those that home lists under Boards too (q row: hm), info.pc = how far it is, all for home.
      AT = the atlas on show, as B is the board on show. ---- */
@@ -19764,6 +19789,66 @@ const Boards=(()=>{
   /* an atlas counts as Boards for every other screen, as a folder does for T0D0 */
   return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, markOf, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, homeItem, homeCount:()=>homeL().length, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
 })();
+/* ---------- TREES: the plants of the garden on an atlas, drawn square by square like Pix ----------
+   Trees.src(kind, f, n) is the picture of one that is f (0 to 1) of the way, on a grid of n by n standing on its bottom
+   edge: a seed, a sprout, a sapling, then a tree that gets fuller, with fruit or flowers near the end. In 30 steps, so
+   that nearly every finished card can be seen. The same plant always looks the same. A new kind: one more line in KIND. */
+const Trees=(()=>{
+  const INK='#17181c', STEPS=30, BARK=['#5a3b26','#7a5233','#9a6d45'], STEM=['#3f7a35','#62a84e'];
+  /* name, how it is built, its leaves from dark to light, and what comes at the end: [colour, its light side, how many, size] */
+  const KIND={
+    oak:['Oak','round',['#2c5a34','#3f7d41','#5a9f4e','#83c165'],['#c98f3d','#eab85f',7,2]],
+    cherry:['Cherry blossom','round',['#a8506f','#cf7393','#eb9db5','#fbcbd8'],['#fff3f6','#ffffff',14,1]],
+    apple:['Apple tree','round',['#33632f','#4c8a3a','#6eae4a','#9bce66'],['#c23a32','#f0705f',10,2]],
+    pine:['Pine','pine',['#1f4a40','#2c6650','#3f8562','#66a97c'],['#f3c33c','#fff0a8',6,1]],
+    maple:['Maple','round',['#8f3420','#bf4f26','#e2782f','#f5a94a'],['#f8d264','#fff0a8',9,1]],
+    lemon:['Lemon tree','round',['#2d6a4a','#3f8f5c','#62b070','#93cf8b'],['#f0c931','#fff08a',11,2]],
+    palm:['Palm','palm',['#256044','#378454','#54a75f','#86c873'],['#7a4b2c','#a8713f',4,2]],
+    cactus:['Cactus','cactus',['#2a6a4c','#3a8a5c','#57aa70','#86c98e'],['#e65f92','#ffb3cc',6,2]],
+    jacaranda:['Jacaranda','round',['#51408c','#7059b3','#9280d2','#bdb0ea'],['#efe9ff','#ffffff',12,1]],
+  };
+  const made=new Map(), step=f=>f<=0 ? 0 : f>=1 ? STEPS : Math.max(1, Math.min(STEPS-1, Math.round(f*STEPS)));
+  function draw(kind, s, N){
+    const [,form,L,[fa,fb,fn,fz]]=KIND[kind], G=new Array(N*N).fill(''), t=s/STEPS, cx=N>>1, B=N-1, put=(x, y, c)=>{ x=Math.round(x); y=Math.round(y); if (x>0 && y>0 && x<N-1 && y<N) G[y*N+x]=c; }, box=(x, y, w, h, c)=>{ for (let j=0;j<h;j++) for (let i=0;i<w;i++) put(x+i, y+j, c); };
+    let seed=[...kind].reduce((a,c)=>a*31+c.charCodeAt(0)|0, 7); const rnd=()=>{ seed=seed+0x6D2B79F5|0; let r=Math.imul(seed^seed>>>15, 1|seed); r=r+Math.imul(r^r>>>7, 61|r)^r; return ((r^r>>>14)>>>0)/4294967296; };
+    const h=4+(N-7)*Math.pow(t, .78), leaf=(x, y, d, n, c)=>{ for (let i=0;i<n;i++) { put(x+d*(i+1), y-(i>0)-(i>2), i<n-1 ? c[1] : c[0]); if (i && i<n-1) put(x+d*(i+1), y-2-(i>2), c[2]||c[1]); } };
+    const soil=()=>{ const w=t<.35 ? 5 : 6+Math.round(N*.1*t); for (let j=0;j<3;j++) box(cx-w+j*2-(j===2), B-j, 2*w-j*4+2, 1, j===2 ? '#8a5f3e' : j ? '#6f4a30' : '#573a26'); };
+    if (!s) { soil(); box(cx-1, B-4, 3, 2, '#d9b071'); put(cx-1, B-4, '#f3d79c'); }
+    else if (form==='cactus') {
+      soil(); const w=Math.max(2, Math.round(N*.075*(.5+t*.6))), H=Math.round(h*.86), col=(x, w, y0, y1)=>{ for (let y=y0;y<=y1;y++) for (let i=-w;i<=w;i++) { const c=y===y0 && Math.abs(i)===w || y===y0+1 && w>3 && Math.abs(i)===w ? '' : i===-w ? L[0] : (i+w)%3===0 ? L[1] : i>0 && i<w-1 ? L[3] : L[2]; if (c) put(x+i, y, c); } }; const top=B-1-H; col(cx, w, top, B-2);
+      const arm=(d, a, q)=>{ if (t<a) return; const k=Math.min(1, (t-a)/.35), v=Math.max(1, Math.round(w*.6)), x=cx+d*(w+v+3+Math.round(N*.05*k)), y=Math.round(B-H*q), up=Math.round(H*.34*k)+v+1; box(d>0 ? cx+w+1 : x, y-v, Math.abs(x-cx)-w, 2*v+1, L[1]); box(d>0 ? cx+w+1 : x, y-v, Math.abs(x-cx)-w, 1, L[3]); col(x, v, y-up, y+v); if (k>.8 && t>.72) flower(x, y-up-1); };
+      const flower=(x, y)=>{ box(x-1, y-1, 3, 2, fa); put(x, y-2, fa); put(x, y-1, fb); }; arm(-1, .3, .42); arm(1, .45, .56); if (t>.65) flower(cx, top-1); if (t>.9) { flower(cx-w+1, top+3); flower(cx+w-1, top+Math.round(H*.3)); }
+    } else if (form==='palm') {
+      soil(); const H=t<.12 ? 1 : h*.72, len=Math.max(3, Math.min(N*.44, h*.62)), bend=N*.1*t, w=Math.max(1, Math.round(N*.075*t)), X=q=>cx-bend*.6+bend*q*q*1.6; for (let i=0;i<=H;i++) { const q=i/Math.max(1, H), x=Math.round(X(q)), a=Math.max(1, Math.round(w*(1.35-q*.5))); for (let j=0;j<=a;j++) put(x-(a>>1)+j, B-1-i, i%4===0 ? BARK[0] : j<=a*.35 ? BARK[2] : BARK[1]); }
+      const tx=X(1), ty=B-1-H, A=t<.12 ? [[-1,.9],[1,.9]] : [[-1,-.15],[1,-.15],[-1,.35],[1,.35],[-1,.85],[1,.85],[.25,1.25]].slice(0, t<.25 ? 4 : t<.45 ? 6 : 7), th=Math.max(1, Math.round(N*.055*Math.min(1, t+.35)));
+      A.forEach(([d, up], n)=>{ for (let i=0;i<=len*4;i++) { const q=i/(len*4), x=tx+d*q*len*(1-Math.abs(up-.35)*.22), y=ty-(up*len*.85*q)+len*.95*q*q, a=th*(1-q*.75); for (let j=-1;j<=a+1;j++) if (j<=a || Math.round(x)%2===0) put(x, y+j-1, j<0 ? L[3] : j<a*.6 ? L[n%2 ? 2 : 1] : L[0]); } });
+      if (t>.6) for (let i=0;i<Math.min(fn, Math.floor((t-.5)*10));i++) { const x=tx-4+i*3, y=ty+1+(i%2)*2; box(x, y, 3, 3, fa); put(x, y, fb); }
+    } else if (t<.17) { /* a sprout: a stem with a pair of leaves more now and then */
+      soil(); const H=Math.max(4, Math.round(h)), c=form==='pine' ? [L[1],L[2],L[3]] : [STEM[0],STEM[1],'#8fcf6c'], n=1+(t>.05)+(t>.11); for (let i=0;i<H;i++) put(cx, B-2-i, c[0]);
+      if (form==='pine') for (let i=0;i<H-1;i++) for (let j=1;j<=Math.min(4, (i>>1)+(i%2)+1);j++) { put(cx-j, B-H-1+i, c[2]); put(cx+j, B-H-1+i, c[1]); }
+      else for (let i=0;i<n;i++) { const y=B-1-H+i*3, z=i ? 5 : 3+(t>.05); leaf(cx, y+1, -1, z, c); leaf(cx, y+1+(i&1), 1, z, c); }
+    } else if (form==='pine') {
+      soil(); const H=Math.round(h), w=Math.max(1, Math.round(N*.04+N*.05*t)), k=2+Math.round(t*3), body=Math.round(H*.86), top=B-1-H; box(cx-(w>>1), B-1-(H-body), w+1, H-body+1, BARK[1]); box(cx-(w>>1), B-1-(H-body), 1, H-body+1, BARK[2]); 
+      for (let a=k-1;a>=0;a--) { const y0=top+Math.round(body*a/k*.9)-(a ? 2 : 0), y1=top+Math.round(body*(a+1)/k), W=H*.36*(.42+.58*(a+1)/k); for (let y=y0;y<=y1;y++) { const q=(y-y0)/Math.max(1, y1-y0), r=Math.max(0, Math.round(W*q-((y*2+a)%3===0 ? 1 : 0))); for (let i=-r;i<=r;i++) put(cx+i, y+(y===y1 && (i+a)%3===0 ? 1 : 0), y>=y1-1 ? L[0] : i<-r*.35 ? L[3] : i<r*.3 ? ((i+y)%4 ? L[2] : L[1]) : L[1]); } }
+      if (t>.6) for (let i=0;i<Math.floor((t-.55)/.45*fn*1.5);i++) { const q=.25+rnd()*.68, y=top+body*q, x=cx+(rnd()*2-1)*H*.24*q; box(x, y, 2, 2, i%3 ? fa : '#d6554a'); put(x, y, fb); } if (s===STEPS) { box(cx-2, top-1, 5, 1, fa); box(cx-1, top-2, 3, 3, fa); put(cx, top-3, fa); put(cx, top-1, fb); }
+    } else {
+      soil(); const R=Math.min(N*.44, h*.4), cy=B-1-h+R*.98, w=Math.max(1, Math.round(N*.13*Math.pow(t, 1.25))), Y0=Math.round(cy+R*.2);
+      for (let y=Y0;y<=B-1;y++) { const q=(y-Y0)/(B-1-Y0), a=w+Math.round(q>.8 ? (q-.8)*w*1.8 : 0), x=cx-(a>>1); for (let i=0;i<=a;i++) put(x+i, y, i<=a*.3 ? BARK[2] : i<a*.75 ? ((y+i*3)%7===0 ? BARK[0] : BARK[1]) : BARK[0]); }
+      if (t>.35) for (const d of [-1,1]) for (let i=0;i<R*.6;i++) box(cx+d*(i+w*.3), cy+R*(d>0 ? .95 : .8)-i*.75, Math.max(1, w*.3), Math.max(1, w*.35), d<0 ? BARK[2] : BARK[0]);
+      const C=[[0,.12,.62],[-.62,.12,.46],[.62,.16,.44],[-.38,-.36,.5],[.42,-.34,.48],[0,-.55,.45],[.02,-.1,.5]].slice(t<.3 ? 3 : 0).map(([x,y,r],i)=>[cx+x*R*(1+(rnd()-.5)*.12), cy+y*R, r*R, i]);
+      const inside=(x, y)=>{ let v=null; for (const [a,b,r,i] of C) { const dx=x-a, dy=y-b, q=Math.hypot(dx, dy)/(r*(1+.09*Math.sin(Math.atan2(dy, dx)*6+i*2))+.4); if (q<=1) v=(-dx*.45-dy*.9)/(r+.5)-Math.max(0, q-.75)*.5; } return v; };
+      for (let y=0;y<N;y++) for (let x=0;x<N;x++) { const v=inside(x, y); if (v==null) continue; const l=v-((y-cy)/R)*.28+((x*5+y*3)%7===0 ? .16 : (x*3+y*7)%11===0 ? -.2 : 0); put(x, y, L[l>.52 ? 3 : l>.02 ? 2 : l>-.5 ? 1 : 0]); }
+      if (t>.55) { const n=Math.max(1, Math.round((t-.5)/.5*fn*(N>50 ? 1.6 : 1))), F=[]; for (let k=0;k<400 && F.length<n;k++) { const x=Math.round(cx+(rnd()*2-1)*R), y=Math.round(cy+(rnd()*1.8-.95)*R); if (inside(x-1, y-1)!=null && inside(x+fz+1, y+fz+1)!=null && F.every(([a,b])=>Math.hypot(a-x, b-y)>R*.27)) F.push([x, y]); } for (const [x,y] of F) if (fz>1) { box(x, y, 3, 3, fa); put(x, y, fb); put(x+2, y+2, L[0]); } else { box(x, y, 2, 2, fa); put(x, y, fb); } }
+    }
+    return G;
+  }
+  function src(kind, f, n){
+    if (!KIND[kind]) kind='oak'; const s=step(f), k=kind+'/'+s+'/'+n; if (made.has(k)) return made.get(k); const G=draw(kind, s, n), cv=document.createElement('canvas'), x=cv.getContext('2d'), at=(i, j)=>i>=0 && j>=0 && i<n && j<n && G[j*n+i]; cv.width=cv.height=n;
+    for (let j=0;j<n;j++) for (let i=0;i<n;i++) { const c=at(i, j) || ((at(i-1, j)||at(i+1, j)||at(i, j-1)||at(i, j+1)) && INK); if (c) { x.fillStyle=c; x.fillRect(i, j, 1, 1); } }
+    const u=cv.toDataURL(); made.set(k, u); return u;
+  }
+  return {src, step, steps:STEPS, has:k=>Object.hasOwn(KIND, k||''), all:Object.keys(KIND), name:k=>(KIND[k]||[''])[0], leaf:k=>(KIND[k]||KIND.oak)[2]};
+})();
 /* ---------- ATLAS: a map of boards, for something bigger than one board ----------
    #atl lies where #brd does. Every square is a board with a progress bar under it (its finished
    cards); lines join it to the square it hangs under, and the main square at the top adds them all
@@ -19787,6 +19872,7 @@ const Atlas=(()=>{
     tidy:S+'<rect x="9" y="3.500" width="6" height="5" rx="1"/><rect x="2.500" y="15.500" width="5" height="5" rx="1"/><rect x="9.500" y="15.500" width="5" height="5" rx="1"/><rect x="16.500" y="15.500" width="5" height="5" rx="1"/><path d="M12 8.500v7M5 15.500V12h14v3.500"/></svg>',
     undo:S+'<path d="M9 6L5 10l4 4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg>',
     dots:S+'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>', x:S+'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    tree:S+'<path d="M12 21v-8M12 17l3.500-3M12 13.500c-4.500 0-7-2-7-5S8 3 12 3s7 2.500 7 5.500-2.500 5-7 5z"/></svg>', next:S+'<path d="M9.500 6l6 6-6 6"/></svg>',
     flag:S+'<path d="M6 20.5V4M6 4.500h12v8.500H6M10 4.500V13M14 4.500V13M6 8.700h12"/></svg>', up:S+'<path d="M6 14.500l6-6 6 6"/></svg>', down:S+'<path d="M6 9.500l6 6 6-6"/></svg>',
   };
   const NCOL=['#e3cf86','#a9cdb0','#a9c3dc','#dcb0b8','#c9c5bd'];
@@ -19817,8 +19903,8 @@ const Atlas=(()=>{
   const W=148, WM=184, NW=190, GX=34, GY=76; /* sizes on the map, before zoom */
   const coarse=()=>matchMedia('(pointer:coarse)').matches, uid8=()=>b64u(rand(6));
   let on=false, bd=null, P=new Map(), v={x:0,y:0,z:1}, edit=null, hist=[], link='', gen=0, late=false;
-  el.innerHTML='<div class="ahd"></div><div class="avp" tabindex="-1"><div class="aw"><svg aria-hidden="true"><path class="e0"/><path class="e1"/><path class="e3"/><path class="e4"/><path class="e5"/><path class="e2"/></svg><div class="al"></div></div>'
-    +'<div class="ahint"></div><div class="azm"><button data-z="f" title="Show everything">Fit</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="1" class="azp" title="Back to 100%"></button><button data-z="+" aria-label="Zoom in">+</button></div></div><div class="arc" hidden></div>';
+  el.innerHTML='<div class="ahd"></div><div class="abd"><div class="abl"><div class="avp" tabindex="-1"><div class="aw"><svg aria-hidden="true"><path class="e0"/><path class="e1"/><path class="e3"/><path class="e4"/><path class="e5"/><path class="e2"/></svg><div class="al"></div></div>'
+    +'<div class="ahint"></div><div class="azm"><button data-z="f" title="Show everything">Fit</button><button data-z="-" aria-label="Zoom out">−</button><button data-z="1" class="azp" title="Back to 100%"></button><button data-z="+" aria-label="Zoom in">+</button></div></div><div class="arc" hidden></div></div><div class="agd" hidden></div></div>';
   const hd=el.querySelector('.ahd'), vp=el.querySelector('.avp'), w=el.querySelector('.aw'), al=el.querySelector('.al'), pathOf=c=>el.querySelector('.'+c);
   /* ---- what is on it ---- */
   const born=new Map(); /* boards being made: their name and colour until they are there */
@@ -19893,7 +19979,7 @@ const Atlas=(()=>{
     if (!on || !bd) return; if (g && g.go) { late=true; return; } late=false;
     const ta0=el.querySelector('.ain'), keep=ta0 && edit && {v:ta0.value, a:ta0.selectionStart, b:ta0.selectionEnd}, f=document.activeElement, fk=f && el.contains(f) && !keep && (f.dataset.n!=null ? '[data-n="'+f.dataset.n+'"]' : f.dataset.t ? '[data-t="'+f.dataset.t+'"]' : '');
     if (ta0) ta0._gone=true;
-    P=A().prog(bd.items); if (sel!=null && !P.has(sel)) sel=null; al.innerHTML=notes().map(noteHtml).join('')+all().map(square).join(''); lines(); head(); drawRace();
+    P=A().prog(bd.items); if (sel!=null && !P.has(sel)) sel=null; al.innerHTML=notes().map(noteHtml).join('')+all().map(square).join(''); lines(); head(); drawRace(); drawGarden();
     if (edit) typing(keep); else if (fk) { const x=al.querySelector(fk); if (x) x.focus({preventScroll:true}); }
   }
   function head(){
@@ -20065,7 +20151,8 @@ const Atlas=(()=>{
     change([['q'+id, {...par(o.q, o.q.m ? [] : u.length ? u : [top()]), x, y}], ['k'+id, o.k||{d:0, t:0}], ['d'+id, null]]); elOf({n:id}).focus({preventScroll:true}); select(id); seen(id); }
   /* ---- the race: squares that walk from start to finish as far as they are finished, as small characters (Pix), in a strip
      under the map. Apart from them, larger, the main character: the square above all of them, so it is as far as they are together.
-     Kept in the atlas's row w: {who: [{id, av}], main: {id, av}}, av a name in Pix or y<id>, a picture of one's own (row y<id>: {d}).
+     Kept in the atlas's row w: {who: [{id, av, tr}], main: {id, av, tr}, v}, av a name in Pix or y<id>, a picture of one's own (row y<id>: {d}),
+     tr a name in Trees, v what is on show: 'r' the race (also when it is not there), 'g' the garden, 'rg' both.
      main.id: a square, '*' = the whole atlas, not there = found by itself (lead). A square that is deleted is left out, and back when it is.
      Where everyone was seen last is kept per device: what was finished since then is walked when you look. ---- */
   const RC=el.querySelector('.arc'), PCOL='#d3a03a', still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -20085,7 +20172,7 @@ const Atlas=(()=>{
   let rKey='', rT=new Map(); const folded=()=>!!ls.get('atrf:'+bd.id);
   function runners(){ const w=race(), M=w && leadOf(w.who.map(r=>r.id), (w.main||{}).id); return w ? {M, R:w.who.filter(r=>r.id!==M && P.has(r.id))} : null; }
   function drawRace(){
-    const w=race(), x=runners(); if (!x || !(x.R.length || w.who.some(r=>P.has(r.id)))) { if (!RC.hidden) { RC.hidden=true; RC.innerHTML=''; } rKey=''; return; }
+    const w=race(), x=w && shows(w, 'r') && runners(); if (!x || !(x.R.length || w.who.some(r=>P.has(r.id)))) { if (!RC.hidden) { RC.hidden=true; RC.innerHTML=''; } rKey=''; return; }
     const {M, R}=x, shut=folded(), key=JSON.stringify([bd.id, shut, atName(), M, w.main.av, [...R, {id:M}].map(r=>[r.id, r.av, rName(r.id), rCol(r.id)])]);
     if (key!==rKey) {
       rKey=key; for (const t of rT.values()) clearTimeout(t); rT.clear(); RC.hidden=false; const seen=ls.get('atr:'+bd.id)||{}, sc=(RC.querySelector('.ars')||{}).scrollTop||0;
@@ -20110,41 +20197,83 @@ const Atlas=(()=>{
   RC.addEventListener('click', e=>{ const a=e.target.closest('[data-ra]'), n=e.target.closest('[data-r]'); commit();
     if (a) { if (a.dataset.ra==='edit') return gamify(); ls.set('atrf:'+bd.id, folded() ? null : 1); drawRace(); const b=RC.querySelector('[data-ra="fold"]'); if (b) b.focus({preventScroll:true}); return view(); }
     if (n) { const id=n.dataset.r; if (id==='*') return fit(); select(id); seen(id); } });
+  /* ---- the garden: the same squares as plants (Trees) that grow as far as each is finished, in a strip that comes in from the right.
+     The main character's is the big one, apart from the others. In a narrow window it lies over the map, folded until it is asked for.
+     What was finished since you last looked grows while you watch (kept per device, apart from the race) ---- */
+  const GD=el.querySelector('.agd'), slim=()=>el.clientWidth<50*(parseFloat(getComputedStyle(el).fontSize)||16), gShut=()=>slim() ? !gOpen : !!ls.get('atgf:'+bd.id), gFold=on1=>{ if (slim()) gOpen=!on1; else ls.set('atgf:'+bd.id, on1 ? 1 : null); }; let gOpen=false;
+  const TSUIT=[['palm',/✈|🧳|🌍|🏖|🏝|travel|trip|leav|abroad|visa|passport/i],['cherry',/👥|👪|💛|💍|love|relation|famil|friend|marr|wedding/i],['apple',/❤|🏃|💪|health|fit|gym|sport|food|cook/i],['pine',/🔨|🔧|🏠|job|work|career|house|build/i],['lemon',/💶|💵|💰|💳|🪙|financ|money|sav(e|ing)|debt|tax/i],['jacaranda',/🎓|📚|🎨|phd|study|school|art|learn|book/i]];
+  function plant(id, used){ const s=nameOf(id)+' '+(pos(id).ic||''), h=TSUIT.find(([k,r])=>!used.has(k) && r.test(s)), L=['maple','cherry','cactus','lemon','jacaranda','apple','palm','pine']; return h ? h[0] : L.find(k=>!used.has(k)) || L[used.size%L.length]; }
+  let gKey='', gT=new Map(); const shows=(w, k)=>(w.v||'r').includes(k), NB=64, NS=44; /* the squares in a drawing: the big one, the others */
+  function gardenOff(){ for (const t of gT.values()) clearTimeout(t); gT.clear(); gKey=''; GD.innerHTML=''; GD.hidden=true; }
+  function drawGarden(){
+    const w=race(), x=w && shows(w, 'g') && runners(); if (!x || !(x.R.length || w.who.some(r=>P.has(r.id)))) { if (!GD.hidden) gardenOff(); return; }
+    const {M, R}=x, shut=gShut(), key=JSON.stringify([bd.id, shut, M, w.main.tr, [...R, {id:M}].map(r=>[r.id, r.tr, rName(r.id), rCol(r.id)])]);
+    if (key!==gKey) {
+      for (const t of gT.values()) clearTimeout(t); gT.clear(); const fresh=GD.hidden, sc=(GD.querySelector('.gb')||{}).scrollTop||0, seen=ls.get('atg:'+bd.id)||{}; gKey=key; GD.hidden=false; GD.classList.toggle('shut', shut);
+      const plot=(id, tr, m)=>'<button class="gp'+(m ? ' gm' : '')+'" data-r="'+E(id)+'" data-k="'+(Trees.has(tr) ? tr : 'oak')+'" data-f0="'+(seen[id]||0)+'" style="--c:'+(m ? PCOL : rCol(id))+'"><span class="gt"><img alt="" draggable="false"></span><span class="gl"><span>'+E(rName(id))+'</span><b></b></span></button>';
+      GD.innerHTML=shut ? '<button class="gtab" data-ga="fold" aria-expanded="false" title="Show the garden" aria-label="Show the garden">'+SV.back+SV.tree+'<b></b></button>'
+        : '<div class="arh"><button class="abt" data-ga="fold" aria-expanded="true" title="Fold it away">'+SV.next+SV.tree+'<b>Garden</b></button><span class="asp"></span><button class="abt" data-ga="edit" title="Choose what grows, and which plants">Change</button></div><div class="gb">'+plot(M, w.main.tr, 1)+'<div class="gs">'+R.map(r=>plot(r.id, r.tr)).join('')+'</div></div>';
+      const s=GD.querySelector('.gb'); if (s) s.scrollTop=sc; GD.classList.toggle('in', fresh && !shut && !still());
+    }
+    if (shut) GD.querySelector('.gtab b').textContent=pc(rFar(M))+'%'; else for (const id of [M, ...R.map(r=>r.id)]) grow(id);
+  }
+  function grow(id){
+    const n=[...GD.querySelectorAll('.gp')].find(b=>b.dataset.r===id), f=rFar(id); if (!n || n._f===f) return; const first=n._f==null, im=n.querySelector('img'), k=n.dataset.k, N=n.classList.contains('gm') ? NB : NS, was=first ? +n.dataset.f0 : n._now, b=bd; n._f=f;
+    const see=q=>{ n._now=q; const u=Trees.src(k, q, N); if (im.src!==u) im.src=u; }, keep=()=>{ const s=ls.get('atg:'+bd.id)||{}; s[id]=f; ls.set('atg:'+bd.id, s); };
+    n.querySelector('b').textContent=pc(f)+'%'; n.setAttribute('aria-label', rName(id)+', '+Trees.name(k)+', '+pc(f)+'% grown'); n.title=rName(id)+': '+pc(f)+'% grown. Click to find it on the map'; n.classList.toggle('gx', f===1); clearTimeout(gT.get(id)); gT.delete(id); see(was);
+    const S=Math.abs(Trees.step(f)-Trees.step(was)); if (!S || still()) { see(f); return keep(); } let i=0;
+    const go=()=>{ if (bd!==b || !on || !n.isConnected) return; if (!i) { keep(); const d=pc(f)-pc(was); if (d>0) { const t=document.createElement('span'); t.className='gu'; t.textContent='+'+d+'%'; n.querySelector('.gt').append(t); setTimeout(()=>t.remove(), S*95+1100); } }
+      see(++i>=S ? f : was+(f-was)*i/S); if (i<S) gT.set(id, setTimeout(go, 95)); else { gT.delete(id); if (f===1) bloom(n); } };
+    gT.set(id, setTimeout(go, first ? 500 : 60));
+  }
+  el.querySelector('.abl').addEventListener('pointerdown', ()=>{ if (!GD.hidden && slim() && gOpen) { gFold(true); drawGarden(); } }, true); /* beside it: away with it */
+  /* grown all the way: leaves come down */
+  function bloom(n){ const w=n.querySelector('.gt'), C=[...Trees.leaf(n.dataset.k).slice(1), '#f3c33c']; for (let i=0;i<(n.classList.contains('gm') ? 30 : 14);i++) { const s=document.createElement('u'), c=C[i%C.length]; s.style.cssText='--k:'+[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)).join(' ')+';left:'+Math.round(14+Math.random()*72)+'%;top:'+Math.round(8+Math.random()*40)+'%;--x:'+Math.round((Math.random()-.5)*46)+'px;animation-delay:'+Math.round(Math.random()*900)+'ms'; w.append(s); setTimeout(()=>s.remove(), 3200); } }
+  GD.addEventListener('click', e=>{ const a=e.target.closest('[data-ga]'), n=e.target.closest('[data-r]'); commit();
+    if (a) { if (a.dataset.ga==='edit') return gamify(); gFold(!gShut()); GD.hidden=true; drawGarden(); const b=GD.querySelector('[data-ga="fold"]'); if (b) b.focus({preventScroll:true}); return view(); }
+    if (n) { const id=n.dataset.r; if (slim()) { gFold(true); drawGarden(); } if (id==='*') return fit(); select(id); seen(id); } });
   /* ---- its window: who races, who is the main character, and what they look like. Nothing changes until Start (or Save) ---- */
   const RP=document.createElement('div'); RP.id='arp'; RP.hidden=true; document.body.append(RP);
   let rd=null; /* what is chosen so far: {on: Set of squares, av: Map of square -> character, main: square or null, mav, Y: Map of own pictures (null = removed), pick: whose character is being chosen, dirty} */
   const rFace=(av, id)=>{ const y=/^y/.test(av||''), d=y && (rd.Y.has(av) ? rd.Y.get(av) : ownAv(av)); return d ? '<i class="px own" style="background-image:url('+d+')"></i>' : face(y ? '' : av, id); };
   /* all squares, each once, under the one it hangs under first */
   function tree(){ const O=[], go=(id, d)=>{ O.push([id, d]); kids(id).slice().sort((a,b)=>pos(a).x-pos(b).x).forEach(k=>go(k, d+1)); }; goals().sort((a,b)=>pos(a).x-pos(b).x).forEach(id=>go(id, 0)); return O; }
+  const usedTr=()=>new Set([rd.mtr, ...[...rd.on].map(id=>rd.tr.get(id))]), tFace=(k, big)=>'<img class="tr" alt="" src="'+Trees.src(k, 1, big ? NB : NS)+'">', has=k=>rd.v.includes(k);
   const usedAv=()=>new Set([rd.mav, ...[...rd.on].map(id=>rd.av.get(id))]);
-  const enter=id=>{ rd.on.add(id); if (!rd.av.get(id)) rd.av.set(id, suits(id, usedAv())); };
+  const enter=id=>{ rd.on.add(id); if (!rd.av.get(id)) rd.av.set(id, suits(id, usedAv())); if (!rd.tr.get(id)) rd.tr.set(id, plant(id, usedTr())); };
   function gamify(){
-    commit(); const w=race(); rd={on:new Set(), av:new Map(), main:null, mav:'hero', Y:new Map(), pick:null, dirty:false};
-    if (w) { for (const r of w.who) { rd.av.set(r.id, r.av); rd.on.add(r.id); } if (w.main.id!=null) rd.main=w.main.id; rd.mav=w.main.av||'hero'; }
+    commit(); const w=race(); rd={v:w ? w.v||'r' : 'rg', on:new Set(), av:new Map(), tr:new Map(), main:null, mav:'hero', mtr:'oak', Y:new Map(), pick:null, dirty:false};
+    if (w) { for (const r of w.who) { rd.av.set(r.id, r.av); if (r.tr) rd.tr.set(r.id, r.tr); rd.on.add(r.id); } if (w.main.tr) rd.mtr=w.main.tr; w.who.filter(r=>P.has(r.id)).forEach(r=>enter(r.id)); if (w.main.id!=null) rd.main=w.main.id; rd.mav=w.main.av||'hero'; }
     else { const K=kids(top()); (K.length ? K : all().filter(id=>id!==top())).forEach(enter); }
-    RP.innerHTML='<div class="arw" role="dialog" aria-modal="true" aria-label="Gamify" tabindex="-1"><div class="arhd"><b>Gamify</b><button data-g="x" aria-label="Close">'+SV.x+'</button></div><div class="arbd"><p>Everyone you pick gets a character. It walks from start to finish as the cards get finished.</p>'
+    RP.innerHTML='<div class="arw" role="dialog" aria-modal="true" aria-label="Gamify" tabindex="-1"><div class="arhd"><b>Gamify</b><button data-g="x" aria-label="Close">'+SV.x+'</button></div><div class="arbd"><div class="arw2"></div>'
       +'<div class="arq"><b>Main character</b></div><div class="arm"></div><p class="arn"></p>'
-      +'<div class="arq"><b>Who races</b><span class="asp"></span><button data-g="kids"></button><button data-g="all">Everything</button><button data-g="none">Nobody</button></div><div class="arl"></div></div><div class="arf"></div></div>';
+      +'<div class="arq"><b class="arwho"></b><span class="asp"></span><button data-g="kids"></button><button data-g="all">Everything</button><button data-g="none">Nobody</button></div><div class="arl"></div></div><div class="arf"></div></div>';
     RP.hidden=false; pop(); RP.firstChild.focus({preventScroll:true});
   }
   function shutRace(){ if (RP.hidden) return; RP.hidden=true; RP.innerHTML=''; rd=null; if (on) vp.focus({preventScroll:true}); }
-  const chooser=id=>{ const cur=id==='main' ? rd.mav : rd.av.get(id), sq=id==='main' ? leadOf([...rd.on], rd.main) : id, Y=[...new Set([...[...bd.items.keys()].filter(k=>k[0]==='y'), ...rd.Y.keys()])].filter(k=>rd.Y.has(k) ? rd.Y.get(k) : ownAv(k));
+  /* ~ before a square's id: its plant, not its character */
+  const chooser=id=>{ if (id[0]==='~') { const cur=id==='~main' ? rd.mtr : rd.tr.get(id.slice(1)); return '<div class="arg">'+Trees.all.map(k=>'<button data-tr="'+k+'" class="'+(k===cur ? 'on' : '')+'" title="'+Trees.name(k)+'" aria-label="'+Trees.name(k)+'">'+tFace(k)+'</button>').join('')+'</div>'; }
+    const cur=id==='main' ? rd.mav : rd.av.get(id), sq=id==='main' ? leadOf([...rd.on], rd.main) : id, Y=[...new Set([...[...bd.items.keys()].filter(k=>k[0]==='y'), ...rd.Y.keys()])].filter(k=>rd.Y.has(k) ? rd.Y.get(k) : ownAv(k));
     return '<div class="arg">'+Y.map(k=>'<span class="ary"><button data-av="'+E(k)+'" class="'+(k===cur ? 'on' : '')+'" aria-label="Your own avatar">'+rFace(k, sq)+'</button><button class="arz" data-dy="'+E(k)+'" title="Remove this avatar" aria-label="Remove this avatar">'+SV.x+'</button></span>').join('')
       +Pix.all.map(k=>'<button data-av="'+k+'" class="'+(k===cur ? 'on' : '')+'" title="'+Pix.name(k)+'" aria-label="'+Pix.name(k)+'">'+rFace(k, sq)+'</button>').join('')+'<button class="aru" data-g="up">'+SV.plus+'Upload your own</button></div>'; };
   function pop(){
-    const q=s=>RP.querySelector(s), L=q('.arl'), bod=q('.arbd'), st=bod.scrollTop, f=document.activeElement, fk=f && RP.contains(f) && ['s','f','av'].map(k=>f.dataset[k]!=null && '[data-'+k+'="'+f.dataset[k]+'"]').find(Boolean), M=leadOf([...rd.on], rd.main), T=tree(), t=top();
+    const q=s=>RP.querySelector(s), L=q('.arl'), bod=q('.arbd'), st=bod.scrollTop, f=document.activeElement, fk=f && RP.contains(f) && ['s','f','av','tr','v'].map(k=>f.dataset[k]!=null && '[data-'+k+'="'+f.dataset[k]+'"]').find(Boolean), M=leadOf([...rd.on], rd.main), T=tree(), t=top();
+    q('.arw2').innerHTML=[['r','Race','at the bottom',face('runner', '')],['g','Garden','on the right',tFace('oak')]].map(([k, t, s, i])=>'<button role="checkbox" aria-checked="'+has(k)+'" data-v="'+k+'"><span class="arc1">'+(has(k) ? SV.tick : '')+'</span>'+i+'<span><b>'+t+'</b><small>'+s+'</small></span></button>').join('');
+    const pick=(id, big)=>(has('r') ? '<button class="arv'+(big ? ' big' : '')+(rd.pick===id ? ' on' : '')+'" data-f="'+E(id)+'" title="Change the character" aria-label="Change '+(big ? 'the main character' : 'the character of '+E(nameOf(id)))+'">'+(big ? rFace(rd.mav, M) : rFace(rd.av.get(id), id))+'</button>' : '')
+      +(has('g') ? '<button class="arv'+(big ? ' big' : '')+(rd.pick==='~'+id ? ' on' : '')+'" data-f="~'+E(id)+'" title="Change the plant" aria-label="Change '+(big ? 'the big plant' : 'the plant of '+E(nameOf(id)))+'">'+(big ? tFace(rd.mtr, 1) : tFace(rd.tr.get(id)))+'</button>' : '');
+    q('.arwho').textContent=has('r') ? has('g') ? 'Who takes part' : 'Who races' : 'What grows';
     L.innerHTML=T.map(([id, d])=>{ const o=rd.on.has(id), m=id===M, i=pos(id).ic; return '<div class="arr" style="--c:'+rCol(id)+';--d:'+Math.min(d, 6)+'"><button class="ari" role="checkbox" aria-checked="'+o+'" data-s="'+E(id)+'"><span class="arc1">'+(o ? SV.tick : '')+'</span><span class="ard">'+(i ? E(i) : '')+'</span><span class="arnm">'+E(nameOf(id))+'</span><small>'+pc(rFar(id))+'%</small></button>'
-      +(m ? '<small class="arx">main character</small>' : o ? '<button class="arv'+(rd.pick===id ? ' on' : '')+'" data-f="'+E(id)+'" title="Change the character" aria-label="Change the character of '+E(nameOf(id))+'">'+rFace(rd.av.get(id), id)+'</button>' : '')+'</div>'+(rd.pick===id && o && !m ? chooser(id) : ''); }).join('');
-    const auto=lead([...rd.on]); q('.arm').innerHTML='<div class="arr"><button class="arv big'+(rd.pick==='main' ? ' on' : '')+'" data-f="main" title="Change the character" aria-label="Change the main character">'+rFace(rd.mav, M)+'</button><select aria-label="Who is the main character"><option value="">Automatic: '+E(rName(auto))+'</option>'+(several() ? '<option value="*"'+(rd.main==='*' ? ' selected' : '')+'>The whole atlas</option>' : '')+T.map(([id, d])=>'<option value="#'+E(id)+'"'+(rd.main===id ? ' selected' : '')+'>'+'\u00a0\u00a0'.repeat(d)+E(nameOf(id))+'</option>').join('')+'</select></div>'+(rd.pick==='main' ? chooser('main') : '');
-    q('.arn').textContent='Walks apart from the others, as far as '+(M==='*' ? 'the whole atlas' : '“'+nameOf(M)+'”')+' is: '+pc(rFar(M))+'%.';
+      +(m ? '<small class="arx">main character</small>' : o ? pick(id) : '')+'</div>'+(o && !m && (rd.pick===id || rd.pick==='~'+id) ? chooser(rd.pick) : ''); }).join('');
+    const auto=lead([...rd.on]); q('.arm').innerHTML='<div class="arr">'+pick('main', 1)+'<select aria-label="Who is the main character"><option value="">Automatic: '+E(rName(auto))+'</option>'+(several() ? '<option value="*"'+(rd.main==='*' ? ' selected' : '')+'>The whole atlas</option>' : '')+T.map(([id, d])=>'<option value="#'+E(id)+'"'+(rd.main===id ? ' selected' : '')+'>'+'\u00a0\u00a0'.repeat(d)+E(nameOf(id))+'</option>').join('')+'</select></div>'+(rd.pick==='main' || rd.pick==='~main' ? chooser(rd.pick) : '');
+    q('.arn').textContent='Stands apart from the others, as far as '+(M==='*' ? 'the whole atlas' : '“'+nameOf(M)+'”')+' is: '+pc(rFar(M))+'%.';
     const n=[...rd.on].filter(id=>P.has(id) && id!==M).length, k=q('[data-g="kids"]'); k.textContent='Under '+(nameOf(t).length>14 ? nameOf(t).slice(0,13)+'…' : nameOf(t)); k.hidden=!kids(t).length;
-    q('.arf').innerHTML=(race() ? '<button class="abt2 dng" data-g="end">Remove race</button>' : '')+'<span class="asp"></span><button class="abt2" data-g="x">Cancel</button><button class="abt2 pri" data-g="ok"'+(n ? '' : ' disabled')+'>'+(race() ? 'Save' : 'Start the race')+'</button>';
+    q('.arf').innerHTML=(race() ? '<button class="abt2 dng" data-g="end">Remove '+((race().v||'r')==='rg' ? 'both' : shows(race(), 'g') ? 'garden' : 'race')+'</button>' : '')+'<span class="asp"></span><button class="abt2" data-g="x">Cancel</button><button class="abt2 pri" data-g="ok"'+(n && rd.v ? '' : ' disabled')+'>'+(race() ? 'Save' : 'Start')+'</button>';
     bod.scrollTop=st; if (fk) { const b=q(fk); if (b) b.focus({preventScroll:true}); } if (rd.show) { rd.show=false; const g1=q('.arg'); if (g1) { g1.scrollIntoView({block:'nearest'}); g1.previousElementSibling.scrollIntoView({block:'nearest'}); } }
   }
   function saveRace(){
     const w=race(), av=k=>/^y/.test(k) && !(rd.Y.has(k) ? rd.Y.get(k) : ownAv(k)) ? '' : k, order=tree().map(([id])=>id), M=leadOf([...rd.on], rd.main), gone=w ? w.who.filter(r=>!P.has(r.id)) : []; /* squares that are deleted for now stay in it */
-    const who=[...order.filter(id=>rd.on.has(id)).map(id=>({id, av:av(rd.av.get(id))||suits(id, usedAv())})), ...gone], main={...(rd.main!=null ? {id:rd.main} : {}), av:av(rd.mav)||'hero'};
-    const Y=[...rd.Y].filter(([k,d])=>d || get(k)).map(([k,d])=>[k, d ? {d, at:Date.now()} : null]); if (M==null) return; shutRace(); change([['w', {who, main}], ...Y]); if (!w) { ls.set('atrf:'+bd.id, null); drawRace(); fit(); }
+    const who=[...order.filter(id=>rd.on.has(id)).map(id=>({id, av:av(rd.av.get(id))||suits(id, usedAv()), tr:rd.tr.get(id)})), ...gone], main={...(rd.main!=null ? {id:rd.main} : {}), av:av(rd.mav)||'hero', tr:rd.mtr}, v=rd.v, was=w ? w.v||'r' : '', news=[...v].some(k=>!was.includes(k));
+    const Y=[...rd.Y].filter(([k,d])=>d || get(k)).map(([k,d])=>[k, d ? {d, at:Date.now()} : null]); if (M==null) return; shutRace(); if (news) { if (!was.includes('r')) ls.set('atrf:'+bd.id, null); if (!was.includes('g') && v.includes('g')) gFold(false); } change([['w', {who, main, ...(v==='r' ? {} : {v})}], ...Y]); if (news) fit();
   }
   /* a picture of one's own: see-through edges cut off, small enough to look like the others, about 3 KB */
   const YF=document.createElement('input'); YF.type='file'; YF.id='arfile'; YF.accept='image/*'; YF.hidden=true; document.body.append(YF);
@@ -20160,12 +20289,14 @@ const Atlas=(()=>{
     if (rd!==mine) return; const k='y'+uid8(); rd.Y.set(k, d); rd.dirty=true; if (who==='main') rd.mav=k; else if (who!=null) rd.av.set(who, k); pop();
   }
   RP.addEventListener('click', e=>{
-    const b=e.target.closest('button'); if (!rd) return; if (e.target===RP && !rd.dirty) return shutRace(); if (!b) return; const d=b.dataset, g1=d.g; rd.dirty=rd.dirty || !!(d.s!=null || d.av || d.dy || /^(kids|all|none)$/.test(g1||''));
-    if (d.s!=null) { if (rd.on.has(d.s)) { rd.on.delete(d.s); if (rd.pick===d.s) rd.pick=null; } else enter(d.s); return pop(); }
+    const b=e.target.closest('button'); if (!rd) return; if (e.target===RP && !rd.dirty) return shutRace(); if (!b) return; const d=b.dataset, g1=d.g; rd.dirty=rd.dirty || !!(d.s!=null || d.av || d.dy || d.tr || d.v || /^(kids|all|none)$/.test(g1||''));
+    if (d.s!=null) { if (rd.on.has(d.s)) { rd.on.delete(d.s); if (rd.pick===d.s || rd.pick==='~'+d.s) rd.pick=null; } else enter(d.s); return pop(); }
+    if (d.v) { rd.v=['r','g'].filter(k=>(k===d.v)!==has(k)).join(''); rd.pick=null; return pop(); }
+    if (d.tr) { if (rd.pick==='~main') rd.mtr=d.tr; else rd.tr.set(rd.pick.slice(1), d.tr); return pop(); }
     if (d.f!=null) { rd.pick=rd.pick===d.f ? null : d.f; rd.show=true; return pop(); }
     if (d.av) { if (rd.pick==='main') rd.mav=d.av; else rd.av.set(rd.pick, d.av); return pop(); }
     if (d.dy) { rd.Y.set(d.dy, null); if (rd.mav===d.dy) rd.mav='hero'; for (const [id,k] of rd.av) if (k===d.dy) { rd.av.delete(id); if (rd.on.has(id)) enter(id); } return pop(); }
-    if (g1==='x') shutRace(); else if (g1==='up') YF.click(); else if (g1==='ok') saveRace(); else if (g1==='end') { shutRace(); change([['w', null]]); toast('The race is gone. '+(coarse() ? 'Undo at the top' : COPY+'+Z')+' brings it back.', 6); }
+    if (g1==='x') shutRace(); else if (g1==='up') YF.click(); else if (g1==='ok') saveRace(); else if (g1==='end') { const gone=race().v||'r'; shutRace(); change([['w', null]]); toast((w=>w==='rg' ? 'The race and the garden are' : w==='g' ? 'The garden is' : 'The race is')(gone)+' gone. '+(coarse() ? 'Undo at the top' : COPY+'+Z')+' undoes it.', 6); }
     else { rd.pick=null; rd.on=new Set(); if (g1==='kids') kids(top()).forEach(enter); else if (g1==='all') all().filter(id=>id!==top()).forEach(enter); pop(); } });
   RP.addEventListener('change', e=>{ if (!e.target.matches('select')) return; const s=e.target.value; rd.dirty=true; rd.main=s==='' ? null : s==='*' ? '*' : s.slice(1); pop(); });
   /* keys stay in the window: Tab goes round in it, Esc closes the characters first, then the window */
@@ -20330,11 +20461,11 @@ const Atlas=(()=>{
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } /* one step, like leaving home: Back comes home */
     if (!(bd && bd.id===id)) hist=[]; bd=n; on=true; gen++; edit=o && o.fresh ? {n:'', blank:1} : null; g=pin=null; pt.clear(); link='';
     shapes(); root.classList.add('homeon','brdon','atlon'); el.hidden=false; ta.blur(); try { Inbox.paint(); } catch(e){} place(); ls.set('lastboard', id);
-    P=A().prog(bd.items); drawRace(); const w0=ls.get('atv:'+id); if (w0 && w0.z) { v={x:+w0.x||0, y:+w0.y||0, z:+w0.z}; rescale(+w0.k||scaleOf(19)); view(); } /* views kept without k are from when the map was drawn smaller */ else fit(true); draw();
+    P=A().prog(bd.items); drawRace(); drawGarden(); const w0=ls.get('atv:'+id); if (w0 && w0.z) { v={x:+w0.x||0, y:+w0.y||0, z:+w0.z}; rescale(+w0.k||scaleOf(19)); view(); } /* views kept without k are from when the map was drawn smaller */ else fit(true); draw();
     sel=null; came=false; if (!edit) { const x=back!=null && elOf({n:back}); (x||vp).focus({preventScroll:true}); came=!!x; }
     A().use(bd);
   }
-  function hide(){ if (!on) return; commit(); connEnd(); lookClose(); shutRace(); for (const t of rT.values()) clearTimeout(t); rT.clear(); rKey=''; RC.innerHTML=''; RC.hidden=true; try { Ctx.close(); } catch(e){} ls.set('atv:'+bd.id, {...v, k}); on=false; g=pin=null; sel=null; ghostEnd(); pt.clear(); el.hidden=true; al.innerHTML=''; picsDrop(); root.classList.remove('brdon','atlon'); if (!Home.on) root.classList.remove('homeon'); A().close(); Menu.fitSoon(); }
+  function hide(){ if (!on) return; commit(); connEnd(); lookClose(); shutRace(); for (const t of rT.values()) clearTimeout(t); rT.clear(); rKey=''; RC.innerHTML=''; RC.hidden=true; gardenOff(); gOpen=false; try { Ctx.close(); } catch(e){} ls.set('atv:'+bd.id, {...v, k}); on=false; g=pin=null; sel=null; ghostEnd(); pt.clear(); el.hidden=true; al.innerHTML=''; picsDrop(); root.classList.remove('brdon','atlon'); if (!Home.on) root.classList.remove('homeon'); A().close(); Menu.fitSoon(); }
   function redraw(){ if (on) draw(); }
   /* what changed elsewhere */
   async function sync(){ if (!on) return; const b=bd; if (await A().pull() && on && bd===b) draw(); await A().check(); }
@@ -20346,7 +20477,7 @@ const Atlas=(()=>{
   async function cmd(arg){ arg=String(arg||'').trim(); await A().list(); const L=Boards.list().filter(b=>b.k==='atlas');
     if (/^new\b/i.test(arg)) return make(arg.slice(3).trim()); const q=arg.toLowerCase(), b=q ? L.find(x=>String(x.name||'').toLowerCase().includes(q)) : L.find(x=>x.id===ls.get('lastboard'))||L[0];
     if (b) return show(b.id); if (arg) return toast('No atlas called '+arg+'. ATLAS NEW '+arg+' makes one.', 7); return make(); }
-  addEventListener('resize', ()=>{ if (on) { const k0=k; place(); rescale(k0); view(); } });
+  addEventListener('resize', ()=>{ if (on) { const k0=k; place(); drawGarden(); rescale(k0); view(); } });
   document.addEventListener('visibilitychange', ()=>{ if (on && !document.hidden) sync().catch(()=>{}); });
   return {EMO, show, hide, redraw, sync, make, making, bin, cmd, get on(){ return on; }};
 })();

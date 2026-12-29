@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 138;
+  const UPTO = 139;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -240,7 +240,7 @@ const Demo = (() => {
       await sq('stall', 'Market stall', '#94762e', [], ['Weekend market stall idea', 'Ask for a spot']);
       await sq('van', 'Borrow a van', '#d9803a', ['Ask Tom'], ['Insurance for one day']);
       const q = (k, p, x, y, more) => ['q' + Q[k].id, {p:p ? Q[p].id : '', x, y, at:ago(20), ...more}], pic = picture('cup', 160, 100);
-      const run = [['place', 'builder'], ['paper', 'wizard'], ['menu', 'cook'], ['brand', 'artist']];
+      const run = [['place', 'builder', 'pine'], ['paper', 'wizard', 'maple'], ['menu', 'cook', 'apple'], ['brand', 'artist', 'cherry']];
       await make('Open the café', {atlas:true, color:'#6897bb', lists:['To do', 'Doing', 'Done*'], cards:[['Set the opening date', 2], ['Tell everyone', 0]], rows:() => [
         ['g', {x:-92, y:0, ic:'☕', n:'Open the café', wv:1}],
         q('place', '', -560, 300, {ic:'🔑'}), q('paper', '', -190, 300, {ic:'🗂️', h:1, sh:'cloud'}), q('menu', '', 40, 300, {im:'f', ps:[Q.stall.id]}), q('brand', '', 240, 300, {ic:'🎨', wv:1, ps:[Q.stall.id]}),
@@ -248,7 +248,7 @@ const Demo = (() => {
         ['q' + Q.stall.id, {m:1, x:480, y:0, ic:'🎪', at:ago(9)}], q('van', 'stall', 560, 300, {ic:'🚚'}),
         ...Object.values(Q).map(v => ['k' + v.id, v.n]), ['i' + Q.menu.id, {d:pic}],
         ['s' + id8(), {t:'Doors open Saturday at nine.\nBe there at six.', c:'#e3cf86', x:-420, y:20}], ['s' + id8(), {t:'The stall uses the same menu and the same sign', c:'#a9c3dc', x:700, y:30}],
-        ['w', {who:run.map(([k, av]) => ({id:Q[k].id, av})), main:{av:'queen'}}]]});
+        ['w', {who:run.map(([k, av, tr]) => ({id:Q[k].id, av, tr})), main:{av:'queen', tr:'oak'}, v:'rg'}]]});
     });
     await part('boards on this device', async () => { mine('boards', await A.enc(JSON.stringify(L0))); });
 
