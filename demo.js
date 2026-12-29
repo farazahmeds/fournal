@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 137;
+  const UPTO = 138;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -183,7 +183,7 @@ const Demo = (() => {
       const id = id22(), {raw, key:bk} = await newKey(), people = [ME, ...(o.people || [])], C = {}, rows = new Map(), at = NOW - 3e5;
       const put = async (iid, v) => { rows.set(iid, v); T.board_items.push({board_id:id, id:iid, body:await seal(bk, id + '/' + iid, v, 'b1'), deleted:false, updated_at:iso(at)}); };
       const labels = (o.labels || ['Urgent', 'Idea', 'Money', 'Waiting']).map((n, i) => ({id:'g' + i, n, c:LCOL[i % 4]}));
-      await put('meta', {name, color:o.color, fo:o.fo || '', ...(o.atlas ? {k:'atlas'} : {}), labels, made:ago(30), by:ID, ...(o.meta || {})});
+      await put('meta', {name, color:o.color, sym:o.sym, fo:o.fo || '', ...(o.atlas ? {k:'atlas'} : {}), labels, made:ago(30), by:ID, ...(o.meta || {})});
       const lists = (o.lists || ['To do', 'Doing', 'Done*']).map((n, i) => ({id:'l' + id8(), v:{name:n.replace('*', ''), pos:(i + 1) * 1024, done:n.endsWith('*') || undefined, sort:(o.sort || {})[i]}}));
       for (const l of lists) await put(l.id, l.v);
       let n = 0;
@@ -206,12 +206,12 @@ const Demo = (() => {
       for (const p of people) T.board_members.push({board_id:id, uid:p.id, role:p === ME ? 'owner' : 'edit', state:'in', label:await label(bk, id, p), seal:p === ME ? await A.enc(raw) : '', mail_due:true, mail_done:'mine', mail_assign:true, joined_at:iso(ago(28))});
       /* this device has them already, as if they had been open before: the calendar and home read them from here */
       await A.kv('put', 'b:' + ID + ':' + id, {items:Object.fromEntries(T.board_items.filter(r => r.board_id === id).map(r => [r.id, {b:r.body, d:0, t:at}])), since:iso(at), ev:[]});
-      const info = {id, raw, name, color:o.color, role:'owner', own:true, cloud:1, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:people.length, fo:o.fo || '', ...(o.atlas ? {k:'atlas', ch:[...rows.keys()].filter(k => k[0] === 'q').map(k => k.slice(1)), hm:[...rows].filter(([k, v]) => k[0] === 'q' && v.hm).map(([k]) => k.slice(1))} : {})};
+      const info = {id, raw, name, color:o.color, sym:o.sym, role:'owner', own:true, cloud:1, invite:'edit', mailNames:false, mail:{due:true, done:'mine', assign:true}, n:people.length, fo:o.fo || '', ...(o.atlas ? {k:'atlas', ch:[...rows.keys()].filter(k => k[0] === 'q').map(k => k.slice(1)), hm:[...rows].filter(([k, v]) => k[0] === 'q' && v.hm).map(([k]) => k.slice(1))} : {})};
       L0.push(info); return {id, rows, cards:C};
     }
 
     await part('boards', async () => {
-      await make('Street fair', {color:'#944d60', people:[MIA, TOM, ANA], lists:['Ideas', 'To do', 'Doing', 'Done*'], sort:{1:'due'}, meta:{pon:true, pdef:'1'}, cards:[
+      await make('Street fair', {color:'#944d60', sym:'🎪', people:[MIA, TOM, ANA], lists:['Ideas', 'To do', 'Doing', 'Done*'], sort:{1:'due'}, meta:{pon:true, pdef:'1'}, cards:[
         ['A lantern walk at dusk', 0, {lb:[1], by:MIA.id, talk:[[MIA, 'Paper lanterns are cheap and children love them.'], [TOM, 'I am a child in this respect.']]}],
         ['Swap table for books', 0, {lb:[1]}],
         ['Ask the council for the street permit', 1, {prio:4, due:ahead(1, 12), rem:180, mem:[ME], lb:[0], pts:'3', desc:'They need [a map](https://www.openstreetmap.org/) with the stalls on it, and a phone number for the day.', checks:['+find the form', '+draw the map', 'get two signatures', 'send it'], talk:[[MIA, '@Robin they close at noon on Fridays!']]}],
@@ -221,8 +221,8 @@ const Demo = (() => {
         ['Stall list', 2, {mem:[ANA], pts:'2', code:['stalls.csv', 'stall,who,table\nbread,Robin,1\nlemonade,Ana,2\nbooks,Tom,3', 'csv']}],
         ['Pick a date', 3, {mem:[ME], pts:'1'}], ['Tell the neighbours', 3, {mem:[TOM], pts:'2'}], ['Find a rain plan', 3, {mem:[MIA], pts:'3'}]],
         events:[[MIA, 'add', 'Poster', 6, false, {l:'To do'}], [TOM, 'move', 'Tell the neighbours', 2, false, {from:'Doing', to:'Done'}], [TOM, 'done', 'Tell the neighbours', 2, true], [MIA, 'assign', 'Poster', 1, true, {n:'Robin'}], [MIA, 'mention', 'Ask the council for the street permit', 0, true, {n:'Robin', text:'@Robin they close at noon on Fridays!'}]]});
-      await make('Flat repairs', {color:'#76763a', lists:['Someday', 'This week', 'Done*'], cards:[['Paint the hallway', 0, {cover:'#94762e'}], ['New lamp for the desk', 0], ['Fix the dripping tap', 1, {due:ahead(2), prio:2}], ['Return the drill', 1, {due:ahead(0, 19), lb:[3]}], ['Squeaky door', 2], ['Curtains', 2]]});
-      const trip = await make('Lisbon', {fo:'trips', color:'#c9a227', lists:['To book', 'Booked*'], cards:[['Tram day pass', 0], ['Table for Saturday', 0, {due:ahead(12)}], ['Flights', 1], ['Room with a view', 1, {img:'sea'}]]});
+      await make('Flat repairs', {color:'#76763a', sym:'tool', lists:['Someday', 'This week', 'Done*'], cards:[['Paint the hallway', 0, {cover:'#94762e'}], ['New lamp for the desk', 0], ['Fix the dripping tap', 1, {due:ahead(2), prio:2}], ['Return the drill', 1, {due:ahead(0, 19), lb:[3]}], ['Squeaky door', 2], ['Curtains', 2]]});
+      const trip = await make('Lisbon', {fo:'trips', color:'#c9a227', sym:'~sun', lists:['To book', 'Booked*'], cards:[['Tram day pass', 0], ['Table for Saturday', 0, {due:ahead(12)}], ['Flights', 1], ['Room with a view', 1, {img:'sea'}]]});
       Object.assign(F.f.X.find(f => f.id === 'trips'), {b:trip.id, td:1});
     });
 
