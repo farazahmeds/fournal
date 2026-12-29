@@ -1,4 +1,4 @@
-"""File > Open for Word files and PDFs: Word files become pages to change, PDFs open in the reader, both land in Opened. Run like demo.py."""
+"""File > Open for Word files, text files and PDFs: Word and text files become pages to change, PDFs open in the reader, both land in Opened. Run like demo.py."""
 import json
 import os
 from playwright.sync_api import sync_playwright
@@ -75,6 +75,39 @@ with sync_playwright() as playwright:
     p.wait_for_function("!document.querySelector('#ta').value.includes('• Flour')")
     assert 'fresh bread' in value() and '│ Chairs │ 240   │' in value()
 
+    # RTF as WordPad and TextEdit write it
+    pick({'name': 'wordpad.rtf', 'mimeType': '', 'buffer': rb"""{\rtf1\ansi\ansicpg1252\deff0\nouicompat{\fonttbl{\f0\fnil\fcharset0 Calibri;}{\f1\fnil\fcharset2 Symbol;}}
+{\*\generator Riched20 10.0}\viewkind4\uc1 
+\pard\sa200\sl276\slmult1\b\f0\fs22\lang9 Bread\b0  and caf\'e9\par
+\pard{\pntext\f1\'B7\tab}{\*\pn\pnlvlblt\pnf1\pnindent0{\pntxtb\'B7}}\fi-360\li720 one\par
+{\pntext\f1\'B7\tab}two\par
+}"""})
+    text('café')
+    assert value() == '**Bread** and café\n\n• one\n• two', value()
+    pick({'name': 'textedit.rtf', 'mimeType': '', 'buffer': rb"""{\rtf1\ansi\ansicpg1252\cocoartf2761
+\cocoatextscaling0{\fonttbl\f0\fswiss\fcharset0 Helvetica;\f1\fswiss\fcharset0 Helvetica-Bold;}
+{\colortbl;\red255\green255\blue255;\red200\green20\blue20;}
+{\*\expandedcolortbl;;\cssrgb\c80000\c10000\c10000;}
+\pard\tx566\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 First line\
+\
+\f1\b Second\f0\b0  \'93line\'94 \u8364 ?5}"""})
+    text('Second')
+    assert value() == 'First line\n\n**Second** “line” €5', value()
+
+    # text: as it is, in the older alphabets too; what looks like marks stays, and it can be changed
+    pick({'name': 'list.txt', 'mimeType': 'text/plain', 'buffer': 'SHOP\r\n\r\n  flour   2 kg\r\ncafé\r\n'.encode()})
+    text('flour')
+    assert value() == 'SHOP\n\n  flour   2 kg\ncafé', value()
+    p.keyboard.type('MY ')
+    p.wait_for_timeout(1200)
+    assert value().startswith('MY SHOP')
+    pick({'name': 'notepad.txt', 'mimeType': 'text/plain', 'buffer': '\ufeffünïcode ☃'.encode('utf-16-le')})
+    text('ünïcode ☃')
+    pick({'name': 'old.txt', 'mimeType': 'text/plain', 'buffer': 'naïve'.encode('cp1252')})
+    text('naïve')
+
     # a PDF: read only, page number, find, zoom, its words on the page
     pick('oven.pdf')
     drawn()
@@ -121,7 +154,7 @@ with sync_playwright() as playwright:
     p.wait_for_function("document.querySelector('#toast').textContent.includes('could not be read as a PDF')")
 
     home()
-    assert [rows(k) for k in ['=word', '=rtf', '=pdf']] == [2, 1, 2]
+    assert [rows(k) for k in ['=word', '=rtf', '=text', '=pdf']] == [2, 3, 3, 2]
     shot('home')
 
     # after a reload the PDF is there, on the page it was left; a page file made from it brings it to another journal
