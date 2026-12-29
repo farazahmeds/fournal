@@ -98,6 +98,7 @@ with sync_playwright() as playwright:
     assert goal.locator('.tt').inner_text().strip() == 'Learn to whistle' and 'done' in goal.get_attribute('class')
     # its categories, a goal half done, subgoals, and the world tour
     demo.wait_for_selector('#gol .wmk.been')
+    assert 'km away' in demo.locator('#gol .wft').inner_text() and demo.locator('#gol .gfl small').count() >= 4
     demo.locator('#gol .gcat', has_text='café').click()
     demo.wait_for_timeout(200)
     assert demo.locator('#gol .grow').count() == 2 and demo.locator('#gol .srow').count() == 4
