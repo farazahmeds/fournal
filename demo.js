@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 140;
+  const UPTO = 141;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -269,10 +269,10 @@ const Demo = (() => {
       /* a goal: its words, or {t, e emoji, c comment, p percent, S:[subgoals, the first k of them done]} */
       const end = y => Math.min(+new Date(y, 11, 20, 10), NOW - 36e5), year = (y, done, open, T) => { const G = {}, t0 = Math.min(+new Date(y, 0, 1, 10), NOW - 864e5), step = Math.max(6e4, (end(y) - t0) / (done.length + 1)); let i = 0;
         for (const [x, d] of [...done.map(x => [x, 1]), ...open.map(x => [x, 0])]) { const id = 'g' + ++n, {S, k, ...g} = typeof x === 'string' ? {t:x} : x, at = t0 + n * 6e4; G[id] = {id, at, done:d ? Math.round(t0 + ++i * step) : 0, ...g}; if (S) G[id].S = Object.fromEntries(S.map((t, j) => ['s' + j, {id:'s' + j, t, at:at + j, done:d || j < k ? Math.round(Math.max(at, end(y) - (S.length - j) * 5 * 864e5)) : 0}])); } Y[y] = {G, T}; };
-      year(now - 1, ['Run five kilometres #health', 'Bake bread every Sunday #kitchen', 'Tell Mia about the café idea #café'], ['Learn the whole song #fun'], {s:'-8.3,39.6', who:'fox'});
+      year(now - 1, ['Run five kilometres #health', 'Bake bread every Sunday #kitchen', 'Tell Mia about the café idea #café'], ['Learn the whole song #fun'], {s:'-8.61,41.15', R:'-21.94,64.14*;-74.00,40.72*;-43.24,-22.90*', who:'fox'});
       year(now, [{t:'Find a place by the water #café', e:'🌊', c:'The old net shed. Tom knew the owner, and the light in the morning did the rest.'}, {t:'Run ten kilometres #health', e:'🏃'}, {t:'A lemon tart that does not crack #kitchen', e:'🍋'}, 'Swim in the sea in spring #health'],
-        [{t:'Open the café #café', e:'☕', S:['Sign the lease', 'Paint the front door', 'A menu that fits on one page', 'Invite the whole street'], k:2}, {t:'Six days in Lisbon with no laptop #travel', e:'🧳'}, {t:'Read twenty books #reading', e:'📚', p:60, c:'Twelve so far. Ana says cookbooks count.'}, 'Learn one song on the piano, start to end #fun', 'Write to grandma each month'], {s:'-8.3,39.6', who:'cart'});
-      year(now + 1, [], ['A second lemon tart, better than the first #kitchen', 'The harbour race with Ana #health'], {s:'-8.3,39.6', who:'duck'});
+        [{t:'Open the café #café', e:'☕', S:['Sign the lease', 'Paint the front door', 'A menu that fits on one page', 'Invite the whole street'], k:2}, {t:'Six days in Lisbon with no laptop #travel', e:'🧳'}, {t:'Read twenty books #reading', e:'📚', p:60, c:'Twelve so far. Ana says cookbooks count.'}, 'Learn one song on the piano, start to end #fun', 'Write to grandma each month'], {s:'-8.61,41.15', who:'cart'});
+      year(now + 1, [], ['A second lemon tart, better than the first #kitchen', 'The harbour race with Ana #health'], {s:'-8.61,41.15', who:'duck'});
       await meta('zgoals', {v:1, Y, C:{health:{e:'💪'}, 'café':{e:'☕'}, kitchen:{e:'🥧'}, travel:{e:'✈️'}, reading:{e:'📖'}, fun:{e:'🎹'}}, L:{bg:'legal', f:'hand'}});
     });
 
