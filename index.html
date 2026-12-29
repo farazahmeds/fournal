@@ -6458,9 +6458,8 @@ const Scratch={
   name(k, text){ return Folders.named(k) || this.auto(k, text); },
   /* without a name given by hand: the name it was made with. What you write on the page never renames it */
   auto(k, text){ const s=k.slice(1).split('-').slice(1).join(' '); return s ? s[0].toUpperCase()+s.slice(1) : 'Scratch'; },
-  /* fresh: a new page even when the open one is blank (it is shared or locked) */
-  async start(name, fresh){
-    if (isScratch(cur) && !Ink.body().trim() && !name && !fresh) { homeOff(); ta.focus(); status('SCRATCH: '+this.name(cur,'').toUpperCase()+' (ALREADY BLANK)'); return; }
+  /* always a page of its own, outside any folder, even when the page open before is still blank */
+  async start(name){
     const k=this.newKey(name); await openEntry(k, {text:'', t:0}, homeOff);
     if (cur===k) { await cachePut(k, '', Date.now(), 'edit'); dirty=true; flush(); } /* saved at once, so it is in the tree and tabs before a word is typed */
   },
@@ -15859,7 +15858,7 @@ const Home=(()=>{
   /* J: today's page; X: a new scratch page; W: a new scratch page with the Collaborate window over it */
   async function start(c){
     if (c==='J') { if (cur!==today()) await openEntry(today(), undefined, hide); else { hide(); ta.focus(); paint(); } if (cur===today()) status('TODAY'); return; }
-    if (c==='W') { await Scratch.start('', !!Share.mine.get(cur) || Locks.has(cur)); return Collab.open(); }
+    if (c==='W') { await Scratch.start(); return Collab.open(); }
     return Scratch.start();
   }
   async function page(k){ if (k===cur) { hide(); ta.focus(); return; } await openEntry(k, undefined, hide); }
