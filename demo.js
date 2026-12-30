@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 144;
+  const UPTO = 145;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -175,7 +175,8 @@ const Demo = (() => {
       const book = manual(), mark12 = await A.sha12(book);
       F.src[K.oven] = {t:'pdf', n:'Oven manual.pdf', h:mark12, s:book.length, c:1};
       await row('iF' + mark12 + '-0', (await A.enc(book)).slice(5), ago(3, 12));
-      await page(K.oven, 'Oven manual.pdf\n\n' + MANUAL.map(p => p.join('\n')).join('\n\n'), ago(3, 12));
+      await page(K.oven, 'Oven manual.pdf\n\n' + MANUAL.map(p => p.join('\n')).join('\n\n') + A.PageInk.pack([
+        ['blue', 1, '', {p:1, x:330, y:228, t:'Lamp is broken. Use the smell.', s:13}], ['blue', 1, '', {p:2, x:64, y:330, t:'Read by everyone who bakes here:', s:12}], [mine.c, mine.p, mine.d, {p:2, x:64, y:352, w:mine.w, h:mine.h, z:140}]]), ago(3, 12));
       await page(K.party, 'Opening party, Saturday at six.\n\nMia: I can do lights and the playlist.\nTom: I bring the long table and the good glasses.\n\nWho else should come? Add names here:\n• Ana\n• the neighbours\n• the man with the drill', ago(0, 10, 20));
       await page(K.ideas, '• a loyalty card that is a drawing you finish, one line a coffee\n• bread for the harbour kiosk?\n• soup on Thursdays\n• a shelf where people leave books #cafe\n\n' + font('type', 'Name for the sourdough starter: Doughlores.'), ago(0, 7, 40));
       await page(K.promise, '# Rules for myself\n\n1. Outside every day.\n2. Finish before starting.\n3. Ask for help early.\n4. No work on Sundays.\n\nThis page is locked, so I cannot quietly change them.', ago(88, 8));
