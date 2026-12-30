@@ -2575,9 +2575,9 @@ html.hdrag #home .hr:not(.dropin):hover{background:transparent;color:#c9cbcd} ht
 /* SETTINGS (Settings module): a big window over whatever is open. The kinds of setting are
    plain words down the left; the picked one opens on the right. Narrow (a phone, or very big
    text): the words fill it first, then the picked one with a way back. Works in both themes. */
-#seto,#colo{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:119;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
-#seto[hidden],#colo[hidden]{display:none}
-html:not(.modern) #seto,html:not(.modern) #colo{--sx:var(--fg);--sd:var(--fg);--sl:var(--fg);--sa:var(--hi);--sp:transparent;--sr:0px}
+#seto,#colo,#sigo{--sx:#d4d6d8;--sd:#8c8f91;--sl:#45494c;--sa:var(--num);--sp:#313335;--sr:6px;position:fixed;inset:0;z-index:119;display:flex;align-items:center;justify-content:center;padding:1em;background:rgba(0,0,0,.42);font-family:var(--font);font-size:var(--fs)}
+#seto[hidden],#colo[hidden],#sigo[hidden]{display:none}
+html:not(.modern) #seto,html:not(.modern) #colo,html:not(.modern) #sigo{--sx:var(--fg);--sd:var(--fg);--sl:var(--fg);--sa:var(--hi);--sp:transparent;--sr:0px}
 #setw{container-type:inline-size;container-name:setw;box-sizing:border-box;width:min(100%,68em);height:min(100%,46em);background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;outline:none}
 html:not(.modern) #setw{border:3px double var(--fg);border-radius:0;box-shadow:none}
 #setw{display:flex;flex-direction:column}
@@ -2735,6 +2735,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   #printv .ph{text-align:right;color:#777;padding-bottom:2.4em}
   #printv.nohead thead{display:none}
   #printv .pb{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;font-family:'StyleZero','PicCell','Fournal Sans',Arial,'Helvetica Neue',sans-serif;font-size:11pt;line-height:1.45}
+  #printv .pb{position:relative} #printv .psig{position:absolute;display:block;break-inside:avoid} #printv .psig svg{display:block;width:100%;height:auto;overflow:visible}
   #printv .ph{font-family:'Fournal Sans',Arial,'Helvetica Neue',sans-serif;font-size:9pt}
   #printv .cd,#printv .pmono{font-family:'StyleZero','CodeFold','Fournal Mono',Menlo,Consolas,'Courier New',monospace;font-size:10pt}
   #printv .b{color:#000;font-weight:bold} #printv .i{font-style:italic} #printv .mk{color:#888}
@@ -3297,6 +3298,35 @@ html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide)
 .inkSelection rect{stroke-dasharray:5 4;fill:var(--blue);fill-opacity:.07}
 .inkSelection circle{stroke-width:2}
 #inkSurface.inking{pointer-events:auto;cursor:crosshair;touch-action:none;user-select:none}
+/* signatures (Sign): on the page, and the window they are drawn in */
+:root{--sigblue:#7aa7ee} html.light{--sigblue:hsl(222 70% 38%)}
+#sigs{position:absolute;inset:0;z-index:13;pointer-events:none;clip-path:inset(0 -100vw)} #sigs[hidden]{display:none}
+.sig{position:absolute;pointer-events:auto;cursor:move;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} .sig.on{touch-action:none;z-index:1}
+#sigs.still .sig{pointer-events:none} #inkSurface.inking~#sigs .sig{pointer-events:none}
+.sig svg,#sigw svg.sgv{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--fg);stroke-linecap:round;stroke-linejoin:round} svg.sgv.blue{stroke:var(--sigblue)!important}
+.sig::before{content:'';position:absolute;inset:-7px;border:1px dashed transparent;border-radius:3px} .sig.on::before{border-color:var(--num,var(--fg))}
+@media(hover:hover){#sigs:not(.still) .sig:hover::before{border-color:color-mix(in srgb,var(--num,var(--fg)) 60%,transparent)}}
+.sig i{position:absolute;width:11px;height:11px;margin:-6.500px;box-sizing:border-box;border:1.500px solid var(--num,var(--fg));border-radius:50%;background:var(--bg);touch-action:none} .sig i::after{content:'';position:absolute;inset:-9px}
+.sig i[data-c="0"]{left:-7px;top:-7px;cursor:nwse-resize} .sig i[data-c="1"]{left:calc(100% + 7px);top:-7px;cursor:nesw-resize} .sig i[data-c="2"]{left:calc(100% + 7px);top:calc(100% + 7px);cursor:nwse-resize} .sig i[data-c="3"]{left:-7px;top:calc(100% + 7px);cursor:nesw-resize}
+.sig button{position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);font:var(--menu) var(--font);line-height:1.3;color:var(--fg);background:var(--bg);border:1px solid var(--line,var(--dim));border-radius:6px;padding:.25em .8em;cursor:pointer;white-space:nowrap} .sig button:hover{border-color:var(--fg)} .sig.up button{top:auto;bottom:calc(100% + 14px)}
+#sigo{z-index:117}
+#sigw{box-sizing:border-box;width:min(100%,38em);max-height:100%;overflow:auto;padding:1.4em 1.7em 1.4em;background:var(--bg);color:var(--sx);border:1px solid #555a5e;border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6);outline:none;scrollbar-width:thin}
+html:not(.modern) #sigw{border:3px double var(--fg);border-radius:0;box-shadow:none}
+#sigw button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent} #sigw :focus-visible{outline:2px solid var(--sa);outline-offset:2px}
+#sigw .sgh{display:flex;align-items:center} #sigw h2{flex:1;margin:0;font-size:1.2em;font-weight:600} #sigw .sgh button{padding:.1em .5em;border-radius:4px;color:var(--sd)}
+#sigw .sgl{margin:1em 0 .5em;color:var(--sd);font-size:.86em} #sigw .sgk{display:flex;flex-wrap:wrap;gap:.6em}
+#sigw .sgk span{position:relative;display:block} #sigw .sgk span>button:first-child{display:block;box-sizing:border-box;width:9em;height:3.8em;padding:.55em .8em;border:1px solid var(--sl);border-radius:var(--sr)} #sigw .sgk span>button:first-child:hover{border-color:var(--sa)}
+#sigw .sgk .sgx{position:absolute;right:-.45em;top:-.45em;width:1.5em;height:1.5em;line-height:1.3em;text-align:center;border:1px solid var(--sl);border-radius:50%;background:var(--bg);color:var(--sd);font-size:.8em} #sigw .sgk .sgx:hover{color:var(--sx);border-color:var(--sx)}
+#sigw .sgp{position:relative;margin-top:1em;border:1px solid var(--sl);border-radius:var(--sr);background:var(--sp);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:600/230;overflow:hidden}
+#sigw .sgp::after{content:'';position:absolute;left:8%;right:8%;bottom:24%;border-bottom:1px solid var(--sl);pointer-events:none}
+#sigw .sgp p{position:absolute;left:0;right:0;bottom:7%;margin:0;text-align:center;color:var(--sd);font-size:.86em;pointer-events:none} #sigw .sgp.has p{visibility:hidden}
+#sigw .sgt{display:flex;flex-wrap:wrap;align-items:center;gap:.4em .5em;margin-top:.7em} #sigw .sgt .sgs{flex:1}
+#sigw .sgt [role=radio]{display:grid;place-items:center;width:2.1em;height:2.1em;border:1px solid transparent;border-radius:var(--sr)} #sigw .sgt [aria-checked=true]{border-color:var(--sa)} #sigw .sgt hr{align-self:stretch;margin:.3em .2em;border:0;border-left:1px solid var(--sl)}
+#sigw .sgd{width:1em;height:1em;border-radius:50%;background:var(--fg)} #sigw .sgd.blue{background:var(--sigblue)} #sigw .sgn{width:1.2em;border-radius:9px;background:var(--fg)}
+#sigw .sgb{padding:.45em 1.1em!important;border:1px solid var(--sl)!important;border-radius:var(--sr)!important;white-space:nowrap} #sigw .sgb:hover{border-color:var(--sx)!important} #sigw .sgb:disabled{opacity:.4;pointer-events:none}
+#sigw .sgb.pri{background:#365880;border-color:#365880!important;color:#fff} html:not(.modern) #sigw .sgb.pri{background:var(--fg);color:var(--bg)}
+#sigw .sgf{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.7em;margin-top:1.3em} #sigw .sgf label{display:flex;align-items:center;gap:.6em;margin-right:auto;cursor:pointer} #sigw .sgf input{width:1.05em;height:1.05em;margin:0;accent-color:#4a89cf}
+@media(max-width:560px){#sigw{padding:1.1em} #sigw .sgf label{flex-basis:100%} #sigw .sgf .sgb{flex:1;text-align:center}}
 /* Paint only the text mirror so guides follow scrolling without moving text or ink. */
 #mir[data-paper]{
  --rule:color-mix(in srgb,var(--fg) 18%,transparent);
@@ -3384,6 +3414,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
     <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
     <div id="mir" aria-hidden="true"></div>
     <div id="inkSurface" hidden><svg id="inkPaths" aria-hidden="true"></svg></div>
+    <div id="sigs"></div>
     <div id="inkTools" hidden role="toolbar" aria-label="Drawing tools">
       <div id="inkPens"></div><button id="inkSelect" title="Drag around strokes to select, drag inside to move, drag corners to resize, or drag ↻ to rotate" aria-pressed="false">Select</button><button id="inkErase" aria-pressed="false">Eraser</button>
       <button data-act="undo" title="Undo drawing">↶</button><button data-act="redo" title="Redo drawing">↷</button><button data-act="clear">Clear ink</button>
@@ -3409,6 +3440,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
   <div class="bar cl" id="cl" hidden><span><span id="cpr">C:\FOURNAL&gt;</span><span id="cv"></span><span class="cur">&nbsp;</span></span><span id="escc" class="tapc" role="button">[ ESC ]</span></div>
 </div>
 
+<div id="sigo" hidden><div id="sigw" role="dialog" aria-modal="true" aria-label="Signature" tabindex="-1"></div></div>
 <div id="colo" hidden><div id="colw" role="dialog" aria-modal="true" aria-label="Collaborate" tabindex="-1"></div></div>
 <div id="seto" hidden><div id="setw" role="dialog" aria-modal="true" aria-label="Settings" tabindex="-1"></div></div>
 <div id="capo" hidden><div id="capw" role="dialog" aria-modal="true" aria-label="Time capsule" tabindex="-1"></div></div>
@@ -4228,7 +4260,7 @@ const SHORT_KEY=/^s\d{4}-\d\d-\d\dT\d{6}$/;
 const isShort = k => typeof k==='string' && k[0]==='s';
 /* a scratch's key is x + the moment it was made (base 36) + its given name: x1mq3k2a9-velvet-comet */
 const isScratch = k => typeof k==='string' && k[0]==='x';
-const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox' || k==='ztodo' || k==='zgoals' || k==='zgoalbg'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), the inbox with letters to future me, to-dos and yearly goals, saved like a page */
+const isMeta = k => k==='zfolders' || k==='zshared' || k==='ztrash' || k==='zinbox' || k==='ztodo' || k==='zgoals' || k==='zgoalbg' || k==='zsigns'; /* the folder list for DIR, pages shared with you (SHARED), deleted pages (UNDELETE), the inbox with letters to future me, to-dos and yearly goals, saved like a page */
 /* a page someone shared with you, open by its link: p + the share's id (never saved in your journal) */
 const isShared = k => typeof k==='string' && k[0]==='p';
 const inShorts = k => isShort(k) || isScratch(k) || isMeta(k); /* all live in the shorts table */
@@ -5790,6 +5822,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [144,'sign your pages', ['Insert > Signature (or /sign) opens a box to draw your signature with the mouse, a finger or a pen. Pick black or blue and how thick,','take back a stroke or start over, then insert it. Drag it anywhere on the page, drag a corner to change its size, DELETE removes it.','It is there when you print or save a PDF. Keep it, encrypted like your pages, and next time it is one click.'], '2026-12-30'],
  [143,'version history and details', ['File > This page has Version history: every earlier version of the page in a panel on the right, with what each one changed. Pick','one to look at it, give it a label, or restore it.','Details, right under it, tells you how big the page is, whose it is, who it is shared with, when it was made and last edited, and','how it is kept. Both are in the right-click menu of a page too.'], '2026-12-30'],
  [142,'goals: write on the page', ['The box for a new goal is gone. Click the next line of your goals page, or anywhere under it, and write.','Enter takes you to the line after it. What you wrote is kept when you click somewhere else, too.'], '2026-12-30'],
  [141,'world tour: real cities, true distances', ['The trip on your goals page now goes from city to city. The whole route is cut in as many equal steps as you have goals, so with','ten goals a step is a country or two, and with a hundred you see many cities of the large countries.','Zoom in and out, move the map around, and point at any place to see its city and country.','Drag the dotted line or a flag to go another way: the distance, and what each goal is worth, change while you drag.'], '2026-12-29'],
@@ -5950,7 +5983,11 @@ const PageInk=(()=>{
  const prefix=start+tag('ink1:');
  const marker=new RegExp(prefix+'[\\u{E0020}-\\u{E007E}]*'+end,'gu');
  const plain=text=>text.includes(prefix)?text.replace(marker,''):text;
- const valid=paths=>Array.isArray(paths)&&paths.every(s=>Array.isArray(s)&&s.length===3&&
+ // A signature is one more item in the list, with a fourth part: where it sits (see Sign).
+ const sig=s=>s.length===4;
+ const okSig=s=>{const o=s[3],n=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b;
+  return !!o&&n(o.w,1,2000)&&n(o.h,1,2000)&&n(o.i,0,1e8)&&n(o.x,-1e3,1e4)&&n(o.y,-1e4,1e4)&&n(o.z,.1,1e3)&&/^[MLQ0-9 ,.\-]+$/.test(s[2])};
+ const valid=paths=>Array.isArray(paths)&&paths.every(s=>Array.isArray(s)&&(s.length===3||sig(s)&&okSig(s))&&
   ['fg','blue','green','pink','orange','violet'].includes(s[0])&&Number.isFinite(s[1])&&s[1]>0&&s[1]<=20&&
   typeof s[2]==='string'&&/^M[MLQCThvlq ,0-9.\-]+$/.test(s[2]));
  function unpack(text){
@@ -5965,7 +6002,20 @@ const PageInk=(()=>{
   return {text,ink};
  }
  const pack=paths=>paths.length?prefix+tag(JSON.stringify(paths))+end:'';
- return {unpack,pack,plain,valid};
+ // Where a place in the text went when the text changed. caret: where the cursor is now, which
+ // tells apart edits that look the same (a new line among empty ones).
+ function mover(was,now,caret){
+  let a=0,b=0;
+  if(caret!=null&&was.endsWith(now.slice(caret)))b=now.length-caret;
+  else caret=null;
+  const m=Math.min(was.length,now.length);
+  if(caret!=null){while(a<m-b&&was[a]===now[a])a++}
+  else{while(a<m&&was[a]===now[a])a++;while(b<m-a&&was[was.length-1-b]===now[now.length-1-b])b++}
+  const end=was.length-b,d=now.length-was.length;
+  return i=>i<a?i:i>end?i+d:end>a&&i<end?a:i===a&&(i>=was.length||was[i]==='\n')?i:i+d;
+ }
+ const shift=(paths,was,now)=>{if(!paths.some(sig))return paths;const f=mover(was,now);return paths.map(s=>sig(s)?[s[0],s[1],s[2],{...s[3],i:f(s[3].i)}]:s)};
+ return {unpack,pack,plain,valid,sig,mover,shift};
 })();
 
 // Reusable SVG surface. Pages own serializable paths and their own undo history.
@@ -6176,7 +6226,7 @@ class InkLayer{
   this.svg.append(p);return p;
  }
  mount(page){this.finish();this.before=this.stroke=this.path=null;this.page=page;page.undo??=[];page.redo??=[];this.paint()}
- paint(){this.selection.clear();this.svg.replaceChildren();this.page.ink.forEach(s=>this.add(s));this.changed()}
+ paint(){this.selection.clear();this.svg.replaceChildren();this.page.ink.forEach(s=>{if(!PageInk.sig(s))this.add(s)});this.changed();this.painted?.()}
  finish(){
   if(this.id==null)return;
   this.id=null;
@@ -6191,7 +6241,7 @@ class InkLayer{
  }
  act(action){
   this.finish();const p=this.page;
-  if(action==='clear'){this.record(p.ink);p.ink=[]}
+  if(action==='clear'){this.record(p.ink);p.ink=p.ink.filter(PageInk.sig)}
   else if(p[action].length){const step=p[action].pop();p[action==='undo'?'redo':'undo'].push({ink:p.ink,n:step.n});p.ink=step.ink}
   this.paint();this.commit();
  }
@@ -6230,12 +6280,12 @@ const Ink=(()=>{
  const pages=new Map(); // each page's ink history, kept while the tab is open like the one of its text
  let suffix='',cacheWrite=Promise.resolve();
  const enabled=()=>cur && DEK && !isShared(cur) && !ta.readOnly && !lockedHere();
- const visible=()=>enabled() && mode==='edit' && !ed.hidden && out.hidden && !document.documentElement.matches('.homeon,.histon,.cfgon,.guestview');
+ const visible=()=>enabled() && mode==='edit' && !ed.hidden && out.hidden && $('sigo').hidden && !document.documentElement.matches('.homeon,.histon,.cfgon,.guestview');
  function notify(msg){toast(msg,1.3);$('toast').classList.add('inkNotice')}
  const layer=new InkLayer(svg,surface,visible,save);
  layer.brush=()=>locked?{color,size,erase,select}:{color:'fg',size:2};
  layer.changed=()=>{
-  for(const b of bar.querySelectorAll('[data-act]'))b.disabled=!layer.page[b.dataset.act==='clear'?'ink':b.dataset.act].length;
+  for(const b of bar.querySelectorAll('[data-act]'))b.disabled=b.dataset.act==='clear'?layer.page.ink.every(PageInk.sig):!layer.page[b.dataset.act].length;
  };
  layer.recorded=()=>{drew=held;histInk()};
  function save(){
@@ -6245,14 +6295,37 @@ const Ink=(()=>{
   cacheWrite=cachePut(cur,body(),lastEdit,'edit');
   dirty=true;Ver.input();status('EDITING');clearTimeout(tSave);tSave=setTimeout(autosave,1200);
  }
- function body(){return ta.value+(layer.page.key===cur?suffix:'')}
+ function body(){follow();return ta.value+(layer.page.key===cur?suffix:'')}
+ // Signatures belong to a place in the text: writing above one moves it along. Undo steps
+ // move too, and a place that was deleted is found again when the same text comes back.
+ let seen='',trail=[];
+ function follow(){
+  const v=ta.value;
+  if(v===seen||layer.page.key!==cur)return;
+  const was=seen,p=layer.page;seen=v;
+  const all=new Set([p.ink,...p.undo.map(x=>x.ink),...p.redo.map(x=>x.ink)].flat().filter(PageInk.sig));
+  if(!all.size)return;
+  const back=trail.find(x=>x.v===v),f=PageInk.mover(was,v,document.activeElement===ta?ta.selectionEnd:null);
+  trail=[{v:was,at:new Map([...all].map(s=>[s,s[3].i]))},...trail.filter(x=>x.v!==was)].slice(0,40);
+  for(const s of all)s[3].i=back?.at.get(s)??f(s[3].i);
+  suffix=PageInk.pack(p.ink);
+ }
+ // Change the list in one undo step.
+ function edit(f){
+  if(!enabled())return false;
+  layer.finish();const old=layer.page.ink,now=f(old);
+  if(now===old)return false;
+  layer.record(old);layer.page.ink=now;layer.paint();save();return true;
+ }
+ // The list for a file or paper, whose text has its folded code open.
+ const out2=()=>{const v=ta.value;return layer.page.ink.map(s=>PageInk.sig(s)?[s[0],s[1],s[2],{...s[3],i:Code.open(v.slice(0,s[3].i)).length}]:s)};
  function mount(k,raw){
   const data=PageInk.unpack(raw);
   locked=held=false;last=-Infinity;
   layer.finish();
   const packed=PageInk.pack(data.ink),old=pages.get(k),same=old&&PageInk.pack(old.ink)===packed;
   layer.mount(same?old:{key:k,ink:data.ink});pages.set(k,layer.page);
-  suffix=packed;
+  suffix=packed;seen=data.text;trail=[];
   sync();return data.text;
  }
  function add(paths){
@@ -6371,7 +6444,7 @@ const Ink=(()=>{
  },true);
  window.addEventListener('blur',()=>{otherShift=false;layer.finish();held=drew=false;last=-Infinity;sync()});
  layer.mount({key:null,ink:[]});
- return {mount,body,add,refresh,next,step,wrote,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
+ return {mount,body,add,edit,follow,out:out2,sigs:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.sig):[],can:visible,onpaint:f=>{layer.painted=f},refresh,next,step,wrote,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
 })();
 
 /* k as this device knows it, with no wait for the network; null when only the cloud can say */
@@ -6654,7 +6727,7 @@ const Scratch={
     if (cur===k) { await cachePut(k, '', Date.now(), 'edit'); dirty=true; flush(); } /* saved at once, so it is in the tree and tabs before a word is typed */
   },
   async end(){ const back=xBack && !isScratch(xBack) ? xBack : today(); await openEntry(back); },
-  ctx(){ return {key:cur, name:isScratch(cur) ? this.name(cur, ta.value) : titleOf(ta.value), text:Code.open(ta.value), ink:Ink.paths(), setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
+  ctx(){ return {key:cur, name:isScratch(cur) ? this.name(cur, ta.value) : titleOf(ta.value), text:Code.open(ta.value), ink:Ink.out(), setText, insert:ins, status, show:l=>{ openCmd(); show(l); }}; },
 };
 let xBack=null;
 Scratch
@@ -6733,7 +6806,8 @@ function pdfFont(id){
 }
 /* a small PDF writer: writing in a sans font, tables and code blocks in a
    monospace, styles kept (**bold**, *italic*, ~~strike~~, __underline__, #labels), markers left out */
-async function makePdf(text, head, dark, key){
+async function makePdf(text, head, dark, key, signed){
+  const signAt=(signed||[]).map(it=>{ const i=Math.min(it[3].i, text.length), a=text.lastIndexOf('\n', i-1)+1, b=text.indexOf('\n', i); return {it, ln:text.slice(0,i).split('\n').length-1, part:(i-a)/Math.max(1,(b<0?text.length:b)-a)}; });
   const F={}; for (const id of Object.keys(PDF_FONTS)) F[id]=await pdfFont(id);
   /* fonts picked from the / menu: 'f'+id (Sans and Mono are the two above) */
   const FX={sans:'s', mono:'m'};
@@ -6772,12 +6846,12 @@ async function makePdf(text, head, dark, key){
   const wOf=(ch, st, mono)=>{ if (mono || ch===PIC_FILL) return CW; const [id,c]=fontOf(ch, false, isBold(st), st); return F[id].adv(F[id].map.get(c.codePointAt(0))||0)*(id[0]==='m'?FM:FS)*hz(st); };
   /* wrap: monospace lines at 80 columns, the rest by width, at a space where there is one */
   const rows=[];
-  for (const L of lines){
+  for (const [ln,L] of lines.entries()){
     const mono=L.some(([ch,st])=>/\bcd\b/.test(st) || BOXCH.test(ch));
-    if (!L.length || L[0][0]==='' || L.some(c=>c[0]===PIC_FILL)) { rows.push({L, mono}); continue; } /* picture rows are laid out already */
+    if (!L.length || L[0][0]==='' || L.some(c=>c[0]===PIC_FILL)) { rows.push({L, mono, ln, c0:0}); continue; } /* picture rows are laid out already */
     const z=mono ? 1 : Math.max(...L.map(c=>hz(c[1])));
     let rest=L, first=true;
-    const push=R=>{ rows.push({L:R, mono, z, gap:first && z>1}); first=false; };
+    const push=R=>{ rows.push({L:R, mono, z, gap:first && z>1, ln, c0:L.length-rest.length}); first=false; };
     while (rest.length){
       let w=0, i=0, br=-1;
       for (; i<rest.length; i++){ w+=wOf(rest[i][0], rest[i][1], mono); if (w>W+0.01) break; if (rest[i][0]===' ') br=i; }
@@ -6786,14 +6860,23 @@ async function makePdf(text, head, dark, key){
       else { push(rest.slice(0,Math.max(1,i))); rest=rest.slice(Math.max(1,i)); }
     }
   }
-  while (rows.length>1 && !rows[rows.length-1].L.length) rows.pop();
+  /* each signature goes with the row its top is on; that row and the ones it covers stay on one page */
+  let keep=0;
+  for (const {it, ln, part} of signAt){
+    const n=(lines[ln]||[]).length; let at=0; rows.forEach((r,i)=>{ if (r.ln<ln || (r.ln===ln && r.c0<=part*n)) at=i; });
+    const o=it[3], w=Math.min(W, o.z*FS), h=w*o.h/o.w/LH, top=Math.max(0, at+o.y), r=Math.floor(top), last=Math.ceil(top+h);
+    while (rows.length<last) rows.push({L:[], mono:false, ln:1e9, c0:0});
+    (rows[r].signs=rows[r].signs||[]).push({it, w, dy:top-r}); rows[r].keep=Math.max(rows[r].keep||0, Math.min(ROWS-3, top-r+h)); keep=Math.max(keep, last);
+    const b=rows[r-1]; if (b && b.L.length) b.keep=Math.max(b.keep||0, Math.min(ROWS-3, (b.z||1)+rows[r].keep)); /* nor is it parted from the line above it */
+  }
+  while (rows.length>Math.max(1,keep) && !rows[rows.length-1].L.length) rows.pop();
   const used={}; for (const id of Object.keys(F)) used[id]=new Map();
   const hex=(id, s)=>{ let h=''; for (const ch of s){ const g=F[id].map.get(ch.codePointAt(0))||0; used[id].set(g, ch); h+=g.toString(16).padStart(4,'0'); } return h; };
   const f2=x=>(+x).toFixed(2);
   const body=head ? ROWS-2 : ROWS, pages=[];
   { let pg=[], hgt=0; /* a page break never cuts a picture: it moves to the next page whole; headings take more room */
     const rh=r=>(r.z||1)+(r.gap?0.5:0);
-    for (const r of rows){ if (pg.length && (hgt+rh(r)>body+0.01 || (r.L[0] && r.L[0][0]==='' && hgt+PIC_ROWS>body))) { pages.push(pg); pg=[]; hgt=0; } pg.push(r); hgt+=rh(r); }
+    for (const r of rows){ if (pg.length && (hgt+Math.max(rh(r), r.keep||0)>body+0.01 || (r.L[0] && r.L[0][0]==='' && hgt+PIC_ROWS>body))) { pages.push(pg); pg=[]; hgt=0; } pg.push(r); hgt+=rh(r); }
     pages.push(pg); }
   const FN={s:'/F1', sb:'/F2', m:'/F3', mb:'/F4'}; Object.keys(F).filter(id=>!FN[id]).forEach((id,i)=>{ FN[id]='/F'+(5+i); });
   let picN=0; const picUse=[];
@@ -6829,7 +6912,16 @@ async function makePdf(text, head, dark, key){
     };
     let y=TOP;
     if (head) { const hw=[...head].reduce((a,ch)=>a+wOf(ch,'',false)*9/FS,0); s+='BT /F1 9 Tf '+C.dim+' rg 1 0 0 1 '+f2(MX+W-hw)+' '+f2(y)+' Tm <'+hex('s', [...head].map(ch=>F.s.map.has(ch.codePointAt(0))?ch:'?').join(''))+'> Tj ET\n'; y-=LH*2; }
-    for (const {L:r, mono, z:Zr, gap} of pg){
+    for (const {L:r, mono, z:Zr, gap, signs} of pg){
+      for (const {it:[c,pw,d,o], w, dy} of signs||[]){
+        const k=w/o.w, X=MX+Math.max(0, Math.min(o.x*FS, W-w)), Y=y+LH*0.73-dy*LH, pt=(a,b)=>f2(X+a*k)+' '+f2(Y-b*k); let q=[0,0];
+        s+='q 1 J 1 j '+rgb(Sign.paper(c, dark))+' RG '+f2(pw*k)+' w\n';
+        for (const [op,n] of Sign.ops(d)) {
+          if (op==='Q') { const [a,b,e,f]=n; s+=pt(q[0]+(a-q[0])*2/3, q[1]+(b-q[1])*2/3)+' '+pt(e+(a-e)*2/3, f+(b-f)*2/3)+' '+pt(e,f)+' c\n'; q=[e,f]; }
+          else { s+=pt(n[0],n[1])+(op==='M' ? ' m\n' : ' l\n'); q=n; }
+        }
+        s+='S Q\n';
+      }
       if (r[0] && r[0][0]==='') { const im=picImgs[picN++]; /* fitted in 10 rows and the page's width */
         if (im) { const sc=Math.min(PIC_ROWS*LH/im.h, (im.wrap ? im.K-1 : COLS)*CW/im.w), w=im.w*sc, h=im.h*sc, n=picUse.push(im)-1;
           const px=MX+(im.pos==='center' ? (W-w)/2 : im.pos==='right' ? W-w : 0);
@@ -6927,9 +7019,10 @@ async function exportLocked(c, P){
 async function exportPage(c, a){
   const how=(a||'').trim().toLowerCase().replace(/^\./,'');
   if (!c.text.trim()&&!c.ink?.length) return c.status('NOTHING TO EXPORT ON THIS PAGE');
-  if(c.ink?.length && /^(pdf|dark|txt|text)/.test(how)){
-    toast('Text and PDF exports omit drawings. Use Fournal page (.fpage) to keep ink.',6);
-    if(!c.text.trim())return;
+  const signed=(c.ink||[]).filter(PageInk.sig), txt=/^(txt|text)/.test(how);
+  if(c.ink?.length && (txt || signed.length<c.ink.length) && /^(pdf|dark|txt|text)/.test(how)){
+    toast(signed.length===c.ink.length ? 'A text file cannot hold a signature. A PDF or a Fournal page (.fpage) keeps it.' : 'Text and PDF exports omit drawings. Use Fournal page (.fpage) to keep ink.',6);
+    if(!c.text.trim() && (txt || !signed.length))return;
   }
   if (/^(dark )?pdf( dark)?$/.test(how) && Opened.isPdf(c.key) && await Opened.save(c.key)) return c.status('SAVED '+Opened.of(c.key).n.toUpperCase());
   const P=await pageInfo(c);
@@ -6942,7 +7035,7 @@ async function exportPage(c, a){
   if (/^pdf( dark)?$|^dark pdf$/.test(how)) {
     if (typeof CompressionStream==='undefined') return c.show(['This browser cannot make PDFs here. /export txt works, or print the page.']);
     c.status('MAKING PDF...');
-    try { const r=await makePdf(c.text, P.head, /dark/.test(how), c.key); saveFile(P.base+'.pdf', r.blob); return c.status('SAVED '+P.base.toUpperCase()+'.PDF  ('+r.pages+' PAGE'+(r.pages===1?'':'S')+')'); }
+    try { const r=await makePdf(c.text, P.head, /dark/.test(how), c.key, signed); saveFile(P.base+'.pdf', r.blob); return c.status('SAVED '+P.base.toUpperCase()+'.PDF  ('+r.pages+' PAGE'+(r.pages===1?'':'S')+')'); }
     catch(e){ return c.show(['Could not make the PDF: '+(e&&e.message||e)]); }
   }
   return c.show(reflow([' Download this page as a file:','',
@@ -6989,17 +7082,19 @@ async function uploadPage(c, dropped){
     else if (j && j.fournal) return c.show(['That Fournal file holds more than one page. /upload takes a .txt or .'+FPAGE+' file.']);
   }
   if (/^\s*==== (\d{4}-\d\d-\d\d|s\d{4}-\d\d-\d\dT\d{6}|x[0-9a-z]+-\S*) \(.*\) ====\n/.test(t)) return c.show(['That looks like a whole-journal EXPORT file.','','Press ESC and type IMPORT to bring it back as days. /upload is for one page.']);
-  t=t.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').replace(/^(?:[ \t]*\n)+/,'').replace(/\s+$/,'');
+  const t0=t.replace(/\r\n?/g,'\n'); let cutTop=0;
+  t=t.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').replace(/^(?:[ \t]*\n)+/,'').replace(ink && ink.paths && ink.paths.some(PageInk.sig) ? /$^/ : /\s+$/,'');
   if (ink) {
     if (c.key!==cur || lockedHere() || ta.readOnly || isShared(cur) || !DEK) return c.status('OPEN AN EDITABLE PERSONAL PAGE FOR DRAWINGS');
     if (ink.v!==1 || !PageInk.valid(ink.paths)) return c.status('UNSUPPORTED DRAWING DATA');
-    t=inkText(t, ink);
-    Ink.add(ink.paths);
-    if (!t) return c.status('DRAWING ADDED');
+    const had=t; t=inkText(t, ink); cutTop=t0.indexOf(had.slice(0, 40)); if (cutTop<0) cutTop=0;
+    if (!t) { Ink.add(ink.paths); return c.status('DRAWING ADDED'); }
   }
   if (!t) return c.status('THAT FILE IS EMPTY');
   const v=ta.value, p=ta.selectionStart, before=v.slice(0,p);
-  c.insert((before.trim() ? (before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n') : '') + t + (v.slice(p).trim() ? '\n\n' : '\n'));
+  const gap=before.trim() ? (before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n') : '';
+  c.insert(gap + t + (v.slice(p).trim() ? '\n\n' : '\n'));
+  if (ink) { Ink.follow(); Ink.add(ink.paths.map(s=>PageInk.sig(s) ? [s[0],s[1],s[2],{...s[3], i:Math.max(0, s[3].i-cutTop)+p+gap.length}] : s)); }
   c.status('ADDED '+f.name.toUpperCase()+'  ('+words(t)+' WORDS)');
 }
 /* ---------- File > Open (OPEN FILE): a .fpage file as the page it was ----------
@@ -7086,7 +7181,7 @@ const OpenPage=(()=>{
     if (!DEK) return; key=DEK;
     if (Opened.takes(f)) return Opened.open(f, {ask, put});
     const j=await read(f); if (!j || DEK!==key) return;
-    let t=j.text.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'').trimEnd(); if (j.ink) t=inkText(t, j.ink);
+    let t=j.text.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,''); if (!(j.ink && j.ink.paths.some(PageInk.sig))) t=t.trimEnd(); if (j.ink) t=inkText(t, j.ink);
     const ink=j.ink ? PageInk.pack(j.ink.paths) : '', body=t+ink; if (!body.trim()) return say('That page is empty.');
     if (j.img) await Img.adopt(j.img, true);
     if (j.file && typeof j.file.data==='string') { /* a PDF's page brings the PDF */
@@ -7408,7 +7503,9 @@ Scratch
   .use('upload', {all:true, help:'put a .txt or .'+FPAGE+' file in here', run:uploadPage})
   .use('print', {all:true, help:'print this page (the print window opens)', run:c=>printPage(c.key)})
   .use('image', {all:true, opt:true, hint:'/image  center  right  left', help:'add a picture (Ctrl+V or a dropped file too); /image center or right places it', run:(c,a)=>picPick(c,a)})
-  .use('photo', {all:true, opt:true, help:'add a picture (same as /image)', run:(c,a)=>picPick(c,a)});
+  .use('photo', {all:true, opt:true, help:'add a picture (same as /image)', run:(c,a)=>picPick(c,a)})
+  .use('sign', {all:true, help:'draw your signature and put it on the page', run:()=>Sign.open()})
+  .use('signature', {all:true, help:'draw your signature (same as /sign)', run:()=>Sign.open()});
 /* /print (and Ctrl+P while a page is open): only the page goes to paper, in the
    same fonts as the PDF, black on white, with the same top line as the PDF. The browser's
    own print window opens, so paper, margins, scale or "Save as PDF" are chosen there. */
@@ -7417,9 +7514,18 @@ function printFill(k){
   const head=pageHead(k);
   let h='';
   /* paper uses a normal font; table lines (box characters) stay monospaced so their columns line up */
-  const v=Code.open(ta.value).replace(/\s+$/,''), boxL=new Set(v.split('\n').map((l,i)=>BOXCH.test(l) ? i : -1));
-  let ln=0, url='';
-  for (let [t,c] of Code.parts(v, k)){
+  const all=Code.open(ta.value), pb=picBlocks(all);
+  const signs=Ink.out().filter(PageInk.sig).map(it=>{ let {i,y}=it[3]; i=Math.min(i, all.length); for (const b of pb) if (i>b.s && i<=b.e) { y+=all.slice(b.s,i).split('\n').length-1; i=b.s; } return {it, i, y}; }).sort((a,b)=>a.i-b.i);
+  const upto=signs.length ? signs[signs.length-1].i : 0, v=all.slice(0,upto)+all.slice(upto).replace(/\s+$/,''), boxL=new Set(v.split('\n').map((l,i)=>BOXCH.test(l) ? i : -1));
+  let ln=0, url='', off=0, foot=0; const parts=[], todo=[...signs];
+  for (const [t,c] of Code.parts(v, k)){ /* cut where a signature belongs */
+    let a=0; while (todo.length && todo[0].i<off+t.length) { const g=todo.shift(), n=g.i-off; if (n>a) parts.push([t.slice(a,n), c]); a=n; parts.push([null, g]); }
+    if (a<t.length) parts.push([t.slice(a), c]); off+=t.length;
+  }
+  for (const g of todo) parts.push([null, g]);
+  for (const g of signs) foot=Math.max(foot, g.y*1.45+g.it[3].z*g.it[3].h/g.it[3].w-(v.slice(g.i).split('\n').length-1)*1.45); /* room for one that hangs below the last line */
+  for (let [t,c] of parts){
+    if (t===null) { h+=Sign.onPaper(c.it, c.y)+(c.i>=v.length ? '\u200b' : ''); continue; }
     const at=ln, to=/\blnk\b/.test(c||'') ? url : ''; ln+=t.split('\n').length-1; url=Sty.href(t, url);
     if (/\b(um|zm)\b/.test(c||'') || (/\bmk\b/.test(c||'') && /^(\*\*|\*|~~)$/.test(t))) continue;
     if (c==='mk' && BOXCH.test(t[0])) c='mk bx'; /* box lines stretched to the line height, so tables join up */
@@ -7427,7 +7533,7 @@ function printFill(k){
     if (!t.split('\n').some((_,j)=>boxL.has(at+j))) { h+=one(t); continue; }
     h += t.split('\n').map((x,j)=>x && boxL.has(at+j) ? '<span class="pmono">'+one(x)+'</span>' : one(x)).join('\n');
   }
-  pv.innerHTML='<table><thead><tr><td class="ph">'+(head ? htm(head) : '')+'</td></tr></thead><tbody><tr><td><div class="pb">'+h+'</div></td></tr></tbody></table>';
+  pv.innerHTML='<table><thead><tr><td class="ph">'+(head ? htm(head) : '')+'</td></tr></thead><tbody><tr><td><div class="pb"'+(foot>0 ? ' style="padding-bottom:'+foot.toFixed(2)+'em"' : '')+'>'+h+'</div></td></tr></tbody></table>';
   pv.classList.toggle('nohead', !head); picHtml(pv.querySelector('.pb'));
   return true;
 }
@@ -8823,6 +8929,7 @@ function paint(){
   mir.scrollTop=ta.scrollTop;
   Code.draw();
   drawLnum();
+  try { Sign.place(); } catch(e){}
   try { Side.mirror(); } catch(e){}
   slashHint();
   try { SlashMenu.sync(); } catch(e){}
@@ -10805,7 +10912,7 @@ const Share={
         const b=ls.get('shb:'+s.id); if (b && b.ver===r.ver) continue;
         const e=await getEntry(k), raw=(e&&e.text)||'', {text:own,ink}=PageInk.unpack(raw);
         const m=await this.reconcile(s, own, e&&e.t, remote, r);
-        if (m.text!==own) { await Ver.add(k, raw, 'before shared edits'); await saveDay(k, m.text+PageInk.pack(ink)); }
+        if (m.text!==own) { await Ver.add(k, raw, 'before shared edits'); await saveDay(k, m.text+PageInk.pack(PageInk.shift(ink, own, m.text))); }
         if (m.text===remote.text) { ls.set('shb:'+s.id, {ver:r.ver, c:await enc(JSON.stringify({text:remote.text, auth:rle(remote.auth)}))}); }
       } catch(e){}
     }
@@ -13004,7 +13111,7 @@ function treeAct(i, how){
 function askName(what, v, prompt){ tree.ren=what; $('cpr').textContent=prompt; ki.value=v; renderKi(); ki.focus(); }
 const folderName=(c, id, v)=>askName({kind:'folder', c, id}, v, 'FOLDER NAME>');
 /* a page's name is its first "# " line */
-const retitle=(raw,name)=>{ const {text:t,ink}=PageInk.unpack(raw||''); return (/^# +.*$/m.test(t||'') ? t.replace(/^# +.*$/m, '# '+name) : '# '+name+'\n'+(t||''))+PageInk.pack(ink); };
+const retitle=(raw,name)=>{ const {text:t,ink}=PageInk.unpack(raw||''), n=/^# +.*$/m.test(t||'') ? t.replace(/^# +.*$/m, '# '+name) : '# '+name+'\n'+(t||''); return n+PageInk.pack(PageInk.shift(ink, t, n)); };
 async function folderNameDone(ok){
   const r=tree.ren; tree.ren=null; $('cpr').textContent='C:\\FOURNAL>';
   const v=ki.value.trim().replace(/\s+/g,' ').slice(0,80); ki.value=''; renderKi();
@@ -13576,6 +13683,8 @@ const HELP=['FOURNAL HELP','',
  '  /image           Add a picture. Ctrl+V pastes one and a dropped file works too.',
  '                   It is shrunk to 320x200 and 4 KB at most. BACKSPACE after',
  '                   it selects it, a second BACKSPACE removes it',
+ '  /sign            Draw your signature and put it on the page. Drag it',
+ '                   anywhere, drag a corner to change its size; it prints too',
  '  /left /right     On the line under a picture: the picture moves to that side',
  '                   and you write beside it; the text wraps like a word processor.',
  '                   /center puts it in the middle. /image right adds one there.',
@@ -13624,7 +13733,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); Home.forget(); Side.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Goals.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); Home.forget(); Side.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Goals.forget(); } catch(e){} try { Sign.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; askOpen();
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; Cloud.forget(); line(msg); line(); focusAsk();
@@ -15404,6 +15513,7 @@ const Menu=(()=>{
       {t:'Clear the screen', doc:1, k:'CLS', act:cmd('CLS')}]},
     {t:'Insert', doc:1, items:[
       {t:'Picture', k:'/image', act:plug('image')},
+      {t:'Signature', k:'/sign', act:write(()=>Sign.open())},
       {t:'Table', k:'/table', act:write(()=>tblInsert(2,2))},
       {t:'List', sub:[
         {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
@@ -15506,6 +15616,7 @@ const Menu=(()=>{
     'Cursor to':'<path d="M17 22h-1a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h1"/><path d="M7 22h1a4 4 0 0 0 4-4"/><path d="M7 2h1a4 4 0 0 1 4 4"/>',
     'Title for this page':'<path d="M18 20V4"/><path d="M6 12h12"/><path d="M6 20V4"/>',
     'Clear the screen':'<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/>',
+    'Signature':'<path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.500v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.500-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.500a2.500 2.500 0 1 1 3.310 3.284"/><path d="M3 21h18"/>',
     'Picture':'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
     'Table':'<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
     'List':'<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
@@ -15680,6 +15791,227 @@ const Menu=(()=>{
 })();
 
 /* a small window over the page (About, Word count): ESC, ENTER or a click outside closes it */
+/* ---------- signatures (Insert > Signature, /sign) ----------
+   Drawn in a window, then put on the page, where it can be dragged anywhere and made
+   bigger or smaller. It is one more item in the page's drawing (PageInk), so it is encrypted,
+   synced, undone and exported with the page: [colour, pen width, path, {w,h,i,x,y,z}].
+     w,h   the size of the path's own box
+     i     the place in the text it belongs to: the start of the row its top is on
+     x     from the left edge of the text, in letters' size (em)
+     y     below the top of that row, in rows
+     z     how wide it is, in em
+   So it stays with the words around it on another screen, at another text size and on paper.
+   Kept signatures are one encrypted row, zsigns, in the shorts table like zgoals (no SQL):
+   {v:1, L:{id:{id, at, s:{c colour, p pen width, d path, w, h}, gone}}}. */
+const Sign=(()=>{
+  const O=$('sigo'), W=$('sigw'), L=$('sigs'), K='zsigns', NS='http://www.w3.org/2000/svg', PW=600, PH=230, MAXKEEP=6;
+  const PENS=[['Fine',2.2],['Medium',3.4],['Bold',5]], INKS=[['fg','Black (the colour of your text)'],['blue','Blue']];
+  /* ---- a path's steps: M, L and Q with plain numbers, as drawn below ---- */
+  const ops=d=>[...d.matchAll(/([MLQ])([^MLQ]*)/g)].map(m=>[m[1], (m[2].match(/-?[\d.]+/g)||[]).map(Number)]).filter(([o,n])=>n.length===(o==='Q'?4:2));
+  const paper=(c, dark)=>c==='blue' ? (dark ? '#7aa7ee' : '#1b3f9c') : dark ? '#d0d0d0' : '#111111';
+  const svg=(s, w, h)=>{ const e=document.createElementNS(NS,'svg'), p=document.createElementNS(NS,'path'); e.setAttribute('viewBox','0 0 '+w+' '+h); e.setAttribute('class','sgv '+s[0]); e.setAttribute('aria-hidden','true'); p.setAttribute('d',s[2]); p.setAttribute('stroke-width',s[1]); e.append(p); return e; };
+  const n2=x=>+x.toFixed(2);
+  function onPaper([c,pw,d,o], y){
+    const w=n2(o.z), h=n2(o.z*o.h/o.w);
+    return '<span class="psig" style="width:min('+w+'em,100%);left:max(0px,min('+n2(o.x)+'em,100% - '+w+'em));margin-top:'+n2(y*1.45)+'em"><svg viewBox="0 0 '+o.w+' '+o.h+'" width="'+o.w+'" height="'+o.h+'" fill="none" stroke="'+paper(c)+'" stroke-width="'+pw+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg></span>';
+  }
+
+  /* ---- on the page ---- */
+  let sel=null, drag=null, els=new Map();
+  const box=()=>{ const cs=getComputedStyle(mir), M=mir.getBoundingClientRect(), fs=parseFloat(cs.fontSize)||16, padL=parseFloat(cs.paddingLeft)||0, bl=parseFloat(cs.borderLeftWidth)||0;
+    return {fs, lh:parseFloat(cs.lineHeight)||fs*1.3, left:padL+bl, top:M.top-mir.scrollTop, w:Math.max(40, mir.clientWidth-padL-(parseFloat(cs.paddingRight)||0))}; };
+  /* the page's lines as they are drawn: for each, the text nodes it starts in (counted by new lines, as the
+     line numbers are: the mirror holds a blank for the cursor that the text does not have) */
+  function lines(){
+    const w=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT), N=[], S=[]; let n;
+    while ((n=w.nextNode())) if (n.data && !n.parentNode.closest('.mr,.hr')) N.push(n);
+    S.push([0,0]); N.forEach((n,k)=>{ let i=-1; while ((i=n.data.indexOf('\n',i+1))>=0) S.push(i+1<n.data.length ? [k,i+1] : [k+1,0]); });
+    return {N, S};
+  }
+  /* the top of the row that a character of a line is on, from the top of the page */
+  function top({N,S}, B, ln, col){
+    let [k,i]=S[Math.min(ln, S.length-1)]; const r=document.createRange();
+    for (; k<N.length; k++, i=0) { const d=N[k].data, nl=d.indexOf('\n', i), end=nl<0 ? d.length : nl;
+      if (i+col<end || nl>=0) { const at=Math.min(i+col, end, d.length-1); r.setStart(N[k], at); r.setEnd(N[k], at+1); const R=r.getClientRects(), q=R[R.length-1]||r.getBoundingClientRect(); return q.top-(B.lh-q.height)/2-B.top; }
+      col-=end-i; }
+    return 0;
+  }
+  const placeOf=i=>{ const v=ta.value; i=Math.min(i, v.length); const a=v.lastIndexOf('\n', i-1)+1; return [v.slice(0,a).split('\n').length-1, i-a]; };
+  /* a spot on the page (from the top, in px) -> the row it is on: {i, y} */
+  function spot(Y, B){
+    const T=lines(), v=ta.value.split('\n'); let a=0, b=v.length-1;
+    while (a<b) { const m=(a+b+1)>>1; if (top(T,B,m,0)<=Y+1) a=m; else b=m-1; }
+    const t0=top(T,B,a,0); let c=0;
+    if (Y-t0>=B.lh && v[a]) { let lo=0, hi=v[a].length-1; while (lo<hi) { const m=(lo+hi+1)>>1; if (top(T,B,a,m)<=Y+1) lo=m; else hi=m-1; }
+      const t=top(T,B,a,lo); if (t>t0+1) { let x=0, y=lo; while (x<y) { const m=(x+y)>>1; if (top(T,B,a,m)>=t-1) y=m; else x=m+1; } c=x; } }
+    return {i:v.slice(0,a).reduce((n,l)=>n+l.length+1, 0)+c, y:(Y-top(T,B,a,c))/B.lh};
+  }
+  /* where each one is now, in px: narrower screens keep it inside the text's width */
+  function rect(o, B, T){ const w=Math.min(o.z*B.fs, B.w); return {x:Math.max(0, Math.min(o.x*B.fs, B.w-w)), y:Math.max(0, top(T, B, ...placeOf(o.i))+o.y*B.lh), w, h:w*o.h/o.w}; }
+  const put=(e, r, B)=>{ e.style.left=(B.left+r.x)+'px'; e.style.top=(r.y-ta.scrollTop)+'px'; e.style.width=r.w+'px'; e.style.height=r.h+'px'; e.r=r; e.classList.toggle('up', r.y+r.h+60-ta.scrollTop>ta.clientHeight && r.y-ta.scrollTop>50); };
+  let padded=false;
+  function place(){
+    Ink.follow(); const G=Ink.sigs();
+    if (!G.length && !els.size) { if (padded) { ta.style.paddingBottom=mir.style.paddingBottom=''; padded=false; } return; }
+    const still=!Ink.can(); L.classList.toggle('still', still); L.hidden=ed.hidden || !out.hidden || isShared(cur);
+    if (sel && (still || !G.includes(sel))) sel=null;
+    for (const [s,e] of els) if (!G.includes(s)) { e.remove(); els.delete(s); }
+    if (drag) return;
+    const B=box(), T=G.length ? lines() : null; let low=0;
+    for (const s of G) {
+      let e=els.get(s); if (!e) { e=hEl('div','sig'); e.setAttribute('role','img'); e.setAttribute('aria-label','Signature'); e.append(svg(s, s[3].w, s[3].h)); e.s=s; els.set(s,e); L.append(e); }
+      put(e, rect(s[3], B, T), B); low=Math.max(low, e.r.y+e.r.h); mark(e, s===sel);
+    }
+    /* one below the last line can be scrolled to */
+    if (padded) ta.style.paddingBottom=mir.style.paddingBottom='';
+    const base=parseFloat(getComputedStyle(ta).paddingBottom)||0, v=ta.value, need=G.length ? low+50-(top(T, B, ...placeOf(v.length))+B.lh) : 0;
+    padded=need>base; if (padded) ta.style.paddingBottom=mir.style.paddingBottom=Math.ceil(need)+'px';
+  }
+  function mark(e, on){
+    if (e.classList.contains('on')===on) return; e.classList.toggle('on', on);
+    e.querySelectorAll('i,button').forEach(x=>x.remove()); if (!on) return;
+    for (let c=0;c<4;c++) { const h=hEl('i'); h.dataset.c=c; e.append(h); }
+    const b=hEl('button',null,'Delete'); b.type='button'; b.title='Remove this signature (Delete)'; b.tabIndex=-1; b.onclick=()=>{ remove(); }; e.append(b);
+  }
+  const pick=s=>{ if (sel===s) return; sel=s; place(); };
+  function remove(){ const s=sel; if (!s) return; sel=null; if (Ink.edit(I=>I.filter(x=>x!==s))) status('SIGNATURE REMOVED  (CTRL+Z BRINGS IT BACK)'); ta.focus({preventScroll:true}); }
+  /* keep the new place or size, as one step for Ctrl+Z */
+  function settle(s, r){ const B=box(), o=s[3], p=spot(r.y, B), z=r.w/B.fs, t=[s[0],s[1],s[2],{w:o.w, h:o.h, i:p.i, x:+(r.x/B.fs).toFixed(3), y:+p.y.toFixed(3), z:+z.toFixed(3)}]; sel=t; Ink.edit(I=>I.map(x=>x===s ? t : x)); }
+  const SMALL=1.5, TALL=16;
+  function begin(e){
+    const el=e.target.closest('.sig'); if (!el || e.target.closest('button') || e.button>0 || L.classList.contains('still')) return;
+    if (drag) return;
+    const s=el.s, was=sel===s;
+    if (e.pointerType!=='mouse' && !was) { /* a finger may only be scrolling: a tap picks it, then it can be dragged */
+      const x=e.clientX, y=e.clientY, up=u=>{ removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (u.type==='pointerup' && Math.hypot(u.clientX-x, u.clientY-y)<10) { document.activeElement?.blur?.(); pick(s); } };
+      addEventListener('pointerup', up); addEventListener('pointercancel', up); return;
+    }
+    e.preventDefault(); pick(s); if (document.activeElement!==ta && e.pointerType==='mouse') ta.focus({preventScroll:true});
+    try { el.setPointerCapture(e.pointerId); } catch(x){}
+    drag={id:e.pointerId, el, s, k:e.target.dataset.c, x:e.clientX, y:e.clientY, st:ta.scrollTop, r0:{...el.r}, r:null, B:box(), cx:e.clientX, cy:e.clientY}; edge();
+  }
+  function move(){
+    const d=drag, {r0,B,s}=d, o=s[3]; let dx=d.cx-d.x, dy=d.cy-d.y+ta.scrollTop-d.st;
+    if (!d.r && Math.hypot(dx,dy)<3) return;
+    let r;
+    if (d.k==null) r={...r0, x:r0.x+dx, y:r0.y+dy};
+    else { const left=d.k==='0'||d.k==='3', up=d.k==='0'||d.k==='1', q=o.h/o.w, gx=left?-dx:dx, gy=up?-dy:dy;
+      let w=r0.w+(gx+gy*q)/(1+q*q); w=Math.max(SMALL*B.fs, Math.min(w, left ? r0.x+r0.w : B.w-r0.x, TALL*B.fs/q, up ? (r0.y+r0.h)/q : 1e9)); r={x:left ? r0.x+r0.w-w : r0.x, w, h:w*q, y:0}; r.y=up ? r0.y+r0.h-r.h : r0.y; }
+    r.x=Math.max(0, Math.min(r.x, B.w-r.w)); r.y=Math.max(0, r.y); d.r=r; put(d.el, r, B);
+  }
+  /* near the top or bottom edge, the page scrolls along */
+  function edge(){ if (!drag) return; const R=ta.getBoundingClientRect(), a=drag.cy-R.top, b=R.bottom-drag.cy; if (drag.r && (a<28 || b<28)) { const was=ta.scrollTop; ta.scrollTop+=a<28 ? -8 : 8; if (ta.scrollTop!==was) move(); } requestAnimationFrame(edge); }
+  function end(e, off){ const d=drag; if (!d || e.pointerId!==d.id) return; drag=null; if (d.r && !off) settle(d.s, d.r); else place(); }
+  L.addEventListener('pointerdown', begin);
+  L.addEventListener('pointermove', e=>{ if (drag && e.pointerId===drag.id) { drag.cx=e.clientX; drag.cy=e.clientY; move(); } });
+  L.addEventListener('pointerup', e=>end(e)); L.addEventListener('pointercancel', e=>end(e, true));
+  L.addEventListener('contextmenu', e=>{ e.preventDefault(); e.stopPropagation(); const x=e.target.closest('.sig'); if (x && !drag) pick(x.s); });
+  L.addEventListener('wheel', e=>{ if (!e.ctrlKey) ta.scrollTop+=e.deltaMode ? e.deltaY*20 : e.deltaY; }, {passive:true});
+  addEventListener('pointerdown', e=>{ if (sel && !e.target.closest?.('.sig')) pick(null); }, true);
+  ta.addEventListener('scroll', ()=>{ for (const e of els.values()) if (e.r && !(drag && drag.el===e)) { e.style.top=(e.r.y-ta.scrollTop)+'px'; } });
+  let slow=0; const again=()=>{ if (els.size) { cancelAnimationFrame(slow); slow=requestAnimationFrame(place); } };
+  new ResizeObserver(again).observe(mir); new MutationObserver(again).observe(document.documentElement, {attributes:true, attributeFilter:['class','style']}); new MutationObserver(again).observe(out, {attributes:true, attributeFilter:['hidden']}); new MutationObserver(again).observe($('inkSurface'), {attributes:true, attributeFilter:['class']});
+  Ink.onpaint(()=>{ if (cur) place(); });
+  addEventListener('keydown', e=>{
+    if (on) return keys(e);
+    if (!sel || !Ink.can() || (e.target!==ta && e.target!==document.body)) return;
+    const A={ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key], stop=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
+    if (e.key==='Delete' || e.key==='Backspace') { stop(); remove(); }
+    else if (e.key==='Escape') { stop(); pick(null); }
+    else if (A) { stop(); const r=els.get(sel).r, B=box(), n=e.shiftKey ? 20 : 4; settle(sel, {...r, x:Math.max(0, Math.min(r.x+A[0]*n, B.w-r.w)), y:Math.max(0, r.y+A[1]*n)}); }
+    else pick(null);
+  }, true);
+
+  /* a new one goes in right under the line the cursor is on (on it, when it is empty) */
+  function insert([c,pw,d,w,h]){
+    close(); if (!Ink.can()) return;
+    const B=box(), v=ta.value, p=ta.selectionStart, [ln,col]=placeOf(p), full=v.split('\n')[ln].trim(), z=Math.min(14, 4*w/h, B.w/B.fs);
+    const y=top(lines(), B, ln, full ? v.split('\n')[ln].length : 0)+(full ? B.lh*1.25 : B.lh*.15), q=spot(y, B);
+    const s=[c,pw,d,{w,h,i:q.i,x:0,y:+q.y.toFixed(3),z:+z.toFixed(3)}];
+    sel=s; if (!Ink.edit(I=>[...I, s])) { sel=null; return; }
+    const r=els.get(s)?.r; if (r && r.y+r.h+50>ta.scrollTop+ta.clientHeight) ta.scrollTop=r.y+r.h+60-ta.clientHeight;
+    place(); toast('Drag it where you want it. A corner changes its size.', 5);
+    if (!matchMedia('(pointer:coarse)').matches) ta.focus({preventScroll:true});
+  }
+
+  /* ---- the window ---- */
+  let on=false, strokes=[], now=null, color='fg', pen=1, hold=true, kept=null, saving=null, back=0;
+  const xy=(e, R)=>[Math.round((e.clientX-R.left)/R.width*PW*10)/10, Math.round((e.clientY-R.top)/R.height*PH*10)/10];
+  /* points -> a smooth line through the middles between them */
+  function curve(P){
+    const f=a=>+a.toFixed(1); if (P.length<3) { const [a,b]=[P[0], P[P.length-1]]; return 'M'+f(a[0])+' '+f(a[1])+'L'+f(b[0])+' '+f(b[1]); }
+    let d='M'+f(P[0][0])+' '+f(P[0][1]); for (let i=1;i<P.length-1;i++) { const [x,y]=P[i], n=P[i+1], e=i===P.length-2; d+='Q'+f(x)+' '+f(y)+' '+f(e ? n[0] : (x+n[0])/2)+' '+f(e ? n[1] : (y+n[1])/2); } return d;
+  }
+  /* points that add nothing are left out, so a signature stays a few KB */
+  function thin(P, t=.45){
+    if (P.length<3) return P; const [a,b]=[P[0], P[P.length-1]], L=Math.hypot(b[0]-a[0], b[1]-a[1]); let m=0, k=0;
+    for (let i=1;i<P.length-1;i++) { const p=P[i], d=L ? Math.abs((b[0]-a[0])*(a[1]-p[1])-(a[0]-p[0])*(b[1]-a[1]))/L : Math.hypot(p[0]-a[0], p[1]-a[1]); if (d>m) { m=d; k=i; } }
+    return m<=t ? [a,b] : [...thin(P.slice(0,k+1), t).slice(0,-1), ...thin(P.slice(k), t)];
+  }
+  /* a hand shakes and a mouse steps: each point leans a little on its neighbours */
+  const calm=P=>P.map((p,i)=>i && i<P.length-1 ? [(P[i-1][0]+2*p[0]+P[i+1][0])/4, (P[i-1][1]+2*p[1]+P[i+1][1])/4] : p);
+  /* what was drawn, cut to its size */
+  function made(){
+    const w=PENS[pen][1], S=strokes.map(P=>thin(calm(P))), A=S.flat(), X=A.map(p=>p[0]), Y=A.map(p=>p[1]), m=w/2+1, l=Math.min(...X)-m, t=Math.min(...Y)-m;
+    return [color, w, S.map(P=>curve(P.map(([x,y])=>[x-l,y-t]))).join(''), Math.ceil(Math.max(...X)+m-l), Math.ceil(Math.max(...Y)+m-t)];
+  }
+  function show(){ /* the drawing and the buttons that depend on it */
+    const p=W.querySelector('.sgp'); if (!p) return; p.classList.toggle('has', !!strokes.length);
+    const v=p.querySelector('svg'); v.setAttribute('class','sgv '+color); v.firstChild.setAttribute('stroke-width', PENS[pen][1]); v.firstChild.setAttribute('d', strokes.map(P=>curve(calm(P))).join(''));
+    W.querySelectorAll('[data-need]').forEach(b=>{ b.disabled=!strokes.length; });
+    W.querySelectorAll('[data-ink]').forEach(b=>b.setAttribute('aria-checked', b.dataset.ink===color)); W.querySelectorAll('[data-pen]').forEach(b=>b.setAttribute('aria-checked', +b.dataset.pen===pen));
+  }
+  const list=()=>Object.values((kept && kept.L)||{}).filter(x=>x && !x.gone && x.s && PageInk.valid([[x.s.c, x.s.p, x.s.d, {w:x.s.w, h:x.s.h, i:0, x:0, y:0, z:1}]])).sort((a,b)=>b.at-a.at);
+  function draw(){
+    const btn=(cls, t, f)=>{ const b=hEl('button', cls, t); b.type='button'; b.onclick=f; return b; };
+    const h=hEl('div','sgh'), x=btn('', '✕', ()=>close()); x.setAttribute('aria-label','Close'); h.append(hEl('h2',null,'Signature'), x);
+    const mine=hEl('div','sgm'), pad=hEl('div','sgp'), v=svg([color,PENS[pen][1],''], PW, PH); pad.setAttribute('role','img'); pad.setAttribute('aria-label','Draw your signature here'); pad.append(v, hEl('p',null,'Sign here with your mouse, finger or pen'));
+    const t=hEl('div','sgt');
+    for (const [c,n] of INKS) { const b=btn('', '', ()=>{ color=c; show(); }); b.dataset.ink=c; b.title=n; b.setAttribute('role','radio'); b.setAttribute('aria-label',n); b.append(hEl('span','sgd '+c)); t.append(b); }
+    t.append(hEl('hr')); PENS.forEach(([n,w],i)=>{ const b=btn('', '', ()=>{ pen=i; show(); }), l=hEl('span','sgn'); l.style.height=w+'px'; b.dataset.pen=i; b.title=n; b.setAttribute('role','radio'); b.setAttribute('aria-label',n+' pen'); b.append(l); t.append(b); });
+    const u=btn('sgb','Undo stroke',()=>{ strokes.pop(); show(); }), c=btn('sgb','Start over',()=>{ strokes=[]; show(); }), ok=btn('sgb pri','Insert', done); for (const b of [u,c,ok]) b.dataset.need=1;
+    t.append(hEl('span','sgs'), u, c);
+    const f=hEl('div','sgf'), l=hEl('label'), k=hEl('input'); k.type='checkbox'; k.checked=hold; k.onchange=()=>{ hold=k.checked; }; l.append(k, 'Keep it for next time'); f.append(l, btn('sgb','Cancel',()=>close()), ok);
+    W.replaceChildren(h, mine, pad, t, f); saved(); show();
+    pad.onpointerdown=e=>{ if (e.button>0 || now) return; e.preventDefault(); W.focus({preventScroll:true}); pad.setPointerCapture(e.pointerId); now={id:e.pointerId, P:[xy(e, pad.getBoundingClientRect())]}; strokes.push(now.P); show(); };
+    pad.onpointermove=e=>{ if (!now || e.pointerId!==now.id) return; const R=pad.getBoundingClientRect(), E=e.getCoalescedEvents?.()||[]; for (const s of E.length ? E : [e]) { const p=xy(s,R), q=now.P[now.P.length-1]; if (Math.hypot(p[0]-q[0], p[1]-q[1])>=1.2) now.P.push(p); } show(); };
+    pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{ if (now && e.pointerId===now.id) { now=null; show(); } };
+  }
+  function saved(){
+    const m=W.querySelector('.sgm'), A=list(); if (!m) return; m.replaceChildren(); if (!A.length) return;
+    const k=hEl('div','sgk'); m.append(hEl('p','sgl','Yours, one click puts it on the page'), k);
+    for (const s of A) { const {c,p,d,w,h}=s.s, e=hEl('span'), b=hEl('button'), x=hEl('button','sgx','✕'); b.type=x.type='button'; b.setAttribute('aria-label','Insert this signature'); b.append(svg([c,p,d], w, h)); b.onclick=()=>insert([c,p,d,w,h]);
+      x.title='Forget this signature. Pages that have it keep it.'; x.setAttribute('aria-label','Forget this signature'); x.onclick=()=>{ mut(D=>{ D.L[s.id]={id:s.id, at:s.at, gone:1}; }); W.focus(); }; e.append(b, x); k.append(e); }
+    m.append(hEl('p','sgl','Or draw a new one'));
+  }
+  async function open(){
+    if (mode==='cmd') closeCmd();
+    if (!cur || !DEK) return;
+    if (isShared(cur)) return toast('This is someone else\'s page. A signature goes on your own pages.', 6);
+    if (lockedHere()) return toast('This page is locked. Unlock it to sign it.', 5);
+    if (Code.pageLang(cur) || (typeof Reader!=='undefined' && Reader.on)) return toast('A signature goes on a page of writing, not on code or a PDF.', 6);
+    if (!Ink.can()) return;
+    on=true; strokes=[]; now=null; back=ta.selectionStart; O.hidden=false; draw(); W.focus({preventScroll:true}); await load(); if (on) saved();
+  }
+  function close(){ if (!on) return; on=false; now=null; O.hidden=true; W.replaceChildren(); if (!matchMedia('(pointer:coarse)').matches) ta.focus({preventScroll:true}); place(); }
+  function done(){ if (!strokes.length) return; const s=made(); if (hold) mut(D=>{ const id='s'+Date.now().toString(36); D.L[id]={id, at:Date.now(), s:{c:s[0], p:s[1], d:s[2], w:s[3], h:s[4]}}; Object.values(D.L).filter(x=>!x.gone).sort((a,b)=>b.at-a.at).slice(MAXKEEP).forEach(x=>{ D.L[x.id]={id:x.id, at:x.at, gone:1}; }); }); insert(s); }
+  function keys(e){
+    if (e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); return close(); }
+    if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='z') { e.preventDefault(); if (!now) { strokes.pop(); show(); } }
+    else if (e.key==='Enter' && !e.target.closest?.('#sigw button')) { e.preventDefault(); done(); }
+    else if (e.key==='Tab') { const F=[...W.querySelectorAll('button:not(:disabled),input')], i=F.indexOf(document.activeElement); e.preventDefault(); F[(i+(e.shiftKey ? -1 : 1)+F.length+(i<0 && e.shiftKey ? 1 : 0))%F.length].focus(); }
+    e.stopImmediatePropagation();
+  }
+  O.addEventListener('pointerdown', e=>{ if (e.target===O && !strokes.length) { e.preventDefault(); close(); } });
+
+  /* ---- the ones that are kept ---- */
+  async function load(){ try { await saving; } catch(e){} let e=null; try { e=await getEntry(K); } catch(x){} try { const x=e && e.text ? JSON.parse(e.text) : null; if (x && x.L) kept=x; } catch(x){} return kept=kept || {v:1, L:{}}; }
+  async function mut(f){ await load(); if (!DEK) return; f(kept); if (on) saved(); const t=JSON.stringify(kept);
+    saving=(saving||Promise.resolve()).catch(()=>{}).then(async()=>{ await cachePut(K, t, Date.now(), 'edit'); try { const ts=await cloudPut(K, t); if (ts) cacheFlag(K, {p:0, s:ts}); } catch(e){} }); }
+  function forget(){ close(); kept=null; sel=null; }
+  return {open, close, place, forget, ops, paper, onPaper, get on(){ return on; }};
+})();
 const Pop=(()=>{
   const box=$('pop'), w=$('popw'); let back=null, keys=null;
   function open(title, body, buttons){

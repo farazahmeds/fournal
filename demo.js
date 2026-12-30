@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 143;
+  const UPTO = 144;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -102,7 +102,7 @@ const Demo = (() => {
     const key = (name, t, fo) => { const k = 'x' + Math.floor(t).toString(36) + '-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); F.names[k] = name; if (fo) F.in[k] = fo; return k; };
     const page = async (k, text, t) => row(k, await A.enc(text), t, count(text));
     folder('cafe', 'Low Tide Café'); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips'); folder('code', 'Code'); folder('read', 'Reading'); folder('opened', 'Opened');
-    const K = {week:key('Opening week', ago(9, 10), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
+    const K = {week:key('Opening week', ago(9, 10), 'cafe'), sign:key('Letter to the harbour office', ago(5, 11), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
       heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
       lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened')};
@@ -153,6 +153,11 @@ const Demo = (() => {
       await page(K.logo, 'Two ideas for the sign. The cup is the one, I think. #cafe' + A.PageInk.pack([
         ['fg', 4, ring(130, 214, 62, 11)], ['fg', 4, 'M68 216 q4 76 38 84 l48 0 q34 -8 38 -84'], ['fg', 4, 'M190 232 q38 -4 32 24 q-6 24 -42 22'], ['orange', 3, steam(110)], ['orange', 3, steam(131)], ['orange', 3, steam(152)], ['blue', 4, wave(82, 262, 2)], ['blue', 3, wave(58, 326, 3)],
         ['green', 3, 'M66 366 q66 22 134 -2']]), ago(1, 11));
+      /* a letter with a signature on it, and the signature kept for the next one */
+      const mine = {c:'blue', p:3.4, w:372, h:142, d:'M36 122Q44 74 62 22Q92 2 104 22Q108 50 58 66Q92 92 122 116M140 92Q126 92 128 108Q142 122 154 104Q156 90 140 92Q158 100 172 94M182 32Q176 78 174 114Q194 84 206 98Q206 118 178 112M222 90Q220 118 230 110Q238 98 242 90M232 66L234 68M250 114Q254 92 262 90Q274 88 270 112Q284 84 296 92Q300 108 306 106Q330 100 362 78M20 134Q150 124 330 128'};
+      const letter = head(1, 'Letter to the harbour office') + '\n\nDear Ms Holm,\n\nthank you for the visit on Tuesday. We would like to put four tables outside, on the water side, from May to September. They come in every evening.\n\nThe drawing you asked for is on its way.\n\nKind regards,\n';
+      await page(K.sign, letter + '\n\n\n\n\nRobin, Low Tide Café' + A.PageInk.pack([[mine.c, mine.p, mine.d, {w:mine.w, h:mine.h, i:letter.length, x:0, y:.4, z:10}]]), ago(5, 11));
+      await meta('zsigns', {v:1, L:{s1:{id:'s1', at:ago(5, 11), s:mine}}});
       await page(K.pack, 'Lisbon, six days, one small bag.\n\n• good shoes\n• raincoat, sadly\n• notebook, two pens\n• charger\n• the book Ana lent me\n• ~~the big camera~~ the small one', ago(3, 20));
       await page(K.lisbon, head(1, 'Lisbon') + '\n\n' + A.picText(hills) + '\n\n' + head(3, 'Friday') + '\nLand at eleven. Soup. Walk uphill until there is a view.\n\n' + head(3, 'Saturday') + '\nMarket early, tiles after, music in the evening.\n\n' + head(3, 'Sunday') + '\nTrain to the sea. __Nothing planned__, on purpose.\n\nPack with the ' + link(K.pack, 'packing list') + '. The ' + link('https://www.openstreetmap.org/#map=14/38.7139/-9.1394', 'map of the hills') + ' and the ' + link('https://en.wikipedia.org/wiki/Trams_in_Lisbon', 'old trams') + ' are worth a look before we go.', ago(3, 19));
       await page(K.price, 'from dataclasses import dataclass\n\n\n@dataclass\nclass Item:\n    name: str\n    cost: float\n    price: float\n\n    @property\n    def margin(self) -> float:\n        """What is left of the price, as a share."""\n        return (self.price - self.cost) / self.price\n\n\nMENU = [\n    Item("Flat white", 0.62, 3.40),\n    Item("Lemon tart", 1.10, 4.20),\n    Item("Oat biscuit", 0.31, 1.90),\n]\n\nfor item in sorted(MENU, key=lambda i: i.margin, reverse=True):\n    print(f"{item.name:<14}{item.margin:6.0%}")', ago(11, 11));
