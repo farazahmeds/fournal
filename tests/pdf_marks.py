@@ -42,7 +42,7 @@ with sync_playwright() as playwright:
         with p.expect_file_chooser() as chooser:
             p.locator('#mbar .mt', has_text='File').click()
             p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("Open")')).hover()
-            p.locator('#mbar .ml:text-is("Any of these")').click()
+            p.locator('#mbar .ml:text-is("Open")').click()
         chooser.value.set_files(name if isinstance(name, dict) else os.path.join(FILES, name))
 
     def drawn():

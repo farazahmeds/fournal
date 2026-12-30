@@ -5834,6 +5834,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [146,'Open, in one click', ['Click File > Open and the file window shows every kind of file Fournal can open. The list beside it is still there for','when you want only one kind.'], '2026-12-30'],
  [145,'sign and fill in PDFs', ['Open a PDF (File > Open) and use Sign and Text at its top: drop your signature or a text box anywhere on any page, drag it, make it','bigger or smaller, pick black or blue. Click a text to change its words. Ctrl+Z undoes.','The download arrow and printing give you the PDF with all of it on. The PDF you opened stays as it was.'], '2026-12-30'],
  [144,'sign your pages', ['Insert > Signature (or /sign) opens a box to draw your signature with the mouse, a finger or a pen. Pick black or blue and how thick,','take back a stroke or start over, then insert it. Drag it anywhere on the page, drag a corner to change its size, DELETE removes it.','It is there when you print or save a PDF. Keep it, encrypted like your pages, and next time it is one click.'], '2026-12-30'],
  [143,'version history and details', ['File > This page has Version history: every earlier version of the page in a panel on the right, with what each one changed. Pick','one to look at it, give it a label, or restore it.','Details, right under it, tells you how big the page is, whose it is, who it is shared with, when it was made and last edited, and','how it is kept. Both are in the right-click menu of a page too.'], '2026-12-30'],
@@ -15631,11 +15632,10 @@ const Menu=(()=>{
       {get t(){ const n=String(ls.get('name')||'').trim(); return n ? 'Sign out '+(n.length>24 ? n.slice(0,23)+'…' : n) : 'Sign out'; }, act:()=>{ leave(); signOut(); }}]},
     {t:'File', items:[
       {t:'New scratch page', act:write(()=>Scratch.start())},
-      {t:'Open', sub:[ /* say: its name where it stands alone (Ctrl+K) */
+      /* a click on Open offers every kind of file at once, the list beside it one kind. say: its name where it stands alone (Ctrl+K) */
+      {t:'Open', say:'Open', act:()=>{ leave(); return OpenPage.pick(); }, sub:[
         ...[['word','Word (.docx, .doc)','Word file'],['pdf','PDF (.pdf)','PDF'],['rtf','Rich text (.rtf)','rich text file'],['text','Plain text (.txt)','text file'],['page','Fournal page (.'+FPAGE+')','Fournal page']]
-          .map(([o,t,n])=>({t, say:'Open '+n, ic:Opened.icon({t:o}), act:()=>{ leave(); return OpenPage.pick(o); }})),
-        '-',
-        {t:'Any of these', say:'Open', get ic(){ return '<svg viewBox="0 0 24 24">'+ICONS['Open']+'</svg>'; }, act:()=>{ leave(); return OpenPage.pick(); }}]},
+          .map(([o,t,n])=>({t, say:'Open '+n, ic:Opened.icon({t:o}), act:()=>{ leave(); return OpenPage.pick(o); }}))]},
       {t:'Write to future me', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
       {t:'Boards', sub:[
         {t:'All boards', k:'BOARDS', act:()=>{ leave(); Boards.cmd(''); }},
@@ -15870,6 +15870,7 @@ const Menu=(()=>{
   function vis(items){
     const o=[]; for (let it of items) {
       if (it!=='-' && ((it.doc && !inDoc()) || (it.pdf && !Reader.on))) continue; if (it==='-' && (!o.length || o[o.length-1]==='-')) continue;
+      if (it!=='-' && it.sub && it.act && narrow) it={...it, sub:undefined}; /* nothing to hover on a phone: a tap does what the row itself does */
       if (it!=='-' && it.sub) { const sub=vis(it.sub); if (!sub.length) continue; it = sub.length===1 ? sub[0] : {...it, sub}; } /* one item left needs no submenu */
       o.push(it); }
     while (o[o.length-1]==='-') o.pop();
@@ -15932,12 +15933,13 @@ const Menu=(()=>{
     const r=e.target.closest('.mi'), b=e.target.closest('.mt');
     if (r) {
       const it=r._it, d=r._d; path=path.slice(0,d); path[d]=r._i;
+      if (it.act && e.pointerType!=='mouse') return hot(); /* a tap is for the row itself */
       if (it.sub) { if (r.classList.contains('open') && e.pointerType!=='mouse') path=path.slice(0,d+1); else path.push(-1); kb=false; return hot(); }
       return; /* picked on pointerup, so a slide from the title works too */
     }
     if (b) { if (open===b._top) close(); else show_(b._top, false); }
   });
-  bar.addEventListener('pointerup', e=>{ const r=e.target.closest('.mi'); if (r && !r._it.sub && open>=0) pick(r._it); });
+  bar.addEventListener('pointerup', e=>{ const r=e.target.closest('.mi'); if (r && (!r._it.sub || r._it.act) && open>=0) pick(r._it); });
   bar.addEventListener('pointerover', e=>{
     if (e.pointerType!=='mouse' || open<0) return;
     const r=e.target.closest('.mi'), b=e.target.closest('.mt');
@@ -15961,7 +15963,7 @@ const Menu=(()=>{
     if (e.key==='ArrowRight' && it && it.sub) { path.push(firstOf(it.sub,-1,1)); return hot(); }
     if (e.key==='ArrowLeft' && d>0) { path.pop(); return hot(); }
     if (e.key==='ArrowRight'||e.key==='ArrowLeft') { const n=top().length; return show_((open+(e.key==='ArrowRight'?1:-1)+n)%n, true); }
-    if (e.key==='Enter'||e.key===' ') { if (it && it.sub) { path.push(firstOf(it.sub,-1,1)); return hot(); } return pick(it); }
+    if (e.key==='Enter'||e.key===' ') { if (it && it.sub && !it.act) { path.push(firstOf(it.sub,-1,1)); return hot(); } return pick(it); }
   }, true);
   let lastW=0;
   function fit(force){
@@ -23549,7 +23551,7 @@ const Palette=(()=>{
    function walk(items,group){
      for(const item of items){
        if(item==='-'||item.dis||item.palette)continue;
-       if(item.sub){walk(item.sub,item.t);continue}
+       if(item.sub){walk(item.sub,item.t);if(!item.act)continue}
        const name=item.say||item.t;
        if(!item.act||seen.has(name)||/^(Sign out|Delete page|Clear the screen|Lock page|Load a journal file)/.test(name))continue;
        if(!editor && !item.say && !/^(Home|Settings|New scratch page|All boards|New board|New atlas|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;

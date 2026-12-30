@@ -28,11 +28,11 @@ with sync_playwright() as playwright:
             p.wait_for_timeout(500)
             p.screenshot(path=f'{SHOTS}/{name}.png')
 
-    def pick(name, kind='Any of these'):
+    def pick(name, kind='Open'):
         with p.expect_file_chooser() as chooser:
             p.locator('#mbar .mt', has_text='File').click()
             p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("Open")')).hover()
-            if kind != 'Any of these':
+            if kind != 'Open':
                 shot('menu')
             p.locator(f'#mbar .ml:text-is("{kind}")').click()
         accepts.append(chooser.value.element.get_attribute('accept'))
@@ -115,6 +115,7 @@ with sync_playwright() as playwright:
     # a PDF: read only, page number, find, zoom, its words on the page
     pick('oven.pdf', 'PDF (.pdf)')
     assert {'.rtf', '.docx,.docm,.dotx,.dotm,.doc,.dot', '.pdf'} <= set(accepts), accepts
+    assert '.fpage,.docx' in accepts[0] and '.pdf' in accepts[0] and '.txt' in accepts[0], accepts
     drawn()
     p.wait_for_function("document.querySelector('#ta').value.includes('sourdough')")
     assert p.evaluate("document.querySelector('#ta').readOnly && document.activeElement.className === 'rdp'")
@@ -211,5 +212,19 @@ with sync_playwright() as playwright:
     p.wait_for_timeout(800)
     assert p.evaluate("document.querySelector('.rdpg').getBoundingClientRect().right <= innerWidth && document.querySelector('.rdb').scrollWidth <= innerWidth")
     shot('phone')
+    # there a tap on Open goes straight to the file window
+    p.click('#mbar .mt')
+    p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("File")')).click()
+    with p.expect_file_chooser() as chooser:
+        p.locator('#mbar .ml:text-is("Open")').click()
+    assert '.docx' in chooser.value.element.get_attribute('accept')
+    # and so does Enter with the keyboard
+    p.set_viewport_size({'width': 1440, 'height': 900})
+    p.wait_for_timeout(500)
+    p.keyboard.press('F10')
+    p.keyboard.press('ArrowRight')
+    p.keyboard.press('ArrowDown')
+    with p.expect_file_chooser() as chooser:
+        p.keyboard.press('Enter')
     assert not errors, errors
     print('open files: ok')
