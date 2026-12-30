@@ -37,7 +37,7 @@ with sync_playwright() as playwright:
 
     def choose(p, name, body):
         with p.expect_file_chooser() as chooser:
-            menu(p, 'Open', 'Any of these')
+            menu(p, 'Open')
         chooser.value.set_files({'name': name, 'mimeType': 'application/json',
                                  'buffer': body if isinstance(body, bytes) else json.dumps(body).encode()})
 
