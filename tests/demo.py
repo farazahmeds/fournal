@@ -89,7 +89,7 @@ with sync_playwright() as playwright:
     demo.wait_for_selector('#gol >> text=Six days in Lisbon with no laptop')
     demo.keyboard.type('Learn to whistle')
     demo.keyboard.press('Enter')
-    goal = demo.locator('#gol .trow').last
+    goal = demo.locator('#gol .glist .trow').last
     goal.get_by_role('checkbox').click()
     demo.wait_for_timeout(900)
     command(demo, 'HOME')

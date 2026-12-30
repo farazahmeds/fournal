@@ -2066,9 +2066,10 @@ html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;ba
 #gol .gbar,#gol .wbar{height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 15%,transparent);overflow:hidden;margin:.45em .9ch .3em} #gol .gbar i,#gol .wbar i{display:block;height:100%;background:#8fbf86;border-radius:3px;transition:width .8s}
 #gol .gmo{display:flex;gap:3px;height:4.6em;padding:.7em .9ch 0;align-items:flex-end} #gol .gmo span{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0} #gol .gmo i{width:100%;max-width:1.4em;min-height:2px;background:color-mix(in srgb,currentColor 32%,transparent);border-radius:2px 2px 0 0} #gol .gmo span.on i{background:#8fbf86} #gol .gmo small{font-size:.72em;color:var(--dm);line-height:1.5} #gol.nar .gmo{max-width:30em}
 #gol .gfor{display:flex;align-items:center;justify-content:space-between;gap:1ch;margin:0 0 .6em .3ch} #gol .gfor b{font-weight:600;font-size:1.1em} #gol .gfor button{color:var(--dm);text-decoration:underline;text-underline-offset:.2em;font-size:.9em}
-#gol #gin{display:block;width:100%;box-sizing:border-box;font:inherit;color:#e2e2e2;background:#313335;border:1px solid #4b4f52;border-radius:10px;padding:.8em 1.4ch;margin:0 0 .8em;outline:none} #gol #gin:focus{border-color:var(--num,#6897bb)}
-#gol #gin::placeholder{color:#8c8f91;opacity:1}
-#gol .gsug{display:flex;flex-wrap:wrap;gap:.4em;margin:-.3em 0 .8em} #gol .gsug button{border:1px solid var(--ln);border-radius:2em;padding:.15em 1.1ch;font-size:.9em}
+/* the next line of the page: click it, or anywhere under it, and write; there is no box */
+#gol .gpad{position:relative;cursor:text;padding-bottom:5em} #gol .glist{cursor:auto} #gol .gnew{position:relative} #gol .gnew .gn{opacity:.6} #gol .gnew .tck{opacity:.45}
+#gol #gin{display:block;flex:1;min-width:0;box-sizing:border-box;font:inherit;line-height:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;outline:none;resize:none;overflow:hidden} #gol #gin::placeholder{color:var(--dm);opacity:.75}
+#gol .gsug{position:absolute;left:calc(4.4ch + 1.2em);top:100%;z-index:6;display:flex;flex-wrap:wrap;gap:.4em;line-height:1.5} #gol .gsug button{background:var(--pb,var(--bg));border:1px solid var(--ln);border-radius:2em;padding:.15em 1.1ch;font-size:.9em}
 #gol .trow{display:flex;align-items:flex-start;gap:1.1ch;padding:.6em .3ch;line-height:1.4} #gol .gol1{border-bottom:1px solid var(--ln);position:relative}
 #gol .gn{flex:none;min-width:2.6ch;text-align:right;color:var(--dm);font-variant-numeric:tabular-nums}
 #gol .tck{margin-top:.1em;color:transparent} #gol .done>.tck{background:rgba(143,191,134,.18);border-color:#8fbf86!important;color:#8fbf86} #gol .half>.tck{background:linear-gradient(to top,rgba(143,191,134,.55) var(--p,0%),transparent var(--p,0%));border-color:#8fbf86!important}
@@ -2081,7 +2082,6 @@ html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;ba
 #gol .gnt{margin:-.3em .5ch .65em calc(5.1ch + 1.2em);color:var(--dm);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text} #gol .gta{display:block;width:100%;box-sizing:border-box;font:inherit;color:var(--in);background:color-mix(in srgb,currentColor 7%,transparent);border:1px solid var(--ln);border-radius:7px;padding:.45em 1ch;resize:none;overflow:hidden;outline:none;min-height:2.6em} #gol .gta:focus{border-color:var(--num,#6897bb)}
 @media (hover:none){#gol .gac button:not(.set){opacity:.75} #gol .gx{opacity:.7}} #gol.nar .gac .gsb{display:none} #gol.tiny .gac .gcm:not(.set),#gol.tiny .gac .gpc:not(.set){display:none}  #gol.tiny .gsu{margin-left:2ch} #gol.tiny .glk span{display:none}
 @media (hover:hover){#gol button.gbk:hover,#gol button.gdt:hover,#gol .gac button:hover,#gol button.gcat:not(.on):hover,#gol .wld button.wfo:hover{background:color-mix(in srgb,currentColor 12%,transparent)} #gol .gtag:hover{text-decoration:underline}}
-html:not(.modern) #gol #gin{border-radius:0;border-color:var(--fg)}
 /* paper: colours of its own in every theme (the light looks leave rules that name .light alone) */
 :is(.light,:root) #gol[data-bg=legal]{--pb:#eedf9f;--in:#33302a;--dm:#6f6646;--ln:#c9b878;--rl:#9db3bd;--mg:#cf7f74;--tk:#7d744f;--ok:#2f7a3c}
 :is(.light,:root) #gol[data-bg=note]{--pb:#f6f3ea;--in:#2c3340;--dm:#6c7079;--ln:#d3d0c5;--rl:#b9cde0;--mg:#dd8f8f;--tk:#80858f;--ok:#2f7a3c}
@@ -2097,14 +2097,13 @@ html:not(.modern) #gol #gin{border-radius:0;border-color:var(--fg)}
 #gol[data-bg=chalk]{background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--in) 9%,transparent),transparent 60%),radial-gradient(90% 70% at 85% 80%,color-mix(in srgb,var(--in) 7%,transparent),transparent 65%),var(--pb)}
 #gol[data-bg=night]{background:radial-gradient(1.5px 1.5px at 30px 40px,var(--in),transparent),radial-gradient(1px 1px at 120px 95px,var(--in),transparent),radial-gradient(1px 1px at 210px 30px,var(--dm),transparent),radial-gradient(2px 2px at 260px 170px,var(--in),transparent),radial-gradient(1px 1px at 70px 190px,var(--dm),transparent),radial-gradient(1px 1px at 170px 240px,var(--in),transparent),var(--pb);background-size:300px 270px,300px 270px,300px 270px,300px 270px,300px 270px,300px 270px,auto}
 #gol[data-bg=own]{background:var(--own) center/cover var(--bg)} #gol[data-bg=own] .ghd{background:color-mix(in srgb,var(--bg) 82%,transparent)} #gol[data-bg=own]:not(.nar) .gside>*,#gol[data-bg=own] .wld,#gol[data-bg=own] .gls,#gol[data-bg=own].nar .gst{background:color-mix(in srgb,var(--bg) 84%,transparent);border-radius:12px;padding:.9em 1.2ch} #gol[data-bg=own] .gside>*+*{margin-top:1em} #gol[data-bg=own] .gst .glab:first-child{margin-top:0} #gol[data-bg=own].nar button.gcat{background:color-mix(in srgb,var(--bg) 84%,transparent)}
-#gol[data-bg]:not([data-bg=own]) #gin{color:var(--in);background:color-mix(in srgb,var(--in) 6%,transparent);border-color:color-mix(in srgb,var(--in) 30%,transparent)} #gol[data-bg]:not([data-bg=own]) #gin::placeholder{color:var(--dm)}
 #gol[data-bg]:not([data-bg=own]) .gti{color:var(--in)} #gol[data-bg]:not([data-bg=own]) .tck{border-color:var(--tk)!important} #gol[data-bg]:not([data-bg=own]) :is(.done,.half)>.tck{border-color:var(--ok)!important;color:var(--ok)} #gol[data-bg]:not([data-bg=own]) .half>.tck{color:transparent;background:linear-gradient(to top,color-mix(in srgb,var(--ok) 45%,transparent) var(--p,0%),transparent var(--p,0%))} #gol[data-bg]:not([data-bg=own]) .done>.tck{background:color-mix(in srgb,var(--ok) 15%,transparent)}
 #gol[data-bg]:not([data-bg=own]) :is(.gbar i,.wbar i,.gmo span.on i){background:var(--ok)} #gol[data-bg]:not([data-bg=own]) .trow.done .tt{color:var(--dm)} #gol[data-bg]:not([data-bg=own]) a.wl{color:inherit}
 /* ruled paper: every line of words sits on a line */
-#gol.ruled .glist{--rp:calc(var(--lh)*1);position:relative;line-height:var(--lh);min-height:calc(var(--lh)*12);background:repeating-linear-gradient(transparent 0 calc(var(--rp) - 1px),var(--rl) calc(var(--rp) - 1px) var(--rp))}
-#gol.ruled .glist::before{content:'';position:absolute;top:0;bottom:0;left:3.6ch;border-left:1px solid var(--mg);border-right:1px solid var(--mg);width:2px} #gol.ruled .gol1{border:0} #gol.ruled .trow{padding:0 .3ch;line-height:var(--lh);gap:1.6ch;min-height:var(--lh)} #gol.ruled .grow .gn{min-width:2.6ch;margin-right:.3ch}
+#gol.ruled .gpad{--rp:calc(var(--lh)*1);line-height:var(--lh);box-sizing:border-box;min-height:calc(var(--lh)*12);padding-bottom:calc(var(--lh)*3);background:repeating-linear-gradient(transparent 0 calc(var(--rp) - 1px),var(--rl) calc(var(--rp) - 1px) var(--rp))}
+#gol.ruled .gpad::before{content:'';position:absolute;top:0;bottom:0;left:3.6ch;border-left:1px solid var(--mg);border-right:1px solid var(--mg);width:2px} #gol.ruled .gol1{border:0} #gol.ruled .trow{padding:0 .3ch;line-height:var(--lh);gap:1.6ch;min-height:var(--lh)} #gol.ruled :is(.grow,.gnew) .gn{min-width:2.6ch;margin-right:.3ch}
 #gol.ruled .trow .tck{margin-top:calc(var(--lh)/2 - .6em)} #gol.ruled .srow .tck{margin-top:calc(var(--lh)/2 - .53em)} #gol.ruled .srow .gn{padding:0} #gol.ruled .gsu{margin:0 0 0 5ch} #gol.ruled .gnt{margin:0 .5ch 0 calc(6.4ch + 1.2em);line-height:var(--lh)} #gol.ruled .gta{line-height:var(--lh);padding:0 1ch;border-width:0;box-shadow:inset 0 0 0 1px var(--ln);min-height:var(--lh)} #gol.ruled .gac{height:var(--lh);margin:0} #gol.ruled .tre,#gol.ruled .gsi{line-height:1.3;height:calc(var(--lh) - 6px);margin:3px 0;box-sizing:border-box} #gol.ruled .gx{height:var(--lh)} #gol.ruled .gfl{line-height:1}
-#gol.ruled .ttx,#gol.ruled .gem,#gol.ruled .gtag{line-height:var(--lh)} #gol.ruled .gem{height:var(--lh);vertical-align:top}
+#gol.ruled .ttx,#gol.ruled .gem{line-height:var(--lh)} #gol.ruled :is(.gtag,.gfl,.gfl small,.gtag .ej,.wl){line-height:1} #gol.ruled .gem{height:var(--lh);vertical-align:top}
 /* the small windows: look, emoji, traveller, passport, percent */
 #gol .gpo{position:fixed;z-index:60;left:50%;top:50%;translate:-50% -50%;box-sizing:border-box;width:min(calc(100vw - 16px),32em);max-height:min(calc(100dvh - 24px),40em);display:flex;flex-direction:column;background:#2b2d30;color:#d6d8da;border:1px solid #4b4f52;border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.45);font-family:var(--font);font-size:.92em;outline:none;--ln:#4b4f52;--dm:#8c8f91;--in:#d6d8da}
 #gol .gpo.by{translate:none;width:min(calc(100vw - 16px),23em);max-height:min(calc(100dvh - 24px),26em)} #gol .gpt{display:flex;align-items:center;justify-content:space-between;padding:.7em 1.4ch .5em;flex:none} #gol .gpt b{font-weight:600} #gol .gpx{padding:.25em!important;color:#8c8f91!important} #gol .gpb{overflow:auto;padding:0 1.4ch 1.1em;scrollbar-width:thin;scrollbar-color:#55595c transparent}
@@ -5767,6 +5766,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [142,'goals: write on the page', ['The box for a new goal is gone. Click the next line of your goals page, or anywhere under it, and write.','Enter takes you to the line after it. What you wrote is kept when you click somewhere else, too.'], '2026-12-30'],
  [141,'world tour: real cities, true distances', ['The trip on your goals page now goes from city to city. The whole route is cut in as many equal steps as you have goals, so with','ten goals a step is a country or two, and with a hundred you see many cities of the large countries.','Zoom in and out, move the map around, and point at any place to see its city and country.','Drag the dotted line or a flag to go another way: the distance, and what each goal is worth, change while you drag.'], '2026-12-29'],
  [140,'yearly goals: a trip round the world', ['Every goal is a leg of a trip round the world now. Tap the map to pick where it starts, choose your traveller (or use your own','picture), and each goal you tick takes them on to the next country. Drag a flag to change the route.','Goals are numbered, and a #word in one is its category, listed on the left. A goal can have an emoji, a comment, a percent','done, and subgoals: tick them all and the goal is done.','Look, at the top right, puts the page on a cozy legal pad, a chalkboard or your own picture, and in handwriting if you like.'], '2026-12-29'],
  [139,'a garden on your atlas', ['The three dots on an atlas > Gamify has a garden beside the race: every board you pick is a small plant on the right that','grows into a big tree as its cards get finished. Nine kinds to choose from.'], '2026-12-29'],
@@ -21394,7 +21394,7 @@ const Goals=(()=>{
   }
   function skeleton(){
     el.innerHTML='<div class="ghd"><button class="gbk" title="Home (Esc)">'+SV.back+'<span>Home</span></button><span class="gti">'+icon+'<b></b></span><button class="gdt glk" title="Background and font">'+SV.look+'<span>Look</span></button><button class="gdt gpm" title="Menu" aria-label="Menu">'+SV.dots+'</button></div>'
-      +'<div class="gbd"><div class="gwrap"><aside class="gside"><nav class="gct" aria-label="Categories"></nav><section class="gst" aria-label="Progress"></section></aside><div class="gcol"><div class="wld" hidden></div><div class="gls"><div class="gfor" hidden></div><input id="gin" maxlength="300" autocomplete="off" aria-label="Add a goal"><div class="gsug" hidden></div><div class="glist"></div></div></div></div></div>';
+      +'<div class="gbd"><div class="gwrap"><aside class="gside"><nav class="gct" aria-label="Categories"></nav><section class="gst" aria-label="Progress"></section></aside><div class="gcol"><div class="wld" hidden></div><div class="gls"><div class="gfor" hidden></div><div class="gpad"><div class="glist"></div><div class="trow gnew"><span class="gn"></span><span class="tck"></span><textarea id="gin" rows="1" maxlength="300" autocomplete="off" aria-label="Write a goal"></textarea><div class="gsug" hidden></div></div></div></div></div></div></div>';
     wbox=el.querySelector('.wld'); world=null; $('gin').value=draft;
   }
   function draw(){
@@ -21402,7 +21402,7 @@ const Goals=(()=>{
     el.setAttribute('aria-label', name(y)); el.querySelector('.gti b').textContent=name(y);
     el.querySelector('.gct').innerHTML=sideCats(L); el.querySelector('.gst').innerHTML=sideStats(L); tour();
     const c=cat && cats(L).find(c=>c.k===cat), f=el.querySelector('.gfor'); f.hidden=cat==null; if (cat!=null) f.innerHTML='<b>'+(cat==='' ? 'Uncategorized' : (emo(cat) ? ej(emo(cat))+' ' : '#')+E(c.n))+'</b><button data-all="1">Show all goals</button>';
-    $('gin').placeholder=cat ? 'Add a goal to '+c.n+' and press Enter' : 'Add a goal and press Enter';
+    $('gin').placeholder=cat ? 'Write a goal for '+c.n+'…' : 'Write a goal…'; el.querySelector('.gnew .gn').textContent=L.length+1;
     if (!editing) { if (down) settle(); else rows(L); }
   }
   function rows(L=list(y)){
@@ -21411,7 +21411,7 @@ const Goals=(()=>{
     const by=new Map(); if (world) L.filter(x=>x.done).sort((a,b)=>a.done-b.done).forEach((x,i)=>{ const s=world.stopOf(i+1); if (s) by.set(x.id, s); });
     const show=L.map((x,i)=>[x, i+1]).filter(([x])=>cat==null || inCat(x, cat));
     G.innerHTML=show.map(([x,n])=>row(x, n, by.get(x.id))).join('') || (L.length ? '<div class="gtip">Nothing here yet.</div>' : '');
-    if (el.classList.contains('ruled')) { G.style.marginTop=''; const f=G.getBoundingClientRect().top%1; G.style.marginTop=(f ? 1-f : 0)+'px'; } else G.style.marginTop=''; /* on whole pixels, or the lines blur */
+    const pad=G.parentNode; if (el.classList.contains('ruled')) { pad.style.marginTop=''; const f=pad.getBoundingClientRect().top%1; pad.style.marginTop=(f ? 1-f : 0)+'px'; } else pad.style.marginTop=''; /* on whole pixels, or the lines blur */
     if (keep) { const n=G.querySelector(keep); if (n) { if (inp!=null) n.value=inp; n.focus({preventScroll:true}); } }
   }
   /* a box that is left redraws the list, but not under a click that is on its way */
@@ -21488,7 +21488,7 @@ const Goals=(()=>{
     try { await sendAway(); } catch(e){}
     if (!await peek()) await load(); if (s!==askSeq) return;
     if (of(year).gone) { await mut(year, Y=>{ Y.gone=0; }); if (s!==askSeq) return; }
-    homeOff(); draft=''; y=year; cat=null; subIn=note=''; editing=false;
+    if (on && draft.trim()) add(); homeOff(); draft=''; y=year; cat=null; subIn=note=''; editing=false;
     /* one history step, like leaving home: the browser's Back comes home */
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
     on=true; root.classList.add('homeon','brdon'); el.hidden=false; ta.blur(); skeleton(); place(); dress(); draw();
@@ -21508,11 +21508,14 @@ const Goals=(()=>{
 
   /* ================= changing them ================= */
   const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6), G=id=>el.querySelector('.gol1[data-id="'+CSS.escape(id)+'"]');
-  function add(){
-    let t=draft.replace(/\s+/g,' ').trim(); draft=''; const i=$('gin'); if (i) i.value=''; suggest();
-    if (!t) return; if (cat && !tags(t).map(low).includes(cat)) { const c=cats(list(y)).find(c=>c.k===cat); t+=' #'+(c ? c.n : cat); } else if (cat==='' && tags(t).length) cat=null;
+  function add(at=cat){
+    let t=draft.replace(/\s+/g,' ').trim(); draft=''; const i=$('gin'); if (i) { i.value=''; grow(i); } suggest();
+    if (!t) return; if (at && !tags(t).map(low).includes(at)) { const c=cats(list(y)).find(c=>c.k===at); t+=' #'+(c ? c.n : at); } else if (at==='' && cat==='' && tags(t).length) cat=null;
     const id=newId(); return mut(y, Y=>{ Y.G[id]={id, t, at:Date.now(), done:0}; });
   }
+  /* to the next line. What is written there and left is kept, as on paper */
+  function pen(){ const i=$('gin'); if (!i) return; i.focus({preventScroll:true}); i.closest('.gnew').scrollIntoView({block:'nearest'}); }
+  async function penDown(){ const yr=y, at=cat; while (down) await new Promise(r=>setTimeout(r, 30)); if (on && y===yr && document.activeElement!==$('gin')) add(at); }
   function addSub(i){
     if (!i) return; const t=i.value.replace(/\s+/g,' ').trim(), id=i.closest('.gol1').dataset.id, s=newId(); i.value=''; if (!t) return;
     ls.set(foldK(id), false); return change(id, x=>{ (x.S=x.S||{})[s]={id:s, t, at:Date.now(), done:0}; });
@@ -21547,7 +21550,7 @@ const Goals=(()=>{
   function saveNote(){ clearTimeout(noteT); const t=el.querySelector('.gta'); if (!t || !note) return; const id=note, v=t.value.replace(/\s+$/,''), x=of(y).G[id]; if (x && v!==(x.c||'')) change(id, {c:v}); }
   function leaveNote(){ if (!note) return; saveNote(); note=''; editing=false; }
   el.addEventListener('focusin', e=>{ if (e.target.classList.contains('gta')) editing=true; });
-  el.addEventListener('focusout', e=>{ const t=e.target; if (t.classList.contains('gta') && document.hasFocus()) { leaveNote(); settle(); } else if (t.classList.contains('gsi') && document.hasFocus() && t.isConnected) setTimeout(()=>{ if (!on || !t.isConnected || document.activeElement===t) return; const id=t.closest('.gol1').dataset.id; addSub(t); if (subIn===id) subIn=''; settle(); }, 0); });
+  el.addEventListener('focusout', e=>{ const t=e.target; if (t.id==='gin') { if (draft.trim() && document.hasFocus()) penDown(); } else if (t.classList.contains('gta') && document.hasFocus()) { leaveNote(); settle(); } else if (t.classList.contains('gsi') && document.hasFocus() && t.isConnected) setTimeout(()=>{ if (!on || !t.isConnected || document.activeElement===t) return; const id=t.closest('.gol1').dataset.id; addSub(t); if (subIn===id) subIn=''; settle(); }, 0); });
   /* deleting the whole page keeps its goals, so bringing it back brings them too */
   function del(y){
     const go=async()=>{ if (!await mut(y, Y=>{ Y.gone=Date.now(); })) return; toast(name(y)+' deleted. '+(coarse() ? 'Hold ' : 'Right-click ')+y+' on home to bring it back.', 7); return on ? Home.show() : Home.redraw(); };
@@ -21583,7 +21586,7 @@ const Goals=(()=>{
     const s=el.querySelector('.gsug'), i=$('gin'); if (!s || !i) return; const m=/(?:^|\s)#([\p{L}\p{N}_-]*)$/u.exec(i.value.slice(0, i.selectionStart)), C=m ? cats(list(y)).filter(c=>c.k.startsWith(low(m[1])) && c.k!==low(m[1])).slice(0,8) : [];
     s.hidden=!C.length; s.innerHTML=C.map(c=>'<button data-sg="'+E(c.n)+'">'+(emo(c.k) ? ej(emo(c.k))+' ' : '#')+E(c.n)+'</button>').join('');
   }
-  el.addEventListener('input', e=>{ const t=e.target; if (t.id==='gin') { draft=t.value; suggest(); } else if (t.classList.contains('gta')) { grow(t); clearTimeout(noteT); noteT=setTimeout(saveNote, 900); } });
+  el.addEventListener('input', e=>{ const t=e.target; if (t.id==='gin') { draft=t.value; grow(t); suggest(); } else if (t.classList.contains('gta')) { grow(t); clearTimeout(noteT); noteT=setTimeout(saveNote, 900); } });
   el.addEventListener('pointerdown', e=>{ if (e.target.closest('.gsug')) e.preventDefault(); });
   const filter=k=>{ cat=k; draw(); };
   el.addEventListener('click', e=>{
@@ -21591,8 +21594,8 @@ const Goals=(()=>{
     if (t.closest('.gbk')) return Home.show();
     if (t.closest('.glk')) return pan ? shut() : lookPanel(); if (t.closest('.gpm')) return Ctx.open(pageItems(), z.left, z.bottom, '', !e.detail);
     if (t.closest('[data-all]')) return filter(null); const c=t.closest('[data-cat]'); if (c) return filter(cat===c.dataset.cat ? null : c.dataset.cat);
-    const s=t.closest('[data-sg]'); if (s) { const i=$('gin'), a=i.selectionStart, h=i.value.slice(0,a).replace(/#[\p{L}\p{N}_-]*$/u, '#'+s.dataset.sg+' '); i.value=draft=h+i.value.slice(a); i.focus(); i.setSelectionRange(h.length, h.length); return suggest(); }
-    if (!g) return; if (t.closest('.gtag')) { const k=t.closest('.gtag').dataset.tag; return filter(cat===k ? null : k); }
+    const s=t.closest('[data-sg]'); if (s) { const i=$('gin'), a=i.selectionStart, h=i.value.slice(0,a).replace(/#[\p{L}\p{N}_-]*$/u, '#'+s.dataset.sg+' '); i.value=draft=h+i.value.slice(a); grow(i); i.focus(); i.setSelectionRange(h.length, h.length); return suggest(); }
+    if (!g) { if (t.closest('.gpad')) pen(); return; } if (t.closest('.gtag')) { const k=t.closest('.gtag').dataset.tag; return filter(cat===k ? null : k); }
     if (sid) { if (t.closest('.tck')) return tickSub(id, sid); if (t.closest('.gx')) return dropSub(id, sid); if (t.closest('.tt')) return edit(id, sid); return; }
     if (t.closest('.tck')) return tick(id); if (t.closest('.gem')) return setEmo(id, q);
     if (t.closest('.gpc')) { if (!subs(of(y).G[id]).length) return pcPanel(id, q); ls.set(foldK(id), ls.get(foldK(id))!==true); return rows(); }
@@ -21602,7 +21605,7 @@ const Goals=(()=>{
   });
   holdMenu(el, '.gol1,[data-cat]');
   el.addEventListener('contextmenu', e=>{ const t=e.target, c=t.closest('[data-cat]'), g=t.closest('.gol1'), s=t.closest('[data-s]'); if (t.closest('input,textarea')) return; const it=c && c.dataset.cat ? catItems(c.dataset.cat, c) : g ? s ? subItems(g.dataset.id, s.dataset.s) : rowItems(g.dataset.id) : null; if (!it) return; e.preventDefault(); Ctx.open(it, e.clientX, e.clientY); });
-  /* Enter adds, Esc closes what is open and then goes home, a letter typed anywhere goes to the box */
+  /* Enter goes to the next line, Esc closes what is open and then goes home, a letter typed anywhere goes to the next line */
   addEventListener('keydown', e=>{
     if (!on || Pop.on() || Ctx.on() || !$('bdo').hidden || !$('bpp').hidden) return;
     const a=document.activeElement, i=$('gin'), esc=()=>{ e.preventDefault(); e.stopImmediatePropagation(); };
@@ -21612,9 +21615,9 @@ const Goals=(()=>{
     if (a && a.classList.contains('gta')) { if (e.key==='Escape') { esc(); leaveNote(); rows(); el.focus({preventScroll:true}); } return; }
     if (a && a.classList.contains('gsi')) { if (e.key==='Enter') { esc(); if (!a.value.trim()) { subIn=''; el.focus({preventScroll:true}); return rows(); } const id=subIn; Promise.resolve(addSub(a)).then(()=>{ if (on && subIn===id) { const n=G(id) && G(id).querySelector('.gsi'); if (n) n.focus({preventScroll:true}); } }); } else if (e.key==='Escape') { esc(); a.value=''; subIn=''; el.focus({preventScroll:true}); rows(); } return; }
     if (a && a!==ta && a!==i && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
-    if (e.key==='Enter' && a===i) { esc(); return add(); }
-    if (e.key==='Escape') { esc(); if (world && world.esc()) return; if (a===i && draft) { draft=i.value=''; return suggest(); } if (cat!=null) return filter(null); return Home.show(); }
-    if (e.key.length===1 && a!==i && (e.key!==' ' || a===ta)) { e.stopImmediatePropagation(); i.focus({preventScroll:true}); }
+    if (e.key==='Enter' && a===i) { esc(); return Promise.resolve(add()).then(()=>{ if (on && document.activeElement===i) pen(); }); }
+    if (e.key==='Escape') { esc(); if (world && world.esc()) return; if (a===i && draft) { draft=i.value=''; grow(i); return suggest(); } if (cat!=null) return filter(null); return Home.show(); }
+    if (e.key.length===1 && a!==i && (e.key!==' ' || a===ta)) { e.stopImmediatePropagation(); pen(); }
   }, true);
   addEventListener('resize', ()=>{ if (on) place(); });
   new MutationObserver(()=>{ if (on) requestAnimationFrame(()=>{ if (on) { place(); dress(); if (world) world.draw(); } }); }).observe(root, {attributes:true, attributeFilter:['class','style']}); /* another theme, another text size */
