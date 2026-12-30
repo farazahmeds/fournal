@@ -166,7 +166,10 @@ html.histon .page{display:none}
 #htext .old{color:var(--dim)}
 #hmore{position:absolute;right:3ch;bottom:.8em;background:var(--fg);color:var(--ink);padding:.15em 1ch;cursor:pointer;text-shadow:none;white-space:nowrap}
 #hpanel{flex:none;width:calc(34ch + 30px);font-size:var(--pfs);line-height:1.25;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--dim) var(--bg);padding:0 max(8px,1vw) 2em 1.5ch}
-#htabs{display:flex;gap:1ch;margin-bottom:.9em;position:sticky;top:0;background:var(--bg);padding-bottom:.3em;z-index:1}
+#htop{position:sticky;top:0;background:var(--bg);padding-bottom:.3em;margin-bottom:.9em;z-index:1}
+#httl{display:flex;justify-content:space-between;align-items:center;color:var(--hi);padding:.1em 0 .5em}
+#hx{font:inherit;color:var(--dim);background:none;border:0;padding:.1em .7ch;cursor:pointer} #hx:hover{color:var(--hi)}
+#htabs{display:flex;gap:1ch}
 #htabs span{flex:1;text-align:center;cursor:pointer;border:1px solid var(--dim);padding:.15em 0;color:var(--dim)}
 #htabs span.on{background:var(--fg);color:var(--ink);border-color:var(--fg);text-shadow:none}
 #hlist .hday{color:var(--dim);margin:.9em 0 .35em}
@@ -181,8 +184,8 @@ html.histon .page{display:none}
 #hlist .lb{display:inline-block;background:var(--dim);color:var(--hi);padding:0 .6ch;margin:.3em .8ch 0 0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 #hlist .he.on .lb{background:var(--bg);color:var(--fg)}
 #hlist .lb .x{margin-left:.8ch;cursor:pointer;opacity:.7}
-#hlist .acts{margin-top:.45em;white-space:nowrap}
-#hlist .acts span{cursor:pointer;margin-right:1.5ch}
+#hlist .acts{display:flex;flex-wrap:wrap;gap:.35em 1ch;margin-top:.45em}
+#hlist .acts span{cursor:pointer;border:1px solid currentColor;padding:0 1ch;white-space:nowrap}
 #hlist .lin{display:flex;margin-top:.4em} #hlist .lin input{flex:1;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);outline:none;padding:0;caret-color:var(--ink)}
 #hlist .empty{color:var(--dim);white-space:pre-wrap}
 #htip{position:fixed;z-index:50;background:var(--fg);color:var(--ink);padding:.2em 1ch;pointer-events:none;white-space:nowrap;font-size:var(--pfs);text-shadow:none}
@@ -190,7 +193,7 @@ html.histon .page{display:none}
   #hist{flex-direction:column;margin-right:0}
   #hleft{min-height:0}
   #hpanel{width:auto;height:42%;flex:none;border-top:4px double var(--dim);padding:0 0 1em;margin-top:.3em}
-  #htabs{padding-top:.6em}
+  #htop{padding-top:.5em}
   #hview{padding-right:1ch}
 }
 /* /mood: a dim list of moods under the line being typed; MOOD's day cells open the day */
@@ -518,11 +521,32 @@ html.modern #cmir .n{color:var(--dim);font-style:italic} html.modern #cmir .b{co
 html.modern #cmir .bad{color:#ff6b68}
 html.modern #hint b{color:var(--hi)}
 html.modern #logo{color:var(--num)}
-html.modern #hpanel{background:#313335;border-left:1px solid #323232}
-html.modern #htabs{background:#313335}
-html.modern #htabs span{border-radius:4px;border-color:var(--line)}
-html.modern #htabs span.on,html.modern #hlist .he.on{background:#214283;color:#fff;border-color:#214283}
-html.modern #hlist .he.on .t,html.modern #hlist .he.on .w,html.modern #hlist .he.on .why{color:#fff}
+html.modern #hpanel{background:#313335;border-left:1px solid #323232;padding-top:.5em}
+html.modern #htop{background:#313335;top:-.5em;padding-top:.3em}
+html.modern #httl{color:#d0d0d0}
+html.modern #hx{border-radius:4px} html.modern #hx:hover{background:#4b4f52;color:#fff}
+html.modern #htabs span{border-radius:5px;border-color:var(--line)}
+html.modern #htabs span.on{background:color-mix(in srgb,var(--mhi) 16%,transparent);color:var(--hot-ink);border-color:transparent}
+/* the picked version: the soft orange of every other list */
+html.modern #hlist .he{border:0;border-radius:6px;margin-bottom:.15em}
+html.modern #hlist .he:hover{background:color-mix(in srgb,var(--mhi) 7%,transparent)}
+html.modern #hlist .he.on{background:color-mix(in srgb,var(--mhi) 16%,transparent);color:#d0d0d0}
+html.modern #hlist .he .t{color:#d0d0d0} html.modern #hlist .he.on .t{color:var(--hot-ink)}
+html.modern #hlist .he.on .w,html.modern #hlist .he.on .why{color:#a8a8a8;opacity:1}
+html.modern #hlist .he .sq,html.modern #hlist .he.on .sq{border-radius:50%;outline:0}
+html.modern #hlist .lb,html.modern #hlist .he.on .lb{background:none;border:1px solid color-mix(in srgb,var(--mhi) 55%,transparent);color:var(--hot-ink);border-radius:4px}
+html.modern #hlist .acts{margin:.5em 0 .15em}
+html.modern #hlist .acts span{border-color:#5e6366;border-radius:4px;color:#d0d0d0;padding:.1em 1ch}
+html.modern #hlist .acts span:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
+html.modern #hlist .lin input{color:#d0d0d0;caret-color:#d0d0d0;border-color:#8c8c8c}
+/* File > This page > Details */
+html.modern #popb .pgd .pdn{display:flex;align-items:center;gap:1.2ch;margin-bottom:.9em;color:#d0d0d0;overflow-wrap:anywhere}
+html.modern #popb .pgd .pdn svg{flex:none;width:1.9em;height:1.9em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+html.modern #popb .pgd small{display:block;font-size:.88em;color:#8c8c8c}
+html.modern #popb .pgd dl{display:grid;grid-template-columns:11ch minmax(0,1fr);gap:.4em 2.5ch;margin:0;padding:.75em 0;border-top:1px solid #4b4f52}
+html.modern #popb .pgd dl:last-child{padding-bottom:0}
+html.modern #popb .pgd dt{color:#8c8c8c} html.modern #popb .pgd dd{margin:0;color:#d0d0d0;overflow-wrap:anywhere}
+@media (max-width:480px){html.modern #popb .pgd dl{gap:.4em 1.5ch}}
 html.modern #htip{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 html.modern #msug{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:.2em 1ch}
 html.modern #msug .on{color:var(--fn)}
@@ -3371,7 +3395,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
   </div>
-  <div id="hist" tabindex="-1" hidden><div id="hleft"><div id="hhead"></div><div id="hview"><div id="htext"></div></div><div id="hmore" hidden></div></div><div id="hpanel"><div id="htabs"><span data-tab="all">ALL HISTORY</span><span data-tab="labels">LABELS</span></div><div id="hlist"></div></div></div>
+  <div id="hist" tabindex="-1" hidden><div id="hleft"><div id="hhead"></div><div id="hview"><div id="htext"></div></div><div id="hmore" hidden></div></div><div id="hpanel"><div id="htop"><div id="httl"><span>Version history</span><button type="button" id="hx" title="Close (Esc)" aria-label="Close version history">✕</button></div><div id="htabs"><span data-tab="all">All versions</span><span data-tab="labels">Labelled</span></div></div><div id="hlist"></div></div></div>
   <div id="htip" hidden></div>
   <div id="home" tabindex="-1" hidden></div>
   <button id="lmb" type="button"></button>
@@ -4713,7 +4737,7 @@ const slugOf = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').
 async function keepCopy(k, text){
   if (isMeta(k)) return;
   if (!String(text||'').trim()) return;
-  if (!isScratch(k) && await Ver.keepOther(k, text)) { toast('This day was changed on two devices. The newer is kept; the other is in this day\'s History (View > History of this page).', 10); return; }
+  if (!isScratch(k) && await Ver.keepOther(k, text)) { toast('This day was changed on two devices. The newer is kept; the other is in this day\'s History (File > This page > Version history).', 10); return; }
   const title=otherTitle(k, text), slug=slugOf(title.slice(2)); let n=0, key;
   do { key='x'+(Date.now()+n++).toString(36)+'-'+slug; } while (ls.get('e:'+key) && n<60);
   const body=title+'\n\n'+text;
@@ -5128,7 +5152,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DEMO DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOALS GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DEMO DETAILS DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOALS GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT PROPERTIES QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -5766,6 +5790,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [143,'version history and details', ['File > This page has Version history: every earlier version of the page in a panel on the right, with what each one changed. Pick','one to look at it, give it a label, or restore it.','Details, right under it, tells you how big the page is, whose it is, who it is shared with, when it was made and last edited, and','how it is kept. Both are in the right-click menu of a page too.'], '2026-12-30'],
  [142,'goals: write on the page', ['The box for a new goal is gone. Click the next line of your goals page, or anywhere under it, and write.','Enter takes you to the line after it. What you wrote is kept when you click somewhere else, too.'], '2026-12-30'],
  [141,'world tour: real cities, true distances', ['The trip on your goals page now goes from city to city. The whole route is cut in as many equal steps as you have goals, so with','ten goals a step is a country or two, and with a hundred you see many cities of the large countries.','Zoom in and out, move the map around, and point at any place to see its city and country.','Drag the dotted line or a flag to go another way: the distance, and what each goal is worth, change while you drag.'], '2026-12-29'],
  [140,'yearly goals: a trip round the world', ['Every goal is a leg of a trip round the world now. Tap the map to pick where it starts, choose your traveller (or use your own','picture), and each goal you tick takes them on to the next country. Drag a flag to change the route.','Goals are numbered, and a #word in one is its category, listed on the left. A goal can have an emoji, a comment, a percent','done, and subgoals: tick them all and the goal is done.','Look, at the top right, puts the page on a cozy legal pad, a chalkboard or your own picture, and in handwriting if you like.'], '2026-12-29'],
@@ -10356,7 +10381,7 @@ const H={on:false, k:null, list:[], sel:0, tab:'all', entries:[], labeling:false
 const hbox=$('hist'), hview=$('hview'), htext=$('htext'), hlist=$('hlist'), hhead=$('hhead'), hmore=$('hmore'), htip=$('htip');
 /* the rows of the panel: the page now (if it differs from the newest version), then every version */
 function hEntries(){
-  const L=vList, now=ta.value, E=[];
+  const L=vList, now=Ink.body(), E=[];
   if (!L.length || L[0].text!==now) E.push({now:1, t:lastEdit||Date.now(), text:now, bid:authorId(), by:myName()});
   return E.concat(L);
 }
@@ -10367,7 +10392,7 @@ function hPanel(){
   const E=hShown(), all=H.entries, sel=all[H.sel], parts=[];
   if (!E.length) {
     hlist.innerHTML='<div class="empty">'+htm(H.tab==='labels'
-      ? 'No labelled versions yet.\n\nPick a version and press L (or tap [ LABEL ]) to name it, like "first draft". Labelled versions are kept for good.'
+      ? 'No labelled versions yet.\n\nPick a version and press L (or tap Label) to name it, like "first draft". Labelled versions are kept for good.'
       : 'No earlier versions of this page yet.\n\nThey are taken as you write: after a pause, every 15 minutes while you keep going, before a big cut, and when you leave.\n\n'+vWhere())+'</div>';
     return;
   }
@@ -10376,16 +10401,16 @@ function hPanel(){
     const i=all.indexOf(e), d=vDate(e.t), older=all[i+1], on=i===H.sel;
     if (d!==day) { day=d; parts.push('<div class="hday">'+htm(d)+'</div>'); }
     const dd=older ? words(e.text)-words(older.text) : 0, dw = older ? sgn(dd)+(Math.abs(dd)===1?' word':' words') : nOf(words(e.text),'word');
-    const what = e.now ? 'Now, not yet a version' : !older ? 'Oldest kept' : (e.why||'Edited');
+    const what = e.now ? 'The page now' : !older ? 'Oldest kept' : (e.why||'Edited');
     let h='<div class="he'+(on?' on':'')+'" data-i="'+i+'" style="--ac:'+vAc(e)+'">'
       +'<div><span class="t">'+hm(e.t)+'</span>  <span class="why">'+htm(what)+'</span></div>'
       +'<div>'+vAuthors(e, older).map(a=>'<span class="sq" style="--ac:'+vAc(a)+'"></span>'+htm(vWho(a))).join(', ')+'  <span class="w">'+htm(dw)+'</span></div>';
     const lbs=liveLb(e); if (lbs.length) h+='<div>'+lbs.map(l=>'<span class="lb" title="'+htm('Label by '+(l.bid && l.bid!==authorId() ? l.by||'someone' : 'You')+' · '+vWhen(l.t))+'">'+htm(l.n)+(on?'<span class="x" data-x="'+htm(l.id)+'">×</span>':'')+'</span>').join('')+'</div>';
     if (on && H.labeling) h+='<div class="lin">LABEL: <input id="hlin" maxlength="60" spellcheck="false" autocomplete="off" enterkeyhint="done"></div>';
-    else if (on) h+='<div class="acts"><span data-a="label">[ LABEL ]</span>'+(e.now?'':'<span data-a="restore">[ RESTORE ]</span>')+'</div>';
+    else if (on) h+='<div class="acts">'+(e.now?'':'<span role="button" data-a="restore">Restore</span>')+'<span role="button" data-a="label">Label</span></div>';
     parts.push(h+'</div>');
   }
-  if (H.tab==='all') parts.push('<div class="empty" style="margin-top:1.2em">'+htm(vWhere())+'</div>');
+  if (H.tab==='all') parts.push('<div class="empty" style="margin-top:1.2em">'+htm((vList.length ? '' : 'No earlier versions yet. They are kept by themselves as you write: after a pause, every 15 minutes while you keep going, and when you leave the page.\n\n')+vWhere())+'</div>');
   hlist.innerHTML=parts.join('');
   const li=$('hlin'); if (li) { li.focus(); }
 }
@@ -10393,10 +10418,11 @@ function hView(scroll){
   const all=H.entries, e=all[H.sel]; if (!e) { htext.innerHTML=''; hhead.innerHTML=''; hmore.hidden=true; return; }
   const older=all[H.sel+1];
   let html, n=0;
-  if (older) [html, n]=vMarks(older.text, e); else html=htm(e.text);
+  const T=PageInk.plain(e.text), was=older ? PageInk.plain(older.text) : ''; /* a drawing is kept with the version, but only the words are compared */
+  if (older) [html, n]=vMarks(was, {...e, text:T}); else html=htm(T);
   htext.innerHTML=html; SysFont.mark(htext, htext.textContent); { const nw=colsIn(htext)<PIC_COLS; htext.classList.toggle('picnarrow', nw); picHtml(htext, nw); }
   const left = e.now ? '<b>THE PAGE NOW</b>' : 'VIEWING <b>'+htm(vWhen(e.t).toUpperCase())+'</b>';
-  const right = !older ? 'OLDEST VERSION KEPT' : n ? nOf(n,'CHANGE','CHANGES')+(e.now?' SINCE '+hm(older.t):'') : 'NO CHANGES';
+  const right = !older ? (e.now ? '' : 'OLDEST VERSION KEPT') : n ? nOf(n,'CHANGE','CHANGES')+(e.now?' SINCE '+hm(older.t):'') : older.text!==e.text ? 'THE DRAWING CHANGED' : 'NO CHANGES';
   hhead.innerHTML='<span>'+left+'</span><span>'+htm(right)+'</span>';
   if (scroll!==false) { const g=htext.querySelector('.g'); hview.scrollTop = g ? Math.max(0, g.offsetTop-hview.offsetTop-hview.clientHeight/3) : 0; }
   hMore();
@@ -10427,10 +10453,13 @@ async function openHist(sel, tab){
   if (H.tab==='labels') { const f=H.entries.findIndex(e=>!e.now && liveLb(e).length); if (f>=0 && typeof sel!=='number') i=f; }
   hStatus(); hbox.focus(); hSelect(Math.min(i, H.entries.length-1)); armLock();
 }
+/* the keys at the bottom right, as they are while writing */
+const KEY_HINT=(document.querySelector('#escb .key')||{}).textContent||'';
+function keyHint(){ const key=document.querySelector('#escb .key'); if (key) key.textContent=KEY_HINT; }
 function closeHist(){
   if (mode!=='hist') return;
   mode='edit'; H.on=false; H.labeling=false; hbox.hidden=true; htip.hidden=true; htext.innerHTML=''; hlist.innerHTML='';
-  document.documentElement.classList.remove('histon');
+  document.documentElement.classList.remove('histon'); keyHint();
   status(lastS||'READY'); ta.focus(); repaint();
 }
 /* put version e back on the page; the text now is kept as a version first */
@@ -10458,6 +10487,7 @@ async function hReload(keepT){
   H.entries=hEntries(); let i=H.entries.findIndex(e=>!e.now && e.t===keepT); if (i<0) i=0;
   hStatus(); hSelect(i, false);
 }
+$('hx').addEventListener('click', ()=>closeHist());
 $('htabs').addEventListener('click', e=>{ const t=e.target.closest('[data-tab]'); if (!t) return; H.tab=t.dataset.tab; const E=hShown(); if (E.length && !E.includes(H.entries[H.sel])) hSelect(H.entries.indexOf(E[0])); else hPanel(); hbox.focus(); });
 hlist.addEventListener('mousedown', e=>{ if (!e.target.closest('input')) e.preventDefault(); });
 hlist.addEventListener('click', async e=>{
@@ -10506,6 +10536,15 @@ htext.addEventListener('click', e=>{ if (!e.target.closest('.ha,.hd')) { htip.hi
 hview.addEventListener('scroll', ()=>{ htip.hidden=true; });
 hbox.addEventListener('pointerdown', e=>{ if (!e.target.closest('input')) setTimeout(()=>{ if (mode==='hist' && document.activeElement!==$('hlin')) hbox.focus({preventScroll:true}); }); });
 
+/* from a menu: the versions this device has at once, then the cloud's behind them */
+async function historyOpen(){
+  if (mode==='hist') return; if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+  const k=cur; if (!k || !DEK) return;
+  vList=await Ver.local(k); if (k!==cur) return; vFor=k; openHist(0);
+  const L=await Ver.all(k); if (mode!=='hist' || H.k!==k || H.labeling || vSig(L)===vSig(vList)) return;
+  const e=H.entries[H.sel]; vList=L; H.entries=hEntries(); const i=e && !e.now ? H.entries.findIndex(x=>!x.now && x.t===e.t) : 0;
+  hStatus(); hSelect(Math.max(0, i), false);
+}
 async function historyCmd(a){
   if (!cur) return;
   if (!DEK) return showW(['Unlock your journal first.']);
@@ -10524,7 +10563,8 @@ async function historyCmd(a){
   const E=hEntries();
   openHist(v ? E.indexOf(v) : 0);
 }
-Scratch.use('history', {all:true, help:'earlier versions of this page', run:()=>{ openCmd(); run('HISTORY'); }});
+Scratch.use('history', {all:true, help:'earlier versions of this page', run:()=>historyOpen()});
+Scratch.use('details', {all:true, help:'size, owner, sharing and dates of this page', run:()=>Details.open()});
 
 /* ---------- SHARE: one page by link, read or written together ----------
    SHARE on a page gives it a link. A copy of the page is encrypted with a fresh
@@ -13429,6 +13469,8 @@ const HELP=['FOURNAL HELP','',
  '  HISTORY          Earlier versions of this page, in a panel on the right.',
  '                   Pick one to see what it added and removed; L labels it,',
  '                   R restores it (the text now is kept first), ESC closes',
+ '  DETAILS          The page\'s size, owner, who can open it, when it was made and',
+ '                   last edited, and how it is kept',
  '  NAME Sam         What Fournal calls you: home hello, HISTORY, shared pages',
  '  SHARE            Share the page you are on by link: SHARE PUBLIC (anyone can',
  '                   read it), SHARE PRIVATE (only people logged in to Fournal),',
@@ -13524,6 +13566,7 @@ const HELP=['FOURNAL HELP','',
  '  /lockdoc         Lock this page: nothing added, changed or deleted (/unlockdoc)',
  '  /config          Your settings (same as CONFIG)',
  '  /history         Earlier versions of this page (same as HISTORY)',
+ '  /details         Size, owner, sharing and dates of this page',
  '  /title           Give this day a title (shown in DIR)',
  '  /export pdf      Download this page as a PDF, ready to print. /export txt',
  '                   for plain text, /export fpage for a Fournal page file,',
@@ -14322,7 +14365,7 @@ function cfgReport(done, bad){
 async function closeConfig(how){
   if (mode!=='cfg') return;
   const [done, bad] = how==='drop' ? [[],[]] : await cfgSave();
-  mode='edit'; cfgWrap.hidden=true; document.documentElement.classList.remove('cfgon'); cta.value=''; cmir.textContent='';
+  mode='edit'; cfgWrap.hidden=true; document.documentElement.classList.remove('cfgon'); keyHint(); cta.value=''; cmir.textContent='';
   status(lastS||'READY');
   if (how==='quiet') return;
   if (done.length || bad.length || cfgFrom==='cmd') { openCmd(); show(cfgReport(done, bad)); }
@@ -14875,6 +14918,7 @@ async function runCmd(v){
   }
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
   if (c==='HISTORY'||c==='VERSIONS') return historyCmd(a);
+  if (c==='DETAILS'||c==='PROPERTIES') return Details.open();
   if (c==='DEL'||c==='DELETE'||c==='ERASE'||c==='RM') return delCmd(a);
   if (c==='UNDELETE'||c==='TRASH'||c==='UNDEL') return undeleteCmd(a);
   if (c==='SHARE') return Share.cmd(a);
@@ -15322,7 +15366,10 @@ const Menu=(()=>{
         {t:'Collaborate', act:()=>Collab.open()},
         '-',
         {t:'Lock page', k:'LOCKDOC', on:()=>Locks.has(cur), act:()=>{ leave(); if (!isShared(cur)) lockToggle(cur); }},
-        {t:'Star page', k:'STAR', on:()=>Stars.has(cur), act:()=>{ leave(); if (!isShared(cur)) starToggle(cur); }}]},
+        {t:'Star page', k:'STAR', on:()=>Stars.has(cur), act:()=>{ leave(); if (!isShared(cur)) starToggle(cur); }},
+        '-',
+        {t:'Version history', k:'HISTORY', act:()=>historyOpen()},
+        {t:'Details', k:'DETAILS', act:()=>Details.open()}]},
       '-',
       {t:'Whole journal', sub:[
         {t:'Save a journal file', act:cmd('FOURNAL_OUT')},
@@ -15378,7 +15425,7 @@ const Menu=(()=>{
         {t:'All pages', k:'DIR', act:cmd('DIR')},
         {t:'Starred pages', k:'STARS', act:()=>{ leave(); if (Side.on) { Side.setView('star'); ta.focus(); } else { openCmd(); return run('STARS'); } }},
         {t:'Labels', k:'LABELS', act:cmd('LABELS')}]},
-      {t:'History of this page', doc:1, k:'HISTORY', act:cmd('HISTORY')},
+      {t:'Version history', doc:1, k:'HISTORY', act:()=>historyOpen()},
       {t:'Scratch side panel', doc:1, on:()=>Side.view==='tree', act:()=>{ leave(); if (Side.on) Side.setView(Side.view==='tree' ? '' : 'tree'); else toast('The side panel is on scratch pages. File > New scratch page, or open one from home.', 6); ta.focus(); }},
       '-',
       {t:'Focus mode', on:()=>focusOn, act:quiet(()=>applyFocus(!focusOn), ()=>'FOCUS '+(focusOn?'ON':'OFF'))},
@@ -15472,7 +15519,7 @@ const Menu=(()=>{
     'Citation':'<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
     'Calendar':'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
     'Pages':'<path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/>',
-    'History of this page':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    'Version history':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
     'Scratch side panel':'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
     'Focus mode':'<circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>',
     'Paper':'<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M16 2v20"/>',
@@ -16088,6 +16135,73 @@ async function wordCount(){
     all.lastChild.textContent=fmt(W)+' words, '+P+(P===1?' page':' pages');
   } catch(e){ all.lastChild.textContent='not available'; }
 }
+
+/* ---------- DETAILS: what there is to know about one page ----------
+   File > This page > Details, a right-click on a page or its tab, or DETAILS. Its size, whose it is, who can
+   open it, when it was made and last written on, its earlier versions, and where it is kept.
+   The window opens at once; pictures, versions and people are filled in as they are read. */
+const Details=(()=>{
+  const DAY='<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>';
+  let turn=0;
+  const size=n=>n<1024 ? nOf(n,'byte') : n<1024*1024 ? (n<10240 ? Math.round(n/102.4)/10 : Math.round(n/1024))+' KB' : Math.round(n/104857.6)/10+' MB';
+  const when=t=>new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+', '+hm(t);
+  const num=n=>n.toLocaleString('en-GB'), join=a=>a.length>1 ? a.slice(0,-1).join(', ')+' and '+a[a.length-1] : a[0]||'';
+  /* what is known without waiting; late: what still has to be read */
+  function facts(k, raw, t, late){
+    const got=isShared(k), {text, ink}=PageInk.unpack(raw), plain=text.replace(/^\[img [^\]\n]*\]$|\u2800|[\u{F0000}-\u{F00FF}]/gmu,''), o=Opened.of(k), pdf=!!o && o.t==='pdf';
+    const pics=picIds(text), n=words(text), chars=[...plain.replace(/\n/g,'')].length, wait='Looking…';
+    const parts=[], add=(b, s)=>{ if (b) parts.push([b, s]); };
+    if (!pdf) add(te.encode(plain).length, 'text'); add(pdf ? o.s||0 : 0, 'the PDF'); add(late ? late.pics : 0, nOf(pics.length,'picture')); add(ink.length ? JSON.stringify(ink).length : 0, 'drawing');
+    const all=parts.reduce((a,x)=>a+x[0],0), tags=[...new Set([...noCode(plain).matchAll(TAG_RX)].map(m=>m[2]))];
+    const A=[['Kind', got ? 'Page shared with you' : pdf ? 'PDF' : isScratch(k) ? 'Scratch page' : 'Journal page']];
+    if (isScratch(k)) { const f=Folders.of(k); A.push(['Folder', f ? Folders.pathName(f) : 'None']); }
+    A.push(['Size', pics.length && !late ? wait : all ? size(all) : 'Empty', parts.length>1 && (!pics.length || late) ? parts.map(([b,s])=>s+' '+size(b)).join(', ').replace(/^./, c=>c.toUpperCase()) : '']);
+    if (!pdf) A.push(['Length', num(n)+(n===1?' word':' words')+', '+num(chars)+(chars===1?' character':' characters'), n ? 'About '+Math.max(1, Math.round(n/230))+' min to read' : '']);
+    if (tags.length) A.push(['Labels', tags.join(' ')]);
+    /* whose it is, and who else can open it */
+    const nm=String(ls.get('name')||'').trim(), B=[['Owner', got ? 'The person who sent you the link' : nm ? nm+' (you)' : 'You']];
+    if (got) { const g=Share.got.find(x=>'p'+x.id===k), L=Share.L && Share.L.k===k ? Share.L : null, m=(L||g||{}).mode; B.push(['Shared with', 'You, and whoever else has the link', m ? canEdit(m) ? 'You can read and change it' : 'You can read it' : '']); }
+    else {
+      const s=Share.mine.get(k), dead=!!s && s.mode!=='colab' && !!s.exp && s.exp<=Date.now(), ps=s ? (Share.people.get(s.id)||[]).filter(p=>p.state!=='out').map(p=>String(p.name||'someone').split('@')[0]) : [];
+      if (!s || dead) B.push(['Shared with', 'Only you', dead ? 'Its link expired '+when(s.exp) : '']);
+      else B.push(['Shared with', s.mode==='colab' ? (ps.length ? join(ps) : late ? 'Nobody has joined yet' : wait) : s.mode==='public' ? 'Anyone with the link' : 'Fournal users with the link',
+        cap(SHARE_SHORT[s.mode])+(s.burn ? '. Opens once' : '')+(s.exp && s.mode!=='colab' ? '. Until '+when(s.exp) : '')]);
+    }
+    /* times */
+    const C=[], vs=late && late.vs;
+    if (isScratch(k) && xTime(k)) C.push(['Created', when(xTime(k)), o ? 'Opened from '+o.n+(o.s ? ', '+size(o.s) : '') : '']);
+    else if (!got) C.push(['Day', new Date(kDate(k)).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})]);
+    C.push(['Last edited', t ? when(t) : 'Not written on yet', t && Date.now()-t<864e5 ? cap(agoText(t)) : '']);
+    if (!got) C.push(['Versions', !vs ? wait : vs.length ? nOf(vs.length,'earlier version') : 'None yet', vs && vs.length ? 'Since '+vDate(vs[vs.length-1].t) : '']);
+    /* how it is kept */
+    const D=[], marks=[Stars.has(k, raw) && 'Starred', got ? k===cur && lockedHere() && 'Locked by its owner' : Locks.mine(k) ? 'Locked' : Locks.past(k) && 'Read only, a past day'].filter(Boolean), e=ls.get('e:'+k)||{};
+    if (marks.length) D.push(['Marked', marks.join(', ')]);
+    D.push(['Kept', got ? 'In its owner\'s account' : localMode ? 'Only on this device' : e.p || (k===cur && dirty) || (inShorts(k) && shortsDb===false) ? 'On this device, not in your account yet' : 'In your account', got ? 'Encrypted: only people with the link can read it' : 'Encrypted: only you can read it'+(Share.mine.has(k) ? ', and whoever has the link' : '')]);
+    return [A, B, C, D];
+  }
+  function body(k, name, S){
+    const b=hEl('div','pgd'), h=hEl('div','pdn'), t=hEl('div',null,name); h.innerHTML=isScratch(k) ? fileIcon(k) : DAY; h.append(t); b.append(h);
+    for (const L of S) { const d=hEl('dl'); for (const [a, v, sub] of L) { const x=hEl('dd',null,v); if (sub) x.append(hEl('small',null,sub)); d.append(hEl('dt',null,a), x); } b.append(d); }
+    return b;
+  }
+  async function open(k=cur){
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    if (!k || !unlockedNow()) return;
+    const me=++turn, e=k===cur ? null : await getEntry(k).catch(()=>null); if (me!==turn) return;
+    const raw=e ? e.text||'' : k===cur ? Ink.body() : '', t=e ? e.t : k===cur ? lastEdit : 0;
+    const got=isShared(k), name=isScratch(k) ? Scratch.name(k, raw) : got ? (Share.got.find(x=>'p'+x.id===k)||{}).title || titleOf(raw) || 'Shared page' : titleOf(raw) || cap(longDate(k).toLowerCase());
+    const has=!!raw.trim(), lines=S=>['DETAILS: '+name.toUpperCase(), ...S.flatMap(L=>['', ...L.flatMap(([a, v, sub])=>['  '+a.padEnd(13)+v, ...(sub ? ['  '+''.padEnd(13)+sub] : [])])])];
+    let box=null; const S0=facts(k, raw, t);
+    if (isModern()) { box=body(k, name, S0);
+      Pop.open('Details', box, [...(has && !Opened.isPdf(k) ? [{t:'Version history', act:()=>Home.withPage(k, ()=>historyOpen())}] : []), ...(has && !got ? [{t:'Share', act:()=>Home.withPage(k, ()=>sharePop())}] : []), {t:'OK', def:true}]); }
+    const [vs, sizes]=await Promise.all([got ? [] : Ver.all(k).catch(()=>[]), Promise.all(picIds(raw).map(h=>Img.load(h).catch(()=>null))),
+      Share.mine.has(k) && Share.mine.get(k).mode==='colab' ? Share.loadPeople() : null]);
+    const S=facts(k, raw, t, {vs, pics:sizes.reduce((a,d)=>a+(d ? Math.round((d.length-d.indexOf(',')-1)*3/4) : 0),0)});
+    if (!box) return me===turn && unlockedNow() ? (openCmd(), showW(lines(S))) : null;
+    if (box.isConnected) box.replaceChildren(...body(k, name, S).childNodes);
+  }
+  return {open};
+})();
 
 /* ---------- HOME: the screen after unlocking ----------
    Down the far left, what you can do: Daily (today's page), New Scratch, Collaborate, then T0D0,
@@ -16906,7 +17020,8 @@ const Home=(()=>{
       {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')', act:()=>withPage(k, lockedOut)}]},
       {t:'Print', dis:!has, act:()=>withPage(k, ()=>printPage(k))},
       {t:'Sharing', dis:!has, sub:[{t:'Share', act:()=>withPage(k, ()=>sharePop())}, {t:'Collaborate', act:()=>withPage(k, ()=>Collab.open())}]},
-      {t:'History', dis:!has, act:()=>withPage(k, ()=>{ openCmd(); return run('HISTORY'); })},
+      {t:'Version history', dis:!has, act:()=>withPage(k, ()=>historyOpen())},
+      {t:'Details', act:()=>Details.open(k)},
       {t:'Copy text', dis:!has, act:async()=>{ try { await navigator.clipboard.writeText(PageInk.plain(t)); status('COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }},
       '-',
       {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)},
@@ -17056,7 +17171,7 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   /* the text size changed: measure again */
   const fit=()=>{ if (on) place(); };
-  return {fit, show, hide, forget, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, delPage, delFolder, duplicate};
+  return {fit, show, hide, forget, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, withPage, delPage, delFolder, duplicate};
 })();
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
@@ -21799,6 +21914,7 @@ const Fld=(()=>{
       {t:'Open', act:()=>page(k)},
       {t:'Rename', dis:lk, act:()=>namePage(k, nm)},
       {t:'Move to folder', sub:[...Folders.all().map(f=>({t:Folders.pathName(f.id), on:()=>f.id===fid, dis:f.id===fid, act:()=>{ Folders.move(k, f.id); draw(); }})), '-', {t:'No folder', act:()=>{ Folders.move(k, null); draw(); }}]},
+      {t:'Details', act:()=>Details.open(k)},
       '-',
       {t:'Delete page', dng:1, dis:lk, act:async()=>{ const id=fid; await Home.delPage(k, t, false); if (!on && gen===g+1) return show(id); /* it was the open page: the app moved to another one */ const ok=()=>on && g===gen; if (ok()) await load(ok); }},
     ], x, y, matchMedia('(pointer:coarse)').matches ? nm : '');
@@ -23259,7 +23375,9 @@ const Side=(()=>{
         {t:'Download encrypted', dis:!has, act:async()=>{ if (k!==cur) await go(k); lockedOut(); }}); }
     I.push('-',
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
-      {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)});
+      {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)},
+      {t:'Version history', dis:!has, act:()=>Home.withPage(k, ()=>historyOpen())},
+      {t:'Details', act:()=>Details.open(k)});
     if (x || has) I.push('-', {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk, act:async()=>{ await Home.delPage(k, t, false); items=null; reload(); }});
     return I;
   }
@@ -23427,6 +23545,8 @@ const Side=(()=>{
       {t:'Rename', dis:Locks.has(k), act:async()=>{ if (k!==cur) await go(k); xRename(); }},
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
       {t:'Download encrypted', act:async()=>{ if (k!==cur) await go(k); lockedOut(); }},
+      {t:'Version history', act:async()=>{ if (k!==cur) await go(k); return historyOpen(); }},
+      {t:'Details', act:()=>Details.open(k)},
       {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f && shut.has(f)) toggleFolder(f, true); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}, ...splitItems(k)],
       x, y, matchMedia('(pointer:coarse)').matches ? Scratch.name(k, k===cur ? ta.value : '') : '', keys, bar.querySelector('.xt[data-k="'+CSS.escape(k)+'"]'));
   }

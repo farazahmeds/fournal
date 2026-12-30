@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 142;
+  const UPTO = 143;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -142,6 +142,10 @@ const Demo = (() => {
         + table([['', 'Mia', 'Tom', 'Me'], ['Thu', 'menus', 'shelf', 'dough'], ['Fri', 'sign', 'tables', 'cakes'], ['Sat', 'door', 'coffee', 'bread']]) + '\n\n' + head(2, 'Still open') + '\n\n• Is the ' + link(K.menu, 'menu') + ' short enough?\n• ' + col('red', 'Change for the till') + '\n• ' + mark('yellow', 'Ask the neighbours if music until ten is fine') + '\n\n#cafe', ago(0, 9, 5));
       await page(K.menu, '# Menu ideas\n\n' + table([['', 'price', 'cost'], ['Flat white', '3.40', '0.62'], ['Lemon tart', '4.20', '1.10'], ['Fig bread', '3.80', '1.35'], ['Oat biscuit', '1.90', '0.31'], ['Soup', '5.50', '1.80']]) + '\n\nFive things, done well. The recipe for the tart is ' + link(K.tart, 'here') + '. #cafe', ago(1, 16));
       await page(K.tart, '# Lemon tart\n\n' + A.picText(cup) + '\n\nServes eight, or Tom.\n\n• pastry: 200 g flour, 100 g butter, 50 g sugar, one egg, salt\n• filling: 4 lemons, 5 eggs, 180 g sugar, 150 ml cream' + '\n\n1. Rub the butter into the flour, bind with the egg, chill for an hour.\n2. Bake the case blind at 180 °C for 20 minutes.\n3. Whisk the filling, pour it in warm, bake at 140 °C for 25 minutes.\n4. Wait. This is the hard part.\n\n#baking', ago(2, 22));
+      /* a page with a history worth opening: File > This page > Version history, and Details under it */
+      const wk = '# Opening week\n\nThe doors open on Saturday at nine.';
+      await versions(K.week, [[ago(9, 10), wk], [ago(6, 17), wk + '\n\nThu: dough\nFri: cakes\nSat: bread'], [ago(4, 20), wk + '\n\nThu: menus, shelf, dough\nFri: sign, tables, cakes\nSat: door, coffee, bread', {lb:[{id:'dv3', n:'everyone agreed', t:ago(4, 20), bid:author(ME), by:ME.n}]}],
+        [ago(1, 19), wk + ' Everything here is about making that morning calm.\n\nThu: menus, shelf, dough\nFri: sign, tables, cakes\nSat: door, coffee, bread\n\nStill open:\n• Is the menu short enough?\n• Change for the till']]);
       await versions(K.tart, [[ago(40, 18), '# Lemon tart\n\n200 g flour, 100 g butter, 4 lemons.'], [ago(20, 18), '# Lemon tart\n\n200 g flour, 100 g butter, 4 lemons, 5 eggs.\n\nBake at 160 °C.'], [ago(2, 20), '# Lemon tart\n\n200 g flour, 100 g butter, 4 lemons, 5 eggs, cream.\n\nBake at 140 °C.', {lb:[{id:'dv2', n:'the winner', t:ago(2, 20), bid:author(ME), by:ME.n}]}]]);
       /* a drawing under a few words */
       const ring = (x, y, rx, ry) => { let d = ''; for (let i = 0; i <= 28; i++) d += (i ? ' L' : 'M') + (x + Math.cos(i / 14 * Math.PI) * rx + Math.sin(i * 3)).toFixed(1) + ' ' + (y + Math.sin(i / 14 * Math.PI) * ry + Math.cos(i * 2)).toFixed(1); return d; };
