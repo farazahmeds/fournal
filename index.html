@@ -5834,6 +5834,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [147,'a tidier Scratch panel', ['The folders beside a scratch page start closed, except the one your page is in. A folder you open stays open until you close it','or open Fournal again. The page you are on is always scrolled into view.'], '2026-12-31'],
  [146,'Open, in one click', ['Click File > Open and the file window shows every kind of file Fournal can open. The list beside it is still there for','when you want only one kind.'], '2026-12-30'],
  [145,'sign and fill in PDFs', ['Open a PDF (File > Open) and use Sign and Text at its top: drop your signature or a text box anywhere on any page, drag it, make it','bigger or smaller, pick black or blue. Click a text to change its words. Ctrl+Z undoes.','The download arrow and printing give you the PDF with all of it on. The PDF you opened stays as it was.'], '2026-12-30'],
  [144,'sign your pages', ['Insert > Signature (or /sign) opens a box to draw your signature with the mouse, a finger or a pen. Pick black or blue and how thick,','take back a stroke or start over, then insert it. Drag it anywhere on the page, drag a corner to change its size, DELETE removes it.','It is there when you print or save a PDF. Keep it, encrypted like your pages, and next time it is one click.'], '2026-12-30'],
@@ -23698,7 +23699,9 @@ paletteKeys=Palette.key;
    Across the top, a tab for each scratch page you have open: click to switch, the x (or a
    middle click) closes, right-click > Close more for others / to the right / all. Long names are
    cut short with ... and shown whole on hover. The tabs, the panel and its width are kept
-   per journal on this device (ls xtabs, xpanel, xpw, xshut). */
+   per journal on this device (ls xtabs, xpanel, xpw).
+   Folders start closed each time Fournal is opened. One you open stays open until you close it (hand);
+   one that holds a page on show is open while it does (auto). */
 const Side=(()=>{
   const root=document.documentElement, side=$('xside'), strip=$('xstrip'), panel=$('xpanel'), pin=$('xpin'), grip=$('xgrip'), bar=$('xtabs');
   const IC={
@@ -23719,11 +23722,11 @@ const Side=(()=>{
   const E=s=>htm(String(s)).replace(/"/g,'&quot;');
   const wide=()=>innerWidth>=700;
   const clampW=w=>Math.round(Math.max(170, Math.min(w, Math.min(640, innerWidth*.55))));
-  let on=false, who=null, view='', pw=260, tabs=[], shut=new Set(), items=null, loading=false, lastCur=null, closedCur=null, tabsAt=null, lastTabs='', lastPanel='';
+  let on=false, who=null, view='', pw=260, tabs=[], hand=new Set(), auto=new Set(), autoAt='', look=false, items=null, loading=false, lastCur=null, closedCur=null, tabsAt=null, lastTabs='', lastPanel='';
   /* this journal's settings, read once it is open */
   function state(){
     const u=uid||'local'; if (who===u) return; who=u;
-    view=ls.get('xpanel')||''; pw=+ls.get('xpw')||260; tabs=(ls.get('xtabs')||[]).filter(k=>isScratch(k)); shut=new Set(ls.get('xshut')||[]); items=null; lastTabs=''; lastPanel='';
+    view=ls.get('xpanel')||''; pw=+ls.get('xpw')||260; tabs=(ls.get('xtabs')||[]).filter(k=>isScratch(k)); hand=new Set(); auto=new Set(); autoAt=''; look=true; items=null; lastTabs=''; lastPanel='';
     loadSplit();
   }
   const saveTabs=()=>{ ls.set('xtabs', tabs.slice(0,60)); if (P) saveSplit(); };
@@ -23752,7 +23755,7 @@ const Side=(()=>{
     if (!Home.on && cur!==closedCur && !tabs.includes(cur)) { const i=tabs.indexOf(lastCur); if (i>=0) tabs.splice(i+1, 0, cur); else tabs.push(cur); saveTabs(); }
     if (cur!==lastCur) lastCur=cur;
     if (isScratch(cur) && items && !items.some(([k])=>k===cur)) items.push([cur, ta.value]); /* a new scratch stays listed after you leave it, even empty */
-    drawStrip(); drawTabs(); drawPanel(); layout();
+    drawStrip(); drawTabs(); drawPanel(); layout(); reveal();
   }
   /* the pages (days and scratch) as last read, with the one you are on as it is now */
   function all(){
@@ -23765,7 +23768,7 @@ const Side=(()=>{
     if (loading) return; loading=true;
     if (items===null) { try { const q=await Folders.peek() | localMode ? await loadItems(true) : null; if (q && items===null) { items=q; if (on) { drawTabs(); drawPanel(); } } } catch(e){} }
     try { const [a]=await Promise.all([loadItems(), Folders.load()]); items=a; } catch(e){ items=items||[]; }
-    loading=false; if (on) { drawTabs(); drawPanel(); }
+    loading=false; if (on) { drawTabs(); drawPanel(); reveal(); }
   }
   /* ---- the strip ---- */
   function drawStrip(){
@@ -23774,7 +23777,7 @@ const Side=(()=>{
   }
   function setView(v){
     view=v; ls.set('xpanel', v); if (v) reload();
-    drawStrip(); lastPanel=''; drawPanel(); relayout();
+    drawStrip(); lastPanel=''; look=true; drawPanel(); relayout(); reveal();
   }
   strip.addEventListener('mousedown', e=>e.preventDefault()); /* the cursor stays in the page */
   strip.addEventListener('click', e=>{ const b=e.target.closest('[data-p]'); if (b) setView(view===b.dataset.p ? '' : b.dataset.p); });
@@ -23789,12 +23792,26 @@ const Side=(()=>{
   const head=(title, btns)=>'<div class="xph"><span class="xpt">'+title+'</span><span class="xpa">'+btns+'<button data-x="hide" title="Hide this panel" aria-label="Hide this panel">'+IC.H+'</button></span></div>';
   /* a folder's own board and to-dos: the rows it has on home */
   const ownRows=id=>Fld.rows(id).replace(/class="hr hown"/g,'class="xr"').replace(/class="pg"/g,'class="ic xo"').replace(/class="wd[^"]*"/g,'class="dt"');
+  const isOpen=id=>hand.has(id) || auto.has(id);
+  /* the folders around the pages on show open; the ones around the pages before them close, unless opened by hand */
+  function follow(){
+    const up=k=>{ const a=[]; for (let q=Folders.of(k); q && !a.includes(q); q=Folders.parent(q)) a.push(q); return a; };
+    const L=[...new Set([cur, ...(splitOn() ? P.p.map((x,i)=>i===P.a ? cur : x.k) : [])])].map(k=>[k, up(k)]), at=JSON.stringify([cur, L.sort((a,b)=>a[0]<b[0]?-1:1)]);
+    if (at===autoAt) return; autoAt=at; auto=new Set(L.flatMap(x=>x[1])); look=true;
+  }
+  /* the open page's row in view, once after the page changes or the panel opens */
+  function reveal(){
+    if (!look || !on || !view || dg) return; if (items!==null) look=false;
+    const pb=pin.querySelector('.xpb'), c=pb && pb.querySelector('.xr.xc'); if (!c || !c.offsetParent) return;
+    const a=pb.getBoundingClientRect(), b=c.getBoundingClientRect();
+    if (b.top<a.top || b.bottom>a.bottom) pb.scrollTop+=(b.top+b.bottom-a.top-a.bottom)/2;
+  }
   function treeHtml(){
-    const X=scratchList(), list=xOrder(X), fs=Folders.kids(null);
+    follow(); const X=scratchList(), list=xOrder(X), fs=Folders.kids(null);
     const per=new Map(); for (const [k] of list) { const f=Folders.of(k); per.set(f, (per.get(f)||0)+1); }
     const count=id=>[...Folders.under(id)].reduce((a,i)=>a+(per.get(i)||0),0);
     const lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fold(x.f, x.pin) : pageRow(x.p[0], x.p[1])).join('');
-    const fold=(f, pin)=>{ const inner=lvl(f.id), o=!shut.has(f.id);
+    const fold=(f, pin)=>{ const inner=lvl(f.id), o=isOpen(f.id);
       const own=ownRows(f.id); return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(Folders.pathName(f.id))+'"><span class="ch">'+IC.C+'</span><span class="fo">'+pinMark(pin)+foldIcon(f.id, IC.F)+'</span><span class="nm">'+E(f.name)+'</span><span class="ct">'+count(f.id)+'</span></button><div class="xk">'+own+(inner || own ? inner : '<div class="xnone">empty</div>')+'</div></div>'; };
     const loose=list.filter(([k])=>!Folders.of(k));
     return head('Scratch', '<button data-x="page" title="New scratch page" aria-label="New scratch page">'+IC.N+'</button><button data-x="folder" title="New folder" aria-label="New folder">'+IC.NF+'</button>')
@@ -23832,9 +23849,9 @@ const Side=(()=>{
     const p=e.target.closest('[data-k]'); if (p && !e.target.closest('input')) return openRow(p.dataset.k);
   });
   function toggleFolder(id, open){
-    if (open==null) open=shut.has(id);
-    if (open) shut.delete(id); else shut.add(id);
-    ls.set('xshut', [...shut]); lastPanel=''; drawPanel();
+    if (open==null) open=!isOpen(id);
+    if (open) hand.add(id); else { hand.delete(id); auto.delete(id); }
+    lastPanel=''; drawPanel();
   }
   /* rename right in the row: ENTER keeps, ESC leaves it as it was */
   function inlineName(row, val, save, blankOk, blank){
@@ -23859,7 +23876,7 @@ const Side=(()=>{
   }
   function renameFolder(id, blank){ const f=Folders.d.f.X.find(x=>x.id===id); if (f) inlineName(rowF(id), blank ? '' : f.name, v=>Folders.rename('X', id, v), false, blank); }
   /* made right here, the name typed in the row, like on home */
-  const unfold=id=>{ for (let q=id; q; q=Folders.parent(q)) shut.delete(q); ls.set('xshut', [...shut]); lastPanel=''; drawPanel(); };
+  const unfold=id=>{ for (let q=id; q; q=Folders.parent(q)) hand.add(q); lastPanel=''; drawPanel(); };
   const rowB=id=>pin.querySelector('[data-bf="'+CSS.escape(id)+'"]');
   function newPageIn(id){ const k=Scratch.newKey(); saveDay(k, '').catch(()=>{}); if (id) Folders.move(k, id); (items=items||[]).unshift([k, '']); unfold(id); inlineName(rowK(k), '', v=>Folders.setName(k, v), false, true); }
   function newBoardIn(id){ const m=Fld.makeBoard(id); if (!m) return; unfold(id); inlineName(rowB(id), '', m.name, false, true); }
@@ -23867,15 +23884,15 @@ const Side=(()=>{
   async function newFolder(k, parent){
     if (view!=='tree') setView('tree');
     await Folders.load(); const f=Folders.add('X', parent); if (k) Folders.move(k, f.id);
-    shut.delete(f.id); if (parent) shut.delete(parent); ls.set('xshut', [...shut]); lastPanel=''; drawPanel(); renameFolder(f.id, true);
+    hand.add(f.id); if (parent) hand.add(parent); lastPanel=''; drawPanel(); renameFolder(f.id, true);
   }
   function moveTo(k, id){
-    Folders.move(k, id); if (id) shut.delete(id); lastPanel=''; drawPanel();
+    Folders.move(k, id); if (id) hand.add(id); lastPanel=''; drawPanel();
     status(id ? 'MOVED TO '+Folders.pathName(id).toUpperCase() : 'MOVED OUT OF ITS FOLDER');
   }
   function moveFolder(id, p){
     if (!Folders.setParent(id, p)) return;
-    if (p) { shut.delete(p); ls.set('xshut', [...shut]); } lastPanel=''; drawPanel();
+    if (p) hand.add(p); lastPanel=''; drawPanel();
     status(p ? 'MOVED INTO '+Folders.pathName(p).toUpperCase() : 'MOVED TO THE TOP OF SCRATCH');
   }
   const textOf=async k=>k===cur ? Ink.body() : ((all().find(x=>x[0]===k)||[])[1]) ?? (((await getEntry(k).catch(()=>null))||{}).text||'');
@@ -23928,7 +23945,7 @@ const Side=(()=>{
     const stop=()=>{ e.preventDefault(); e.stopPropagation(); };
     if (e.key==='ArrowDown'||e.key==='ArrowUp') { stop(); const n=R[i+(e.key==='ArrowDown'?1:-1)]; if (n) n.focus(); return; }
     if (e.key==='ArrowRight'||e.key==='ArrowLeft') { stop(); const op=e.key==='ArrowRight';
-      if (r.dataset.f && op===shut.has(r.dataset.f)) return toggleFolder(r.dataset.f, op);
+      if (r.dataset.f && op!==isOpen(r.dataset.f)) return toggleFolder(r.dataset.f, op);
       if (!op) { const up=r.closest('.xk'); if (up) up.previousElementSibling.focus(); } return; }
     if (e.key==='Escape') { stop(); ta.focus(); return; }
     if (r.dataset.bf || r.dataset.tf) { if (e.key==='F2' || e.key==='Delete') { stop(); items4(oOf(r)).then(I=>{ const d=I.find(x=>x && x.k===(e.key==='F2' ? 'F2' : 'Del')); if (d) d.act(); }); return; } }
@@ -24020,7 +24037,7 @@ const Side=(()=>{
     else if (d.fid) { fid=d.fid; const i=seq.findIndex(x=>F.get(x)===fid); at=i<0 ? 0 : i; }
     seq.splice(at, 0, k);
     const was=F.get(k)||null; if (fid===was) { lastPanel=''; drawPanel(); return; } Folders.move(k, fid);
-    if (fid) shut.delete(fid);
+    if (fid) hand.add(fid);
     lastPanel=''; drawPanel();
     const fn=id=>(Folders.d.f.X.find(x=>x.id===id)||{name:''}).name.toUpperCase();
     status(fid!==was ? (fid ? 'MOVED TO '+fn(fid) : 'MOVED OUT OF '+fn(was)) : 'MOVED');
@@ -24073,7 +24090,7 @@ const Side=(()=>{
       {t:'Download encrypted', act:async()=>{ if (k!==cur) await go(k); lockedOut(); }},
       {t:'Version history', act:async()=>{ if (k!==cur) await go(k); return historyOpen(); }},
       {t:'Details', act:()=>Details.open(k)},
-      {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f && shut.has(f)) toggleFolder(f, true); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}, ...splitItems(k)],
+      {t:'Show in the Scratch panel', act:()=>{ setView('tree'); const f=Folders.of(k); if (f) unfold(f); const r=rowK(k); if (r) { r.scrollIntoView({block:'nearest'}); r.focus({preventScroll:true}); } }}, ...splitItems(k)],
       x, y, matchMedia('(pointer:coarse)').matches ? Scratch.name(k, k===cur ? ta.value : '') : '', keys, bar.querySelector('.xt[data-k="'+CSS.escape(k)+'"]'));
   }
   bar.addEventListener('mousedown', e=>{ if (e.button===1) e.preventDefault(); if (e.target.closest('.xtx,.xtm')) e.preventDefault(); });
