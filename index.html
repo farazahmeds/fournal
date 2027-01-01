@@ -60,7 +60,8 @@ body{color:var(--fg);font:var(--fs)/var(--lh) var(--font);overflow:hidden;-webki
 .bar>span{overflow:hidden;text-overflow:clip}
 .bar>#day{text-overflow:ellipsis}
 .rule{flex:none;height:0;border-top:4px double var(--dim);margin:.4em 0 .3em}
-.page{position:relative;flex:1;width:100%;max-width:81ch;margin-top:.4em}
+.pgv{position:relative;flex:1;width:100%;min-height:0;margin-top:.4em}
+.page{position:relative;width:100%;height:100%;max-width:81ch}
 /* THEME MODERN: the text uses the whole window, edge margin to edge margin (WIDTH n still narrows it) */
 html.modern .page{max-width:none}
 #ta,#mir,#out,#cta,#cmir{position:absolute;inset:0;margin:0;padding:0 0 1.2em;border:0;font:inherit;line-height:inherit;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;scrollbar-width:none}
@@ -154,7 +155,7 @@ html.picnarrow .page,#htext.picnarrow{font-family:'StyleZero','CodeFold','PicZer
 #out .gap1{display:block;height:.45em}
 /* HISTORY: the page on the left with each change marked, the versions in a panel on the right */
 :root{--pfs:16px} @media (min-width:1500px){:root{--pfs:24px}}
-html.histon .page{display:none}
+html.histon .pgv{display:none}
 #hist{position:relative;flex:1;display:flex;min-height:0;margin:.4em calc(-1 * max(14px,2.5vw)) .3em 0;outline:none}
 #hleft{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
 #hhead{flex:none;display:flex;justify-content:space-between;gap:2ch;white-space:nowrap;overflow:hidden;color:var(--dim);padding:0 1ch .6em 0}
@@ -489,6 +490,39 @@ html.modern #schr{background:var(--panel);border-color:#555a5e;border-radius:8px
 /* header: a quiet tab line */
 html.modern .top{opacity:1;color:var(--dim);margin:0 calc(-1 * max(14px,2.5vw)) .7em;padding:0 max(14px,2.5vw) .45em;border-bottom:1px solid #323232}
 html.modern #day{color:var(--num)}
+/* pages (Sheet): sheets of paper with the writing on them, the colour of the side panel around them */
+html.modern{--desk:#37393c;--edge1:#4a4e51}
+#shts{position:absolute;inset:0;overflow:hidden;pointer-events:none} #shts:not([hidden])~#mir{z-index:0}
+.shs{position:absolute;top:0;box-sizing:border-box;background:var(--bg);border:1px solid var(--edge1);border-radius:2px;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+html.sheet .pgv{background:var(--desk);box-shadow:0 0 0 100vmax var(--desk);clip-path:inset(calc(-1 * var(--dt,0px)) -100vmax calc(-1 * var(--db,0px)))}
+html.sheet .pgv:has(#out:not([hidden]),#cfg:not([hidden])){background:none;box-shadow:none;clip-path:none} .page:has(#out:not([hidden]),#cfg:not([hidden])) #shts{display:none}
+html.sheet.homeon .pgv{visibility:hidden}
+html.sheet .page{max-width:none!important} .pgv.wide{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#6a6e72 transparent}
+html.zmd :is(#out,#cfg,#rd){font-size:var(--fs)}
+#mir .pgb{display:block;position:relative;box-sizing:border-box;margin:0 calc(-1 * var(--sm));background:var(--bg);border:solid var(--edge1);border-width:0 1px;user-select:none;-webkit-text-stroke:0;text-decoration:none}
+#mir .pgb::after{content:'';position:absolute;box-sizing:border-box;left:-2px;right:-2px;height:14px;top:calc(var(--r) + var(--mb));background:var(--desk);border:solid var(--edge1);border-width:1px 0}
+#tas{position:absolute;inset:0} html.sheets #tas{overflow:hidden auto;scrollbar-width:none;overflow-anchor:none} #tas::-webkit-scrollbar{display:none} html.sheets #ta{overflow:hidden;bottom:auto}
+html.sheet .pgv{margin-top:calc(.4em - var(--lift,0px))}
+html.sheet #ta{overflow-anchor:none}
+html.sheet #mir[data-paper]{background:none} .shl{position:absolute}
+html.pgsel #ta::selection{background:transparent!important} ::highlight(pgsel){background-color:rgba(33,66,131,.85)}
+/* the zoom button, between the lock and Share, and what it opens */
+#zmb,#zmp{display:none}
+html.modern #zmb:not([hidden]){display:inline-flex;align-items:center;flex:none;margin-left:.9ch;padding:.18em;border-radius:4px;color:var(--dim);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#zmb svg,#zmp svg{width:1.15em;height:1.15em;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.modern #zmb.open{color:#e2e2e2;background:#3e4245} #zmb:focus-visible{outline:1px dotted currentColor;outline-offset:2px}
+@media (hover:hover){html.modern #zmb:hover{color:#e2e2e2;background:#3e4245}}
+html.homeon #zmb,html.homeon #zmp,html.histon #zmb,html.histon #zmp{display:none!important}
+html.modern #zmp:not([hidden]){display:block;position:fixed;z-index:75;box-sizing:border-box;max-width:calc(100vw - 20px);padding:.55em .8em;background:var(--panel);border:1px solid #555a5e;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.45);color:#c8cacc;font-size:.82em;line-height:1.3;outline:none}
+#zmp .zr{display:flex;align-items:center;gap:.55em} #zmp .zs{justify-content:space-between;margin-top:.55em;padding-top:.6em;border-top:1px solid #4b4f52}
+#zmp .zl{display:flex;align-items:center;gap:.55em;margin-right:auto;padding-right:1.2em} #zmp .zv{width:1px;height:1.5em;background:#5e6366}
+#zmp button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:.28em .7em;border-radius:5px;cursor:pointer}
+#zmp button.rd{display:grid;place-items:center;width:2.1em;height:2.1em;padding:0;border-radius:50%;background:#4b5054} #zmp button.pc{min-width:5ch;padding:.28em .2em;text-align:center}
+#zmp button:disabled{opacity:.4;cursor:default} #zmp button.rd[aria-pressed=true]{background:#365880;color:#fff}
+@media (hover:hover){#zmp button:not(:disabled):hover{background:#5b6165;color:#fff}}
+#zmp :focus-visible{outline:2px solid #6897bb;outline-offset:1px}
+#zmp .zg{display:flex;border:1px solid #5e6366;border-radius:6px;overflow:hidden} #zmp .zg button{border-radius:0} #zmp .zg button[aria-pressed=true]{background:#5b6165;color:#fff}
+#zmp select{font:inherit;color:inherit;background:#33363a;border:1px solid #5e6366;border-radius:6px;padding:.28em .5em} #zmp select:disabled{opacity:.45}
 html.guestview #hmb,html.guestview #mbar,html.guestview #who,html.guestview #stb,html.guestview #lkb,html.guestview #shb,html.guestview #shp,html.guestview #inb,html.guestview #inp,html.guestview #dcb,html.guestview #dcp,html.guestview #srb,html.guestview #srp,html.guestview #hi{display:none!important}
 #escb .gkey{display:none} html.guestview #escb .key{display:none!important} html.guestview #escb .gkey{display:inline} html.modern #escb .gkey{color:var(--dim)} @media (pointer:coarse){html.guestview #escb .gkey{display:none}}
 html.guestview #day{flex:1;display:flex;justify-content:space-between;gap:2ch;margin:0!important;min-width:0}
@@ -699,7 +733,7 @@ html.modern #stb.on{color:#d0b060}
 #lkb[hidden]{display:none}
 #lkb{display:inline-flex;align-items:center;flex:none;margin-left:auto;margin-right:.2ch;color:inherit;opacity:.55;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #who:not([hidden])+#lkb{margin-left:0}
-#lkb:not([hidden])+#day{margin-left:0!important}
+#lkb:not([hidden])+#day,#lkb:not([hidden])+#zmb+#day{margin-left:0!important}
 #lkb svg{width:1.05em;height:1.05em;display:block}
 #lkb.on{opacity:1}
 #lkb.ro{cursor:default}
@@ -778,7 +812,7 @@ html.modern #shp .busy{opacity:.55;pointer-events:none}
 html.xon:not(.homeon):not(.histon) #xside{display:flex}
 html.xon:not(.homeon):not(.histon) #xtabs{display:flex}
 html.xon:not(.homeon):not(.histon) .top{margin-bottom:0}
-html.xon:not(.homeon):not(.histon) .page{width:auto;margin-left:var(--xml,0px);margin-right:var(--xmr,0px)}
+html.xon:not(.homeon):not(.histon) .pgv{width:auto;margin-left:var(--xml,0px);margin-right:var(--xmr,0px)}
 html.xon:not(.homeon):not(.histon) #out{width:calc(100vw - max(14px,2.5vw) - var(--xml,0px))}
 html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) - var(--xml,0px))}
 #xside{position:absolute;left:0;top:var(--xt,3em);bottom:var(--xb,2em);z-index:30;font-family:var(--font);-webkit-tap-highlight-color:transparent}
@@ -3345,17 +3379,18 @@ html:not(.modern) #sigw{border:3px double var(--fg);border-radius:0;box-shadow:n
 #sigw .sgb.pri{background:#365880;border-color:#365880!important;color:#fff} html:not(.modern) #sigw .sgb.pri{background:var(--fg);color:var(--bg)}
 #sigw .sgf{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.7em;margin-top:1.3em} #sigw .sgf label{display:flex;align-items:center;gap:.6em;margin-right:auto;cursor:pointer} #sigw .sgf input{width:1.05em;height:1.05em;margin:0;accent-color:#4a89cf}
 @media(max-width:560px){#sigw{padding:1.1em} #sigw .sgf label{flex-basis:100%} #sigw .sgf .sgb{flex:1;text-align:center}}
+/* On a sheet they are drawn on the sheet (.shl), behind the text. */
 /* Paint only the text mirror so guides follow scrolling without moving text or ink. */
-#mir[data-paper]{
+:is(#mir,.shl)[data-paper]{
  --rule:color-mix(in srgb,var(--fg) 18%,transparent);
  --lines:linear-gradient(to top,var(--rule) 1px,transparent 1px);
  background-attachment:local;
  background-size:1lh 1lh;
 }
-#mir[data-paper="lined"]{background-image:var(--lines)}
-#mir[data-paper="wide"]{background-image:var(--lines);background-size:2lh 2lh}
-#mir[data-paper="grid"]{background-image:var(--lines),linear-gradient(to right,var(--rule) 1px,transparent 1px)}
-#mir[data-paper="dots"]{background-image:radial-gradient(circle,color-mix(in srgb,var(--fg) 36%,transparent) 1px,transparent 1.4px)}
+:is(#mir,.shl)[data-paper="lined"]{background-image:var(--lines)}
+:is(#mir,.shl)[data-paper="wide"]{background-image:var(--lines);background-size:2lh 2lh}
+:is(#mir,.shl)[data-paper="grid"]{background-image:var(--lines),linear-gradient(to right,var(--rule) 1px,transparent 1px)}
+:is(#mir,.shl)[data-paper="dots"]{background-image:radial-gradient(circle,color-mix(in srgb,var(--fg) 36%,transparent) 1px,transparent 1.4px)}
 #inkTools label{display:flex;align-items:center;font:inherit}
 #inkSwitch,#inkTools button,#inkKey,#paperStyle{background:var(--bg);color:var(--fg);font:inherit;border:1px solid transparent;border-radius:5px;padding:3px 6px;cursor:pointer}
 #inkSwitch{font-size:.85em;flex:none;align-self:center}
@@ -3464,7 +3499,8 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
 </div>
 
 <div class="scr" id="ed" hidden>
-  <div class="bar top"><span id="hmb" role="button" tabindex="0" aria-label="Home" title="Back to home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.6 8 2.4l6 5.2M3.6 6.4v7h8.8v-7M6.6 13.4V9.6h2.8v3.8"/></svg><span>Home</span></span><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="srb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Search everything" hidden></span><span id="dcb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="What is due" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span><button id="inkSwitch" role="switch" aria-checked="false" title="Hold Left Shift to draw, double-tap to lock, or click for tools" hidden>✎ Draw</button></div>
+  <div class="bar top"><span id="hmb" role="button" tabindex="0" aria-label="Home" title="Back to home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.6 8 2.4l6 5.2M3.6 6.4v7h8.8v-7M6.6 13.4V9.6h2.8v3.8"/></svg><span>Home</span></span><div id="mbar" role="menubar" aria-label="Menu"></div><span id="who" role="group" hidden></span><span id="stb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="lkb" role="button" tabindex="0" aria-pressed="false" hidden></span><span id="zmb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="day"></span><span id="shb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" hidden></span><span id="srb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Search everything" hidden></span><span id="dcb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="What is due" hidden></span><span id="inb" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false" aria-label="Inbox" hidden></span><span id="hi"></span><button id="inkSwitch" role="switch" aria-checked="false" title="Hold Left Shift to draw, double-tap to lock, or click for tools" hidden>✎ Draw</button></div>
+  <div id="zmp" role="dialog" aria-label="Zoom and page size" tabindex="-1" hidden></div>
   <div id="shp" role="dialog" aria-label="Share" tabindex="-1" hidden></div>
   <div id="inp" role="dialog" aria-label="Inbox" tabindex="-1" hidden></div>
   <div id="dcp" role="dialog" aria-label="What is due" tabindex="-1" hidden></div>
@@ -3472,8 +3508,8 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
   <div id="xpanes"></div>
   <div id="xside"><div id="xstrip" role="toolbar" aria-orientation="vertical" aria-label="Side panels"></div><div id="xpanel" hidden><div id="xpin"></div><div id="xgrip" role="separator" aria-orientation="vertical" aria-label="Panel width" tabindex="-1"></div></div></div>
   <div id="toast" aria-live="polite"></div>
-  <div class="page">
-    <textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea>
+  <div class="pgv"><div class="page">
+    <div id="tas"><textarea id="ta" spellcheck="false" autocapitalize="sentences" autocomplete="off" aria-label="Journal entry"></textarea></div>
     <div id="mir" aria-hidden="true"></div>
     <div id="inkSurface" hidden><svg id="inkPaths" aria-hidden="true"></svg></div>
     <div id="sigs"></div>
@@ -3487,7 +3523,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
     <div id="rd" hidden role="region" aria-label="PDF"><div class="rdb"><span class="rdg"><input data-r="no" inputmode="numeric" autocomplete="off" aria-label="Page"><span data-r="of"></span></span><span class="rdg"><button type="button" data-r="out" title="Smaller" aria-label="Smaller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-r="z" title="Fit the width" aria-label="Fit the width">100%</button><button type="button" data-r="in" title="Bigger" aria-label="Bigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" data-r="ro" title="Rotate this page" aria-label="Rotate this page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.520 0 4.930 1 6.740 2.740L21 8"/><path d="M21 3v5h-5"/></svg></button></span><span class="rdg rdt"><button type="button" data-r="an" title="Write, sign, comment or highlight on this PDF" aria-label="Annotate" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.830l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.320a2 2 0 0 0 .830-.497z"/><path d="m15 5 4 4"/></svg><span>Annotate</span><svg class="rdv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="ed" title="Add or remove pages" aria-label="Edit" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M9 10h6"/><path d="M12 13V7"/><path d="M9 17h6"/></svg><span>Edit</span><svg class="rdv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="un" title="Undo (Ctrl+Z)" aria-label="Undo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button></span><span class="rdg rds"><button type="button" data-r="find" title="Find in this PDF (Ctrl+F)" aria-label="Find in this PDF (Ctrl+F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></button><button type="button" data-r="pr" title="Print (Ctrl+P)" aria-label="Print (Ctrl+P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></button><button type="button" data-r="dl" title="Download the PDF" aria-label="Download the PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button></span><span class="rdg rdq"><input data-r="fi" placeholder="Find" autocomplete="off" spellcheck="false" aria-label="Find in this PDF"><span data-r="fc" aria-live="polite"></span><button type="button" data-r="prev" title="Previous (Shift+Enter)" aria-label="Previous (Shift+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" data-r="next" title="Next (Enter)" aria-label="Next (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="x" title="Close find (Esc)" aria-label="Close find (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div><div class="rdp" tabindex="0"></div></div>
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
-  </div>
+  </div></div>
   <div id="hist" tabindex="-1" hidden><div id="hleft"><div id="hhead"></div><div id="hview"><div id="htext"></div></div><div id="hmore" hidden></div></div><div id="hpanel"><div id="htop"><div id="httl"><span>Version history</span><button type="button" id="hx" title="Close (Esc)" aria-label="Close version history">✕</button></div><div id="htabs"><span data-tab="all">All versions</span><span data-tab="labels">Labelled</span></div></div><div id="hlist"></div></div></div>
   <div id="htip" hidden></div>
   <div id="home" tabindex="-1" hidden></div>
@@ -5897,6 +5933,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [162,'pages you can see', ['Scratch pages are sheets of A4 now, one after another, with a different colour around them. Journal days are one long sheet with','no page breaks. The magnifying glass between the lock and Share zooms, and switches a page between Pages and Continuous. More','sizes, and landscape, are in Edit > Page format. Details counts the pages, and PDFs and printing use the size you pick.'], '2027-01-01'],
  [161,'a link for everything', ['The address bar shows where you are now: every page, day, board, card, folder, to-do stack and year of goals has a link of its','own, like fournal.net/#/you/scratch/golden-island. Bookmark it, keep it in a tab, or reload and you are back at the same place.','It still works after you rename the page. Only you can open these; to show a page to somebody, use the Share button.'], '2027-01-01'],
  [160,'a tab for opened files', ['Beside a scratch page, the strip down the left has a tab of its own for the files you opened, under Scratch, and the Scratch','tab lists only scratch pages. The tab follows the page you are on. Drag a page onto the other tab to move it there, and','open another file with the button at the top of the list.'], '2027-01-01'],
  [159,'duplicate a scratch page', ['File > This scratch > Duplicate (it was called This page) makes a copy of the page you are on and opens it; right-click a','page or its tab for the same. Copies are named Plan copy, Plan copy 2, Plan copy 3, and a code page keeps its ending:','prices.py gives prices copy.py. On a day the menu is called This day.'], '2027-01-01'],
@@ -6168,7 +6205,8 @@ class InkSelection{
   const surface=this.svg.parentNode.getBoundingClientRect(),origin=this.svg.getBoundingClientRect();
   const tools=$('inkTools').getBoundingClientRect(),mid=origin.left+(l+r)/2;
   const limit=mid>=tools.left-16&&mid<=tools.right+16?tools.bottom:surface.top;
-  this.below=origin.top+this.bounds[1]-52<limit && origin.top+this.bounds[3]+52<=surface.bottom;
+  const z=origin.width/(this.svg.clientWidth||origin.width)||1;
+  this.below=origin.top+(this.bounds[1]-52)*z<limit && origin.top+(this.bounds[3]+52)*z<=surface.bottom;
   this.show(...this.bounds);
  }
  start(x,y,hit){
@@ -6299,8 +6337,8 @@ class InkLayer{
   surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===this.id)this.finish()};
  }
  point(e,r){
-  const scale=this.pointerType==='pen'?4:1;
-  return [Math.round((e.clientX-r.left)*scale)/scale,Math.round((e.clientY-r.top)*scale)/scale];
+  const scale=this.pointerType==='pen'?4:1,z=this.zoom||1;
+  return [Math.round((e.clientX-r.left)/z*scale)/scale,Math.round((e.clientY-r.top)/z*scale)/scale];
  }
  sample(e,rect){
   const [x,y]=this.point(e,rect);
@@ -6386,7 +6424,7 @@ function tidyRaw(k, raw){
 }
 const Ink=(()=>{
  const surface=$('inkSurface'),svg=$('inkPaths'),bar=$('inkTools'),button=$('inkSwitch'),key=$('inkKey');
- const page=ta.parentElement;
+ const page=ta.closest('.page');
  let select=false,locked=false,held=false,color='fg',size=3,erase=false,last=-Infinity,start,used=false,otherShift=false;
  let drew=false; // something was drawn since the draw key went down, and it is still down
  const pages=new Map(); // each page's ink history, kept while the tab is open like the one of its text
@@ -6401,7 +6439,7 @@ const Ink=(()=>{
  layer.changed=()=>{
   for(const b of bar.querySelectorAll('[data-act]'))b.disabled=b.dataset.act==='clear'?!layer.page.ink.some(PageInk.draw):!layer.page[b.dataset.act].length;
  };
- layer.recorded=()=>{drew=held;histInk()};
+ layer.recorded=()=>{drew=held;histInk();Sheet.pin()};
  function save(){
   if(!(enabled()||canMark())||layer.page.key!==cur)return;
   suffix=PageInk.pack(layer.page.ink);
@@ -6492,7 +6530,8 @@ const Ink=(()=>{
   const margin=document.documentElement.classList.contains('xon')?0:r.left;
   surface.style.left=-margin+'px';
   surface.style.right=margin?-(innerWidth-r.right)+'px':'0';
-  svg.style.left=margin+'px';svg.style.top=-ta.scrollTop+'px';
+  svg.style.left=margin+Sheet.x0+'px';svg.style.top=Sheet.y0-ta.scrollTop+'px';
+  layer.zoom=Sheet.z;svg.style.transform=Sheet.z===1?'':'scale('+Sheet.z+')';svg.style.transformOrigin='0 0';
  }
  new ResizeObserver(align).observe(page);
  // The surface includes blank side margins. Keep SVG coordinates relative to the text.
@@ -6567,7 +6606,22 @@ const Ink=(()=>{
  },true);
  window.addEventListener('blur',()=>{otherShift=false;layer.finish();held=drew=false;last=-Infinity;sync()});
  layer.mount({key:null,ink:[]});
- return {mount,body,add,edit,follow,out:out2,sigs:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.sig):[],marks:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.pdf):[],canMark,markStep,markNext,can:visible,onpaint:f=>{layer.painted=f},refresh,next,step,wrote,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
+ // Move every drawing up or down with its sheet: f gives how far, from where a stroke starts. Not a step of its own.
+ function shift(f){
+  if(!enabled()||!layer.page.ink.some(PageInk.draw))return;
+  layer.finish();const p=layer.page,done=new Map();
+  const move=s=>{
+   if(!PageInk.draw(s))return s;
+   if(!done.has(s)){
+    const d=f(+(/^M\s*-?[\d.]+[ ,]+(-?[\d.]+)/.exec(s[2])||[0,0])[1]);
+    done.set(s,!d?s:[s[0],s[1],s[2].replace(/([A-Z])([^a-zA-Z]*)/g,(_,c,a)=>{let i=0;return c+a.replace(/-?(?:\d+\.?\d*|\.\d+)/g,n=>c==='V'||i++%2?String(Number((+n+d).toFixed(2))):n)})]);
+   }
+   return done.get(s);
+  };
+  p.ink=p.ink.map(move);for(const x of [...p.undo,...p.redo])x.ink=x.ink.map(move);
+  layer.paint();save();
+ }
+ return {align,shift,mount,body,add,edit,follow,out:out2,sigs:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.sig):[],marks:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.pdf):[],canMark,markStep,markNext,can:visible,onpaint:f=>{layer.painted=f},refresh,next,step,wrote,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
 })();
 
 /* k as this device knows it, with no wait for the network; null when only the cloud can say */
@@ -6603,9 +6657,9 @@ async function openEntry(k, pre, reveal){
   /* a page you share is joined to its live copy after the check, which may still change its text */
   const checked=check ? recheck(k).catch(()=>{}) : null;
   if (checked && Share.mine.get(k)) checked.then(()=>{ if (g===openSeq && cur===k) Share.opened(k); }); else Share.opened(k);
-  lockK=null; lockApply(); Ink.refresh(); showDay(); if (!isShared(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { tidyLate(k); lockApply(); showDay(); if (isScratch(k)) status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
+  lockK=null; lockApply(); Ink.refresh(); showDay(); if (!isShared(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { tidyLate(k); lockApply(); showDay(); repaint(); if (isScratch(k)) status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
   if (!isShared(k)) status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
-  ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
+  ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint(); Sheet.end();
   if (e && e.push){ dirty=true; flush(); }
   refFill();
 }
@@ -6943,7 +6997,8 @@ async function makePdf(text, head, dark, key, signed){
   for (const Fo of Sty.FONTS) if (Fo.file && !FX[Fo.id] && String(text).includes(Sty.open('f',Fo.id))) { try { F['f'+Fo.id]=await pdfFont('f'+Fo.id); } catch(e){} }
   const enc=new TextEncoder();
   const letter=/^en-(US|CA)|^es-(MX|US)/.test(navigator.language||'');
-  const PW=letter?612:595.28, PH=letter?792:841.89, COLS=80, FS=11, FM=10, CW=FM*0.6, W=COLS*CW, LH=15.5;
+  const pap=key ? Sheet.paperOf(key) : null; /* the page's own size */
+  const PW=pap ? pap.w : letter?612:595.28, PH=pap ? pap.h : letter?792:841.89, FS=11, FM=10, CW=FM*0.6, COLS=PW<560 ? Math.floor((PW-58)/CW) : PW>620 ? Math.floor((PW-88)/CW) : 80, W=COLS*CW, LH=15.5;
   const MX=(PW-W)/2, TOP=PH-60, BOT=52, ROWS=Math.floor((TOP-BOT)/LH)+1;
   const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const rgb=h=>{ h=h.replace('#',''); if (h.length===3) h=h.replace(/./g,'$&$&'); return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' '); };
@@ -7569,7 +7624,9 @@ const Opened=(()=>{
     }
     const n=d.numPages; Reader.end(d); return {u, pw, n, name:f.name};
   }
-  return {markOf, sealed, turn, words, other, MAX, of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, pics, takePics, syncPending, get KINDS(){ return {word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text,.md,.markdown,.log,.srt,.vtt,.org,.rst,.adoc', pic:'image/*,.heic,.heif',
+  /* how many pages a PDF that is not open has */
+  async function pageCount(k){ const o=of(k), u=await bytes(o); if (!u) return 0; const d=await Reader.load(u, o.pw), n=d.numPages; Reader.end(d); return n; }
+  return {pageCount, markOf, sealed, turn, words, other, MAX, of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, pics, takePics, syncPending, get KINDS(){ return {word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text,.md,.markdown,.log,.srt,.vtt,.org,.rst,.adoc', pic:'image/*,.heic,.heif',
     code:Object.values(CodeLex.L).filter(l=>!/^(text|markdown)$/.test(l.id)).flatMap(l=>l.ext.map(e=>'.'+e)).join(',')}; }, get store(){ return store; }, mark};
 })();
 /* the reader: the open page's PDF over its text. Pages are drawn as they come near (pdf.js), with their words on top
@@ -8190,7 +8247,7 @@ const Reader=(()=>{
   /* the text under it never takes the keys */
   ta.addEventListener('focus', ()=>{ if (on && mode==='edit') box.focus({preventScroll:true}); });
   document.fonts.load('12px "Fournal Sans"').then(()=>marks()).catch(()=>{});
-  return {load, warm, end, ready, sync, close, find, print, marks, sign, stamp, undo, add, remove, rotate, annotate, get can(){ return markable(); }, get on(){ return on; }, fill};
+  return {load, warm, end, ready, sync, close, find, print, marks, sign, stamp, undo, add, remove, rotate, annotate, get can(){ return markable(); }, get on(){ return on; }, get pages(){ return on && D ? D.numPages : 0; }, fill};
 })();
 Scratch
   .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+', locked = encrypted)', run:exportPage})
@@ -8227,7 +8284,8 @@ function printFill(k){
     if (!t.split('\n').some((_,j)=>boxL.has(at+j))) { h+=one(t); continue; }
     h += t.split('\n').map((x,j)=>x && boxL.has(at+j) ? '<span class="pmono">'+one(x)+'</span>' : one(x)).join('\n');
   }
-  pv.innerHTML='<table><thead><tr><td class="ph">'+(head ? htm(head) : '')+'</td></tr></thead><tbody><tr><td><div class="pb"'+(foot>0 ? ' style="padding-bottom:'+foot.toFixed(2)+'em"' : '')+'>'+h+'</div></td></tr></tbody></table>';
+  const pap=Sheet.paperOf(k);
+  pv.innerHTML=(pap ? '<style>@page{size:'+pap.mm.map(x=>x+'mm').join(' ')+'}</style>' : '')+'<table><thead><tr><td class="ph">'+(head ? htm(head) : '')+'</td></tr></thead><tbody><tr><td><div class="pb"'+(foot>0 ? ' style="padding-bottom:'+foot.toFixed(2)+'em"' : '')+'>'+h+'</div></td></tr></tbody></table>';
   pv.classList.toggle('nohead', !head); picHtml(pv.querySelector('.pb'));
   return true;
 }
@@ -9312,8 +9370,8 @@ const Code=(()=>{
     const v=ta.value, B=blocks(v), pl=pageLang(cur), P=page.getBoundingClientRect(), M=mir.getBoundingClientRect();
     if (ed.hidden || !out.hidden || mode==='hist' || (!B.length && !pl)) { bg.replaceChildren(); bar.replaceChildren(); last=[]; page.classList.remove('codepage'); return; }
     page.classList.toggle('codepage', !!pl);
-    const cs=getComputedStyle(mir), padL=parseFloat(cs.paddingLeft)||0;
-    const x0=M.left-P.left+padL, x1=M.right-P.left, top=M.top-P.top, bot=M.bottom-P.top;
+    const cs=getComputedStyle(mir), padL=parseFloat(cs.paddingLeft)||0, padR=Sheet.on ? (parseFloat(cs.paddingRight)||0)-8 : 0;
+    const x0=M.left-P.left+padL, x1=M.right-P.left-padR, top=M.top-P.top, bot=M.bottom-P.top;
     const boxes=[], bars=[];
     if (pl) bars.push({i:'page', y:top, lang:pl, fold:false});
     else B.forEach((b,i)=>{
@@ -9339,7 +9397,7 @@ const Code=(()=>{
       t.querySelector('.cfo').textContent=b.fold ? '+' : '−'; t.querySelector('.cfo').hidden=b.i==='page';
       t.querySelector('.cmv').hidden=b.i==='page' || RO();
       if (b.i==='page') { t.style.top=(top+2)+'px'; t.style.right='0px'; }
-      else { t.style.top=(b.y+1)+'px'; t.style.right=Math.max(0, P.right-M.right)+'px'; }
+      else { t.style.top=(b.y+1)+'px'; t.style.right=Math.max(0, P.right-M.right+padR)+'px'; }
       let n=t.querySelector('.cnl');
       if (b.fold) { if (!n) { n=el('span','cnl'); n.title='Folded: click to open it'; n.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); }); n.addEventListener('click', e=>{ e.stopPropagation(); fold(+t.dataset.i); }); bar.append(n); n._t=t; t._n=n; }
         n=t._n; n.textContent='… '+b.n+' line'+(b.n===1?'':'s'); n.style.top=(b.y+1)+'px'; n.style.left='calc('+b.fx.toFixed(1)+'px + 1ch)'; n.style.lineHeight=b.lh+'px'; }
@@ -9685,7 +9743,7 @@ function paint(){
     parts=outp;
   }
   if (findHook) parts=findHook(parts, v);
-  picFit(); const PB=picBlocks(v).map(b=>({...b, end:b.e, e:b.me})); if (PB.length) parts=picSplit(parts, PB);
+  Sheet.fit(); picFit(); const PB=picBlocks(v).map(b=>({...b, end:b.e, e:b.me})); if (PB.length) parts=picSplit(parts, PB);
   Paper.update(v,parts);
   const picN=new Map(), selA=ta.selectionStart, selB=ta.selectionEnd;
   const emit=(t,c)=>{
@@ -9717,11 +9775,12 @@ function paint(){
     emit(t,c);
   }
   hxEnd(); if (!done) caret(' ','');
-  frag.append('\n'); mir.replaceChildren(frag); fitMath(); Sty.fitHead(); Share.carets(); Share.faces();
+  frag.append('\n'); mir.replaceChildren(frag); Sheet.flow(); fitMath(); Sty.fitHead(); Share.carets(); Share.faces();
   if (focusOn && document.activeElement===ta) { const cu=mir.querySelector('.cur'); if (cu) { const want=Math.max(cleanTop||0, cu.offsetTop - ta.clientHeight/2); if (Math.abs(ta.scrollTop-want)>2) ta.scrollTop=want; } }
   if (findShow) findShow();
   mir.scrollTop=ta.scrollTop;
   Code.draw();
+  Sheet.done(); if (mir.scrollTop!==ta.scrollTop) mir.scrollTop=ta.scrollTop;
   drawLnum();
   try { Sign.place(); } catch(e){}
   try { Side.mirror(); } catch(e){}
@@ -9745,7 +9804,7 @@ function drawLnum(){
     const at=[]; while (at.length<n-1 && (node=w.nextNode())){ if (node.parentNode.closest('.mr,.hr')) continue; const s=node.data; let i=-1; while (at.length<n-1 && (i=s.indexOf('\n',i+1))>=0) at.push([node,i]); }
     let lo=0, hi=at.length; while (lo<hi){ const m=(lo+hi)>>1; if (topAfter(...at[m])+lh<=M.top+bt) lo=m+1; else hi=m; }
     for (let i=lo; i<at.length; i++){ const y=topAfter(...at[i]); if (y>=M.bottom-bb) break; tops[i+1]=y; }
-  } else while ((tops.length<n || vis) && (node=w.nextNode())){
+  } else if (!Sheet.paged) while ((tops.length<n || vis) && (node=w.nextNode())){
     if (node.parentNode.closest('.mr,.hr')) continue; /* drawn maths and headings: their source text is counted instead */
     if (!node.parentNode.closest('.cur') && node.data) last=node;
     const s=node.data; let i=-1;
@@ -9757,7 +9816,8 @@ function drawLnum(){
   const left=M.left-P.left+bl+padL-(parseFloat(lnw)*ch), wd=(parseFloat(lnw)-1)*ch;
   /* rows: where each row on screen starts; a line that wraps takes as many rows as it covers */
   let rows=tops;
-  if (vis){
+  if (vis && Sheet.paged) { rows=Sheet.rowTops(); g._rows=rows.length; }
+  else if (vis){
     let end=tops[tops.length-1]+lh;
     if (last){ r.setStart(last,last.data.length-1); r.setEnd(last,last.data.length); const rs=r.getClientRects(), q=rs[rs.length-1]||r.getBoundingClientRect(); if (q.height) end=Math.max(end, q.top-(lh-q.height)/2+lh); }
     rows=[];
@@ -10116,6 +10176,7 @@ const Drop=(()=>{
 
   /* ---- where in the text a point on screen is: the drawn copy (#mir) holds the same text ---- */
   function offsetAt(x, y){
+    [x,y]=Sheet.near(x, y);
     const v=ta.value, pe=mir.style.pointerEvents, pt=ta.style.pointerEvents;
     let n=null, o=0;
     try {
@@ -10406,7 +10467,7 @@ async function picPick(c, a){
    [ PICTURE ] line that opens it */
 let picNarrow=false, picKey='';
 function picFit(){
-  const k=ta.clientWidth+'/'+curSize()+(SysFont.on() ? '/'+SysFont.get()+mir.parentNode.classList.contains('pgmono') : ''); if (k===picKey || !ta.clientWidth) return; picKey=k;
+  const k=(Sheet.cw||ta.clientWidth)+'/'+curSize()+'/'+Sheet.z+(SysFont.on() ? '/'+SysFont.get()+mir.parentNode.classList.contains('pgmono') : ''); if (k===picKey || !ta.clientWidth) return; picKey=k;
   const n=textCols()<PIC_COLS; if (n!==picNarrow) { picNarrow=n; document.documentElement.classList.toggle('picnarrow', n); }
 }
 function picView(h){
@@ -11377,7 +11438,7 @@ async function hRestore(e){
   const was=dayKey(new Date(e.t))===today() ? hm(e.t) : vWhen(e.t); vFor=null;
   if (mode==='hist') closeHist(); else if (mode==='cmd') closeCmd();
   setText(Ink.mount(k,e.text)); Ver.since=false; clearTimeout(Ver.timer);
-  const p=ta.value.length; ta.setSelectionRange(p,p); ta.scrollTop=1e9; paint();
+  const p=ta.value.length; ta.setSelectionRange(p,p); ta.scrollTop=1e9; paint(); Sheet.end();
   status('RESTORED THE VERSION OF '+was.toUpperCase()+'. THE TEXT BEFORE IS IN HISTORY');
 }
 /* label version e (the page now becomes a version first) */
@@ -11877,7 +11938,7 @@ const Share={
     const todo=[]; let off=0, i=0, n, last=null;
     while (i<ps.length && (n=tw.nextNode())) {
       let len=n.data.length; const pe=n.parentElement;
-      if (pe && pe.classList.contains('cur') && n.data===' ' && (off>=v.length || v[off]==='\n')) len=0;
+      if (pe && pe.classList.contains('cur') && n.data==='\u00a0' && (off>=v.length || v[off]==='\n')) len=0;
       while (i<ps.length && ps[i].p<off+len) { todo.push([n, ps[i].p-off, ps[i]]); i++; }
       off+=len; if (len) last=n;
     }
@@ -12804,7 +12865,7 @@ function numberEnter(){
 function textCols(){
   const sp=document.createElement('span'); sp.textContent='0'.repeat(40); sp.style.visibility='hidden'; mir.append(sp);
   const w=sp.getBoundingClientRect().width/40; sp.remove();
-  return Math.max(10, Math.floor(ta.clientWidth/(w||8)));
+  return Math.max(10, Math.floor((Sheet.cw||ta.clientWidth)/(w||8)));
 }
 function setAlign(where){
   if (picPlace(where)) return; /* right under a picture: the picture moves */
@@ -13491,6 +13552,336 @@ function linkArgs(){
   cmdCut(h); Lnk.open(h.a); return true;
 }
 
+/* ---------- pages (Sheet): the writing on sheets of paper ----------
+   A page is laid out in one of three ways, each kept per page (Folders.d.fmt) with a usual one for scratch
+   pages and one for days: on sheets of a paper size (A4...), CONT (one endless sheet) or WIDE (the whole
+   window, no sheet: code always). Sizes count in em, 10.5 points an em, so a page breaks at the same words at any
+   text size and zoom and on any screen wide enough. A phone and split view have no room: WIDE there.
+
+   The text box (#ta) cannot have gaps in its text, the drawn copy (#mir) can: .pgb blocks go in where a
+   sheet ends. So that a click and the browser's own scrolling meet the words as drawn, the text box is moved down by the gaps
+   above one page at a time (shift): the page under the mouse, or the one with the cursor while typing. Its top and
+   bottom padding always add up to the same, so both scroll alike. What is selected is then drawn on the copy.
+   A text box cannot be lower than its padding is high, so on sheets it is as tall as all of them and #tas around it scrolls; to the
+   rest of the app it still looks like the text box scrolling (the properties below). */
+const Sheet=(()=>{
+  const root=document.documentElement, pg=ta.closest('.page'), box=ta.parentElement, view=pg.parentElement, PT=10.5, MM=72/25.4;
+  const SIZES={A3:[297,420],A4:[210,297],A5:[148,210],B5:[176,250],LETTER:[215.9,279.4],LEGAL:[215.9,355.6],TABLOID:[279.4,431.8]};
+  const NAMES={A3:'A3',A4:'A4',A5:'A5',B5:'B5',LETTER:'Letter',LEGAL:'Legal',TABLOID:'Tabloid'};
+  const LH=1.32, GAP=14, OUT=20;
+  const textW=pw=>pw<53.9 ? pw-5.6 : pw-8.4; /* the writing's width on a sheet; A4 has room for 80 columns of the even font, as on paper: tables and text beside pictures need them */
+  const okFmt=v=>{ v=String(v||'').toUpperCase(); return v==='CONT'||v==='CONTINUOUS' ? 'CONT' : v==='WIDE' ? v : SIZES[v.replace(/-L$/,'')] ? v : null; };
+  const asScratch=k=>isScratch(k) || isShared(k) && !(Share.L && Share.L.meta && Share.L.meta.day);
+  const usualOf=x=>okFmt(ls.get(x ? 'fmtx' : 'fmtd')) || (x ? 'A4' : 'CONT'), usual=k=>usualOf(asScratch(k));
+  const held=new Map(); /* picked here, before the folder list with it is saved */
+  const own=k=>{ try { return okFmt(held.get(k) || (Folders.d.fmt||{})[k]); } catch(e){ return null; } };
+  const drawn=()=>Ink.paths().some(PageInk.draw);
+  const can=k=>!!k && isModern() && !Code.pageLang(k) && !Opened.isPdf(k);
+  /* drawings are not tied to words: a page drawn on before there were sheets keeps its width until a size is picked */
+  const layout=(k, ink)=>!can(k) ? 'WIDE' : own(k) || ((k===cur ? drawn() : ink) ? 'WIDE' : usual(k));
+  const paper=f=>{ const L=/-L$/.test(f), s=SIZES[String(f).replace(/-L$/,'')]||SIZES.A4, [w,h]=L ? [s[1],s[0]] : s; return {w:w*MM, h:h*MM, mm:[w,h]}; };
+  const fmtName=f=>f==='CONT' ? 'Continuous' : f==='WIDE' ? 'Full width' : NAMES[f.replace(/-L$/,'')]+(/-L$/.test(f) ? ', landscape' : '');
+
+  const mk=(id, cls)=>{ const e=document.createElement('div'); if (id) e.id=id; if (cls) e.className=cls; return e; };
+  const back=mk('shts'), strip=mk('', 'shs'), lines=mk('', 'shl'); back.setAttribute('aria-hidden','true'); strip.append(lines); back.append(strip); pg.prepend(back);
+
+  const proto=p=>{ let o=ta; while ((o=Object.getPrototypeOf(o))) { const d=Object.getOwnPropertyDescriptor(o, p); if (d) return d; } };
+  for (const p of ['scrollTop','scrollHeight','clientHeight']) { const d=proto(p); Object.defineProperty(ta, p, {configurable:true, get:()=>paged() ? box[p] : d.get.call(ta), set:v=>{ if (paged()) box[p]=v; else if (d.set) d.set.call(ta, v); }}); }
+  const inner=proto('scrollTop'), rect0=ta.getBoundingClientRect.bind(ta); ta.getBoundingClientRect=()=>paged() ? box.getBoundingClientRect() : rect0();
+  box.addEventListener('scroll', ()=>{ if (paged()) ta.dispatchEvent(new Event('scroll')); });
+
+  /* ---- zoom: AUTO is 100%, smaller where the window is too narrow for the sheet; FIT the whole width ---- */
+  const STEPS=[.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3];
+  const zoomOf=()=>{ const z=gget('zoom'); return z==='FIT' ? z : typeof z==='number' && z>=.5 && z<=3 ? z : 'AUTO'; };
+  let G={mode:'WIDE', z:1, x0:0, y0:0}, P=[{row:0, off:0, top:0}], rows=1, shift=0, C=null, tbl={v:null, n:0}, key='';
+  const paged=()=>G.mode==='PAGES';
+  function tableCols(v){ /* the widest table row: its sheet is as wide as it needs, or the table would fall apart */
+    if (tbl.v===v) return tbl.n; let n=0;
+    if (/[│├┌└]/.test(v)) for (const l of v.split('\n')) if (/^\s*[┌│├└]/.test(l)) n=Math.max(n, Sty.strip(l).trimEnd().length);
+    tbl={v, n}; return n;
+  }
+  function measure(v){
+    const em=curSize(), avail=view.clientWidth, want=zoomOf(), f=layout(cur), small=innerWidth<700 || root.classList.contains('xsplit');
+    const W={mode:'WIDE', fmt:f, z:typeof want==='number' ? want : 1, w:avail, x0:0, y0:0};
+    if (Opened.isPdf(cur)) W.z=1;
+    if (f==='WIDE' || small || !avail) return W;
+    const p=paper(f==='CONT' ? 'A4' : f), pw=p.w/PT, ph=p.h/PT, tw=textW(pw), n=tableCols(v), cw=Math.max(tw, n ? n*.6+.4 : 0), m=(pw-tw)/2;
+    const ln=Code.lnShown() ? 3.4 : 0, mn=Math.max(1.5, ln), full=cw+2*Math.max(m, mn), least=cw+2*mn;
+    let z = want==='FIT' ? avail/(full*em) : want==='AUTO' ? Math.min(1, avail/(least*em)) : want;
+    if (want==='AUTO' && z<.55) return W; /* too narrow for a sheet one can read */
+    z=Math.max(.3, Math.min(3, z));
+    const fs=em*z, w=Math.min(full*fs, Math.max(avail, least*fs)), side=(w-cw*fs)/2, all=Math.max(avail, w), l1=Math.round(LH*em), lh=Math.floor(l1*z*64)/64; /* whole pixels at 100%, and in step with the zoom, so that drawings stay beside their words (browsers place lines on 64ths) */
+    const g={mode:f==='CONT' ? 'CONT' : 'PAGES', fmt:f, z, w:all, sw:w, sx:(all-w)/2, side, lh, x0:(all-w)/2+side, cw:cw*fs};
+    if (f==='CONT') { g.mt=Math.round(2.2*em)*z; g.mb=Math.round(3*fs); }
+    else { const mv=Math.min(4.6, ph*.07); g.k=Math.max(4, Math.floor((ph-2*mv)/LH)); const m1=Math.round(mv*em); g.mt=m1*z;
+      g.T=2*g.lh*Math.max(1, Math.ceil((2*m1+GAP)/(2*l1)-.25)); g.mb=g.T-GAP-g.mt; g.H=g.k*g.lh+g.T; } /* T, from the last row of a sheet to the first of the next: whole rows, so ruled lines carry on */
+    g.y0=OUT+g.mt; return g;
+  }
+  /* before the text is drawn: how wide, how big, where it starts */
+  function fit(){
+    const v=ta.value, g=measure(v), k=JSON.stringify(g); if (k===key) return false; const was=G, top=ta.scrollTop; G=g; key=k; C=null;
+    const on=g.mode!=='WIDE'; root.classList.toggle('sheet', on); root.classList.toggle('sheets', g.mode==='PAGES'); if ((was.mode==='PAGES')!==(g.mode==='PAGES')) { ta.style.height=g.mode==='PAGES' ? mir.scrollHeight+'px' : ''; box.scrollTop=0; ta.scrollTop=top; } root.classList.toggle('zmd', g.z!==1);
+    pg.style.fontSize=g.z===1 ? '' : g.z+'em'; pg.style.setProperty('--z', g.z); view.classList.toggle('wide', on && g.w>view.clientWidth+1); pg.style.width=on && g.w>view.clientWidth+1 ? g.w+'px' : '';
+    for (const e of [ta, mir]) { const s=e.style; if (on) { s.paddingLeft=g.x0+'px'; s.paddingRight=(g.w-g.x0-g.cw)+'px'; s.lineHeight=g.lh+'px'; } else if (was.mode!=='WIDE') s.paddingLeft=s.paddingRight=s.lineHeight=s.paddingTop=s.paddingBottom=''; }
+    if (on) { strip.style.left=g.sx+'px'; strip.style.width=g.sw+'px'; lines.style.cssText='left:'+g.side+'px;width:'+g.cw+'px;top:'+g.mt+'px;line-height:'+g.lh+'px'; mir.style.setProperty('--sm', g.side+'px'); mir.style.setProperty('--sx', g.sx+'px'); mir.style.setProperty('--mb', g.mb+'px'); }
+    if (view.classList.contains('wide')) view.scrollLeft=Math.min((g.w-view.clientWidth)/2, g.x0-24); /* the beginning of the lines in sight */
+    edges(); try { Ink.align(); } catch(e){} button(); return true;
+  }
+  /* the colour around the sheet reaches the bars above and below and both edges of the window */
+  function edges(){
+    if (G.mode==='WIDE') return; const r=view.getBoundingClientRect(), t=$('xtabs').offsetHeight ? $('xtabs') : document.querySelector('#ed .bar.top'), b=st.hidden ? cl : st; if (!r.width) return;
+    const gap=r.top-t.getBoundingClientRect().bottom, had=parseFloat(view.style.getPropertyValue('--lift'))||0; if (Math.abs(gap)>.6) view.style.setProperty('--lift', Math.max(0, had+gap)+'px'); /* the sheets scroll right up to the bar */
+    view.style.setProperty('--dt', '2px'); view.style.setProperty('--db', Math.max(0, b.getBoundingClientRect().top-r.bottom)+'px');
+  }
+
+  /* ---- where the sheets end ---- */
+  const NOT='.mr,.hr,.pimg,.pnone,.pchip,.pgb';
+  function nodes(){ /* the copy's text nodes with their place in the text; the blank drawn for a cursor at a line's end is not text */
+    const v=ta.value, w=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT), N=[], S=[]; let n, o=0;
+    while ((n=w.nextNode())) { if (!n.data || n.parentNode!==mir && n.parentNode.closest(NOT)) continue;
+      if (n.data==='\u00a0' && n.parentNode.classList.contains('cur') && v[o]!=='\u00a0') continue;
+      if (o>=v.length) break; N.push(n); S.push(o); o+=n.data.length; }
+    return {N, S};
+  }
+  function find({N,S}, off){ let a=0, b=N.length-1; while (a<b) { const m=(a+b+1)>>1; if (S[m]<=off) a=m; else b=m-1; } return [N[a], off-S[a]]; }
+  const origin=()=>mir.getBoundingClientRect().top+mir.clientTop-mir.scrollTop+G.y0;
+  function full(v){ /* from the text as it runs without gaps: which words start each sheet */
+    for (const e of mir.querySelectorAll('.pgb')) e.remove();
+    const T=nodes(), r=document.createRange(), o0=origin(), len=v.length;
+    const rowAt=off=>{ for (let i=off;i>=0;i--) { const [n,j]=find(T,i); if (!n) return 0; r.setStart(n,j); r.setEnd(n,Math.min(j+1,n.data.length)); const R=r.getClientRects(), q=R[R.length-1]; if (q && q.height) return Math.max(0, Math.floor((q.top+q.height/2-o0)/G.lh)); } return 0; };
+    const last=!len ? 0 : rowAt(len-1)+(v[len-1]==='\n' ? 1 : 0); rows=last+1;
+    const out=[{row:0, off:0}];
+    if (rows>G.k) {
+      const whole=picBlocks(v).map(b=>[b.s, b.e]); /* what stays on one sheet if it fits: pictures, code, tables */
+      for (const b of Code.blocks(v)) whole.push([b.s, b.e]);
+      for (const m of v.matchAll(/^[┌│├└].*(?:\n[┌│├└].*)*/gm)) whole.push([m.index, m.index+m[0].length]);
+      for (let at=0; last-at>=G.k;) {
+        const want=at+G.k; let lo=out[out.length-1].off, hi=len; while (lo<hi) { const m=(lo+hi)>>1; if (rowAt(m)>=want) hi=m; else lo=m+1; }
+        let off=lo, row=want; if (off>=len && v[len-1]!=='\n') break;
+        const w=whole.find(([a,b])=>off>a && off<=b); if (w) { const ro=rowAt(w[0]); if (ro>at && rowAt(Math.max(w[0], w[1]-1))-ro<G.k) { off=w[0]; row=ro; } }
+        const hx=off<len && find(T,off)[0].parentNode.closest('.hx'); if (hx) { const i=T.N.findIndex(n=>hx.contains(n)), ro=rowAt(T.S[i]); if (ro>at) { off=T.S[i]; row=ro; } }
+        out.push({row, off}); at=row;
+      }
+    }
+    return out;
+  }
+  const tops=L=>{ L[0].top=0; for (let i=1;i<L.length;i++) L[i].top=L[i-1].top+G.T+(G.k-(L[i].row-L[i-1].row))*G.lh; return L; };
+  function gaps(L, v){
+    if (L.length<2) return; const T=nodes();
+    for (let i=L.length-1;i>0;i--) {
+      const e=mk('', 'pgb'), rest=(G.k-(L[i].row-L[i-1].row))*G.lh; e.style.height=(G.T+rest)+'px'; e.style.setProperty('--r', rest+'px'); L[i].el=e;
+      if (L[i].off>=v.length) { const c=mir.querySelector('.cur'), t=c && c.textContent==='\u00a0' && ta.selectionEnd===v.length && c.parentNode===mir ? c : mir.lastChild; mir.insertBefore(e, t); continue; }
+      let [n,j]=find(T, L[i].off); if (j>0) n=n.splitText(j);
+      while (n.parentNode!==mir && !n.previousSibling) n=n.parentNode;
+      const b=n.previousSibling; if (b && b.nodeType===1 && b.classList.contains('cur') && b.textContent==='\u00a0' && v[L[i].off]==='\n' && ta.selectionEnd===L[i].off) n=b;
+      n.parentNode.insertBefore(e, n);
+    }
+  }
+  /* after an edit that moved no line across a sheet's end, the ends are where they were: cheaper than measuring again */
+  function carry(v){
+    const a0=C.v, n=Math.min(a0.length, v.length); let a=0, b=0; while (a<n && a0[a]===v[a]) a++; while (b<n-a && a0[a0.length-1-b]===v[v.length-1-b]) b++;
+    const d=v.length-a0.length, end=a0.length-b, ls=v.lastIndexOf('\n', a-1)+1, e=v.indexOf('\n', v.length-b), le=e<0 ? v.length : e, L=[];
+    for (const p of C.P) { const off=!p.off || p.off<=a ? p.off : p.off>=end ? p.off+d : -1; if (off<0 || off>=v.length && off) return null;
+      if (off && off>=ls && off<=le+1) return null; /* the line written on runs across, or ends, a sheet */
+      L.push({row:p.row, off}); }
+    return L;
+  }
+  let late=0;
+  function flow(){
+    if (G.mode==='WIDE') { P=[{row:0, off:0, top:0}]; clear(); return; }
+    const v=ta.value;
+    if (!paged()) { P=[{row:0, off:0, top:0}]; clear(); }
+    else {
+      mir.style.paddingTop=G.y0+'px';
+      if (C && C.v===v) { P=C.P; gaps(P, v); }
+      else {
+        let L=C && C.P.length>1 && Math.abs(v.length-C.v.length)<2000 ? carry(v) : null;
+        if (L) { tops(L); gaps(L, v); const o0=origin();
+          if (L.some((p,i)=>i && Math.abs(p.el.getBoundingClientRect().top-o0-(L[i-1].top+p.row*G.lh))>1)) L=null;
+          else { const r=document.createRange(), T=nodes(), [n,j]=find(T, v.length-1); r.setStart(n,j); r.setEnd(n,j+1); const R=r.getClientRects(), q=R[R.length-1], x=L[L.length-1];
+            if (!q) L=null; else { rows=Math.floor((q.top+q.height/2-o0-x.top)/G.lh)+1+(v.endsWith('\n') ? 1 : 0); if (rows-x.row>G.k) L=null; } } }
+        if (!L) { L=tops(full(v)); gaps(L, v); }
+        else { clearTimeout(late); late=setTimeout(()=>{ C=null; repaint(); }, 700); } /* and measured after all, once it is quiet */
+        P=L; C={v, P};
+      }
+    }
+    flowPad();
+  }
+  function flowPad(){
+    const pb=paged() ? (G.k-(rows-P[P.length-1].row))*G.lh+G.mb+OUT : G.mb+OUT, big=Math.max(G.extra||0, root.classList.contains('clean') ? ta.clientHeight : root.classList.contains('focus') ? ta.clientHeight*.6 : 0); G.pb=Math.max(pb, big);
+    if (shift>=P.length) shift=P.length-1;
+    mir.style.paddingTop=G.y0+'px'; mir.style.paddingBottom=G.pb+'px'; pads();
+  }
+  function pads(){
+    if (G.mode==='WIDE') return; const a=P[shift].top, b=P[P.length-1].top, t=(G.y0+a)+'px', u=(G.pb+b-a)+'px', s=ta.scrollTop, h=paged() ? G.y0+b+(rows)*G.lh+G.pb+'px' : '';
+    if (paged() && inner.get.call(ta)) inner.set.call(ta, 0);
+    if (ta.style.paddingTop===t && ta.style.paddingBottom===u && ta.style.height===h) return;
+    ta.style.paddingTop=t; ta.style.paddingBottom=u; ta.style.height=h; if (ta.scrollTop!==s) ta.scrollTop=s;
+  }
+  /* room under the last line for what hangs below it (a signature) */
+  const room=n=>{ if ((G.extra||0)===n) return; G.extra=n; flowPad(); done(); };
+  const setShift=i=>{ i=Math.max(0, Math.min(i, P.length-1)); if (i===shift) return; shift=i; pads(); };
+  const caretOff=()=>ta.selectionDirection==='backward' ? ta.selectionStart : ta.selectionEnd;
+  const pageOf=off=>{ let i=P.length-1; while (i>0 && P[i].off>off) i--; return i; };
+  const pageAt=y=>paged() ? Math.max(0, Math.min(P.length-1, Math.floor((y-mir.getBoundingClientRect().top+ta.scrollTop-OUT+GAP/2)/G.H))) : 0;
+  /* the top and bottom of the writing on a sheet, on screen */
+  const span=i=>{ const t=origin()+P[i].top+P[i].row*G.lh, n=(i+1<P.length ? P[i+1].row : rows)-P[i].row; return [t, t+n*G.lh]; };
+
+  /* ---- the cursor in sight ---- */
+  let typed=false, lastAt='', wantEnd=false;
+  const side=q=>{ if (!view.classList.contains('wide')) return; const V=view.getBoundingClientRect(); if (q.right+40>V.right) view.scrollLeft+=q.right+40-V.right; else if (q.left-24<V.left) view.scrollLeft-=V.left-q.left+24; };
+  function see(mid){
+    const q=caretBox(), M=mir.getBoundingClientRect(), h=ta.clientHeight, pad=Math.min(G.lh, h/6); let s=ta.scrollTop; side(q);
+    if (mid) { const y=q.bottom-M.top+mir.scrollTop; s=y<h*.8 ? 0 : y-h*.7; }
+    else if (q.bottom+pad>M.top+h) s+=q.bottom+pad-M.top-h; else if (q.top-pad<M.top) s-=M.top-q.top+pad; else return;
+    ta.scrollTop=mir.scrollTop=Math.max(0, s);
+  }
+  /* last of all, when the copy is complete */
+  function done(){
+    if (G.mode==='WIDE') { back.hidden=true; return; } back.hidden=false;
+    const at=ta.selectionStart+'/'+ta.selectionEnd+'/'+ta.value.length;
+    if (paged()) { if (typed) { setShift(pageOf(caretOff())); if (at!==lastAt && !focusOn) see(); } marks(); } else if (typed && at!==lastAt) side(caretBox());
+    lastAt=at; lines.dataset.paper=mir.dataset.paper||''; if (!mir.dataset.paper) delete lines.dataset.paper;
+    const h=paged() ? P.length*G.H-GAP : Math.max(mir.scrollHeight-OUT, ta.clientHeight)+40; strip.style.height=h+'px'; lines.style.height=(paged() ? h-G.mt-G.mb : h-G.mt-G.mb-40)+'px';
+    roll(); button();
+  }
+  const roll=()=>{ if (G.mode!=='WIDE') strip.style.transform='translateY('+(OUT-ta.scrollTop)+'px)'; };
+  /* the cursor at the end of the page just opened (the last sheet may be mostly empty: not its bottom) */
+  const end=()=>{ if (paged()) { setShift(pageOf(caretOff())); see(true); roll(); } };
+
+  /* ---- what is selected, drawn on the copy: the text box has it in the right place on one sheet only ---- */
+  const HL=!!(window.CSS && CSS.highlights && window.Highlight);
+  function clear(){ if (HL) CSS.highlights.delete('pgsel'); root.classList.remove('pgsel'); }
+  function marks(){
+    const a=ta.selectionStart, b=ta.selectionEnd; if (!HL || P.length<2 || a===b) return clear();
+    const T=nodes(), [n,i]=find(T,a), [m,j]=find(T,b-1); if (!n || !m) return clear();
+    const r=document.createRange(); r.setStart(n,i); r.setEnd(m,Math.min(m.data.length, j+1)); CSS.highlights.set('pgsel', new Highlight(r)); root.classList.add('pgsel');
+  }
+
+  /* ---- the mouse and the keys ---- */
+  const many=()=>paged() && P.length>1;
+  let py=null, drag=null;
+  const nearOff=(x, y)=>Drop.offsetAt(x, y);
+  ta.addEventListener('keydown', e=>{ if (!many()) { typed=paged(); return; } if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return; typed=true; setShift(pageOf(caretOff())); }, true);
+  ta.addEventListener('input', ()=>{ typed=true; }, true);
+  /* a text box that does not scroll by itself has no idea how far a page up or down is */
+  ta.addEventListener('keydown', e=>{ if (!paged() || !/^Page(Up|Down)$/.test(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return; e.preventDefault();
+    const q=caretBox(), M=mir.getBoundingClientRect(), d=e.key==='PageDown' ? 1 : -1, was=ta.scrollTop, y=Math.max(M.top+G.lh, Math.min((q.top+q.bottom)/2, M.bottom-G.lh)), anchor=ta.selectionDirection==='backward' ? ta.selectionEnd : ta.selectionStart;
+    ta.scrollTop=mir.scrollTop=was+d*ta.clientHeight*.85; let p=nearOff(q.left+1, y); if (p==null || Math.abs(ta.scrollTop-was)<G.lh) p=d>0 ? ta.value.length : 0;
+    e.shiftKey ? ta.setSelectionRange(Math.min(anchor,p), Math.max(anchor,p), p<anchor ? 'backward' : 'forward') : ta.setSelectionRange(p, p); repaint(); });
+  ta.addEventListener('pointermove', e=>{ py=e.clientY; if (!many() || drag) return; if (e.pointerType==='mouse' && (e.movementX || e.movementY || e.buttons)) { typed=false; setShift(pageAt(py)); } }, true);
+  ta.addEventListener('pointerleave', ()=>{ py=null; if (many() && !drag) setShift(pageOf(caretOff())); });
+  ta.addEventListener('wheel', ()=>{ typed=false; }, {passive:true, capture:true});
+  let off=false;
+  ta.addEventListener('pointerdown', e=>{ typed=false; off=false; if (!paged()) return; const i=pageAt(e.clientY), [a,b]=span(i); off=e.pointerType==='mouse' && e.button===0 && !e.shiftKey && (i!==shift || e.clientY<a || e.clientY>=b && i<P.length-1); setShift(i); }, true);
+  /* a press in a sheet's margin, or where the text box was not lined up yet, is worked out from the copy */
+  ta.addEventListener('mousedown', e=>{
+    if (!off || e.button || e.detail>1 || !many()) return; off=false; const p=nearOff(e.clientX, e.clientY); if (p==null) return;
+    e.preventDefault(); ta.focus({preventScroll:true}); ta.setSelectionRange(p, p); repaint(); drag={p};
+  });
+  addEventListener('pointermove', e=>{ if (!drag) return; if (!e.buttons) { drag=null; return; } drag.x=e.clientX; drag.y=e.clientY; reach(); });
+  function reach(){ if (!drag) return; const M=mir.getBoundingClientRect(), q=nearOff(drag.x, Math.max(M.top+2, Math.min(drag.y, M.bottom-2))), by=drag.y<M.top ? drag.y-M.top : drag.y>M.bottom ? drag.y-M.bottom : 0;
+    if (q!=null) ta.setSelectionRange(Math.min(drag.p,q), Math.max(drag.p,q), q<drag.p ? 'backward' : 'forward');
+    clearTimeout(drag.t); if (by) drag.t=setTimeout(()=>{ if (drag) { ta.scrollTop+=Math.max(-40, Math.min(40, by)); mir.scrollTop=ta.scrollTop; reach(); } }, 30); }
+  addEventListener('pointerup', ()=>{ if (drag) clearTimeout(drag.t); drag=null; }, true);
+  ta.addEventListener('scroll', ()=>{ roll(); if (many() && py!=null && !typed && !drag) setShift(pageAt(py)); });
+  /* a point on screen, moved onto the nearest writing of its sheet */
+  const near=(x, y)=>{ if (G.mode==='WIDE') return [x, y]; const M=mir.getBoundingClientRect(), i=pageAt(y), [a,b]=paged() ? span(i) : [origin(), 1e9]; return [Math.max(M.left+G.x0+1, Math.min(x, M.left+G.x0+G.cw-1)), Math.max(a+2, Math.min(y, b-2))]; };
+  /* Ctrl and the wheel (or a pinch on a trackpad) zoom the page, not the browser */
+  let wz=0; view.addEventListener('wheel', e=>{ if (!e.ctrlKey || !isModern() || Reader.on || !out.hidden || mode!=='edit') return; e.preventDefault(); wz+=e.deltaMode ? e.deltaY*20 : e.deltaY; if (Math.abs(wz)<(Math.abs(e.deltaY)>=50 ? 1 : 24)) return; step(wz<0 ? 1 : -1); wz=0; }, {passive:false});
+  new ResizeObserver(()=>{ edges(); repaint(); }).observe(view);
+
+  /* ---- picking ---- */
+  function setZoom(z){
+    const M=mir.getBoundingClientRect(), on=G.mode!=='WIDE', f=on ? (ta.scrollTop+ta.clientHeight/2)/Math.max(1, mir.scrollHeight) : 0;
+    gset('zoom', z); paint(); if (on && ta.scrollTop>0) { ta.scrollTop=f*mir.scrollHeight-ta.clientHeight/2; mir.scrollTop=ta.scrollTop; roll(); } status('ZOOM '+pct()); draw();
+  }
+  const pct=()=>Math.round(G.z*100)+'%';
+  function step(d){ const z=G.z, n=d>0 ? STEPS.find(s=>s>z+.011) : [...STEPS].reverse().find(s=>s<z-.011); if (n) setZoom(n===1 ? 'AUTO' : n); }
+  async function keep(k, f){ held.set(k, f); await Folders.load(); const d=Folders.d; d.fmt=d.fmt||{}; d.fmt[k]=f; await Folders.save(); }
+  /* drawings move along with their sheet when the sheets change */
+  function moveInk(was, WP){
+    if (was.mode!=='PAGES' && G.mode!=='PAGES') return; const a=was.lh/was.z, b=G.lh ? G.lh/G.z : a;
+    Ink.shift(y=>{ let i=WP.length-1; while (i>0 && (WP[i].top+WP[i].row*was.lh-GAP-was.mt)/was.z>y) i--; const r=(y-WP[i].top/was.z)/a; let j=P.length-1; while (j>0 && P[j].row>Math.max(r, WP[i].row)) j--; return r*b+P[j].top/G.z-y; });
+  }
+  function choose(f){
+    if (!can(cur) || layout(cur)===f && own(cur)) return; const k=cur, was=G, WP=P, same=layout(k)===f;
+    if (isShared(k)) held.set(k, f); else keep(k, f).catch(()=>{});
+    if (same) return; C=null; paint(); moveInk(was, WP); typed=true; if (paged()) { setShift(pageOf(caretOff())); see(); roll(); }
+    status('PAGE: '+fmtName(f).toUpperCase()); draw();
+    if (G.mode==='WIDE' && f!=='WIDE') toast(root.classList.contains('xsplit') ? 'Split view has no room for sheets. They show when one page is open.' : 'This window is too narrow for a sheet. It shows on a wider one, in PDFs and on paper.', 6);
+  }
+  function setUsual(f, scratch){ ls.set(scratch ? 'fmtx' : 'fmtd', f); prefStore().catch(()=>{}); }
+  let lastSize='';
+  const sizeNow=()=>{ const f=layout(cur); return SIZES[f.replace(/-L$/,'')] ? f : lastSize || (okFmt(usual(cur)).match(/^(CONT|WIDE)$/) ? 'A4' : usual(cur)); };
+  /* the first drawing on a page: it stays laid out like now, so the drawing stays where it was made */
+  const pin=()=>{ if (drawn() && can(cur) && !isShared(cur) && !own(cur) && G.fmt && G.fmt!=='WIDE') keep(cur, G.fmt).catch(()=>{}); };
+
+  /* ---- how many pages (Details) ---- */
+  function count(k, text, ink){
+    const f=layout(k, ink), c=f==='CONT' || f==='WIDE', s=c ? 'A4' : f, p=paper(s), name=fmtName(s)+', '+p.mm.map(x=>Math.round(x*10)/10).join(' × ')+' mm';
+    if (k===cur && paged() && ta.value===text) return {n:P.length, name, c};
+    const pw=p.w/PT, ph=p.h/PT, t=tableCols(text), cw=Math.max(textW(pw), t ? t*.6+.4 : 0), d=mk('');
+    d.style.cssText='position:absolute;visibility:hidden;left:0;top:0;font-size:16px;line-height:21px;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;width:'+cw*16+'px'; d.textContent=text+'\u200b'; pg.append(d); const h=d.offsetHeight; d.remove();
+    return {n:Math.max(1, Math.ceil(Math.round(h/21)/Math.max(4, Math.floor((ph-2*Math.min(4.6, ph*.07))/LH)))), name, c};
+  }
+
+  /* ---- the button in the top bar and what it opens ---- */
+  const B=$('zmb'), W=$('zmp'); let on=false;
+  const I={zoom:'<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5M8 11h6M11 8v6"/>', minus:'<path d="M5 12h14"/>', plus:'<path d="M5 12h14M12 5v14"/>', fit:'<path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/>', full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>'};
+  const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>';
+  B.innerHTML=svg('zoom');
+  function button(){ const show=!!cur && isModern() && unlockedNow() && !Opened.isPdf(cur); if (B.hidden===show) { B.hidden=!show; if (!show) close(); Menu.fitSoon(); } const t='Zoom and page size ('+pct()+')'; if (B.title!==t) { B.title=t; B.setAttribute('aria-label', t); } }
+  function draw(){
+    if (!on) return; const had=document.activeElement && W.contains(document.activeElement) ? document.activeElement.dataset.z : null; W.replaceChildren();
+    const b=(z, html, title, f, cls)=>{ const e=document.createElement('button'); e.type='button'; e.dataset.z=z; e.innerHTML=html; if (title) { e.title=title; e.setAttribute('aria-label', title); } if (cls) e.className=cls; e.onclick=f; return e; };
+    const r=mk('', 'zr'), q=zoomOf(), out_=b('out', svg('minus'), 'Smaller', ()=>step(-1), 'rd'), in_=b('in', svg('plus'), 'Bigger', ()=>step(1), 'rd');
+    out_.disabled=G.z<=STEPS[0]+.011; in_.disabled=G.z>=STEPS[STEPS.length-1]-.011;
+    const l=mk('', 'zl'); l.innerHTML=svg('zoom')+'<span>Zoom</span>'; r.append(l, out_, b('100', pct(), 'Back to 100%', ()=>setZoom('AUTO'), 'pc'), in_, mk('', 'zv'));
+    if (G.mode!=='WIDE') { const f=b('fit', svg('fit'), 'Fit the width', ()=>setZoom(zoomOf()==='FIT' ? 'AUTO' : 'FIT'), 'rd'); f.setAttribute('aria-pressed', q==='FIT'); r.append(f); }
+    if (document.fullscreenEnabled) { const f=b('full', svg('full'), document.fullscreenElement ? 'Leave full screen' : 'Full screen', ()=>{ (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(()=>{}); }, 'rd'); f.setAttribute('aria-pressed', !!document.fullscreenElement); r.append(f); }
+    W.append(r);
+    if (can(cur) && innerWidth>=700) { const f=layout(cur), c=f==='CONT' || f==='WIDE', s=mk('', 'zr zs'), g=mk('', 'zg'); g.setAttribute('role','group'); g.setAttribute('aria-label','Layout');
+      for (const [v,t,h] of [['P','Pages','Sheets of paper, one after another'],['C','Continuous','One long sheet, no page breaks']]) { const x=b(v, t, h, ()=>choose(v==='C' ? 'CONT' : sizeNow())); x.setAttribute('aria-pressed', v==='C' ? f==='CONT' : !c); g.append(x); }
+      const o=document.createElement('select'); o.dataset.z='size'; o.setAttribute('aria-label','Page size'); o.title='Page size'; o.disabled=c; const now=sizeNow(), land=/-L$/.test(now); for (const n of Object.keys(SIZES)) o.add(new Option(NAMES[n], n)); o.value=now.replace(/-L$/,''); o.onchange=()=>{ lastSize=o.value+(land ? '-L' : ''); choose(lastSize); };
+      s.append(g, o); W.append(s); }
+    if (had) { const e=W.querySelector('[data-z="'+had+'"]'); if (e) e.focus(); }
+  }
+  function place(){ if (!on) return; const r=B.getBoundingClientRect(), w=W.offsetWidth; W.style.top=Math.round(r.bottom+6)+'px'; W.style.left=Math.round(Math.max(10, Math.min(r.left+r.width/2-w/2, innerWidth-w-10)))+'px'; }
+  function open(){ menuOpens(B); on=true; W.hidden=false; B.classList.add('open'); B.setAttribute('aria-expanded','true'); draw(); place(); W.focus({preventScroll:true}); }
+  function close(b){ if (!on) return; on=false; W.hidden=true; B.classList.remove('open'); B.setAttribute('aria-expanded','false'); if (b && mode==='edit') ta.focus({preventScroll:true}); }
+  B.addEventListener('mousedown', e=>e.preventDefault());
+  B.addEventListener('click', ()=>on ? close(true) : open());
+  B.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.stopPropagation(); on ? close(true) : open(); } });
+  W.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='+' || e.key==='=') step(1); else if (e.key==='-') step(-1); else if (e.key==='0') setZoom('AUTO'); });
+  addEventListener('keydown', e=>{ if (on && e.key==='Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(true); } }, true);
+  onAway(e=>{ if (on && !W.contains(e.target) && !B.contains(e.target)) close(); });
+  addEventListener('resize', place); document.addEventListener('fullscreenchange', ()=>{ draw(); place(); });
+
+  /* ---- the menus ---- */
+  const size=f=>{ const L=/-L$/.test(layout(cur)); choose(f+(L ? '-L' : '')); };
+  const back2=f=>()=>{ f(); if (mode==='edit') ta.focus({preventScroll:true}); };
+  const kind=()=>isScratch(cur) ? 'scratch pages' : 'days';
+  const MENU=[
+    {t:'Page size', sub:[
+      {t:'Continuous', on:()=>layout(cur)==='CONT', act:back2(()=>choose('CONT'))},
+      {t:'Full width', on:()=>layout(cur)==='WIDE', act:back2(()=>choose('WIDE'))}, '-',
+      ...Object.keys(SIZES).map(n=>({t:NAMES[n], k:SIZES[n].map(x=>Math.round(x)).join(' × ')+' mm', on:()=>layout(cur).replace(/-L$/,'')===n, act:back2(()=>size(n))}))]},
+    {t:'Orientation', sub:[
+      {t:'Portrait', on:()=>!/-L$/.test(layout(cur)), act:back2(()=>choose(sizeNow().replace(/-L$/,'')))},
+      {t:'Landscape', on:()=>/-L$/.test(layout(cur)), act:back2(()=>choose(sizeNow().replace(/-L$/,'')+'-L'))}]},
+    '-',
+    {get t(){ return 'Use this for all '+kind(); }, get dis(){ return !cur || isShared(cur) || layout(cur)===usual(cur); }, act:back2(()=>{ const f=layout(cur); setUsual(f, isScratch(cur)); toast(fmtName(f)+' is now the usual layout for '+kind()+'. A page with a size of its own keeps it.', 6); })}];
+  const ZOOM=[{t:'Zoom in', act:back2(()=>step(1))}, {t:'Zoom out', act:back2(()=>step(-1))}, '-', {t:'100%', on:()=>zoomOf()==='AUTO', act:back2(()=>setZoom('AUTO'))}, {t:'Fit the width', on:()=>zoomOf()==='FIT', act:back2(()=>setZoom('FIT'))}];
+
+  /* the rows on screen, for the line numbers */
+  const rowTops=()=>{ const o=origin(), L=[]; for (let i=0;i<P.length;i++) for (let r=P[i].row, e=i+1<P.length ? P[i+1].row : rows; r<e; r++) L.push(o+P[i].top+r*G.lh); return L; };
+  /* the paper a page is exported and printed on; none picked: as before */
+  const paperOf=k=>{ const f=layout(k, false); return f==='CONT' || f==='WIDE' ? null : paper(f); };
+  return {fit, flow, room, done, end, near, count, can, pin, choose, rowTops, paperOf, okFmt, usualOf, fmtName, setUsual, button, close, reset:()=>{ C=null; },
+    get on(){ return G.mode!=='WIDE'; }, get paged(){ return many(); }, get z(){ return G.z; }, get x0(){ return G.mode==='WIDE' ? 0 : G.x0; }, get y0(){ return G.mode==='WIDE' ? 0 : G.y0; }, get pads(){ return G.mode==='WIDE' ? 0 : P[P.length-1].top-P[shift].top; }, get cw(){ return G.mode==='WIDE' ? 0 : G.cw; }, get layout(){ return layout(cur); }, menu:MENU, zoom:ZOOM};
+})();
+
 let raf=0; const repaint=()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(paint); };
 document.addEventListener('selectionchange', repaint);
 ['keydown','keyup','click','scroll','focus','blur'].forEach(ev=>ta.addEventListener(ev, repaint));
@@ -13561,7 +13952,7 @@ const Below=(()=>{
     if (!held || !lastRow()) return false;
     if (!added()) from={k:cur, v:ta.value, a:ta.selectionStart, n:0};
     const n=ta.value.length; ta.setSelectionRange(n, n); ins('\n'); from.n++;
-    ta.scrollTop=1e9; repaint(); /* the browser does not scroll along by itself here */ return true;
+    if (!Sheet.on) ta.scrollTop=1e9; repaint(); /* the browser does not scroll along by itself here */ return true;
   }
   return {key};
 })();
@@ -15135,6 +15526,10 @@ const CFG_ITEMS=[
   now:()=>ls.get('boardlists')==='ROWS'?'ROWS':'COLUMNS', ok:v=>/^(COLUMNS?|VERTICAL)$/.test(v)?'COLUMNS':/^(ROWS?|HORIZONTAL)$/.test(v)?'ROWS':null, set:v=>{ ls.set('boardlists', v); try { Boards.relayout(); } catch(e){} }},
  {k:'BOARDNUMBERS', d:'A small number on every board card (#14)', vals:'ON or OFF (cards keep their numbers)',
   now:()=>ls.get('boardnums')==='OFF'?'OFF':'ON', ok:onOff, set:v=>{ ls.set('boardnums', v); try { Boards.relayout(); } catch(e){} }},
+ {k:'SCRATCHPAGE', d:'Scratch pages look like', vals:'A4 A3 A5 B5 LETTER LEGAL TABLOID (A4-L: landscape), CONT (no page breaks) or WIDE',
+  now:()=>Sheet.usualOf(true), ok:v=>Sheet.okFmt(v), set:v=>{ ls.set('fmtx', v); repaint(); }},
+ {k:'DAYPAGE', d:'Journal days look like', vals:'the same',
+  now:()=>Sheet.usualOf(false), ok:v=>Sheet.okFmt(v), set:v=>{ ls.set('fmtd', v); repaint(); }},
  {k:'LINENUMBERS', d:'Line numbers in the left margin', vals:'ON or OFF',
   now:()=>lnumOn?'ON':'OFF', ok:onOff, set:v=>{ applyLnum(v==='ON'); paint(); }},
  {k:'SOUND', d:'Typewriter clicks', vals:'ON or OFF',
@@ -15154,7 +15549,7 @@ const CFG_ITEMS=[
   now:()=>(gget(dKey())||{}).auto?'ON':'OFF', ok:onOff, set:v=>gset(dKey(), {...(gget(dKey())||{}), auto:v==='ON'})},
 ];
 const cfgItems = () => CFG_ITEMS.filter(x=>!x.gd || GID);
-const PREF_KEYS = ['THEME','COLOR','SYSFONT','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','BOARDLISTS','BOARDNUMBERS','PASTLOCK','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
+const PREF_KEYS = ['THEME','COLOR','SYSFONT','SIZE','WIDTH','CURSOR','FOCUS','HOME','HOMEPAGE','BOARDLISTS','BOARDNUMBERS','PASTLOCK','SCRATCHPAGE','DAYPAGE','LINENUMBERS','SOUND','SAVER','AUTOLOCK','NAME','LINKEXPIRY'];
 /* the person's own settings, as a small object: {COLOR:'CRT', SIZE:'24', ...} */
 function prefSnap(){
   const p={};
@@ -15163,6 +15558,8 @@ function prefSnap(){
   if (!localStorage.getItem('fournal:cursor2')) delete p.CURSOR;
   if (!localStorage.getItem('fournal:theme')) delete p.THEME;
   if (!SysFont.picked()) delete p.SYSFONT;
+  if (!ls.get('fmtx')) delete p.SCRATCHPAGE;
+  if (!ls.get('fmtd')) delete p.DAYPAGE;
   return p;
 }
 const samePrefs = (a,b) => !!a && !!b && PREF_KEYS.every(k=>a[k]===b[k]);
@@ -15548,6 +15945,8 @@ const Settings=(()=>{
         step('Text width','How many characters fit on a line of a page.','WIDTH','',()=>String(stepIn(WID,wNow()||130,-1)),()=>wNow()>=120||!wNow() ? 'AUTO' : String(stepIn(WID,wNow(),1))), b]; }],
     ['Writing', ()=>[pick('Cursor','','CURSOR',[['LINE','Underscore'],['BLOCK','Block']]),
       sw('Focus mode','The line you write stays in the middle of the screen.','FOCUS'),
+      pick('Scratch pages','Sheets of paper, or one long sheet with no page breaks. Edit > Page format changes one page.','SCRATCHPAGE',[['A4','A4'],['LETTER','Letter'],['CONT','Continuous'],['WIDE','Full width']], v=>Sheet.fmtName(v)),
+      pick('Journal days','','DAYPAGE',[['A4','A4'],['LETTER','Letter'],['CONT','Continuous'],['WIDE','Full width']], v=>Sheet.fmtName(v)),
       sw('Line numbers','In the left margin of a page.','LINENUMBERS'),
       sw('Typewriter sound','A soft click for each key.','SOUND'),
       sw('Past days are read only','Days before today can be read but not changed.','PASTLOCK')]],
@@ -16360,6 +16759,7 @@ const Menu=(()=>{
         {t:'Normal text', k:K('Ctrl+Alt+0'), act:write(()=>Sty.set('h',0))},
         '-',
         {t:'Maths', k:'/math', act:write(()=>SLASH.math.run())}]},
+      {t:'Page format', doc:1, sheet:1, sub:Sheet.menu},
       {t:'Cursor to', doc:1, sub:[
         {t:'Middle', k:'/center', act:write(()=>SLASH.center.run())},
         {t:'Right', k:'/right', act:write(()=>SLASH.right.run())},
@@ -16401,6 +16801,7 @@ const Menu=(()=>{
       }))},
       {t:'Line numbers', on:()=>Code.lnShown(), act:quiet(()=>Code.toggleLn(), ()=>'LINE NUMBERS '+(Code.lnShown()?'ON':'OFF'))},
       {t:'Typewriter sound', on:()=>soundOn, act:quiet(()=>{ applySound(!soundOn); if (soundOn) click(true); }, ()=>'SOUND '+(soundOn?'ON':'OFF'))},
+      {t:'Zoom', doc:1, zoom:1, sub:Sheet.zoom},
       {t:'Text size', sub:[
         {t:'Bigger', act:size(1)},
         {t:'Smaller', act:size(-1)},
@@ -16470,6 +16871,8 @@ const Menu=(()=>{
     'Search everything':'<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
     'Copy page':'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     'Format':'<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+    'Page format':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/>',
+    'Zoom':'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/>',
     'Cursor to':'<path d="M17 22h-1a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h1"/><path d="M7 22h1a4 4 0 0 0 4-4"/><path d="M7 2h1a4 4 0 0 1 4 4"/>',
     'Title for this page':'<path d="M18 20V4"/><path d="M6 12h12"/><path d="M6 20V4"/>',
     'Clear the screen':'<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/>',
@@ -16538,7 +16941,7 @@ const Menu=(()=>{
   const inDoc=()=>!document.documentElement.classList.contains('homeon');
   function vis(items){
     const o=[]; for (let it of items) {
-      if (it!=='-' && ((it.doc && !inDoc()) || (it.pdf && !Reader.on) || (it.scratch && !isScratch(cur)))) continue; if (it==='-' && (!o.length || o[o.length-1]==='-')) continue;
+      if (it!=='-' && ((it.doc && !inDoc()) || (it.pdf && !Reader.on) || (it.sheet && !Sheet.can(cur)) || (it.zoom && Opened.isPdf(cur)) || (it.scratch && !isScratch(cur)))) continue; if (it==='-' && (!o.length || o[o.length-1]==='-')) continue;
       if (it!=='-' && it.sub && it.act && narrow) it={...it, sub:undefined}; /* nothing to hover on a phone: a tap does what the row itself does */
       if (it!=='-' && it.sub) { const sub=vis(it.sub); if (!sub.length) continue; it = sub.length===1 ? sub[0] : {...it, sub}; } /* one item left needs no submenu */
       o.push(it); }
@@ -16641,7 +17044,7 @@ const Menu=(()=>{
     if (dayForms) $('day').textContent=dayForms[0]; /* measured with the whole date; dayFit shortens it after */
     /* on the home screen the greeting stands where the date was */
     bar.style.flex='none'; const bw=bar.scrollWidth; bar.style.flex=''; /* its full width, not squeezed (the top bar can be nearly empty now) */
-    narrow = bw+$('hmb').offsetWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('dcb').scrollWidth+$('srb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
+    narrow = bw+$('hmb').offsetWidth+$('day').scrollWidth+$('lkb').scrollWidth+$('zmb').scrollWidth+$('stb').scrollWidth+$('hi').scrollWidth+$('inb').scrollWidth+$('dcb').scrollWidth+$('srb').scrollWidth+$('who').scrollWidth+$('shb').scrollWidth+24 > w; if (narrow!==was || was) draw();
     if (cur && !guestView()) dayFit();
   }
   { const h=$('hmb'), go=()=>{ if (!unlockedNow()) return; close(); leave(); Home.show(); };
@@ -16715,7 +17118,7 @@ const Sign=(()=>{
   let padded=false;
   function place(){
     Ink.follow(); const G=Ink.sigs();
-    if (!G.length && !els.size) { if (padded) { ta.style.paddingBottom=mir.style.paddingBottom=''; padded=false; } return; }
+    if (!G.length && !els.size) { if (padded) { if (Sheet.on) Sheet.room(0); else ta.style.paddingBottom=mir.style.paddingBottom=''; padded=false; } return; }
     const still=!Ink.can(); L.classList.toggle('still', still); L.hidden=ed.hidden || !out.hidden || isShared(cur);
     if (sel && (still || !G.includes(sel))) sel=null;
     for (const [s,e] of els) if (!G.includes(s)) { e.remove(); els.delete(s); }
@@ -16726,9 +17129,10 @@ const Sign=(()=>{
       put(e, rect(s[3], B, T), B); low=Math.max(low, e.r.y+e.r.h); mark(e, s===sel);
     }
     /* one below the last line can be scrolled to */
-    if (padded) ta.style.paddingBottom=mir.style.paddingBottom='';
+    if (padded && !Sheet.on) ta.style.paddingBottom=mir.style.paddingBottom='';
     const base=parseFloat(getComputedStyle(ta).paddingBottom)||0, v=ta.value, need=G.length ? low+50-(top(T, B, ...placeOf(v.length))+B.lh) : 0;
-    padded=need>base; if (padded) ta.style.paddingBottom=mir.style.paddingBottom=Math.ceil(need)+'px';
+    if (Sheet.on) { padded=need>0; Sheet.room(Math.max(0, Math.ceil(need))); }
+    else if (padded=need>base) ta.style.paddingBottom=mir.style.paddingBottom=Math.ceil(need)+'px';
   }
   function mark(e, on){
     if (e.classList.contains('on')===on) return; e.classList.toggle('on', on);
@@ -16971,7 +17375,7 @@ const Find=(()=>{
   function place(){
     const b=document.querySelector('#ed .bar.top'); box.style.top=Math.round((b ? b.getBoundingClientRect().bottom : 0)+6)+'px';
     const r=box.getBoundingClientRect(), pg=document.querySelector('.page').getBoundingClientRect(), pad=on && innerWidth<700 && r.left<pg.right-8 ? Math.max(0, Math.round(r.bottom-pg.top+8))+'px' : '';
-    if (ta.style.paddingTop!==pad) { ta.style.paddingTop=mir.style.paddingTop=pad; repaint(); }
+    if (!Sheet.on && ta.style.paddingTop!==pad) { ta.style.paddingTop=mir.style.paddingTop=pad; repaint(); }
   }
   function open(rep){
     if (Reader.on && mode==='edit' && Reader.find()) return;
@@ -17352,6 +17756,8 @@ const Details=(()=>{
     if (isScratch(k)) { const f=Folders.of(k); A.push(['Folder', f ? Folders.pathName(f) : 'None']); }
     A.push(['Size', pics.length && !late ? wait : all ? size(all) : 'Empty', parts.length>1 && (!pics.length || late) ? parts.map(([b,s])=>s+' '+size(b)).join(', ').replace(/^./, c=>c.toUpperCase()) : '']);
     if (!pdf) A.push(['Length', num(n)+(n===1?' word':' words')+', '+num(chars)+(chars===1?' character':' characters'), n ? 'About '+Math.max(1, Math.round(n/230))+' min to read' : '']);
+    if (pdf) { const c=k===cur && Reader.pages || late && late.pages; if (c) A.push(['Pages', num(c)]); else if (!late) A.push(['Pages', wait]); }
+    else if (!Code.pageLang(k)) { const c=Sheet.count(k, text, ink.some(PageInk.draw)); A.push(['Pages', (c.c ? 'About ' : '')+num(c.n), c.c ? 'On '+c.name+'. It is shown as one long sheet' : c.name]); }
     if (tags.length) A.push(['Labels', tags.join(' ')]);
     /* whose it is, and who else can open it */
     const nm=String(ls.get('name')||'').trim(), B=[['Owner', got ? 'The person who sent you the link' : nm ? nm+' (you)' : 'You']];
@@ -17389,9 +17795,9 @@ const Details=(()=>{
     let box=null; const S0=facts(k, raw, t);
     if (isModern()) { box=body(k, name, S0);
       Pop.open('Details', box, [...(has && !Opened.isPdf(k) ? [{t:'Version history', act:()=>Home.withPage(k, ()=>historyOpen())}] : []), ...(has && !got ? [{t:'Share', act:()=>Home.withPage(k, ()=>sharePop())}] : []), {t:'OK', def:true}]); }
-    const [vs, sizes]=await Promise.all([got ? [] : Ver.all(k).catch(()=>[]), Promise.all(picIds(raw).map(h=>Img.load(h).catch(()=>null))),
+    const [vs, sizes, pages]=await Promise.all([got ? [] : Ver.all(k).catch(()=>[]), Promise.all(picIds(raw).map(h=>Img.load(h).catch(()=>null))), Opened.isPdf(k) && !(k===cur && Reader.pages) ? Opened.pageCount(k).catch(()=>0) : 0,
       Share.mine.has(k) && Share.mine.get(k).mode==='colab' ? Share.loadPeople() : null]);
-    const S=facts(k, raw, t, {vs, pics:sizes.reduce((a,d)=>a+(d ? Math.round((d.length-d.indexOf(',')-1)*3/4) : 0),0)});
+    const S=facts(k, raw, t, {vs, pages, pics:sizes.reduce((a,d)=>a+(d ? Math.round((d.length-d.indexOf(',')-1)*3/4) : 0),0)});
     if (!box) return me===turn && unlockedNow() ? (openCmd(), showW(lines(S))) : null;
     if (box.isConnected) box.replaceChildren(...body(k, name, S).childNodes);
   }
