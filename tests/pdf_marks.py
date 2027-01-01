@@ -33,6 +33,10 @@ with sync_playwright() as playwright:
     p.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'pdf' in m.text else None)
     p.goto(URL)
 
+    def annotate(kind):
+        p.click('[data-r=an]')
+        p.click(f'[data-an={kind}]')
+
     def shot(name):
         if SHOTS:
             p.wait_for_timeout(300)
@@ -53,7 +57,7 @@ with sync_playwright() as playwright:
         assert abs(a - b) <= slack, (a, b)
 
     def text_at(x, y, words):
-        p.click('[data-r=tx]')
+        annotate('tx')
         p.mouse.click(x, y)
         p.wait_for_selector('.pmk.ed textarea')
         p.keyboard.type(words)
@@ -66,7 +70,7 @@ with sync_playwright() as playwright:
         p.wait_for_timeout(100)
 
     def draw_signature():
-        p.click('[data-r=sg]')
+        annotate('sg')
         box = p.locator('.sgp').bounding_box()
         for n, (x, y) in enumerate([(.2, .7), (.3, .2), (.35, .75), (.45, .3), (.5, .7), (.7, .5)]):
             p.mouse.move(box['x'] + x * box['width'], box['y'] + y * box['height'], steps=8)
@@ -102,7 +106,7 @@ with sync_playwright() as playwright:
     shot('writing')
     p.mouse.click(page['x'] + 600, page['y'] + 700)
     assert p.locator('.pmk .pmkt').inner_text() == 'Approved, with thanks\nTest /home'
-    p.click('[data-r=tx]')
+    annotate('tx')
     p.mouse.click(page['x'] + 300, page['y'] + 600)
     p.keyboard.press('Escape')
     assert p.locator('.pmk').count() == 1
@@ -198,7 +202,7 @@ with sync_playwright() as playwright:
     page = p.locator('.rdpg').first.bounding_box()
     text_at(page['x'] + 300, page['y'] + 200, 'Upright')
     p.mouse.click(page['x'] + 700, page['y'] + 60)
-    p.click('[data-r=sg]')
+    annotate('sg')
     p.locator('.sgk button').first.click()
     p.wait_for_timeout(200)
     shot('turned')
@@ -210,7 +214,7 @@ with sync_playwright() as playwright:
     p.keyboard.type('bread')
     p.keyboard.press('Enter')
     drawn()
-    p.click('[data-r=sg]')
+    annotate('sg')
     p.locator('.sgk button').first.click()
     p.wait_for_timeout(200)
     data = download('locked signed.pdf')

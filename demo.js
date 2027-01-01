@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 149;
+  const UPTO = 150;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -174,10 +174,17 @@ const Demo = (() => {
       F.src[K.shop] = {t:'text', n:'Shop list.txt', h:'demoShopText', s:164};
       await page(K.shop, 'SHOP LIST\n\nflour      25 kg\nbutter     6 kg\nlemons     40\noat milk   12\n\nTom typed this in Notepad. It opened as it was.', ago(2, 15));
       const book = manual(), mark12 = await A.sha12(book);
-      F.src[K.oven] = {t:'pdf', n:'Oven manual.pdf', h:mark12, s:book.length, c:1};
+      const shot = picture('cup', 480, 300), bytes = Uint8Array.from(atob(shot.split(',')[1]), z => z.charCodeAt(0)), kept = await A.file(bytes), OVEN = {w:480, h:300, f:kept.h};
+      await row('iF' + kept.h + '-0', kept.body, ago(3, 12));
+      F.src[K.oven] = {t:'pdf', n:'Oven manual.pdf', h:mark12, s:book.length, c:1, im:[{h:kept.h, c:1}]};
       await row('iF' + mark12 + '-0', (await A.enc(book)).slice(5), ago(3, 12));
       await page(K.oven, 'Oven manual.pdf\n\n' + MANUAL.map(p => p.join('\n')).join('\n\n') + A.PageInk.pack([
-        ['blue', 1, '', {p:1, x:330, y:228, t:'Lamp is broken. Use the smell.', s:13}], ['blue', 1, '', {p:2, x:64, y:330, t:'Read by everyone who bakes here:', s:12}], [mine.c, mine.p, mine.d, {p:2, x:64, y:352, w:mine.w, h:mine.h, z:140}]]), ago(3, 12));
+        ['blue', 1, '', {p:1, x:330, y:228, t:'Lamp is broken. Use the smell.', s:13}], ['blue', 1, '', {p:2, x:64, y:330, t:'Read by everyone who bakes here:', s:12}],
+        /* Annotate: a highlight, a comment, a note, an image and two links */
+        ['yellow', 1, '', {k:'hl', p:1, x:63, y:138, w:157, h:20, r:[[0, 0, 157, 20]]}], ['pink', 1, '', {k:'hl', p:1, x:63, y:249, w:304, h:16, r:[[0, 0, 304, 16]]}],
+        ['fg', 1, '', {k:'cm', p:1, x:374, y:247, t:'Tom opened the door to look. Twice.'}], ['green', 1, '', {k:'nt', p:1, x:372, y:60, w:150, s:11, t:'Serviced in October.\nNext time: spring, before the street fair.'}],
+        ['fg', 1, '', {k:'im', p:1, x:190, y:330, z:210, w:OVEN.w, h:OVEN.h, f:OVEN.f, c:1}], ['blue', 1, '', {p:1, x:232, y:470, t:'How ovens work', s:11, u:'https://en.wikipedia.org/wiki/Oven'}],
+        ['blue', 1, '', {k:'ln', p:3, x:64, y:128, w:150, h:14, r:[[0, 0, 150, 14]], u:'https://en.wikipedia.org/wiki/Sourdough'}], [mine.c, mine.p, mine.d, {p:2, x:64, y:352, w:mine.w, h:mine.h, z:140}]]), ago(3, 12));
       await page(K.party, 'Opening party, Saturday at six.\n\nMia: I can do lights and the playlist.\nTom: I bring the long table and the good glasses.\n\nWho else should come? Add names here:\n• Ana\n• the neighbours\n• the man with the drill', ago(0, 10, 20));
       await page(K.ideas, '• a loyalty card that is a drawing you finish, one line a coffee\n• bread for the harbour kiosk?\n• soup on Thursdays\n• a shelf where people leave books #cafe\n\n' + font('type', 'Name for the sourdough starter: Doughlores.'), ago(0, 7, 40));
       await page(K.promise, '# Rules for myself\n\n1. Outside every day.\n2. Finish before starting.\n3. Ask for help early.\n4. No work on Sundays.\n\nThis page is locked, so I cannot quietly change them.', ago(88, 8));
