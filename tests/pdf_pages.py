@@ -51,6 +51,10 @@ with sync_playwright() as playwright:
         p.click('[data-r=an]')
         p.click(f'[data-an={kind}]')
 
+    def edit(what):
+        p.click('[data-r=ed]')
+        p.click(f'[data-ed={what}]')
+
     def shot(name):
         if SHOTS:
             p.wait_for_timeout(500)
@@ -65,7 +69,7 @@ with sync_playwright() as playwright:
 
     def add(file):
         with p.expect_file_chooser() as chooser:
-            p.click('[data-r=ad]')
+            edit('ad')
         chooser.value.set_files(file if isinstance(file, dict) else os.path.join(FILES, file))
 
     def pages(n):
@@ -123,8 +127,35 @@ with sync_playwright() as playwright:
         p.mouse.click(b['x'] + 600, b['y'] + 500)
         mark_on(n, t)
 
+    # Edit: one row with both; a click on the other menu swaps them, Esc closes it, and the keys work
+    p.click('[data-r=an]')
+    p.click('[data-r=ed]')
+    row = p.locator('.rdan button')
+    assert row.all_inner_texts() == ['Add page', 'Remove page'] and row.nth(0).bounding_box()['y'] == row.nth(1).bounding_box()['y']
+    assert p.get_attribute('[data-r=an]', 'aria-expanded') == 'false' and p.get_attribute('[data-r=ed]', 'aria-expanded') == 'true'
+    shot('edit')
+    p.click('[data-r=ed]')
+    assert not p.locator('.rdan').count() and p.get_attribute('[data-r=ed]', 'aria-expanded') == 'false'
+    p.focus('[data-r=ed]')
+    p.keyboard.press('Enter')
+    p.keyboard.press('ArrowRight')
+    assert p.evaluate('document.activeElement.dataset.ed') == 'rm'
+    p.keyboard.press('Escape')
+    assert not p.locator('.rdan').count() and p.evaluate('document.activeElement.dataset.r') == 'ed'
+
+    # Print: the button opens the print window once, however often it is clicked, with every page and what is on it
+    p.evaluate("window.prints = 0; window.print = () => { window.prints++ }; 0")
+    p.evaluate("for (let i = 0; i < 3; i++) document.querySelector('[data-r=pr]').click()")
+    p.wait_for_function('window.prints > 0')
+    p.wait_for_timeout(500)
+    assert p.evaluate('window.prints') == 1 and p.locator('#printv img').count() == 5
+    paper = p.pdf(prefer_css_page_size=True)
+    assert len(PdfReader(io.BytesIO(paper)).pages) == 5, len(PdfReader(io.BytesIO(paper)).pages)
+    if SHOTS:
+        open(f'{SHOTS}/paper.pdf', 'wb').write(paper)
+
     # Remove page: starts at the page on screen, says what is wrong, marks the pages meant
-    p.click('[data-r=rm]')
+    edit('rm')
     assert first().input_value() == '3' and p.inner_text('.rdpn .def') == 'Remove page 3'
     for bad, say in [('9', 'from 1 to 5'), ('', 'Type a page'), ('x', 'like 2 or 5-7'), ('0', 'from 1 to 5'), ('1-5', 'at least one page')]:
         first().fill(bad)
@@ -135,7 +166,7 @@ with sync_playwright() as playwright:
     shot('remove')
     p.keyboard.press('Escape')
     assert not p.locator('.rdpn').count() and not p.locator('.rdgo').count()
-    p.click('[data-r=rm]')
+    edit('rm')
     first().fill('2')
     p.keyboard.press('Enter')
     pages(4)
@@ -146,7 +177,7 @@ with sync_playwright() as playwright:
     p.wait_for_function("!document.querySelector('#ta').value.includes('Bravo') && document.querySelector('#ta').value.includes('Echo')")
 
     # a page that has something on it, then everything back and forth
-    p.click('[data-r=rm]')
+    edit('rm')
     first().fill('2')
     p.keyboard.press('Enter')
     pages(3)
@@ -218,7 +249,7 @@ with sync_playwright() as playwright:
     p.keyboard.type('bread')
     p.keyboard.press('Enter')
     pages(3)
-    p.click('[data-r=rm]')
+    edit('rm')
     first().fill('1')
     p.keyboard.press('Enter')
     pages(2)
@@ -238,8 +269,9 @@ with sync_playwright() as playwright:
     home()
     pick(pdf('single.pdf', ['Solo']))
     pages(1)
-    p.click('[data-r=rm]')
+    edit('rm')
     p.wait_for_function("document.querySelector('#toast').textContent.includes('only one page')")
+    assert not p.locator('.rdan').count()
     add('oven.pdf')
     p.wait_for_selector('.rdpn')
     p.click('.rdpn .def')
@@ -253,7 +285,7 @@ with sync_playwright() as playwright:
     pages(n - 1)
     p.click('#lkb')
     p.wait_for_timeout(300)
-    p.click('[data-r=rm]')
+    edit('rm')
     assert not p.locator('.rdpn').count()
     p.click('#lkb')
     p.wait_for_timeout(300)
@@ -261,7 +293,11 @@ with sync_playwright() as playwright:
     # phone
     p.set_viewport_size({'width': 390, 'height': 800})
     p.wait_for_timeout(500)
-    p.click('[data-r=rm]')
+    p.click('[data-r=ed]')
+    b = p.locator('.rdan').bounding_box()
+    assert b['x'] >= 0 and b['x'] + b['width'] <= 390, b
+    shot('phone-edit')
+    p.click('[data-ed=rm]')
     b = p.locator('.rdpn').bounding_box()
     assert b['x'] >= 0 and b['x'] + b['width'] <= 390, b
     shot('phone')
@@ -273,7 +309,7 @@ with sync_playwright() as playwright:
       o.onsuccess = async () => { let c = 0; for (const s of o.result.objectStoreNames) c += await new Promise(r => { const q = o.result.transaction(s).objectStore(s).getAllKeys(); q.onsuccess = () => r(q.result.filter(k => String(k).startsWith('f:')).length); }); o.result.close(); done(c); }; }); return n; }"""
     assert p.evaluate(kept) > 4
     p.evaluate("""() => { const k = Object.keys(localStorage).find(k => k.includes('fgone')), g = JSON.parse(localStorage[k]); for (const h in g) g[h].at -= 9e7; localStorage[k] = JSON.stringify(g); }""")
-    p.click('[data-r=rm]')
+    edit('rm')
     first().fill('1')
     p.keyboard.press('Enter')
     pages(n - 2)

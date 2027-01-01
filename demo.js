@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 151;
+  const UPTO = 152;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -69,7 +69,7 @@ const Demo = (() => {
   /* a small PDF, for the reader. Plain letters only */
   const MANUAL = [['Oven manual', 'Deck oven no. 2, for small bakeries', '', '1. Before the first loaf', 'Let the oven warm up for forty minutes.', 'The green lamp means it is ready. The smell means it is too late.', '', '2. Baking bread', 'Start at 240 degrees, with steam for the first ten minutes.', 'Then 210 degrees until the crust sounds hollow.', 'Do not open the door to look. Everybody opens the door to look.'],
     ['3. Cleaning', 'Wait until the stone is cold. Brush it, and never use soap.', '', '4. When something is wrong', 'No heat: check the plug, then the other plug.', 'Uneven heat: turn the tray halfway.', 'Smoke: open the window, then this manual.', '', 'Example Ovens, made up for this demo.'],
-    ['Steam times', 'This page came from another PDF, with Add page at the top.', '', 'Sourdough: twelve minutes', 'Rye: fifteen minutes', 'Rolls: eight minutes', 'Lemon tart: no steam. Never again.'],
+    ['Steam times', 'This page came from another PDF, with Edit > Add page at the top.', '', 'Sourdough: twelve minutes', 'Rye: fifteen minutes', 'Rolls: eight minutes', 'Lemon tart: no steam. Never again.'],
     /* lies on its side in the PDF, and is turned in Fournal (Rotate) */
     ['Cleaning rota', 'This page was scanned sideways. One click on the round arrow, and it stands up.', '', 'Monday: Robin, the oven floor', 'Wednesday: Mia, the trays', 'Friday: Tom, everything Tom spilled', 'Sunday: nobody. The oven rests too.']];
   function manual() {
