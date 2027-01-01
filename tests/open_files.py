@@ -59,8 +59,9 @@ with sync_playwright() as playwright:
     pick('plan.docx')
     text('fresh bread')
     t = value()
-    for part in ['Café plan', '**Saturday**', '*fresh bread*', '• Flour\n• Sugar', '  • Brown eggs', '1. Paint\n2. Clean', '│ Chairs │ 240   │', '[img ']:
+    for part in ['Café plan', 'Saturday', 'fresh bread', '• Flour\n• Sugar', '  • Brown eggs', '1. Paint\n2. Clean', '│ Chairs │ 240   │', '[img ']:
         assert part in t, part
+    assert 'Saturday' in p.locator('#mir .b').all_inner_texts() and 'fresh bread' in p.locator('#mir .i').all_inner_texts()
     shot('word')
     p.keyboard.press('Control+End')
     p.keyboard.type(' ADDED')
@@ -74,7 +75,7 @@ with sync_playwright() as playwright:
     pick('plan.rtf', 'Rich text (.rtf)')
     text('The end.')
     p.wait_for_function("!document.querySelector('#ta').value.includes('ADDED')")
-    assert '• Flour\n• Sugar' in value() and '**Saturday**' in value()
+    assert '• Flour\n• Sugar' in value() and 'Saturday' in value()
     pick('plan.doc', 'Word (.docx, .doc)')
     p.wait_for_function("!document.querySelector('#ta').value.includes('• Flour')")
     assert 'fresh bread' in value() and '│ Chairs │ 240   │' in value()
@@ -87,7 +88,7 @@ with sync_playwright() as playwright:
 {\pntext\f1\'B7\tab}two\par
 }"""})
     text('café')
-    assert value() == '**Bread** and café\n\n• one\n• two', value()
+    assert value() == 'Bread and café\n\n• one\n• two', value()
     pick({'name': 'textedit.rtf', 'mimeType': '', 'buffer': rb"""{\rtf1\ansi\ansicpg1252\cocoartf2761
 \cocoatextscaling0{\fonttbl\f0\fswiss\fcharset0 Helvetica;\f1\fswiss\fcharset0 Helvetica-Bold;}
 {\colortbl;\red255\green255\blue255;\red200\green20\blue20;}
@@ -98,7 +99,7 @@ with sync_playwright() as playwright:
 \
 \f1\b Second\f0\b0  \'93line\'94 \u8364 ?5}"""})
     text('Second')
-    assert value() == 'First line\n\n**Second** “line” €5', value()
+    assert value() == 'First line\n\nSecond “line” €5', value()
 
     # text: as it is, in the older alphabets too; what looks like marks stays, and it can be changed
     pick({'name': 'list.txt', 'mimeType': 'text/plain', 'buffer': 'SHOP\r\n\r\n  flour   2 kg\r\ncafé\r\n'.encode()})
@@ -181,7 +182,11 @@ with sync_playwright() as playwright:
     # writing: Markdown, logs, and text with no ending or one nobody knows
     for name, data in [('README.md', '# Read me\n\n**now**'), ('server.log', 'started 08:00'), ('.gitignore', 'node_modules'), ('odd.xyz', 'some words')]:
         pick(file(name, data))
-        text(data)
+        if '**' in data:  # Markdown's bold is bold here, without its signs
+            text('Read me')
+            assert value() == data.replace('**', '') and p.locator('#mir .b', has_text='now').count(), value()
+        else:
+            text(data)
         assert p.locator('.cln').locator('visible=true').count() == 0, name
     # a picture gets a page of its own
     pick('sign.png', 'Picture (.png, .jpg)')
