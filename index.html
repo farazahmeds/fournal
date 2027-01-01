@@ -3344,11 +3344,11 @@ html:not(.modern) #sigw{border:3px double var(--fg);border-radius:0;box-shadow:n
 #inkSwitch[aria-checked=true],#inkTools [aria-pressed=true]{border-color:var(--orange,#dc8537)}
 #inkTools:not([hidden]){position:absolute;right:1%;top:5px;z-index:22;background:var(--bg);color:var(--fg);border:1px solid var(--dim);padding:5px;display:flex;gap:4px;align-items:center;flex-wrap:wrap;border-radius:9px;font:var(--menu) var(--font);max-width:98%;box-shadow:0 4px 14px #0003}
 #inkTools button:disabled{opacity:.4}
-/* opened files: their colours (Word blue, PDF red, RTF teal, text amber), on the icon and the name */
-:root{--ofw:#7fb0ea;--ofp:#ec8a7d;--ofr:#6fc0b4;--oft:#d6b25e}
-html.light{--ofw:#2a62b0;--ofp:#b3382a;--ofr:#1f7a6e;--oft:#80610f}
-[data-src=word]{--of:var(--ofw)} [data-src=pdf]{--of:var(--ofp)} [data-src=rtf]{--of:var(--ofr)} [data-src=text]{--of:var(--oft)}
-svg.oic,:is(#home,#fld) .hr[data-src] .nm,#xside .xr[data-src] .nm{color:var(--of)}
+/* opened files: their colours (Word blue, PDF red, RTF teal, text amber, code green, pictures violet), on the icon and the name */
+:root{--ofw:#7fb0ea;--ofp:#ec8a7d;--ofr:#6fc0b4;--oft:#d6b25e;--ofc:#93bd72;--ofi:#c49ade}
+html.light{--ofw:#2a62b0;--ofp:#b3382a;--ofr:#1f7a6e;--oft:#80610f;--ofc:#43752a;--ofi:#7d479c}
+[data-src=word]{--of:var(--ofw)} [data-src=pdf]{--of:var(--ofp)} [data-src=rtf]{--of:var(--ofr)} [data-src=text]{--of:var(--oft)} [data-src=code]{--of:var(--ofc)} [data-src=pic]{--of:var(--ofi)}
+svg.oic,[data-src=code] svg.lang,:is(#home,#fld) .hr[data-src] .nm,#xside .xr[data-src] .nm{color:var(--of)}
 svg.oic,#home svg.oic,#xside svg.oic{width:1.3em;height:1.3em;vertical-align:-.25em} :is(#home .hr,#xside .xr) :is(.pg,.ic,.ki):has(.oic){margin:0 -.15em}
 .oic .f{fill:currentColor;stroke:none} .oic .w{stroke:var(--bg,#fff);stroke-width:2.2} .oic text{fill:var(--bg,#fff);stroke:none;font:800 8.6px Arial,Helvetica,sans-serif;letter-spacing:0}
 svg.ofo{color:var(--num,#6897bb)}
@@ -5866,6 +5866,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [153,'opening every kind of file', ['File > Open takes every file Scratch can hold now: code (.py, .js, .sql and some 60 other languages), Markdown, CSV, logs and','pictures too, not only Word, PDF and text. A code file opens in the colours of its language, a picture on a page of its own.','They are in the folder Opened in Scratch, each kind with its own icon and colour.'], '2027-01-01'],
  [152,'print a PDF, and Edit for its pages', ['An opened PDF has a print button at its top, beside the download arrow. It opens the print window, with everything you put on','the pages (Ctrl+P does the same). Add page and Remove page are now together under Edit, next to Annotate.'], '2027-01-01'],
  [151,'rotate a PDF page', ['Open a PDF and click the round arrow next to + at its top: the page you are on turns a quarter to the right, and further with every','click. What you put on it turns along, Ctrl+Z turns it back, and the PDF you download or print is turned too.'], '2027-01-01'],
  [150,'annotate a PDF', ['Open a PDF and click Annotate at its top: text, signature, comment, note, highlight, image and link, all in one row.','Select words first, or pick Highlight and drag over them. A comment is a small mark that opens when you click it, a note is a coloured','piece of paper on the page, and a link goes on words or stands on its own. Everything but highlights and links can be dragged.','The download arrow and printing give you the PDF with all of it on (comments are in the file, not on paper).'], '2027-01-01'],
@@ -7170,7 +7171,7 @@ async function uploadPage(c, dropped){
   if (ink) { Ink.follow(); Ink.add(ink.paths.map(s=>PageInk.sig(s) ? [s[0],s[1],s[2],{...s[3], i:Math.max(0, s[3].i-cutTop)+p+gap.length}] : s)); }
   c.status('ADDED '+f.name.toUpperCase()+'  ('+words(t)+' WORDS)');
 }
-/* ---------- File > Open (OPEN FILE): a .fpage file as the page it was ----------
+/* ---------- File > Open (OPEN FILE): a .fpage file as the page it was, any other file by Opened below ----------
    A day goes to that day in the journal, a scratch page to Scratch, encrypted or not (an
    encrypted one asks for its password in a small box). Nothing here is ever overwritten:
      - not here yet (or an empty day): it becomes that page, with its name, date and drawing;
@@ -7235,7 +7236,7 @@ const OpenPage=(()=>{
   async function put(k, body, name){
     await flush(); if (!DEK || DEK!==key) return; /* locked meanwhile */
     await cachePut(k, body, Date.now(), 'edit');
-    if (name && isScratch(k) && name!==Scratch.auto(k, body)) { Folders.d.names[k]=name.slice(0,80); Folders.save(); }
+    if (name && isScratch(k) && (name!==Scratch.auto(k, body) || CodeLex.ofName(name))) { /* a name that says the language (Dockerfile) is always written down */ Folders.d.names[k]=name.slice(0,80); Folders.save(); }
     await show(k, body); if (cur===k) { dirty=true; flush(); }
   }
   /* into Scratch; the page it was, if this journal does not have that one yet */
@@ -7252,7 +7253,9 @@ const OpenPage=(()=>{
   }
   async function file(f){
     if (!DEK) return; key=DEK;
-    if (Opened.takes(f)) return Opened.open(f, {ask, put});
+    if (new RegExp('\\.'+Boards.FBOARD+'$','i').test(f.name||'')) return Boards.importFile(f);
+    /* Fournal's own files are known by what is in them too: a phone may save one under another ending */
+    if (!new RegExp('\\.('+FPAGE+'|'+JFILE+')$','i').test(f.name||'') && (Opened.takes(f) || !/^\s*\{\s*"fournal"\s*:/.test(await f.slice(0, 200).text().catch(()=>'')))) return Opened.open(f, {ask, put});
     const j=await read(f); if (!j || DEK!==key) return;
     let t=j.text.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,''); if (!(j.ink && j.ink.paths.some(PageInk.sig))) t=t.trimEnd(); if (j.ink) t=inkText(t, j.ink);
     const ink=j.ink ? PageInk.pack(j.ink.paths) : '', body=t+ink; if (!body.trim()) return say('That page is empty.');
@@ -7277,15 +7280,17 @@ const OpenPage=(()=>{
     else await scratch('', nice, body, j.exported);
     status(said);
   }
-  /* only: one kind of file ('word' 'pdf' 'rtf' 'text' 'page'), or all of them */
-  async function pick(only){ const f=await pickFile(/iP(hone|ad|od)/.test(navigator.userAgent) ? '' : only==='page' ? '.'+FPAGE : only ? Opened.KINDS[only] : '.'+FPAGE+','+Object.values(Opened.KINDS).join(',')); if (f) return file(f); } /* iPhones grey out endings they do not know */
+  /* only: one kind of file (a key of Opened.KINDS, or 'page'). Without it the window offers every file, as some that Scratch
+     takes have no ending to list (Dockerfile, .gitignore, notes); one it cannot read says so */
+  async function pick(only){ const f=await pickFile(!only || /iP(hone|ad|od)/.test(navigator.userAgent) ? '' : only==='page' ? '.'+FPAGE : Opened.KINDS[only]); if (f) return file(f); } /* iPhones grey out endings they do not know */
   return {pick, file, ask, close:()=>end(null)};
 })();
-/* ---------- opened files: Word files, text files and PDFs (File > Open, or dropped on home) ----------
+/* ---------- opened files: Word files, PDFs, text, code and pictures (File > Open; the first three also dropped on home) ----------
    A Word file (.docx, .docm, .dotx, .dotm, .doc, .dot, .rtf) becomes an ordinary scratch page you can change:
-   word.js, loaded only then, turns it into the text of a page. A text file (.txt) is one as it is. A PDF stays the PDF it is: its page shows it in a
+   word.js, loaded only then, turns it into the text of a page. A text file is one as it is, a code file
+   (a.py, query.sql, Dockerfile) keeps its whole name, so its page is in that language, and a picture goes on a page of its own. A PDF stays the PDF it is: its page shows it in a
    reader over the (read only) text, and holds its words so search finds them. Both save by themselves.
-   What a page was opened from: Folders.d.src {pageKey: {t: 'word' 'rtf' 'text' 'pdf', n: the file's name, h: a mark of its
+   What a page was opened from: Folders.d.src {pageKey: {t: 'word' 'rtf' 'text' 'code' 'pic' 'pdf', n: the file's name, h: a mark of its
    bytes, s: size, c: parts in the cloud (0: this device only), pw: a PDF's own password}}, encrypted with the folders.
    They land in the folder Opened (id OPENED, made when it is first needed; an ordinary folder with its own icon).
    A PDF's bytes: encrypted, in this browser (kv f:) and in the cloud in parts (shorts, ids iF<h>-<n>, so they
@@ -7298,11 +7303,17 @@ const Opened=(()=>{
   const isPdf=k=>{ const o=of(k); return !!o && o.t==='pdf'; };
   const isWord=f=>WORD.test(f.name||'') || /^application\/(msword|rtf|vnd\.openxmlformats-officedocument\.wordprocessingml)/.test(f.type||'');
   const isText=f=>TEXT.test(f.name||'');
-  const takes=f=>isWord(f) || isText(f) || PDF.test(f.name||'') || f.type==='application/pdf';
-  const what=o=>o.t==='pdf' ? 'PDF' : o.t==='rtf' ? 'RTF file' : o.t==='text' ? 'text file' : 'Word file';
+  /* a name that makes a page code. Markdown is writing: it opens as a page of text */
+  const isCode=n=>{ const l=CodeLex.ofName(n||''); return !!l && l!=='markdown'; };
+  /* what a file dropped on home opens as it does here; open() itself takes more */
+  const takes=f=>isWord(f) || isText(f) && !isCode(f.name) || PDF.test(f.name||'') || f.type==='application/pdf';
+  const what=o=>o.t==='pdf' ? 'PDF' : o.t==='rtf' ? 'RTF file' : o.t==='text' ? 'text file' : o.t==='code' ? 'code file' : o.t==='pic' ? 'picture' : 'Word file';
+  /* the letters on a file's icon: its own ending when that is short (MD, LOG) */
+  const letters=o=>o.t==='pdf' ? 'PDF' : o.t==='rtf' ? 'RTF' : ((/\.([a-z\d]{2,3})$/i.exec(o.n||'')||[])[1]||'TXT').toUpperCase();
   const tip=k=>{ const o=of(k); return o ? 'Opened from the '+what(o)+' '+o.n : ''; };
   const icon=o=>o.t==='page' ? '<svg viewBox="0 0 24 24">'+FICONS.scratch+'</svg>' : '<svg viewBox="0 0 24 24" class="oic" data-src="'+o.t+'">'+(o.t==='word' ? '<rect class="f" x="2.5" y="2.5" width="19" height="19" rx="3.5"/><path class="w" d="m6.4 7.6 2.5 8.8L12 8.4l3.1 8 2.5-8.8"/>'
-    : '<path d="M5 9V5a2 2 0 0 1 2-2h7l5 5v1M14 3v5h5"/><rect class="f" x="1" y="10.5" width="22" height="11" rx="2"/><text x="12" y="18.7" text-anchor="middle">'+({pdf:'PDF', text:'TXT'}[o.t] || 'RTF')+'</text>')+'</svg>';
+    : o.t==='code' ? FICONS.html : o.t==='pic' ? '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle class="f" cx="8.4" cy="9.3" r="1.9"/><path d="m3.5 18 5.2-4.6 3.3 2.8 4.2-4.6 4.6 4.6"/>'
+    : '<path d="M5 9V5a2 2 0 0 1 2-2h7l5 5v1M14 3v5h5"/><rect class="f" x="1" y="10.5" width="22" height="11" rx="2"/><text x="12" y="18.7" text-anchor="middle">'+letters(o)+'</text>')+'</svg>';
   const markOf=async u=>b64u(new Uint8Array(await crypto.subtle.digest('SHA-256', u))).slice(0,12);
   const say=t=>toast(t, 8);
 
@@ -7375,7 +7386,7 @@ const Opened=(()=>{
   async function adopt(p){
     if (!p || typeof p.src!=='object') return; await Folders.load(); let any=false; const got={};
     for (const [k,o] of Object.entries(p.src||{})) {
-      if (!isScratch(k) || of(k) || !o || !/^(word|rtf|text|pdf)$/.test(o.t) || !/^[\w-]{12}$/.test(o.h||'')) continue;
+      if (!isScratch(k) || of(k) || !o || !/^(word|rtf|text|code|pic|pdf)$/.test(o.t) || !/^[\w-]{12}$/.test(o.h||'')) continue;
       const x={t:o.t, n:String(o.n||'').slice(0,200), h:o.h, s:+o.s||0};
       if (o.t==='pdf') { if (typeof o.pw==='string') x.pw=o.pw; if (!(o.h in got)) { got[o.h]=0; try { const u=unb64((p.files||{})[o.h]||''); if (u.length && await markOf(u)===o.h) got[o.h]=await store(o.h, u)||0; } catch(e){} } x.c=got[o.h];
         const im=await takePics(Array.isArray(o.im) ? o.im.map(y=>y && y.h) : [], p.files); if (im.length) x.im=im; }
@@ -7398,7 +7409,7 @@ const Opened=(()=>{
     for (const [k,o] of Object.entries(Folders.d.src||{})) if (o.h===h && !Trash.gone(k)) { const e=k===cur ? {text:ta.value} : await knownEntry(k); if (e && (e.text||'').trim()) return k; }
     return null;
   }
-  const nameOf=n=>{ const b=String(n||'').replace(/\.[^.]+$/,'').trim() || 'File'; return (CodeLex.ofName(b) ? n : b).slice(0,80); };
+  const nameOf=n=>{ n=String(n||'').trim(); const b=n.replace(/(?!^)\.[^.]+$/,'') || 'File'; return (isCode(n) || CodeLex.ofName(b) ? n : b).slice(0,80); };
   /* an opened page starts at its top, like any document */
   function top(k){ if (cur===k) { const n=(/^[\u{E0020}-\u{E007F}\u{F0100}]*/u.exec(ta.value)||[''])[0].length; ta.setSelectionRange(n, n); ta.scrollTop=0; repaint(); } }
   /* f: the file. T: {ask, put} from OpenPage */
@@ -7416,10 +7427,16 @@ const Opened=(()=>{
       await openEntry(old, undefined, homeOff); return status('ALREADY HERE');
     }
     const pdf=String.fromCharCode(...u.subarray(0, 1024)).includes('%PDF-'), name=nameOf(f.name), k=Scratch.newKey(name);
-    if (!pdf && isText(f)) {
+    if (!pdf && Drop.isPic(f)) {
+      const d=await picShrink(f), p=d ? await Img.add(d) : ''; if (!same()) return;
+      if (p) { mark(k, {t:'pic', n:f.name.slice(0,200), h, s:u.length}); await T.put(k, '\n'+picText(p, 'center')+'\n', name); return status('OPENED '+f.name.toUpperCase()); }
+      if (!isCode(f.name)) return say('This browser cannot read the picture "'+f.name+'".'); /* an .svg it cannot draw is still code */
+    }
+    if (!pdf && !isWord(f) && !PDF.test(f.name||'') && f.type!=='application/pdf') {
+      if (!Drop.textish(f) && !await Drop.looksText(f)) return say(f.size>Drop.MAX_TEXT ? '"'+f.name+'" is too big for one page (over 5 MB).' : 'Fournal cannot open "'+f.name+'". Word, PDF, text, code and picture files work.');
       const r=await Drop.readText(f); if (!same()) return;
       if (r.err || !r.t.trim()) return say(r.err || '"'+f.name+'" is empty.');
-      mark(k, {t:'text', n:f.name.slice(0,200), h, s:u.length}); await T.put(k, r.t, name); top(k);
+      mark(k, {t:isCode(name) ? 'code' : 'text', n:f.name.slice(0,200), h, s:u.length}); await T.put(k, r.t, name); top(k);
       return status('OPENED '+f.name.toUpperCase());
     }
     if (!pdf) {
@@ -7486,7 +7503,8 @@ const Opened=(()=>{
     }
     const n=d.numPages; Reader.end(d); return {u, pw, n, name:f.name};
   }
-  return {markOf, sealed, turn, words, other, MAX, of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, pics, takePics, syncPending, KINDS:{word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text'}, get store(){ return store; }, mark};
+  return {markOf, sealed, turn, words, other, MAX, of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, pics, takePics, syncPending, get KINDS(){ return {word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text,.md,.markdown,.log,.srt,.vtt,.org,.rst,.adoc', pic:'image/*,.heic,.heif',
+    code:Object.values(CodeLex.L).filter(l=>!/^(text|markdown)$/.test(l.id)).flatMap(l=>l.ext.map(e=>'.'+e)).join(',')}; }, get store(){ return store; }, mark};
 })();
 /* the reader: the open page's PDF over its text. Pages are drawn as they come near (pdf.js), with their words on top
    so they can be selected, copied and found, and their links. It remembers the page and size per device. */
@@ -9089,10 +9107,13 @@ const Code=(()=>{
     return '';
   }
   const tok=(t, lang, extra)=>CodeLex.lex(t, lang).map(([x,c])=>[x, ((c ? 'c'+c : '')+(extra ? ' '+extra : '')).trim()]);
+  /* a code page longer than this is drawn without colours: every key draws the whole page again, and thousands of
+     coloured pieces made that take seconds */
+  const CODE_MAX=60000;
   /* the page cut into pieces to draw: normal text through segs(), code through the lexer */
   function parts(v, k){
     const pl=pageLang(k);
-    if (pl) return tok(v, pl, 'cd');
+    if (pl) return v.length>CODE_MAX ? [[v, 'cd']] : tok(v, pl, 'cd');
     const B=blocks(v); if (!B.length) return Sty.apply(segs(v));
     const out=[]; let o=0;
     B.forEach((b,i)=>{
@@ -9556,13 +9577,17 @@ function drawLnum(){
   const ch=g.firstChild.getBoundingClientRect().width/10 || 8, lh=parseFloat(cs.lineHeight) || parseFloat(cs.fontSize)*1.3;
   const tops=[M.top+bt+padT-mir.scrollTop], w=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT), r=document.createRange();
   let node, last=null;
-  while ((tops.length<n || vis) && (node=w.nextNode())){
+  const topAfter=(node, i)=>{ r.setStart(node,i); r.setEnd(node,i+1); const rs=r.getClientRects(), q=rs[rs.length-1]||r.getBoundingClientRect(); return q.top-(lh-q.height)/2+lh; }; /* the line after the line break at i */
+  if (!vis){ /* code: one number a line, so only the lines on screen are measured (a long file has thousands), the first found by halving */
+    const at=[]; while (at.length<n-1 && (node=w.nextNode())){ if (node.parentNode.closest('.mr,.hr')) continue; const s=node.data; let i=-1; while (at.length<n-1 && (i=s.indexOf('\n',i+1))>=0) at.push([node,i]); }
+    let lo=0, hi=at.length; while (lo<hi){ const m=(lo+hi)>>1; if (topAfter(...at[m])+lh<=M.top+bt) lo=m+1; else hi=m; }
+    for (let i=lo; i<at.length; i++){ const y=topAfter(...at[i]); if (y>=M.bottom-bb) break; tops[i+1]=y; }
+  } else while ((tops.length<n || vis) && (node=w.nextNode())){
     if (node.parentNode.closest('.mr,.hr')) continue; /* drawn maths and headings: their source text is counted instead */
     if (!node.parentNode.closest('.cur') && node.data) last=node;
     const s=node.data; let i=-1;
     while (tops.length<n && (i=s.indexOf('\n',i+1))>=0){
-      r.setStart(node,i); r.setEnd(node,i+1); const rs=r.getClientRects(), q=rs[rs.length-1]||r.getBoundingClientRect();
-      tops.push(q.top-(lh-q.height)/2+lh);
+      tops.push(topAfter(node, i));
     }
   }
   const top=M.top+bt, bottom=M.bottom-bb;
@@ -10178,7 +10203,7 @@ const Drop=(()=>{
     const at = onPage() ? offsetAt(e.clientX, e.clientY) : null;
     put(e.dataTransfer.files, at);
   });
-  return {put, offsetAt, readText, readPdf, pdfjs, pageLines, paras};
+  return {put, offsetAt, isPic, textish, looksText, MAX_TEXT, readText, readPdf, pdfjs, pageLines, paras};
 })();
 /* the picture the cursor is just under (start of the line after it), or the selected one */
 function picHere(){
@@ -14174,7 +14199,7 @@ const HELP=['FOURNAL HELP','',
  '  TAGS / LABELS    List your labels (#tags); FIND #work shows just those paragraphs',
  '  TODAY            Open today\'s entry',
  '  OPEN 12-01       Open an entry by date (or OPEN 3 from DIR /N or FIND)',
- '  OPEN FILE        Open a .fpage, Word, .txt or PDF file (File > Open)',
+ '  OPEN FILE        Open a file: Word, PDF, text, code, a picture, .fpage',
  '  DEL              Delete the page you are on (or /delete), after Y/N. DEL 3:',
  '                   number 3 of DIR /N or FIND. DEL OTHERS: every',
  '                   "Other version of ..." copy at once',
@@ -16054,7 +16079,7 @@ const Menu=(()=>{
       {t:'New scratch page', act:write(()=>Scratch.start())},
       /* a click on Open offers every kind of file at once, the list beside it one kind. say: its name where it stands alone (Ctrl+K) */
       {t:'Open', say:'Open', act:()=>{ leave(); return OpenPage.pick(); }, sub:[
-        ...[['word','Word (.docx, .doc)','Word file'],['pdf','PDF (.pdf)','PDF'],['rtf','Rich text (.rtf)','rich text file'],['text','Plain text (.txt)','text file'],['page','Fournal page (.'+FPAGE+')','Fournal page']]
+        ...[['word','Word (.docx, .doc)','Word file'],['pdf','PDF (.pdf)','PDF'],['rtf','Rich text (.rtf)','rich text file'],['text','Text (.txt, .md)','text file'],['code','Code (.py, .js, .sql)','code file'],['pic','Picture (.png, .jpg)','picture'],['page','Fournal page (.'+FPAGE+')','Fournal page']]
           .map(([o,t,n])=>({t, say:'Open '+n, ic:Opened.icon({t:o}), act:()=>{ leave(); return OpenPage.pick(o); }}))]},
       {t:'Write to future me', k:'/futureme', act:()=>{ leave(); Inbox.compose(); }},
       {t:'Boards', sub:[
