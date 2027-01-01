@@ -3366,6 +3366,16 @@ html:not(.modern) :is(.rdb button,.rdb input){border-radius:0}
 .rdpg{position:relative;margin:0 auto 12px;background:hsl(var(--h0,0) 0% 100%);box-shadow:0 1px 6px #0006;overflow:hidden} .rdpg canvas{display:block;width:100%;height:100%}
 /* what is put on top of a PDF. Its paper is white in every look, so the inks are hsl() with a var inside, which the light look leaves alone */
 .rdb .rdt button{display:inline-flex;align-items:center;gap:.45em} .rdb [aria-pressed=true]{background:var(--hot,color-mix(in srgb,var(--fg) 14%,transparent));color:var(--hot-ink,inherit)} @media(max-width:560px){.rdt span{display:none} .rdb{column-gap:.35em}}
+.rdb .rdt button[hidden]{display:none} .rdb [aria-expanded=true]{background:var(--hot,color-mix(in srgb,var(--fg) 14%,transparent));color:var(--hot-ink,inherit)}
+/* which pages to add or remove. The pages meant are marked behind it: red for the ones that go, a line where new ones come */
+.rdpn{position:absolute;z-index:8;box-sizing:border-box;width:min(23em,calc(100% - 16px));padding:.9em 1.1em 1em;border:1px solid color-mix(in srgb,var(--fg) 30%,var(--bg));border-radius:12px;background:var(--bg);color:var(--fg);font:var(--menu,.9em)/1.45 var(--font);box-shadow:0 12px 40px #0006}
+.rdpn h2{margin:0 0 .6em;font-size:1.1em;line-height:1.3} .rdpn p{margin:.35em 0 .6em} .rdpn .quiet{color:color-mix(in srgb,var(--fg) 78%,var(--bg));font-size:.92em} .rdpf{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdpr{display:flex;align-items:center;gap:.55em;margin:.5em 0} .rdpr>span{white-space:nowrap}
+.rdpn :is(input,select){font:inherit;color:inherit;box-sizing:border-box;padding:.35em .6em;border:1px solid color-mix(in srgb,var(--fg) 30%,var(--bg));border-radius:7px;background:color-mix(in srgb,var(--fg) 6%,var(--bg));outline:none;user-select:text;-webkit-user-select:text} .rdpn input{width:6.5em;min-width:0} .rdpn select option{background:var(--bg);color:var(--fg)} .rdpn :is(input,select):focus{border-color:var(--num,var(--fg))}
+.rdpe{min-height:1.45em} .rdpb{display:flex;justify-content:flex-end;gap:.6em} .rdpb button{font:inherit;color:inherit;background:none;border:1px solid color-mix(in srgb,var(--fg) 30%,var(--bg));border-radius:7px;padding:.35em 1.1em;cursor:pointer} .rdpb button:is(:hover,:focus-visible){border-color:var(--num,var(--fg));outline:none} .rdpb .def{background:color-mix(in srgb,var(--num,var(--fg)) 26%,var(--bg));border-color:var(--num,var(--fg))} .rdpb button:disabled{opacity:.55;cursor:default}
+html:not(.modern) :is(.rdpn,.rdpn *){border-radius:0} @media(max-width:560px){.rdpn :is(input,select){font-size:16px}}
+.rdpg.rdgo{box-shadow:0 0 0 3px hsl(var(--h0,4) 70% 52%)} .rdpg.rdgo::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:hsl(var(--h0,4) 70% 52% / .2)}
+.rdpg.rdia{box-shadow:0 8px 0 -2px hsl(var(--h0,210) 75% 52%)} .rdpg.rdib{box-shadow:0 -8px 0 -2px hsl(var(--h0,210) 75% 52%)}
 .rdm{position:absolute;left:0;top:0;width:0;height:0;z-index:3} .rdx .rdpg{cursor:text} .rdx .rdpg>*,.rdx .rdm{pointer-events:none}
 .pmk{position:absolute;cursor:move;color:hsl(var(--h0,0) 0% 7%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--h:hsl(var(--h0,210) 60% 45%)} .pmk.on{touch-action:none;z-index:1} .pmk.blue{color:hsl(var(--h0,223) 71% 36%)} .rdm.still .pmk{pointer-events:none}
 .pmk svg.sgv{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor!important;stroke-linecap:round;stroke-linejoin:round}
@@ -3434,7 +3444,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
       <select id="inkKey" aria-label="Draw shortcut" title="Draw shortcut"><option value="ShiftLeft">Left Shift</option><option value="ShiftRight">Right Shift</option><option value="Backquote">Backquote</option><option value="F2">F2</option><option value="">Off</option></select>
     </div>
     <div id="lnum" aria-hidden="true"><span class="m">0000000000</span></div>
-    <div id="rd" hidden role="region" aria-label="PDF"><div class="rdb"><span class="rdg"><input data-r="no" inputmode="numeric" autocomplete="off" aria-label="Page"><span data-r="of"></span></span><span class="rdg"><button type="button" data-r="out" title="Smaller" aria-label="Smaller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-r="z" title="Fit the width" aria-label="Fit the width">100%</button><button type="button" data-r="in" title="Bigger" aria-label="Bigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></span><span class="rdg rdt"><button type="button" data-r="sg" title="Put your signature on this PDF" aria-label="Sign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.500v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.500-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.500a2.500 2.500 0 1 1 3.310 3.284"/><path d="M3 21h18"/></svg><span>Sign</span></button><button type="button" data-r="tx" title="Write on this PDF: click where the text goes" aria-label="Text" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span>Text</span></button></span><span class="rdg rds"><button type="button" data-r="find" title="Find in this PDF (Ctrl+F)" aria-label="Find in this PDF (Ctrl+F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></button><button type="button" data-r="dl" title="Download the PDF" aria-label="Download the PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button></span><span class="rdg rdq"><input data-r="fi" placeholder="Find" autocomplete="off" spellcheck="false" aria-label="Find in this PDF"><span data-r="fc" aria-live="polite"></span><button type="button" data-r="prev" title="Previous (Shift+Enter)" aria-label="Previous (Shift+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" data-r="next" title="Next (Enter)" aria-label="Next (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="x" title="Close find (Esc)" aria-label="Close find (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div><div class="rdp" tabindex="0"></div></div>
+    <div id="rd" hidden role="region" aria-label="PDF"><div class="rdb"><span class="rdg"><input data-r="no" inputmode="numeric" autocomplete="off" aria-label="Page"><span data-r="of"></span></span><span class="rdg"><button type="button" data-r="out" title="Smaller" aria-label="Smaller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-r="z" title="Fit the width" aria-label="Fit the width">100%</button><button type="button" data-r="in" title="Bigger" aria-label="Bigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></span><span class="rdg rdt"><button type="button" data-r="sg" title="Put your signature on this PDF" aria-label="Sign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.500v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.500-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.500a2.500 2.500 0 1 1 3.310 3.284"/><path d="M3 21h18"/></svg><span>Sign</span></button><button type="button" data-r="tx" title="Write on this PDF: click where the text goes" aria-label="Text" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span>Text</span></button><button type="button" data-r="ad" title="Put pages of another PDF into this one" aria-label="Add page" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg><span>Add page</span></button><button type="button" data-r="rm" title="Take pages out of this PDF" aria-label="Remove page" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/></svg><span>Remove page</span></button><button type="button" data-r="un" title="Undo (Ctrl+Z)" aria-label="Undo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button></span><span class="rdg rds"><button type="button" data-r="find" title="Find in this PDF (Ctrl+F)" aria-label="Find in this PDF (Ctrl+F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></button><button type="button" data-r="dl" title="Download the PDF" aria-label="Download the PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button></span><span class="rdg rdq"><input data-r="fi" placeholder="Find" autocomplete="off" spellcheck="false" aria-label="Find in this PDF"><span data-r="fc" aria-live="polite"></span><button type="button" data-r="prev" title="Previous (Shift+Enter)" aria-label="Previous (Shift+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" data-r="next" title="Next (Enter)" aria-label="Next (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="x" title="Close find (Esc)" aria-label="Close find (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div><div class="rdp" tabindex="0"></div></div>
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
   </div>
@@ -5834,6 +5844,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [149,'add and remove pages in a PDF', ['Open a PDF and use Add page and Remove page at its top. Remove page asks which ones (3, or 2, 5-7) and marks them red before they go.','Add page takes pages of another PDF and asks where they go. Your signatures and text stay on their pages, Ctrl+Z brings everything back,','and the download arrow gives you the new PDF. The file you opened it from stays as it was.'], '2027-01-01'],
  [147,'a tidier Scratch panel', ['The folders beside a scratch page start closed, except the one your page is in. A folder you open stays open until you close it','or open Fournal again. The page you are on is always scrolled into view.'], '2026-12-31'],
  [146,'Open, in one click', ['Click File > Open and the file window shows every kind of file Fournal can open. The list beside it is still there for','when you want only one kind.'], '2026-12-30'],
  [145,'sign and fill in PDFs', ['Open a PDF (File > Open) and use Sign and Text at its top: drop your signature or a text box anywhere on any page, drag it, make it','bigger or smaller, pick black or blue. Click a text to change its words. Ctrl+Z undoes.','The download arrow and printing give you the PDF with all of it on. The PDF you opened stays as it was.'], '2026-12-30'],
@@ -6332,11 +6343,13 @@ const Ink=(()=>{
   suffix=PageInk.pack(p.ink);
  }
  // Change the list in one undo step.
- function edit(f){
+ // src: what undoing it brings back besides the list (the PDF before its pages changed, see Reader).
+ function edit(f,src){
   if(!(enabled()||canMark())||layer.page.key!==cur)return false;
   layer.finish();const old=layer.page.ink,now=f(old);
   if(now===old)return false;
-  layer.record(old);layer.page.ink=now;layer.paint();save();return true;
+  layer.record(old);if(src)layer.page.undo.at(-1).src=src;
+  layer.page.ink=now;layer.paint();save();return true;
  }
  // The list for a file or paper, whose text has its folded code open.
  const out2=()=>{const v=ta.value;return layer.page.ink.map(s=>PageInk.sig(s)?[s[0],s[1],s[2],{...s[3],i:Code.open(v.slice(0,s[3].i)).length}]:s)};
@@ -6359,14 +6372,16 @@ const Ink=(()=>{
   layer.finish();
   return layer.page[back?'undo':'redo'].at(-1)?.n??null;
  }
- function markStep(back){
+ // src: for a step that has one, what the step the other way brings back.
+ function markStep(back,src){
   const a=back?'undo':'redo';
   if(!canMark()||!layer.page[a].length)return false;
-  layer.act(a);return true;
+  layer.act(a);if(src)layer.page[back?'redo':'undo'].at(-1).src=src;return true;
  }
+ const markNext=back=>layer.page?.key===cur?layer.page[back?'undo':'redo'].at(-1):null;
  function step(back){layer.act(back?'undo':'redo')}
- // After new writing there is nothing left to redo, drawings included.
- function wrote(){if(layer.page.redo.length){layer.page.redo=[];layer.changed()}}
+ // After new writing there is nothing left to redo, drawings included. A PDF's words are not writing.
+ function wrote(){if(!Opened.isPdf(cur)&&layer.page.redo.length){layer.page.redo=[];layer.changed()}}
  function sync(){
   const active=locked||held;
   surface.classList.toggle('inking',active);
@@ -6470,7 +6485,7 @@ const Ink=(()=>{
  },true);
  window.addEventListener('blur',()=>{otherShift=false;layer.finish();held=drew=false;last=-Infinity;sync()});
  layer.mount({key:null,ink:[]});
- return {mount,body,add,edit,follow,out:out2,sigs:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.sig):[],marks:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.pdf):[],canMark,markStep,can:visible,onpaint:f=>{layer.painted=f},refresh,next,step,wrote,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
+ return {mount,body,add,edit,follow,out:out2,sigs:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.sig):[],marks:()=>layer.page.key===cur?layer.page.ink.filter(PageInk.pdf):[],canMark,markStep,markNext,can:visible,onpaint:f=>{layer.painted=f},refresh,next,step,wrote,paths:()=>layer.page.ink,finish:()=>layer.finish(),pending:()=>cacheWrite};
 })();
 
 /* k as this device knows it, with no wait for the network; null when only the cloud can say */
@@ -7232,7 +7247,7 @@ const OpenPage=(()=>{
   }
   /* only: one kind of file ('word' 'pdf' 'rtf' 'text' 'page'), or all of them */
   async function pick(only){ const f=await pickFile(/iP(hone|ad|od)/.test(navigator.userAgent) ? '' : only==='page' ? '.'+FPAGE : only ? Opened.KINDS[only] : '.'+FPAGE+','+Object.values(Opened.KINDS).join(',')); if (f) return file(f); } /* iPhones grey out endings they do not know */
-  return {pick, file, close:()=>end(null)};
+  return {pick, file, ask, close:()=>end(null)};
 })();
 /* ---------- opened files: Word files, text files and PDFs (File > Open, or dropped on home) ----------
    A Word file (.docx, .docm, .dotx, .dotm, .doc, .dot, .rtf) becomes an ordinary scratch page you can change:
@@ -7282,7 +7297,18 @@ const Opened=(()=>{
     }
     pend(h, 0);
   }
-  async function syncPending(){ for (const h of Object.keys(ls.get('fpend')||{})) { const u=await mine(h); if (!u) { pend(h, 0); continue; } try { await send(h, u); } catch(e){ return; } } }
+  /* The page k shows another file from now on: its PDF got or lost pages (Reader). The one before stays a day, for
+     Ctrl+Z and for a tab or device that has not heard yet, and is then cleared away (fgone: {h: {c, at}}). */
+  function turn(k, o){ const was=of(k), g=ls.get('fgone')||{}; note(k, o); Folders.save(); g[was.h]={c:was.c||0, at:Date.now()}; delete g[o.h]; ls.set('fgone', g); sweep().catch(()=>{}); }
+  async function sweep(){
+    const old=Object.entries(ls.get('fgone')||{}).filter(([,x])=>Date.now()-x.at>864e5); if (!old.length || !(online || localMode)) return;
+    await Folders.ready(); const S=Folders.d.src, key=DEK; if (!S || !key) return;
+    for (const [h, x] of old) {
+      if (!Object.values(S).some(o=>o.h===h)) { if (x.c && !Img.cloud()) continue; pend(h, 0); await kv('del', kk(h)).catch(()=>{}); if (x.c) { const {error}=await sb.from('shorts').delete().in('id', ids({h, c:x.c})); if (error) return; } }
+      if (DEK!==key) return; const g=ls.get('fgone')||{}; delete g[h]; ls.set('fgone', g);
+    }
+  }
+  async function syncPending(){ sweep().catch(()=>{}); for (const h of Object.keys(ls.get('fpend')||{})) { const u=await mine(h); if (!u) { pend(h, 0); continue; } try { await send(h, u); } catch(e){ return; } } }
   async function fits(n){ if (n>CLOUD) return false; if (!Img.cloud()) return true; try { const {data, error}=await sb.rpc('storage_fits', {p_board:null, p_bytes:Math.ceil(n*4/3)}); return !!error || data!==false; } catch(e){ return true; } }
   /* keep a PDF: here, and in the cloud where it fits (sent behind your back). Its number of parts, 0 for this device only */
   async function store(h, u){
@@ -7379,8 +7405,11 @@ const Opened=(()=>{
     mark(k, {t:'pdf', n:f.name.slice(0,200), h, s:u.length, c, ...(pw ? {pw} : {})});
     Reader.ready(h, d); await T.put(k, f.name, name); status('OPENED '+f.name.toUpperCase());
     if (!c && !localMode) say('"'+name+'" is open. The PDF itself stays on this device'+(u.length>CLOUD ? ' because it is over 4 MB' : ' because your storage is almost full')+'. Your other devices get its words.');
-    /* its words, page by page, once you can already read it */
-    let t=f.name+'\n';
+    await words(k, h, d);
+  }
+  /* a PDF's words, page by page, once you can already read it: the text of its page */
+  async function words(k, h, d){
+    const key=DEK, same=()=>{ const o=of(k); return DEK && DEK===key && !!o && o.h===h; }; if (!same()) return; let t=of(k).n+'\n';
     try { for (let n=1; n<=d.numPages && t.length<WORDS; n++) { const pg=await d.getPage(n); const x=Drop.paras(await Drop.pageLines(pg)).map(p=>p.t).join('\n\n'); if (x) t+='\n'+x+'\n'; } } catch(e){}
     if (!same() || Trash.gone(k)) return; t=t.slice(0, WORDS).trimEnd();
     if (k!==cur) { const e=await getEntry(k).catch(()=>null); t+=PageInk.pack(PageInk.unpack((e && e.text)||'').ink); } /* signed and left already */
@@ -7394,7 +7423,20 @@ const Opened=(()=>{
       n=n.replace(/\.pdf$/i,'')+(M.some(s=>s[3].t==null) ? ' signed' : ' edited')+'.pdf'; status('SAVED '+n.toUpperCase()); }
     saveFile(n, new Blob([u], {type:'application/pdf'})); return true;
   }
-  return {of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, syncPending, KINDS:{word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text'}, get store(){ return store; }, mark};
+  /* the PDF whose pages go into another one: {u, pw, n pages, name}, or null (and it has said why) */
+  async function other(f, ask){
+    if (f.size>MAX) return say('"'+f.name+'" is too big (over 60 MB).');
+    let u; try { u=new Uint8Array(await f.arrayBuffer()); } catch(e){ return say('"'+f.name+'" could not be read.'); }
+    let d=null, pw;
+    try { d=await Reader.load(u); }
+    catch(e){
+      if (!e || e.name!=='PasswordException') return say(e && e.message==='load' ? 'The PDF reader could not load'+(online ? '' : ' (you are offline)')+'. Try again.' : '"'+f.name+'" could not be read as a PDF. Only pages of a PDF can be added.');
+      const a=await ask({title:'This PDF has a password', text:'Type the password of "'+f.name+'" to add pages from it.', yes:'Open', pw:async v=>{ try { d=await Reader.load(u, v); pw=v; return ''; } catch(e){ return 'Wrong password for this PDF.'; } }});
+      if (!a || !d) { if (d) Reader.end(d); return null; }
+    }
+    const n=d.numPages; Reader.end(d); return {u, pw, n, name:f.name};
+  }
+  return {markOf, turn, words, other, MAX, of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, syncPending, KINDS:{word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text'}, get store(){ return store; }, mark};
 })();
 /* the reader: the open page's PDF over its text. Pages are drawn as they come near (pdf.js), with their words on top
    so they can be selected, copied and found, and their links. It remembers the page and size per device. */
@@ -7408,7 +7450,7 @@ const Reader=(()=>{
   /* a document already read while it was opened */
   function ready(h, d){ if (next) end(next.d); next={h, d}; }
   function close(){
-    if (edit) endEdit(); arm(false); sel=act=null; want++; key=''; O=null; unpaper(paper); paper=[]; clearTimeout(tm); if (io) io.disconnect(); io=null; for (const p of P) drop(p); P=[]; box.textContent='';
+    if (edit) endEdit(); arm(false); shut(); busy=false; sel=act=null; want++; key=''; O=null; unpaper(paper); paper=[]; clearTimeout(tm); if (io) io.disconnect(); io=null; for (const p of P) drop(p); P=[]; box.textContent='';
     if (D) { end(D); D=null; } F={t:'', L:[], i:-1, n:0}; fi.value=''; bar.classList.remove('rdf'); show(false);
   }
   function show(v){ on=v; el.hidden=!v; document.documentElement.classList.toggle('pdfon', v); }
@@ -7466,7 +7508,7 @@ const Reader=(()=>{
   function size2(z){ z=Math.max(.4, Math.min(4, z)); if (Math.abs(z-zoom)<.001 || !P.length) return; const c=where(); zoom=z; layout(); go(c.p, c.f); for (const p of P) if (p.near) { p.at=null; draw(p); } q('z').textContent=Math.round(zoom*100)+'%'; keep(); }
   function keep(){ if (!O || !P.length) return; const c=where(); ls.set('pdf:'+O.h, {p:c.p, f:Math.round(c.f*1000)/1000, z:zoom}); }
   box.addEventListener('scroll', ()=>{ if (!P.length) return; num(); clearTimeout(tm); tm=setTimeout(keep, 400); }, {passive:true});
-  new ResizeObserver(()=>{ if (!on || !P.length || !box.clientWidth) return; const c=where(), s=scale; layout(); if (s===scale) return; go(c.p, c.f); for (const p of P) if (p.near) { p.at=null; draw(p); } }).observe(box);
+  new ResizeObserver(()=>{ if (!on || !P.length || !box.clientWidth) return; if (pan) pan.put(); const c=where(), s=scale; layout(); if (s===scale) return; go(c.p, c.f); for (const p of P) if (p.near) { p.at=null; draw(p); } }).observe(box);
   /* ---- find ---- */
   const joined=L=>{ let s=''; const at=[]; for (const x of L) { at.push(s.length); s+=x+' '; } return [s.toLowerCase(), at]; };
   async function search(step){
@@ -7534,7 +7576,7 @@ const Reader=(()=>{
     e.append(b);
   }
   function marks(){
-    if (!on || !P.length) return; if (over.parentNode!==box) box.append(over); if (act) return;
+    if (!on || !P.length) return; q('un').hidden=!(markable() && Ink.markNext(true)); if (over.parentNode!==box) box.append(over); if (act) return;
     const G=Ink.marks(), can=markable(); over.classList.toggle('still', !can); if (sel && !G.includes(sel)) sel=null;
     for (const e of [...over.children]) if (!(edit && e===edit.el)) e.remove();
     for (const s of G) {
@@ -7614,7 +7656,7 @@ const Reader=(()=>{
   /* keys for what is picked; true = done */
   function markKey(e){
     if (/^(input|textarea)$/i.test(e.target.tagName)) return false; const c=e.ctrlKey||e.metaKey, k=e.key.toLowerCase(), A={arrowleft:[-1,0], arrowright:[1,0], arrowup:[0,-1], arrowdown:[0,1]}[k];
-    if (c && !e.altKey && (k==='z' || k==='y')) { if (markable() && !Ink.markStep(k==='z' && !e.shiftKey)) status(k==='z' && !e.shiftKey ? 'NOTHING TO UNDO' : 'NOTHING TO REDO'); return true; }
+    if (c && !e.altKey && (k==='z' || k==='y')) { undo(k==='z' && !e.shiftKey); return true; }
     if (k==='escape' && tool) { arm(false); return true; }
     if (!sel || c || e.altKey) return false;
     if (k==='escape') { sel=null; marks(); return true; }
@@ -7622,6 +7664,89 @@ const Reader=(()=>{
     if (k==='enter' && textOf(sel)) { write(sel, sel[0], sel[3]); return true; }
     if (A) { const o=sel[3], z=sizeOf(sel), p=pageAt(o), n=e.shiftKey ? 10 : 1; change(sel, [sel[0], sel[1], sel[2], {...o, x:r1(Math.max(0, Math.min(o.x+A[0]*n, p.w-z.w))), y:r1(Math.max(0, Math.min(o.y+A[1]*n, p.h-z.h)))}]); return true; }
     return false;
+  }
+  /* ---- pages: some taken out, or some of another PDF put in ----
+     pdf.js writes a new PDF with the pages it should have; the page then shows that one (Opened.turn) and what
+     was put on top moves along. One step for Ctrl+Z: it holds the PDF before, {o, h: the one it led to, at: page}. */
+  let busy=false, pan=null; /* pan: the small window that asks which pages {el, see} */
+  const canPages=()=>{ if (busy || !D || !P.length) return false; if (markable()) return true; if (Locks.has(cur)) toast('This page is locked. Unlock it to change the PDF.', 5); return false; };
+  const plural=n=>n+' page'+(n===1 ? '' : 's');
+  /* "2, 5-7" -> [2,5,6,7], or what is wrong with it */
+  function pagesIn(t, n){
+    const S=new Set(); t=t.trim(); if (!t) return 'Type a page number.';
+    for (const x of t.replace(/\s*[-–]\s*/g,'-').split(/[\s,;]+/).filter(Boolean)) {
+      const m=/^(\d+)(?:-(\d+))?$/.exec(x); if (!m) return 'Type page numbers, like 2 or 5-7.';
+      const a=+m[1], b=+(m[2]||a); if (!a || !b || a>n || b>n) return n===1 ? 'There is only page 1.' : 'Pages go from 1 to '+n+'.'; for (let i=Math.min(a, b); i<=Math.max(a, b); i++) S.add(i);
+    }
+    return [...S].sort((a, b)=>a-b);
+  }
+  const say1=L=>L.length===1 ? 'page '+L[0] : L.length+' pages';
+  async function turnTo(u, pw, move, at, done){
+    const k=cur, key0=key, o=O, h=await Opened.markOf(u), d=await load(u, pw); let c=null; try { c=await Opened.store(h, u); } catch(e){}
+    if (key!==key0 || cur!==k || !markable()) { end(d); return; }
+    if (c===null) { end(d); busy=false; return toast('This browser has no room left for the changed PDF. Nothing was changed.', 8); }
+    const x={...o, h, s:u.length, c}; delete x.pw; if (pw) x.pw=pw;
+    ls.set('pdf:'+h, {p:at, f:0, z:zoom}); Ink.edit(move, {o, h, at}); ready(h, d); Opened.turn(k, x); sync(); box.focus({preventScroll:true});
+    status(done.toUpperCase()); toast(done+'. '+(matchMedia('(pointer:coarse)').matches ? 'The round arrow at the top undoes it.' : 'Ctrl+Z undoes it.')+(o.c && !c && !localMode ? ' The PDF is now only on this device'+(u.length>4*1024*1024 ? ' because it is over 4 MB.' : ' because your storage is almost full.') : ''), 7);
+    Opened.words(k, h, d).catch(()=>{});
+  }
+  const failed=e=>{ busy=false; console.error('pdf:', e); toast('The pages of this PDF could not be changed. It is as it was.', 7); };
+  async function removePages(L){
+    if (!canPages()) return; busy=true; const g=want, out=new Set(L), to=new Map(); for (const p of P) if (!out.has(p.n)) to.set(p.n, to.size+1);
+    status('REMOVING '+say1(L).toUpperCase());
+    try { const u=await D.extractPages([{document:null, includePages:[...to.keys()].map(n=>n-1)}]); if (g!==want) return; if (!u) throw new Error('remove');
+      await turnTo(u, O.pw, I=>I.filter(s=>!PageInk.pdf(s) || to.has(s[3].p)).map(s=>PageInk.pdf(s) ? [s[0],s[1],s[2],{...s[3], p:to.get(s[3].p)}] : s), Math.min(L[0], to.size), L.length===1 ? 'Page '+L[0]+' removed' : plural(L.length)+' removed');
+    } catch(e){ if (g===want) failed(e); }
+  }
+  /* L: pages of f (Opened.other), put after page n (0: before the first) */
+  async function addPages(f, L, n){
+    if (!canPages()) return; busy=true; const g=want, m=L.length; status('ADDING '+plural(m).toUpperCase());
+    try { const u=await D.extractPages([{document:null, pageIndices:P.map((_, i)=>i<n ? i : i+m)}, {document:f.u.slice(), password:f.pw, includePages:L.map(x=>x-1), pageIndices:L.map((_, i)=>n+i)}]); if (g!==want) return;
+      if (!u) throw new Error('add'); if (u.length>Opened.MAX) { busy=false; return toast('With these pages the PDF would be over 60 MB. Nothing was added.', 7); }
+      await turnTo(u, undefined, I=>I.map(s=>PageInk.pdf(s) && s[3].p>n ? [s[0],s[1],s[2],{...s[3], p:s[3].p+m}] : s), n+1, m===1 ? 'Added as page '+(n+1) : 'Added as pages '+(n+1)+' to '+(n+m));
+    } catch(e){ if (g===want) failed(e); }
+  }
+  async function undo(back){
+    endEdit(); if (!markable() || busy) return; const s=Ink.markNext(back); if (!s) return status(back ? 'NOTHING TO UNDO' : 'NOTHING TO REDO');
+    if (!s.src) { Ink.markStep(back); return; }
+    const {o, h, at}=s.src, now=O, k=cur, g=want; if (h!==now.h) return status(back ? 'NOTHING TO UNDO' : 'NOTHING TO REDO'); /* changed on another device since */
+    shut(); busy=true; let d=null; try { const u=await Opened.bytes(o); if (u) d=await load(u, o.pw); } catch(e){}
+    if (g!==want || cur!==k || Ink.markNext(back)!==s) { if (d) end(d); if (g===want) busy=false; return; }
+    if (!d) { busy=false; return toast('The PDF from before is not on this device any more.', 6); }
+    ls.set('pdf:'+o.h, {p:at, f:0, z:zoom}); Ink.markStep(back, {o:now, h:o.h, at}); ready(o.h, d); Opened.turn(k, o); sync(); box.focus({preventScroll:true});
+    status(back ? 'PAGES ARE BACK AS THEY WERE' : 'DONE AGAIN'); Opened.words(k, o.h, d).catch(()=>{});
+  }
+  /* the small window under the bar. The pages it is about are marked in the PDF behind it while you type */
+  function shut(){ if (!pan) return; pan.el.remove(); pan=null; for (const a of ['rm','ad']) q(a).setAttribute('aria-expanded', false); for (const p of P) p.el.classList.remove('rdgo','rdia','rdib'); }
+  function panel(btn, title, rows, yes, see, go2){
+    shut(); endEdit(); arm(false); if (sel) { sel=null; marks(); }
+    const f=hEl('form','rdpn'), err=hEl('p','rdpe'), b=hEl('div','rdpb'), no2=hEl('button',null,'Cancel'), ok=hEl('button','def',yes); f.noValidate=true; f.setAttribute('role','dialog'); f.setAttribute('aria-label', title); err.setAttribute('role','status');
+    no2.type='button'; no2.onclick=()=>{ shut(); box.focus({preventScroll:true}); }; b.append(no2, ok); f.append(hEl('h2',null,title), ...rows, err, b); el.append(f); pan={el:f}; q(btn).setAttribute('aria-expanded', true);
+    const put=()=>{ const R=el.getBoundingClientRect(), r=q(btn).getBoundingClientRect(); f.style.top=bar.offsetHeight+4+'px'; f.style.left=Math.max(8, Math.min(r.left-R.left, R.width-f.offsetWidth-8))+'px'; }; pan.put=put;
+    const look2=typed=>{ for (const p of P) p.el.classList.remove('rdgo','rdia','rdib'); const r=see(typed), bad=typeof r==='string'; err.textContent=bad ? r : ''; ok.disabled=bad; if (!bad) ok.textContent=r.yes; return bad ? null : r; };
+    f.addEventListener('input', e=>look2(e.target)); f.onsubmit=e=>{ e.preventDefault(); const r=look2(null); if (!r) return; shut(); go2(r); };
+    f.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Escape') { e.preventDefault(); no2.click(); } else if ((e.ctrlKey||e.metaKey) && /^[sfp]$/i.test(e.key)) e.preventDefault(); });
+    look2(null); put(); const i=f.querySelector('input[data-first]'); i.focus({preventScroll:true}); i.select();
+  }
+  const field=(label, v, first)=>{ const i=hEl('input'); i.value=v; i.autocomplete='off'; i.setAttribute('aria-label', label); if (first) i.dataset.first=''; return i; };
+  const row=(...L)=>{ const d=hEl('div','rdpr'); d.append(...L); return d; };
+  function remove(){
+    if (pan && pan.kind==='rm') return shut(); if (!canPages()) return; if (P.length===1) return toast('This PDF has only one page, so it cannot be removed.', 5);
+    const n=P.length, i=field('Pages to remove', String(seen()), true);
+    panel('rm', 'Remove page', [row(hEl('span',null,'Page'), i, hEl('span',null,'of '+n)), hEl('p','quiet','Several at once: 2, 5-7')], 'Remove', typed=>{
+      const L=pagesIn(i.value, n); if (typeof L==='string') return L; for (const x of L) P[x-1].el.classList.add('rdgo'); if (typed) go(L[L.length-1]);
+      return L.length===n ? 'A PDF needs at least one page.' : {L, yes:'Remove '+say1(L)};
+    }, r=>removePages(r.L)); pan.kind='rm';
+  }
+  async function add(){
+    if (pan && pan.kind==='ad') return shut(); if (!canPages()) return; shut(); const g=want, file=await pickFile(/iP(hone|ad|od)/.test(navigator.userAgent) ? '' : '.pdf'); if (!file || g!==want) return;
+    status('OPENING '+file.name.toUpperCase()); const f=await Opened.other(file, OpenPage.ask); if (!f || g!==want || !canPages()) return; status('');
+    const n=P.length, i=field('Page number', String(seen()), true), w=hEl('select'), s=field('Pages to add', f.n===1 ? '1' : '1-'+f.n); w.setAttribute('aria-label','Before or after'); w.add(new Option('After page','a')); w.add(new Option('Before page','b')); s.className='wide';
+    const name=hEl('p','rdpf',f.name); name.title=f.name;
+    panel('ad', f.n===1 ? 'Add page' : 'Add pages', [name, ...(f.n===1 ? [] : [row(hEl('span',null,'Pages'), s, hEl('span',null,'of '+f.n))]), row(w, i, hEl('span',null,'of '+n)), ...(O.pw ? [hEl('p','quiet','With pages of another file in it, the PDF you download will not ask for its password any more.')] : [])], 'Add', typed=>{
+      const L=pagesIn(s.value, f.n), x=pagesIn(i.value, n); if (typeof x!=='string' && x.length===1) { const p=P[x[0]-1]; p.el.classList.add(w.value==='a' ? 'rdia' : 'rdib'); if (typed!==s) box.scrollTop=p.el.offsetTop+(w.value==='a' ? p.el.offsetHeight : 0)-box.clientHeight*.6; }
+      return typeof L==='string' ? L : typeof x==='string' ? x : x.length>1 ? 'Type one page number for the place.' : {L, n:x[0]-(w.value==='a' ? 0 : 1), yes:'Add '+(L.length===1 ? 'page' : L.length+' pages')};
+    }, r=>addPages(f, r.L, r.n)); pan.kind='ad';
   }
   /* the PDF with everything on it, for a file or paper. pdf.js adds them after what the file has, which stays as it was */
   const LATIN=/^[\n\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
@@ -7667,7 +7792,7 @@ const Reader=(()=>{
   function unpaper(L){ for (const im of L) URL.revokeObjectURL(im.src); }
   bar.addEventListener('click', e=>{ const b=e.target.closest('[data-r]'), a=b && b.dataset.r;
     if (a==='in') size2(zoom*1.2); else if (a==='out') size2(zoom/1.2); else if (a==='z') size2(1); else if (a==='find') find(); else if (a==='prev') search(-1); else if (a==='next') search(1); else if (a==='x') unfind();
-    else if (a==='sg') { arm(false); Sign.open(); } else if (a==='tx') arm(!tool);
+    else if (a==='sg') { shut(); arm(false); Sign.open(); } else if (a==='tx') { shut(); arm(!tool); } else if (a==='ad') add(); else if (a==='rm') remove(); else if (a==='un') undo(true);
     else if (a==='dl') { endEdit(); Opened.save(cur).then(ok=>{ if (!ok) toast('This PDF is not on this device yet.', 6); }); } });
   no.addEventListener('focus', ()=>no.select()); no.addEventListener('change', ()=>{ const n=parseInt(no.value, 10); if (n>=1) go(Math.min(n, P.length)); no.blur(); box.focus({preventScroll:true}); num(); });
   let ft=0; fi.addEventListener('input', ()=>{ clearTimeout(ft); ft=setTimeout(()=>search(), 200); });
@@ -7688,7 +7813,7 @@ const Reader=(()=>{
   /* the text under it never takes the keys */
   ta.addEventListener('focus', ()=>{ if (on && mode==='edit') box.focus({preventScroll:true}); });
   document.fonts.load('12px "Fournal Sans"').then(()=>marks()).catch(()=>{});
-  return {load, end, ready, sync, close, find, print, marks, sign, stamp, text:()=>arm(true), get can(){ return markable(); }, get on(){ return on; }, fill};
+  return {load, end, ready, sync, close, find, print, marks, sign, stamp, undo, add, remove, text:()=>{ shut(); arm(true); }, get can(){ return markable(); }, get on(){ return on; }, fill};
 })();
 Scratch
   .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+', locked = encrypted)', run:exportPage})
@@ -12882,6 +13007,7 @@ document.addEventListener('selectionchange', ()=>{ const h=cur && HIST.get(cur);
 /* a drawing step was made: what is typed next is a step of its own */
 function histInk(){ const h=HIST.get(cur); if (h) { h.r=[]; h.kind=''; } }
 function histMove(back){
+  if (Reader.on) return Reader.undo(back);
   if (ta.readOnly) return;
   const ink=Ink.next(back), h=hist(), from=back?h.u:h.r, to=back?h.r:h.u, top=from[from.length-1];
   if (ink!==null && (!top || (back ? ink>top.n : ink<top.n))) { h.kind=''; Ink.step(back); return; }
@@ -13052,7 +13178,7 @@ const Folders={
   async load(){ let d=null; try { await this.busy; } catch(e){} if (this.up) await Promise.race([this.up, new Promise(r=>setTimeout(r, 4000))]); const rev=this.rev; let tx=null; try { const e=await getEntry('zfolders'); tx=e && e.text || null; d=tx ? JSON.parse(tx) : null; } catch(e){} if (rev!==this.rev) return this.load(); /* changed here while it was read */ this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
     this.seen=tx; const o=ls.get('e:zfolders'); if (tx && o && !o.p && o.s) this.cl={s:o.s, text:tx};
     if ((this.d.f.S||[]).length) { for (const f of this.d.f.S) if (f && f.id && !this.d.f.X.some(x=>x.id===f.id)) this.d.f.X.push(f); this.d.f.S=[]; this.save(); }
-    this.d.f.S=[]; this.ok=uid||true; return this.d; },
+    this.d.f.S=[]; this.ok=uid||true; try { if (Opened.isPdf(cur)) Reader.sync(); } catch(e){} /* its pages changed on another device */ return this.d; },
   /* before the first load: the list as this device has it, so a tree can be drawn at once */
   async peek(){ if (this.ok===(uid||true)) return true; const o=ls.get('e:zfolders'), l=await cacheRead(o, 'zfolders'); if (this.ok===(uid||true)) return true; if (!l || !l.text) return false;
     try { this.d=this.fix(JSON.parse(l.text)); } catch(e){ return false; } this.seen=l.text; if (!o.p && o.s) this.cl={s:o.s, text:l.text}; return true; },
@@ -15681,6 +15807,7 @@ const Menu=(()=>{
     {t:'Edit', items:[
       {t:'Undo', doc:1, k:K('Ctrl+Z'), act:write(()=>histMove(true))},
       {t:'Redo', doc:1, k:K('Ctrl+Y'), act:write(()=>histMove(false))},
+      {t:'Remove PDF page', pdf:1, act:write(()=>Reader.remove())},
       '-',
       {t:'Find', sub:[
         {t:'Find in this page', doc:1, k:K('Ctrl+F'), act:()=>{ leave(); Find.open(false); }},
@@ -15706,6 +15833,7 @@ const Menu=(()=>{
       {t:'Picture', k:'/image', act:plug('image')},
       {t:'Signature', k:'/sign', act:write(()=>Sign.open())},
       {t:'Text on the PDF', pdf:1, act:write(()=>Reader.text())},
+      {t:'Page from another PDF', pdf:1, act:write(()=>Reader.add())},
       {t:'Table', k:'/table', act:write(()=>tblInsert(2,2))},
       {t:'List', sub:[
         {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
@@ -15808,6 +15936,8 @@ const Menu=(()=>{
     'Cursor to':'<path d="M17 22h-1a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h1"/><path d="M7 22h1a4 4 0 0 0 4-4"/><path d="M7 2h1a4 4 0 0 1 4 4"/>',
     'Title for this page':'<path d="M18 20V4"/><path d="M6 12h12"/><path d="M6 20V4"/>',
     'Clear the screen':'<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/>',
+    'Page from another PDF':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/>',
+    'Remove PDF page':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/>',
     'Text on the PDF':'<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
     'Signature':'<path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.500v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.500-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.500a2.500 2.500 0 1 1 3.310 3.284"/><path d="M3 21h18"/>',
     'Picture':'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',

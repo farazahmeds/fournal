@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 147;
+  const UPTO = 149;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -68,12 +68,13 @@ const Demo = (() => {
   /* ---------- everything in the demo. A: what index.html hands over ---------- */
   /* a small PDF, for the reader. Plain letters only */
   const MANUAL = [['Oven manual', 'Deck oven no. 2, for small bakeries', '', '1. Before the first loaf', 'Let the oven warm up for forty minutes.', 'The green lamp means it is ready. The smell means it is too late.', '', '2. Baking bread', 'Start at 240 degrees, with steam for the first ten minutes.', 'Then 210 degrees until the crust sounds hollow.', 'Do not open the door to look. Everybody opens the door to look.'],
-    ['3. Cleaning', 'Wait until the stone is cold. Brush it, and never use soap.', '', '4. When something is wrong', 'No heat: check the plug, then the other plug.', 'Uneven heat: turn the tray halfway.', 'Smoke: open the window, then this manual.', '', 'Example Ovens, made up for this demo.']];
+    ['3. Cleaning', 'Wait until the stone is cold. Brush it, and never use soap.', '', '4. When something is wrong', 'No heat: check the plug, then the other plug.', 'Uneven heat: turn the tray halfway.', 'Smoke: open the window, then this manual.', '', 'Example Ovens, made up for this demo.'],
+    ['Steam times', 'This page came from another PDF, with Add page at the top.', '', 'Sourdough: twelve minutes', 'Rye: fifteen minutes', 'Rolls: eight minutes', 'Lemon tart: no steam. Never again.']];
   function manual() {
     const out = ['%PDF-1.4\n'], at = []; let n = 0; const obj = t => { at.push(out.join('').length); out.push(++n + ' 0 obj\n' + t + '\nendobj\n'); }, esc = t => t.replace(/[\\()]/g, '\\$&');
     obj('<</Type/Catalog/Pages 2 0 R>>'); obj('<</Type/Pages/Count ' + MANUAL.length + '/Kids[' + MANUAL.map((_, i) => 5 + i * 2 + ' 0 R').join(' ') + ']>>');
     obj('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'); obj('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>');
-    MANUAL.forEach((L, i) => { let y = 760, s = i ? '' : '0.85 0.51 0.23 rg 0 812 595 30 re f\n'; for (const t of L) { const big = t === 'Oven manual', b = big || /^\d\. /.test(t); s += '0.15 0.15 0.15 rg BT /' + (b ? 'B' : 'F') + ' ' + (big ? 26 : b ? 15 : 12) + ' Tf 64 ' + y + ' Td (' + esc(t) + ') Tj ET\n'; y -= big ? 30 : b ? 24 : 20; }
+    MANUAL.forEach((L, i) => { let y = 760, s = i ? '' : '0.85 0.51 0.23 rg 0 812 595 30 re f\n'; for (const t of L) { const big = t === 'Oven manual', b = big || /^(\d\. |Steam times)/.test(t); s += '0.15 0.15 0.15 rg BT /' + (b ? 'B' : 'F') + ' ' + (big ? 26 : b ? 15 : 12) + ' Tf 64 ' + y + ' Td (' + esc(t) + ') Tj ET\n'; y -= big ? 30 : b ? 24 : 20; }
       obj('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F 3 0 R/B 4 0 R>>>>/Contents ' + (6 + i * 2) + ' 0 R>>'); obj('<</Length ' + s.length + '>>\nstream\n' + s + 'endstream'); });
     const x = out.join('').length; return out.join('') + 'xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n' + at.map(a => String(a).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size ' + (n + 1) + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF\n';
   }
