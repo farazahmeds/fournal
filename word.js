@@ -265,13 +265,13 @@ const Word = (() => {
 
   /* ---------- blocks into the text of a page ---------- */
   async function write({B, left}, {Sty, Web, picText, pic}) {
-    /* a page has one mark for a word at a time, on one line, hugging it */
-    const MK = [['b', '**', /[*]/], ['i', '*', /[*]/], ['u', '__', /_/], ['s', '~~', /~/]];
+    /* a style ends with its line and hugs its words */
+    const MK = ['b', 'i', 'u', 's'];
     const words = (runs, plain) => {
-      const L = []; for (const r of runs) { const k = MK.find(([k]) => r[k] && !r.l), x = {t:r.t, m:plain || !k ? '' : k[0], c:r.l ? '' : r.c || '', g:r.g || '', l:r.l && Web.norm(r.l) || ''}, p = L[L.length - 1]; if (p && ['m', 'c', 'g', 'l'].every(q => p[q] === x[q])) p.t += x.t; else L.push(x); }
+      const L = []; for (const r of runs) { const x = {t:r.t, m:plain || r.l ? '' : MK.filter(k => r[k]).join(''), c:r.l ? '' : r.c || '', g:r.g || '', l:r.l && Web.norm(r.l) || ''}, p = L[L.length - 1]; if (p && ['m', 'c', 'g', 'l'].every(q => p[q] === x[q])) p.t += x.t; else L.push(x); }
       return L.map(x => x.t.split('\n').map(t => {
         const a = /^\s*/.exec(t)[0], w = t.trim(), z = t.slice(a.length + w.length); if (!w) return t;
-        const k = MK.find(k => k[0] === x.m); let s = k && !k[2].test(w) ? k[1] + w + k[1] : w;
+        let s = w; for (const k of x.m) s = Sty.open(k) + s + Sty.close(k);
         if (x.c) s = Sty.open('c', x.c) + s + Sty.close('c'); if (x.g) s = Sty.open('g', x.g) + s + Sty.close('g'); if (x.l) s = Sty.open('l', encodeURIComponent(x.l)) + s + Sty.close('l');
         return a + s + z; }).join('\n')).join('');
     };

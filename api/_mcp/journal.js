@@ -19,10 +19,21 @@ const linkText = (m, v, w) => {
   const seen = w.replace(/[\u{F0100}\u{E0000}-\u{E007F}]/gu, '').trim();
   return /^(https?|mailto):/.test(u) && seen && u.replace(/\/$/, '') !== seen.replace(/\/$/, '') ? w + ' (' + u + ')' : w;
 };
+/* bold, italic, underline and strike through are invisible marks too, {b}words{/b}: Markdown for the AI app (they end with their line) */
+const SIGN = { b: '**', i: '*', u: '__', s: '~~' };
+const EMPH = new RegExp('\\u{F0100}' + tag('{') + '(' + tag('/') + ')?([' + tag('bius') + '])' + tag('}') + '|\\n|$', 'gu');
+function emphasis(t) {
+  let on = [];
+  return t.replace(EMPH, (m, c, k) => {
+    if (!k) { const s = on.reverse().join(''); on = []; return s + m; }
+    const s = SIGN[String.fromCharCode(k.codePointAt(0) - 0xE0000)], was = on.includes(s);
+    if (!!c !== was) return ''; on = c ? on.filter(x => x !== s) : [...on, s]; return s;
+  }).replace(/(\*\*|__|~~)\1/g, '');
+}
 /* what a person reads: no invisible style marks, pictures as [picture]; links: also where web links go */
 function clean(t, links) {
   t = unfold(String(t || ''));
-  if (links) t = t.replace(LINK, linkText);
+  if (links) t = emphasis(t.replace(LINK, linkText));
   t = t.replace(/[\u{F0100}\u{E0000}-\u{E007F}\uE001]/gu, '');
   const out = [];
   for (const l of t.split('\n')) {

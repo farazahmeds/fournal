@@ -112,7 +112,7 @@ html.cu-line #cmir .cur.b,html.cu-line #cmir .cur.bad{background:linear-gradient
 html.cu-line #cmir .cur.n{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:var(--dim)}
 #mir .cur{background:var(--fg);color:var(--ink);animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
-#mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .mk{color:var(--dim)} #mir .um{color:transparent;text-shadow:none} #mir .cur.um{color:transparent} #mir .tag{color:var(--ink);background:var(--dim)}
+#mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .u.s{text-decoration-line:underline line-through} #mir .mk{color:var(--dim)} #mir .tag{color:var(--ink);background:var(--dim)}
 .chip{color:var(--ink);cursor:pointer}
 /* maths ($x^2$): the source stays in the text, drawn invisibly; the formula is laid over its cells */
 #mir .mx{position:relative}
@@ -2741,7 +2741,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   #printv .cd,#printv .pmono{font-family:'StyleZero','CodeFold','Fournal Mono',Menlo,Consolas,'Courier New',monospace;font-size:10pt}
   #printv .b{color:#000;font-weight:bold} #printv .i{font-style:italic} #printv .mk{color:#888}
   #printv .cfence,#printv .ccom{color:#888} #printv .ckw{color:#4b3d9a} #printv .cstr{color:#2f6b2f} #printv .cnum{color:#1d5f8a} #printv .cfn{color:#7a5a00} #printv .cty{color:#1f6f6a} #printv .cbi{color:#8a3a3a} #printv .cmeta{color:#6b6500} #printv .cvar,#printv .cattr{color:#6a3d8a} #printv .ctag{color:#1d4f8a} #printv .cins{color:#2f6b2f} #printv .cdel{color:#8a2f2f}
-  #printv .s{text-decoration:line-through} #printv .u{text-decoration:underline;text-underline-offset:.15em}
+  #printv .s{text-decoration:line-through} #printv .u{text-decoration:underline;text-underline-offset:.15em} #printv .u.s{text-decoration:underline line-through}
   #printv .sh1{font-size:1.75em;font-weight:bold;line-height:1.3} #printv .sh2{font-size:1.4em;font-weight:bold;line-height:1.3} #printv .sh3{font-size:1.17em;font-weight:bold}
   #printv .sk{font-family:'Fournal Mono',Menlo,monospace;font-size:.9em;background:#eeedeb;color:#c4443d;border-radius:2px}
   #printv .tag{color:#000} #printv .bx{display:inline-block;transform:scaleY(1.45)}
@@ -4884,7 +4884,7 @@ const hashLine = t => { t=t||''; const a=t.search(/\S/); if (a<0 || t[a]!=='#') 
   if (!/^#[\p{L}\p{N}_-]+ +\S/u.test(l) || !l.replace(/(^|[\s(])#[\p{L}\p{N}_-]+/gu,'').trim()) return null; return {a, b, title:l.slice(1).trim()}; };
 /* lines inside ``` code fences are code (a Python comment like '# --- SETTINGS ---'), never a title */
 const noCode = t => { t=t||''; if (t.indexOf('```')<0) return t; let inC=false; return t.split('\n').map(l=>{ if (/^\s*```/.test(l)) { inC=!inC; return ''; } return inC ? '' : l; }).join('\n'); };
-const titleOf = t => { t=noCode(PageInk.plain(t||'')); const m=/^# +(.+)$/m.exec(t||''); if (m) return m[1].trim(); const h=hashLine(t); return h ? h.title : ''; };
+const titleOf = t => { t=noCode(PageInk.plain(t||'')); const m=/^# +(.+)$/m.exec(t||''); if (m) return Sty.strip(m[1]).trim(); const h=hashLine(t); return h ? Sty.strip(h.title) : ''; };
 const noTitle = t => { const h=hashLine(t); return h ? t.slice(0,h.a)+t.slice(h.b) : (t||''); };
 /* ---------- what the cloud holds, as last seen ----------
    E: page key -> {at: its time in the cloud as sent, t: the same as a number, body: encrypted, text}.
@@ -5089,10 +5089,10 @@ async function freshen(){
 async function recheck(k){
   const before=Ink.body(), l=await getEntry(k).catch(()=>null);
   if (!l || k!==cur) return;
-  const theirs=l.fresh || l.other;
-  if (Ink.body()!==before) { if (theirs && l.text!==before) await keepCopy(k, l.text); return; }
+  const theirs=l.fresh || l.other, now=tidyRaw(k, l.text);
+  if (Ink.body()!==before) { if (theirs && now!==before) await keepCopy(k, l.text); return; }
   if (l.push) { dirty=true; flush(); return; }
-  if (l.text===before) return;
+  if (now===before || l.text===before) return;
   const p=ta.selectionStart, end=p===ta.value.length;
   ta.value=Ink.mount(k,l.text); if (lockK===k) lockTx=ta.value; hist(); Ver.opened(k);
   const c=end ? ta.value.length : Math.min(p, ta.value.length); ta.setSelectionRange(c, c); if (end) ta.scrollTop=1e9;
@@ -5870,6 +5870,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [155,'bold without the asterisks', ['Bold, italic, underline and strike through show as just that now, with no ** or * around the words, on your older pages too.','Ctrl+B, Ctrl+I and Ctrl+U work on selected words or on what you type next; press again to stop. New keys: Ctrl+E inline code,','Ctrl+Shift+H highlight, Ctrl+\\ clear formatting, Ctrl+Alt+1, 2, 3 headings, Ctrl+Shift+8 and 7 lists. Typing **bold** still works.'], '2027-01-01'],
  [154,'no line numbers until you ask', ['Line numbers are off now on every page, files you open, code pages and split view too. View > Line numbers turns them on:','on a code page for code pages only, on any other page for every page. If you had them on before, turn them on once more.'], '2027-01-01'],
  [153,'opening every kind of file', ['File > Open takes every file Scratch can hold now: code (.py, .js, .sql and some 60 other languages), Markdown, CSV, logs and','pictures too, not only Word, PDF and text. A code file opens in the colours of its language, a picture on a page of its own.','They are in the folder Opened in Scratch, each kind with its own icon and colour.'], '2027-01-01'],
  [152,'print a PDF, and Edit for its pages', ['An opened PDF has a print button at its top, beside the download arrow. It opens the print window, with everything you put on','the pages (Ctrl+P does the same). Add page and Remove page are now together under Edit, next to Annotate.'], '2027-01-01'],
@@ -6340,6 +6341,16 @@ const Paper=(()=>{
  return {options,selected,choose,update};
 })();
 
+/* A page's text with the **signs** of older pages (and of Markdown) turned into invisible marks: see Sty.tidy. Pages change like this
+   as they are opened, and are saved so once something is written on them. Code stays as it is: a scratch page is only known
+   not to be code (a.py) once the folders are here. Others' shared pages are done as they arrive (Share.doc) */
+const tidyOk=k=>!k || !isShared(k) && !Code.pageLang(k) && !Opened.isPdf(k) && (!isScratch(k) || Folders.ok===(uid||true));
+const tidyText=(k,t)=>tidyOk(k) ? Sty.tidy(t).text : t;
+function tidyRaw(k, raw){
+  if (!tidyOk(k)) return raw;
+  const {text,ink}=PageInk.unpack(String(raw||'')), T=Sty.tidy(text); if (T.text===text) return raw;
+  return T.text+PageInk.pack(ink.map(s=>PageInk.sig(s) ? [s[0],s[1],s[2],{...s[3], i:T.at(s[3].i)}] : s));
+}
 const Ink=(()=>{
  const surface=$('inkSurface'),svg=$('inkPaths'),bar=$('inkTools'),button=$('inkSwitch'),key=$('inkKey');
  const page=ta.parentElement;
@@ -6392,7 +6403,7 @@ const Ink=(()=>{
  // The list for a file or paper, whose text has its folded code open.
  const out2=()=>{const v=ta.value;return layer.page.ink.map(s=>PageInk.sig(s)?[s[0],s[1],s[2],{...s[3],i:Code.open(v.slice(0,s[3].i)).length}]:s)};
  function mount(k,raw){
-  const data=PageInk.unpack(raw);
+  const data=PageInk.unpack(tidyRaw(k,raw));
   locked=held=false;last=-Infinity;
   layer.finish();
   const packed=PageInk.pack(data.ink),old=pages.get(k),same=old&&PageInk.pack(old.ink)===packed;
@@ -6534,6 +6545,12 @@ async function knownEntry(k){
   if (c) { cachePut(k, c.text, c.t, c.t); return {text:c.text, t:c.t}; }
   return await cacheRead(o, k) || (online && !Cloud.ready ? null : {text:'', t:0});
 }
+/* a scratch page opened before the folders were here: now it is known whether it is code */
+function tidyLate(k){
+  const was=Ink.body(), now=tidyRaw(k, was); if (now===was || Share.L) return;
+  const T=Sty.tidy(ta.value), a=T.at(ta.selectionStart), b=T.at(ta.selectionEnd), top=ta.scrollTop;
+  ta.value=Ink.mount(k, now); if (lockK===k) lockTx=ta.value; ta.setSelectionRange(a, b); ta.scrollTop=top; if (dirty) { const h=HIST.get(k); if (h) h.at=hstate(); } else { hist(); Ver.opened(k); } paint();
+}
 /* pre: the text, when the caller has it. reveal: takes away what lies over the page (home, a folder, ...);
    called when the new page is in place, so the page open before never flashes by */
 let openSeq=0;
@@ -6553,7 +6570,7 @@ async function openEntry(k, pre, reveal){
   /* a page you share is joined to its live copy after the check, which may still change its text */
   const checked=check ? recheck(k).catch(()=>{}) : null;
   if (checked && Share.mine.get(k)) checked.then(()=>{ if (g===openSeq && cur===k) Share.opened(k); }); else Share.opened(k);
-  lockK=null; lockApply(); Ink.refresh(); showDay(); if (!isShared(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { lockApply(); showDay(); if (isScratch(k)) status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
+  lockK=null; lockApply(); Ink.refresh(); showDay(); if (!isShared(k) && Folders.ok!==(uid||true)) Folders.load().then(()=>{ if (cur===k) { tidyLate(k); lockApply(); showDay(); if (isScratch(k)) status('SCRATCH: '+Scratch.name(k, ta.value).toUpperCase()); } }).catch(()=>{});
   if (!isShared(k)) status(isScratch(k) ? 'SCRATCH: '+Scratch.name(k, ta.value).toUpperCase() : e && e.t ? 'SAVED '+hm(e.t) : 'NEW ENTRY');
   ta.focus(); const n=ta.value.length; ta.setSelectionRange(n,n); ta.scrollTop=1e9; paint();
   if (e && e.push){ dirty=true; flush(); }
@@ -6779,7 +6796,7 @@ async function endPage(){
 /* the first line with words on it, without its markers, cut to a short title */
 const firstLine=t=>{
   for (const x of PageInk.plain(String(t||'')).split('\n',400)){
-    let s=x.trim();
+    let s=Sty.strip(x).trim();
     if (!s || /^──/.test(s) || /^\[(ref|img|mood)\b/.test(s) || /^\/\w+$/.test(s) || /^[⠀\s┌┐└┘├┤┬┴┼─│]+$/.test(s) || /^(#[\p{L}\p{N}_-]+\s*)+$/u.test(s)) continue;
     s=s.replace(/⠀/g,'').replace(/[│┃]/g,' ').replace(/\*\*|~~|__/g,'').replace(/(^|\s)\*(\S)/g,'$1$2').replace(/(\S)\*(?=\s|$)/g,'$1').replace(/^#+\s*/,'').replace(/\s+/g,' ').trim();
     if (s) return s.length>60 ? s.slice(0,60).replace(/\s+\S*$/,'')+'…' : s;
@@ -6884,7 +6901,7 @@ function pdfFont(id){
   })().catch(e=>{ delete pdfFontP[id]; throw e; }));
 }
 /* a small PDF writer: writing in a sans font, tables and code blocks in a
-   monospace, styles kept (**bold**, *italic*, ~~strike~~, __underline__, #labels), markers left out */
+   monospace, styles kept (bold, italic, strike through, underline, colours, fonts, #labels) */
 async function makePdf(text, head, dark, key, signed){
   const signAt=(signed||[]).map(it=>{ const i=Math.min(it[3].i, text.length), a=text.lastIndexOf('\n', i-1)+1, b=text.indexOf('\n', i); return {it, ln:text.slice(0,i).split('\n').length-1, part:(i-a)/Math.max(1,(b<0?text.length:b)-a)}; });
   const F={}; for (const id of Object.keys(PDF_FONTS)) F[id]=await pdfFont(id);
@@ -6911,7 +6928,7 @@ async function makePdf(text, head, dark, key, signed){
   const lines=[[]]; let url='';
   for (const [t,c0] of Code.parts(text.replace(/\t/g,'    '), key)){
     const c=c0||'', to=/\blnk\b/.test(c) ? url : ''; url=Sty.href(t, url);
-    if (/\b(um|zm)\b/.test(c) || (/\bmk\b/.test(c) && /^(\*\*|\*|~~)$/.test(t))) continue;
+    if (/\bzm\b/.test(c)) continue;
     for (const ch of t) { if (ch==='\n') lines.push([]); else lines[lines.length-1].push([ch, c, to]); }
   }
   /* which font draws a character: the line's own, else the other one, else '?' */
@@ -8160,7 +8177,7 @@ function printFill(k){
   for (let [t,c] of parts){
     if (t===null) { h+=Sign.onPaper(c.it, c.y)+(c.i>=v.length ? '\u200b' : ''); continue; }
     const at=ln, to=/\blnk\b/.test(c||'') ? url : ''; ln+=t.split('\n').length-1; url=Sty.href(t, url);
-    if (/\b(um|zm)\b/.test(c||'') || (/\bmk\b/.test(c||'') && /^(\*\*|\*|~~)$/.test(t))) continue;
+    if (/\bzm\b/.test(c||'')) continue;
     if (c==='mk' && BOXCH.test(t[0])) c='mk bx'; /* box lines stretched to the line height, so tables join up */
     const sx=Sty.css(c, true), one = x => c ? '<span class="'+c+'"'+(/\btag\b/.test(c) ? ' style="background:'+chipColor(x)+'"' : sx ? ' style="'+sx.replace(/"/g,"'")+'"' : '')+'>'+(to ? '<a href="'+htm(to).replace(/"/g,'&quot;')+'">'+htm(x)+'</a>' : htm(x))+'</span>' : htm(x);
     if (!t.split('\n').some((_,j)=>boxL.has(at+j))) { h+=one(t); continue; }
@@ -8309,21 +8326,20 @@ addEventListener('pagehide', flush);
 document.addEventListener('visibilitychange', ()=>{ if (document.hidden) flush(); });
 
 /* block cursor: a mirror of the text with one inverted cell at the caret */
-/* Inline marks: **bold** shows as bright text (DOS high intensity), *italic* slants,
-   ~~strike~~ is crossed out, __underline__ is underlined, #tags are highlighted. The markers stay as dim text. */
+/* Inline marks: #tags are highlighted, maths is drawn. Bold, italic, underline and strike through are invisible marks (Sty);
+   **bold**, *italic*, __underline__ and ~~strike~~ typed, pasted or left from older pages turn into them (Sty.tidy). */
 /* labels (#tags) are chips: each name gets its own steady colour */
 const CHIPS=['#6f9fd0','#7fbf86','#d0b060','#d08a8f','#a593d6','#6fc0bf','#d0956a','#b0b7c3'];
 const chipColor=t=>{ let h=0; for (const ch of t.toLowerCase()) h=(h*31+ch.codePointAt(0))>>>0; return CHIPS[h%CHIPS.length]; };
 const TAG_RX=/(^|[\s(])(#[\p{L}\p{N}_-]+)/gmu;
 const htm=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
-const MARK=/(\*\*)([^*\n]+?)(\*\*)|(~~)([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])|(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|\[ref\] .*|\[mood\] .*)$|([┌┐└┘├┤┬┴┼─│]+)|(?<![\\$\p{L}\p{N}])\$\$([^$\n]+?)\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])([^$\n]*?[^\s$\\])\$(?![\p{N}$])/gmu;
-/* underline markers (__) would read as stray lines, so they are kept as blank cells */
+const MARK=/(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|\[ref\] .*|\[mood\] .*)$|([┌┐└┘├┤┬┴┼─│]+)|(?<![\\$\p{L}\p{N}])\$\$([^$\n]+?)\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])([^$\n]*?[^\s$\\])\$(?![\p{N}$])/gmu;
 /* ---------- styles from the / menu: fonts, colours, highlight, headings, inline code ----------
    They live inside the page text as invisible marks, so they are saved, encrypted,
    synced, shared and kept in HISTORY like the words themselves; nothing else changes.
    A mark is one private-use character (U+F0100) and then Unicode tag characters
    (U+E0020-E007E, plain ASCII moved up to plane 14): TAG"{c:red}" starts red text, TAG"{/c}" ends it. Kinds: c colour, g highlight,
-   f font, k inline code, l link (its value is a page's key or a web address, URI-encoded; see Lnk),
+   f font, k inline code, b bold, i italic, u underline, s strike through, l link (its value is a page's key or a web address, URI-encoded; see Lnk),
    h heading (anywhere on a line, it makes the line a heading).
    Marks are zero wide on screen (the StyleZero font), and each is one unit for the
    cursor (the tag characters join the private-use one), so it steps over a mark at once
@@ -8372,7 +8388,8 @@ const Sty=(()=>{
   const un=s=>String.fromCharCode(...[...s].slice(1).map(ch=>ch.codePointAt(0)-0xE0000));
   const parse=m=>{ const x=un(m).slice(1,-1), c=x[0]==='/', [k,v='']=(c?x.slice(1):x).split(':'); return {k, v, c}; };
   const open=(k,v)=>T('{'+k+(v?':'+v:'')+'}'), close=k=>T('{/'+k+'}');
-  const KINDS=['f','c','g','k','l'];
+  const KINDS=['f','c','g','k','l','b','i','u','s'], EMPH='bius', yes=k=>k==='k' || EMPH.includes(k); /* yes: a kind that is only on or off */
+  const none=()=>Object.fromEntries(KINDS.map(k=>[k,[]]));
   const FONTS=[['','Default',''],['sans','Sans','Fournal Sans','fonts/pdf/FournalSans-Regular.ttf'],['serif','Serif','Fournal Serif','fonts/styles/FournalLora.ttf'],
     ['display','Display serif','Fournal Display','fonts/styles/FournalPlayfair.ttf'],['round','Rounded','Fournal Rounded','fonts/styles/FournalNunito.ttf'],
     ['hand','Handwriting','Fournal Hand','fonts/styles/FournalCaveat.ttf'],['mono','Mono','Fournal Mono','fonts/pdf/FournalMono-Regular.ttf'],
@@ -8390,11 +8407,11 @@ const Sty=(()=>{
   const strip=t=>String(t).replace(ALL,'');
   /* one line as visible characters, each with its styles, plus the line's heading */
   function decode(line){
-    const R=new RegExp(TOK,'gu'), st={f:[],c:[],g:[],k:[],l:[]}, out=[]; let h=0, pos=0, m;
+    const R=new RegExp(TOK,'gu'), st=none(), out=[]; let h=0, pos=0, m;
     const now=()=>{ const o={}; for (const k of KINDS) if (st[k].length) o[k]=st[k][st[k].length-1]; return o; };
     const take=s=>{ for (const ch of s.replace(ALL,'')) out.push({ch, s:now()}); };
     while ((m=R.exec(line))){ take(line.slice(pos,m.index)); const t=parse(m[0]);
-      if (t.k==='h') { if (!t.c) h=Math.min(3,+t.v||1); } else if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(t.k==='k'?'1':t.v); }
+      if (t.k==='h') { if (!t.c) h=Math.min(3,+t.v||1); } else if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(yes(t.k)?'1':t.v); }
       pos=m.index+m[0].length; }
     take(line.slice(pos)); return {out, h};
   }
@@ -8402,7 +8419,7 @@ const Sty=(()=>{
     let s=h ? open('h',String(h)) : '', prev={};
     for (const {ch, s:st} of L){
       for (const k of KINDS) if (prev[k]!==st[k]) { if (prev[k]) s+=close(k); }
-      for (const k of KINDS) if (prev[k]!==st[k]) { if (st[k]) s+=open(k, k==='k'?'':st[k]); }
+      for (const k of KINDS) if (prev[k]!==st[k]) { if (st[k]) s+=open(k, yes(k)?'':st[k]); }
       s+=ch; prev=st;
     }
     for (const k of KINDS) if (prev[k]) s+=close(k);
@@ -8411,9 +8428,9 @@ const Sty=(()=>{
   /* styles at a place in the text (what the cursor would type in), and the line's heading */
   function at(v, p){
     const ls=v.lastIndexOf('\n',p-1)+1, le=v.indexOf('\n',p), line=v.slice(ls, le<0?v.length:le);
-    const R=new RegExp(TOK,'gu'), st={f:[],c:[],g:[],k:[],l:[]}; let m, h=0;
+    const R=new RegExp(TOK,'gu'), st=none(); let m, h=0;
     while ((m=R.exec(line))){ const t=parse(m[0]); if (t.k==='h') { if (!t.c) h=+t.v||1; continue; } if (ls+m.index+m[0].length>p) continue;
-      if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(t.k==='k'?'1':t.v); } }
+      if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(yes(t.k)?'1':t.v); } }
     const o={h}; for (const k of KINDS) if (st[k].length) o[k]=st[k][st[k].length-1]; return o;
   }
   /* the stretches of kind k: {a, b, v} raw offsets of what is inside its marks (a style ends with its line) */
@@ -8440,14 +8457,14 @@ const Sty=(()=>{
     if (!parts.some(p=>ANY.test(p[0]))) return parts;
     const v=parts.map(p=>p[0]).join(''), segs=[], heads=[];
     { const R=new RegExp('\\n|'+TOK,'gu'); let line=0, m; while ((m=R.exec(v))){ if (m[0]==='\n') { line++; continue; } const t=parse(m[0]); if (t.k==='h' && !t.c && !heads[line]) heads[line]=Math.min(3,+t.v||1); } }
-    const st={f:[],c:[],g:[],k:[],l:[]}, R=new RegExp('\\n|'+TOK,'gu'); let line=0, pos=0, m;
+    const st=none(), R=new RegExp('\\n|'+TOK,'gu'); let line=0, pos=0, m;
     const ok=x=>/^[a-z0-9]{1,12}$/.test(x);
     const suf=()=>[st.c.length&&ok(st.c[st.c.length-1])&&'sc-'+st.c[st.c.length-1], st.g.length&&ok(st.g[st.g.length-1])&&'sg-'+st.g[st.g.length-1],
-      st.f.length&&ok(st.f[st.f.length-1])&&'sf-'+st.f[st.f.length-1], st.k.length&&'sk', st.l.length&&'lnk', heads[line]&&'sh'+heads[line]].filter(Boolean).join(' ');
+      st.f.length&&ok(st.f[st.f.length-1])&&'sf-'+st.f[st.f.length-1], st.k.length&&'sk', st.l.length&&'lnk', st.b.length&&'b', st.i.length&&'i', st.u.length&&'u', st.s.length&&'s', heads[line]&&'sh'+heads[line]].filter(Boolean).join(' ');
     while ((m=R.exec(v))){
       if (m.index>pos) segs.push([pos,m.index,suf()]);
-      if (m[0]==='\n') { segs.push([m.index,m.index+1,'']); line++; for (const k in st) st[k]=[]; }
-      else { segs.push([m.index, m.index+m[0].length, 'zm'+(heads[line]?' sh'+heads[line]:'')]); const t=parse(m[0]); if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(t.k==='k'?'1':t.v); } }
+      if (m[0]==='\n') { segs.push([m.index,m.index+1,'']); line++; for (const k of KINDS) st[k]=[]; }
+      else { segs.push([m.index, m.index+m[0].length, 'zm'+(heads[line]?' sh'+heads[line]:'')]); const t=parse(m[0]); if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(yes(t.k)?'1':t.v); } }
       pos=m.index+m[0].length;
     }
     if (pos<v.length) segs.push([pos,v.length,suf()]);
@@ -8501,7 +8518,7 @@ const Sty=(()=>{
   }
   /* a heading drawn big over its own (transparent) cells, fitted to the room it has */
   function headHtml(P){
-    return P.filter(([t,c])=>!/\b(zm|mk|um)\b/.test(c||'') && t).map(([t,c])=>{ const cl=(c||'').replace(/\bs[cgfkh]\S*/g,'').trim(), s=css(c,false);
+    return P.filter(([t,c])=>!/\b(zm|mk)\b/.test(c||'') && t).map(([t,c])=>{ const cl=(c||'').replace(/\bs[cgfkh]\S*/g,'').trim(), s=css(c,false);
       return '<span'+(cl?' class="'+cl+'"':'')+(s?' style="'+s.replace(/"/g,"'")+'"':'')+'>'+htm(t)+'</span>'; }).join('');
   }
   function fitHead(){
@@ -8527,7 +8544,7 @@ const Sty=(()=>{
     for (const line of lines){
       const D=decode(line), vis=x=>strip(line.slice(0,Math.max(0,x-o))).length; /* visible chars before raw offset x of this line */
       const la=Math.min(Math.max(a,o),o+line.length), lb=Math.min(Math.max(b,o),o+line.length);
-      const r=fn(D.out, vis(la), vis(lb), D.h, a<=o+line.length && b>=o);
+      const r=fn(D.out, vis(la), vis(lb), D.h, a<=o+line.length && b>=o, o);
       outL.push(encode(r.out||D.out, r.h!=null?r.h:D.h)); map.push({va:vis(la), vb:vis(lb)});
       o+=line.length+1;
     }
@@ -8543,7 +8560,93 @@ const Sty=(()=>{
   function calc(k, val, v, a, b){
     if (k==='h') return edit((L,va,vb,h,on)=>on ? {h: +val||0} : {}, v, a, b);
     if (a===b) return null;
-    return edit((L,va,vb,h,on)=>{ if (!on) return {}; return {out:L.map((x,i)=> i>=va && i<vb ? {ch:x.ch, s:(()=>{ const o={...x.s}; if (val) o[k]=(k==='k'?'1':val); else delete o[k]; return o; })()} : x)}; }, v, a, b);
+    return edit((L,va,vb,h,on,o)=>{ if (!on) return {}; const can=EMPH.includes(k) ? wordsOf(L, v, o) : null; return {out:L.map((x,i)=> i>=va && i<vb && (!can || !val || can[i]) ? {ch:x.ch, s:(()=>{ const o={...x.s}; if (val) o[k]=(yes(k)?'1':val); else delete o[k]; return o; })()} : x)}; }, v, a, b);
+  }
+  /* the characters of a line (at o in the page) that bold and the like go on: not list signs, title signs, #labels, table lines,
+     pictures, references or code, which are known by how they are written */
+  function wordsOf(L, v, o){
+    const C=L.map(x=>x.ch), t=C.join(''), ok=C.map(c=>!BOXCH.test(c) && c!==PIC_FILL); let m;
+    if (/^(\[(img|ref|mood)\b|── \d\d:\d\d ──|```)/.test(t) || Code.blocks(v).some(b=>o>=b.s && o<=b.e)) return ok.fill(false);
+    const at=[]; C.forEach((c,i)=>{ for (let j=0;j<c.length;j++) at.push(i); });
+    const off=(i, n)=>{ for (let j=i;j<i+n;j++) ok[at[j]]=false; };
+    if ((m=/^\s*(?:• |\d{1,3}\. )|^#+ /.exec(t))) off(0, m[0].length);
+    for (m of t.matchAll(TAG_RX)) off(m.index, m[0].length);
+    return ok;
+  }
+  const inCode=(v, p)=>!!Code.pageLang(cur) || Code.blocks(v).some(b=>p>b.s && p<=b.e);
+  const nextTok=(v,p)=>{ const m=STARTTOK.exec(v.slice(p,p+LONG)); return m ? {...parse(m[0]), n:m[0].length} : null; };
+  const prevTok=(v,p)=>{ const m=ENDTOK.exec(v.slice(Math.max(0,p-LONG),p)); return m ? {...parse(m[0]), n:m[0].length} : null; };
+  /* bold, italic, underline, strike through (k: b i u s; inline code too): on for the selected words, or off when all of them have it.
+     With nothing selected, for what is typed next; again ends it */
+  function toggle(k){
+    const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd; if (ta.readOnly) return;
+    if (inCode(v,a)) return status('NO STYLES INSIDE CODE');
+    if (a!==b) { let any=false, all=true;
+      edit((L,va,vb,h,on,o)=>{ if (on) { const ok=wordsOf(L, v, o); for (let i=va;i<vb;i++) if (ok[i] && /\S/.test(L[i].ch)) { any=true; if (!L[i].s[k]) all=false; } } return {}; }, v, a, b);
+      return any ? put(calc(k, all ? '' : '1', v, a, b)) : undefined; }
+    const on=!!at(v,a)[k], nx=nextTok(v,a), pv=prevTok(v,a);
+    if (on && nx && nx.c && nx.k===k) { /* at its end: step out of it, or take it away when nothing was written */
+      if (pv && !pv.c && pv.k===k) { ta.setSelectionRange(a-pv.n, a+nx.n); document.execCommand('delete'); } else ta.setSelectionRange(a+nx.n, a+nx.n); return repaint(); }
+    if (!on && pv && pv.c && pv.k===k) { ta.setSelectionRange(a-pv.n, a-pv.n); return repaint(); } /* just ended: on with it */
+    set(k, on ? '' : '1');
+  }
+  /* the cursor goes past the ends of styles it stands before */
+  function out(){ const v=ta.value; let p=ta.selectionStart, n; if (p!==ta.selectionEnd) return; const p0=p; while ((n=nextTok(v,p)) && n.c) p+=n.n; if (p!==p0) ta.setSelectionRange(p,p); }
+  /* Space then Backspace at the end of a style ends it: the space goes and the cursor steps out. An empty style just goes */
+  function back(){
+    const v=ta.value, p=ta.selectionStart, n=nextTok(v,p); if (!n || !n.c || !EMPH.includes(n.k)) return false;
+    const o=prevTok(v,p-1);
+    if (o && !o.c && o.k===n.k) { ta.setSelectionRange(p-1-o.n, p+n.n); document.execCommand('delete'); }
+    else { ta.setSelectionRange(p-1,p); document.execCommand('delete'); ta.setSelectionRange(p-1+n.n, p-1+n.n); }
+    repaint(); return true;
+  }
+  /* **bold**, *italic*, __underline__ and ~~strike~~ as written in Markdown (and on pages from before the marks were invisible) become
+     marks. Left alone: code, `code`, maths, addresses, references, and what reads as a sum or a name in code (2**3, __init__).
+     In a table the room the signs took is filled with spaces, so its lines stay straight.
+     auth: who wrote each character, kept in step. only {a, b, end}: just the lines from a to b, and with end just what ends there.
+     Gives {text, auth, at}; at(i) is where place i went */
+  const SIGNS=/\*[^\n]*\*|~~|__/, KTOK='\\u{F0100}\\u{E007B}';
+  const MD=new RegExp('^(?:\\[(?:img|ref|mood)\\b|```).*$|'+KTOK+'\\u{E006B}\\u{E007D}.*?(?:'+KTOK+'\\u{E002F}\\u{E006B}\\u{E007D}|$)|`[^`\\n]+`|https?:\\/\\/[^\\s*]+|'
+    +/(?<![\\$\p{L}\p{N}])\$\$[^$\n]+?\$\$(?![\p{N}$])|(?<![\\$\p{L}\p{N}])\$(?![\s$])[^$\n]*?[^\s$\\]\$(?![\p{N}$])/u.source+'|'
+    +/\*\*([^*\n]+?)\*\*|~~([^~\n]+?)~~|__([^_\n]+?)__|(?<![*\p{L}\p{N}])\*(?![*\s])([^*\n]*?[^*\s])\*(?![*\p{L}\p{N}])/u.source, 'gmu');
+  const DUNDER=/^(init|main|name|file|dict|class|doc|str|repr|call|new|del|len|all|version|author|enter|exit|iter|next|eq|hash|slots|module|dirname|filename|proto|typename|[a-z]+item|[a-z]+attr)$/;
+  function isMd(v, i, n, w, k){
+    const t=strip(w), a=v[i-1]||'', z=v[i+n]||'', W=/[\p{L}\p{N})\]]/u; if (!/\S/.test(t) || /[│\n]/.test(t)) return false;
+    if (k==='b') { if (/\p{N}\s*$/u.test(v.slice(Math.max(0,i-4),i)) && /^\s*[\p{N}(]/u.test(t)) return false;
+      if (W.test(a) && /[\p{L}\p{N}(]/u.test(z) && (/^[\p{N}(]/u.test(t) || /^\S.*[+\-=\/^(),<>].*\S$/.test(t))) return false; }
+    if (k==='u' && (DUNDER.test(t) || /[\p{L}\p{N}]/u.test(a) && /[\p{L}\p{N}]/u.test(z))) return false;
+    return true;
+  }
+  function tidy(text, auth, only){
+    const maps=[], at=i=>{ for (const O of maps) { let d=0; for (const [p,n,x] of O) { if (i>=p+n) d+=x.length-n; else { if (i>p) d+=p-i; break; } } i+=d; } return i; };
+    text=String(text||''); if (!SIGNS.test(text)) return {text, auth, at};
+    for (let turn=0; turn<4; turn++){
+      const O=[], B=text.includes('```') ? Code.blocks(text) : [], from=only ? text.lastIndexOf('\n', at(only.a)-1)+1 : 0, to0=only ? text.indexOf('\n', at(only.b)) : -1, to=to0<0 ? text.length : to0;
+      let m; MD.lastIndex=from;
+      while ((m=MD.exec(text)) && m.index<to){
+        const i=m.index, n=m[0].length, bl=B.find(b=>i<=b.e && i+n>b.s); if (!n) { MD.lastIndex++; continue; }
+        if (bl) { MD.lastIndex=Math.max(i+1, bl.e+1); continue; }
+        const j=[1,2,3,4].find(x=>m[x]!==undefined); if (!j) continue;
+        const k=' bsui'[j], l=j===4 ? 1 : 2;
+        if (!isMd(text, i, n, m[j], k) || (only && only.end!=null && i+n!==at(only.end))) { MD.lastIndex=i+l; continue; }
+        O.push([i, l, open(k)], [i+n-l, l, close(k)]);
+        const s=text.lastIndexOf('\n', i-1)+1; if (text[s]==='│') { const c=text.indexOf('│', i+n), e=text.indexOf('\n', i); if (c>0 && (e<0 || c<e)) O.push([c, 0, ' '.repeat(l*2)]); }
+      }
+      if (!O.length) break; O.sort((x,y)=>x[0]-y[0]);
+      let o=0, t=''; const A=auth && [];
+      for (const [p,n,x] of O) { t+=text.slice(o,p)+x; if (A) { for (let q=o;q<p;q++) A.push(auth[q]); for (let q=0;q<x.length;q++) A.push(auth[p]??auth[p-1]??null); } o=p+n; }
+      t+=text.slice(o); if (A) { for (let q=o;q<text.length;q++) A.push(auth[q]); auth=A; }
+      text=t; maps.push(O); if (only && only.end!=null) break;
+    }
+    return {text, auth, at};
+  }
+  /* styled words for other apps: what is copied looks the same pasted into a letter or a document */
+  function html(t){
+    let u=''; const E=x=>htm(x).replace(/"/g,'&quot;');
+    return apply([[t,'']]).map(([x,c])=>{ const to=/\blnk\b/.test(c||'') ? u : ''; u=href(x, u); if (/\bzm\b/.test(c||'')) return ''; if (x==='\n') return '<br>';
+      let h=E(x).replace(/\n/g,'<br>').replace(/ {2}/g,' &nbsp;'); const has=k=>(c||'').split(' ').includes(k), y=css(c||'', true).replace("'StyleZero',",'');
+      if (y) h='<span style="'+y.replace(/"/g,"'")+'">'+h+'</span>'; for (const [k,g] of [['sk','code'],['b','b'],['i','i'],['u','u'],['s','s']]) if (has(k)) h='<'+g+'>'+h+'</'+g+'>';
+      if (/\bsh[1-3]\b/.test(c||'') && !has('b')) h='<b>'+h+'</b>'; return to ? '<a href="'+E(to)+'">'+h+'</a>' : h; }).join('');
   }
   function set(k, val){
     const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd;
@@ -8551,11 +8654,11 @@ const Sty=(()=>{
     {
       const now=at(v,a)[k]||'';
       if ((now||'')===(val||'')) return;
-      const s=(now?close(k):'')+(val?open(k,k==='k'?'':val):''), e=(val?close(k):'')+(now?open(k,k==='k'?'':now):'');
+      const s=(now?close(k):'')+(val?open(k,yes(k)?'':val):''), e=(val?close(k):'')+(now?open(k,yes(k)?'':now):'');
       ta.focus(); ins(s+e); const q=ta.selectionStart-e.length; ta.setSelectionRange(q,q); repaint(); return;
     }
   }
-  /* Clear formatting: styles and **, *, ~~, __ marks in the selection (or the line) */
+  /* Clear formatting: styles and any **, *, ~~, __ signs in the selection (or the line) */
   function clear(){
     const a=ta.selectionStart, b=ta.selectionEnd, whole=a===b;
     put(edit((L,va,vb,h,on)=>{ if (!on) return {}; const A=whole?0:va, B=whole?L.length:vb;
@@ -8588,12 +8691,13 @@ const Sty=(()=>{
   /* Enter in the middle of styled words: the words after it keep their styles on the new line */
   function enter(){
     const v=ta.value, a=ta.selectionStart; if (a!==ta.selectionEnd) return false;
+    if (/^[┌│├└]/.test(v.slice(v.lastIndexOf('\n',a-1)+1))) return false; /* in a table Enter adds a row */
     const s=at(v,a), le=v.indexOf('\n',a), rest=strip(v.slice(a, le<0?v.length:le));
     if (!rest.trim() || !(KINDS.some(k=>s[k]) || s.h)) return false;
-    const cl=KINDS.filter(k=>s[k]).reverse().map(close).join(''), op=(s.h?open('h',String(s.h)):'')+KINDS.filter(k=>s[k]).map(k=>open(k,k==='k'?'':s[k])).join('');
+    const cl=KINDS.filter(k=>s[k]).reverse().map(close).join(''), op=(s.h?open('h',String(s.h)):'')+KINDS.filter(k=>s[k]).map(k=>open(k,yes(k)?'':s[k])).join('');
     ins(cl+'\n'+op); return true;
   }
-  return {apply, info, css, color, node, headHtml, fitHead, set, calc, clear, key, enter, at, has, strip, text, href, edit, put, runs, FONTS, COLORS, font, open, close, ANY};
+  return {apply, info, css, color, node, headHtml, fitHead, set, toggle, out, back, tidy, html, inCode, calc, clear, key, enter, at, has, strip, text, href, edit, put, runs, FONTS, COLORS, font, open, close, ANY};
 })();
 function segs(v){
   const h=hashLine(v);
@@ -8604,14 +8708,10 @@ function segs1(v){
   const out=[]; let i=0, m; MARK.lastIndex=0;
   const push=(t,c)=>{ if (t) out.push([t,c]); };
   while ((m=MARK.exec(v))){
-    if (m[11]) { push(v.slice(i,m.index),''); push(m[11],'mk'); i=m.index+m[11].length; }
-    else if (m[10]) { push(v.slice(i,m.index),''); push(m[10], m[10][0]==='#' ? 'b' : 'mk'); i=m.index+m[10].length; }
-    else if (m[1]) { push(v.slice(i,m.index),''); push('**','mk'); push(m[2],'b'); push('**','mk'); i=m.index+m[0].length; }
-    else if (m[4]) { push(v.slice(i,m.index),''); push('~~','mk'); push(m[5],'s'); push('~~','mk'); i=m.index+m[0].length; }
-    else if (m[6]) { push(v.slice(i,m.index),''); push('__','um'); push(m[6],'u'); push('__','um'); i=m.index+m[0].length; }
-    else if (m[7]!==undefined) { push(v.slice(i,m.index),''); push('*','mk'); push(m[7],'i'); push('*','mk'); i=m.index+m[0].length; }
-    else if (m[12]!==undefined || m[13]!==undefined) { push(v.slice(i,m.index),''); push(m[0],'math'); i=m.index+m[0].length; }
-    else { const st=m.index+m[8].length; push(v.slice(i,st),''); push(m[9],'tag'); i=st+m[9].length; }
+    if (m[4]) { push(v.slice(i,m.index),''); push(m[4],'mk'); i=m.index+m[4].length; }
+    else if (m[3]) { push(v.slice(i,m.index),''); push(m[3], m[3][0]==='#' ? 'b' : 'mk'); i=m.index+m[3].length; }
+    else if (m[5]!==undefined || m[6]!==undefined) { push(v.slice(i,m.index),''); push(m[0],'math'); i=m.index+m[0].length; }
+    else { const st=m.index+m[1].length; push(v.slice(i,st),''); push(m[2],'tag'); i=st+m[2].length; }
   }
   push(v.slice(i),''); return out;
 }
@@ -9439,8 +9539,12 @@ const Code=(()=>{
     else ta.setSelectionRange(Math.min(a, fb.s), Math.max(z, fb.e));
   });
   /* copying or cutting folded code gives the code itself */
-  const clip=e=>{ const a=ta.selectionStart, z=ta.selectionEnd, t=ta.value.slice(a,z); if (!ZANY.test(t) || !e.clipboardData) return;
-    e.preventDefault(); e.clipboardData.setData('text/plain', open(t)); if (e.type==='cut' && !RO()) ins(''); };
+  /* and styled words go as plain words, with their looks beside them for other apps and their marks for another Fournal page */
+  let took=null;
+  const clip=e=>{ const a=ta.selectionStart, z=ta.selectionEnd, t=ta.value.slice(a,z), sty=Sty.has(t); if (!(ZANY.test(t) || sty) || !e.clipboardData) return;
+    const o=open(t), pl=Sty.strip(o);
+    e.preventDefault(); e.clipboardData.setData('text/plain', pl);
+    if (sty && pl.trim()) { took={pl, t:o}; try { e.clipboardData.setData('text/html', '<span data-fournal="'+encodeURIComponent(o).replace(/'/g,'%27')+'">'+Sty.html(o)+'</span>'); } catch(x){} } if (e.type==='cut' && !RO()) ins(''); };
   ta.addEventListener('copy', clip); ta.addEventListener('cut', clip);
 
   /* ---- paste: code becomes a code block; line breaks are never lost ---- */
@@ -9462,6 +9566,12 @@ const Code=(()=>{
     } catch(e){ return ''; }
   }
   const squash=s=>s.replace(/\s+/g,'');
+  /* words copied from a Fournal page, with their styles again */
+  function styled(t, h){
+    const n=x=>x.replace(/\r\n?/g,'\n'), m=/<span data-fournal="([^"]+)"/.exec(h||''); let s='';
+    if (m) { try { s=decodeURIComponent(m[1]); } catch(e){} } if (!s && took && n(t)===took.pl) s=took.t;
+    return s && Sty.strip(s)===n(t) ? s : '';
+  }
   function cleanPaste(t, h){
     t=String(t||'').replace(/\r\n?/g,'\n');
     if (h) { const nl=(t.match(/\n/g)||[]).length, x=htmlLines(h).replace(/ /g,' ');
@@ -9472,6 +9582,7 @@ const Code=(()=>{
     if (e.defaultPrevented || RO() || mode!=='edit') return;
     const dt=e.clipboardData; if (!dt) return;
     const t0=dt.getData('text/plain'); if (!t0) return;
+    const st=!Sty.inCode(ta.value, ta.selectionStart) && styled(t0, dt.getData('text/html')); if (st) { e.preventDefault(); ins(st); return; }
     let t=cleanPaste(t0, dt.getData('text/html'));
     const v=ta.value, a=ta.selectionStart, z=ta.selectionEnd, pl=pageLang(cur), here=inBody(v,a) || blocks(v).find(b=>a>b.s && a<=b.e);
     if (pl || here || /^```/m.test(t) || !CodeLex.isCode(t)) {
@@ -9495,7 +9606,7 @@ const Code=(()=>{
     const c=a+before.length+3+tag.length+1; ta.setSelectionRange(c, c); paint();
     if (!lang) setTimeout(()=>{ const i=blocks(ta.value).findIndex(b=>c>b.s && c<=b.e); const t=bar.querySelector('.cbt[data-i="'+i+'"] .cln'); if (t) langPick(i, t); }, 30);
   }
-  return {blocks, open, parts, pageLang, draw, sync, insert, lnShown, toggleLn, isFolded:v=>ZANY.test(v||''), popClose};
+  return {styled, took:(pl,t)=>{ took={pl,t}; }, blocks, open, parts, pageLang, draw, sync, insert, lnShown, toggleLn, isFolded:v=>ZANY.test(v||''), popClose};
 })();
 let findHook=null, findShow=null, findOff=null; /* set by Find (find and replace box) */
 function paint(){
@@ -10473,7 +10584,7 @@ function moodHint(){
 
 /* ---------- slash commands while writing ---------- */
 const SLASH={
-  bold:{help:'bold text (again ends it)', run:()=>wrap('**')},
+  bold:{help:'bold text (again ends it)', run:()=>Sty.toggle('b')},
   h1:{help:'make this line a big heading', run:()=>Sty.set('h',1)},
   h2:{help:'make this line a heading', run:()=>Sty.set('h',2)},
   h3:{help:'make this line a small heading', run:()=>Sty.set('h',3)},
@@ -10482,7 +10593,7 @@ const SLASH={
   highlight:{help:'highlight (again ends it)', run:()=>Sty.set('g', Sty.at(ta.value, ta.selectionStart).g ? '' : 'yellow')},
   inlinecode:{help:'code inside a line (again ends it)', run:()=>Sty.set('k', Sty.at(ta.value, ta.selectionStart).k ? '' : '1')},
   clearformat:{help:'remove styles from the selection or line', run:()=>Sty.clear()},
-  italic:{help:'italic text (again ends it)', run:()=>wrap('*')},
+  italic:{help:'italic text (again ends it)', run:()=>Sty.toggle('i')},
   tag: {help:'add a #tag', run:()=>ins('#')},
   label:{help:'label this paragraph: /label work', run:()=>ins('#')},
   pom:{help:'pomodoro 25/5 (/pom 50 10)', run:()=>timeCmd('POM','')},
@@ -10490,9 +10601,9 @@ const SLASH={
   pomoff:{help:'stop the pomodoro', run:()=>timeCmd('POMOFF','')},
   pomodorooff:{help:'stop the pomodoro', run:()=>timeCmd('POMOFF','')},
   remindme:{help:'/remindme call mum, or /remindme 10 tea', run:()=>timeCmd('REMINDME','')},
-  underline:{help:'underline text (again ends it)', run:()=>wrap('__')},
+  underline:{help:'underline text (again ends it)', run:()=>Sty.toggle('u')},
   stopwatch:{help:'start / stop a stopwatch', run:()=>timeCmd('STOPWATCH','')},
-  strike:{help:'strike through text (again ends it)', run:()=>wrap('~~')},
+  strike:{help:'strike through text (again ends it)', run:()=>Sty.toggle('s')},
   math:{help:'maths between $ signs, e.g. $x^2$ (again ends it)', run:()=>wrap('$')},
   mood:{help:'note a mood: /mood calm (several: /mood calm tired)', run:()=>ins('/mood ')},
   cite:{help:'/cite DOI, then ENTER (arXiv links too)', run:()=>ins('/cite ')},
@@ -10523,7 +10634,7 @@ const SLASH={
   todo:{help:'/todo buy milk, ENTER: pick a day and time (alone: T0D0)', run:()=>Todo.show()},
   t0d0:{help:'go to T0D0 (/t0d0 buy milk adds one)', run:()=>Todo.show()},
   boards:{help:'go to your boards', run:()=>boardsGo()},
-  endstrike:{help:'end the strike through', run:()=>unwrap('~~')},
+  endstrike:{help:'end the strike through', run:()=>Sty.at(ta.value, ta.selectionStart).s ? Sty.toggle('s') : status('NOTHING TO END')},
   table:{help:'insert a table, e.g. /table(2,3) = 2 rows, 3 columns', run:()=>tblInsert(2,2)},
   bullet:{help:'start a • list', run:()=>bulletStart()},
   numbers:{help:'start a 1. 2. 3. list', run:()=>numberStart()},
@@ -10538,7 +10649,7 @@ const SLASH={
 /* the day's title is its first "# " line; /title jumps to it or adds one at the top */
 function setText(v){ ta.value=v; ta.dispatchEvent(new Event('input')); }
 async function saveDay(k, text){
-  if (k===cur) { setText(PageInk.plain(text)!==text ? Ink.mount(k,text) : text); return flush(); }
+  if (k===cur) { setText(PageInk.plain(text)!==text ? Ink.mount(k,text) : tidyText(k,text)); return flush(); }
   await cachePut(k, text, Date.now(), 'edit');
   if (online) { const ts=await cloudPut(k, text); if (ts) cacheFlag(k, {p:0, s:ts}); }
 }
@@ -11168,8 +11279,9 @@ function hView(scroll){
   const all=H.entries, e=all[H.sel]; if (!e) { htext.innerHTML=''; hhead.innerHTML=''; hmore.hidden=true; return; }
   const older=all[H.sel+1];
   let html, n=0;
-  const T=PageInk.plain(e.text), was=older ? PageInk.plain(older.text) : ''; /* a drawing is kept with the version, but only the words are compared */
-  if (older) [html, n]=vMarks(was, {...e, text:T}); else html=htm(T);
+  const code=!!Code.pageLang(H.k), tid=x=>{ const t=PageInk.plain(x.text); if (code) return {text:t}; const T=Sty.tidy(t, x.auth ? unrle(x.auth, t.length) : null); return {text:T.text, ...(x.auth ? {auth:rle(T.auth)} : {})}; };
+  const V=tid(e), T=V.text, was=older ? tid(older).text : ''; /* a drawing is kept with the version, but only the words are compared */
+  if (older) [html, n]=vMarks(was, {...e, ...V}); else html=htm(T);
   htext.innerHTML=html; SysFont.mark(htext, htext.textContent); { const nw=colsIn(htext)<PIC_COLS; htext.classList.toggle('picnarrow', nw); picHtml(htext, nw); }
   const left = e.now ? '<b>THE PAGE NOW</b>' : 'VIEWING <b>'+htm(vWhen(e.t).toUpperCase())+'</b>';
   const right = !older ? (e.now ? '' : 'OLDEST VERSION KEPT') : n ? nOf(n,'CHANGE','CHANGES')+(e.now?' SINCE '+hm(older.t):'') : older.text!==e.text ? 'THE DRAWING CHANGED' : 'NO CHANGES';
@@ -11216,7 +11328,7 @@ function closeHist(){
 async function hRestore(e){
   const k=H.k||cur; if (!e || e.now || k!==cur) return;
   if (Locks.has(k)) { status('LOCKED: NO VERSION CAN BE RESTORED'); toast('This page is locked, so no version can be restored. '+unlockHow(k), 6); return; }
-  if (e.text===Ink.body()) { status('THAT VERSION IS THE SAME AS THE PAGE NOW'); return; }
+  if (e.text===Ink.body() || tidyRaw(k,e.text)===Ink.body()) { status('THAT VERSION IS THE SAME AS THE PAGE NOW'); return; }
   await Ver.add(k, Ink.body(), 'before restoring '+vWhen(e.t));
   const was=dayKey(new Date(e.t))===today() ? hm(e.t) : vWhen(e.t); vFor=null;
   if (mode==='hist') closeHist(); else if (mode==='cmd') closeCmd();
@@ -11466,7 +11578,8 @@ const Share={
     if (canEdit(L.mode)) { o.auth=rle(auth); o.names={...L.names, [this.me()]:shareName()}; o.last={b:this.me(), t:Date.now()}; if (L.xo || !L.own) o.xo=1; }
     return o;
   },
-  async doc(L, s){ const o=await this.open(L, s); if (!o || typeof o.text!=='string') return null; if (o.img) await Img.adopt(o.img, !!DEK); return {text:o.text, auth:unrle(o.auth, o.text.length), names:o.names||{}, meta:o.meta||{}, last:o.last||null, xo:!!o.xo, lk:!!o.lk}; },
+  async doc(L, s){ const o=await this.open(L, s); if (!o || typeof o.text!=='string') return null; if (o.img) await Img.adopt(o.img, !!DEK);
+    const m=o.meta||{}, auth=unrle(o.auth, o.text.length), T=m.kind==='scratch' && CodeLex.ofName(m.title) ? {text:o.text, auth} : Sty.tidy(o.text, auth); return {text:T.text, auth:T.auth, names:o.names||{}, meta:o.meta||{}, last:o.last||null, xo:!!o.xo, lk:!!o.lk}; },
   /* the owner's DIR shows who last changed a page, once someone else has changed it through the link */
   noteLast(k, d, names){
     if (!k || !d || !d.xo || !d.last || !d.last.b) return;
@@ -11531,7 +11644,7 @@ const Share={
   },
   /* this device's last-seen shared text, so changes from both sides merge */
   async keepBase(L){ if (!L.own) return; try { ls.set('shb:'+L.id, {ver:L.ver, c:await enc(JSON.stringify({text:L.base.text, auth:rle(L.base.auth)}))}); } catch(e){} },
-  async readBase(id){ const o=ls.get('shb:'+id); if (!o || !o.c) return null; try { const j=JSON.parse(await dec(o.c)); return {ver:o.ver, text:j.text, auth:unrle(j.auth, j.text.length)}; } catch(e){ return null; } },
+  async readBase(id){ const o=ls.get('shb:'+id); if (!o || !o.c) return null; try { const j=JSON.parse(await dec(o.c)), k=([...this.mine].find(([,x])=>x.id===id)||[])[0], auth=unrle(j.auth, j.text.length), T=tidyOk(k) ? Sty.tidy(j.text, auth) : {text:j.text, auth}; return {ver:o.ver, text:T.text, auth:T.auth}; } catch(e){ return null; } },
   /* the owner's page and the shared copy, made one: returns {text, auth} */
   async reconcile(s, own, ownT, remote, r){
     const base=await this.readBase(s.id), me=this.me();
@@ -11553,7 +11666,7 @@ const Share={
         const L0={id:s.id, key:await this.keyOf(s.raw)}, remote=await this.doc(L0, r.body); if (!remote) continue;
         this.noteLast(k, remote);
         const b=ls.get('shb:'+s.id); if (b && b.ver===r.ver) continue;
-        const e=await getEntry(k), raw=(e&&e.text)||'', {text:own,ink}=PageInk.unpack(raw);
+        const e=await getEntry(k), raw=(e&&e.text)||'', {text:own,ink}=PageInk.unpack(tidyRaw(k,raw));
         const m=await this.reconcile(s, own, e&&e.t, remote, r);
         if (m.text!==own) { await Ver.add(k, raw, 'before shared edits'); await saveDay(k, m.text+PageInk.pack(PageInk.shift(ink, own, m.text))); }
         if (m.text===remote.text) { ls.set('shb:'+s.id, {ver:r.ver, c:await enc(JSON.stringify({text:remote.text, auth:rle(remote.auth)}))}); }
@@ -11847,7 +11960,7 @@ const Share={
     const remote=await this.doc(L0, r.body); if (!remote || remote.lk===Locks.has(k)) return;
     Object.assign(L0.names, remote.names); L0.xo=remote.xo;
     /* changes made through the link before it was locked come into the page first */
-    const e=await getEntry(k), own=(e&&e.text)||'', m=await this.reconcile(s, own, e&&e.t, remote, r);
+    const e=await getEntry(k), own=tidyRaw(k, (e&&e.text)||''), m=await this.reconcile(s, own, e&&e.t, remote, r);
     if (m.text!==own) { await Ver.add(k, own, 'before shared edits'); await cachePut(k, m.text, Date.now(), 'edit'); try { const ts=await cloudPut(k, m.text); if (ts) cacheFlag(k, {p:0, s:ts}); } catch(e){} }
     L0.meta=this.metaOf(k, m.text); await Img.pack(m.text);
     const {data:w}=await sb.rpc('share_save', {p_id:s.id, p_ver:r.ver, p_body:await this.seal(L0, this.body(L0, m.text, m.auth))});
@@ -12143,45 +12256,75 @@ function cls(){
 }
 function uncls(){ cleanTop=null; document.documentElement.classList.remove('clean'); }
 function ins(t){ document.execCommand('insertText', false, t); }
-/* /bold, /italic, /strike (and Ctrl+B, Ctrl+I, Ctrl+Shift+X) wrap a selection, or
-   open an empty pair to type into. Used again right before the closing marker,
-   they step out of it, so the same command starts and ends the style. */
+/* /math wraps a selection in $ signs, or opens an empty pair to type into. Used again right before the closing
+   sign it steps out of it, so the same command starts and ends it. (Bold and the like: Sty.toggle) */
 function openMark(m){
   const v=ta.value, p=ta.selectionStart, ls=v.lastIndexOf('\n',p-1)+1;
-  let line=v.slice(ls,p); if (m==='*') line=line.replace(/\*\*/g,'');
-  return line.split(m).length%2===0;
+  return v.slice(ls,p).split(m).length%2===0;
 }
 function stepOut(m){
   const v=ta.value, p=ta.selectionStart;
-  if (p!==ta.selectionEnd || !v.startsWith(m,p) || (m==='*' && v[p+1]==='*') || !openMark(m)) return false;
-  if (v[p-1]===' ' && v[p-2]!==m[0]) { ta.setSelectionRange(p-1, p+m.length); ins(m+' '); } /* "~~done ~~" becomes "~~done~~ " */
+  if (p!==ta.selectionEnd || !v.startsWith(m,p) || !openMark(m)) return false;
+  if (v[p-1]===' ' && v[p-2]!==m[0]) { ta.setSelectionRange(p-1, p+m.length); ins(m+' '); } /* "$x $" becomes "$x$ " */
   else ta.setSelectionRange(p+m.length, p+m.length);
   repaint(); return true;
 }
-/* Space then Backspace at the end of a style ends it: the space goes and the
-   cursor steps out ("__done |__" becomes "__done__|"). An empty style just goes. */
+/* Space then Backspace at the end of a style or of maths ends it: the space goes and the
+   cursor steps out. An empty one just goes. */
 function backOut(){
-  const v=ta.value, p=ta.selectionStart; if (p!==ta.selectionEnd || v[p-1]!==' ') return false;
-  for (const m of ['__','~~','**','*','$']){
-    if (!v.startsWith(m,p) || (m==='*' && v[p+1]==='*') || !openMark(m)) continue;
-    if (v.slice(p-1-m.length,p-1)===m) { ta.setSelectionRange(p-1-m.length, p+m.length); document.execCommand('delete'); }
-    else { ta.setSelectionRange(p-1, p+m.length); ins(m); }
-    repaint(); return true;
-  }
-  return false;
+  const v=ta.value, p=ta.selectionStart, m='$'; if (p!==ta.selectionEnd || v[p-1]!==' ') return false;
+  if (Sty.back()) return true;
+  if (!v.startsWith(m,p) || !openMark(m)) return false;
+  if (v[p-2]===m) { ta.setSelectionRange(p-2, p+1); document.execCommand('delete'); }
+  else { ta.setSelectionRange(p-1, p+1); ins(m); }
+  repaint(); return true;
 }
 let prevKeyDown='';
-function closeMarks(){ let n=0; while (n++<4 && ['__','~~','**','*','$'].some(stepOut)); }
+function closeMarks(){ stepOut('$'); Sty.out(); }
 function wrap(m){
   if (stepOut(m)) return;
   const a=ta.selectionStart, b=ta.selectionEnd, sel=ta.value.slice(a,b);
   ins(m+sel+m); if (!sel) { const q=ta.selectionStart-m.length; ta.setSelectionRange(q,q); }
 }
-function unwrap(m){
-  if (stepOut(m)) return;
-  const v=ta.value, p=ta.selectionStart, le=v.indexOf('\n',p), q=v.indexOf(m,p);
-  if (openMark(m) && q>=0 && (le<0 || q<le)) { ta.setSelectionRange(q,q); stepOut(m); }
-  else status('NOTHING TO END');
+/* **bold** and the like written as in Markdown turn into the style as the last sign is typed, and in what is pasted.
+   A step of its own: Ctrl+Z gives the signs back */
+let tidying=false;
+ta.addEventListener('input', e=>{
+  if (undoing || tidying || tblBusy || slashRun || e.isComposing || !/^insert/.test(e.inputType||'') || e.inputType==='insertLineBreak') return;
+  const p=ta.selectionStart, v=ta.value, h=HIST.get(cur), from=Math.min(h ? h.at.a : p, p), typed=p-from<=1;
+  if (p!==ta.selectionEnd || ta.readOnly || (typed ? !/[*_~]/.test(v[p-1]||'') : !/[*_~]/.test(v.slice(from,p))) || Code.pageLang(cur)) return;
+  settle(()=>{
+    const w=ta.value, c=ta.selectionStart; if (c!==ta.selectionEnd) return;
+    const z=c>=p && w.slice(0,p)===v.slice(0,p) ? p : typed ? c : w.length-(v.length-p); if (z<from || (typed && w[z-1]!==v[p-1])) return; /* typing may have gone on meanwhile, or a table was lined up */
+    const T=Sty.tidy(w, null, {a:from, b:z, end:typed ? z : null}); if (T.text===w) return;
+    const s=w.lastIndexOf('\n', from-1)+1, e0=w.indexOf('\n', z), e1=e0<0 ? w.length : e0, q=T.at(c);
+    tidying=true; ta.setSelectionRange(s, e1); ins(T.text.slice(s, T.text.length-(w.length-e1))); ta.setSelectionRange(q, q); tidying=false; repaint();
+  });
+});
+/* Ctrl+Shift+8 and Ctrl+Shift+7: the line, or every selected line, becomes a point of a list; again makes it plain */
+function listKey(num){
+  const v=ta.value, a=ta.selectionStart, b=ta.selectionEnd; if (ta.readOnly || Sty.inCode(v,a)) return;
+  const s=v.lastIndexOf('\n',a-1)+1, e0=v.indexOf('\n', b>a && v[b-1]==='\n' ? b-1 : b), e=e0<0 ? v.length : e0, L=v.slice(s,e).split('\n');
+  const RX=/^((?:[\u{E0020}-\u{E007F}\u{F0100}])*\s*)(• |\d{1,3}\. )/u, can=l=>!/^(\[(img|ref|mood)\b|── \d\d:|```|[┌│├└⠀])/.test(l) && (L.length===1 || Sty.strip(l).trim());
+  const P=L.filter(can); if (!P.length) return; const offs=P.every(l=>{ const m=RX.exec(l); return m && (m[2]==='• ')===!num; }); let n=0;
+  const R=L.map(l=>{ if (!can(l)) return l; const m=RX.exec(l), sp=/^\s*/.exec(l)[0], rest=m ? m[1]+l.slice(m[0].length) : l; return offs ? rest : m ? m[1].replace(/[^\s]+/gu,'')+(num ? ++n+'. ' : '• ')+m[1].replace(/\s+/g,'')+l.slice(m[0].length) : sp+(num ? ++n+'. ' : '• ')+l.slice(sp.length); });
+  const t=R.join('\n'); ta.setSelectionRange(s,e); if (t) ins(t); else document.execCommand('delete');
+  if (a===b) { const q=Math.max(s, a+t.length-(e-s)); ta.setSelectionRange(q,q); } else ta.setSelectionRange(s, s+t.length); repaint();
+}
+/* the usual keys for styles besides Ctrl+B, I, U: Ctrl+E inline code, Ctrl+Shift+H highlight, Ctrl+\ clear, Ctrl+Alt+1 2 3 headings
+   (0 normal), Ctrl+Shift+7 and 8 lists. AltGr with a digit types a character on many keyboards, so that is let through */
+function styleKey(e){
+  const mac=/Mac|iP/.test(navigator.platform||''), k=e.key.toLowerCase(); if (!(mac ? e.metaKey : e.ctrlKey) || (e.getModifierState && e.getModifierState('AltGraph'))) return false;
+  let f=null; const d=/^Digit(\d)$/.exec(e.code||'');
+  if (e.altKey && !e.shiftKey && d && +d[1]<4) f=()=>Sty.set('h', +d[1]);
+  else if (e.altKey) return false;
+  else if (e.shiftKey && d && (d[1]==='7' || d[1]==='8')) f=()=>listKey(d[1]==='7');
+  else if (e.shiftKey && k==='h') f=()=>Sty.set('g', Sty.at(ta.value, ta.selectionStart).g ? '' : 'yellow');
+  else if (!e.shiftKey && k==='e') f=()=>Sty.toggle('k');
+  else if (!e.shiftKey && (k==='\\' || e.code==='Backslash')) f=()=>Sty.clear();
+  if (!f) return false;
+  if (!ta.readOnly) { if (Sty.inCode(ta.value, ta.selectionStart)) status('NO STYLES INSIDE CODE'); else f(); }
+  return true;
 }
 /* inside a scratch, its plugins are /commands too */
 const plugsHere = () => Object.entries(Scratch.cmds).filter(([,p])=>p.all || isScratch(cur));
@@ -12376,19 +12519,21 @@ function tblRead(){
   m.r=Math.min(m.r, m.rows.length-1);
   return m;
 }
+const wide=t=>Sty.strip(t).length; /* style marks take no room */
 function tblDraw(m){
   const nc=Math.max(1, ...m.rows.map(r=>r.length)); m.rows.forEach(r=>{ while (r.length<nc) r.push(''); });
-  const w=[...Array(nc)].map((_,c)=>Math.max(3, ...m.rows.map(r=>r[c].length)));
+  const w=[...Array(nc)].map((_,c)=>Math.max(3, ...m.rows.map(r=>wide(r[c]))));
+  const pad=(t,n)=>t+' '.repeat(Math.max(0, n-wide(t)));
   const edge=(l,mid,rt)=>l+w.map(x=>'─'.repeat(x+2)).join(mid)+rt;
   const out=[edge('┌','┬','┐')]; let caretLine=0;
   m.rows.forEach((r,i)=>{
     if (i===m.r) caretLine=out.length;
-    out.push('│'+r.map((t,c)=>' '+t.padEnd(w[c])+' ').join('│')+'│');
+    out.push('│'+r.map((t,c)=>' '+pad(t,w[c])+' ').join('│')+'│');
     if (i===0 && m.rows.length>1) out.push(edge('├','┼','┤'));
   });
   out.push(edge('└','┴','┘'));
   const c=Math.min(m.c, nc-1), off=Math.min(m.off, m.rows[m.r][c].length);
-  const col=1+w.slice(0,c).reduce((n,x)=>n+x+3,0)+1+off;
+  const col=1+w.slice(0,c).reduce((n,x,i)=>n+pad(m.rows[m.r][i],x).length+3,0)+1+off;
   return {text:out.join('\n'), caret:out.slice(0,caretLine).reduce((n,l)=>n+l.length+1,0)+col};
 }
 function tblWrite(m){
@@ -12591,7 +12736,7 @@ function bulletEnter(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
   if ((slashAt()||{hits:[]}).hits.length) return false; /* "1. /bold" runs the command */
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=/^(\s*)• /.exec(v.slice(ls,p)); if (!m) return false;
-  if (!v.slice(ls+m[0].length).split('\n')[0].trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
+  if (!Sty.strip(v.slice(ls+m[0].length).split('\n')[0]).trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
   ins('\n'+m[1]+'• '); return true;
 }
 /* numbered lists: "1. " starts one; Enter adds the next number, Enter on an empty one ends the list */
@@ -12606,7 +12751,7 @@ function numberEnter(){
   const p=ta.selectionStart; if (p!==ta.selectionEnd) return false;
   if ((slashAt()||{hits:[]}).hits.length) return false; /* "1. /bold" runs the command */
   const v=ta.value, ls=v.lastIndexOf('\n',p-1)+1, m=NUM.exec(v.slice(ls,p)); if (!m) return false;
-  if (!v.slice(ls+m[0].length).split('\n')[0].trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
+  if (!Sty.strip(v.slice(ls+m[0].length).split('\n')[0]).trim()){ ta.setSelectionRange(ls, ls+m[0].length); document.execCommand('delete'); return true; }
   ins('\n'+m[1]+(+m[2]+1)+'. '); return true;
 }
 /* /center, /right, /left move the cursor like a typewriter tab: spaces up to
@@ -12658,13 +12803,13 @@ const SlashMenu=(()=>{
   const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const here=()=>Sty.at(ta.value, ta.selectionStart);
   const fmt=()=>{ const h=here(); return [
-    {name:'Bold', ic:'<b>B</b>', ky:'Ctrl+B', al:'b strong', run:()=>wrap('**')},
-    {name:'Italic', ic:'<i>I</i>', ky:'Ctrl+I', al:'i', run:()=>wrap('*')},
-    {name:'Underline', ic:'<u>U</u>', ky:'Ctrl+U', al:'u', run:()=>wrap('__')},
-    {name:'Strikethrough', ic:'<s>S</s>', ky:'Ctrl+Shift+X', al:'strike s', run:()=>wrap('~~')},
-    {name:'Inline code', ic:'&lt;/&gt;', al:'code mono', on:!!h.k, run:()=>Sty.set('k', h.k?'':'1')},
-    {name:'Highlight', ic:'<span style="background:#564328;padding:0 .3ch">H</span>', al:'mark marker', on:!!h.g, run:()=>Sty.set('g', h.g?'':'yellow')},
-    {name:'Clear formatting', ic:'T<sub>x</sub>', al:'clear plain remove reset', run:()=>Sty.clear()}]; };
+    {name:'Bold', ic:'<b>B</b>', ky:'Ctrl+B', al:'b strong', on:!!h.b, run:()=>Sty.toggle('b')},
+    {name:'Italic', ic:'<i>I</i>', ky:'Ctrl+I', al:'i', on:!!h.i, run:()=>Sty.toggle('i')},
+    {name:'Underline', ic:'<u>U</u>', ky:'Ctrl+U', al:'u', on:!!h.u, run:()=>Sty.toggle('u')},
+    {name:'Strikethrough', ic:'<s>S</s>', ky:'Ctrl+Shift+X', al:'strike s', on:!!h.s, run:()=>Sty.toggle('s')},
+    {name:'Inline code', ic:'&lt;/&gt;', ky:'Ctrl+E', al:'code mono', on:!!h.k, run:()=>Sty.toggle('k')},
+    {name:'Highlight', ic:'<span style="background:#564328;padding:0 .3ch">H</span>', ky:'Ctrl+Shift+H', al:'mark marker', on:!!h.g, run:()=>Sty.set('g', h.g?'':'yellow')},
+    {name:'Clear formatting', ic:'T<sub>x</sub>', ky:'Ctrl+\\', al:'clear plain remove reset', run:()=>Sty.clear()}]; };
   const heads=()=>{ const h=here().h||0; return [
     {name:'Heading 1', ic:'H1', ky:'/h1', al:'h1 title big', on:h===1, run:()=>Sty.set('h',1)},
     {name:'Heading 2', ic:'H2', ky:'/h2', al:'h2 subtitle', on:h===2, run:()=>Sty.set('h',2)},
@@ -12692,10 +12837,11 @@ const SlashMenu=(()=>{
   /* right-click on the page: the usual editing items, then the same style menus */
   const say=t=>status(t);
   const clip=async (cut)=>{ const a=ta.selectionStart, b=ta.selectionEnd; if (a===b) return; const t=ta.value.slice(a,b);
-    try { await navigator.clipboard.writeText(t); } catch(e){ ta.focus(); ta.setSelectionRange(a,b); if (!document.execCommand(cut?'cut':'copy')) return say('COPY IS BLOCKED BY THE BROWSER: USE CTRL+C'); return; }
+    const pl=Sty.strip(Code.open(t)); if (Sty.has(t)) Code.took(pl, Code.open(t));
+    try { await navigator.clipboard.writeText(pl); } catch(e){ ta.focus(); ta.setSelectionRange(a,b); if (!document.execCommand(cut?'cut':'copy')) return say('COPY IS BLOCKED BY THE BROWSER: USE CTRL+C'); return; }
     if (cut) { ta.focus(); ta.setSelectionRange(a,b); document.execCommand('delete'); } };
   const paste=async plain=>{ let t=null; try { t=await navigator.clipboard.readText(); } catch(e){}
-    if (t==null) return say('PASTE IS BLOCKED BY THE BROWSER: USE CTRL+V'); ta.focus(); ins(plain ? Sty.strip(t) : t); };
+    if (t==null) return say('PASTE IS BLOCKED BY THE BROWSER: USE CTRL+V'); ta.focus(); ins(plain || Sty.inCode(ta.value, ta.selectionStart) ? Sty.strip(t) : Code.styled(t)||t); };
   const CTX=()=>{ const sel=ta.selectionStart!==ta.selectionEnd, ro=lockedHere(), mac=/Mac|iP/.test(navigator.platform||''), C=mac?'Cmd':'Ctrl';
     const L=[];
     if (!ro) L.push({name:'Undo', ic:'↶', ky:C+'+Z', run:()=>histMove(true)}, {name:'Redo', ic:'↷', ky:C+'+Y', run:()=>histMove(false)}, {sep:1});
@@ -13394,10 +13540,11 @@ ta.addEventListener('keydown', e => {
   else if (!e.ctrlKey && !e.metaKey && !e.altKey && tblKey(e)) { e.preventDefault(); }
   else if (e.key==='Escape'){ e.preventDefault(); escCmd(); }
   else if (e.key==='F1'){ e.preventDefault(); openCmd(); show(reflow(HELP, screenCols()-1), 1); }
-  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); wrap('**'); }
-  else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='i'){ e.preventDefault(); wrap('*'); }
-  else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='u'){ e.preventDefault(); wrap('__'); }
-  else if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='x'){ e.preventDefault(); wrap('~~'); }
+  else if (styleKey(e)) { e.preventDefault(); }
+  else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='b'){ e.preventDefault(); Sty.toggle('b'); }
+  else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='i'){ e.preventDefault(); Sty.toggle('i'); }
+  else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && e.key.toLowerCase()==='u'){ e.preventDefault(); Sty.toggle('u'); }
+  else if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='x'){ e.preventDefault(); Sty.toggle('s'); }
   else if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='s'){ e.preventDefault(); dirty=true; flush(); }
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase()==='k'){ e.preventDefault(); Lnk.open(); }
   else if ((e.ctrlKey||e.metaKey) && !e.shiftKey && !e.altKey && isModern() && (e.key.toLowerCase()==='f' || e.key.toLowerCase()==='h')){ e.preventDefault(); Find.open(e.key.toLowerCase()==='h'); }
@@ -14289,12 +14436,16 @@ const HELP=['FOURNAL HELP','',
  '  /h1 /h2 /h3      Headings (/normal makes a line plain again)',
  '  /color           Colour or highlight words (also /highlight, /inlinecode,',
  '                   /clearformat)',
- '  /bold            Bold text (or Ctrl+B; wraps a selection). Again ends it',
- '  /italic          *Italic* text (or Ctrl+I). Again ends it',
- '  /strike          ~~Strike through~~ (or Ctrl+Shift+X). /strike again, or',
+ '  /bold            Bold text (Ctrl+B; also for selected words). Again ends it',
+ '  /italic          Italic text (Ctrl+I). Again ends it',
+ '  /strike          Strike through (Ctrl+Shift+X). /strike again, or',
  '                   /endstrike, ends it',
- '  /underline       __Underlined__ text (or Ctrl+U). Again ends it',
+ '  /underline       Underlined text (Ctrl+U). Again ends it',
  '                   Any style also ends with ENTER, or SPACE then BACKSPACE',
+ '                   **bold**, *italic*, __underline__ and ~~strike~~ work too',
+ '  More keys        Ctrl+E inline code, Ctrl+Shift+H highlight, Ctrl+\\ clear',
+ '                   formatting, Ctrl+Alt+1 2 3 headings (0 normal text),',
+ '                   Ctrl+Shift+8 bullets, Ctrl+Shift+7 numbers',
  '  $E=mc^2$         Maths: text between $ signs shows as a formula. Put the',
  '                   cursor in it to see the source. /math starts one',
  '  /cite DOI        A reference line from a paper\'s DOI: authors, year, title.',
@@ -15982,7 +16133,7 @@ async function runCmd(v){
     closeCmd(); return openEntry(k);
   }
   if (c==='COPY'){
-    try { await navigator.clipboard.writeText(Code.open(ta.value)); show(['Entry copied to clipboard.']); }
+    try { await navigator.clipboard.writeText(Sty.text(Code.open(ta.value))); show(['Entry copied to clipboard.']); }
     catch(e){ show(['Copy was blocked by the browser.']); }
     return;
   }
@@ -16061,7 +16212,7 @@ const menuAim=()=>{
    opens it, arrows move, ENTER picks, ESC closes. On a narrow screen there is
    one menu button and submenus open in place. */
 const Menu=(()=>{
-  const bar=$('mbar'), mac=/Mac|iPhone|iPad/.test(navigator.platform||''), K=s=>mac ? s.replace(/Ctrl\+/g,'⌘').replace(/Shift\+/g,'⇧') : s;
+  const bar=$('mbar'), mac=/Mac|iPhone|iPad/.test(navigator.platform||''), K=s=>mac ? s.replace(/Ctrl\+/g,'⌘').replace(/Shift\+/g,'⇧').replace(/Alt\+/g,'⌥') : s;
   /* leave HISTORY, CONFIG or the command line first, then do it like typing */
   const leave=()=>{ if (mode==='hist') closeHist(); else if (mode==='cfg') closeConfig(); else if (mode==='cmd') closeCmd(); };
   const cmd=v=>()=>{ leave(); openCmd(); return run(v); };
@@ -16146,10 +16297,19 @@ const Menu=(()=>{
       {t:'Copy page', doc:1, act:cmd('COPY')},
       '-',
       {t:'Format', doc:1, sub:[
-        {t:'Bold', k:K('Ctrl+B'), act:write(()=>wrap('**'))},
-        {t:'Italic', k:K('Ctrl+I'), act:write(()=>wrap('*'))},
-        {t:'Underline', k:K('Ctrl+U'), act:write(()=>wrap('__'))},
-        {t:'Strike through', k:K('Ctrl+Shift+X'), act:write(()=>wrap('~~'))},
+        {t:'Bold', k:K('Ctrl+B'), act:write(()=>Sty.toggle('b'))},
+        {t:'Italic', k:K('Ctrl+I'), act:write(()=>Sty.toggle('i'))},
+        {t:'Underline', k:K('Ctrl+U'), act:write(()=>Sty.toggle('u'))},
+        {t:'Strike through', k:K('Ctrl+Shift+X'), act:write(()=>Sty.toggle('s'))},
+        {t:'Highlight', k:K('Ctrl+Shift+H'), act:write(()=>SLASH.highlight.run())},
+        {t:'Inline code', k:K('Ctrl+E'), act:write(()=>Sty.toggle('k'))},
+        {t:'Clear formatting', k:K('Ctrl+\\'), act:write(()=>Sty.clear())},
+        '-',
+        {t:'Heading 1', k:K('Ctrl+Alt+1'), act:write(()=>Sty.set('h',1))},
+        {t:'Heading 2', k:K('Ctrl+Alt+2'), act:write(()=>Sty.set('h',2))},
+        {t:'Heading 3', k:K('Ctrl+Alt+3'), act:write(()=>Sty.set('h',3))},
+        {t:'Normal text', k:K('Ctrl+Alt+0'), act:write(()=>Sty.set('h',0))},
+        '-',
         {t:'Maths', k:'/math', act:write(()=>SLASH.math.run())}]},
       {t:'Cursor to', doc:1, sub:[
         {t:'Middle', k:'/center', act:write(()=>SLASH.center.run())},
@@ -17783,7 +17943,7 @@ const Home=(()=>{
     if (k!==cur) await openEntry(k, undefined, hide); else hide(); ta.focus();
     if (f) return f();
   }
-  const pctx=(k,t)=>({key:k,...PageInk.unpack(t), name:isScratch(k) ? Scratch.name(k,t) : titleOf(t), setText:()=>{}, insert:()=>{}, status, show:l=>toast(l.map(x=>x.trim()).filter(Boolean).join(' '), 8)});
+  const pctx=(k,t)=>({key:k,...PageInk.unpack(tidyRaw(k,t)), name:isScratch(k) ? Scratch.name(k,t) : titleOf(t), setText:()=>{}, insert:()=>{}, status, show:l=>toast(l.map(x=>x.trim()).filter(Boolean).join(' '), 8)});
   /* a small question over the page: resolves true for the yes button */
   const askPop=(title, lines, yes, more)=>new Promise(res=>{
     const b=hEl('div','cxq'); lines.forEach(([t,c])=>b.append(hEl('div',c||null,t)));
@@ -18008,7 +18168,7 @@ const Home=(()=>{
       {t:'Sharing', dis:!has, sub:[{t:'Share', act:()=>withPage(k, ()=>sharePop())}, {t:'Collaborate', act:()=>withPage(k, ()=>Collab.open())}]},
       {t:'Version history', dis:!has, act:()=>withPage(k, ()=>historyOpen())},
       {t:'Details', act:()=>Details.open(k)},
-      {t:'Copy text', dis:!has, act:async()=>{ try { await navigator.clipboard.writeText(PageInk.plain(t)); status('COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }},
+      {t:'Copy text', dis:!has, act:async()=>{ try { await navigator.clipboard.writeText(Sty.text(Code.open(PageInk.plain(tidyRaw(k,t))))); status('COPIED'); } catch(e){ status('COPY WAS BLOCKED BY THE BROWSER'); } }},
       '-',
       {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)},
       {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk || (!has && !x), act:()=>delPage(k, t, dir)});
@@ -23691,7 +23851,7 @@ const Search=(()=>{
       for (const x of gl) out.push({src:'day', goals:x.y, k:x.y, title:Goals.name(x.y), text:x.text, at:x.at, days:x.days});
       for (const [k,t0] of items) {
         if (isShared(k) || isMeta(k) || Trash.gone(k)) continue;
-        const sc=isScratch(k), raw=Code.open(String(t0||''));
+        const sc=isScratch(k), raw=Code.open(tidyText(k, PageInk.plain(String(t0||''))));
         if (sc) { const ed=xEdited(k); out.push({src:'scr', k, title:Scratch.name(k, t0), text:raw, at:ed, days:[kDay(k), dayKey(new Date(ed))], sub:'edited '+agoText(ed)}); }
         else { const ti=titleOf(raw); out.push({src:'day', k, title:ti || longDate(k).replace(/\b(\w)(\w*)/g,(a,b,c)=>b+c.toLowerCase()), date:ti ? kDate(k).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'') : '', text:raw, at:+kDate(k), days:[k]}); }
       }
@@ -24635,7 +24795,7 @@ const Side=(()=>{
   function textFor(k){
     if (k===cur) return ta.value;
     if (txt.has(k)) return txt.get(k);
-    if (!pend.has(k)) { pend.add(k); textOf(k).then(t=>{ txt.set(k, String(t||'')); pend.delete(k); layoutSplit(); }, ()=>pend.delete(k)); }
+    if (!pend.has(k)) { pend.add(k); textOf(k).then(t=>{ txt.set(k, tidyText(k, PageInk.plain(String(t||'')))); pend.delete(k); layoutSplit(); }, ()=>pend.delete(k)); }
     return '';
   }
   function bodyHtml(v){

@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 153;
+  const UPTO = 155;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -93,7 +93,7 @@ const Demo = (() => {
     const sealRaw = async (key, aad, u8) => { const iv = A.rand(12), c = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM', iv, additionalData:te.encode(aad)}, key, u8)), o = new Uint8Array(12 + c.length); o.set(iv); o.set(c, 12); return A.b64(o); };
     const seal = async (key, aad, o, tag) => tag + 'n:' + await sealRaw(key, aad, te.encode(JSON.stringify(o)));
     /* writing: colour, highlight, font, link, heading */
-    const sty = (k, v, t) => A.Sty.open(k, v) + t + A.Sty.close(k), col = (c, t) => sty('c', c, t), mark = (c, t) => sty('g', c, t), font = (f, t) => sty('f', f, t), link = (key, t) => sty('l', encodeURIComponent(key), t), head = (n, t) => A.Sty.open('h', String(n)) + t;
+    const sty = (k, v, t) => A.Sty.open(k, v) + t + A.Sty.close(k), col = (c, t) => sty('c', c, t), mark = (c, t) => sty('g', c, t), font = (f, t) => sty('f', f, t), link = (key, t) => sty('l', encodeURIComponent(key), t), bold = t => sty('b', '', t), ital = t => sty('i', '', t), under = t => sty('u', '', t), strike = t => sty('s', '', t), head = (n, t) => A.Sty.open('h', String(n)) + t;
 
     const row = async (id, body, t, words=0) => T.shorts.push({user_id:ID, id, body, words, created_at:iso(t), updated_at:iso(t)});
     const meta = async (id, o) => row(id, await A.enc(JSON.stringify(o)), NOW - 6e4);
@@ -128,9 +128,9 @@ const Demo = (() => {
 
       const sea = await image('sea'), cafe = await image('cafe');
       await day(10, '# Keys\n\nWe have the keys! The place smells of paint and dust and it is perfect. #cafe\n\n' + A.picText(cafe, 'center') + '\n\nTom measured everything twice. Mia measured it a third time.\n\n[mood] excited, proud');
-      await day(8, 'Bank in the morning. The loan is *approved*, with a rate I can live with. #money #cafe\n\nWhat it comes to each month, for a loan $P$ at rate $r$ over $n$ months:\n\n$$M = P\\,\\frac{r(1+r)^n}{(1+r)^n - 1}$$\n\nSlept like a stone.\n\n[mood] calm, grateful');
+      await day(8, 'Bank in the morning. The loan is ' + bold('approved') + ', with a rate I can live with. #money #cafe\n\nWhat it comes to each month, for a loan $P$ at rate $r$ over $n$ months:\n\n$$M = P\\,\\frac{r(1+r)^n}{(1+r)^n - 1}$$\n\nSlept like a stone.\n\n[mood] calm, grateful');
       await day(7, 'Ten kilometres, a first. #running\n\n' + table([['km', 'time', 'felt like'], ['1 to 3', '17:40', 'easy'], ['4 to 7', '24:05', 'a lot'], ['8 to 10', '18:20', 'flying']]) + '\n\nLegs like wet rope. Worth it.\n\n[mood] proud, tired');
-      await day(5, '# Paint\n\nChose the colour in the end: ' + mark('blue', ' harbour blue ') + ' for the door, ' + mark('yellow', ' butter ') + ' for the walls. #cafe\n\n~~Green~~ was a mistake we only made on one wall.\n\n[mood] creative, happy');
+      await day(5, '# Paint\n\nChose the colour in the end: ' + mark('blue', ' harbour blue ') + ' for the door, ' + mark('yellow', ' butter ') + ' for the walls. #cafe\n\n' + strike('Green') + ' was a mistake we only made on ' + ital('one') + ' wall. ' + bold('Two coats') + ', and ' + under('no rollers near the windows') + '.\n\n[mood] creative, happy');
       await day(4, 'Stayed out until the sun went down.\n\n' + A.picText(sea) + '\n\nAna is moving back in spring. I have not stopped smiling. #friends\n\n[mood] happy');
       await day(3, '── 07:50 ──\nCould not sleep, so I baked. Three trays of the oat biscuits, and the third is the one. #baking\n\n── 13:15 ──\nTom ate the evidence.\n\n── 21:30 ──\nPhone off. Guitar for an hour. The song is a song now. #guitar\n\n[mood] tired, content');
       await day(2, '# Tasting\n\nEight friends, eleven cakes, one winner: the ' + link(K.tart, 'lemon tart') + '. #baking #cafe\n\n1. Lemon tart\n2. Oat biscuits\n3. Fig and walnut bread\n\nMia wrote the scores on a napkin. I am keeping the napkin.\n\n[mood] happy, grateful');
@@ -163,7 +163,7 @@ const Demo = (() => {
       const letter = head(1, 'Letter to the harbour office') + '\n\nDear Ms Holm,\n\nthank you for the visit on Tuesday. We would like to put four tables outside, on the water side, from May to September. They come in every evening.\n\nThe drawing you asked for is on its way.\n\nKind regards,\n';
       await page(K.sign, letter + '\n\n\n\n\nRobin, Low Tide Café' + A.PageInk.pack([[mine.c, mine.p, mine.d, {w:mine.w, h:mine.h, i:letter.length, x:0, y:.4, z:10}]]), ago(5, 11));
       await meta('zsigns', {v:1, L:{s1:{id:'s1', at:ago(5, 11), s:mine}}});
-      await page(K.pack, 'Lisbon, six days, one small bag.\n\n• good shoes\n• raincoat, sadly\n• notebook, two pens\n• charger\n• the book Ana lent me\n• ~~the big camera~~ the small one', ago(3, 20));
+      await page(K.pack, 'Lisbon, six days, one small bag.\n\n• good shoes\n• raincoat, sadly\n• notebook, two pens\n• charger\n• the book Ana lent me\n• ' + strike('the big camera') + ' the small one', ago(3, 20));
       await page(K.lisbon, head(1, 'Lisbon') + '\n\n' + A.picText(hills) + '\n\n' + head(3, 'Friday') + '\nLand at eleven. Soup. Walk uphill until there is a view.\n\n' + head(3, 'Saturday') + '\nMarket early, tiles after, music in the evening.\n\n' + head(3, 'Sunday') + '\nTrain to the sea. __Nothing planned__, on purpose.\n\nPack with the ' + link(K.pack, 'packing list') + '. The ' + link('https://www.openstreetmap.org/#map=14/38.7139/-9.1394', 'map of the hills') + ' and the ' + link('https://en.wikipedia.org/wiki/Trams_in_Lisbon', 'old trams') + ' are worth a look before we go.', ago(3, 19));
       await page(K.price, 'from dataclasses import dataclass\n\n\n@dataclass\nclass Item:\n    name: str\n    cost: float\n    price: float\n\n    @property\n    def margin(self) -> float:\n        """What is left of the price, as a share."""\n        return (self.price - self.cost) / self.price\n\n\nMENU = [\n    Item("Flat white", 0.62, 3.40),\n    Item("Lemon tart", 1.10, 4.20),\n    Item("Oat biscuit", 0.31, 1.90),\n]\n\nfor item in sorted(MENU, key=lambda i: i.margin, reverse=True):\n    print(f"{item.name:<14}{item.margin:6.0%}")', ago(11, 11));
       await page(K.sql, '-- what sells best on a rainy day\nSELECT item, SUM(qty) AS sold\nFROM sales\nJOIN weather USING (day)\nWHERE weather.rain_mm > 2\nGROUP BY item\nORDER BY sold DESC\nLIMIT 5;', ago(13, 15));
@@ -319,7 +319,7 @@ const Demo = (() => {
           body:await seal(sk, id, {f:1, text, meta:m, auth:A.rle(auth), names:Object.fromEntries([ME, MIA, TOM].map(p => [author(p), p.n])), last:{b:author(more.last || owner), t:ago(0, 10, 20)}, xo:1}, 'p1')});
         for (const p of more.people || []) T.share_people.push({share_id:id, uid:p.id, state:'in', joined_at:iso(ago(2)), seen_at:iso(ago(0, 10)), label:await seal(sk, id, {n:p.n, b:author(p)}, 'p1')});
         return {id, raw}; };
-      const text = async k => decodePage[k], decodePage = {[K.party]:'Opening party, Saturday at six.\n\nMia: I can do lights and the playlist.\nTom: I bring the long table and the good glasses.\n\nWho else should come? Add names here:\n• Ana\n• the neighbours\n• the man with the drill', [K.pack]:'Lisbon, six days, one small bag.\n\n• good shoes\n• raincoat, sadly\n• notebook, two pens\n• charger\n• the book Ana lent me\n• ~~the big camera~~ the small one'};
+      const text = async k => decodePage[k], decodePage = {[K.party]:'Opening party, Saturday at six.\n\nMia: I can do lights and the playlist.\nTom: I bring the long table and the good glasses.\n\nWho else should come? Add names here:\n• Ana\n• the neighbours\n• the man with the drill', [K.pack]:'Lisbon, six days, one small bag.\n\n• good shoes\n• raincoat, sadly\n• notebook, two pens\n• charger\n• the book Ana lent me\n• ' + strike('the big camera') + ' the small one'};
       await share(ME, 'colab', await text(K.party), {kind:'scratch', day:'', time:'', title:'Opening party'}, K.party, {people:[MIA, TOM], last:MIA, by:[[MIA, 'Mia: I can do lights and the playlist.'], [TOM, 'Tom: I bring the long table and the good glasses.'], [MIA, '• the man with the drill']]});
       await share(ME, 'public', await text(K.pack), {kind:'scratch', day:'', time:'', title:'Packing list'}, K.pack);
       /* and one that somebody shared with me */
