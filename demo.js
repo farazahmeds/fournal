@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 157;
+  const UPTO = 158;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -106,7 +106,8 @@ const Demo = (() => {
     const folder = (id, name, more) => { F.f.X.push({id, name, ...more}); return id; };
     const key = (name, t, fo) => { const k = 'x' + Math.floor(t).toString(36) + '-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); F.names[k] = name; if (fo) F.in[k] = fo; return k; };
     const page = async (k, text, t) => row(k, await A.enc(text), t, count(text));
-    folder('cafe', 'Low Tide Café'); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips'); folder('code', 'Code'); folder('read', 'Reading'); folder('opened', 'Opened');
+    /* some with a colour of their own (c), one with its name coloured too (cn) */
+    folder('cafe', 'Low Tide Café', {c:'#3aa9a3', cn:1}); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips', {c:'#d9803a'}); folder('code', 'Code'); folder('read', 'Reading', {c:'#9c6ad0'}); folder('opened', 'Opened');
     const K = {week:key('Opening week', ago(9, 10), 'cafe'), sign:key('Letter to the harbour office', ago(5, 11), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
       heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
