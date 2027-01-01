@@ -2133,6 +2133,56 @@ html:not(.modern) #dcp{color:var(--fg)}
 html:not(.modern) #dcv{border-radius:0;border-color:var(--fg);box-shadow:none;background:var(--bg);color:var(--fg)}
 /* Calendar page (View > Calendar): a big month on the left, what is coming up on the right.
    Click a day to add a to-do on it; Back (or Esc) goes home. */
+/* pages side by side (Compare module): #cmp lies where #home does. One grid row for each line, so what belongs together stays level */
+#cmp{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--in:#d6d8da;--dm:#8c8f91;--ln:#3f4245;--cr:#e08a80;--cg:#8fbf86;--cb:#6897bb}
+#cmp[hidden],#cmp [hidden]{display:none!important} #cmp:focus,#cmp .kbd:focus{outline:none}
+#cmp button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+#cmp svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#cmp .khd{display:flex;flex-wrap:wrap;align-items:center;gap:.4em 1.2ch;padding:.5em max(14px,2.5vw);font-size:.9em;border-bottom:1px solid var(--ln);flex:none}
+#cmp button.kbk{display:inline-flex;align-items:center;gap:.4ch;padding:.25em .8ch .25em .4ch;border-radius:6px;color:var(--dm)}
+#cmp .kti{display:inline-flex;align-items:center;gap:.7ch;color:var(--num,var(--hi))} #cmp .kti b{font-size:1.18em;font-weight:600;color:var(--in);letter-spacing:.04em} #cmp .ksp{flex:1}
+#cmp .knv{display:inline-flex;align-items:center;gap:.4ch} #cmp .knv button{width:1.9em;height:1.9em;display:inline-flex;align-items:center;justify-content:center;border-radius:6px} #cmp .kat{min-width:14ch;text-align:center;color:var(--in);font-variant-numeric:tabular-nums}
+#cmp button.kbt{display:inline-flex;align-items:center;gap:.7ch;padding:.25em 1.2ch;border:1px solid var(--ln);border-radius:7px;color:var(--in);white-space:nowrap}
+#cmp button.kbt.on{background:color-mix(in srgb,var(--cb) 24%,transparent);border-color:var(--cb)} #cmp button.kbt.go{border-color:var(--cb);color:var(--cb)} #cmp button:disabled{opacity:.45;cursor:default}
+#cmp button:focus-visible{outline:1px solid var(--mhi,currentColor);outline-offset:1px}
+@media (hover:hover){#cmp .khd button:not(.on):hover,#cmp .kfo button:not(:disabled):hover,#cmp .kx:hover,#cmp .kag:hover{background:color-mix(in srgb,currentColor 12%,transparent)} #cmp .knm:hover b,#cmp .kub:hover{text-decoration:underline;text-underline-offset:.2em}}
+#cmp .kwr{flex:1;min-height:0;position:relative;display:flex}
+#cmp .kbd{flex:1;min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;position:relative}
+#cmp .kcs,#cmp .kr{display:grid;grid-template-columns:repeat(var(--n,2),minmax(var(--w,17em),1fr));min-width:calc(var(--n,2)*var(--w,17em))} #cmp .krs{min-width:calc(var(--n,2)*var(--w,17em));padding-bottom:4em}
+#cmp .kcs{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--ln)}
+#cmp .kco{min-width:0;padding:.6em 2ch .55em max(14px,1.6vw)} #cmp .kco+.kco,#cmp .kc+.kc{border-left:1px solid var(--ln)}
+#cmp .kn{display:flex;align-items:center;gap:1ch} #cmp button.knm{display:flex;align-items:center;gap:.9ch;min-width:0;flex:0 1 auto;color:var(--in)} #cmp .knm svg{color:var(--dm)} #cmp .knm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmp button.kx{margin-left:auto;padding:.2em;border-radius:5px;color:var(--dm);display:inline-flex}
+#cmp .ks{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1em 1.2ch;color:var(--dm);font-size:.82em;margin-top:.2em} #cmp .kbs{color:var(--cb);border:1px solid var(--cb);border-radius:2em;padding:0 .9ch;font-size:.92em} #cmp button.kub{color:var(--cb)}
+#cmp .kc{min-width:0;padding:.17em 2ch .17em max(14px,1.6vw);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--in);position:relative;box-shadow:inset 3px 0 0 transparent}
+#cmp .kr.k-gap>.kc{padding-top:1em} #cmp .kr:first-child>.kc{padding-top:1em}
+#cmp .kc.k-h1{font-size:1.35em;font-weight:600;line-height:1.35} #cmp .kc.k-h2{font-size:1.16em;font-weight:600} #cmp .kc.k-h3{font-weight:600} #cmp .kc.k-code{font-family:'JetBrains Mono',var(--font);font-size:.92em} #cmp .kc.k-h1,#cmp .kc.k-h2{padding-left:max(14px,1.6vw)}
+#cmp .kc .ky-b{font-weight:bold} #cmp .kc .ky-i{font-style:italic} #cmp .kc .ky-u{text-decoration:underline} #cmp .kc .ky-s{text-decoration:line-through} #cmp .kc .kt{display:flex;border-bottom:1px solid var(--ln)} #cmp .kt>span{flex:1 1 0;min-width:0;padding:.1em 1ch .1em 0} #cmp .kt>span+span{padding-left:1ch;border-left:1px solid var(--ln)}
+#cmp .kc img{display:block;max-width:min(100%,320px);border-radius:4px;margin:.2em 0}
+#cmp mark{color:inherit;border-radius:3px;padding:.05em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone} #cmp mark.o{background:color-mix(in srgb,var(--cr) 30%,transparent)} #cmp mark.n{background:color-mix(in srgb,var(--cg) 30%,transparent);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--cg) 75%,transparent)}
+#cmp .kc.k-out{background:color-mix(in srgb,var(--cr) 15%,transparent);box-shadow:inset 3px 0 0 var(--cr)} #cmp .kc.k-some{box-shadow:inset 3px 0 0 var(--cr)} #cmp .kc.k-in{background:color-mix(in srgb,var(--cg) 15%,transparent);box-shadow:inset 3px 0 0 var(--cg)} #cmp .kc.k-mov{background:color-mix(in srgb,var(--cb) 13%,transparent);box-shadow:inset 3px 0 0 var(--cb)}
+#cmp .kc.k-no,#cmp .kc.k-off{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--dm) 9%,transparent) 0 5px,transparent 5px 10px)} #cmp .kc.k-no i,#cmp .kc>i,#cmp .kc em{font-style:normal;font-size:.8rem;font-size:.8em;color:var(--dm)} #cmp .kc em{float:right;color:var(--cb);margin-left:1ch}
+#cmp .kr[data-d]{scroll-margin-top:6em} #cmp .kr.k-now>.kc:first-child::before{content:'';position:absolute;left:5px;top:.3em;bottom:.3em;width:3px;border-radius:2px;background:var(--mhi,#cc7832)} #cmp .kr.k-now.k-gap>.kc:first-child::before{top:1.1em}
+#cmp .kw{display:none}
+#cmp button.kf{display:block;width:100%;box-sizing:border-box;text-align:center;color:var(--dm);font-size:.82em;padding:.35em;margin:.5em 0;border-block:1px dashed var(--ln)} @media (hover:hover){#cmp button.kf:hover{color:var(--in);background:color-mix(in srgb,currentColor 6%,transparent)}}
+#cmp .ksame{display:flex;align-items:center;gap:1ch;padding:.8em max(14px,1.6vw) 0;color:var(--cg)}
+#cmp .kmp{position:relative;flex:none;width:12px;border-left:1px solid var(--ln)} #cmp .kmp i{position:absolute;left:2px;right:2px;border-radius:2px;cursor:pointer;background:var(--mhi,#cc7832)} #cmp .kmp i.g{background:var(--cr)} #cmp .kmp i.a{background:var(--cg)} #cmp .kmp i.m{background:var(--cb)}
+#cmp .klg{display:flex;flex-wrap:wrap;gap:.2em 2.4ch;padding:.45em max(14px,1.6vw);border-top:1px solid var(--ln);color:var(--dm);font-size:.82em;flex:none} #cmp .klg mark{padding:.05em .6ch} #cmp .khint{margin-left:auto}
+#cmp .kpk{flex:1;min-height:0;display:flex;flex-direction:column;gap:.7em;width:100%;max-width:46em;margin:0 auto;padding:1.4em max(14px,2.5vw) 1em;box-sizing:border-box} #cmp .kpk h2{font-size:1.25em;font-weight:600;margin:0;color:var(--in)} #cmp .kpk p{margin:0;color:var(--dm);line-height:1.5;font-size:.9em}
+#cmp .kpk input{font:inherit;color:var(--in);background:color-mix(in srgb,currentColor 6%,transparent);border:1px solid var(--ln);border-radius:7px;padding:.45em 1.2ch;outline:none;min-width:0} #cmp .kpk input:focus{border-color:var(--cb)} #cmp .kpk input::placeholder{color:var(--dm);opacity:1}
+#cmp .kch{display:flex;flex-wrap:wrap;gap:.45em 1ch} #cmp .kch:empty{display:none} #cmp .kch button{display:inline-flex;align-items:center;gap:.7ch;max-width:100%;box-sizing:border-box;border:1px solid var(--ln);border-radius:2em;padding:.15em 1.1ch;font-size:.9em;color:var(--in)} #cmp .kch button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #cmp .kch small{color:var(--cb)} #cmp button.kag{display:flex;align-items:center;gap:1ch;color:var(--cb);border-radius:6px;padding:.25em .8ch;margin:0 -.8ch;min-width:0} #cmp .kag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmp .kls{flex:1;min-height:5em;overflow:auto;scrollbar-width:thin;scrollbar-color:#55595c transparent;border:1px solid var(--ln);border-radius:8px;padding:.3em}
+#cmp .kl{display:flex;align-items:center;gap:1.1ch;padding:.32em 1ch;border-radius:6px;cursor:pointer} #cmp .kl.hot{background:var(--hot,color-mix(in srgb,currentColor 12%,transparent))} @media (hover:hover){#cmp .kl:hover{background:var(--hot,color-mix(in srgb,currentColor 12%,transparent))}}
+#cmp .kck{flex:none;width:1.45em;height:1.45em;box-sizing:border-box;border:1px solid var(--dm);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:.8em} #cmp .kl.on .kck{background:var(--cb);border-color:var(--cb);color:var(--bg);font-weight:bold}
+#cmp .ki{color:var(--dm);display:inline-flex} #cmp .kln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--in)} #cmp .kln small,#cmp .kld{color:var(--dm);font-size:.85em} #cmp .kld{flex:0 1 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #cmp .knone{padding:.8em 1.2ch;color:var(--dm);font-size:.9em}
+#cmp .kfo{display:flex;align-items:center;gap:1.2ch;flex:none} #cmp .kfo span{flex:1;color:var(--dm);font-size:.85em}
+/* a phone: under each other. What is the same is there once; what differs, once for each page with its name */
+@media (max-width:699px){
+  #cmp .kcs,#cmp .kr{display:block;min-width:0} #cmp .krs{min-width:0} #cmp .kcs{position:static} #cmp .kco{padding-block:.4em} #cmp .kco+.kco,#cmp .kc+.kc{border-left:0} #cmp .kco+.kco{border-top:1px solid var(--ln)}
+  #cmp .kr.k-eq>.kc~.kc,#cmp .kc.k-off{display:none} #cmp .kr.k-gap>.kc+.kc{padding-top:.17em} #cmp .kr[data-d]{border-block:1px solid var(--ln);margin:.5em 0} #cmp .kr[data-d]>.kc{padding-block:.35em} #cmp .kr[data-d]>.kc:first-child::before{top:.3em}
+  #cmp .kr[data-d] .kw{display:block;font-size:.72rem;font-weight:normal;line-height:1.4;color:var(--dm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #cmp .kbk span,#cmp .kad span,#cmp .khint{display:none} #cmp .kat{min-width:0} #cmp .kti b{font-size:1em}
+}
+html:not(.modern) #cmp *{border-radius:0!important}
 /* the goals of a year (Goals module): #gol lies where #home does. Its rows are T0D0's: .trow, .tck and the strike of .tt.
    New parts take their ink from currentColor, so they fit every theme and every paper */
 #home .hgl .pg,#gol .gti{color:#d0a24c}
@@ -3549,6 +3599,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
   <div id="atl" tabindex="-1" hidden></div>
   <div id="tdo" tabindex="-1" hidden></div>
   <div id="gol" tabindex="-1" hidden></div>
+  <div id="cmp" tabindex="-1" aria-label="Compare pages" hidden></div>
   <div id="fld" tabindex="-1" hidden></div>
   <div id="fr" role="search" aria-label="Find and replace"><div class="fr1"><div class="fbox" id="frq"><input id="fri" placeholder="Search for" aria-label="Search for" spellcheck="false" autocomplete="off"><span class="fb ft" data-o="c" role="button" title="Match case (Alt+C)">Aa</span><span class="fb ft" data-o="r" role="button" title="Regular expression (Alt+R)">[.*]</span><span class="fb ft" data-o="w" role="button" title="Whole words (Alt+W)">W</span><span class="fb" data-o="s" role="button" title="Only in the selected text (Alt+L)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h8"/></svg></span></div><span class="fb fx" id="frx" role="button" title="Close (Esc)" aria-label="Close">✕</span></div><div class="fr2"><span class="fb" id="frp" role="button" title="Previous match (Shift+Enter)" aria-label="Previous match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 8 6l4.5 4.5"/></svg></span><span class="fb" id="frn" role="button" title="Next match (Enter)" aria-label="Next match"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 8 10l4.5-4.5"/></svg></span><span class="fn" id="frc" aria-live="polite"></span><span class="fb" id="fra" role="button" title="Search all of Fournal (Ctrl+Shift+F)" aria-label="Search all of Fournal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 3.5h6M1.5 7h4M1.5 10.5h3"/><circle cx="10.5" cy="8.5" r="3"/><path d="m12.7 10.7 2.3 2.3"/></svg></span></div><div class="fr3"><div class="fbox"><input id="frr" placeholder="Replace with" aria-label="Replace with" spellcheck="false" autocomplete="off"></div></div><div class="fr4"><span class="fb fw" id="fr1" role="button" title="Replace this match (Enter in the box)">Replace</span><span class="fb fw" id="frall" role="button" title="Replace every match (Ctrl+Alt+Enter)">Replace All</span></div></div>
   <div class="bar st" id="st"><span id="sl">READY</span><button id="pkgLauncher" aria-label="Installed Plugins" aria-haspopup="dialog" title="Installed Plugins"><span>Installed </span>Plugins</button><span id="escb" role="button" tabindex="-1"><span class="key">F1=HELP  ESC=COMMANDS</span><span class="gkey">ESC=LOG IN</span><span class="tap">[ ESC ]</span></span></div>
@@ -5310,7 +5361,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DEMO DETAILS DIR DUPLICATE EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOALS GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT PROPERTIES QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR COMPARE CONFIG CURSOR DELETE DEMO DETAILS DIR DUPLICATE EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOALS GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT PROPERTIES QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -5447,7 +5498,7 @@ boot.addEventListener('click', e=>{
   if (mode!=='gl') ki.focus();
 });
 document.addEventListener('keydown', e => {
-  if (e.target && e.target.closest && e.target.closest('#tour,#lguide,#bdo,#bpp,#brd,#srp,#tdp,#fld,#gol')) return; /* typing in a board window, a folder, the search or the to-do picker */
+  if (e.target && e.target.closest && e.target.closest('#tour,#lguide,#bdo,#bpp,#brd,#srp,#tdp,#fld,#gol,#cmp')) return; /* typing in a board window, a folder, the search or the to-do picker */
   if (e.key==='Tab' || (e.key==='Enter' && e.target.closest?.('#foot a'))) return;
   if ((e.key.length>1 || e.key===' ') && e.target.closest?.('#ltop,#lbulb')) return; /* arrows, Enter and Esc in the menu; letters go to the email box */
   if (e.target.closest?.('#boot button,#boot .gbtn') && (e.key==='Enter'||e.key===' ')) {
@@ -5950,6 +6001,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [165,'compare pages side by side', ['On home, hold Ctrl (Cmd on a Mac) and click two, three or four pages, then right-click > Compare. They open side','by side and scroll together, with the words that differ marked. Next and Previous go through the differences, and any of','them can be the base. Save report writes it all on a page. Word files, PDFs and code work too. Also Tools > Compare documents.'], '2027-01-01'],
  [164,'pages from left to right', ['Pages can lie side by side now: the zoom button at the top > Sideways. You scroll to the right, and the text runs on from the','bottom of one page to the top of the next. Pages below each other stay the usual way; the choice is kept until you change it.','(View > Zoom > Direction has it too.)'], '2027-01-01'],
  [163,'zoom with two fingers', ['Pinch on the trackpad and the page follows your fingers, much faster than before. Keep going and the pages get small and stand','side by side, down to thumbnails, so a long text is quick to look through. Click one to go to it, or press Esc to go back. The zoom','button has it too: All pages. (Ctrl and the mouse wheel do the same.)'], '2027-01-01'],
  [162,'pages you can see', ['Scratch pages are sheets of A4 now, one after another, with a different colour around them. Journal days are one long sheet with','no page breaks. The magnifying glass between the lock and Share zooms, and switches a page between Pages and Continuous. More','sizes, and landscape, are in Edit > Page format. The bottom bar says which page you are on, Details counts them, and PDFs use the size you pick.'], '2027-01-01'],
@@ -6672,7 +6724,7 @@ async function openEntry(k, pre, reveal){
   if (isScratch(k) && cur && !isScratch(cur)) xBack=cur;
   cur=k; out.hidden=true; uncls();
   ta.value = Ink.mount(k,e ? e.text : ''); lastEdit = e && e.text ? (e.t||0) : 0; hist(); Ver.opened(k);
-  if (asked===askSeq) { if (reveal) reveal(); try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} }
+  if (asked===askSeq) { if (reveal) reveal(); try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Compare.hide(); } catch(e){} }
   /* a page you share is joined to its live copy after the check, which may still change its text */
   const checked=check ? recheck(k).catch(()=>{}) : null;
   if (checked && Share.mine.get(k)) checked.then(()=>{ if (g===openSeq && cur===k) Share.opened(k); }); else Share.opened(k);
@@ -15020,6 +15072,8 @@ const HELP=['FOURNAL HELP','',
  '                   Pick one to see what it added and removed; L labels it,',
  '                   R restores it (the text now is kept first), ESC closes',
  '  DUPLICATE        Make a copy of the scratch page you are on, and open it',
+ '  COMPARE          Two to four pages side by side, what differs marked; a report',
+ '                   of it can be saved. On home: pick pages, right-click, Compare',
  '  DETAILS          The page\'s size, owner, who can open it, when it was made and',
  '                   last edited, and how it is kept',
  '  NAME Sam         What Fournal calls you: home hello, HISTORY, shared pages',
@@ -15181,7 +15235,7 @@ async function lock(msg){
   if (mode==='cfg') await closeConfig('quiet');
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
-  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); Home.forget(); Side.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Goals.forget(); } catch(e){} try { Sign.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
+  clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); Home.forget(); Side.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Goals.forget(); } catch(e){} try { Compare.forget(); } catch(e){} try { Sign.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
   cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; Addr.clear(); askOpen();
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; Cloud.forget(); line(msg); line(); focusAsk();
@@ -16638,6 +16692,7 @@ async function runCmd(v){
   if (c==='BOARD'||c==='BOARDS'||c==='TASKS'){ closeCmd(); return Boards.cmd(v.trim().slice(c0.length)); }
   if (c==='ATLAS'||c==='ATLASES'){ closeCmd(); return Atlas.cmd(v.trim().slice(c0.length)); }
   if (c==='T0D0'||c==='TODO'||c==='TODOS'){ closeCmd(); return Todo.cmd(v.trim().slice(c0.length)); }
+  if (c==='COMPARE') { closeCmd(); return Compare.ask(); }
   if (c==='GOALS'){ closeCmd(); return Goals.cmd(a); }
   if (c==='TODAY'){ closeCmd(); return openEntry(today()); }
   if (c==='YESTERDAY'){ const d=new Date(); d.setDate(d.getDate()-1); closeCmd(); return openEntry(dayKey(d)); }
@@ -17030,6 +17085,7 @@ const Menu=(()=>{
         {t:'DOS (no menu bar)', on:()=>!isModern(), act:cmd('THEME DOS')}]}]},
     {t:'Tools', items:[
       {t:'Package Manager', k:'PACKAGES', act:()=>openPackages()},
+      {t:'Compare documents', k:'COMPARE', act:()=>{ leave(); return Compare.ask(); }},
       {t:'Word count', doc:1, act:()=>wordCount()},
       {t:'Stats', k:'STATS', act:cmd('STATS')},
       {t:'Moods', k:'MOOD', act:cmd('MOOD')},
@@ -17120,6 +17176,7 @@ const Menu=(()=>{
     'Theme':'<path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/>',
     'Package Manager':'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
     'Installed Plugins':'<path d="M12 22v-5"/><path d="M15 8V2"/><path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M9 8V2"/>',
+    'Compare documents':'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>',
     'Word count':'<path d="M15 5h6"/><path d="M15 12h6"/><path d="M3 19h18"/><path d="m3 12 3.553-7.724a.5.5 0 0 1 .894 0L11 12"/><path d="M3.92 10h6.16"/>',
     'Stats':'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
     'Moods':'<path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/>',
@@ -17708,6 +17765,7 @@ const Bug=(()=>{
     if (!boot.hidden) return 'first screen';
     if (has('tdon')) return 'T0D0';
     if (Goals.on) return 'yearly goals';
+    if (Compare.on) return 'comparing pages';
     if (has('brdon')) return 'boards or calendar';
     if (has('homeon')) return 'home';
     if (mode==='hist') return 'history';
@@ -18472,7 +18530,7 @@ const Home=(()=>{
     try { await sendAway(); } catch(e){}
     const q=await load(true).catch(()=>null); if (!on || g!==gen) return; /* what is known already: no wait */
     data=q; backHome();
-    try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){}
+    try { if (Boards.on) Boards.hide(); } catch(e){} try { if (Todo.on) Todo.hide(); } catch(e){} try { if (CalPage.on) CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Compare.hide(); } catch(e){}
     if (!seen){ seen=true; const y=today().slice(0,4), m=today().slice(0,7); for (const g of [y, ...Goals.years()]) open.add('J'+g); open.add('J'+m); open.add('BRD'); open.add('TDO'); open.add('STAR'); }
     unfoldNew();
     root.classList.add('homeon'); el.hidden=false; try { Inbox.paint(); } catch(e){} hello(true); place(); ta.blur(); draw(true); el.scrollTop=0; status('HOME');
@@ -18825,6 +18883,7 @@ const Home=(()=>{
     const n=ks.length, fs=Folders.all(), F=new Set(ks.map(k=>Folders.of(k)||'')), one=F.size===1 ? [...F][0] : undefined;
     const nLk=ks.filter(k=>Locks.mine(k)).length, allPin=ks.every(k=>Folders.pinOwn(k)), allStar=ks.every(k=>Stars.has(k));
     return [
+      Compare.item([...sel].filter(k=>ks.includes(k))), '-', /* in the order they were picked */
       {t:'Move '+nP(n)+' to folder', sub:[...fs.map(f=>({t:Folders.pathName(f.id), on:()=>one===f.id, dis:one===f.id, act:()=>moveMany(ks, f.id)})), ...(fs.length?['-']:[]),
         {t:'No folder', on:()=>one==='', dis:one==='', act:()=>moveMany(ks, null)}, {t:'New folder', act:()=>newFolderFor(ks)}]},
       {t:allPin ? 'Unpin '+nP(n) : 'Pin '+nP(n)+' to top', act:()=>pinMany(ks, !allPin)},
@@ -19028,9 +19087,9 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   /* the text size changed: measure again */
   const fit=()=>{ if (on) place(); };
-  return {fit, show, hide, forget, cmd, get on(){ return on; }, AWAY, unstep, backHome, get popping(){ return skipPop>0; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, withPage, delPage, delFolder, duplicate, duplicateOpen};
+  return {fit, show, hide, forget, cmd, get on(){ return on; }, AWAY, unstep, backHome, get popping(){ return skipPop>0; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, withPage, picked:()=>on ? [...sel].filter(k=>picked().includes(k)) : [], delPage, delFolder, duplicate, duplicateOpen};
 })();
-function homeOff(){ try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
+function homeOff(){ try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Compare.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
    A letter has a subject, words and pictures, the moment it arrives, and whether you can
    see it while it waits (under Time capsule, on the left of home) or it stays sealed. On its
@@ -19141,7 +19200,7 @@ const Inbox=(()=>{
   }
   async function open(id){
     closeLetter(); try { Due.close(); } catch(e){}
-    if (!Home.on && !Boards.on && !Todo.on && !Goals.on) await Home.show();
+    if (!Home.on && !Boards.on && !Todo.on && !Goals.on && !Compare.on) await Home.show();
     on=true; view=id||null; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
     if (!d) { P.innerHTML='<div class="inone">Opening…</div>'; place(); await load(); }
     drawPanel(); P.focus({preventScroll:true});
@@ -20301,7 +20360,7 @@ const Boards=(()=>{
     if (info && info.k==='atlas' && !cid && !(o && o.main)) return Atlas.show(id);
     if (!info) { toast('That board is not here. Ask its owner for the invite link again.', 8); return Home.on ? undefined : Home.show(); }
     return start(info, cid, null, ()=>{ if (g!==askSeq) return false; byHome=fromHome;
-      try { Atlas.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){} return true; }, o && o.from);
+      try { Atlas.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Compare.hide(); } catch(e){} try { Home.hide(); } catch(e){} return true; }, o && o.from);
   }
   /* the board as this device knows it, with no wait; the list itself is checked behind */
   async function known(id){ await own1(); const b=byId(id); if (!b) { await loadList(); return byId(id); } loadList().catch(()=>{}); return b; }
@@ -22540,7 +22599,7 @@ const Atlas=(()=>{
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
     const n=await A().load(id); if (s!==askSeq) return; if (!n) { if (n===null) toast('That atlas is not here.', 5); return Home.on ? undefined : Home.show(); }
-    hide(); try { Boards.hideOwn(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    hide(); try { Boards.hideOwn(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Compare.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } /* one step, like leaving home: Back comes home */
     if (!(bd && bd.id===id)) hist=[]; bd=n; on=true; gen++; edit=o && o.fresh ? {n:'', blank:1} : null; g=pin=null; pt.clear(); link='';
     shapes(); root.classList.add('homeon','brdon','atlon'); el.hidden=false; ta.blur(); try { Inbox.paint(); } catch(e){} place(); ls.set('lastboard', id);
@@ -22699,7 +22758,7 @@ const Todo=(()=>{
     if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
     try { await sendAway(); } catch(e){}
     const had=await peek(); if (g!==askSeq) return;
-    try { Fld.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    try { Fld.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Compare.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     on=true; root.classList.add('homeon','brdon','tdon'); el.hidden=false; place(); ta.blur();
     if (!d) { el.innerHTML='<div class="twrap"><div class="tnone">Opening…</div></div>'; }
     if (!had) { await load(); if (!on) return; }
@@ -23706,7 +23765,7 @@ const Fld=(()=>{
     if (!await Folders.peek() || !Folders.get(id)) await Folders.ready(); if (s!==askSeq) return;
     if (!Folders.get(id)) { toast('That folder is gone.', 5); return Home.show(); }
     if (on) empty();
-    else { try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    else { try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Compare.hide(); } catch(e){} try { Home.hide(); } catch(e){}
       /* one history step, like leaving home: the browser's Back comes home */
       if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} } }
     const g=++gen, ok=()=>on && g===gen; on=true; fid=id; pages=null; hasB=false;
@@ -24206,7 +24265,7 @@ const Due=(()=>{
     if (!DEK) return;
     GCal.wake();
     try { Inbox.close(); } catch(e){}
-    if (!Home.on && !Boards.on && !Todo.on && !CalPage.on && !Goals.on) await Home.show();
+    if (!Home.on && !Boards.on && !Todo.on && !CalPage.on && !Goals.on && !Compare.on) await Home.show();
     on=true; drawn=false; M=null; selDay=''; P.hidden=false; btn.classList.add('open'); btn.setAttribute('aria-expanded','true');
     P.innerHTML='<div class="dcc"><div class="dce">Opening…</div></div>'; place();
     const sig=()=>JSON.stringify([[...by], [...J]]);
@@ -24422,7 +24481,7 @@ const CalPage=(()=>{
     try { await sendAway(); } catch(e){}
     await gather(true); if (s!==askSeq) return;
     if (online && !localMode && !Cloud.ready) { status('OPENING...'); await gather(); if (s!==askSeq) return; } /* a new device: not half of it first */
-    try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Home.hide(); } catch(e){}
+    try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Compare.hide(); } catch(e){} try { Home.hide(); } catch(e){}
     /* one history step, like leaving home: the browser's Back comes home */
     if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
     on=true; drawn=false; root.classList.add('homeon','brdon','cpon'); el.hidden=false; place(); ta.blur();
@@ -24489,6 +24548,296 @@ const CalPage=(()=>{
   }, true);
   addEventListener('resize', ()=>{ if (on) { place(); fit(); } });
   return {show, hide, refresh, get on(){ return on; }};
+})();
+/* ---------- COMPARE: two to four pages side by side ----------
+   On home, pick pages with Ctrl/Cmd or Shift and right-click > Compare; or Tools > Compare documents, or COMPARE,
+   which ask which ones. Any page will do: scratch, opened Word, PDF, text and code files (a PDF by its words), and days.
+   One of them is the base (the first one picked, until another is chosen) and the others are compared with it. They
+   share one scroll, and what belongs together stands on one row: lines that are the same first (align), then lines that
+   are nearly the same, by the words they share (pairs). In a pair the words that differ are marked. A line found
+   somewhere else, word for word, was moved. Left out of it: empty lines, spacing, curly or straight quotes, list
+   signs and styles; in code spaces at the start of a line do count.
+   It only reads the pages. Save report writes what was found on a scratch page of its own. */
+const Compare=(()=>{
+  const el=$('cmp'), root=document.documentElement, MAX=4, E=s=>htm(String(s==null?'':s)).replace(/"/g,'&quot;');
+  const sv=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
+  const IC={back:sv('<path d="M14.5 6l-6 6 6 6"/>'), up:sv('<path d="M6 14.5l6-6 6 6"/>'), down:sv('<path d="M6 9.5l6 6 6-6"/>'), x:sv('<path d="M7 7l10 10M17 7L7 17"/>'), plus:sv('<path d="M12 5v14M5 12h14"/>'),
+    two:sv('<rect x="3.5" y="4.500" width="17" height="15" rx="2"/><path d="M12 4.500v15"/>'), save:sv('<path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M14 3.5v4h4M9.500 14l2 2 3.500-4"/>'), ok:sv('<path d="M5 12.5l4.500 4.500L19 7.500"/>')};
+  let on=false, ks=[], base='', only=false, at=-1, R=null, items=null, view='', sel=[], q='', hot=0, last=[], report='', saving=false, tick=0;
+  const narrow=()=>innerWidth<700;
+
+  /* ================= reading a page ================= */
+  const nameOf=k=>isScratch(k) ? Scratch.name(k, '') : dayText(kDate(k), {day:'numeric',month:'short',year:'numeric'}).replace(/,/g,'');
+  const iconOf=k=>isScratch(k) ? fileIcon(k) : sv('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.500 10h17M8 3v4M16 3v4"/>');
+  /* what counts as the same: one way to write quotes, spaces and list signs */
+  const plain=s=>s.normalize('NFC').replace(/[\u2018\u2019\u201a\u2032]/g,"'").replace(/[\u201c\u201d\u201e\u2033]/g,'"').replace(/[\u00a0\u2009\u202f]/g,' ').replace(/\u00ad/g,'');
+  const keyOf=(x, code)=>code ? plain(x).trimEnd() : plain(x).replace(/\s+/g,' ').trim().replace(/^[•\-*–] /,'• ');
+  /* a page as lines: {x words, k what they are compared by, g empty lines before it, h heading, code, tb table row, pic, st styles per character} */
+  function read(k, text){
+    const lang=Code.pageLang(k), code=!!lang && lang!=='text', o=Opened.of(k); let t=Code.open(PageInk.plain(String(text||''))), g=0, fence=false, beside=null; const out=[];
+    if (!code) t=Sty.tidy(t).text;
+    const add=l=>{ l.k=l.pic ? 'pic:'+l.pic : keyOf(l.x, l.code); l.g=g; g=0; out.push(l); return l; };
+    t.split('\n').forEach((raw, i)=>{
+      if (!i && o && o.t==='pdf' && raw.trim()===o.n) return; /* a PDF's first line is the name of its file */
+      if (!code && /^\s*```/.test(raw)) { fence=!fence; return; }
+      if (code || fence) { const x=Sty.strip(raw).replace(/\t/g,'    ').trimEnd(); if (x.trim()) add({x, code:1}); else g++; return; }
+      const p=/^\[img ([A-Za-z0-9_-]{12})/.exec(raw); if (p) { beside=null; add({x:'Picture', pic:p[1]}); return; }
+      if (raw.includes(PIC_FILL)) { const x=Sty.strip(raw).split(PIC_FILL).join('').trim(); if (!x) return; /* words beside a picture are one paragraph */
+        if (beside) { beside.x+=' '+x; beside.k=keyOf(beside.x); } else beside=add({x}); return; }
+      beside=null; const s=Sty.strip(raw);
+      if (/^[┌├└]/.test(s)) return;
+      if (/^│/.test(s)) { add({x:s.replace(/^│|│\s*$/g,'').split('│').map(c=>c.trim()).join(' │ '), tb:1}); return; }
+      if (!s.trim()) { g++; return; }
+      let x='', st=[]; if (Sty.has(raw)) for (const [v,c] of Sty.apply([[raw,'']])) { if (/\bzm\b/.test(c||'')) continue; const y=(c||'').split(' ').filter(z=>/^(b|i|u|s|sk)$/.test(z)).join(' '); for (let j=0;j<v.length;j++) st.push(y); x+=v; } else x=s;
+      let h=Sty.at(raw, raw.length).h||0; const m=/^(#{1,3}) +(?=\S)/.exec(x); if (m && !h) { h=m[1].length; x=x.slice(m[0].length); st=st.slice(m[0].length); }
+      add({x, h, st:st.some(Boolean) ? st : null});
+    });
+    return out;
+  }
+  const WORD=/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’_]*/gu, toks=s=>s.match(/\s+|[\p{L}\p{N}][\p{L}\p{N}\p{M}'’_]*|[^\s]/gu)||[], count=s=>(s.match(WORD)||[]).length;
+
+  /* ================= what belongs together ================= */
+  const bag=l=>l.bag || (l.bag=(()=>{ const m=new Map(); for (const w of plain(l.x).toLowerCase().match(WORD)||[l.k]) m.set(w, (m.get(w)||0)+1); let n=0; for (const c of m.values()) n+=c; return {m, n}; })());
+  /* 0 to 1: how many of their words two lines share */
+  function like(a, b){ if (a.pic || b.pic) return a.pic && b.pic ? .5 : 0; const A=bag(a), B=bag(b); if (Math.min(A.n,B.n)*2/(A.n+B.n)<.34) return 0; const [s,l]=A.m.size<B.m.size ? [A.m,B.m] : [B.m,A.m]; let c=0; for (const [w,n] of s) c+=Math.min(n, l.get(w)||0); return 2*c/(A.n+B.n); }
+  /* lines with no equal: the best pairs that keep the order of both, [i, j], -1 = nobody */
+  function pairs(A, B, a0, a1, b0, b1, out){
+    const N=a1-a0, M=b1-b0, S=200;
+    if (N>S || M>S) { const c=Math.ceil(Math.max(N,M)/S); for (let i=0;i<c;i++) pairs(A, B, a0+Math.floor(N*i/c), a0+Math.floor(N*(i+1)/c), b0+Math.floor(M*i/c), b0+Math.floor(M*(i+1)/c), out); return; }
+    const W=M+1, D=new Float32Array((N+1)*W), L=new Float32Array(N*M), min=N===1 && M===1 ? .25 : .4;
+    for (let i=N-1;i>=0;i--) for (let j=M-1;j>=0;j--) { const s=like(A[a0+i], B[b0+j]); L[i*M+j]=s>=min ? s : 0; D[i*W+j]=Math.max(D[(i+1)*W+j], D[i*W+j+1], s>=min ? s+D[(i+1)*W+j+1] : 0); }
+    let i=0, j=0;
+    while (i<N && j<M) { const d=D[i*W+j], s=L[i*M+j]; if (s && Math.abs(d-s-D[(i+1)*W+j+1])<1e-4) out.push([a0+i++, b0+j++]); else if (Math.abs(d-D[(i+1)*W+j])<1e-4) out.push([a0+i++, -1]); else out.push([-1, b0+j++]); }
+    while (i<N) out.push([a0+i++, -1]); while (j<M) out.push([-1, b0+j++]);
+  }
+  /* all lines of A beside those of B */
+  function align(A, B){
+    const out=[];
+    const walk=(a0,a1,b0,b1)=>{
+      while (a0<a1 && b0<b1 && A[a0].k===B[b0].k) out.push([a0++, b0++]);
+      const end=[]; while (a0<a1 && b0<b1 && A[a1-1].k===B[b1-1].k) end.unshift([--a1, --b1]);
+      if (a0<a1 || b0<b1) {
+        let eq=[];
+        if ((a1-a0)*(b1-b0)<=1e6) { let i=a0, j=b0; for (const [op] of vOps(A.slice(a0,a1).map(l=>l.k), B.slice(b0,b1).map(l=>l.k))) { if (op==='=') eq.push([i++,j++]); else if (op==='-') i++; else j++; }
+          let i0=a0, j0=b0; for (const [x,y] of [...eq, [a1,b1]]) { if (x>i0 || y>j0) pairs(A, B, i0, x, j0, y, out); if (x<a1) out.push([x,y]); i0=x+1; j0=y+1; } }
+        else { /* long: first the lines there is one of on each side, in the longest order they share, then what lies between */
+          const ca=new Map(), cb=new Map(); for (let i=a0;i<a1;i++) ca.set(A[i].k, ca.has(A[i].k) ? -1 : i); for (let j=b0;j<b1;j++) cb.set(B[j].k, cb.has(B[j].k) ? -1 : j);
+          const T=[], P=new Map(); for (const [s,i] of ca) { const j=cb.get(s); if (i<0 || j==null || j<0) continue; let lo=0, hi=T.length; while (lo<hi) { const m=(lo+hi)>>1; if (T[m][1]<j) lo=m+1; else hi=m; } const x=[i,j]; P.set(x, T[lo-1]); T[lo]=x; }
+          for (let x=T[T.length-1]; x; x=P.get(x)) eq.unshift(x);
+          if (!eq.length) pairs(A, B, a0, a1, b0, b1, out); else { let i0=a0, j0=b0; for (const [x,y] of eq) { walk(i0,x,j0,y); out.push([x,y]); i0=x+1; j0=y+1; } walk(i0,a1,j0,b1); } }
+      }
+      for (const e of end) out.push(e);
+    };
+    walk(0, A.length, 0, B.length); return out;
+  }
+  /* which words of a pair differ: a flag for each token of both, and how many words are the same */
+  function wordsOf(a, b){
+    const A=toks(a.x), B=toks(b.x), n=(t,i)=>/^\s/.test(t) ? (a.code ? t : ' ') : !i && /^[•\-*–]$/.test(t) ? '•' : plain(t), fa=[], fb=[], run=[]; let i=0, j=0, same=0;
+    const shut=(edge)=>{ const s=run.map(x=>A[x[0]]).join(''); if (run.length && !edge && run.from && s.length<=3 && !/[\p{L}\p{N}]{2}/u.test(s)) for (const [x,y] of run) { fa[x]=fb[y]=1; } else for (const [x] of run) same+=count(A[x]); run.length=0; };
+    run.from=false; for (const [op] of vOps(A.map(n), B.map(n))) { if (op==='=') { fa[i]=fb[j]=0; run.push([i++,j++]); } else { shut(false); run.from=true; if (op==='-') fa[i++]=1; else fb[j++]=1; } } shut(true);
+    /* "March. It is free." after "March.": the mark goes on "It is free.", not on ". It is free" */
+    const slide=(T,f)=>{ for (let p=0;p<T.length;p++) { if (!f[p] || (p && f[p-1])) continue; let q=p; while (f[q+1]) q++; while (q+1<T.length && !f[q+1] && T[p]===T[q+1] && /^[^\s\p{L}\p{N}]$/u.test(T[p])) { f[p++]=0; f[++q]=1; } if (f[p] && /^\s/.test(T[p]) && T[q+1]===T[p] && !f[q+1]) { f[p]=0; f[q+1]=1; q++; } p=q; } }; slide(A, fa); slide(B, fb);
+    return {A, B, fa, fb, same};
+  }
+  /* everything about the pages in ks: rows {c: a line of each page or -1, s: how each stands to the base}, differences, sums */
+  function work(docs, b){
+    const n=docs.length, order=[b, ...docs.keys()].filter((x,i,a)=>a.indexOf(x)===i), BL=docs[b], slots=[...BL, 0];
+    const mates=BL.map(()=>Array(n).fill(-1)), ins=slots.map(()=>[]);
+    const own=docs.map(()=>slots.map(()=>[])); /* lines the base has not, by the base line they come before */
+    for (const d of order.slice(1)) { let p=0; for (const [i,j] of align(BL, docs[d])) { if (i<0) own[d][p].push(j); else { if (j>=0) mates[i][d]=j; p=i+1; } } }
+    /* too far from the base's line, but near to what another page has in its place: on that row */
+    for (const d of order.slice(1)) own[d].forEach((L,p)=>{ const fits=(i,j)=>i>=0 && i<BL.length && mates[i][d]<0 && mates[i].some((y,e)=>e!==d && y>=0 && like(docs[e][y], docs[d][j])>=.5);
+      if (L.length && fits(p-1, L[0])) mates[p-1][d]=L.shift(); if (L.length && fits(p, L[L.length-1])) mates[p][d]=L.pop(); });
+    for (const d of order.slice(1)) own[d].forEach((L,s)=>{ if (!L.length) return; /* lines the base has not: beside the ones another page has there too */
+        const have=ins[s], rep=r=>docs[r.findIndex(x=>x>=0)][r.find(x=>x>=0)], row=j=>{ const r=Array(n).fill(-1); r[d]=j; return r; };
+        ins[s]=!have.length ? L.map(row) : align(have.map(rep), L.map(j=>docs[d][j])).map(([x,y])=>{ const r=x>=0 ? have[x] : row(-1); if (y>=0) r[d]=L[y]; return r; }); });
+    const rows=[]; for (let i=0;i<=BL.length;i++) { for (const c of ins[i]) rows.push({c}); if (i<BL.length) { mates[i][b]=i; rows.push({c:mates[i]}); } }
+    const sum=docs.map(()=>({chg:0, add:0, gone:0, mov:0, same:0, pct:100}));
+    for (const r of rows) { r.s=r.c.map((x,d)=>d===b ? '' : r.c[b]<0 ? (x<0 ? '' : 'add') : x<0 ? 'gone' : docs[d][x].k===BL[r.c[b]].k ? 'same' : 'chg'); r.w={};
+      r.c.forEach((x,d)=>{ if (r.s[d]==='same') sum[d].same+=count(docs[d][x].x); else if (r.s[d]==='chg') { r.w[d]=wordsOf(BL[r.c[b]], docs[d][x]); sum[d].same+=r.w[d].same; } }); }
+    /* moved: gone here, and word for word somewhere else */
+    docs.forEach((D,d)=>{ if (d===b) return; const gone=new Map(); for (const r of rows) if (r.s[d]==='gone') { const l=BL[r.c[b]]; if (!l.pic && count(l.x)<3) continue; if (!gone.has(l.k)) gone.set(l.k, []); gone.get(l.k).push(r); }
+      for (const r of rows) if (r.s[d]==='add') { const L=gone.get(D[r.c[d]].k); if (L && L.length) { const g=L.shift(); g.s[d]='from'; r.s[d]='to'; sum[d].same+=count(D[r.c[d]].x); } } });
+    /* differences: each changed row, and each run of rows that only one side has */
+    const diffs=[]; let was='';
+    rows.forEach((r,i)=>{ const sig=r.s.map(x=>x==='same' ? '' : x).join(','); r.d=-1; if (!/[a-z]/.test(sig.replace(/from/g,''))) { was=''; return; }
+      if (sig!==was || /chg/.test(sig)) { diffs.push({a:i, b:i, s:r.s}); r.s.forEach((s,d)=>{ const S=sum[d]; if (s==='chg') S.chg++; else if (s==='add') S.add++; else if (s==='gone') S.gone++; else if (s==='to') S.mov++; }); }
+      diffs[diffs.length-1].b=i; r.d=diffs.length-1; was=sig; });
+    const wb=BL.reduce((a,l)=>a+count(l.x),0);
+    sum.forEach((S,d)=>{ if (d===b) return; const w=wb+docs[d].reduce((a,l)=>a+count(l.x),0); S.n=S.chg+S.add+S.gone+S.mov; S.pct=!S.n ? 100 : w ? Math.min(99, Math.floor(200*S.same/w)) : 0; });
+    return {docs, b, rows, diffs, sum};
+  }
+  const sums=S=>!S.n ? 'the same words' : [S.chg && S.chg+' changed', S.add && S.add+' added', S.gone && S.gone+' missing', S.mov && S.mov+' moved'].filter(Boolean).join(' · ');
+
+  /* ================= drawing ================= */
+  function cell(r, d, first){
+    const {docs, b}=R, x=r.c[d], s=r.s[d], others=r.s.filter(Boolean), tag='<span class="kw">'+E(nameOf(ks[d]))+'</span>';
+    if (x<0) return s==='gone' || s==='from' ? '<div class="kc k-no">'+tag+(s==='from' ? '<i>moved</i>' : first ? '<i>not here</i>' : '')+'</div>' : '<div class="kc k-off"></div>';
+    const l=docs[d][x]; let cls='kc'; if (l.h) cls+=' k-h'+l.h; if (l.code) cls+=' k-code'; if (l.tb) cls+=' k-tb';
+    if (d===b) { if (others.every(o=>o!=='same') && others.some(o=>o==='gone')) cls+=' k-out'; else if (others.some(o=>o==='gone')) cls+=' k-some'; else if (others.includes('from')) cls+=' k-mov'; } else if (s==='add') cls+=' k-in'; else if (s==='to') cls+=' k-mov';
+    let body;
+    if (l.pic) { const p=Img.get(l.pic); body=p ? '<img alt="Picture" src="'+E(p)+'">' : '<i data-pic="'+l.pic+'">Picture</i>'; if (s==='chg' || (d===b && others.includes('chg'))) cls+=d===b ? ' k-out' : ' k-in'; }
+    else {
+      /* the words that differ; in the base, from any of the others */
+      const F=[]; for (const [y,w] of Object.entries(r.w)) if (d===b || +y===d) { let p=0; (d===b ? w.A : w.B).forEach((t,i)=>{ if ((d===b ? w.fa : w.fb)[i]) for (let c=0;c<t.length;c++) F[p+c]=1; p+=t.length; }); }
+      body=''; for (let i=0;i<l.x.length;) { const f=F[i], y=l.st ? l.st[i] : '', bar=l.tb && l.x[i]==='│'; let j=i+1; while (j<l.x.length && F[j]===f && (l.st ? l.st[j] : '')===y && !bar && !(l.tb && l.x[j]==='│')) j++;
+        const t=E(l.x.slice(i,j)), h=y ? '<span class="'+y.replace(/\S+/g,'ky-$&')+'">'+t+'</span>' : t; body+=bar ? '</span><span>' : f ? '<mark class="'+(d===b ? 'o' : 'n')+'">'+h+'</mark>' : h; i=j; }
+      if (l.tb) body='<div class="kt"><span>'+body+'</span></div>';
+    }
+    const mv=s==='to' || (d===b && cls.includes('k-mov')) ? '<em>moved</em>' : '';
+    return '<div class="'+cls+'">'+tag+mv+body+'</div>';
+  }
+  const calm=r=>r.d<0 && !r.s.includes('from');
+  function rowHtml(r, i){ const g=Math.max(0, ...r.c.map((x,d)=>x<0 ? 0 : R.docs[d][x].g)); return '<div class="kr'+(calm(r) ? ' k-eq' : '')+(g && i ? ' k-gap' : '')+'" data-r="'+i+'"'+(r.d<0 ? '' : ' data-d="'+r.d+'"')+'>'+r.c.map((_,d)=>cell(r,d,r.d>=0 && R.diffs[r.d].a===i)).join('')+'</div>'; }
+  function rowsHtml(){
+    let h=''; const L=R.rows;
+    for (let i=0;i<L.length;i++) { if (only && calm(L[i])) { let j=i; while (j<L.length && calm(L[j])) j++; if (j-i>1) { h+='<button class="kf" data-from="'+i+'" data-to="'+j+'" title="Show them">'+(j-i)+' lines the same</button>'; i=j-1; continue; } } h+=rowHtml(L[i], i); }
+    return h;
+  }
+  const headBar=btns=>'<div class="khd"><button class="kbk" data-a="home" title="Home (Esc)">'+IC.back+'<span>Home</span></button><span class="kti">'+IC.two+'<b>Compare</b></span><span class="ksp"></span>'+btns+'</div>';
+  function draw(keep){
+    if (!on) return; const sc=el.querySelector('.kbd'), top=keep && sc ? sc.scrollTop : 0, n=R.diffs.length, b=R.b;
+    const same=!n ? '<div class="ksame">'+IC.ok+'<span>'+(ks.length>2 ? 'All '+ks.length+' have' : 'Both have')+' the same words.'+(ks.some(k=>!isScratch(k) || !Code.pageLang(k)) ? ' Styles and spacing are not compared.' : '')+'</span></div>' : '';
+    el.innerHTML=headBar((n ? '<span class="knv"><button data-a="prev" title="Previous difference (P)" aria-label="Previous difference">'+IC.up+'</button><span class="kat" role="status"></span><button data-a="next" title="Next difference (N)" aria-label="Next difference">'+IC.down+'</button></span>'
+        +'<button class="kbt'+(only ? ' on' : '')+'" data-a="only" aria-pressed="'+only+'" title="Hide what is the same">Only differences</button>' : '')
+        +(ks.length<MAX ? '<button class="kbt kad" data-a="add" title="Compare one more page">'+IC.plus+'<span>Add</span></button>' : '')
+        +'<button class="kbt go" data-a="save" title="'+(report ? 'Open the report' : 'Write what was found on a scratch page')+'">'+IC.save+'<span>'+(report ? 'Open report' : 'Save report')+'</span></button>')
+      +'<div class="kwr"><div class="kbd" tabindex="-1"><div class="kcs">'+ks.map((k,d)=>'<div class="kco'+(d===b ? ' base' : '')+'"><div class="kn"><button class="knm" data-open="'+E(k)+'" title="'+E('Open '+nameOf(k))+'">'+iconOf(k)+'<b>'+E(nameOf(k))+'</b></button>'
+          +(ks.length>2 ? '<button class="kx" data-out="'+d+'" title="Take it out" aria-label="'+E('Take '+nameOf(k)+' out')+'">'+IC.x+'</button>' : '')+'</div><div class="ks">'
+          +(d===b ? '<span class="kbs">Base</span><span>'+(ks.length>2 ? 'the others are' : 'the other one is')+' compared with this</span>' : '<span>'+sums(R.sum[d])+(R.sum[d].n ? ' · '+R.sum[d].pct+'% the same' : '')+'</span><button class="kub" data-base="'+d+'" title="Compare the others with this one">Make base</button>')+'</div></div>').join('')+'</div>'
+        +same+'<div class="krs">'+rowsHtml()+'</div></div><div class="kmp" aria-hidden="true"></div></div>'
+      +(n ? '<div class="klg"><span><mark class="o">words</mark> only in the base</span><span><mark class="n">words</mark> not in the base</span><span class="khint">N next · P previous</span></div>' : '');
+    el.className=''; el.style.setProperty('--n', ks.length); el.style.setProperty('--w', ks.length>3 ? '15em' : '17em');
+    const bd=el.querySelector('.kbd'); bd.scrollTop=top; bd.addEventListener('scroll', follow, {passive:true}); map(); mark(); pics();
+  }
+  /* where the differences are in the whole length, at the right edge; a click goes there */
+  function map(){ const bd=el.querySelector('.kbd'), m=el.querySelector('.kmp'); if (!bd || !m) return; const H=bd.scrollHeight; m.hidden=!R || !R.diffs.length || H<=bd.clientHeight+4; if (m.hidden) return;
+    m.innerHTML=R.diffs.slice(0,600).map((d,i)=>{ const a=rowAt(d.a), z=rowAt(d.b)||a; if (!a) return ''; const t=a.offsetTop, h=z.offsetTop+z.offsetHeight-t, k=d.s.includes('chg') ? 'c' : d.s.includes('gone') ? 'g' : d.s.includes('add') ? 'a' : 'm'; return '<i class="'+k+'" data-go="'+i+'" style="top:'+(t/H*100).toFixed(2)+'%;height:max(3px,'+(h/H*100).toFixed(2)+'%)"></i>'; }).join(''); }
+  async function pics(){ const W=[...el.querySelectorAll('[data-pic]')]; if (!W.length) return; await Promise.all([...new Set(W.map(x=>x.dataset.pic))].map(h=>Img.load(h).catch(()=>null)));
+    for (const x of W) { const d=x.isConnected && Img.mem.get(x.dataset.pic); if (d) { const i=new Image(); i.alt='Picture'; i.src=d; x.replaceWith(i); } } if (on && !view) map(); }
+  const rowAt=i=>el.querySelector('.kr[data-r="'+i+'"]');
+  function mark(){ el.querySelectorAll('.kr.k-now').forEach(x=>x.classList.remove('k-now')); const s=el.querySelector('.kat'), n=R.diffs.length; if (!s) return; s.textContent=at<0 ? nOf(n,'difference') : (at+1)+' of '+n;
+    const d=R.diffs[at]; if (d) for (let i=d.a;i<=d.b;i++) { const x=rowAt(i); if (x) x.classList.add('k-now'); } }
+  function go(i, d){ const n=R.diffs.length, bd=el.querySelector('.kbd'); if (!n || !bd) return; if (i==null) i=at>=0 ? at+d : near(d); at=(i+n)%n; mark();
+    const r=rowAt(R.diffs[at].a), h=el.querySelector('.kcs').offsetHeight; if (r) { quiet=Date.now()+150; bd.scrollTop=Math.max(0, r.offsetTop-h-(bd.clientHeight-h)/3); } }
+  /* scrolled by hand: Next goes on from what is on the screen */
+  let quiet=0;
+  function follow(){ if (Date.now()<quiet || at<0) return; at=-1; mark(); }
+  function near(d){ const bd=el.querySelector('.kbd'), y=bd.scrollTop+el.querySelector('.kcs').offsetHeight, D=R.diffs.map(x=>rowAt(x.a)); if (d>0) { const i=D.findIndex(r=>r && r.offsetTop>=y-2); return i<0 ? 0 : i; } for (let i=D.length-1;i>=0;i--) if (D[i] && D[i].offsetTop<y) return i; return D.length-1; }
+
+  /* ================= which pages ================= */
+  function listed(){
+    const L=items.filter(([k])=>!isShared(k) && !isMeta(k)), X=xOrder(L.filter(([k])=>isScratch(k))), out=[], add=(k,dir)=>out.push({k, n:nameOf(k), dir, t:isScratch(k) ? '' : titleOf((L.find(x=>x[0]===k)||[])[1])||''});
+    const walk=pid=>{ for (const n of Folders.level(pid, X)) { if (n.f) walk(n.f.id); else add(n.p[0], pid ? Folders.pathName(pid) : ''); } }; walk(null);
+    for (const [k] of L.filter(([k])=>!isScratch(k)).sort((a,b)=>a[0]<b[0]?1:-1)) add(k, 'Journal'); return out;
+  }
+  let all=[], L=[];
+  function choose(pre){
+    view='pick'; sel=(pre||[]).filter((k,i,a)=>a.indexOf(k)===i).slice(0,MAX); q=''; hot=0; all=listed(); sel=sel.filter(k=>all.some(x=>x.k===k));
+    const again=last.length>1 && !ks.length && last.every(k=>all.some(x=>x.k===k)) && last;
+    el.className='pick'; el.innerHTML=headBar('')+'<div class="kpk"><h2>Which pages?</h2><p>Pick two, three or four. They open side by side, with what differs marked. The first one is the base the others are compared with.</p>'
+      +(again ? '<button class="kag" data-a="again">'+IC.two+'<span>Again: '+E(again.map(nameOf).join(', '))+'</span></button>' : '')
+      +'<div class="kch"></div><input type="text" placeholder="Find a page or a day" aria-label="Find a page or a day" autocomplete="off" spellcheck="false"><div class="kls" role="listbox" aria-multiselectable="true"></div>'
+      +'<div class="kfo"><span></span><button class="kbt" data-a="stop">Cancel</button><button class="kbt go" data-a="start"></button></div></div>';
+    const i=el.querySelector('input'); i.addEventListener('input', ()=>{ q=i.value; hot=0; list(); }); list(); if (!matchMedia('(pointer:coarse)').matches) i.focus({preventScroll:true}); status('COMPARE: PICK THE PAGES'); place();
+  }
+  const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'');
+  function list(stay){
+    const W=fold(q).split(/\s+/).filter(Boolean); L=all.filter(x=>{ const h=fold(x.dir+' '+x.n+' '+x.t+' '+x.k); return W.every(w=>h.includes(w)); }); const more=L.length-200; L=L.slice(0,200); hot=Math.max(0, Math.min(hot, L.length-1));
+    const box=el.querySelector('.kls'), top=box.scrollTop; box.innerHTML=L.map((x,i)=>{ const n=sel.indexOf(x.k); return '<div class="kl'+(n>=0 ? ' on' : '')+(i===hot ? ' hot' : '')+'" role="option" aria-selected="'+(n>=0)+'" data-i="'+i+'"><span class="kck">'+(n>=0 ? n+1 : '')+'</span><span class="ki">'+iconOf(x.k)+'</span><span class="kln">'+E(x.n)+(x.t ? ' <small>'+E(x.t)+'</small>' : '')+'</span><span class="kld">'+E(x.dir)+'</span></div>'; }).join('')
+      +(!L.length ? '<div class="knone">No page with that name.</div>' : more>0 ? '<div class="knone">And '+more+' more. Type a name to find them.</div>' : ''); if (stay) box.scrollTop=top;
+    el.querySelector('.kch').innerHTML=sel.map((k,i)=>'<button data-drop="'+i+'" title="Take it out">'+iconOf(k)+'<span>'+E(nameOf(k))+'</span>'+(i ? '' : '<small>base</small>')+IC.x+'</button>').join('');
+    const g=el.querySelector('.kfo [data-a=start]'); g.disabled=sel.length<2; g.textContent=sel.length<2 ? 'Compare' : 'Compare '+sel.length+' pages'; el.querySelector('.kfo span').textContent=sel.length<2 ? 'Pick '+(sel.length ? 'one more' : 'two')+' at least' : sel.length===MAX ? 'Four is the most' : 'Ctrl+Enter starts'.replace('Ctrl', /Mac|iP/.test(navigator.platform||'') ? '⌘' : 'Ctrl');
+  }
+  function pick(i){ const x=L[i]; if (!x) return; hot=i; const n=sel.indexOf(x.k); if (n>=0) sel.splice(n,1); else if (sel.length<MAX) sel.push(x.k); else return toast('Four pages are the most that fit side by side. Take one out first.', 5); list(true); }
+  function start(){ if (sel.length>1) run(sel, sel.includes(base) ? base : sel[0]); }
+
+  /* ================= the screen ================= */
+  function place(){ const t=document.querySelector('#ed .top'), s=$('st'), b=s.hidden?$('cl'):s, er=ed.getBoundingClientRect();
+    el.style.setProperty('--htop', (t.getBoundingClientRect().bottom-er.top+2)+'px'); el.style.setProperty('--hbot', (er.bottom-b.getBoundingClientRect().top+4)+'px'); }
+  /* leave what is open and read the pages: what this device has first */
+  async function enter(){
+    if (!ed || ed.hidden || !DEK) return false; const s=++askSeq;
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    try { await sendAway(); } catch(e){}
+    await Folders.load().catch(()=>{}); const got=await loadItems(true).catch(()=>null) || await loadItems().catch(()=>[]); if (s!==askSeq) return false;
+    items=got; homeOff();
+    /* one history step, like leaving home: the browser's Back comes home */
+    if (!(history.state && history.state.fk==='fournal-away')) { try { history.pushState({fk:'fournal-away'}, ''); } catch(e){} }
+    on=true; root.classList.add('homeon','brdon'); el.hidden=false; ta.blur(); place(); try { Inbox.paint(); } catch(e){} return true;
+  }
+  const textOf=k=>(items.find(x=>x[0]===k)||[])[1]||'';
+  async function openPage(k){ if (mode==='cmd') closeCmd(); if (k!==cur) return openEntry(k, undefined, homeOff); homeOff(); ta.focus(); paint(); }
+  function calc(){ R=work(ks.map(k=>read(k, textOf(k))), Math.max(0, ks.indexOf(base))); }
+  function run(list, b){ view=''; ks=list.slice(0,MAX); base=ks.includes(b) ? b : ks[0]; last=[...ks]; at=-1; report=''; calc(); draw(); el.querySelector('.kbd').focus({preventScroll:true}); say(); }
+  const say=()=>{ status('COMPARING '+ks.length+' PAGES  │  '+nOf(R.diffs.length,'DIFFERENCE','DIFFERENCES')); place(); };
+  async function show(list, b){
+    list=(list||[]).filter((k,i,a)=>a.indexOf(k)===i); if (!await enter()) return; ks=[]; list=list.filter(k=>items.some(x=>x[0]===k));
+    if (list.length<2) return choose(list); run(list, b);
+    /* the cloud is asked behind it: drawn again only if one of them changed */
+    const t=++tick, was=ks.map(textOf), got=await loadItems().catch(()=>null); if (!got || !on || view || t!==tick) return; const old=items; items=got;
+    if (ks.some(k=>!got.some(x=>x[0]===k))) { items=old; return; } if (ks.some((k,i)=>textOf(k)!==was[i])) { at=-1; report=''; calc(); draw(true); say(); }
+  }
+  /* Tools > Compare documents: with the page that is open already picked */
+  function ask(){ const P=Home.on ? Home.picked() : [], k=!on && mode==='edit' && !root.classList.contains('homeon') && isScratch(cur) ? cur : ''; return P.length>1 && P.length<=MAX ? show(P) : enter().then(ok=>{ if (ok) { ks=[]; choose(P.length ? P : k ? [k] : []); } }); }
+  function hide(){ if (!on) return; try { Ctx.close(); } catch(e){} on=false; tick++; el.hidden=true; el.innerHTML=''; R=null; items=null; ks=[]; view=''; root.classList.remove('brdon'); if (!Home.on) root.classList.remove('homeon'); Menu.fitSoon(); }
+  function forget(){ hide(); last=[]; only=false; all=[]; L=[]; }
+
+  /* ================= the report ================= */
+  async function save(){
+    if (report) { await openPage(report); ta.setSelectionRange(0,0); ta.scrollTop=0; return paint(); } if (saving || !R) return; saving=true;
+    try {
+      const {docs, b, rows, diffs, sum}=R, nm=ks.map(nameOf), o=ks.map((_,d)=>d).filter(d=>d!==b), st=(k,t)=>t ? Sty.open(k)+t+Sty.close(k) : '', hd=(n,t)=>Sty.open('h',String(n))+t+Sty.close('h'), lk=d=>Sty.open('l', encodeURIComponent(ks[d]))+nm[d]+Sty.close('l');
+      const cut=s=>s.length>600 ? s.slice(0,600).trimEnd()+'…' : s, line=l=>l.pic ? '(a picture)' : cut(l.x.trim().replace(/ │ /g,' | '));
+      /* a changed line as one: what only the base has struck through, what is new in bold */
+      const both=(w, l)=>{ if (l.pic) return '(another picture)'; let i=0, j=0, t='', len=0; const ad=(s,k)=>{ s=s.replace(/│/g,'|'); len+=s.length; const m=/^(\s*)([^]*?)(\s*)$/.exec(s); t+=k && m[2] ? m[1]+st(k,m[2])+m[3] : s; };
+        while ((i<w.A.length || j<w.B.length) && len<1200) { let x='', y=''; while (i<w.A.length && w.fa[i]) x+=w.A[i++]; while (j<w.B.length && w.fb[j]) y+=w.B[j++]; if (x) ad(x,'s'); if (x && y && !/\s$/.test(x) && !/^\s/.test(y)) t+=' '; if (y) ad(y,'b'); while (i<w.A.length && j<w.B.length && !w.fa[i] && !w.fb[j]) { ad(w.B[j]); i++; j++; } }
+        return t.trim()+(len>=1200 ? '…' : ''); };
+      const near=i=>{ for (;i>=0;i--) { const x=rows[i].c[b]; if (x>=0 && docs[b][x].h>0) return docs[b][x].x; } return ''; };
+      const T=[hd(1,'Comparison'), '', 'Made on '+new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' at '+hm(Date.now())+'.', '', 'Base: '+lk(b), ...o.map(d=>'Compared with: '+lk(d)), '', hd(2,'In short'), '', ...o.map(d=>'• '+(o.length>1 ? nm[d]+': ' : '')+(sum[d].n ? sums(sum[d]).replace(/ · /g,', ')+'. '+sum[d].pct+'% of the words are the same.' : 'the same words, no differences.'))];
+      if (diffs.length) { T.push('', hd(2,'Differences'), '', 'Struck through is only in the base. Bold is not in the base.');
+        let under=null; diffs.slice(0,300).forEach((D,n)=>{ const h=near(D.a); if (h!==under) { under=h; if (h) T.push('', hd(3, h)); } T.push('');
+          const by=new Map(); for (const d of o) { const s=D.s[d]; if (!s || s==='same' || s==='from') continue; const key=s==='chg' ? s+d : s; if (!by.has(key)) by.set(key, {s, L:[]}); by.get(key).L.push(d); }
+          let first=true; for (const {s, L} of by.values()) { const who=L.map(d=>nm[d]).join(' and '), X=rows.slice(D.a, D.b+1), lab={chg:'Changed', add:'Added', gone:'Missing', to:'Moved'}[s]+(o.length>1 ? ' in '+who : '');
+            const Y=s==='chg' ? [both(X[0].w[L[0]], docs[L[0]][X[0].c[L[0]]])] : X.slice(0,20).map(r=>{ const l=s==='add' || s==='to' ? docs[L[0]][r.c[L[0]]] : docs[b][r.c[b]]; return st(s==='gone' ? 's' : s==='add' ? 'b' : '', line(l)).replace(/^undefined/,''); });
+            T.push((first ? (n+1)+'. ' : '   ')+lab+':', ...Y.map(y=>'   '+y), ...(s!=='chg' && X.length>20 ? ['   … and '+(X.length-20)+' more lines'] : [])); first=false; } });
+        if (diffs.length>300) T.push('', 'And '+(diffs.length-300)+' more differences.'); }
+      const have=new Set(items.filter(([k])=>isScratch(k)).map(([k])=>nameOf(k).toLowerCase())), stem=(nm[b].slice(0,34)+' and '+(o.length>1 ? o.length+' others' : nm[o[0]].slice(0,28))+', compared').slice(0,74); let name=stem; for (let i=2; have.has(name.toLowerCase()); i++) name=stem+' '+i;
+      const k=Scratch.newKey(name), F=new Set(ks.map(x=>isScratch(x) ? Folders.of(x)||'' : '')), f=F.size===1 ? [...F][0] : ''; await Folders.load(); await Folders.setName(k, name); if (f && !Folders.under(OPENED).has(f)) Folders.move(k, f);
+      const text=T.join('\n'); await saveDay(k, text); if (items) items.push([k, text]);
+      if (on && R && !view) { report=k; const g=el.querySelector('[data-a=save]'); if (g) { g.title='Open the report'; g.querySelector('span').textContent='Open report'; } }
+      toast('Saved as “'+name+'”, in '+(Folders.of(k) ? Folders.pathName(Folders.of(k)) : 'Scratch')+'.', 6);
+    } catch(e){ toast('The report could not be saved. Try again.', 6); } finally { saving=false; }
+  }
+
+  /* ================= mouse and keys ================= */
+  function again(){ at=-1; report=''; last=[...ks]; calc(); draw(); say(); }
+  function esc(){ if (view==='pick' && ks.length) { view=''; draw(); say(); el.querySelector('.kbd').focus({preventScroll:true}); } else Home.show(); }
+  el.addEventListener('click', e=>{
+    const t=e.target, z=(s)=>t.closest(s), a=z('[data-a]');
+    if (a) { const x=a.dataset.a; if (x==='home') return Home.show(); if (x==='next') return go(null,1); if (x==='prev') return go(null,-1); if (x==='only') { only=!only; draw(); a.isConnected || el.querySelector('[data-a=only]').focus(); return; } if (x==='save') return save(); if (x==='add') return choose(ks); if (x==='start') return start(); if (x==='stop') return esc(); if (x==='again') return run(last, last[0]); return; }
+    const k=z('[data-open]'); if (k) return openPage(k.dataset.open);
+    const b=z('[data-base]'); if (b) { base=ks[+b.dataset.base]; return again(); }
+    const o=z('[data-out]'); if (o) { const [x]=ks.splice(+o.dataset.out,1); if (x===base) base=ks[0]; return again(); }
+    const d=z('[data-drop]'); if (d) { sel.splice(+d.dataset.drop,1); list(true); return; }
+    const l=z('.kl'); if (l) return pick(+l.dataset.i);
+    const f=z('.kf'); if (f) { let h=''; for (let i=+f.dataset.from;i<+f.dataset.to;i++) h+=rowHtml(R.rows[i], i); f.insertAdjacentHTML('beforebegin', h); f.remove(); pics(); return map(); }
+    const g=z('[data-go]'); if (g) return go(+g.dataset.go);
+    const r=z('.kr[data-d]'); if (r && getSelection().isCollapsed) { at=+r.dataset.d; mark(); }
+  });
+  addEventListener('keydown', e=>{
+    if (!on || mode==='cmd' || e.isComposing) return; try { if (Ctx.on() || Pop.on() || Settings.on || Search.on) return; } catch(x){} if (document.querySelector('#mbar .mt.open,#mbar .mt.kb') || (e.target.closest && e.target.closest('#srp,#dcp,#inp,#palette,#setw'))) return;
+    const stop=()=>{ e.preventDefault(); e.stopImmediatePropagation(); }, mod=e.ctrlKey||e.metaKey;
+    if (e.key==='Escape') { stop(); return esc(); }
+    if (view==='pick') { if (e.key==='Enter' && mod) { stop(); return start(); } if (e.target.tagName!=='INPUT') return;
+      if (e.key==='ArrowDown' || e.key==='ArrowUp') { stop(); if (L.length) { hot=(hot+(e.key==='ArrowDown'?1:-1)+L.length)%L.length; list(true); el.querySelector('.kl.hot').scrollIntoView({block:'nearest'}); } } else if (e.key==='Enter') { stop(); pick(hot); } return; }
+    if (mod || e.altKey) return; if (e.key==='n' || e.key==='N') { stop(); return go(null,1); } if (e.key==='p' || e.key==='P') { stop(); return go(null,-1); }
+  }, true);
+  addEventListener('resize', ()=>{ if (on) { place(); if (!view) map(); } });
+  new MutationObserver(()=>{ if (on) requestAnimationFrame(()=>{ if (on) { place(); if (!view) map(); } }); }).observe(root, {attributes:true, attributeFilter:['class','style']}); /* another theme, another text size */
+  /* the row for the right-click menu of several picked pages */
+  const item=L=>({t:L.length>MAX ? 'Compare (up to '+MAX+' pages)' : 'Compare '+L.length+' pages', dis:L.length>MAX, act:()=>show(L)});
+  return {show, ask, hide, forget, item, MAX, get on(){ return on; }, get pages(){ return on && !view ? [...ks].sort((a,b)=>(b===base)-(a===base)) : []; }};
 })();
 /* ---------- SEARCH: one search for all of Fournal ----------
    The magnifying glass left of the calendar on home (Ctrl+Shift+F anywhere once the journal is
@@ -24906,14 +25255,14 @@ const Palette=(()=>{
    rows.push({title,group,act,command,name,body,words:name+' '+fold(group+' '+extra)});
  }
  function commands(){
-   const seen=new Set(), editor=mode==='edit'&&!Home.on&&!Boards.on&&!Todo.on&&!CalPage.on&&!Goals.on&&!ed.hidden&&out.hidden;
+   const seen=new Set(), editor=mode==='edit'&&!Home.on&&!Boards.on&&!Todo.on&&!CalPage.on&&!Goals.on&&!Compare.on&&!ed.hidden&&out.hidden;
    function walk(items,group){
      for(const item of items){
        if(item==='-'||item.dis||item.palette)continue;
        if(item.sub){walk(item.sub,item.t);if(!item.act)continue}
        const name=item.say||item.t;
        if(!item.act||seen.has(name)||/^(Sign out|Delete page|Clear the screen|Lock page|Load a journal file)/.test(name))continue;
-       if(!editor && !item.say && !/^(Home|Settings|New scratch page|All boards|New board|New atlas|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;
+       if(!editor && !item.say && !/^(Home|Settings|New scratch page|All boards|New board|New atlas|Today|Yesterday|On this day|Inbox|T0D0|All pages|Calendar|Compare documents|Stats|Package Manager|Search everything|Help|Labels|Write to future me|Lock)$/.test(name))continue;
        seen.add(name);
        const title=name==='Today'?'Today · Journal':name==='T0D0'?'Todo · T0D0':name==='All boards'?'Boards':name;
        add(title,group,item.act,[name,item.k||'',name==='Today'?'daily':name==='T0D0'?'tasks':''].join(' '));
@@ -25300,6 +25649,7 @@ const Side=(()=>{
     I.push('-',
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
       {t:lk ? 'Unlock' : 'Lock', dis:!lk && !has, act:()=>lockToggle(k, !lk)},
+      ...(k!==cur && has && !isShared(cur) ? [{t:'Compare with the open page', act:()=>Compare.show([cur, k])}] : []),
       {t:'Version history', dis:!has, act:()=>Home.withPage(k, ()=>historyOpen())},
       {t:'Details', act:()=>Details.open(k)});
     if (x || has) I.push('-', {t:x ? 'Delete page' : 'Delete entry', k:'Del', dng:1, dis:lk, act:async()=>{ await Home.delPage(k, t, false); items=null; reload(); }});
@@ -25866,7 +26216,7 @@ const Addr=(()=>{
   const root=document.documentElement, KEEP='fournal:goto';
   const own=h=>/^#\//.test(h||''), vis=id=>{ const e=$(id); return !!e && !e.hidden; };
   const text=a=>'#/'+a.map(encodeURIComponent).join('/');
-  const read=h=>{ const a=String(h).slice(2).split('/').filter(Boolean).map(x=>{ try { return decodeURIComponent(x); } catch(e){ return x; } }); return {user:slug(a[0]||'me'), kind:(a[1]||'').toLowerCase(), name:a[2]||'', sub:a[3]||''}; };
+  const read=h=>{ const a=String(h).slice(2).split('/').filter(Boolean).map(x=>{ try { return decodeURIComponent(x); } catch(e){ return x; } }); return {user:slug(a[0]||'me'), kind:(a[1]||'').toLowerCase(), name:a[2]||'', sub:a[3]||'', all:a.slice(2)}; };
   function slug(n){ return String(n||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}._]+/gu,'-').replace(/^[-.]+|[-.]+$/g,'').slice(0,60) || 'untitled'; }
   const loaded=()=>Folders.ok===(uid||true), map=()=>Folders.d.url||{};
   const user=()=>{ const n=String(ls.get('name')||'').trim(); return n ? slug(n) : 'me'; };
@@ -25898,6 +26248,7 @@ const Addr=(()=>{
     if (vis('tdo')) { const s=Todo.sel && Todo.stacks().find(x=>x.id===Todo.sel); return [u, 'todo', ...(s ? [called('t', s.id, s.n)] : [])]; }
     if (CalPage.on) return [u, 'calendar'];
     if (Goals.year) return [u, 'goals', String(Goals.year)];
+    if (Compare.on) return [u, 'compare', ...Compare.pages.map(k=>isScratch(k) ? called('s', k, Scratch.name(k, '')) : k)];
     if (vis('home')) return [u];
     if (isShared(cur)) { const g=Share.got.find(x=>'p'+x.id===cur); return g ? [u, 'shared', slug(g.title)] : [u]; }
     if (!isScratch(cur)) return [u, 'journal', cur];
@@ -25911,7 +26262,7 @@ const Addr=(()=>{
     const u=user(); if (loaded() && u!=='me' && !map()['@'+u]) { (Folders.d.url=Folders.d.url||{})['@'+u]=1; Folders.save(); }
     const h=text(here()); if (location.hash!==h || !(history.state && history.state.u)) put(h); }
   addrSoon=()=>{ if (!timer) timer=setTimeout(sync, 40); };
-  { const o=new MutationObserver(()=>addrSoon()); for (const id of ['ed','home','brd','atl','tdo','gol','fld','bdo','cpg']) if ($(id)) o.observe($(id), {attributes:true, attributeFilter:['hidden']}); }
+  { const o=new MutationObserver(()=>addrSoon()); for (const id of ['ed','home','brd','atl','tdo','gol','fld','bdo','cpg','cmp']) if ($(id)) o.observe($(id), {attributes:true, attributeFilter:['hidden']}); }
   { const f=Share.openLink; Share.openLink=async function(...a){ linking=true; try { return await f.apply(this, a); } finally { linking=false; linkAt=askSeq; addrSoon(); } }; }
 
   /* nothing is typed into a page that is not on show yet */
@@ -25937,6 +26288,7 @@ const Addr=(()=>{
       case 'board': case 'atlas': id=await find('b', a.name); if (!id) return false; { const main=a.sub==='board', at=(Boards.info(id)||{}).k==='atlas' && !main && !card; return until(Boards.show(id, card, {main}), at ? 'atl' : Folders.ofBoard(id) ? 'fld' : 'brd', Folders.ofBoard(id) ? ()=>Fld.ready : null); }
       case 'folder': id=await find('f', a.name); return !!id && until(Fld.show(id, {card}), 'fld', ()=>Fld.ready);
       case 'todo': id=a.name ? await find('t', a.name) : ''; return a.name && !id ? false : until(Todo.openStack(id), 'tdo', ()=>Todo.ready);
+      case 'compare': { const L=[]; for (const n of a.all.slice(0, Compare.MAX)) { const k=/^\d{4}-\d\d-\d\d$/.test(n) ? n : await find('s', n); if (!k) return false; L.push(k); } return until(Compare.show(L), 'cmp'); }
       case 'calendar': return until(CalPage.show(), 'cpg');
       case 'goals': { const y=a.name||today().slice(0,4); return /^\d{4}$/.test(y) && until(Goals.show(y), 'gol'); }
     }

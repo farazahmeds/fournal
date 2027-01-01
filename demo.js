@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 164;
+  const UPTO = 165;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -107,8 +107,9 @@ const Demo = (() => {
     const key = (name, t, fo) => { const k = 'x' + Math.floor(t).toString(36) + '-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); F.names[k] = name; if (fo) F.in[k] = fo; return k; };
     const page = async (k, text, t) => row(k, await A.enc(text), t, count(text));
     /* some with a colour of their own (c), one with its name coloured too (cn) */
-    folder('cafe', 'Low Tide Café', {c:'#3aa9a3', cn:1}); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips', {c:'#d9803a'}); folder('code', 'Code'); folder('read', 'Reading', {c:'#9c6ad0'}); folder('opened', 'Opened');
-    const K = {week:key('Opening week', ago(9, 10), 'cafe'), sign:key('Letter to the harbour office', ago(5, 11), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
+    folder('cafe', 'Low Tide Café', {c:'#3aa9a3', cn:1}); folder('menu', 'Menu', {p:'cafe'}); folder('lease', 'Lease', {p:'cafe'}); folder('trips', 'Trips', {c:'#d9803a'}); folder('code', 'Code'); folder('read', 'Reading', {c:'#9c6ad0'}); folder('opened', 'Opened');
+    const K = {ls1:key('Lease, first draft', ago(16, 10), 'lease'), ls2:key('Lease, second draft', ago(13, 10), 'lease'), ls3:key('Lease, as signed', ago(11, 10), 'lease'),
+      week:key('Opening week', ago(9, 10), 'cafe'), sign:key('Letter to the harbour office', ago(5, 11), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), pack2:key('Packing list copy', ago(3, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
       heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), hand:key('Handbook', ago(6, 15), 'cafe'), walk:key('A walk for guests', ago(6, 11), 'cafe'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
       lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened'), rota:key('rota.py', ago(2, 16), 'opened'), front:key('Shop front', ago(2, 17), 'opened'),
@@ -147,6 +148,12 @@ const Demo = (() => {
       const cup = await image('cup'), hills = await image('hills');
       await page(K.week, head(1, 'Opening week') + '\n\n' + font('serif', 'The doors open on Saturday at nine. Everything here is about making that morning calm.') + '\n\n' + head(2, 'Who does what') + '\n\n'
         + table([['', 'Mia', 'Tom', 'Me'], ['Thu', 'menus', 'shelf', 'dough'], ['Fri', 'sign', 'tables', 'cakes'], ['Sat', 'door', 'coffee', 'bread']]) + '\n\n' + head(2, 'Still open') + '\n\n• Is the ' + link(K.menu, 'menu') + ' short enough?\n• ' + col('red', 'Change for the till') + '\n• ' + mark('yellow', 'Ask the neighbours if music until ten is fine') + '\n\n#cafe', ago(0, 9, 5));
+      /* three drafts to compare: pick them on home with Ctrl or Cmd, right-click > Compare */
+      const lease = (term, rows, L) => head(1, 'Lease for the net shed') + '\n\nBetween the harbour office and Low Tide Café, for the old net shed on the east quay.\n\n' + head(2, 'Time') + '\n\n' + term + '\n\n' + head(2, 'What it costs') + '\n\n' + table([['What', 'A month'], ...rows]) + '\n\n' + L.join('\n\n');
+      const roof = 'The harbour office looks after the roof and the outer walls.', keys = 'There are three keys. Two are ours, one stays at the harbour office.', quiet = 'No music outside after ten in the evening.';
+      await page(K.ls1, lease('The lease runs for five years, from the first of March.', [['Rent', '840'], ['Water', '35']], [head(2, 'The building'), roof, 'The café paints the inside, in a colour the harbour office agrees to.', keys, head(2, 'The quay'), quiet, 'No tables outside.']), ago(16, 10));
+      await page(K.ls2, lease('The lease runs for three years, from the first of March.', [['Rent', '800'], ['Water', '35'], ['Harbour fee', '20']], [head(2, 'The building'), roof, 'The café paints the inside, in any colour it likes.', keys, head(2, 'The quay'), quiet, 'Two tables may stand outside from May to September.']), ago(13, 10));
+      await page(K.ls3, lease('The lease runs for three years, from the first of March. The first month is free.', [['Rent', '780'], ['Water', '35'], ['Harbour fee', '20']], [head(2, 'The building'), keys, roof, 'The café paints the inside, in any colour it likes.', head(2, 'The quay'), 'Four tables may stand outside from May to September.', 'They come in every evening.']), ago(11, 10));
       /* on small sheets, so there are a few to look through (zoom out: All pages) */
       F.fmt[K.walk] = 'A5-L'; /* a booklet to leaf through: zoom button > Sideways */
       await page(K.walk, head(1, 'A walk for guests') + '\n\n' + [
