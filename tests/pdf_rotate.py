@@ -205,7 +205,8 @@ with sync_playwright() as playwright:
     p.keyboard.press('Escape')
 
     # removing a page before it: the turn goes with its page
-    p.click('[data-r=rm]')
+    p.click('[data-r=ed]')
+    p.click('[data-ed=rm]')
     p.locator('.rdpn input[data-first]').fill('2')
     p.keyboard.press('Enter')
     p.wait_for_function("document.querySelectorAll('.rdpg').length === 2")
