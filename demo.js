@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 155;
+  const UPTO = 156;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -110,7 +110,8 @@ const Demo = (() => {
     const K = {week:key('Opening week', ago(9, 10), 'cafe'), sign:key('Letter to the harbour office', ago(5, 11), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
       heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
-      lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened'), rota:key('rota.py', ago(2, 16), 'opened'), front:key('Shop front', ago(2, 17), 'opened')};
+      lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened'), rota:key('rota.py', ago(2, 16), 'opened'), front:key('Shop front', ago(2, 17), 'opened'),
+      tunes:key('Café playlist', ago(1, 9), 'opened'), hours:key('opening-hours.sql', ago(1, 12), 'opened'), guests:key('Guest list', ago(1, 15), 'opened')};
 
     await part('journal', async () => {
       const start = deck(START), then = deck(THEN), more = deck(MORE), end = deck(END), title = deck(TITLES), mood = deck(MOODS);
@@ -180,6 +181,12 @@ const Demo = (() => {
       /* a code file, in its colours, and a picture on a page of its own */
       F.src[K.rota] = {t:'code', n:'rota.py', h:'demoRotaCode', s:412};
       await page(K.rota, '# Tom wrote this so nobody has to open twice in a row\nfrom itertools import cycle\n\nDAYS = ["Mon", "Wed", "Thu", "Fri", "Sat"]\npeople = cycle(["Mia", "Tom", "Robin"])\n\n\ndef rota(weeks: int) -> None:\n    for week in range(1, weeks + 1):\n        print(f"Week {week}")\n        for day in DAYS:\n            print(f"  {day}  {next(people)}")\n\n\nrota(4)', ago(2, 16));
+      F.src[K.tunes] = {t:'text', n:'Café playlist.txt', h:'demoTuneText', s:121};
+      await page(K.tunes, 'SLOW MORNINGS\n\nsomething with a piano\nsomething with rain in it\nnothing anyone has to talk over\n\nAna is in charge of the rest.', ago(1, 9));
+      F.src[K.hours] = {t:'code', n:'opening-hours.sql', h:'demoHourCode', s:150};
+      await page(K.hours, "SELECT day, opens, closes\nFROM hours\nWHERE place = 'Low Tide'\nORDER BY day;", ago(1, 12));
+      F.src[K.guests] = {t:'word', n:'Guest list.docx', h:'demoGuestDoc', s:9216};
+      await page(K.guests, head(1, 'Guest list') + '\n\nFor the opening party.\n\n- Mia and her sister\n- Tom\n- Ana, if the train is on time\n- The painter', ago(1, 15));
       F.src[K.front] = {t:'pic', n:'Shop front.jpg', h:'demoShopFoto', s:48210};
       await page(K.front, '\n' + A.picText(await image('cafe'), 'center') + '\n\nThe painter sent this. The door is the right blue.', ago(2, 17));
       const book = manual(), mark12 = await A.sha12(book);

@@ -998,6 +998,15 @@ html.modern #home .hside .hr:focus-visible{background:color-mix(in srgb,var(--mh
 @media (hover:hover){#home .hsx:hover{color:var(--mhi,var(--fg));background:color-mix(in srgb,var(--mhi,var(--fg)) 16%,transparent)}}
 #home .hsx:focus-visible{outline:1px solid var(--mhi,var(--fg));outline-offset:-1px}
 /* the trees grow with their pages; the home screen scrolls as a whole, so nothing hides inside a small box */
+/* Opened (files opened from the computer) lies under the columns, as wide as all of them: its heading like theirs,
+   its files side by side, as many as fit, the rest on the next rows */
+#home .hopn{margin-top:2.6em;min-width:0;padding-bottom:2.8em} /* room for the sun and moon button under the last row */ #home .hopn:empty{display:none}
+#home .hopn .htree>.hf>.hr{margin-bottom:.3em;color:#7b7f82}
+#home .hopn .htree>.hf>.hr>.ct{padding:0;background:none;color:inherit;font-size:.822em}
+#home .hopn .htree>.hf>.hr>.nm{flex:0 1 auto;font-size:.822em;letter-spacing:.14em;text-transform:uppercase}
+#home .hopn .hk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16em),1fr));gap:.1em 1.4em;align-items:start}
+#home .hopn .htree>.hf>.hk{margin-left:0;padding-left:0;border-left:0}
+#home .hopn .hk>*{min-width:0} #home .hopn .hk>:is(.hf.open,.hnone){grid-column:1/-1}
 @container home (max-width:56em){ /* a small window: scratch goes under the journal */
   #home .hgrid{grid-template-columns:var(--hsw,fit-content(13.5em)) minmax(0,1fr)}
   #home .hcols{grid-template-columns:minmax(0,1fr)}
@@ -5870,6 +5879,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [156,'opened files below the columns', ['On home, the folder Opened now lies under the journal and Scratch, as wide as both. Your files sit side by side there,','and go on to the next row when one is full. Click its name to fold it. Everything else about it works as before.'], '2027-01-01'],
  [155,'bold without the asterisks', ['Bold, italic, underline and strike through show as just that now, with no ** or * around the words, on your older pages too.','Ctrl+B, Ctrl+I and Ctrl+U work on selected words or on what you type next; press again to stop. New keys: Ctrl+E inline code,','Ctrl+Shift+H highlight, Ctrl+\\ clear formatting, Ctrl+Alt+1, 2, 3 headings, Ctrl+Shift+8 and 7 lists. Typing **bold** still works.'], '2027-01-01'],
  [154,'no line numbers until you ask', ['Line numbers are off now on every page, files you open, code pages and split view too. View > Line numbers turns them on:','on a code page for code pages only, on any other page for every page. If you had them on before, turn them on once more.'], '2027-01-01'],
  [153,'opening every kind of file', ['File > Open takes every file Scratch can hold now: code (.py, .js, .sql and some 60 other languages), Markdown, CSV, logs and','pictures too, not only Word, PDF and text. A code file opens in the colours of its language, a picture on a page of its own.','They are in the folder Opened in Scratch, each kind with its own icon and colour.'], '2027-01-01'],
@@ -17511,7 +17521,8 @@ const Home=(()=>{
       return [...Y].sort((a,b)=>b[0]-a[0]).map(([y,M])=>{ const ms=[...M].map(([m,xs])=>folder('J'+y+'-'+m, mon(y,m), xs.map(x=>({k:x[0], t:x[1]})))); return folder('J'+y, y, [...(Goals.has(y) ? [{goals:y}] : []), ...ms], ms.reduce((a,f)=>a+f.n,0)); }); }
     const list=xOrder(data.X), lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fnode(x.f, x.pin) : {k:x.p[0], t:x.p[1]});
     const fnode=(f, pin)=>{ const kids=lvl(f.id); return {...folder('F'+f.id, f.name, kids, kids.reduce((a,x)=>a+(x.kids ? x.n : 1),0)), fold:1, pin}; };
-    return lvl(null);
+    const top=lvl(null), ix=top.findIndex(x=>x.id==='F'+OPENED), mine=ix<0 ? [] : top.splice(ix,1); /* inside another folder it stays there */
+    return c==='O' ? mine : top;
   }
   function leaf(n, flat){
     if (n.goals) return '<button class="hr hgl" data-g="'+E(n.goals)+'"><span class="pg">'+Goals.icon+'</span><span class="nm">'+E(Goals.name(n.goals))+'</span></button>';
@@ -17526,7 +17537,7 @@ const Home=(()=>{
   }
   /* every tree ends with a row that starts a new page of its kind, so even an empty one has something to click */
   const ADD={J:'open today', X:'new scratch page'};
-  function treeOf(c){ const ns=nodes(c); if (!ns) return '<div class="hnone">Reading…</div>'; return '<div class="htree">'+tree(ns)+'<button class="hr add" data-a="'+c+'"><span class="pg">'+I.N+'</span><span class="nm">'+ADD[c]+'</span></button>'+(c==='X' ? '<button class="hr add" data-a="F"><span class="pg">'+I.N+'</span><span class="nm">new folder</span></button>' : '')+'</div>'; }
+  function treeOf(c){ const ns=nodes(c); if (c==='O') return ns && ns.length ? '<div class="htree">'+tree(ns)+'</div>' : ''; if (!ns) return '<div class="hnone">Reading…</div>'; return '<div class="htree">'+tree(ns)+'<button class="hr add" data-a="'+c+'"><span class="pg">'+I.N+'</span><span class="nm">'+ADD[c]+'</span></button>'+(c==='X' ? '<button class="hr add" data-a="F"><span class="pg">'+I.N+'</span><span class="nm">new folder</span></button>' : '')+'</div>'; }
   /* ---- the list down the far left ---- */
   const navRow=(a, ic, t, cls)=>'<button class="hr hsn'+(cls||'')+'" data-a="'+a+'"><span class="pg">'+ic+'</span><span class="nm">'+t+'</span></button>';
   function side(){
@@ -17623,7 +17634,7 @@ const Home=(()=>{
   const NEWX='<span class="hnew"><button data-a="NX" title="New scratch page" aria-label="New scratch page">'+I.NP+'</button><button data-a="NF" title="New folder" aria-label="New folder">'+I.NF+'</button></span>';
   const PART={
     J:['Journal', ()=>data?data.D.length:'', ()=>'<div class="htw" data-c="J">'+treeOf('J')+'</div>'],
-    X:['Scratch', ()=>data?data.X.length:'', ()=>'<div class="htw" data-c="X">'+treeOf('X')+'</div>'+starred()],
+    X:['Scratch', ()=>data?data.X.length-((nodes('O')[0]||{}).n||0):'', ()=>'<div class="htw" data-c="X">'+treeOf('X')+'</div>'+starred()],
     T:['T0D0', ()=>Todo.homeCount(), ()=>'<div class="hpl">'+Todo.homeList()+'</div><label class="hpn"><span class="pg">'+I.N+'</span><input id="htn" maxlength="300" autocomplete="off" placeholder="new to-do" aria-label="New to-do"></label>'],
     B:['Boards', ()=>data?Boards.homeCount()||'':'', ()=>'<div class="hpl">'+(data ? Boards.homeList(bdue||[]) : '<div class="hnone">Reading…</div>')+'</div>'],
     C:['Time capsule', ()=>Inbox.homeCount(), ()=>'<div class="hpl">'+Inbox.homeList()+'</div>'],
@@ -17762,7 +17773,7 @@ const Home=(()=>{
   function cols(){
     const C=layout();
     if (!C.length) return '<p class="hnone">Choose Customize Home to add sections.</p>';
-    return '<div class="hcols hc'+C.length+'">'+C.map(s=>'<div class="hstk">'+s.map(part).join('')+'</div>').join('')+'</div>'; }
+    return '<div class="hcols hc'+C.length+'">'+C.map(s=>'<div class="hstk">'+s.map(part).join('')+'</div>').join('')+'</div>'+(C.flat().includes('X') ? '<section class="htw hopn" data-c="O">'+treeOf('O')+'</section>' : ''); }
   /* Settings changed what home shows */
   function relayout(){ if (!on) return; if (!parts().includes('X')) { sel.clear(); anchor=null; } draw(); if (parts().includes('B') && !bdue) refresh(false); }
   /* a to-do typed right on home */
@@ -17874,17 +17885,31 @@ const Home=(()=>{
   el.addEventListener('mousedown', e=>{ if ((e.shiftKey || e.ctrlKey || e.metaKey) && target(e)) e.preventDefault(); }); /* no text selection on Shift+click */
   /* keys: 1 today, 2 a new scratch page, arrows move (left and right between the list, the journal and scratch), ESC or any letter goes to the command line */
   const focusables=()=>[...el.querySelectorAll('.hr')].filter(x=>x.offsetParent);
-  const colOf=a=>a.closest('.hcol,.hside'), leftOf=x=>x.getBoundingClientRect().left, topOf=x=>x.getBoundingClientRect().top;
+  const colOf=a=>a.closest('.hcol,.hopn,.hside'), leftOf=x=>x.getBoundingClientRect().left, topOf=x=>x.getBoundingClientRect().top;
   function move(d){
     const a=document.activeElement, F=focusables(); if (!F.length) return;
     if (!el.contains(a) || a===el) return F[0].focus();
+    if (a.closest('.hopn')) return moveOpened(a, d);
     const box=colOf(a) || el, X=leftOf(box);
-    const pool=box.matches('.hcol') ? F.filter(x=>x.closest('.hcol') && Math.abs(leftOf(colOf(x))-X)<20).sort((p,q)=>topOf(p)-topOf(q)) : F.filter(x=>box.contains(x)), n=pool[pool.indexOf(a)+d]; if (n) n.focus();
+    const pool=box.matches('.hcol') ? F.filter(x=>x.closest('.hcol') && Math.abs(leftOf(colOf(x))-X)<20).sort((p,q)=>topOf(p)-topOf(q)) : F.filter(x=>box.contains(x)), n=pool[pool.indexOf(a)+d] || (d>0 && box.matches('.hcol') ? el.querySelector('.hopn .hr') : null); if (n) n.focus();
+  }
+  /* in Opened, files lie side by side: up and down go to the row above or below, and up from its heading to the columns */
+  const nearX=(R, a)=>R.reduce((p,x)=>Math.abs(leftOf(x)-leftOf(a))<Math.abs(leftOf(p)-leftOf(a)) ? x : p);
+  function moveOpened(a, d){
+    const y=topOf(a), R=focusables().filter(x=>x.closest('.hopn') && (topOf(x)-y)*d>4);
+    if (R.length) { const t=R.map(topOf).reduce((p,x)=>(x-p)*d<0 ? x : p); return nearX(R.filter(x=>Math.abs(topOf(x)-t)<=4), a).focus(); }
+    const C=d<0 ? focusables().filter(x=>x.closest('.hcol')) : []; if (!C.length) return;
+    const L=leftOf(colOf(nearX(C, a))); C.filter(x=>Math.abs(leftOf(colOf(x))-L)<20).reduce((p,x)=>topOf(x)>topOf(p) ? x : p).focus();
+  }
+  /* left and right: the file beside this one; false at the end of a row */
+  function besideOpened(a, d){
+    const y=topOf(a), R=focusables().filter(x=>x.closest('.hopn') && Math.abs(topOf(x)-y)<=4 && (leftOf(x)-leftOf(a))*d>4); if (!R.length) return false;
+    nearX(R, a).focus(); return true;
   }
   /* to the column beside this one: the row at about the same height */
   function hop(d){
     const a=document.activeElement, box=colOf(a); if (!box) return;
-    const X=leftOf(box), C=[...el.querySelectorAll('.hside,.hcol')].filter(c=>(leftOf(c)-X)*d>20); if (!C.length) return;
+    const X=leftOf(box), C=[...el.querySelectorAll('.hside,.hcol,.hopn')].filter(c=>(leftOf(c)-X)*d>20); if (!C.length) return;
     const L=C.map(leftOf).reduce((p,x)=>Math.abs(x-X)<Math.abs(p-X) ? x : p), y=topOf(a), R=focusables().filter(x=>C.some(c=>Math.abs(leftOf(c)-L)<20 && c.contains(x))); if (!R.length) return;
     R.reduce((p,x)=>Math.abs(x.getBoundingClientRect().top-y)<Math.abs(p.getBoundingClientRect().top-y) ? x : p).focus();
   }
@@ -17918,6 +17943,7 @@ const Home=(()=>{
       e.preventDefault(); e.stopImmediatePropagation(); const r=e.key==='ArrowRight';
       if (!a || !el.contains(a) || a===el) return move(1);
       const f=a && a.dataset && a.dataset.f; if (f && r!==open.has(f)) return a.click();
+      if (a.closest('.hopn') && (besideOpened(a, r?1:-1) || r)) return;
       if (!r && a && a.closest) { const up=a.closest('.hcol .hk'); const fb=up && up.previousElementSibling; if (fb) { fb.focus(); return; } }
       hop(r?1:-1); return;
     }
@@ -18052,10 +18078,11 @@ const Home=(()=>{
   /* ---- several scratch pages at once: picked with Shift (a run) or Ctrl/Cmd (one by one),
      then moved, pinned, starred, locked or deleted together (right-click, drag or Delete) ---- */
   const sel=new Set(); let anchor=null;
-  const inX=r=>!!(r && r.dataset && r.dataset.k && isScratch(r.dataset.k) && r.closest && r.closest('.htw[data-c="X"]'));
-  const xRows=()=>{ const tw=el.querySelector('.htw[data-c="X"]'); return tw ? [...tw.querySelectorAll('.hr[data-k]')].filter(r=>r.offsetParent && isScratch(r.dataset.k)) : []; };
+  const HX='.htw:is([data-c="X"],[data-c="O"])'; /* where scratch rows are: the tree, and Opened under the columns */
+  const inX=r=>!!(r && r.dataset && r.dataset.k && isScratch(r.dataset.k) && r.closest && r.closest(HX));
+  const xRows=()=>[...el.querySelectorAll(HX+' .hr[data-k]')].filter(r=>r.offsetParent && isScratch(r.dataset.k));
   /* the picked pages that still exist, in the order the tree shows them */
-  const picked=()=>{ const have=new Set(((data && data.X)||[]).map(x=>x[0])), R=[...el.querySelectorAll('.htw[data-c="X"] .hr[data-k]')].map(r=>r.dataset.k); return [...new Set([...R, ...sel])].filter(k=>sel.has(k) && have.has(k)); };
+  const picked=()=>{ const have=new Set(((data && data.X)||[]).map(x=>x[0])), R=[...el.querySelectorAll(HX+' .hr[data-k]')].map(r=>r.dataset.k); return [...new Set([...R, ...sel])].filter(k=>sel.has(k) && have.has(k)); };
   function selPaint(){
     el.querySelectorAll('.hr[data-k]').forEach(r=>r.classList.toggle('hsel', sel.has(r.dataset.k)));
     status(sel.size ? (sel.size===1 ? '1 PAGE PICKED' : sel.size+' PAGES PICKED')+(matchMedia('(pointer:coarse)').matches ? ' · HOLD ONE FOR WHAT TO DO' : ' · RIGHT-CLICK OR DRAG THEM · ESC LETS GO') : 'HOME');
@@ -18188,7 +18215,7 @@ const Home=(()=>{
      Scratch pages also drag: into or out of a folder (the list itself stays last edited first)
      A mouse drags at once; a finger holds still a moment, then moves. ---- */
   let lp=0, lpAt=null, lpEat=false, pt='mouse', armed=null, dg=null, ctxRow=null;
-  const canDrag=r=>!!(r && (r.dataset.f || isScratch(r.dataset.k)) && r.closest('.htw[data-c="X"]'));
+  const canDrag=r=>!!(r && (r.dataset.f ? !r.matches('.hopn .htree>.hf>.hr') : isScratch(r.dataset.k)) && r.closest(HX)); /* Opened itself has one place */
   el.addEventListener('contextmenu', e=>{
     const r=target(e); if (!r) return; e.preventDefault();
     if (pt!=='mouse' || lpEat || dg) return; /* a finger: the hold below opens it */
@@ -18229,7 +18256,7 @@ const Home=(()=>{
     const line=hEl('div','hdl'); el.append(g, line);
     const ks=many || [r.dataset.k];
     dg={k:r.dataset.k, ks, r, g, line, touch, x:e.clientX, y:e.clientY, drop:null, tick:setInterval(autoScroll, 16)};
-    for (const x of el.querySelectorAll('.htw[data-c="X"] .hr[data-k]')) if (ks.includes(x.dataset.k)) x.classList.add('dragging');
+    for (const x of el.querySelectorAll(HX+' .hr[data-k]')) if (ks.includes(x.dataset.k)) x.classList.add('dragging');
     if(r.dataset.f)r.classList.add('dragging');
     r.classList.remove('held'); root.classList.add('hdrag');
     dragShow();
@@ -18240,14 +18267,18 @@ const Home=(()=>{
     const tw=twX(), h=document.elementFromPoint(x, y); if (!tw || !h || !el.contains(h)) return null;
     if (h.closest('.hstar')) return null; /* Starred is a list, not a place */
     const lab=h.closest('.hlab'); if (lab && lab.nextElementSibling===tw) return {top:1};
-    if (!tw.contains(h)) { const b=tw.getBoundingClientRect(); return x>=b.left && x<=b.right && y>b.top ? {end:1} : null; }
+    const op=h.closest('.hopn');
+    if (!op && !tw.contains(h)) { const b=tw.getBoundingClientRect(); return x>=b.left && x<=b.right && y>b.top ? {end:1} : null; }
     const own=h.closest('[data-bf],[data-tf]'), f=own ? own.closest('.hf').querySelector(':scope>[data-f]') : h.closest('[data-f^="F"]'); if (f) return {fid:f.dataset.f.slice(1), row:f};
     const p=h.closest('[data-k]');
-    if (p) { if (dg.ks.includes(p.dataset.k)) return {same:1}; const b=p.getBoundingClientRect(); return {k:p.dataset.k, row:p, after:y>b.top+b.height/2}; }
+    if (p) { if (dg.ks.includes(p.dataset.k)) return {same:1}; const b=p.getBoundingClientRect(); return {k:p.dataset.k, row:p, side:!!op, after:op ? x>b.left+b.width/2 : y>b.top+b.height/2}; }
     const none=h.closest('.hnone'), hf=none && none.closest('.hf'); if (hf) { const fr=hf.querySelector(':scope>[data-f]'); return {fid:fr.dataset.f.slice(1), row:fr}; }
+    if (op) { const fr=op.querySelector('[data-f]'); return fr && {fid:fr.dataset.f.slice(1), row:fr}; }
     return {end:1};
   }
-  function lineAt(r, bottom){ const b=r.getBoundingClientRect(), l=dg.line.style; l.display='block'; l.left=(b.left+4)+'px'; l.width=Math.max(20, b.width-8)+'px'; l.top=((bottom ? b.bottom : b.top)-1)+'px'; }
+  function lineAt(r, bottom, side){ const b=r.getBoundingClientRect(), l=dg.line.style; l.display='block'; l.height=side ? b.height+'px' : '';
+    if (side) { l.left=((bottom ? b.right+3 : b.left-5))+'px'; l.top=b.top+'px'; l.width='2px'; return; } /* files side by side: the line stands between them */
+    l.left=(b.left+4)+'px'; l.width=Math.max(20, b.width-8)+'px'; l.top=((bottom ? b.bottom : b.top)-1)+'px'; }
   function dragShow(){
     const d=dg; if (!d) return;
     const gw=d.g.offsetWidth, gh=d.g.offsetHeight; d.g.style.left=Math.max(4, Math.min(d.x+14, innerWidth-gw-4))+'px'; d.g.style.top=(d.touch ? d.y-gh-28 : d.y+14)+'px'; /* beside the pointer (above a finger), so the drop line stays in sight */
@@ -18257,7 +18288,7 @@ const Home=(()=>{
     if (p.folder) return lineAt(p.row,p.after);
     if (p.fid) return p.row.classList.add('dropin');
     /* a line just where the pages will land: above or below the page under the pointer (in its folder) */
-    if (p.k) return lineAt(p.row, p.after);
+    if (p.k) return lineAt(p.row, p.after, p.side);
     const tw=twX(), loose=[...tw.querySelectorAll('.htree>.hr[data-k]')].filter(x=>!d.ks.includes(x.dataset.k)), add=tw.querySelector('.hr.add');
     if (p.top) return loose.length ? lineAt(loose[0], false) : add && lineAt(add, false);
     loose.length ? lineAt(loose[loose.length-1], true) : add && lineAt(add, false);
@@ -18278,7 +18309,7 @@ const Home=(()=>{
   /* put the dragged pages (ks) where d says: just above or below the page dropped on (in its folder),
      at the top of a folder, or loose at the top or the end. The order you make stays (Folders.d.ord). */
   function putPage(ks, d){
-    const rows=[...twX().querySelectorAll('.hr[data-k]')];
+    const rows=[...el.querySelectorAll(HX+' .hr[data-k]')];
     const fOf=r=>{ const hf=r.parentNode.closest('.hf'); return hf ? hf.querySelector(':scope>[data-f]').dataset.f.slice(1) : null; };
     const F=new Map(rows.map(r=>[r.dataset.k, fOf(r)])), seq=rows.map(r=>r.dataset.k).filter(k=>!ks.includes(k));
     let fid=null, at=seq.length;

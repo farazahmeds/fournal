@@ -50,7 +50,7 @@ with sync_playwright() as playwright:
         p.wait_for_timeout(300)
 
     def rows(kind=''):
-        return p.locator(f'#home [data-p=X] .hr[data-src{kind}]').count()
+        return p.locator(f'#home .hopn .hr[data-src{kind}]').count()
 
     def drawn():
         p.wait_for_selector('#rd .textLayer span', state='attached')
