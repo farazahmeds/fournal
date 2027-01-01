@@ -1,4 +1,4 @@
-"""Home: the folder Opened lies under the columns, its files side by side. Uses the demo's files. Run like demo.py."""
+"""Home: Opened and Starred lie under the columns, their pages side by side. Uses the demo's files. Run like demo.py."""
 import os
 from playwright.sync_api import sync_playwright
 
@@ -9,7 +9,7 @@ with sync_playwright() as playwright:
     errors = []
     p.on('pageerror', lambda error: errors.append(str(error)))
     p.goto('http://127.0.0.1:3000/?demo')
-    O, X = '.hopn .hr[data-k]', '#home [data-p=X]'
+    O, X = '.hopn:not(.hstar) .hr[data-k]', '#home [data-p=X]'
     p.wait_for_selector(O)
     p.wait_for_timeout(1500)
     box = lambda s: p.locator(s).first.bounding_box()
@@ -23,6 +23,13 @@ with sync_playwright() as playwright:
     assert not p.locator(X + ' [data-f=Fopened]').count() and len(names()) == 8
     per = tops().count(tops()[0])
     assert per >= 3 and len(set(tops())) == -(-8 // per), tops()
+
+    # Starred under Opened, in rows too, and a small gap above each
+    S = '.hstar .hr[data-k]'
+    star = box('.hstar')
+    assert star['y'] >= opened['y'] + opened['height'] and star['width'] == opened['width']
+    assert p.locator(S).count() == 2 and p.locator(S).nth(0).bounding_box()['y'] == p.locator(S).nth(1).bounding_box()['y']
+    assert opened['y'] - cols['y'] - cols['height'] < 32 and not p.locator('.hcol .hstar').count()
 
     # arrows: beside, below, up to the heading, and up again into the columns
     n = names()
@@ -45,7 +52,14 @@ with sync_playwright() as playwright:
     p.keyboard.press('ArrowRight')
     assert p.is_visible(O)
 
-    # picking a run, then letting go
+    p.locator(O).last.focus()
+    p.keyboard.press('ArrowDown')
+    assert focused() == 'Starred'
+    p.keyboard.press('ArrowUp')
+    assert p.evaluate("!!document.activeElement.closest('.hopn:not(.hstar)')")
+
+    # picking a run, then letting go (Shift+click starts from the row in focus, so none is)
+    p.locator('.hopn [data-f=Fopened]').focus()
     p.locator(O).first.click(modifiers=['Shift'])
     p.locator(O).nth(3).click(modifiers=['Shift'])
     assert p.locator('.hopn .hsel').count() == 4
@@ -93,6 +107,17 @@ with sync_playwright() as playwright:
     p.keyboard.press('Enter')
     p.wait_for_timeout(400)
     assert p.locator('.hopn [data-f=Fopened] .nm').inner_text().lower() == 'from my computer'
+
+    # with the last star taken off Starred is gone, and starring a page brings it back
+    def star_item(row, name):
+        p.locator(row).first.click(button='right')
+        p.locator('#ctx .mi', has_text=name).click()
+        p.wait_for_timeout(700)
+    star_item(S, 'Take the star off')
+    star_item(S, 'Take the star off')
+    assert not p.locator('.hstar').count()
+    star_item(O, 'Star')
+    assert p.locator(S).count() == 1
 
     # one under the other on a phone, nothing wider than the screen; gone with Scratch
     p.set_viewport_size({'width': 390, 'height': 844})

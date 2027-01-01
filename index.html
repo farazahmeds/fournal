@@ -1000,7 +1000,10 @@ html.modern #home .hside .hr:focus-visible{background:color-mix(in srgb,var(--mh
 /* the trees grow with their pages; the home screen scrolls as a whole, so nothing hides inside a small box */
 /* Opened (files opened from the computer) lies under the columns, as wide as all of them: its heading like theirs,
    its files side by side, as many as fit, the rest on the next rows */
-#home .hopn{margin-top:2.6em;min-width:0;padding-bottom:2.8em} /* room for the sun and moon button under the last row */ #home .hopn:empty{display:none}
+/* Starred (.hstar) under it in the same rows, only while something is starred */
+#home .hopn{margin-top:1.3em;min-width:0} #home .hopn:empty{display:none}
+#home .hopn:last-child{padding-bottom:2.4em} /* room for the sun and moon button under the last row */
+#home .hstar .hf>.hr .fo{color:#d0b060} #home .hstar .hf>.hr .fo svg{fill:currentColor}
 #home .hopn .htree>.hf>.hr{margin-bottom:.3em;color:#7b7f82}
 #home .hopn .htree>.hf>.hr>.ct{padding:0;background:none;color:inherit;font-size:.822em}
 #home .hopn .htree>.hf>.hr>.nm{flex:0 1 auto;font-size:.822em;letter-spacing:.14em;text-transform:uppercase}
@@ -1439,16 +1442,8 @@ html.bdragging #brd .blists{scroll-behavior:auto}
 @media (hover:hover){#bdw .bptb tbody tr:hover td{background:rgba(255,255,255,.05)}}
 #bpp .bpf{margin:.4em 0 0}
 @media (hover:hover){#bpp .bplr:hover{background:rgba(255,255,255,.05)}}
-/* home: Boards above the time capsule */
-#home .hbrd{margin-top:2.6em}
-#home .hbrd .hcapl .pg{color:var(--num,var(--hi));font-size:1em}
-#home .hbrd .hcapl .nm{color:#d4d6d8;flex:none}
-#home .hbrd .hcapl .wd{margin-left:1.4ch;color:#7b7f82}
-#home .hbrd .hf{margin-top:.15em}
 #home .bsq{width:.8em;height:.8em;border-radius:3px;display:inline-block;flex:none;margin:0 .1em}
 #home .bdue{color:#d0b060!important;margin-right:.6ch}
-#home .hstar .hcapl .pg{color:#d0b060;flex:none} #home .hstar .hcapl .pg svg{width:1em;height:1em;fill:currentColor;vertical-align:-.12em}
-#home .hstar .hcapl .ct{margin-left:auto} #home .hstar .hnone{white-space:normal}
 /* T0D0 (Todo module): #tdo lies where #home does, like #brd; stacks left, the bar and the list in the middle */
 html.tdon #brd{display:none!important}
 #tdo{position:absolute;left:0;right:0;top:var(--htop,3em);bottom:var(--hbot,2em);z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent;--tline:#3f4245;--ttext:#d6d8da;--tdim:#8c8f91;--tok:#8fbf86;--turg:#d9776f;--tamb:#d0b060}
@@ -5879,6 +5874,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [157,'starred pages below Opened', ['On home, Starred moved from under Scratch to below Opened: side by side across the whole width, and only there while you','have something starred. Star a page with the star at its top or right-click > Star. There is less empty space above Opened too.'], '2027-01-01'],
  [156,'opened files below the columns', ['On home, the folder Opened now lies under the journal and Scratch, as wide as both. Your files sit side by side there,','and go on to the next row when one is full. Click its name to fold it. Everything else about it works as before.'], '2027-01-01'],
  [155,'bold without the asterisks', ['Bold, italic, underline and strike through show as just that now, with no ** or * around the words, on your older pages too.','Ctrl+B, Ctrl+I and Ctrl+U work on selected words or on what you type next; press again to stop. New keys: Ctrl+E inline code,','Ctrl+Shift+H highlight, Ctrl+\\ clear formatting, Ctrl+Alt+1, 2, 3 headings, Ctrl+Shift+8 and 7 lists. Typing **bold** still works.'], '2027-01-01'],
  [154,'no line numbers until you ask', ['Line numbers are off now on every page, files you open, code pages and split view too. View > Line numbers turns them on:','on a code page for code pages only, on any other page for every page. If you had them on before, turn them on once more.'], '2027-01-01'],
@@ -17619,13 +17615,13 @@ const Home=(()=>{
   /* T0D0 and the boards */
   function boards(){ try { return Boards.homeHtml(open.has('BRD'), I.C); } catch(e){ return ''; } }
   function todos(){ try { return Todo.homeHtml(open.has('TDO'), I.C); } catch(e){ return ''; } }
-  /* starred scratch pages, under the scratch tree:
-     newest star first; the header folds it away */
+  /* starred scratch pages, side by side under Opened: newest star first; the heading folds them away.
+     Nothing starred: not there at all */
   function starred(){
     if (!data) return '';
     const rows=data.X.filter(([k,t])=>Stars.has(k,t)).sort((a,b)=>(Stars.at(b[0])-Stars.at(a[0])) || (xEdited(b[0])-xEdited(a[0]))), o=open.has('STAR');
-    return '<div class="hbrd hstar"><div class="hf'+(o?' open':'')+'"><button class="hr hcapl" data-f="STAR" aria-expanded="'+o+'" title="'+(o?'Fold away':'Show them')+'"><span class="pg">'+STAR_SVG+'</span><span class="nm">Starred</span><span class="wd">pages you keep close</span>'+(rows.length?'<span class="ct">'+rows.length+'</span>':'')+'</button><div class="hk">'
-      +(rows.length ? rows.map(([k,t])=>leaf({k,t})).join('') : '<div class="hnone">None yet. The star at the top of a page, or right-click > Star, keeps it here.</div>')+'</div></div></div>';
+    if (!rows.length) return '';
+    return '<section class="hopn hstar"><div class="htree"><div class="hf'+(o?' open':'')+'"><button class="hr" data-f="STAR" aria-expanded="'+o+'"><span class="ch">'+I.C+'</span><span class="fo">'+STAR_SVG+'</span><span class="nm">Starred</span><span class="ct">'+rows.length+'</span></button><div class="hk">'+rows.map(([k,t])=>leaf({k,t})).join('')+'</div></div></div></section>';
   }
   /* ---- the parts in the middle, as picked in Settings > Home page ---- */
   let bdue=null; /* open board cards with a due date, read when Boards is one of them */
@@ -17634,7 +17630,7 @@ const Home=(()=>{
   const NEWX='<span class="hnew"><button data-a="NX" title="New scratch page" aria-label="New scratch page">'+I.NP+'</button><button data-a="NF" title="New folder" aria-label="New folder">'+I.NF+'</button></span>';
   const PART={
     J:['Journal', ()=>data?data.D.length:'', ()=>'<div class="htw" data-c="J">'+treeOf('J')+'</div>'],
-    X:['Scratch', ()=>data?data.X.length-((nodes('O')[0]||{}).n||0):'', ()=>'<div class="htw" data-c="X">'+treeOf('X')+'</div>'+starred()],
+    X:['Scratch', ()=>data?data.X.length-((nodes('O')[0]||{}).n||0):'', ()=>'<div class="htw" data-c="X">'+treeOf('X')+'</div>'],
     T:['T0D0', ()=>Todo.homeCount(), ()=>'<div class="hpl">'+Todo.homeList()+'</div><label class="hpn"><span class="pg">'+I.N+'</span><input id="htn" maxlength="300" autocomplete="off" placeholder="new to-do" aria-label="New to-do"></label>'],
     B:['Boards', ()=>data?Boards.homeCount()||'':'', ()=>'<div class="hpl">'+(data ? Boards.homeList(bdue||[]) : '<div class="hnone">Reading…</div>')+'</div>'],
     C:['Time capsule', ()=>Inbox.homeCount(), ()=>'<div class="hpl">'+Inbox.homeList()+'</div>'],
@@ -17773,7 +17769,7 @@ const Home=(()=>{
   function cols(){
     const C=layout();
     if (!C.length) return '<p class="hnone">Choose Customize Home to add sections.</p>';
-    return '<div class="hcols hc'+C.length+'">'+C.map(s=>'<div class="hstk">'+s.map(part).join('')+'</div>').join('')+'</div>'+(C.flat().includes('X') ? '<section class="htw hopn" data-c="O">'+treeOf('O')+'</section>' : ''); }
+    return '<div class="hcols hc'+C.length+'">'+C.map(s=>'<div class="hstk">'+s.map(part).join('')+'</div>').join('')+'</div>'+(C.flat().includes('X') ? '<section class="htw hopn" data-c="O">'+treeOf('O')+'</section>'+starred() : ''); }
   /* Settings changed what home shows */
   function relayout(){ if (!on) return; if (!parts().includes('X')) { sel.clear(); anchor=null; } draw(); if (parts().includes('B') && !bdue) refresh(false); }
   /* a to-do typed right on home */
@@ -17802,12 +17798,6 @@ const Home=(()=>{
     const a=document.activeElement, A=a && el.contains(a) && a!==el ? ['a','k','f','b','st','td','tf','bf','g'].find(x=>a.dataset[x]!=null) : null, v=A && a.dataset[A], c=a && a.id==='callme', top=el.scrollTop;
     draw(true); if (el.scrollTop!==top) el.scrollTop=top;
     if (c && $('callme')) $('callme').focus(); else if (A && !a.isConnected) { const b=el.querySelector('[data-'+A+'="'+CSS.escape(v)+'"]'); if (b) b.focus({preventScroll:true}); }
-  }
-  /* redraw only the lists, keeping focus and scroll */
-  function redrawLists(){
-    if (naming) return;
-    el.querySelectorAll('.htw').forEach(w=>{ const tr=w.querySelector('.htree'), s=tr?tr.scrollTop:0; w.innerHTML=treeOf(w.dataset.c); const n=w.querySelector('.htree'); if (n) n.scrollTop=s; });
-    const st=el.querySelector('.hstar'); if (st) st.outerHTML=starred();
   }
   async function show(){
     if (!ed || ed.hidden) return; askSeq++;
