@@ -90,6 +90,27 @@ with sync_playwright() as pw:
     assert len(G) >= 3
     clicks(LONG)
 
+    # the bottom bar: the page you are on and how many, following the scrolling and the cursor; a day has none
+    def bar(): return re.search(r'PAGE (\d+) OF (\d+)', p.locator('#sl').inner_text()).groups()
+    total = str(len(G) + 1)
+    for top, page in [(0, '1'), (G[0] + 300, '2'), (1e9, total)]:
+        p.mouse.move(600, 300)
+        p.mouse.wheel(0, 1)
+        p.evaluate("t => { document.querySelector('#ta').scrollTop = t; }", top)
+        p.wait_for_timeout(200)
+        assert bar() == (page, total), (bar(), page, total)
+    p.keyboard.press('Control+Home')
+    p.wait_for_timeout(100)
+    assert bar() == ('1', total), bar()
+    p.keyboard.press('Control+End')
+    p.keyboard.type('\n' * 60)
+    p.wait_for_timeout(200)
+    assert int(bar()[0]) > int(total) and bar()[0] == bar()[1], bar()
+    menu('Edit', 'Page format', 'Page size', 'Continuous')
+    assert 'PAGE ' not in p.locator('#sl').inner_text().replace('PAGE:', '') and 'WORDS' in p.locator('#sl').inner_text()
+    menu('Edit', 'Page format', 'Page size', 'A4')
+    write(LONG)
+
     # the cursor stays in sight over a sheet's end, and typing finds the same ends as measuring afresh
     p.evaluate("g => { document.querySelector('#ta').scrollTop = g - 400; }", G[0])
     p.mouse.move(600, 300)

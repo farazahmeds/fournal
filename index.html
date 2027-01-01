@@ -5933,7 +5933,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
- [162,'pages you can see', ['Scratch pages are sheets of A4 now, one after another, with a different colour around them. Journal days are one long sheet with','no page breaks. The magnifying glass between the lock and Share zooms, and switches a page between Pages and Continuous. More','sizes, and landscape, are in Edit > Page format. Details counts the pages, and PDFs and printing use the size you pick.'], '2027-01-01'],
+ [162,'pages you can see', ['Scratch pages are sheets of A4 now, one after another, with a different colour around them. Journal days are one long sheet with','no page breaks. The magnifying glass between the lock and Share zooms, and switches a page between Pages and Continuous. More','sizes, and landscape, are in Edit > Page format. The bottom bar says which page you are on, Details counts them, and PDFs use the size you pick.'], '2027-01-01'],
  [161,'a link for everything', ['The address bar shows where you are now: every page, day, board, card, folder, to-do stack and year of goals has a link of its','own, like fournal.net/#/you/scratch/golden-island. Bookmark it, keep it in a tab, or reload and you are back at the same place.','It still works after you rename the page. Only you can open these; to show a page to somebody, use the Share button.'], '2027-01-01'],
  [160,'a tab for opened files', ['Beside a scratch page, the strip down the left has a tab of its own for the files you opened, under Scratch, and the Scratch','tab lists only scratch pages. The tab follows the page you are on. Drag a page onto the other tab to move it there, and','open another file with the button at the top of the list.'], '2027-01-01'],
  [159,'duplicate a scratch page', ['File > This scratch > Duplicate (it was called This page) makes a copy of the page you are on and opens it; right-click a','page or its tab for the same. Copies are named Plan copy, Plan copy 2, Plan copy 3, and a code page keeps its ending:','prices.py gives prices copy.py. On a day the menu is called This day.'], '2027-01-01'],
@@ -8380,7 +8380,12 @@ function xRename(){
   i.addEventListener('blur', ()=>end(true));
 }
 let lastS='READY';
-function status(s){ lastS=s; addrSoon(); lastStatus = s+(!localMode && uid && !online ? '  │  OFFLINE' : '')+'  │  '+words(ta.value)+' WORDS' + (lockedHere() && !/LOCKED|READ ONLY/.test(s) && !document.documentElement.classList.contains('homeon') ? '  │  LOCKED' : '') + (localMode?'  │  THIS DEVICE ONLY':'') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
+/* on sheets, after the words: the page you are on, and how many there are. It follows the scrolling, so it can change on its own */
+let pageTagged='';
+function pageTag(){ let t=''; try { const p=Sheet.here(); if (p) t='  │  PAGE '+p[0]+' OF '+p[1]; } catch(e){} return pageTagged=t; }
+function pageMoved(){ const was=pageTagged, now=pageTag(), old=lastStatus; if (was===now) return;
+  lastStatus = was && old.includes(was) ? old.replace(was, now) : old.replace(/(  │  [\d.,]+ WORDS)/, (_, w)=>w+now); if (!hinting && sl.textContent===old) sl.textContent=lastStatus; }
+function status(s){ lastS=s; addrSoon(); lastStatus = s+(!localMode && uid && !online ? '  │  OFFLINE' : '')+'  │  '+words(ta.value)+' WORDS' + pageTag() + (lockedHere() && !/LOCKED|READ ONLY/.test(s) && !document.documentElement.classList.contains('homeon') ? '  │  LOCKED' : '') + (localMode?'  │  THIS DEVICE ONLY':'') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
@@ -13738,16 +13743,23 @@ const Sheet=(()=>{
   }
   /* last of all, when the copy is complete */
   function done(){
-    if (G.mode==='WIDE') { back.hidden=true; return; } back.hidden=false;
+    if (G.mode==='WIDE') { back.hidden=true; pageMoved(); return; } back.hidden=false;
     const at=ta.selectionStart+'/'+ta.selectionEnd+'/'+ta.value.length;
     if (paged()) { if (typed) { setShift(pageOf(caretOff())); if (at!==lastAt && !focusOn) see(); } marks(); } else if (typed && at!==lastAt) side(caretBox());
     lastAt=at; lines.dataset.paper=mir.dataset.paper||''; if (!mir.dataset.paper) delete lines.dataset.paper;
     const h=paged() ? P.length*G.H-GAP : Math.max(mir.scrollHeight-OUT, ta.clientHeight)+40; strip.style.height=h+'px'; lines.style.height=(paged() ? h-G.mt-G.mb : h-G.mt-G.mb-40)+'px';
     roll(); button();
   }
-  const roll=()=>{ if (G.mode!=='WIDE') strip.style.transform='translateY('+(OUT-ta.scrollTop)+'px)'; };
+  const roll=()=>{ if (G.mode!=='WIDE') strip.style.transform='translateY('+(OUT-ta.scrollTop)+'px)'; pageMoved(); };
+  /* the page you are on: where the cursor is, until you scroll away from there; then the one in the middle of the window */
+  let looked=false;
+  function here(){
+    if (!paged() || !cur || root.classList.contains('homeon')) return null; const n=P.length, c=pageOf(caretOff()), h=ta.clientHeight, s=ta.scrollTop, top=OUT+c*G.H-s;
+    if (!looked && top<h && top+G.H-GAP>0) return [c+1, n];
+    return [s<=1 ? 1 : s>=ta.scrollHeight-h-1 ? n : Math.max(0, Math.min(n-1, Math.floor((s+h/2-OUT+GAP/2)/G.H)))+1, n];
+  }
   /* the cursor at the end of the page just opened (the last sheet may be mostly empty: not its bottom) */
-  const end=()=>{ if (paged()) { setShift(pageOf(caretOff())); see(true); roll(); } };
+  const end=()=>{ looked=false; if (paged()) { setShift(pageOf(caretOff())); see(true); roll(); } };
 
   /* ---- what is selected, drawn on the copy: the text box has it in the right place on one sheet only ---- */
   const HL=!!(window.CSS && CSS.highlights && window.Highlight);
@@ -13762,7 +13774,7 @@ const Sheet=(()=>{
   const many=()=>paged() && P.length>1;
   let py=null, drag=null;
   const nearOff=(x, y)=>Drop.offsetAt(x, y);
-  ta.addEventListener('keydown', e=>{ if (!many()) { typed=paged(); return; } if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return; typed=true; setShift(pageOf(caretOff())); }, true);
+  ta.addEventListener('keydown', e=>{ if (!many()) { typed=paged(); return; } if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return; typed=true; looked=false; setShift(pageOf(caretOff())); }, true);
   ta.addEventListener('input', ()=>{ typed=true; }, true);
   /* a text box that does not scroll by itself has no idea how far a page up or down is */
   ta.addEventListener('keydown', e=>{ if (!paged() || !/^Page(Up|Down)$/.test(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return; e.preventDefault();
@@ -13771,9 +13783,9 @@ const Sheet=(()=>{
     e.shiftKey ? ta.setSelectionRange(Math.min(anchor,p), Math.max(anchor,p), p<anchor ? 'backward' : 'forward') : ta.setSelectionRange(p, p); repaint(); });
   ta.addEventListener('pointermove', e=>{ py=e.clientY; if (!many() || drag) return; if (e.pointerType==='mouse' && (e.movementX || e.movementY || e.buttons)) { typed=false; setShift(pageAt(py)); } }, true);
   ta.addEventListener('pointerleave', ()=>{ py=null; if (many() && !drag) setShift(pageOf(caretOff())); });
-  ta.addEventListener('wheel', ()=>{ typed=false; }, {passive:true, capture:true});
+  ta.addEventListener('wheel', ()=>{ typed=false; looked=true; }, {passive:true, capture:true});
   let off=false;
-  ta.addEventListener('pointerdown', e=>{ typed=false; off=false; if (!paged()) return; const i=pageAt(e.clientY), [a,b]=span(i); off=e.pointerType==='mouse' && e.button===0 && !e.shiftKey && (i!==shift || e.clientY<a || e.clientY>=b && i<P.length-1); setShift(i); }, true);
+  ta.addEventListener('pointerdown', e=>{ typed=false; looked=false; off=false; if (!paged()) return; const i=pageAt(e.clientY), [a,b]=span(i); off=e.pointerType==='mouse' && e.button===0 && !e.shiftKey && (i!==shift || e.clientY<a || e.clientY>=b && i<P.length-1); setShift(i); }, true);
   /* a press in a sheet's margin, or where the text box was not lined up yet, is worked out from the copy */
   ta.addEventListener('mousedown', e=>{
     if (!off || e.button || e.detail>1 || !many()) return; off=false; const p=nearOff(e.clientX, e.clientY); if (p==null) return;
@@ -13784,7 +13796,7 @@ const Sheet=(()=>{
     if (q!=null) ta.setSelectionRange(Math.min(drag.p,q), Math.max(drag.p,q), q<drag.p ? 'backward' : 'forward');
     clearTimeout(drag.t); if (by) drag.t=setTimeout(()=>{ if (drag) { ta.scrollTop+=Math.max(-40, Math.min(40, by)); mir.scrollTop=ta.scrollTop; reach(); } }, 30); }
   addEventListener('pointerup', ()=>{ if (drag) clearTimeout(drag.t); drag=null; }, true);
-  ta.addEventListener('scroll', ()=>{ roll(); if (many() && py!=null && !typed && !drag) setShift(pageAt(py)); });
+  ta.addEventListener('scroll', ()=>{ if (!typed && !drag) looked=true; roll(); if (many() && py!=null && !typed && !drag) setShift(pageAt(py)); });
   /* a point on screen, moved onto the nearest writing of its sheet */
   const near=(x, y)=>{ if (G.mode==='WIDE') return [x, y]; const M=mir.getBoundingClientRect(), i=pageAt(y), [a,b]=paged() ? span(i) : [origin(), 1e9]; return [Math.max(M.left+G.x0+1, Math.min(x, M.left+G.x0+G.cw-1)), Math.max(a+2, Math.min(y, b-2))]; };
   /* Ctrl and the wheel (or a pinch on a trackpad) zoom the page, not the browser */
@@ -13878,7 +13890,7 @@ const Sheet=(()=>{
   const rowTops=()=>{ const o=origin(), L=[]; for (let i=0;i<P.length;i++) for (let r=P[i].row, e=i+1<P.length ? P[i+1].row : rows; r<e; r++) L.push(o+P[i].top+r*G.lh); return L; };
   /* the paper a page is exported and printed on; none picked: as before */
   const paperOf=k=>{ const f=layout(k, false); return f==='CONT' || f==='WIDE' ? null : paper(f); };
-  return {fit, flow, room, done, end, near, count, can, pin, choose, rowTops, paperOf, okFmt, usualOf, fmtName, setUsual, button, close, reset:()=>{ C=null; },
+  return {fit, flow, room, done, end, here, near, count, can, pin, choose, rowTops, paperOf, okFmt, usualOf, fmtName, setUsual, button, close, reset:()=>{ C=null; },
     get on(){ return G.mode!=='WIDE'; }, get paged(){ return many(); }, get z(){ return G.z; }, get x0(){ return G.mode==='WIDE' ? 0 : G.x0; }, get y0(){ return G.mode==='WIDE' ? 0 : G.y0; }, get pads(){ return G.mode==='WIDE' ? 0 : P[P.length-1].top-P[shift].top; }, get cw(){ return G.mode==='WIDE' ? 0 : G.cw; }, get layout(){ return layout(cur); }, menu:MENU, zoom:ZOOM};
 })();
 
