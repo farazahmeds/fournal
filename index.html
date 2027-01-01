@@ -782,8 +782,11 @@ html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) -
 #xside button,#xtabs button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer}
 #xside svg,#xtabs svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #xstrip{width:var(--xs,28px);flex:none;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:.35em 0;background:#2e3032;border-right:1px solid #393c3f}
-#xstrip button{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;gap:.6em;width:calc(var(--xs,28px) - 6px);box-sizing:border-box;padding:.8em 0;border-radius:5px;font-size:.78em;letter-spacing:.03em;color:#9da1a4;user-select:none;-webkit-user-select:none}
+#xstrip .open{margin:.3em 0 auto}
+#xstrip span{max-height:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#xstrip button{min-height:0;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;gap:.6em;width:calc(var(--xs,28px) - 6px);box-sizing:border-box;padding:.8em 0;border-radius:5px;font-size:.78em;letter-spacing:.03em;color:#9da1a4;user-select:none;-webkit-user-select:none}
 #xstrip button svg{transform:rotate(180deg);width:1.2em;height:1.2em}
+#xstrip button.dropin{background:#4a4f53;color:#ececec;box-shadow:inset 0 0 0 1px #9da1a4}
 #xstrip button.on{background:#45494c;color:#ececec}
 @media (hover:hover){#xstrip button:not(.on):hover{background:#393c3f;color:#d6d8da}}
 #xstrip button:focus-visible{outline:1px solid #8c8f91;outline-offset:-1px}
@@ -799,7 +802,7 @@ html.xon:not(.homeon):not(.histon) #cfg{width:calc(100vw - 2 * max(14px,2.5vw) -
 @media (hover:hover){#xside .xpa button:hover{background:#3e4245;color:#d6d8da}}
 #xside .xpb{flex:1;overflow:auto;padding:.35em .5ch .9em;font-size:.84em;line-height:1.25;scrollbar-width:thin;scrollbar-color:#55595c transparent}
 /* always some free space under the last row, also in a long list: a right-click there makes a page or a folder */
-#xside .xpb[data-v="tree"]{padding-bottom:4em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#xside .xpb:is([data-v="tree"],[data-v="open"]){padding-bottom:4em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #xside .xr{display:flex;align-items:center;gap:.6ch;width:100%;box-sizing:border-box;padding:.24em .6ch;border-radius:5px;white-space:nowrap;overflow:hidden;color:#c4c7c9;text-align:left;outline:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #xside .xr .ic{color:#7d8184} #xside .xr .ic.xo{color:var(--num,var(--hi))} .ic.xo svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #xside .xr .fo{color:#a3acb5}
@@ -5881,6 +5884,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [160,'a tab for opened files', ['Beside a scratch page, the strip down the left has a tab of its own for the files you opened, under Scratch, and the Scratch','tab lists only scratch pages. The tab follows the page you are on. Drag a page onto the other tab to move it there, and','open another file with the button at the top of the list.'], '2027-01-01'],
  [159,'duplicate a scratch page', ['File > This scratch > Duplicate (it was called This page) makes a copy of the page you are on and opens it; right-click a','page or its tab for the same. Copies are named Plan copy, Plan copy 2, Plan copy 3, and a code page keeps its ending:','prices.py gives prices copy.py. On a day the menu is called This day.'], '2027-01-01'],
  [158,'a colour for a folder', ['Right-click a scratch folder (hold it on a phone) and pick Colour: twenty to choose from, or any other with the last one.','Its icon takes the colour everywhere you see the folder; tick Colour the name too and its name does as well.'], '2027-01-01'],
  [157,'starred pages below Opened', ['On home, Starred moved from under Scratch to below Opened: side by side across the whole width, and only there while you','have something starred. Star a page with the star at its top or right-click > Star. There is less empty space above Opened too.'], '2027-01-01'],
@@ -7336,6 +7340,8 @@ const OPENED='opened', OPENED_SVG='<svg viewBox="0 0 24 24" class="ofo"><path d=
 /* a folder's own colour (Folders.d.f.X[] c: '#rrggbb', cn: 1 = its name too). Set through --fc, which the light look leaves alone */
 const foldCol=id=>{ const f=Folders.get(id), c=f && f.c; return /^#[0-9a-f]{6}$/i.test(c||'') ? c : ''; };
 const foldTint=(id, v)=>{ const c=foldCol(id); return c ? '<i class="fcol" data-fc="'+htm(id)+'" style="--fc:'+c+'">'+v+'</i>' : v; };
+/* the folder, made when it is not there yet */
+const openedFolder=()=>{ if (!Folders.get(OPENED)) Folders.d.f.X.push({id:OPENED, name:'Opened'}); return OPENED; };
 const foldIcon=(id, usual)=>foldTint(id, id===OPENED ? OPENED_SVG : usual);
 const foldName=(id, name)=>{ const c=foldCol(id); return c && Folders.get(id).cn ? '<span class="fcn" data-fc="'+htm(id)+'" style="--fc:'+c+'">'+name+'</span>' : name; };
 /* picking it, from the menu of a folder; at() = what the small window opens beside */
@@ -7418,7 +7424,7 @@ const Opened=(()=>{
   function note(k, o){ (Folders.d.src=Folders.d.src||{})[k]=o; }
   /* a new page from a file: into the folder Opened */
   function mark(k, o){
-    note(k, o); if (!Folders.d.f.X.some(f=>f.id===OPENED)) Folders.d.f.X.push({id:OPENED, name:'Opened'});
+    note(k, o); openedFolder();
     if (!Folders.d.in[k]) Folders.d.in[k]=OPENED; Folders.save();
   }
   function copy(from, to){ const o=of(from); if (o && o.t==='pdf') { note(to, {...o}); Folders.save(); } }
@@ -24390,7 +24396,9 @@ const Palette=(()=>{
 paletteKeys=Palette.key;
 /* ---------- the scratch side strip, its panels, and the tabs (MODERN, on scratch pages) ----------
    Down the left edge, written sideways: "Scratch" (top) opens the folder tree of your scratch
-   pages, "Starred" (bottom) the pages you starred. The panel pushes the text right (on a
+   pages, "Opened" under it the files opened from the computer (the folder OPENED, which the Scratch
+   tree leaves out; put inside another folder it is back in the tree and has no tab), "Starred"
+   (bottom) the pages you starred. Going to another page shows the tab, Scratch or Opened, it is in. The panel pushes the text right (on a
    phone it lies over it), its right edge drags to any width, and the same strip button, or
    the dash at its top, folds it away. In the tree: click opens, drag moves into folders and
    up and down (the order home uses), right-click (hold on a phone) renames, moves, stars,
@@ -24413,15 +24421,16 @@ const Side=(()=>{
     N:'<svg viewBox="0 0 24 24"><path d="M6.5 3.5h7.5l4 4v13h-11.5z"/><path d="M12.25 10.5v7M8.75 14h7"/></svg>',
     NF:'<svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 10.5v6M9 13.5h6"/></svg>',
     H:'<svg viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg>',
+    O:'<svg viewBox="0 0 24 24"><path d="M7.5 11V4.5h6l3 3V11M13.5 4.5v3h3"/><path d="M3.5 11h17l-1.7 8.5H5.2z"/><path d="M12 17v-3.6M10.4 14.8 12 13.2l1.6 1.6"/></svg>',
     X:'<svg viewBox="0 0 16 16"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>',
     D:'<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>',
     L:'<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="2.2" stroke-width="1.3"/><path d="M6 4.6v6.8h4.4" stroke-width="1.5"/></svg>',
   };
-  strip.innerHTML='<button class="tree" data-p="tree" aria-pressed="false" title="Scratch pages and folders">'+IC.F+'<span>Scratch</span></button><button class="star" data-p="star" aria-pressed="false" title="Starred pages">'+IC.S+'<span>Starred</span></button>';
+  strip.innerHTML='<button class="tree" data-p="tree" aria-pressed="false" title="Scratch pages and folders">'+IC.F+'<span>Scratch</span></button><button class="open" data-p="open" aria-pressed="false" title="Files opened from your computer"></button><button class="star" data-p="star" aria-pressed="false" title="Starred pages">'+IC.S+'<span>Starred</span></button>';
   const E=s=>htm(String(s)).replace(/"/g,'&quot;');
   const wide=()=>innerWidth>=700;
   const clampW=w=>Math.round(Math.max(170, Math.min(w, Math.min(640, innerWidth*.55))));
-  let on=false, who=null, view='', pw=260, tabs=[], hand=new Set(), auto=new Set(), autoAt='', look=false, items=null, loading=false, lastCur=null, closedCur=null, tabsAt=null, lastTabs='', lastPanel='';
+  let on=false, who=null, view='', pw=260, tabs=[], hand=new Set(), auto=new Set(), autoAt='', look=false, items=null, loading=false, lastCur=null, closedCur=null, tabsAt=null, lastTabs='', lastPanel='', lastOpen='', fitAt='';
   /* this journal's settings, read once it is open */
   function state(){
     const u=uid||'local'; if (who===u) return; who=u;
@@ -24470,16 +24479,27 @@ const Side=(()=>{
     loading=false; if (on) { drawTabs(); drawPanel(); reveal(); }
   }
   /* ---- the strip ---- */
+  const hasTab=()=>!Folders.parent(OPENED), inOpen=k=>hasTab() && Folders.under(OPENED).has(Folders.of(k));
+  const placeOf=k=>inOpen(k) ? 'open' : 'tree', fitKey=()=>cur+' '+placeOf(cur);
+  /* Scratch or Opened, whichever the page on show is in: once after the page changes, so the other one can be looked at too */
+  function fit(){
+    let v=view; if (v==='open' && !hasTab()) v='tree';
+    if (v==='tree' || v==='open') { const at=fitKey(); if (at!==fitAt) { fitAt=at; v=placeOf(cur); } }
+    if (v!==view) { view=v; ls.set('xpanel', v); look=true; }
+  }
   function drawStrip(){
+    const ob=strip.querySelector('.open'), f=Folders.get(OPENED), h=foldTint(OPENED, IC.O)+'<span>'+foldName(OPENED, E(f ? f.name : 'Opened'))+'</span>';
+    ob.hidden=!hasTab(); if (h!==lastOpen) { lastOpen=h; ob.innerHTML=h; }
     for (const b of strip.querySelectorAll('button')) { const o=b.dataset.p===view; b.classList.toggle('on', o); b.setAttribute('aria-pressed', String(o)); }
     panel.hidden=!view;
   }
   function setView(v){
-    view=v; ls.set('xpanel', v); if (v) reload();
+    view=v; fitAt=fitKey(); ls.set('xpanel', v); if (v) reload();
     drawStrip(); lastPanel=''; look=true; drawPanel(); relayout(); reveal();
   }
   strip.addEventListener('mousedown', e=>e.preventDefault()); /* the cursor stays in the page */
   strip.addEventListener('click', e=>{ const b=e.target.closest('[data-p]'); if (b) setView(view===b.dataset.p ? '' : b.dataset.p); });
+  strip.addEventListener('contextmenu', e=>{ if (!e.target.closest('.open')) return; e.preventDefault(); openMenu(e); });
   /* ---- the panel ---- */
   const mk=(k,t)=>(Stars.has(k,t) ? '<span class="mk s" title="Starred">'+IC.s+'</span>' : '')+(Locks.mine(k) ? '<span class="mk" title="Locked">'+IC.L+'</span>' : '');
   function pageRow(k, t, star){
@@ -24488,7 +24508,7 @@ const Side=(()=>{
     if (day) { const ti=titleOf(t)||firstLine(t); const d=dayText(kDate(k), {weekday:'short',day:'numeric',month:'short',year:'numeric'}).replace(/,/g,''); if (ti) { label=ti; dt=d; } else label=d; }
     return '<button class="xr pg'+(k===cur?' xc':'')+'" data-k="'+E(k)+'"'+(Opened.of(k)?' data-src="'+Opened.of(k).t+'"':'')+' title="'+E(label+(dt?' ('+dt+')':'')+(Opened.of(k)?'\n'+Opened.tip(k):''))+'"><span class="ic">'+(day?IC.J:pinMark(Folders.pinOwn(k))+fileIcon(k))+'</span><span class="nm">'+E(label)+'</span>'+(dt?'<span class="dt">'+E(dt)+'</span>':'')+(star ? (Locks.mine(k) ? '<span class="mk">'+IC.L+'</span>' : '') : mk(k,t))+'</button>';
   }
-  const head=(title, btns)=>'<div class="xph"><span class="xpt">'+title+'</span><span class="xpa">'+btns+'<button data-x="hide" title="Hide this panel" aria-label="Hide this panel">'+IC.H+'</button></span></div>';
+  const head=(title, btns)=>'<div class="xph"><span class="xpt nm">'+title+'</span><span class="xpa">'+btns+'<button data-x="hide" title="Hide this panel" aria-label="Hide this panel">'+IC.H+'</button></span></div>';
   /* a folder's own board and to-dos: the rows it has on home */
   const ownRows=id=>Fld.rows(id).replace(/class="hr hown"/g,'class="xr"').replace(/class="pg"/g,'class="ic xo"').replace(/class="wd[^"]*"/g,'class="dt"');
   const isOpen=id=>hand.has(id) || auto.has(id);
@@ -24505,14 +24525,16 @@ const Side=(()=>{
     const a=pb.getBoundingClientRect(), b=c.getBoundingClientRect();
     if (b.top<a.top || b.bottom>a.bottom) pb.scrollTop+=(b.top+b.bottom-a.top-a.bottom)/2;
   }
-  function treeHtml(){
-    follow(); const X=scratchList(), list=xOrder(X), fs=Folders.kids(null);
+  function treeHtml(open){
+    follow(); const X=scratchList().filter(([k])=>inOpen(k)===open), list=xOrder(X), fs=Folders.kids(null).filter(f=>f.id!==OPENED || !hasTab());
     const per=new Map(); for (const [k] of list) { const f=Folders.of(k); per.set(f, (per.get(f)||0)+1); }
     const count=id=>[...Folders.under(id)].reduce((a,i)=>a+(per.get(i)||0),0);
-    const lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fold(x.f, x.pin) : pageRow(x.p[0], x.p[1])).join('');
+    const lvl=pid=>Folders.level(pid, list).filter(x=>!x.f || x.f.id!==OPENED || !hasTab()).map(x=>x.f ? fold(x.f, x.pin) : pageRow(x.p[0], x.p[1])).join('');
     const fold=(f, pin)=>{ const inner=lvl(f.id), o=isOpen(f.id);
       const own=ownRows(f.id); return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(Folders.pathName(f.id))+'"><span class="ch">'+IC.C+'</span><span class="fo">'+pinMark(pin)+foldIcon(f.id, IC.F)+'</span><span class="nm">'+foldName(f.id, E(f.name))+'</span><span class="ct">'+count(f.id)+'</span></button><div class="xk">'+own+(inner || own ? inner : '<div class="xnone">empty</div>')+'</div></div>'; };
-    const loose=list.filter(([k])=>!Folders.of(k));
+    if (open) { const f=Folders.get(OPENED), h=f ? ownRows(OPENED)+lvl(OPENED) : '';
+      return head(foldName(OPENED, E(f ? f.name : 'Opened')), '<button data-x="file" title="Open a file" aria-label="Open a file">'+IC.O+'</button>')
+        +'<div class="xpb" data-v="open">'+(h || '<div class="xnone">'+(items===null ? 'Reading…' : 'No opened files yet. The button above opens one from your computer: Word, PDF, text, code or a picture.')+'</div>')+'</div>'; }
     return head('Scratch', '<button data-x="page" title="New scratch page" aria-label="New scratch page">'+IC.N+'</button><button data-x="folder" title="New folder" aria-label="New folder">'+IC.NF+'</button>')
       +'<div class="xpb" data-v="tree">'+(items===null && !X.length ? '<div class="xnone">Reading…</div>' : lvl(null)+(X.length||fs.length ? '' : '<div class="xnone">No scratch pages yet.</div>'))+'</div>';
   }
@@ -24521,10 +24543,12 @@ const Side=(()=>{
     return head('Starred', '')+'<div class="xpb" data-v="star">'+(rows.length ? rows.map(([k,t])=>pageRow(k,t,1)).join('') : items===null ? '<div class="xnone">Reading…</div>' : '<div class="xnone">No starred pages yet. The star at the top, left of the L box, stars the page you are on.</div>')+'</div>';
   }
   function drawPanel(){
-    if (!on || !view) return;
+    if (!on) return;
+    const busy=pin.querySelector('input.xin') || dg; if (!busy) fit();
+    drawStrip(); if (!view) return;
     if (items===null) reload();
-    if (pin.querySelector('input.xin') || dg) return; /* renaming or dragging: leave it */
-    const h=view==='star' ? starHtml() : treeHtml(); if (h===lastPanel) return; lastPanel=h;
+    if (busy) return; /* renaming or dragging: leave it */
+    const h=view==='star' ? starHtml() : treeHtml(view==='open'); if (h===lastPanel) return; lastPanel=h;
     const ob=pin.querySelector('.xpb'), sc=ob ? ob.scrollTop : 0, fk=document.activeElement && pin.contains(document.activeElement) ? document.activeElement.dataset : null;
     pin.innerHTML=h; const nb=pin.querySelector('.xpb'); if (nb) nb.scrollTop=sc;
     if (fk) { const r=fk.k ? pin.querySelector('[data-k="'+CSS.escape(fk.k)+'"]') : fk.f ? pin.querySelector('[data-f="'+CSS.escape(fk.f)+'"]') : null; if (r) r.focus({preventScroll:true}); }
@@ -24542,7 +24566,7 @@ const Side=(()=>{
   pin.addEventListener('click', e=>{
     if (eat) { eat=false; return; }
     const x=e.target.closest('[data-x]');
-    if (x) { const a=x.dataset.x; if (a==='hide') return setView(''); if (a==='page') { if (!wide()) setView(''); return Scratch.start(); } if (a==='folder') return newFolder(); return; }
+    if (x) { const a=x.dataset.x; if (a==='hide') return setView(''); if (a==='page') { if (!wide()) setView(''); return Scratch.start(); } if (a==='folder') return newFolder(); if (a==='file') return openFile(); return; }
     const ow=e.target.closest('[data-bf],[data-tf]'); if (ow) { if (e.target.closest('input')) return; if (!wide()) setView(''); return Fld.show(ow.dataset.bf || ow.dataset.tf, ow.dataset.tf ? {td:1} : null); }
     const f=e.target.closest('[data-f]'); if (f) return toggleFolder(f.dataset.f);
     const p=e.target.closest('[data-k]'); if (p && !e.target.closest('input')) return openRow(p.dataset.k);
@@ -24567,13 +24591,16 @@ const Side=(()=>{
     nameBox(i, blank, ()=>end(true));
   }
   const rowK=k=>pin.querySelector('[data-k="'+CSS.escape(k)+'"]'), rowF=id=>pin.querySelector('[data-f="'+CSS.escape(id)+'"]');
+  function openFile(){ if (!wide()) setView(''); OpenPage.pick(); }
   function renamePage(k){
     if (Locks.has(k)) { toast('This page is locked, so its name stays. Unlock it first.', 6); return; }
-    if (view!=='tree') setView('tree');
+    if (view!==placeOf(k)) setView(placeOf(k));
     const t=k===cur ? ta.value : '';
     inlineName(rowK(k), Scratch.name(k,t), async v=>{ await Folders.setName(k, v); if (k===cur) showDay(); }, true);
   }
-  function renameFolder(id, blank){ const f=Folders.d.f.X.find(x=>x.id===id); if (f) inlineName(rowF(id), blank ? '' : f.name, v=>Folders.rename('X', id, v), false, blank); }
+  /* Opened has no row of its own: its name is the panel's heading */
+  const spotF=id=>rowF(id) || (id===OPENED ? (view==='open' ? pin.querySelector('.xph') : strip.querySelector('.open')) : null);
+  function renameFolder(id, blank){ const f=Folders.d.f.X.find(x=>x.id===id); if (id===OPENED && hasTab() && view!=='open') setView('open'); if (f) inlineName(spotF(id), blank ? '' : f.name, v=>Folders.rename('X', id, v), false, blank); }
   /* made right here, the name typed in the row, like on home */
   const unfold=id=>{ for (let q=id; q; q=Folders.parent(q)) hand.add(q); lastPanel=''; drawPanel(); };
   const rowB=id=>pin.querySelector('[data-bf="'+CSS.escape(id)+'"]');
@@ -24581,7 +24608,7 @@ const Side=(()=>{
   function newBoardIn(id){ const m=Fld.makeBoard(id); if (!m) return; unfold(id); inlineName(rowB(id), '', m.name, false, true); }
   function newTodosIn(id){ const f=Folders.get(id); if (!f) return; f.td=1; Folders.save(); unfold(id); }
   async function newFolder(k, parent){
-    if (view!=='tree') setView('tree');
+    const v=parent && hasTab() && Folders.under(OPENED).has(parent) ? 'open' : 'tree'; if (view!==v) setView(v);
     await Folders.load(); const f=Folders.add('X', parent); if (k) Folders.move(k, f.id);
     hand.add(f.id); if (parent) hand.add(parent); lastPanel=''; drawPanel(); renameFolder(f.id, true);
   }
@@ -24597,15 +24624,16 @@ const Side=(()=>{
   const textOf=async k=>k===cur ? Ink.body() : ((all().find(x=>x[0]===k)||[])[1]) ?? (((await getEntry(k).catch(()=>null))||{}).text||'');
   async function items4(o){
     if (o.own) return Fld.ownItems(o, ()=>inlineName(rowB(o.own), Fld.boardName(o.own), v=>Boards.setName(Folders.get(o.own).b, v))).map(x=>x.act ? {...x, act:async()=>{ await x.act(); if (view) reload(); }} : x);
-    if (o.fid) return [
+    const tab=o.fid===OPENED && hasTab(); /* the Opened tab: always on top, so nothing to pin or move */
+    if (o.fid) return [...(tab ? [{t:'Open a file', act:openFile}] : []),
       {t:'Open folder', act:()=>Fld.show(o.fid)},
       {t:'New page here', act:()=>newPageIn(o.fid)},
       {t:'New subfolder', act:()=>newFolder(null, o.fid)},
       ...Fld.addItems(o.fid, newBoardIn, newTodosIn),
-      pinItem('F'+o.fid, Folders.pinLit(o.fid)),
+      ...(tab ? [] : [pinItem('F'+o.fid, Folders.pinLit(o.fid))]),
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid)},
-      foldColItem(o.fid, ()=>rowF(o.fid)),
-      folderMoveItem(o.fid, moveFolder),
+      foldColItem(o.fid, ()=>spotF(o.fid)),
+      ...(tab ? [] : [folderMoveItem(o.fid, moveFolder)]),
       '-',
       {t:'Delete folder', k:'Del', dng:1, act:async()=>{ await Home.delFolder(o.fid, false, scratchList()); items=null; reload(); }}];
     const k=o.k, t=await textOf(k), x=isScratch(k), lk=Locks.has(k), st=Stars.has(k,t), has=!!String(t||'').trim();
@@ -24633,9 +24661,11 @@ const Side=(()=>{
   const rowAt=e=>{ const r=e.target.closest && e.target.closest('.xpb [data-k],.xpb [data-f],.xpb [data-bf],.xpb [data-tf]'); return r && !e.target.closest('input') ? r : null; };
   /* the space around the rows: a folder's own space (its "empty" line, the gap beside its pages) stands for
      that folder, the rest makes a new page or folder at the top level */
-  const spaceAt=e=>{ const pb=e.target.closest && e.target.closest('.xpb[data-v="tree"]'); return pb && !e.target.closest('.xr') ? pb : null; };
+  const spaceAt=e=>{ const pb=e.target.closest && e.target.closest('.xpb:is([data-v="tree"],[data-v="open"])'); return pb && !e.target.closest('.xr') ? pb : null; };
+  const openMenu=e=>Folders.get(OPENED) ? rowMenu({fid:OPENED}, e.clientX, e.clientY) : Ctx.open([{t:'Open a file', act:openFile}], e.clientX, e.clientY);
   function spaceMenu(e){
     const xf=e.target.closest('.xf'); if (xf) return rowMenu({fid:xf.querySelector(':scope>[data-f]').dataset.f}, e.clientX, e.clientY);
+    if (view==='open') return openMenu(e);
     return Ctx.open([{t:'New scratch page', act:()=>newPageIn(null)}, {t:'New folder', act:()=>newFolder()}], e.clientX, e.clientY);
   }
   /* keys in the panel: arrows move, left/right fold, F2 renames, Delete deletes, ESC back to the page */
@@ -24657,7 +24687,7 @@ const Side=(()=>{
   pin.addEventListener('contextmenu', e=>{ const r=rowAt(e); if (!r && !spaceAt(e)) return; e.preventDefault(); if (pt!=='mouse' || dg) return; if (r) rowMenu(oOf(r), e.clientX, e.clientY); else spaceMenu(e); });
   /* ---- dragging scratch pages in the tree (a mouse at once, a finger after holding still) ---- */
   let pt='mouse', armed=null, dg=null, lp=0, lpAt=null, eat=false;
-  const canDrag=r=>!!(r && (r.dataset.f || isScratch(r.dataset.k)) && r.closest('.xpb[data-v="tree"]'));
+  const canDrag=r=>!!(r && (r.dataset.f || isScratch(r.dataset.k)) && r.closest('.xpb:is([data-v="tree"],[data-v="open"])'));
   pin.addEventListener('pointerdown', e=>{
     pt=e.pointerType||'mouse'; eat=false; if (dg) return;
     const r=rowAt(e); if (!r && !spaceAt(e)) return;
@@ -24694,7 +24724,9 @@ const Side=(()=>{
   }
   const body=()=>pin.querySelector('.xpb');
   function hit(x, y){
-    const pb=body(), h=document.elementFromPoint(x, y); if (!pb || !h || !pb.contains(h)) return null;
+    const pb=body(), h=document.elementFromPoint(x, y), t=h && h.closest('#xstrip [data-p]');
+    if (t) return t.dataset.p===view || t.dataset.p==='star' ? null : {tab:t.dataset.p, row:t}; /* onto the other tab: out of Scratch into Opened, or back */
+    if (!pb || !h || !pb.contains(h)) return null;
     const f=h.closest('[data-f]'); if (f) return {fid:f.dataset.f, row:f};
     const p=h.closest('[data-k]');
     if (p) { if (p.dataset.k===dg.k) return {same:1}; const b=p.getBoundingClientRect(); return {k:p.dataset.k, row:p, after:y>b.top+b.height/2}; }
@@ -24706,10 +24738,10 @@ const Side=(()=>{
     const d=dg; if (!d) return;
     const gw=d.g.offsetWidth, gh=d.g.offsetHeight; d.g.style.left=Math.max(4, Math.min(d.x+14, innerWidth-gw-4))+'px'; d.g.style.top=(d.touch ? d.y-gh-28 : d.y+14)+'px';
     const p=d.r.dataset.f ? folderDrop(d.r,document.elementFromPoint(d.x,d.y),d.y) : hit(d.x, d.y); d.drop=p;
-    pin.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
+    side.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin')); d.line.style.display='none';
     if (!p || p.same) return;
     if (p.folder) return lineAt(p.row,p.after);
-    if (p.fid) return p.row.classList.add('dropin');
+    if (p.fid || p.tab) return p.row.classList.add('dropin');
     if (p.k) { const hf=p.row.parentNode.closest('.xf'); if (hf) return hf.querySelector(':scope>[data-f]').classList.add('dropin'); } /* last-edited order: a drop only picks the folder */
     const loose=[...body().querySelectorAll(':scope>.xr[data-k]')].filter(x=>x!==d.r);
     if (loose.length) lineAt(loose[0], false);
@@ -24721,7 +24753,7 @@ const Side=(()=>{
   }
   function dragEnd(ok){
     const d=dg; dg=null; clearInterval(d.tick); d.g.remove(); d.line.remove(); d.r.classList.remove('dragging'); root.classList.remove('xdrag');
-    pin.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin'));
+    side.querySelectorAll('.dropin').forEach(x=>x.classList.remove('dropin'));
     if (ok && d.drop?.folder) {
       Folders.reorder(d.drop.folder,d.drop.target,d.drop.after);
       lastPanel=''; drawPanel();
@@ -24729,11 +24761,12 @@ const Side=(()=>{
   }
   /* page k before or after a page (into that page's folder), into a folder (at its top), or loose at the end */
   function putPage(k, d){
-    const rows=[...body().querySelectorAll('.xr[data-k]')];
-    const fOf=r=>{ const hf=r.parentNode.closest('.xf'); return hf ? hf.querySelector(':scope>[data-f]').dataset.f : null; };
+    const rows=[...body().querySelectorAll('.xr[data-k]')], base=view==='open' ? OPENED : null; /* the folder of pages that lie loose in the list */
+    const fOf=r=>{ const hf=r.parentNode.closest('.xf'); return hf ? hf.querySelector(':scope>[data-f]').dataset.f : base; };
     const F=new Map(rows.map(r=>[r.dataset.k, fOf(r)])), seq=rows.map(r=>r.dataset.k).filter(x=>x!==k);
-    let fid=null, at=seq.length;
-    if (d.k) { fid=F.get(d.k); at=seq.indexOf(d.k)+(d.after?1:0); }
+    let fid=base, at=seq.length;
+    if (d.tab) fid=d.tab==='open' ? openedFolder() : null;
+    else if (d.k) { fid=F.get(d.k); at=seq.indexOf(d.k)+(d.after?1:0); }
     else if (d.fid) { fid=d.fid; const i=seq.findIndex(x=>F.get(x)===fid); at=i<0 ? 0 : i; }
     seq.splice(at, 0, k);
     const was=F.get(k)||null; if (fid===was) { lastPanel=''; drawPanel(); return; } Folders.move(k, fid);
