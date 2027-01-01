@@ -3385,6 +3385,7 @@ html:not(.modern) :is(.rdpn,.rdpn *){border-radius:0} @media(max-width:560px){.r
 .rdpg.rdia{box-shadow:0 8px 0 -2px hsl(var(--h0,210) 75% 52%)} .rdpg.rdib{box-shadow:0 -8px 0 -2px hsl(var(--h0,210) 75% 52%)}
 .rdm{position:absolute;left:0;top:0;width:0;height:0;z-index:3} .rdx .rdpg{cursor:text} .rdx .rdpg>*,.rdx .rdm{pointer-events:none}
 .pmk{position:absolute;cursor:move;color:hsl(var(--h0,0) 0% 7%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--h:hsl(var(--h0,210) 60% 45%)} .pmk.on{touch-action:none;z-index:1} .pmk.blue{color:hsl(var(--h0,223) 71% 36%)} .rdm.still .pmk{pointer-events:none}
+.pmkr{position:absolute}
 .pmk svg.sgv{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:currentColor!important;stroke-linecap:round;stroke-linejoin:round}
 .pmkt,.pmk textarea{font-family:'Fournal Sans',Arial,Helvetica,sans-serif;line-height:1.35;white-space:pre;text-shadow:none;letter-spacing:0} .pmk textarea{display:block;box-sizing:border-box;width:100%;height:100%;margin:0;padding:0;border:0;outline:none;resize:none;overflow:hidden;background:none;color:inherit;white-space:pre-wrap;overflow-wrap:break-word;caret-color:currentColor;user-select:text;-webkit-user-select:text;touch-action:auto} .pmk.ed{cursor:default}
 .pmk::before{content:'';position:absolute;inset:-6px;border:1px dashed transparent;border-radius:3px;pointer-events:none} .pmk.on::before{border-color:var(--h)} .pmk.ed::before{border-style:solid} @media(hover:hover){.rdm:not(.still) .pmk:hover::before{border-color:var(--h)}}
@@ -3409,6 +3410,7 @@ html:not(.modern) :is(.pmkn,.pmkb,.pmkb button){border-radius:0}
 .rdl{position:absolute;z-index:2} .rdl:hover{background:#ffd54a55}
 .rdn{max-width:34em;margin:18vh auto 0;padding:0 1.2em;text-align:center;color:var(--fg);line-height:1.5} .rdn button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:7px;padding:.35em 1.1em;cursor:pointer}
 #rd .textLayer{position:absolute;inset:0;overflow:clip;line-height:1;letter-spacing:0;word-spacing:0;text-align:initial;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:1;user-select:text;-webkit-user-select:text;text-shadow:none;mix-blend-mode:multiply;-webkit-text-size-adjust:none;text-size-adjust:none;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
+#rd .textLayer[data-main-rotation]:not([data-main-rotation="0"]){inset:0 auto auto 0;--scale-round-x:1px;--scale-round-y:1px} #rd .textLayer[data-main-rotation="90"]{transform:rotate(90deg) translateY(-100%)} #rd .textLayer[data-main-rotation="180"]{transform:rotate(180deg) translate(-100%,-100%)} #rd .textLayer[data-main-rotation="270"]{transform:rotate(270deg) translateX(-100%)}
 #rd .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
 #rd .textLayer>:not(.markedContent),#rd .textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor) * var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
 #rd .textLayer .markedContent{display:contents} #rd .textLayer ::selection{background:lightsteelblue;color:transparent}
@@ -3464,7 +3466,7 @@ html:is(.homeon,.histon,.cfgon,.guestview) #inkSwitch{display:none}
       <select id="inkKey" aria-label="Draw shortcut" title="Draw shortcut"><option value="ShiftLeft">Left Shift</option><option value="ShiftRight">Right Shift</option><option value="Backquote">Backquote</option><option value="F2">F2</option><option value="">Off</option></select>
     </div>
     <div id="lnum" aria-hidden="true"><span class="m">0000000000</span></div>
-    <div id="rd" hidden role="region" aria-label="PDF"><div class="rdb"><span class="rdg"><input data-r="no" inputmode="numeric" autocomplete="off" aria-label="Page"><span data-r="of"></span></span><span class="rdg"><button type="button" data-r="out" title="Smaller" aria-label="Smaller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-r="z" title="Fit the width" aria-label="Fit the width">100%</button><button type="button" data-r="in" title="Bigger" aria-label="Bigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></span><span class="rdg rdt"><button type="button" data-r="an" title="Write, sign, comment or highlight on this PDF" aria-label="Annotate" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.830l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.320a2 2 0 0 0 .830-.497z"/><path d="m15 5 4 4"/></svg><span>Annotate</span><svg class="rdv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="ad" title="Put pages of another PDF into this one" aria-label="Add page" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg><span>Add page</span></button><button type="button" data-r="rm" title="Take pages out of this PDF" aria-label="Remove page" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/></svg><span>Remove page</span></button><button type="button" data-r="un" title="Undo (Ctrl+Z)" aria-label="Undo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button></span><span class="rdg rds"><button type="button" data-r="find" title="Find in this PDF (Ctrl+F)" aria-label="Find in this PDF (Ctrl+F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></button><button type="button" data-r="dl" title="Download the PDF" aria-label="Download the PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button></span><span class="rdg rdq"><input data-r="fi" placeholder="Find" autocomplete="off" spellcheck="false" aria-label="Find in this PDF"><span data-r="fc" aria-live="polite"></span><button type="button" data-r="prev" title="Previous (Shift+Enter)" aria-label="Previous (Shift+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" data-r="next" title="Next (Enter)" aria-label="Next (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="x" title="Close find (Esc)" aria-label="Close find (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div><div class="rdp" tabindex="0"></div></div>
+    <div id="rd" hidden role="region" aria-label="PDF"><div class="rdb"><span class="rdg"><input data-r="no" inputmode="numeric" autocomplete="off" aria-label="Page"><span data-r="of"></span></span><span class="rdg"><button type="button" data-r="out" title="Smaller" aria-label="Smaller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-r="z" title="Fit the width" aria-label="Fit the width">100%</button><button type="button" data-r="in" title="Bigger" aria-label="Bigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" data-r="ro" title="Rotate this page" aria-label="Rotate this page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.520 0 4.930 1 6.740 2.740L21 8"/><path d="M21 3v5h-5"/></svg></button></span><span class="rdg rdt"><button type="button" data-r="an" title="Write, sign, comment or highlight on this PDF" aria-label="Annotate" aria-haspopup="menu" aria-expanded="false" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.830l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.320a2 2 0 0 0 .830-.497z"/><path d="m15 5 4 4"/></svg><span>Annotate</span><svg class="rdv" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="ad" title="Put pages of another PDF into this one" aria-label="Add page" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg><span>Add page</span></button><button type="button" data-r="rm" title="Take pages out of this PDF" aria-label="Remove page" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/></svg><span>Remove page</span></button><button type="button" data-r="un" title="Undo (Ctrl+Z)" aria-label="Undo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button></span><span class="rdg rds"><button type="button" data-r="find" title="Find in this PDF (Ctrl+F)" aria-label="Find in this PDF (Ctrl+F)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></svg></button><button type="button" data-r="dl" title="Download the PDF" aria-label="Download the PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></button></span><span class="rdg rdq"><input data-r="fi" placeholder="Find" autocomplete="off" spellcheck="false" aria-label="Find in this PDF"><span data-r="fc" aria-live="polite"></span><button type="button" data-r="prev" title="Previous (Shift+Enter)" aria-label="Previous (Shift+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button type="button" data-r="next" title="Next (Enter)" aria-label="Next (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button type="button" data-r="x" title="Close find (Esc)" aria-label="Close find (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div><div class="rdp" tabindex="0"></div></div>
     <pre id="out" hidden></pre>
     <div id="cfg" hidden><textarea id="cta" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-label="Settings (CONFIG.SYS)"></textarea><div id="cmir" aria-hidden="true"></div></div>
   </div>
@@ -5864,6 +5866,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [151,'rotate a PDF page', ['Open a PDF and click the round arrow next to + at its top: the page you are on turns a quarter to the right, and further with every','click. What you put on it turns along, Ctrl+Z turns it back, and the PDF you download or print is turned too.'], '2027-01-01'],
  [150,'annotate a PDF', ['Open a PDF and click Annotate at its top: text, signature, comment, note, highlight, image and link, all in one row.','Select words first, or pick Highlight and drag over them. A comment is a small mark that opens when you click it, a note is a coloured','piece of paper on the page, and a link goes on words or stands on its own. Everything but highlights and links can be dragged.','The download arrow and printing give you the PDF with all of it on (comments are in the file, not on paper).'], '2027-01-01'],
  [149,'add and remove pages in a PDF', ['Open a PDF and use Add page and Remove page at its top. Remove page asks which ones (3, or 2, 5-7) and marks them red before they go.','Add page takes pages of another PDF and asks where they go. Your signatures and text stay on their pages, Ctrl+Z brings everything back,','and the download arrow gives you the new PDF. The file you opened it from stays as it was.'], '2027-01-01'],
  [148,'PDFs open faster', ['A scanned PDF opened on another of your devices shows in about a second instead of five or more, and opening the same one','again is quicker too.'], '2027-01-01'],
@@ -6039,8 +6042,9 @@ const PageInk=(()=>{
  // k: what was added with Annotate. hl highlight and ln link (r: its boxes), cm comment, nt note, im image (f: its bytes, see Opened)
  const okAdd=s=>{const o=s[3],rs=()=>n(o.w,0,2e4)&&n(o.h,0,2e4)&&Array.isArray(o.r)&&o.r.length>0&&o.r.length<=4000&&o.r.every(q=>Array.isArray(q)&&q.length===4&&q.every(v=>n(v,-1,2e4))),t=typeof o.t==='string'&&o.t.length<=2e4;
   return s[2]===''&&(o.k==='hl'?rs():o.k==='ln'?rs()&&typeof o.u==='string'&&o.u.length<=2100:o.k==='cm'?t:o.k==='nt'?t&&n(o.s,1,400)&&n(o.w,10,2e4):
-   o.k==='im'&&/^[\w-]{12}$/.test(o.f)&&n(o.c,0,1e4)&&n(o.w,1,2e4)&&n(o.h,1,2e4)&&n(o.z,1,2e4))};
- const okPdf=s=>{const o=s[3];return Number.isInteger(o.p)&&n(o.p,1,1e5)&&n(o.x,0,2e4)&&n(o.y,0,2e4)&&n(s[1],.1,20)&&
+   o.k==='ro'?[1,2,3].includes(o.a):o.k==='im'&&/^[\w-]{12}$/.test(o.f)&&n(o.c,0,1e4)&&n(o.w,1,2e4)&&n(o.h,1,2e4)&&n(o.z,1,2e4))};
+ // q: quarter turns of something that was there when its page was turned. ro: the page itself is turned, a quarter turns (see Reader)
+ const okPdf=s=>{const o=s[3];return Number.isInteger(o.p)&&(o.q==null||[1,2,3].includes(o.q))&&n(o.p,1,1e5)&&n(o.x,0,2e4)&&n(o.y,0,2e4)&&n(s[1],.1,20)&&
   (o.k!=null?okAdd(s):typeof o.t==='string'?o.t.length<=2e4&&n(o.s,1,400)&&s[2]==='':n(o.w,1,2000)&&n(o.h,1,2000)&&n(o.z,1,2e4)&&/^M[MLQ0-9 ,.\-]+$/.test(s[2]))};
  const okSig=s=>{const o=s[3];
   return !!o&&n(o.w,1,2000)&&n(o.h,1,2000)&&n(o.i,0,1e8)&&n(o.x,-1e3,1e4)&&n(o.y,-1e4,1e4)&&n(o.z,.1,1e3)&&/^[MLQ0-9 ,.\-]+$/.test(s[2])};
@@ -7502,7 +7506,7 @@ const Reader=(()=>{
   /* a document already read while it was opened */
   function ready(h, d){ if (next) end(next.d); next={h, d}; }
   function close(){
-    if (edit) endEdit(); arm(false); shut(); busy=false; sel=act=null; want++; key=''; O=null; unpaper(paper); paper=[]; clearTimeout(tm); if (io) io.disconnect(); io=null; for (const p of P) drop(p); P=[]; box.textContent=''; for (const x of pics.values()) if (x.url) URL.revokeObjectURL(x.url); pics.clear();
+    if (edit) endEdit(); arm(false); shut(); busy=false; sel=act=held=null; want++; key=''; O=null; unpaper(paper); paper=[]; clearTimeout(tm); if (io) io.disconnect(); io=null; for (const p of P) drop(p); P=[]; box.textContent=''; for (const x of pics.values()) if (x.url) URL.revokeObjectURL(x.url); pics.clear();
     if (D) { end(D); D=null; } F={t:'', L:[], i:-1, n:0}; fi.value=''; bar.classList.remove('rdf'); show(false);
   }
   function show(v){ on=v; el.hidden=!v; document.documentElement.classList.toggle('pdfon', v); }
@@ -7524,26 +7528,29 @@ const Reader=(()=>{
     if (g!==want) { end(d); return; }
     D=d; const s=ls.get('pdf:'+o.h)||{}, at=Math.min(s.p||1, d.numPages); zoom=s.z||1; moved=false;
     const v0=(await d.getPage(1)).getViewport({scale:1}); if (g!==want) return;
-    P=Array.from({length:d.numPages}, (_,i)=>{ const e=document.createElement('div'); e.className='rdpg'; e.dataset.n=i+1; return {n:i+1, el:e, w:v0.width, h:v0.height}; });
+    P=Array.from({length:d.numPages}, (_,i)=>{ const e=document.createElement('div'); e.className='rdpg'; e.dataset.n=i+1; return {n:i+1, el:e, q:0, w:v0.width, h:v0.height}; });
     box.replaceChildren(...P.map(p=>p.el)); q('of').textContent='/ '+P.length; bar.classList.remove('rdw'); layout();
     io=new IntersectionObserver(es=>{ for (const e of es) { const p=P[e.target.dataset.n-1]; if (!p) continue; p.near=e.isIntersecting; if (p.near) draw(p); else drop(p); } }, {root:box, rootMargin:'900px 0px'});
     if (at>1 || s.f) go(at, s.f); for (const p of P) io.observe(p.el); num();
     /* pages of another size than the first */
-    for (const p of P) { const v=(await d.getPage(p.n)).getViewport({scale:1}); if (g!==want) return; if (Math.abs(v.width-p.w)>.5 || Math.abs(v.height-p.h)>.5) { const c=where(); p.w=v.width; p.h=v.height; size(p); marks(); go(c.p, c.f); if (p.near) { drop(p); draw(p); } } }
+    for (const p of P) { const v=(await d.getPage(p.n)).getViewport({scale:1}); if (g!==want) return; const [w,h]=p.q%2 ? [v.height, v.width] : [v.width, v.height]; if (Math.abs(w-p.w)>.5 || Math.abs(h-p.h)>.5) { const c=where(); p.w=w; p.h=h; if (P.some(p=>p.q)) layout(); else size(p); marks(); go(c.p, c.f); if (p.near) { drop(p); draw(p); } } }
     warm(); /* for the next one */
   }
   function size(p){ p.el.style.width=Math.floor(p.w*scale)+'px'; p.el.style.height=Math.floor(p.h*scale)+'px'; p.el.style.setProperty('--total-scale-factor', scale); }
-  function layout(){ const w=box.clientWidth-(innerWidth<700 ? 12 : 48), base=P[0] ? P[0].w : 600; scale=Math.max(.1, Math.min(w, 940)/base*zoom); for (const p of P) size(p); marks(); }
+  function layout(){ const w=box.clientWidth-(innerWidth<700 ? 12 : 48), a=P[0], base=!a ? 600 : a.q%2 && !P.every(p=>p.q%2) ? a.h : a.w, T=P.filter(p=>p.q%2).map(p=>p.w); /* a turned page is not cut off, and the others keep their size where there is room */
+    scale=Math.max(.1, Math.min(Math.min(w, 940)/base, w/Math.max(1, ...T))*zoom); for (const p of P) size(p); marks(); }
   const where=()=>{ const y=box.scrollTop, p=P.find(p=>p.el.offsetTop+p.el.offsetHeight>y+4) || P[P.length-1]; return p ? {p:p.n, f:Math.max(0, (y-p.el.offsetTop)/p.el.offsetHeight)} : {p:1, f:0}; };
-  const seen=()=>{ const y=box.scrollTop+box.clientHeight*.4, p=P.find(p=>p.el.offsetTop+p.el.offsetHeight>y) || P[P.length-1]; return p ? p.n : 1; };
+  let held=null; /* the page just turned or asked for, until you scroll: a low page is not always the one in the middle */
+  const hold=n=>{ held={n, y:box.scrollTop}; num(); };
+  const seen=()=>{ if (held && Math.abs(held.y-box.scrollTop)<2 && held.n<=P.length) return held.n; held=null; const y=box.scrollTop+box.clientHeight*.4, p=P.find(p=>p.el.offsetTop+p.el.offsetHeight>y) || P[P.length-1]; return p ? p.n : 1; };
   function go(n, f){ const p=P[n-1]; if (p) box.scrollTop=p.el.offsetTop+(f||0)*p.el.offsetHeight-(f ? 0 : 8); }
   function num(){ if (document.activeElement!==no) no.value=seen(); }
   function drop(p){ if (p.task) p.task.cancel(); p.task=p.tl=p.at=null; p.el.textContent=''; }
   async function draw(p){
-    if (p.at===scale) return; const g=want, s=p.at=scale, d=D, still=()=>g===want && p.at===s && p.near;
+    const s=scale, as=s+'/'+p.q; if (p.at===as) return; p.at=as; const g=want, d=D, still=()=>g===want && p.at===as && p.near;
     const pg=await d.getPage(p.n); if (!still()) return;
-    const v=pg.getViewport({scale:s}); let k=Math.min(3, devicePixelRatio||1); k=Math.min(k, Math.sqrt(16e6/(v.width*v.height))); /* phones refuse bigger canvases */
-    const c=document.createElement('canvas'), vp=pg.getViewport({scale:s*k}); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+    const view=z=>pg.getViewport({scale:z, rotation:(pg.rotate+p.q*90)%360}), v=view(s); let k=Math.min(3, devicePixelRatio||1); k=Math.min(k, Math.sqrt(16e6/(v.width*v.height))); /* phones refuse bigger canvases */
+    const c=document.createElement('canvas'), vp=view(s*k); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
     p.task=pg.render({canvas:c, canvasContext:c.getContext('2d'), viewport:vp, background:'#fff'});
     try { await p.task.promise; } catch(e){ if (e && e.name!=='RenderingCancelledException') console.error('pdf page:', e); return; }
     if (!still()) return; p.el.replaceChildren(c); /* seen at once, its words come after */
@@ -7600,7 +7607,9 @@ const Reader=(()=>{
      w, h the path's box, z how wide it is  |  t the words, s their size}]. stamp() makes the PDF that has them. */
   /* What Annotate adds besides has a kind, k: 'hl' highlight and 'ln' link {w, h, r: its boxes from x, y, [x,y,w,h] each},
      u: the address}, 'cm' comment {t}, a mark that opens its words, 'nt' note {t, s, w}, and 'im' image {z wide, w, h in
-     pixels, f: its bytes, c: their parts in the cloud, see Opened.pics}. Text can have u as well. */
+     pixels, f: its bytes, c: their parts in the cloud, see Opened.pics}. Text can have u as well.
+     A turned page is an item too, {k:'ro', p, a: quarter turns to the right}. All places are on the page as it is shown, so they
+     change with it (turnMark). What has an up and a down gets q, its own quarter turns: x, y stay its own first corner. */
   const over=document.createElement('div'), hov=document.createElement('div'), LH=1.35, MF='"Fournal Sans",Arial,Helvetica,sans-serif', mc=document.createElement('canvas').getContext('2d');
   const CM=20, NP=.7, TINT={yellow:[255,232,102], green:[184,236,158], pink:[255,188,214], blue:[170,216,255]}, rgb=c=>'rgb('+TINT[c]+')', HSL={yellow:'51) 100% 70%', green:'100) 67% 77%', pink:'337) 100% 87%', blue:'208) 100% 83%'}, tint=c=>'hsl(var(--h0,'+HSL[c]+')', TINTS=[['yellow','Yellow'],['green','Green'],['pink','Pink'],['blue','Blue']];
   const BUBBLE='M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-8.500l-5 4.500V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', BLINES='M6.500 8h11M6.500 12.500h7';
@@ -7620,11 +7629,15 @@ const Reader=(()=>{
     }
     for (const l of L) w=Math.max(w, wide(l)); return {L, w:Math.max(w, o.s*.4), h:L.length*o.s*LH};
   }
-  const pageAt=o=>P[Math.min(o.p, P.length)-1], room=o=>Math.max(30, pageAt(o).w-o.x-3);
+  const pageAt=o=>P[Math.min(o.p, P.length)-1], roomIn=(o, W, H)=>Math.max(30, [W-o.x, H-o.y, o.x, o.y][o.q||0]-3), room=o=>{ const p=pageAt(o); return roomIn(o, p.w, p.h); };
+  /* its box as it is seen (z: its own size), and back to its first corner */
+  const seenBox=(o, z)=>{ const q=o.q||0, [w,h]=q%2 ? [z.h, z.w] : [z.w, z.h]; return {x:o.x-(q===1 || q===2 ? w : 0), y:o.y-(q>1 ? h : 0), w, h}; }, corner=(q, b)=>({x:r1(b.x+(q===1 || q===2 ? b.w : 0)), y:r1(b.y+(q>1 ? b.h : 0))});
   const sizeOf=(s, o)=>{ o=o||s[3]; const k=o.k; if (k==='hl' || k==='ln') return {w:o.w, h:o.h}; if (k==='cm') return {w:CM, h:CM};
     if (k==='nt') { const m=linesOf(o, o.w-2*NP*o.s); return {w:o.w, h:Math.max(m.h, 3*o.s*LH)+2*NP*o.s, L:m.L}; } if (o.t==null) return {w:o.z, h:o.z*o.h/o.w}; const m=linesOf(o, room(o)); return {w:m.w, h:m.h, L:m.L}; };
-  const boxOf=(s, o)=>{ o=o||s[3]; const p=pageAt(o), z=sizeOf(s, o); return {x:p.el.offsetLeft+o.x*scale, y:p.el.offsetTop+o.y*scale, w:z.w*scale, h:z.h*scale, L:z.L}; };
-  const put=(e, r)=>{ e.style.left=r.x+'px'; e.style.top=r.y+'px'; e.style.width=r.w+'px'; e.style.height=r.h+'px'; e.r=r; const N=e.querySelector('.pmkn'), b=N || e.querySelector('.pmkb'), need=N ? N.offsetHeight+16 : 60; e.classList.toggle('up', r.y+r.h+need-box.scrollTop>box.clientHeight && r.y-box.scrollTop>need-10); if (b) b.style.left=Math.max(box.scrollLeft+6-r.x, Math.min(-6, box.scrollLeft+box.clientWidth-6-b.offsetWidth-r.x))+'px'; };
+  const boxOf=(s, o, z)=>{ o=o||s[3]; const p=pageAt(o); z=z||sizeOf(s, o); const b=seenBox(o, z); return {x:p.el.offsetLeft+b.x*scale, y:p.el.offsetTop+b.y*scale, w:b.w*scale, h:b.h*scale, L:z.L}; };
+  /* where its content goes: one that is turned has a sheet of its own inside */
+  const inner=(e, o)=>{ if (!o.q) return e; const d=hEl('div','pmkr'); d.q=o.q; e.append(d); return d; };
+  const put=(e, r)=>{ e.style.left=r.x+'px'; e.style.top=r.y+'px'; e.style.width=r.w+'px'; e.style.height=r.h+'px'; e.r=r; const I=e.querySelector('.pmkr'); if (I) { const [w,h]=I.q%2 ? [r.h, r.w] : [r.w, r.h]; I.style.cssText='left:'+(r.w-w)/2+'px;top:'+(r.h-h)/2+'px;width:'+w+'px;height:'+h+'px;transform:rotate('+I.q*90+'deg)'; } const N=e.querySelector('.pmkn'), b=N || e.querySelector('.pmkb'), need=N ? N.offsetHeight+16 : 60; e.classList.toggle('up', r.y+r.h+need-box.scrollTop>box.clientHeight && r.y-box.scrollTop>need-10); if (b) b.style.left=Math.max(box.scrollLeft+6-r.x, Math.min(-6, box.scrollLeft+box.clientWidth-6-b.offsetWidth-r.x))+'px'; };
   function tools(e, s){
     const o=s ? s[3] : edit.o, k=kind(o); if (!/^(hl|ln|cm)$/.test(k)) for (let c=0;c<4;c++) { const h=hEl('i'); h.dataset.c=c; e.append(h); }
     const b=hEl('div','pmkb'), add=(t, label, f, cls)=>{ const x=hEl('button', cls||null, t); x.type='button'; x.tabIndex=-1; x.title=label; x.setAttribute('aria-label',label); x.onpointerdown=v=>v.preventDefault(); x.onclick=f; b.append(x); return x; };
@@ -7640,24 +7653,24 @@ const Reader=(()=>{
   /* an image's bytes, read once while the PDF is open: {url} */
   const pics=new Map(), partsOf=f=>{ const x=((Opened.of(cur)||{}).im||[]).find(x=>x.h===f); return x && x.c; };
   const picBytes=o=>Opened.bytes({h:o.f, c:partsOf(o.f) ?? o.c}).catch(()=>null);
-  function pic(o, e){
-    const im=document.createElement('img'), x=pics.get(o.f); im.alt='Image on the PDF'; im.draggable=false; e.append(im); if (x && x.url) { im.src=x.url; return; }
+  function pic(o, e, at){
+    const im=document.createElement('img'), x=pics.get(o.f); im.alt='Image on the PDF'; im.draggable=false; at.append(im); if (x && x.url) { im.src=x.url; return; }
     e.classList.add('wait'); e.title='This image has not arrived on this device yet'; if (x) return; const g=want; pics.set(o.f, {});
     picBytes(o).then(u=>{ if (g!==want) return; if (!u) { setTimeout(()=>{ if (g===want) pics.delete(o.f); }, 15000); return; } pics.set(o.f, {url:URL.createObjectURL(new Blob([u]))}); marks(); });
   }
   const boxes=(p, r, x, y, c)=>r.map(q=>{ const i=hEl('i', c ? null : 'new'); if (c) i.style.background=tint(c); i.style.left=p.el.offsetLeft+(x+q[0])*scale+'px'; i.style.top=p.el.offsetTop+(y+q[1])*scale+'px'; i.style.width=q[2]*scale+'px'; i.style.height=q[3]*scale+'px'; return i; });
   function sheet(){ const L=[]; for (const s of Ink.marks()) if (s[3].k==='hl') L.push(...boxes(pageAt(s[3]), s[3].r, s[3].x, s[3].y, s[0])); if (draft && P[draft.p-1]) L.push(...boxes(P[draft.p-1], draft.r, 0, 0, '')); hov.replaceChildren(...L); }
   function marks(){
-    if (!on || !P.length) return; q('un').hidden=!(markable() && Ink.markNext(true)); if (over.parentNode!==box) box.append(hov, over); if (act) return;
+    if (!on || !P.length) return; turned(); q('un').hidden=!(markable() && Ink.markNext(true)); if (over.parentNode!==box) box.append(hov, over); if (act) return;
     const G=Ink.marks(), can=markable(); over.classList.toggle('still', !can); if (sel && !G.includes(sel)) sel=null; sheet();
     for (const e of [...over.children]) if (!(edit && e===edit.el)) e.remove();
     for (const s of G) {
-      const o=s[3], k=kind(o); if ((edit && edit.s===s) || (k==='hl' && s!==sel)) continue; const r=boxOf(s), e=hEl('div',cls(s[0], o)+(s===sel ? ' on' : '')); e.s=s;
-      if (textOf(s)) { const t=hEl('div','pmkt',r.L.join('\n')); t.style.fontSize=o.s*scale+'px'; if (k==='nt') e.style.background=tint(s[0]); e.append(t); }
+      const o=s[3], k=kind(o); if (k==='ro' || (edit && edit.s===s) || (k==='hl' && s!==sel)) continue; const r=boxOf(s), e=hEl('div',cls(s[0], o)+(s===sel ? ' on' : '')); e.s=s;
+      if (textOf(s)) { const t=hEl('div','pmkt',r.L.join('\n')); t.style.fontSize=o.s*scale+'px'; if (k==='nt') e.style.background=tint(s[0]); inner(e, o).append(t); }
       else if (k==='cm') { e.title=o.t; e.setAttribute('role','img'); e.setAttribute('aria-label','Comment: '+o.t); e.append(bubble()); }
-      else if (k==='im') pic(o, e);
+      else if (k==='im') pic(o, e, inner(e, o));
       else if (k==='ln') for (const b of o.r) { const x=hEl('b'); x.title=o.u; x.style.cssText='left:'+b[0]*scale+'px;top:'+b[1]*scale+'px;width:'+b[2]*scale+'px;height:'+b[3]*scale+'px'; e.append(x); }
-      else if (k==='sg') { e.setAttribute('role','img'); e.setAttribute('aria-label','Signature'); e.append(Sign.svg(s, o.w, o.h)); }
+      else if (k==='sg') { e.setAttribute('role','img'); e.setAttribute('aria-label','Signature'); inner(e, o).append(Sign.svg(s, o.w, o.h)); }
       if (o.u && k==='tx') e.title=o.u;
       if (s===sel && can && k!=='cm') tools(e, s); over.append(e); put(e, r);
     }
@@ -7687,20 +7700,22 @@ const Reader=(()=>{
   function write(s, c, o){
     endEdit(); sel=null; edit={s, c, o:{...o}}; const e=edit.el=hEl('div',cls(c, o)+' on ed'), t=edit.ta=document.createElement('textarea'), cm=o.k==='cm';
     t.value=o.t; t.maxLength=4000; t.spellcheck=false; t.setAttribute('aria-label',cm ? 'Comment' : o.k==='nt' ? 'Note' : 'Text on the PDF');
-    if (cm) { const n=hEl('div','pmkn'); t.placeholder='Write a comment'; t.readOnly=!markable(); n.append(t); e.append(bubble(), n); } else e.append(t); if (!t.readOnly) tools(e, null); over.append(e); marks();
+    if (cm) { const n=hEl('div','pmkn'); t.placeholder='Write a comment'; t.readOnly=!markable(); n.append(t); e.append(bubble(), n); } else inner(e, o).append(t); if (!t.readOnly) tools(e, null); over.append(e); marks();
     t.oninput=()=>{ edit.o.t=t.value; grow(); }; t.onblur=()=>setTimeout(()=>{ if (edit && edit.ta===t && document.activeElement!==t) endEdit(); }, 0);
     t.onkeydown=k=>{ k.stopPropagation(); if (k.key==='Escape' || (k.key==='Enter' && (k.ctrlKey||k.metaKey))) { k.preventDefault(); endEdit(); box.focus({preventScroll:true}); } };
     t.focus({preventScroll:true}); t.setSelectionRange(t.value.length, t.value.length); if (s) return; const R=e.getBoundingClientRect(), B=box.getBoundingClientRect(); if (R.bottom>B.bottom-50) box.scrollTop+=R.bottom-B.bottom+70;
   }
   function grow(){
     const {o, el:e, ta:t}=edit; if (o.k) { put(e, boxOf(null, o)); if (o.k==='nt') { t.style.fontSize=o.s*scale+'px'; e.style.background=tint(edit.c); } return; }
-    const m=linesOf(o, room(o)), r=boxOf(null, o), wraps=m.L.length>o.t.split('\n').length; r.w=(wraps ? room(o) : Math.min(room(o), m.w+o.s))*scale; put(e, r); t.style.fontSize=o.s*scale+'px'; e.className=cls(edit.c, o)+' on ed'+(e.classList.contains('up') ? ' up' : ''); }
+    const m=linesOf(o, room(o)), wraps=m.L.length>o.t.split('\n').length, r=boxOf(null, o, {w:wraps ? room(o) : Math.min(room(o), m.w+o.s), h:m.h}); put(e, r); t.style.fontSize=o.s*scale+'px'; e.className=cls(edit.c, o)+' on ed'+(e.classList.contains('up') ? ' up' : ''); }
   function endEdit(){
     if (!edit) return; const {s, c, o, el:e}=edit; edit=null; e.remove(); o.t=o.t.replace(/\s+$/,'').replace(/\t/g,'    ');
     if (!o.t.trim()) { if (s) { sel=s; removeMark(); } else marks(); return; }
     if (s && s[3].t===o.t && s[3].s===o.s && s[0]===c) return marks();
-    const z=sizeOf(null, o); o.y=r1(Math.max(0, Math.min(o.y, pageAt(o).h-z.h))); change(s, [c, 1, '', o]);
+    inside(o, sizeOf(null, o)); change(s, [c, 1, '', o]);
   }
+  /* kept on the page, the way its lines go */
+  function inside(o, z){ const p=pageAt(o), b=seenBox(o, z), c=corner(o.q||0, {...b, x:Math.max(0, Math.min(b.x, p.w-b.w)), y:Math.max(0, Math.min(b.y, p.h-b.h))}); if (o.q%2) o.x=c.x; else o.y=c.y; }
   function style(v){
     const o=edit ? edit.o : sel && sel[3], c=v.c || (edit ? edit.c : sel && sel[0]); if (!o) return; const k=kind(o);
     if (k==='hl') { looks.hl={c}; return change(sel, [c, 1, '', o]); }
@@ -7723,9 +7738,13 @@ const Reader=(()=>{
   /* ---- words: the ones selected, or dragged over with Highlight or Link (a finger too, so not the browser's own selecting) ---- */
   /* boxes of one line become one */
   function joinUp(L){
+    let W=0, H=0; for (const q of L) { W+=q[2]; H+=q[3]; } if (H>W*1.5 && H>30) return joinRow(L.map(q=>[q[1], q[0], q[3], q[2]])).map(q=>[q[1], q[0], q[3], q[2]].map(r1)); /* words that run up or down the page */
+    return joinRow(L).map(q=>[q[0], q[1], q[2], q[3]*1.1].map(r1)); /* a little lower, for the tails of g and p */
+  }
+  function joinRow(L){
     const out=[]; for (const q of L) { if (q[2]<=0 || q[3]<=0) continue; const a=out[out.length-1], m=a && Math.min(a[3], q[3]), lap=a && Math.min(a[1]+a[3], q[1]+q[3])-Math.max(a[1], q[1]), gap=a && Math.max(q[0]-a[0]-a[2], a[0]-q[0]-q[2]);
       if (a && lap>m*.6 && gap<m*1.2) { const x=Math.min(a[0], q[0]), y=Math.min(a[1], q[1]); out[out.length-1]=[x, y, Math.max(a[0]+a[2], q[0]+q[2])-x, Math.max(a[1]+a[3], q[1]+q[3])-y]; } else out.push(q); }
-    return out.map(q=>[q[0], q[1], q[2], q[3]*1.1].map(r1)); /* a little lower, for the tails of g and p */
+    return out;
   }
   const inPage=(p, c, R)=>{ const x=Math.max(0, (c.left-R.left)/scale), y=Math.max(0, (c.top-R.top)/scale); return [x, y, Math.min(p.w, (c.right-R.left)/scale)-x, Math.min(p.h, (c.bottom-R.top)/scale)-y]; };
   const part=(n, a, b)=>{ const r=document.createRange(); r.setStart(n, a); r.setEnd(n, b); return r.getBoundingClientRect(); };
@@ -7850,7 +7869,7 @@ const Reader=(()=>{
   over.addEventListener('pointermove', e=>{ if (act && e.pointerId===act.id) { act.cx=e.clientX; act.cy=e.clientY; drag(); } });
   const letGo=(e, off)=>{
     const d=act; if (!d || e.pointerId!==d.id) return; act=null; if (!d.r || off) { if (!off && d.k==null && (d.s[3].k==='cm' ? !d.open : d.was && textOf(d.s))) return write(d.s, d.s[0], d.s[3]); return marks(); }
-    const o=d.s[3], n={...o, ...spot(d.r.x, d.r.y, d.r.w, d.r.h)}; if (d.k!=null) { if (o.t!=null) { const k=d.r.w/d.r0.w; n.s=r1(o.s*k); if (o.k==='nt') n.w=r1(o.w*k); } else n.z=r1(d.r.w/scale); } change(d.s, [d.s[0], d.s[1], d.s[2], n]);
+    const o=d.s[3], at2=spot(d.r.x, d.r.y, d.r.w, d.r.h), n={...o, p:at2.p, ...corner(o.q||0, {x:at2.x, y:at2.y, w:d.r.w/scale, h:d.r.h/scale})}; if (d.k!=null) { if (o.t!=null) { const k=d.r.w/d.r0.w; n.s=r1(o.s*k); if (o.k==='nt') n.w=r1(o.w*k); } else n.z=r1((o.q%2 ? d.r.h : d.r.w)/scale); } change(d.s, [d.s[0], d.s[1], d.s[2], n]);
   };
   over.addEventListener('pointerup', e=>letGo(e)); over.addEventListener('pointercancel', e=>letGo(e, true));
   over.addEventListener('click', e=>{
@@ -7869,8 +7888,30 @@ const Reader=(()=>{
     if (k==='delete' || k==='backspace') { removeMark(); return true; }
     if (k==='enter' && (textOf(sel) || sel[3].k==='cm')) { write(sel, sel[0], sel[3]); return true; }
     if (A && fixed(sel)) return false;
-    if (A) { const o=sel[3], z=sizeOf(sel), p=pageAt(o), n=e.shiftKey ? 10 : 1; change(sel, [sel[0], sel[1], sel[2], {...o, x:r1(Math.max(0, Math.min(o.x+A[0]*n, p.w-z.w))), y:r1(Math.max(0, Math.min(o.y+A[1]*n, p.h-z.h)))}]); return true; }
+    if (A) { const o=sel[3], b=seenBox(o, sizeOf(sel)), p=pageAt(o), n=e.shiftKey ? 10 : 1; change(sel, [sel[0], sel[1], sel[2], {...o, ...corner(o.q||0, {...b, x:Math.max(0, Math.min(b.x+A[0]*n, p.w-b.w)), y:Math.max(0, Math.min(b.y+A[1]*n, p.h-b.h))})}]); return true; }
     return false;
+  }
+  /* ---- a page turned: a quarter to the right each time, with all that is on it. The PDF itself is turned in stamp() ---- */
+  function turnMark(s, H){
+    const o=s[3], k=kind(o), up=n=>r1(Math.max(0, n)), to=x=>[s[0], s[1], s[2], {...o, ...x}];
+    if (fixed(s)) return to({x:up(H-o.y-o.h), y:o.x, w:o.h, h:o.w, r:o.r.map(b=>[r1(o.h-b[1]-b[3]), b[0], b[3], b[2]])});
+    if (k==='cm') return to({x:up(H-o.y-CM), y:o.x});
+    const t=to({x:up(H-o.y), y:o.x, q:((o.q||0)+1)%4}); if (!t[3].q) delete t[3].q; return t;
+  }
+  function rotate(){
+    if (!canPages()) return; shut(); endEdit(); arm(); const n=seen(), p=P[n-1], a=(p.q+1)%4, H=p.h; sel=null;
+    Ink.edit(I=>[...I.filter(s=>!(PageInk.pdf(s) && s[3].k==='ro' && s[3].p===n)).map(s=>PageInk.pdf(s) && s[3].p===n ? turnMark(s, H) : s), ...(a ? [['fg', 1, '', {k:'ro', p:n, x:0, y:0, a}]] : [])]);
+    marks(); if (p.el.offsetTop<box.scrollTop) go(n); hold(n); keep(); status('PAGE '+n+' TURNED'); box.focus({preventScroll:true});
+  }
+  /* the pages as the list says they are turned: after a click, Ctrl+Z, or a change from another device */
+  function turned(){
+    const T=new Map(Ink.marks().filter(s=>s[3].k==='ro').map(s=>[s[3].p, s[3].a])), L=P.filter(p=>p.q!==(T.get(p.n)||0)); if (!L.length) return;
+    const c=where(), h=held && seen()===held.n && held.n;
+    for (const p of L) {
+      const by=((T.get(p.n)||0)-p.q+4)%4, was=p.el.querySelector('canvas'); p.q=T.get(p.n)||0; if (by%2) [p.w, p.h]=[p.h, p.w]; drop(p);
+      if (was && was.width) { const k=document.createElement('canvas'), g=k.getContext('2d'); [k.width, k.height]=by%2 ? [was.height, was.width] : [was.width, was.height]; g.translate(k.width/2, k.height/2); g.rotate(by*Math.PI/2); g.drawImage(was, -was.width/2, -was.height/2); p.el.append(k); } /* at once; drawn anew behind it */
+    }
+    layout(); go(c.p, c.f); if (h) hold(h); for (const p of P) if (p.near) draw(p);
   }
   /* ---- pages: some taken out, or some of another PDF put in ----
      pdf.js writes a new PDF with the pages it should have; the page then shows that one (Opened.turn) and what
@@ -7958,14 +7999,19 @@ const Reader=(()=>{
   /* the PDF with everything on it, for a file or paper. pdf.js adds them after what the file has, which stays as it was */
   const LATIN=/^[\n\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
   async function stamp(u, pw, M){
+    const T=M.filter(s=>s[3].k==='ro'); M=M.filter(s=>s[3].k!=='ro');
+    if (T.length) { /* first the turned pages. turns: our own addition to pdf.js (vendor/pdfjs/README) */
+      const d=await load(u, pw); try { const turns=Array(d.numPages).fill(0); for (const s of T) if (s[3].p<=turns.length) turns[s[3].p-1]=s[3].a*90; u=await d.extractPages([{document:null, turns}]); } finally { end(d); }
+      if (!u) throw new Error('turn'); if (!M.length) return u;
+    }
     const d=await load(u, pw); await document.fonts.load('12px "Fournal Sans"').catch(()=>{});
     try {
       let n=0;
       for (const s of M) {
         const o=s[3]; if (o.p>d.numPages) continue; const pg=await d.getPage(o.p), v=pg.getViewport({scale:1}), rot=v.rotation, col0=[17,17,17], col=s[0]==='blue' ? [27,63,156] : col0;
-        const pt=(x,y)=>v.convertToPdfPoint(x, y), rect=(x,y,w,h)=>{ const [a,b]=pt(x,y), [c,e]=pt(x+w,y+h); return [Math.min(a,c), Math.min(b,e), Math.max(a,c), Math.max(b,e)]; };
+        const Q4=o.q||0, pt=(x,y)=>{ const a=x-o.x, b=y-o.y; return v.convertToPdfPoint(...[[x,y], [o.x-b,o.y+a], [o.x-a,o.y-b], [o.x+b,o.y-a]][Q4]); }, rect=(x,y,w,h)=>{ const [a,b]=pt(x,y), [c,e]=pt(x+w,y+h); return [Math.min(a,c), Math.min(b,e), Math.max(a,c), Math.max(b,e)]; };
         const quad=(x,y,w,h)=>[...pt(x,y), ...pt(x+w,y), ...pt(x,y+h), ...pt(x+w,y+h)], Kd=kind(o);
-        const save=x=>d.annotationStorage.setValue('pdfjs_internal_editor_'+n++, {pageIndex:o.p-1, rotation:rot, ...x});
+        const save=x=>d.annotationStorage.setValue('pdfjs_internal_editor_'+n++, {pageIndex:o.p-1, rotation:(rot-Q4*90+360)%360, ...x});
         const over2=(R, x)=>save({annotationType:9, opacity:1, quadPoints:R.flatMap(q=>quad(...q)), outlines:R.map(([x,y,w,h])=>[...pt(x,y), ...pt(x+w,y), ...pt(x+w,y+h), ...pt(x,y+h)]), rect:rect(o.x, o.y, sizeOf(s).w, sizeOf(s).h), ...x});
         /* a link goes in as a highlight with no colour and its address as the writer's name; settle() makes it a link */
         const link=R=>{ over2(R, {user:o.u}); save({annotationType:101, isSignature:true, areContours:false, color:[27,63,156], thickness:.7, lines:R.map(([x,y,w,h])=>[NaN,NaN,NaN,NaN,...pt(x,y+h),NaN,NaN,NaN,NaN,...pt(x+w,y+h)]), rect:rect(o.x, o.y, sizeOf(s).w, sizeOf(s).h+1)}); };
@@ -7990,7 +8036,7 @@ const Reader=(()=>{
           }
           save({annotationType:101, isSignature:true, areContours:false, color:col, thickness:s[1]*k, lines, rect:rect(o.x, o.y, o.z, o.z*o.h/o.w)}); continue;
         }
-        const m=linesOf(o, Math.max(30, v.width-o.x-3)); if (o.u) { mc.font=o.s+'px '+MF; link(m.L.map((l,i)=>[o.x, o.y+i*LH*o.s, mc.measureText(l).width, o.s*1.25]).filter(q=>q[2]>0)); }
+        const m=linesOf(o, roomIn(o, v.width, v.height)); if (o.u) { mc.font=o.s+'px '+MF; link(m.L.map((l,i)=>[o.x, o.y+i*LH*o.s, mc.measureText(l).width, o.s*1.25]).filter(q=>q[2]>0)); }
         if (LATIN.test(o.t)) { save({annotationType:3, color:col, fontSize:o.s, value:m.L.join('\n'), rect:rect(o.x, o.y, m.w+o.s*.5, m.h+.5)}); continue; }
         /* letters the PDF's own font does not have go in as a sharp picture */
         const Q=Math.min(5, Math.sqrt(12e6/(m.w*m.h))), W=m.w+o.s, c=document.createElement('canvas'), g=c.getContext('2d'); c.width=Math.ceil(W*Q); c.height=Math.ceil(m.h*Q); g.scale(Q,Q); g.font=o.s+'px '+MF; g.fillStyle='rgb('+col+')'; m.L.forEach((l,i)=>g.fillText(l, 0, (i*LH+1.02)*o.s));
@@ -8034,10 +8080,10 @@ const Reader=(()=>{
   function unpaper(L){ for (const im of L) URL.revokeObjectURL(im.src); }
   bar.addEventListener('click', e=>{ const b=e.target.closest('[data-r]'), a=b && b.dataset.r;
     if (a==='in') size2(zoom*1.2); else if (a==='out') size2(zoom/1.2); else if (a==='z') size2(1); else if (a==='find') find(); else if (a==='prev') search(-1); else if (a==='next') search(1); else if (a==='x') unfind();
-    else if (a==='an') { if (menu) shutMenu(); else openMenu(!e.detail); } else if (a==='ad') add(); else if (a==='rm') remove(); else if (a==='un') undo(true);
+    else if (a==='an') { if (menu) shutMenu(); else openMenu(!e.detail); } else if (a==='ad') add(); else if (a==='rm') remove(); else if (a==='ro') rotate(); else if (a==='un') undo(true);
     else if (a==='dl') { endEdit(); Opened.save(cur).then(ok=>{ if (!ok) toast('This PDF is not on this device yet.', 6); }); } });
   bar.addEventListener('mousedown', e=>{ if (e.target.closest('[data-r=an]')) e.preventDefault(); }); /* the selected words stay selected */
-  no.addEventListener('focus', ()=>no.select()); no.addEventListener('change', ()=>{ const n=parseInt(no.value, 10); if (n>=1) go(Math.min(n, P.length)); no.blur(); box.focus({preventScroll:true}); num(); });
+  no.addEventListener('focus', ()=>no.select()); no.addEventListener('change', ()=>{ const n=parseInt(no.value, 10); if (n>=1 && P.length) { go(Math.min(n, P.length)); hold(Math.min(n, P.length)); } no.blur(); box.focus({preventScroll:true}); num(); });
   let ft=0; fi.addEventListener('input', ()=>{ clearTimeout(ft); ft=setTimeout(()=>search(), 200); });
   el.addEventListener('keydown', e=>{
     if (markKey(e)) { e.preventDefault(); e.stopPropagation(); return; }
@@ -8056,7 +8102,7 @@ const Reader=(()=>{
   /* the text under it never takes the keys */
   ta.addEventListener('focus', ()=>{ if (on && mode==='edit') box.focus({preventScroll:true}); });
   document.fonts.load('12px "Fournal Sans"').then(()=>marks()).catch(()=>{});
-  return {load, warm, end, ready, sync, close, find, print, marks, sign, stamp, undo, add, remove, annotate, get can(){ return markable(); }, get on(){ return on; }, fill};
+  return {load, warm, end, ready, sync, close, find, print, marks, sign, stamp, undo, add, remove, rotate, annotate, get can(){ return markable(); }, get on(){ return on; }, fill};
 })();
 Scratch
   .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+', locked = encrypted)', run:exportPage})
@@ -16050,6 +16096,7 @@ const Menu=(()=>{
     {t:'Edit', items:[
       {t:'Undo', doc:1, k:K('Ctrl+Z'), act:write(()=>histMove(true))},
       {t:'Redo', doc:1, k:K('Ctrl+Y'), act:write(()=>histMove(false))},
+      {t:'Rotate PDF page', pdf:1, act:write(()=>Reader.rotate())},
       {t:'Remove PDF page', pdf:1, act:write(()=>Reader.remove())},
       '-',
       {t:'Find', sub:[
@@ -16180,6 +16227,7 @@ const Menu=(()=>{
     'Title for this page':'<path d="M18 20V4"/><path d="M6 12h12"/><path d="M6 20V4"/>',
     'Clear the screen':'<path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"/><path d="m5.082 11.09 8.828 8.828"/>',
     'Page from another PDF':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/>',
+    'Rotate PDF page':'<path d="M21 12a9 9 0 1 1-9-9c2.520 0 4.930 1 6.740 2.740L21 8"/><path d="M21 3v5h-5"/>',
     'Remove PDF page':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/>',
     'Annotate the PDF':'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
     'Signature':'<path d="m21 17-2.156-1.868A.5.5 0 0 0 18 15.500v.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1c0-2.545-3.991-3.97-8.500-4a1 1 0 0 0 0 5c4.153 0 4.745-11.295 5.708-13.500a2.500 2.500 0 1 1 3.310 3.284"/><path d="M3 21h18"/>',

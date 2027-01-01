@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 150;
+  const UPTO = 151;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -69,12 +69,16 @@ const Demo = (() => {
   /* a small PDF, for the reader. Plain letters only */
   const MANUAL = [['Oven manual', 'Deck oven no. 2, for small bakeries', '', '1. Before the first loaf', 'Let the oven warm up for forty minutes.', 'The green lamp means it is ready. The smell means it is too late.', '', '2. Baking bread', 'Start at 240 degrees, with steam for the first ten minutes.', 'Then 210 degrees until the crust sounds hollow.', 'Do not open the door to look. Everybody opens the door to look.'],
     ['3. Cleaning', 'Wait until the stone is cold. Brush it, and never use soap.', '', '4. When something is wrong', 'No heat: check the plug, then the other plug.', 'Uneven heat: turn the tray halfway.', 'Smoke: open the window, then this manual.', '', 'Example Ovens, made up for this demo.'],
-    ['Steam times', 'This page came from another PDF, with Add page at the top.', '', 'Sourdough: twelve minutes', 'Rye: fifteen minutes', 'Rolls: eight minutes', 'Lemon tart: no steam. Never again.']];
+    ['Steam times', 'This page came from another PDF, with Add page at the top.', '', 'Sourdough: twelve minutes', 'Rye: fifteen minutes', 'Rolls: eight minutes', 'Lemon tart: no steam. Never again.'],
+    /* lies on its side in the PDF, and is turned in Fournal (Rotate) */
+    ['Cleaning rota', 'This page was scanned sideways. One click on the round arrow, and it stands up.', '', 'Monday: Robin, the oven floor', 'Wednesday: Mia, the trays', 'Friday: Tom, everything Tom spilled', 'Sunday: nobody. The oven rests too.']];
   function manual() {
     const out = ['%PDF-1.4\n'], at = []; let n = 0; const obj = t => { at.push(out.join('').length); out.push(++n + ' 0 obj\n' + t + '\nendobj\n'); }, esc = t => t.replace(/[\\()]/g, '\\$&');
     obj('<</Type/Catalog/Pages 2 0 R>>'); obj('<</Type/Pages/Count ' + MANUAL.length + '/Kids[' + MANUAL.map((_, i) => 5 + i * 2 + ' 0 R').join(' ') + ']>>');
     obj('<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'); obj('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>');
-    MANUAL.forEach((L, i) => { let y = 760, s = i ? '' : '0.85 0.51 0.23 rg 0 812 595 30 re f\n'; for (const t of L) { const big = t === 'Oven manual', b = big || /^(\d\. |Steam times)/.test(t); s += '0.15 0.15 0.15 rg BT /' + (b ? 'B' : 'F') + ' ' + (big ? 26 : b ? 15 : 12) + ' Tf 64 ' + y + ' Td (' + esc(t) + ') Tj ET\n'; y -= big ? 30 : b ? 24 : 20; }
+    const t0 = i => MANUAL[i][0] === 'Cleaning rota';
+    MANUAL.forEach((L, i) => { let y = 760, s = i ? '' : '0.85 0.51 0.23 rg 0 812 595 30 re f\n'; for (const t of L) { const big = t === 'Oven manual', b = big || /^(\d\. |Steam times|Cleaning rota)/.test(t); s += '0.15 0.15 0.15 rg BT /' + (b ? 'B' : 'F') + ' ' + (big ? 26 : b ? 15 : 12) + ' Tf 64 ' + y + ' Td (' + esc(t) + ') Tj ET\n'; y -= big ? 30 : b ? 24 : 20; }
+      if (t0(i)) s = 'q 0 1 -1 0 595 0 cm 1 0 0 1 0 -247 cm\n' + s + 'Q\n';
       obj('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F 3 0 R/B 4 0 R>>>>/Contents ' + (6 + i * 2) + ' 0 R>>'); obj('<</Length ' + s.length + '>>\nstream\n' + s + 'endstream'); });
     const x = out.join('').length; return out.join('') + 'xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n' + at.map(a => String(a).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size ' + (n + 1) + '/Root 1 0 R>>\nstartxref\n' + x + '\n%%EOF\n';
   }
@@ -180,6 +184,7 @@ const Demo = (() => {
       await row('iF' + mark12 + '-0', (await A.enc(book)).slice(5), ago(3, 12));
       await page(K.oven, 'Oven manual.pdf\n\n' + MANUAL.map(p => p.join('\n')).join('\n\n') + A.PageInk.pack([
         ['blue', 1, '', {p:1, x:330, y:228, t:'Lamp is broken. Use the smell.', s:13}], ['blue', 1, '', {p:2, x:64, y:330, t:'Read by everyone who bakes here:', s:12}],
+        ['fg', 1, '', {k:'ro', p:4, x:0, y:0, a:1}], ['blue', 1, '', {p:4, x:64, y:240, t:'Ana takes June.', s:13}],
         /* Annotate: a highlight, a comment, a note, an image and two links */
         ['yellow', 1, '', {k:'hl', p:1, x:63, y:138, w:157, h:20, r:[[0, 0, 157, 20]]}], ['pink', 1, '', {k:'hl', p:1, x:63, y:249, w:304, h:16, r:[[0, 0, 304, 16]]}],
         ['fg', 1, '', {k:'cm', p:1, x:374, y:247, t:'Tom opened the door to look. Twice.'}], ['green', 1, '', {k:'nt', p:1, x:372, y:60, w:150, s:11, t:'Serviced in October.\nNext time: spring, before the street fair.'}],
