@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 163;
+  const UPTO = 164;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -110,7 +110,7 @@ const Demo = (() => {
     folder('cafe', 'Low Tide Café', {c:'#3aa9a3', cn:1}); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips', {c:'#d9803a'}); folder('code', 'Code'); folder('read', 'Reading', {c:'#9c6ad0'}); folder('opened', 'Opened');
     const K = {week:key('Opening week', ago(9, 10), 'cafe'), sign:key('Letter to the harbour office', ago(5, 11), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), pack2:key('Packing list copy', ago(3, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
-      heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), hand:key('Handbook', ago(6, 15), 'cafe'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
+      heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), hand:key('Handbook', ago(6, 15), 'cafe'), walk:key('A walk for guests', ago(6, 11), 'cafe'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
       lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened'), rota:key('rota.py', ago(2, 16), 'opened'), front:key('Shop front', ago(2, 17), 'opened'),
       tunes:key('Café playlist', ago(1, 9), 'opened'), hours:key('opening-hours.sql', ago(1, 12), 'opened'), guests:key('Guest list', ago(1, 15), 'opened')};
 
@@ -148,6 +148,17 @@ const Demo = (() => {
       await page(K.week, head(1, 'Opening week') + '\n\n' + font('serif', 'The doors open on Saturday at nine. Everything here is about making that morning calm.') + '\n\n' + head(2, 'Who does what') + '\n\n'
         + table([['', 'Mia', 'Tom', 'Me'], ['Thu', 'menus', 'shelf', 'dough'], ['Fri', 'sign', 'tables', 'cakes'], ['Sat', 'door', 'coffee', 'bread']]) + '\n\n' + head(2, 'Still open') + '\n\n• Is the ' + link(K.menu, 'menu') + ' short enough?\n• ' + col('red', 'Change for the till') + '\n• ' + mark('yellow', 'Ask the neighbours if music until ten is fine') + '\n\n#cafe', ago(0, 9, 5));
       /* on small sheets, so there are a few to look through (zoom out: All pages) */
+      F.fmt[K.walk] = 'A5-L'; /* a booklet to leaf through: zoom button > Sideways */
+      await page(K.walk, head(1, 'A walk for guests') + '\n\n' + [
+        'Two hours, four stops, one coffee at the end. Tom walked it with a stopwatch and a dog.',
+        head(2, 'The lighthouse'), 'Out of our door and left, along the water. The lighthouse is small and a little crooked, and the keeper’s garden is open until six. Mind the third step.',
+        'From the top you see both harbours, the old one and the one with the ferries. On a clear morning the islands look close enough to swim to. They are not.',
+        head(2, 'The net sheds'), 'Back down and past the boats. The black sheds are where the nets were dried. Ana’s uncle still mends his there on Tuesdays and likes to be asked about it.',
+        'The bench on the south side is out of the wind. Most people miss it.',
+        head(2, 'The steps'), 'One hundred and twelve, we counted twice. Rest at the blue door, everybody does. The cat on the wall is called Admiral and does not want to be picked up.',
+        'At the top, turn round. That is the picture on our cups.',
+        head(2, 'The market square'), 'Fish until ten, flowers until noon, a brass band on the first Sunday. The well in the middle is older than the town hall and works better.',
+        'Then down the lane with the lamps, and you are back with us. Show this page and the coffee is on the house.'].join('\n\n'), ago(6, 11));
       F.fmt[K.hand] = 'A5';
       await page(K.hand, head(1, 'Handbook') + '\n\n' + font('serif', 'How we do things at Low Tide. Mia, Tom and I each wrote a part, and we argued about all of it.')
         + '\n\n' + head(2, 'Opening') + '\n\nThe first one in puts the lights on, then the oven, then the kettle. In that order. The oven needs forty minutes and does not care how late you are.\n\n• unlock the back door and prop it open\n• take the bread delivery in before it rains on it\n• chairs down, tables wiped, candles out of the reach of small hands\n• write the soup on the board, spelled right'

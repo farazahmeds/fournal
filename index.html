@@ -506,6 +506,13 @@ html.sheet .pgv{margin-top:calc(.4em - var(--lift,0px))}
 html.sheet #ta{overflow-anchor:none}
 html.sheet #mir[data-paper]{background:none} .shl{position:absolute}
 html.pgsel #ta::selection{background:transparent!important} ::highlight(pgsel){background-color:rgba(33,66,131,.85)}
+/* pages from left to right (Sheet): .page is one sheet in a row of copies */
+html.sideways .pgv{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none} html.sideways .page{position:absolute;z-index:1}
+html.sideways #tas{overflow:hidden} #sdw{position:relative;font-size:var(--fs)} #sdw[hidden]{display:none}
+.sdp{position:absolute;box-sizing:border-box;overflow:hidden;background:var(--bg);border-radius:2px;box-shadow:0 0 0 1px var(--edge1),0 2px 10px rgba(0,0,0,.28);cursor:text} .sdp *{pointer-events:none} .sdp .ovs{transform:none}
+html.sideways #inkTools:not([hidden]){position:fixed;right:1%;top:calc(var(--vt,90px) + 5px)}
+html.sideways .pgv:has(#out:not([hidden]),#cfg:not([hidden])){overflow:hidden} html.sideways .pgv:has(#out:not([hidden]),#cfg:not([hidden])) #sdw{display:none}
+html.sideways .pgv:has(#out:not([hidden]),#cfg:not([hidden])) .page{left:0!important;top:0!important;width:100%!important;height:100%!important}
 /* all pages, small (Sheet) */
 #ovw{position:absolute;top:0;bottom:0;left:0;z-index:20;box-sizing:border-box;overflow:hidden auto;padding:20px 24px 40px;background:var(--desk);display:grid;grid-template-columns:repeat(auto-fit,calc(var(--w)*var(--r)*1px));justify-content:center;align-content:start;gap:16px 20px;outline:none;font-size:var(--fs);scrollbar-width:thin;scrollbar-color:#6a6e72 transparent} #ovw[hidden]{display:none}
 .ovt{cursor:pointer;outline:none;user-select:none;-webkit-user-select:none} .ovt *{pointer-events:none}
@@ -5943,6 +5950,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [164,'pages from left to right', ['Pages can lie side by side now: the zoom button at the top > Sideways. You scroll to the right, and the text runs on from the','bottom of one page to the top of the next. Pages below each other stay the usual way; the choice is kept until you change it.','(View > Zoom > Direction has it too.)'], '2027-01-01'],
  [163,'zoom with two fingers', ['Pinch on the trackpad and the page follows your fingers, much faster than before. Keep going and the pages get small and stand','side by side, down to thumbnails, so a long text is quick to look through. Click one to go to it, or press Esc to go back. The zoom','button has it too: All pages. (Ctrl and the mouse wheel do the same.)'], '2027-01-01'],
  [162,'pages you can see', ['Scratch pages are sheets of A4 now, one after another, with a different colour around them. Journal days are one long sheet with','no page breaks. The magnifying glass between the lock and Share zooms, and switches a page between Pages and Continuous. More','sizes, and landscape, are in Edit > Page format. The bottom bar says which page you are on, Details counts them, and PDFs use the size you pick.'], '2027-01-01'],
  [161,'a link for everything', ['The address bar shows where you are now: every page, day, board, card, folder, to-do stack and year of goals has a link of its','own, like fournal.net/#/you/scratch/golden-island. Bookmark it, keep it in a tab, or reload and you are back at the same place.','It still works after you rename the page. Only you can open these; to show a page to somebody, use the Share button.'], '2027-01-01'],
@@ -6538,7 +6546,7 @@ const Ink=(()=>{
  function align(){
   const r=page.getBoundingClientRect();
   if(!r.width)return;
-  const margin=document.documentElement.classList.contains('xon')?0:r.left;
+  const margin=document.documentElement.classList.contains('xon')||Sheet.side?0:r.left;
   surface.style.left=-margin+'px';
   surface.style.right=margin?-(innerWidth-r.right)+'px':'0';
   svg.style.left=margin+Sheet.x0+'px';svg.style.top=Sheet.y0-ta.scrollTop+'px';
@@ -10212,7 +10220,7 @@ const Drop=(()=>{
       if (skip(t.parentNode)) continue;
       const s=t.data;
       if (v.substr(off, s.length)!==s) {
-        if (t.parentNode.closest('.cur') && s===' ') { if (t===n) return off; continue; } /* the cursor drawn on a line's end */
+        if (t.parentNode.closest('.cur') && (s===' ' || s==='\u00a0')) { if (t===n) return off; continue; } /* the cursor drawn on a line's end */
         return null;
       }
       if (t===n) return Math.min(v.length, off+Math.min(o, s.length));
@@ -13602,15 +13610,16 @@ const Sheet=(()=>{
   const back=mk('shts'), strip=mk('', 'shs'), lines=mk('', 'shl'); back.setAttribute('aria-hidden','true'); strip.append(lines); back.append(strip); pg.prepend(back);
 
   const proto=p=>{ let o=ta; while ((o=Object.getPrototypeOf(o))) { const d=Object.getOwnPropertyDescriptor(o, p); if (d) return d; } };
-  for (const p of ['scrollTop','scrollHeight','clientHeight']) { const d=proto(p); Object.defineProperty(ta, p, {configurable:true, get:()=>paged() ? box[p] : d.get.call(ta), set:v=>{ if (paged()) box[p]=v; else if (d.set) d.set.call(ta, v); }}); }
+  for (const p of ['scrollTop','scrollHeight','clientHeight']) { const d=proto(p); Object.defineProperty(ta, p, {configurable:true, get:()=>paged() ? box[p] : d.get.call(ta), set:v=>{ if (G.lr && p==='scrollTop') goY(v); else if (paged()) box[p]=v; else if (d.set) d.set.call(ta, v); }}); }
   const inner=proto('scrollTop'), rect0=ta.getBoundingClientRect.bind(ta); ta.getBoundingClientRect=()=>paged() ? box.getBoundingClientRect() : rect0();
-  box.addEventListener('scroll', ()=>{ if (paged()) ta.dispatchEvent(new Event('scroll')); });
+  box.addEventListener('scroll', ()=>{ if (G.lr && box.scrollTop!==yOf(liveI)) { box.scrollTop=yOf(liveI); return; } /* the browser showing the cursor: the sheet stays put */ if (paged()) ta.dispatchEvent(new Event('scroll')); });
 
   /* ---- zoom: AUTO is 100%, smaller where the window is too narrow for the sheet; FIT the whole width ---- */
   const STEPS=[.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3];
   let live=null; /* the zoom while it is being changed, not kept yet */
   const zoomOf=()=>{ const z=live ?? gget('zoom'); return z==='FIT' ? z : typeof z==='number' && z>=.25 && z<=3 ? z : 'AUTO'; };
   let G={mode:'WIDE', z:1, x0:0, y0:0}, P=[{row:0, off:0, top:0}], rows=1, shift=0, C=null, tbl={v:null, n:0}, key='';
+  let flat=false; /* all pages are shown: laid out as one below the other meanwhile */
   const paged=()=>G.mode==='PAGES';
   function tableCols(v){ /* the widest table row: its sheet is as wide as it needs, or the table would fall apart */
     if (tbl.v===v) return tbl.n; let n=0;
@@ -13629,10 +13638,11 @@ const Sheet=(()=>{
     z=Math.max(f==='CONT' ? .25 : .5, Math.min(3, z));
     const fs=em*z, w=Math.min(full*fs, Math.max(avail, least*fs)), side=(w-cw*fs)/2, all=Math.max(avail, w), l1=Math.round(LH*em), lh=Math.floor(l1*z*64)/64; /* whole pixels at 100%, and in step with the zoom, so that drawings stay beside their words (browsers place lines on 64ths) */
     const g={mode:f==='CONT' ? 'CONT' : 'PAGES', fmt:f, z, w:all, sw:w, sx:(all-w)/2, side, lh, x0:(all-w)/2+side, cw:cw*fs};
+    if (f!=='CONT' && sideOn() && !flat && !root.classList.contains('focus') && !root.classList.contains('clean')) { g.lr=1; g.w=w; g.sx=0; g.x0=side; g.px=Math.max(SGAP, (avail-w)/2); }
     if (f==='CONT') { g.mt=Math.round(2.2*em)*z; g.mb=Math.round(3*fs); }
     else { const mv=Math.min(4.6, ph*.07); g.k=Math.max(4, Math.floor((ph-2*mv)/LH)); const m1=Math.round(mv*em); g.mt=m1*z;
       g.T=2*g.lh*Math.max(1, Math.ceil((2*m1+GAP)/(2*l1)-.25)); g.mb=g.T-GAP-g.mt; g.H=g.k*g.lh+g.T; } /* T, from the last row of a sheet to the first of the next: whole rows, so ruled lines carry on */
-    g.y0=OUT+g.mt; return g;
+    g.y0=OUT+g.mt; if (g.lr) { g.ph=g.H-GAP; g.py=Math.max(OUT, (view.clientHeight-g.ph)/2); } return g;
   }
   /* before the text is drawn: how wide, how big, where it starts */
   function fit(){
@@ -13640,8 +13650,8 @@ const Sheet=(()=>{
     const v=ta.value, g=measure(v), k=JSON.stringify(g); if (k===key) return false; const was=G, top=ta.scrollTop, old=C; G=g; key=k; C=null;
     /* only the zoom is different: the same words start each sheet */
     if (old && g.mode==='PAGES' && was.mode==='PAGES' && was.fmt===g.fmt && Math.abs(was.cw/was.z-g.cw/g.z)<.02 && was.z!==g.z) { C={v:old.v, P:tops(old.P.map(p=>({row:p.row, off:p.off})))}; clearTimeout(late); late=setTimeout(()=>{ if (pin_) return; C=null; repaint(); }, 700); }
-    const on=g.mode!=='WIDE'; root.classList.toggle('sheet', on); root.classList.toggle('sheets', g.mode==='PAGES'); if ((was.mode==='PAGES')!==(g.mode==='PAGES')) { ta.style.height=g.mode==='PAGES' ? mir.scrollHeight+'px' : ''; box.scrollTop=0; ta.scrollTop=top; } root.classList.toggle('zmd', g.z!==1);
-    pg.style.fontSize=g.z===1 ? '' : g.z+'em'; pg.style.setProperty('--z', g.z); view.classList.toggle('wide', on && g.w>view.clientWidth+1); pg.style.width=on && g.w>view.clientWidth+1 ? g.w+'px' : '';
+    const on=g.mode!=='WIDE'; root.classList.toggle('sheet', on); if (!!was.lr!==!!g.lr) { root.classList.toggle('sideways', !!g.lr); K.hidden=!g.lr; pg.style.left=pg.style.top=pg.style.height=''; if (!g.lr) { K.replaceChildren(); copies.clear(); K.dataset.k=''; view.scrollLeft=view.scrollTop=0; } else { liveI=Math.min(shift, P.length-1); fresh=true; } } root.classList.toggle('sheets', g.mode==='PAGES'); if ((was.mode==='PAGES')!==(g.mode==='PAGES')) { ta.style.height=g.mode==='PAGES' ? mir.scrollHeight+'px' : ''; box.scrollTop=0; ta.scrollTop=top; } root.classList.toggle('zmd', g.z!==1);
+    pg.style.fontSize=g.z===1 ? '' : g.z+'em'; pg.style.setProperty('--z', g.z); const wd=on && !g.lr && g.w>view.clientWidth+1; view.classList.toggle('wide', wd); pg.style.width=wd || g.lr ? g.w+'px' : ''; if (g.lr) pg.style.height=g.ph+'px';
     for (const e of [ta, mir]) { const s=e.style; if (on) { s.paddingLeft=g.x0+'px'; s.paddingRight=(g.w-g.x0-g.cw)+'px'; s.lineHeight=g.lh+'px'; } else if (was.mode!=='WIDE') s.paddingLeft=s.paddingRight=s.lineHeight=s.paddingTop=s.paddingBottom=''; }
     if (on) { strip.style.left=g.sx+'px'; strip.style.width=g.sw+'px'; lines.style.cssText='left:'+g.side+'px;width:'+g.cw+'px;top:'+g.mt+'px;line-height:'+g.lh+'px'; mir.style.setProperty('--sm', g.side+'px'); mir.style.setProperty('--sx', g.sx+'px'); mir.style.setProperty('--mb', g.mb+'px'); }
     if (view.classList.contains('wide')) view.scrollLeft=Math.min((g.w-view.clientWidth)/2, g.x0-24); /* the beginning of the lines in sight */
@@ -13650,15 +13660,15 @@ const Sheet=(()=>{
   /* the colour around the sheet reaches the bars above and below and both edges of the window */
   function edges(){
     if (G.mode==='WIDE') return; const r=view.getBoundingClientRect(), t=$('xtabs').offsetHeight ? $('xtabs') : document.querySelector('#ed .bar.top'), b=st.hidden ? cl : st; if (!r.width) return;
-    const gap=r.top-t.getBoundingClientRect().bottom, had=parseFloat(view.style.getPropertyValue('--lift'))||0; if (Math.abs(gap)>.6) view.style.setProperty('--lift', Math.max(0, had+gap)+'px'); /* the sheets scroll right up to the bar */
+    view.style.setProperty('--vt', r.top+'px'); const gap=r.top-t.getBoundingClientRect().bottom, had=parseFloat(view.style.getPropertyValue('--lift'))||0; if (Math.abs(gap)>.6) view.style.setProperty('--lift', Math.max(0, had+gap)+'px'); /* the sheets scroll right up to the bar */
     view.style.setProperty('--dt', '2px'); view.style.setProperty('--db', Math.max(0, b.getBoundingClientRect().top-r.bottom)+'px');
   }
 
   /* ---- where the sheets end ---- */
   const NOT='.mr,.hr,.pimg,.pnone,.pchip,.pgb';
-  function nodes(){ /* the copy's text nodes with their place in the text; the blank drawn for a cursor at a line's end is not text */
-    const v=ta.value, w=document.createTreeWalker(mir, NodeFilter.SHOW_TEXT), N=[], S=[]; let n, o=0;
-    while ((n=w.nextNode())) { if (!n.data || n.parentNode!==mir && n.parentNode.closest(NOT)) continue;
+  function nodes(el=mir, from=0){ /* the copy's text nodes with their place in the text; the blank drawn for a cursor at a line's end is not text */
+    const v=ta.value, w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT), N=[], S=[]; let n, o=from;
+    while ((n=w.nextNode())) { if (!n.data || n.parentNode!==el && n.parentNode.closest(NOT)) continue;
       if (n.data==='\u00a0' && n.parentNode.classList.contains('cur') && v[o]!=='\u00a0') continue;
       if (o>=v.length) break; N.push(n); S.push(o); o+=n.data.length; }
     return {N, S};
@@ -13740,10 +13750,10 @@ const Sheet=(()=>{
   }
   /* room under the last line for what hangs below it (a signature) */
   const room=n=>{ if ((G.extra||0)===n) return; G.extra=n; flowPad(); done(); };
-  const setShift=i=>{ i=Math.max(0, Math.min(i, P.length-1)); if (i===shift) return; shift=i; pads(); };
+  const setShift=i=>{ i=Math.max(0, Math.min(i, P.length-1)); if (G.lr) return setLive(i); if (i===shift) return; shift=i; pads(); };
   const caretOff=()=>ta.selectionDirection==='backward' ? ta.selectionStart : ta.selectionEnd;
   const pageOf=off=>{ let i=P.length-1; while (i>0 && P[i].off>off) i--; return i; };
-  const pageAt=y=>paged() ? Math.max(0, Math.min(P.length-1, Math.floor((y-mir.getBoundingClientRect().top+ta.scrollTop-OUT+GAP/2)/G.H))) : 0;
+  const pageAt=y=>G.lr ? liveI : paged() ? Math.max(0, Math.min(P.length-1, Math.floor((y-mir.getBoundingClientRect().top+ta.scrollTop-OUT+GAP/2)/G.H))) : 0;
   /* the top and bottom of the writing on a sheet, on screen */
   const span=i=>{ const t=origin()+P[i].top+P[i].row*G.lh, n=(i+1<P.length ? P[i+1].row : rows)-P[i].row; return [t, t+n*G.lh]; };
 
@@ -13751,14 +13761,14 @@ const Sheet=(()=>{
   let typed=false, lastAt='', wantEnd=false;
   const side=q=>{ if (!view.classList.contains('wide')) return; const V=view.getBoundingClientRect(); if (q.right+40>V.right) view.scrollLeft+=q.right+40-V.right; else if (q.left-24<V.left) view.scrollLeft-=V.left-q.left+24; };
   function see(mid){
-    const q=caretBox(), M=mir.getBoundingClientRect(), h=ta.clientHeight, pad=Math.min(G.lh, h/6); let s=ta.scrollTop; side(q);
+    const q=caretBox(), M=mir.getBoundingClientRect(), h=ta.clientHeight, pad=Math.min(G.lh, h/6); let s=ta.scrollTop; if (G.lr) return bring(q, mid); side(q);
     if (mid) { const y=q.bottom-M.top+mir.scrollTop; s=y<h*.8 ? 0 : y-h*.7; }
     else if (q.bottom+pad>M.top+h) s+=q.bottom+pad-M.top-h; else if (q.top-pad<M.top) s-=M.top-q.top+pad; else return;
     ta.scrollTop=mir.scrollTop=Math.max(0, s);
   }
   /* last of all, when the copy is complete */
   function done(){
-    if (ov) keepUp(); if (stretched) { stretched=false; if (pin_ && !ov && G.mode!=='WIDE') stretch(pin_); } if (G.mode==='WIDE') { back.hidden=true; pageMoved(); return; } back.hidden=false;
+    if (G.lr) sideDone(); if (ov) keepUp(); if (stretched) { stretched=false; if (pin_ && !ov && G.mode!=='WIDE') stretch(pin_); } if (G.mode==='WIDE') { back.hidden=true; pageMoved(); return; } back.hidden=false;
     const at=ta.selectionStart+'/'+ta.selectionEnd+'/'+ta.value.length;
     if (paged()) { if (typed) { setShift(pageOf(caretOff())); if (at!==lastAt && !focusOn) see(); } marks(); } else if (typed && at!==lastAt) side(caretBox());
     lastAt=at; lines.dataset.paper=mir.dataset.paper||''; if (!mir.dataset.paper) delete lines.dataset.paper;
@@ -13770,11 +13780,12 @@ const Sheet=(()=>{
   let looked=false, ov=null, stretched=false;
   function here(){
     if (!paged() || !cur || root.classList.contains('homeon')) return null; if (ov) return [ov.on+1, P.length]; const n=P.length, c=pageOf(caretOff()), h=ta.clientHeight, s=ta.scrollTop, top=OUT+c*G.H-s;
+    if (G.lr) { const l=slot(c)-view.scrollLeft; return [!looked && l<view.clientWidth-40 && l+G.sw>40 ? c+1 : mainPage()+1, n]; }
     if (!looked && top<h && top+G.H-GAP>0) return [c+1, n];
     return [s<=1 ? 1 : s>=ta.scrollHeight-h-1 ? n : Math.max(0, Math.min(n-1, Math.floor((s+h/2-OUT+GAP/2)/G.H)))+1, n];
   }
   /* the cursor at the end of the page just opened (the last sheet may be mostly empty: not its bottom) */
-  const end=()=>{ looked=false; if (paged()) { setShift(pageOf(caretOff())); see(true); roll(); } };
+  const end=()=>{ looked=false; if (paged()) { setShift(pageOf(caretOff())); if (G.lr) bring(null); see(true); roll(); } };
 
   /* ---- what is selected, drawn on the copy: the text box has it in the right place on one sheet only ---- */
   const HL=!!(window.CSS && CSS.highlights && window.Highlight);
@@ -13782,7 +13793,8 @@ const Sheet=(()=>{
   function marks(){
     const a=ta.selectionStart, b=ta.selectionEnd; if (!HL || P.length<2 || a===b) return clear();
     const T=nodes(), [n,i]=find(T,a), [m,j]=find(T,b-1); if (!n || !m) return clear();
-    const r=document.createRange(); r.setStart(n,i); r.setEnd(m,Math.min(m.data.length, j+1)); CSS.highlights.set('pgsel', new Highlight(r)); root.classList.add('pgsel');
+    const r=document.createRange(); r.setStart(n,i); r.setEnd(m,Math.min(m.data.length, j+1)); const R=[r]; if (G.lr) for (const [i] of copies) { const x=Math.max(a, P[i]?.off??1e9), y=Math.min(b, i+1<P.length ? P[i+1].off : 1e9), m=K.children[i]?.querySelector('.mirc'); if (x>=y || !m) continue; const T=nodes(m, P[i].off), [n,k]=find(T,x), [q,j]=find(T,y-1); if (!n || !q) continue; const r=document.createRange(); r.setStart(n,Math.min(k, n.data.length)); r.setEnd(q,Math.min(q.data.length, j+1)); R.push(r); }
+    CSS.highlights.set('pgsel', new Highlight(...R)); root.classList.add('pgsel');
   }
 
   /* ---- the mouse and the keys ---- */
@@ -13794,10 +13806,14 @@ const Sheet=(()=>{
   /* a text box that does not scroll by itself has no idea how far a page up or down is */
   ta.addEventListener('keydown', e=>{ if (!paged() || !/^Page(Up|Down)$/.test(e.key) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return; e.preventDefault();
     const q=caretBox(), M=mir.getBoundingClientRect(), d=e.key==='PageDown' ? 1 : -1, was=ta.scrollTop, y=Math.max(M.top+G.lh, Math.min((q.top+q.bottom)/2, M.bottom-G.lh)), anchor=ta.selectionDirection==='backward' ? ta.selectionEnd : ta.selectionStart;
+    if (G.lr) { setLive(pageOf(caretOff())); let y2=(q.top+q.bottom)/2+d*view.clientHeight*.85, p=null; const [a,b]=span(liveI), V=view.getBoundingClientRect(), s0=view.scrollTop;
+      if (y2>a && y2<b) { view.scrollTop+=d*view.clientHeight*.85; y2=Math.max(V.top+G.lh/2, Math.min(y2-view.scrollTop+s0, V.top+view.clientHeight-G.lh/2)); p=nearOff(q.left+1, y2); }
+      if (p==null) p=P[liveI+d] ? P[liveI+d].off : d>0 ? ta.value.length : 0;
+      e.shiftKey ? ta.setSelectionRange(Math.min(anchor,p), Math.max(anchor,p), p<anchor ? 'backward' : 'forward') : ta.setSelectionRange(p, p); return repaint(); }
     ta.scrollTop=mir.scrollTop=was+d*ta.clientHeight*.85; let p=nearOff(q.left+1, y); if (p==null || Math.abs(ta.scrollTop-was)<G.lh) p=d>0 ? ta.value.length : 0;
     e.shiftKey ? ta.setSelectionRange(Math.min(anchor,p), Math.max(anchor,p), p<anchor ? 'backward' : 'forward') : ta.setSelectionRange(p, p); repaint(); });
   ta.addEventListener('pointermove', e=>{ py=e.clientY; if (!many() || drag) return; if (e.pointerType==='mouse' && (e.movementX || e.movementY || e.buttons)) { typed=false; setShift(pageAt(py)); } }, true);
-  ta.addEventListener('pointerleave', ()=>{ py=null; if (many() && !drag) setShift(pageOf(caretOff())); });
+  ta.addEventListener('pointerleave', ()=>{ py=null; if (many() && !drag && !G.lr) setShift(pageOf(caretOff())); });
   ta.addEventListener('wheel', ()=>{ typed=false; looked=true; }, {passive:true, capture:true});
   let off=false;
   ta.addEventListener('pointerdown', e=>{ typed=false; looked=false; off=false; if (!paged()) return; const i=pageAt(e.clientY), [a,b]=span(i); off=e.pointerType==='mouse' && e.button===0 && !e.shiftKey && (i!==shift || e.clientY<a || e.clientY>=b && i<P.length-1); setShift(i); }, true);
@@ -13809,9 +13825,9 @@ const Sheet=(()=>{
   addEventListener('pointermove', e=>{ if (!drag) return; if (!e.buttons) { drag=null; return; } drag.x=e.clientX; drag.y=e.clientY; reach(); });
   function reach(){ if (!drag) return; const M=mir.getBoundingClientRect(), q=nearOff(drag.x, Math.max(M.top+2, Math.min(drag.y, M.bottom-2))), by=drag.y<M.top ? drag.y-M.top : drag.y>M.bottom ? drag.y-M.bottom : 0;
     if (q!=null) ta.setSelectionRange(Math.min(drag.p,q), Math.max(drag.p,q), q<drag.p ? 'backward' : 'forward');
-    clearTimeout(drag.t); if (by) drag.t=setTimeout(()=>{ if (drag) { ta.scrollTop+=Math.max(-40, Math.min(40, by)); mir.scrollTop=ta.scrollTop; reach(); } }, 30); }
+    clearTimeout(drag.t); if (by && !G.lr) drag.t=setTimeout(()=>{ if (drag) { ta.scrollTop+=Math.max(-40, Math.min(40, by)); mir.scrollTop=ta.scrollTop; reach(); } }, 30); }
   addEventListener('pointerup', ()=>{ if (drag) clearTimeout(drag.t); drag=null; }, true);
-  ta.addEventListener('scroll', ()=>{ if (!typed && !drag) looked=true; roll(); if (many() && py!=null && !typed && !drag) setShift(pageAt(py)); });
+  ta.addEventListener('scroll', ()=>{ if (!typed && !drag && !G.lr) looked=true; roll(); if (many() && !G.lr && py!=null && !typed && !drag) setShift(pageAt(py)); });
   /* a point on screen, moved onto the nearest writing of its sheet */
   const near=(x, y)=>{ if (G.mode==='WIDE') return [x, y]; const M=mir.getBoundingClientRect(), i=pageAt(y), [a,b]=paged() ? span(i) : [origin(), 1e9]; return [Math.max(M.left+G.x0+1, Math.min(x, M.left+G.x0+G.cw-1)), Math.max(a+2, Math.min(y, b-2))]; };
   /* Ctrl and the wheel (or a pinch on a trackpad) zoom the page, not the browser */
@@ -13823,6 +13839,64 @@ const Sheet=(()=>{
   new ResizeObserver(()=>{ edges(); repaint(); }).observe(view);
 
   /* ---- picking ---- */
+  /* ---- pages from left to right ----
+     Nothing is laid out differently: one page at a time is the real one (live: the one with the cursor, or under the mouse), .page being just as
+     big as its sheet and standing where that sheet has its place in the row. The sheets beside it are copies, made when they come near. */
+  const SGAP=24, K=mk('sdw'); K.setAttribute('aria-hidden','true'); K.hidden=true; view.prepend(K);
+  let liveI=0, copies=new Map(), serial=0, tidyT=0, fresh=false;
+  const sideOn=()=>!!gget('side'), slot=i=>G.px+i*(G.sw+SGAP), yOf=i=>OUT+i*G.H;
+  function row(){ /* the sheets as empty places; called when the page, the sizes or the number of pages change */
+    const n=P.length, H=G.H-GAP, W=slot(n)-SGAP+G.px, k=[n,G.sw,H,G.px,G.py].join(); if (K.dataset.k===k) return; K.dataset.k=k; K.style.width=W+'px'; K.style.height=G.py+H+OUT+'px';
+    while (K.children.length>n) { copies.delete(K.children.length-1); K.lastChild.remove(); }
+    for (let i=0;i<n;i++) { const e=K.children[i]||K.appendChild(mk('', 'sdp')); e.dataset.i=i; e.style.cssText='left:'+slot(i)+'px;top:'+G.py+'px;width:'+G.sw+'px;height:'+H+'px'; }
+  }
+  const textAt=i=>ta.value.slice(P[i].off, i+1<P.length ? P[i+1].off : undefined);
+  function make(i, X){ const t=textAt(i), c=copies.get(i), e=K.children[i]; if (!e || c && c.serial===serial && c.key===key) return; const s=copy(i, X||extras(), true); if (!(c && c.key===key && c.html===s.innerHTML)) { const html=s.innerHTML; e.replaceChildren(s); copies.set(i, {serial, key, t, html}); } else { c.serial=serial; c.t=t; } }
+  /* copies for what is in sight and one sheet beyond; the others are let go */
+  function near2(all){
+    if (!G.lr) return; const a=view.scrollLeft-G.sw*.6, b=view.scrollLeft+view.clientWidth+G.sw*.6; let X=null;
+    for (let i=0;i<P.length;i++) { const l=slot(i), inb=l+G.sw>a && l<b, c=copies.get(i);
+      if (!inb) { if (c && (l+G.sw<a-G.sw*2 || l>b+G.sw*2)) { K.children[i].replaceChildren(); copies.delete(i); } continue; }
+      if (i===liveI) continue; if (!c || c.key!==key || all && c.serial!==serial || c.t!==textAt(i)) make(i, X||(X=extras())); }
+  }
+  function setLive(i){
+    i=Math.max(0, Math.min(i, P.length-1)); const was=liveI, moved=i!==was; if (moved && was<P.length) make(was); /* what is left behind looks as it did */
+    liveI=shift=i; const l=slot(i)+'px', t=G.py+'px', y=yOf(i); if (pg.style.left!==l) pg.style.left=l; if (pg.style.top!==t) pg.style.top=t;
+    pads(); if (box.scrollTop!==y) box.scrollTop=y; if (mir.scrollTop!==y) mir.scrollTop=y; if (moved) { roll(); ta.dispatchEvent(new Event('scroll')); near2(); }
+  }
+  /* a rect on the live sheet, or (with no rect) the sheet itself, brought into sight */
+  function bring(q, mid){
+    const V=view.getBoundingClientRect(), l=slot(liveI), W=view.clientWidth, h=view.clientHeight; let x=view.scrollLeft, y=view.scrollTop;
+    if (G.sw+2*SGAP<=W) { if (l<x+8 || l+G.sw>x+W-8) x=l-(W-G.sw)/2; } else if (q) { if (q.right+40>V.right) x+=q.right+40-V.right; else if (q.left-24<V.left) x-=V.left+24-q.left; } else x=l-16;
+    if (q) { const p=Math.min(G.lh*1.5, h/6), a=q.top-V.top, b=q.bottom-V.top; if (mid && (a<0 || b>h*.8)) y+=a-h*.35; else if (b+p>h) y+=b+p-h; else if (a-p<0) y+=a-p; if (q.top-V.top+view.scrollTop<G.py+G.mt+G.lh*2) y=0; } else if (q===null) y=0;
+    if (Math.abs(x-view.scrollLeft)>1) view.scrollLeft=x; if (Math.abs(y-view.scrollTop)>1) view.scrollTop=y; near2();
+  }
+  /* the app scrolls by setting ta.scrollTop: here that is another sheet, or a place on this one */
+  function goY(y){ if (y===box.scrollTop) return; const d=y-box.scrollTop; if (Math.abs(d)<=40) { view.scrollTop+=d; return; } const i=Math.max(0, Math.min(P.length-1, Math.floor((y-OUT+GAP+1)/G.H))); setLive(i); view.scrollLeft=slot(i)-Math.max(16, (view.clientWidth-G.sw)/2); view.scrollTop=y>=1e8 ? 1e9 : Math.max(0, y-yOf(i)); near2(); }
+  /* after the text was drawn */
+  function sideDone(){
+    serial++; row();
+    if (fresh) { fresh=false; setLive(pageOf(caretOff())); bring(null); } else if (typed) { const at=pageOf(caretOff()); setLive(at); } else setLive(liveI);
+    near2(); clearTimeout(tidyT); tidyT=setTimeout(()=>{ if (G.lr && !ov && !pin_) near2(true); }, 250); /* colours and pictures may have changed in the others too */
+  }
+  view.addEventListener('scroll', ()=>{ if (!G.lr) return; if (!typed && !drag) looked=true; near2(); pageMoved(); }, {passive:true});
+  const over=e=>{ const t=e.target.closest && e.target.closest('.sdp'); return t && G.lr && !ov ? +t.dataset.i : -1; };
+  K.addEventListener('pointermove', e=>{ const i=over(e); if (i<0 || e.pointerType==='touch' || !(e.movementX || e.movementY || e.buttons)) return; typed=false; setLive(i); });
+  K.addEventListener('dragover', e=>{ const i=over(e); if (i>=0) setLive(i); });
+  K.addEventListener('pointerdown', e=>{ const i=over(e); if (i>=0) { typed=false; looked=false; setLive(i); } });
+  K.addEventListener('click', e=>{ const i=over(e); if (i<0) return; const p=nearOff(e.clientX, e.clientY); if (p!=null) { ta.focus({preventScroll:true}); ta.setSelectionRange(p, p); } });
+  /* the wheel of a mouse goes down a sheet, and from its end on to the next; where whole sheets fit it goes along the row */
+  let wT=0, wStart=0, wLock=0;
+  view.addEventListener('wheel', e=>{
+    if (!G.lr || ov || e.ctrlKey || e.defaultPrevented || !out.hidden || Math.abs(e.deltaX)>=Math.abs(e.deltaY)) return; const dy=e.deltaMode ? e.deltaY*25 : e.deltaY, now=performance.now(), max=view.scrollHeight-view.clientHeight; typed=false;
+    if (e.shiftKey) return; if (max<4) { e.preventDefault(); view.scrollLeft+=dy; return; }
+    const stuck=dy>0 ? view.scrollTop>=max-2 : view.scrollTop<=1; if (now-wT>160 || !stuck) wStart=stuck ? now : 0; wT=now; if (!stuck) return;
+    e.preventDefault(); if (!wStart || now<wLock) return; const i=mainPage()+(dy>0 ? 1 : -1); if (i<0 || i>=P.length) return; wLock=now+450; looked=true;
+    setLive(i); view.scrollTo({left:slot(i)-Math.max(16, (view.clientWidth-G.sw)/2), top:dy>0 ? 0 : max, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
+  }, {passive:false});
+  const mainPage=()=>Math.max(0, Math.min(P.length-1, Math.round((view.scrollLeft+view.clientWidth/2-G.px-G.sw/2)/(G.sw+SGAP))));
+  function setSide(v){ if (sideOn()===!!v && (paged() || !can(cur))) return; const i=(here()||[1])[0]-1; gset('side', v ? 1 : 0); if (!paged()) { choose(sizeNow()); } else { if (ov) shut(); live=null; paint(); toPage(Math.min(i, P.length-1)); } status(v ? 'PAGES FROM LEFT TO RIGHT' : 'PAGES ONE BELOW THE OTHER'); draw(); }
+
   /* ---- zooming: what the fingers do is shown at once by stretching the page as it is, and laid out anew as often as that is cheap ---- */
   const LOW=.08, LAST=.5; /* under LAST sheets are not written on but looked at: small, side by side (All pages) */
   const floorZ=()=>paged() ? LOW : G.mode==='CONT' ? .25 : .5;
@@ -13830,6 +13904,7 @@ const Sheet=(()=>{
   /* lay out at z; what is under the point (x, y) on screen stays there */
   function zoomTo(z, x, y){
     pg.style.transform=pg.style.willChange=''; const V=view.getBoundingClientRect(); x=x??V.left+V.width/2; y=y??(ta.scrollTop>0 ? V.top+V.height/2 : V.top);
+    K.style.transform=''; if (G.lr) { const k=view.getBoundingClientRect(), g=G, i=y==null ? 0 : Math.max(0, Math.min(P.length-1, Math.floor((x-k.left+view.scrollLeft-G.px+SGAP/2)/(G.sw+SGAP)))), fx=(x-k.left+view.scrollLeft-slot(i))/G.sw, fy=(y-k.top+view.scrollTop-G.py)/G.ph; live=z; paint(); if (G.z===g.z) return; if (G.lr) { view.scrollLeft=slot(i)+fx*G.sw-(x-k.left); view.scrollTop=G.py+fy*G.ph-(y-k.top); near2(); pageMoved(); try { Ink.align(); Sign.place(); drawLnum(); } catch(e){} } return; }
     const was=G, on=G.mode!=='WIDE', M=mir.getBoundingClientRect(), s=ta.scrollTop, c=on ? y-M.top+s-OUT : (s+y-M.top)/Math.max(1, mir.scrollHeight), dx=(x-M.left-G.x0)/G.z;
     live=z; paint(); if (G.z===was.z) return; if (s>0 || y>M.top+OUT) { ta.scrollTop=on ? c*G.z/was.z+OUT-(y-M.top) : c*mir.scrollHeight-(y-M.top); mir.scrollTop=ta.scrollTop; }
     if (on && view.classList.contains('wide')) view.scrollLeft+=mir.getBoundingClientRect().left+G.x0+dx*G.z-x;
@@ -13860,6 +13935,7 @@ const Sheet=(()=>{
     stretch(p);
   }
   function stretch(p){
+    if (G.lr) { const r=p.t/G.z, V=view.getBoundingClientRect(), x=p.x-V.left+view.scrollLeft, y=p.y-V.top+view.scrollTop; K.style.transformOrigin=x+'px '+y+'px'; pg.style.transformOrigin=(x-slot(liveI))+'px '+(y-G.py)+'px'; pg.style.willChange='transform'; pg.style.transform=K.style.transform='scale('+r+')'; return; }
     const r=p.t/G.z, M=view.getBoundingClientRect(), W=view.clientWidth, h=ta.clientHeight, s=ta.scrollTop, y=p.y-M.top, to=s<=0 && y<OUT ? 0 : Math.max(0, Math.min((s+y)*r-y, ta.scrollHeight*r-h)), L=G.sx-view.scrollLeft;
     const tx=G.sw*r<=W ? (W-G.sw*r)/2-L*r : (p.x-M.left)*(1-r);
     pg.style.willChange='transform'; pg.style.transformOrigin=view.scrollLeft+'px 0'; pg.style.transform='translate('+tx+'px,'+(s*r-to)+'px) scale('+r+')';
@@ -13868,34 +13944,39 @@ const Sheet=(()=>{
 
   /* ---- all pages: copies of the sheets, small and side by side; a click goes to one ---- */
   const O=mk('ovw'); O.tabIndex=-1; O.hidden=true; O.setAttribute('role','list'); O.setAttribute('aria-label','All pages'); pg.append(O);
-  function tiles(){
-    const M=mir.getBoundingClientRect(), S=mir.scrollTop, kids=[...mir.querySelectorAll('.pgb')], L=[], H=G.H-GAP, n=P.length, fs=getComputedStyle(pg).fontSize;
+  /* what the copies of sheets need: code boxes, signatures and drawings, and where */
+  function extras(){
+    const M=mir.getBoundingClientRect(), S=mir.scrollTop, kids=[...mir.querySelectorAll('.pgb')], ps=getComputedStyle(pg), fs=ps.fontSize, ff=ps.fontFamily;
     const laid=[]; /* code boxes and signatures lie over the text: where, counted from the top of the first sheet */
     const near_=(e, y0, y1, x, w)=>laid.push({e, y:y0-M.top+S-OUT, h:y1-y0, x:x-M.left-G.sx, w});
     Code.blocks(ta.value).forEach((b, i)=>{ const E=mir.getElementsByClassName('cb'+i); if (!E.length) return; const a=E[0].getClientRects()[0], R=E[E.length-1].getClientRects(), z=R[R.length-1]; if (!a || !z) return; near_(mk('', 'cbx'), a.top-(G.lh-a.height)/2-2, z.bottom+(G.lh-z.height)/2+2, M.left+G.x0-G.lh*.3, G.cw+G.lh*.3); });
     for (const e of document.querySelectorAll('#sigs .sig')) { const r=e.getBoundingClientRect(), c=e.cloneNode(true); c.className='sig'; c.querySelectorAll('i,button').forEach(x=>x.remove()); near_(c, r.top, r.bottom, r.left, r.width); }
     const ink=[...document.querySelectorAll('#inkPaths>path')].map(e=>{ const b=e.getBBox(), q=(parseFloat(e.getAttribute('stroke-width'))||2); return {e, a:G.mt+(b.y-q)*G.z, b:G.mt+(b.y+b.height+q)*G.z}; });
-    for (let i=0;i<n;i++) {
-      const t=mk('', 'ovt'), sh=mk('', 'ovs'), m=mk('', 'mirc'), r=document.createRange(), top=i*G.H, num=mk('', 'ovn'); num.textContent=i+1;
-      t.setAttribute('role','listitem'); t.tabIndex=i ? -1 : 0; t.setAttribute('aria-label','Page '+(i+1)); t.dataset.i=i;
+    return {kids, fs, ff, laid, ink};
+  }
+  function copy(i, {kids, fs, ff, laid, ink}, caret){ /* sheet i, as it looks */
+      const sh=mk('', 'ovs'), m=mk('', 'mirc'), r=document.createRange(), top=i*G.H, n=P.length, H=G.H-GAP;
       if (i) r.setStartAfter(kids[i-1]); else r.setStart(mir, 0); if (i<n-1) r.setEndBefore(kids[i]); else r.setEnd(mir, mir.childNodes.length);
-      m.append(r.cloneContents()); m.querySelectorAll('.rc').forEach(e=>e.remove()); m.querySelectorAll('.cur').forEach(e=>{ if (e.textContent==='\u00a0') e.remove(); else e.classList.remove('cur'); });
+      m.append(r.cloneContents()); m.querySelectorAll('.rc').forEach(e=>e.remove()); if (!caret) m.querySelectorAll('.cur').forEach(e=>{ if (e.textContent==='\u00a0') e.remove(); else e.classList.remove('cur'); });
       for (const e of m.querySelectorAll('.hr')) { e.style.left=parseFloat(e.style.left)-G.x0+'px'; e.style.top=parseFloat(e.style.top)-G.y0-top+'px'; } /* headings are placed in the copy, not in their line */
-      sh.style.cssText='width:'+G.sw+'px;height:'+H+'px;font-size:'+fs+';line-height:'+G.lh+'px'; m.style.cssText='left:'+G.side+'px;top:'+G.mt+'px;width:'+G.cw+'px';
+      sh.style.cssText='width:'+G.sw+'px;height:'+H+'px;font-size:'+fs+';line-height:'+G.lh+'px'; sh.style.fontFamily=ff; m.style.cssText='left:'+G.side+'px;top:'+G.mt+'px;width:'+G.cw+'px';
       if (mir.dataset.paper) { const l=lines.cloneNode(false); l.style.height=G.k*G.lh+'px'; sh.append(l); }
       for (const o of laid) if (o.e.className==='cbx' && o.y+o.h>top && o.y<top+H) { const e=o.e.cloneNode(true); e.style.cssText='left:'+o.x+'px;top:'+(o.y-top)+'px;width:'+o.w+'px;height:'+o.h+'px'; sh.append(e); }
       sh.append(m);
       const mine=ink.filter(o=>o.b>top && o.a<top+H); if (mine.length) { const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','ovi'); s.style.cssText='left:'+G.side+'px;top:'+(G.mt-top)+'px;transform:scale('+G.z+')'; for (const o of mine) s.append(o.e.cloneNode(true)); sh.append(s); }
       for (const o of laid) if (o.e.className==='sig' && o.y+o.h>top && o.y<top+H) { const e=o.e.cloneNode(true); e.style.cssText='left:'+o.x+'px;top:'+(o.y-top)+'px;width:'+o.w+'px;height:'+o.h+'px'; sh.append(e); }
-      const f=mk('', 'ovf'); f.append(sh); t.append(f, num); L.push(t);
-    }
+      return sh;
+  }
+  function tiles(){
+    const X=extras(), L=[], H=G.H-GAP;
+    for (let i=0;i<P.length;i++) { const t=mk('', 'ovt'), num=mk('', 'ovn'), f=mk('', 'ovf'); num.textContent=i+1; t.setAttribute('role','listitem'); t.tabIndex=i ? -1 : 0; t.setAttribute('aria-label','Page '+(i+1)); t.dataset.i=i; f.append(copy(i, X)); t.append(f, num); L.push(t); }
     O.replaceChildren(...L); O.style.setProperty('--w', G.sw); O.style.setProperty('--h', H);
   }
   function view_(z, x, y){
     z=Math.max(LOW, Math.min(LAST, z)); if (ov) return ov.size(z, x, y);
-    const V=view.getBoundingClientRect(), i=y==null ? (here()||[1])[0]-1 : pageAt(y), at=(here()||[1])[0]-1, back=zoomOf();
+    const V=view.getBoundingClientRect(), i=y==null || G.lr ? (here()||[1])[0]-1 : pageAt(y), at=(here()||[1])[0]-1, back=zoomOf();
     pg.style.transform=pg.style.willChange=''; if ($('fr').offsetWidth && findOff) findOff();
-    if (G.z<.45 || G.z>.8) { live=.6; paint(); } /* small copies of big letters cost more to draw */
+    flat=true; if (G.z<.45 || G.z>.8 || G.lr) { live=G.z<.45 || G.z>.8 ? .6 : G.z; paint(); K.style.transform=''; } /* small copies of big letters cost more to draw */
     ov={z:0, on:at, k:cur, v:ta.value, key, back:typeof back==='number' && back<.6 ? 'AUTO' : back, at:tileAt, size:sized};
     view.scrollLeft=0; O.hidden=false; root.classList.add('ovw'); tiles(); O.children[at]?.classList.add('on'); O.style.width=view.clientWidth+'px'; sized(z);
     const t=O.children[i]; if (t) { const r=t.getBoundingClientRect(); O.scrollTop+=r.top+r.height/2-(y??V.top+V.height/2); } if (!W.contains(document.activeElement)) O.focus({preventScroll:true}); status('ZOOM '+pct());
@@ -13907,9 +13988,9 @@ const Sheet=(()=>{
     if (ov.z===z) return; const a=ov.z && tileAt(x??O.clientWidth/2, y??O.getBoundingClientRect().top+O.clientHeight/2); ov.z=z; O.style.setProperty('--r', z/G.z);
     if (a) { const r=O.children[a.i].firstChild.getBoundingClientRect(); O.scrollTop+=r.top+a.f*r.height-(y??O.getBoundingClientRect().top+O.clientHeight/2); }
   }
-  function shut(){ if (!ov) return; ov=null; O.hidden=true; O.replaceChildren(); root.classList.remove('ovw'); }
+  function shut(){ if (!ov) return; ov=null; flat=false; O.hidden=true; O.replaceChildren(); root.classList.remove('ovw'); }
   /* page i in sight, a part f of it at y on screen */
-  function toPage(i, f, y){ i=Math.min(i, P.length-1); typed=false; looked=true; ta.scrollTop=f==null ? i*G.H+(i ? OUT/2 : 0) : OUT+i*G.H+f*(G.H-GAP)-(y-view.getBoundingClientRect().top); mir.scrollTop=ta.scrollTop; setShift(i); paint(); }
+  function toPage(i, f, y){ i=Math.min(i, P.length-1); typed=false; looked=true; if (G.lr) { setLive(i); bring(null); if (f!=null) view.scrollTop=G.py+f*G.ph-(y-view.getBoundingClientRect().top); paint(); return; } ta.scrollTop=f==null ? i*G.H+(i ? OUT/2 : 0) : OUT+i*G.H+f*(G.H-GAP)-(y-view.getBoundingClientRect().top); mir.scrollTop=ta.scrollTop; setShift(i); paint(); }
   function leave(i, put){ if (!ov) return; const back=ov.back; shut(); live=null; gset('zoom', back); paint(); if (i!=null) { if (put) { ta.setSelectionRange(P[i]?.off||0, P[i]?.off||0); } toPage(i); } ta.focus({preventScroll:true}); said(); }
   /* the page below changed: new copies; another page, or no sheets any more: over */
   function keepUp(){ if (!ov) return; if (ov.k!==cur || !paged() || $('fr').offsetWidth || root.classList.contains('homeon') || ed.hidden) { shut(); live=null; return repaint(); } if (ov.v!==ta.value || ov.key!==key) { ov.v=ta.value; ov.key=key; tiles(); O.style.setProperty('--r', ov.z/G.z); O.style.width=view.clientWidth+'px'; } }
@@ -13972,7 +14053,7 @@ const Sheet=(()=>{
     if (document.fullscreenEnabled) { const f=b('full', svg('full'), document.fullscreenElement ? 'Leave full screen' : 'Full screen', ()=>{ (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(()=>{}); }, 'rd'); f.setAttribute('aria-pressed', !!document.fullscreenElement); r.append(f); }
     W.append(r);
     if (can(cur) && innerWidth>=700) { const f=layout(cur), c=f==='CONT' || f==='WIDE', s=mk('', 'zr zs'), g=mk('', 'zg'); g.setAttribute('role','group'); g.setAttribute('aria-label','Layout');
-      for (const [v,t,h] of [['P','Pages','Sheets of paper, one after another'],['C','Continuous','One long sheet, no page breaks']]) { const x=b(v, t, h, ()=>choose(v==='C' ? 'CONT' : sizeNow())); x.setAttribute('aria-pressed', v==='C' ? f==='CONT' : !c); g.append(x); }
+      const sd=sideOn(); for (const [v,t,h] of [['P','Pages','Sheets of paper, one below the other'],['side','Sideways','Sheets of paper from left to right'],['C','Continuous','One long sheet, no page breaks']]) { const x=b(v, t, h, ()=>v==='C' ? choose('CONT') : setSide(v==='side')); x.setAttribute('aria-pressed', v==='C' ? f==='CONT' : !c && sd===(v==='side')); g.append(x); }
       const o=document.createElement('select'); o.dataset.z='size'; o.setAttribute('aria-label','Page size'); o.title='Page size'; o.disabled=c; const now=sizeNow(), land=/-L$/.test(now); for (const n of Object.keys(SIZES)) o.add(new Option(NAMES[n], n)); o.value=now.replace(/-L$/,''); o.onchange=()=>{ lastSize=o.value+(land ? '-L' : ''); choose(lastSize); };
       s.append(g, o); W.append(s); }
     if (had) { const e=W.querySelector('[data-z="'+had+'"]'); if (e) e.focus(); }
@@ -14000,6 +14081,9 @@ const Sheet=(()=>{
     {t:'Orientation', sub:[
       {t:'Portrait', on:()=>!/-L$/.test(layout(cur)), act:back2(()=>choose(sizeNow().replace(/-L$/,'')))},
       {t:'Landscape', on:()=>/-L$/.test(layout(cur)), act:back2(()=>choose(sizeNow().replace(/-L$/,'')+'-L'))}]},
+    {t:'Direction', sub:[
+      {t:'One below the other', on:()=>paged() && !sideOn(), act:back2(()=>setSide(false))},
+      {t:'From left to right', on:()=>paged() && sideOn(), act:back2(()=>setSide(true))}]},
     '-',
     {get t(){ return 'Use this for all '+kind(); }, get dis(){ return !cur || isShared(cur) || layout(cur)===usual(cur); }, act:back2(()=>{ const f=layout(cur); setUsual(f, isScratch(cur)); toast(fmtName(f)+' is now the usual layout for '+kind()+'. A page with a size of its own keeps it.', 6); })}];
   const ZOOM=[{t:'Zoom in', act:back2(()=>step(1))}, {t:'Zoom out', act:back2(()=>step(-1))}, '-', {t:'100%', on:()=>!ov && zoomOf()==='AUTO', act:back2(()=>setZoom('AUTO'))}, {t:'Fit the width', on:()=>!ov && zoomOf()==='FIT', act:back2(()=>setZoom('FIT'))}, {t:'All pages', get dis(){ return !paged(); }, on:()=>!!ov, act:()=>allPages()}];
@@ -14008,7 +14092,9 @@ const Sheet=(()=>{
   const rowTops=()=>{ const o=origin(), L=[]; for (let i=0;i<P.length;i++) for (let r=P[i].row, e=i+1<P.length ? P[i+1].row : rows; r<e; r++) L.push(o+P[i].top+r*G.lh); return L; };
   /* the paper a page is exported and printed on; none picked: as before */
   const paperOf=k=>{ const f=layout(k, false); return f==='CONT' || f==='WIDE' ? null : paper(f); };
-  return {fit, flow, room, done, end, here, near, count, can, pin, choose, rowTops, paperOf, okFmt, usualOf, fmtName, setUsual, button, close, reset:()=>{ C=null; },
+  /* (from left to right) something in the copy, on whichever sheet, brought into sight */
+  const show=el=>{ if (!G.lr) return false; const y=el.getBoundingClientRect().top-mir.getBoundingClientRect().top+mir.scrollTop; setLive(Math.floor((y-OUT+GAP)/G.H)); bring(el.getBoundingClientRect(), true); return true; };
+  return {fit, flow, room, done, end, here, bring:show, get side(){ return !!G.lr; }, near, count, can, pin, choose, rowTops, paperOf, okFmt, usualOf, fmtName, setUsual, button, close, reset:()=>{ C=null; },
     get on(){ return G.mode!=='WIDE'; }, get paged(){ return many(); }, get z(){ return G.z; }, get x0(){ return G.mode==='WIDE' ? 0 : G.x0; }, get y0(){ return G.mode==='WIDE' ? 0 : G.y0; }, get pads(){ return G.mode==='WIDE' ? 0 : P[P.length-1].top-P[shift].top; }, get cw(){ return G.mode==='WIDE' ? 0 : G.cw; }, get layout(){ return layout(cur); }, menu:MENU, zoom:ZOOM};
 })();
 
@@ -17498,6 +17584,7 @@ const Find=(()=>{
   function reveal(){
     if (!want) return; want=false;
     const el=mir.querySelector('.fc'); if (!el) return;
+    if (Sheet.bring(el)) return;
     const top=el.offsetTop, h=ta.clientHeight;
     if (top<ta.scrollTop+h*.15 || top>ta.scrollTop+h*.75) { ta.scrollTop=Math.max(0, top-h*.35); mir.scrollTop=ta.scrollTop; }
   }
@@ -24755,7 +24842,7 @@ const Search=(()=>{
     }
     if (pick) {
       ta.setSelectionRange(pick[0], pick[1]); try { paint(); } catch(e){}
-      requestAnimationFrame(()=>{ const c=mir.querySelector('.cur'), hgt=ta.clientHeight; if (c) { const top=c.offsetTop; ta.scrollTop=Math.max(0, top-hgt*.35); mir.scrollTop=ta.scrollTop; } });
+      requestAnimationFrame(()=>{ const c=mir.querySelector('.cur'), hgt=ta.clientHeight; if (c && !Sheet.bring(c)) { const top=c.offsetTop; ta.scrollTop=Math.max(0, top-hgt*.35); mir.scrollTop=ta.scrollTop; } });
     }
   }
   /* ---- clicks and keys ---- */
