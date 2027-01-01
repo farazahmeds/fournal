@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 166;
+  const UPTO = 167;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -115,6 +115,7 @@ const Demo = (() => {
       lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened'), rota:key('rota.py', ago(2, 16), 'opened'), front:key('Shop front', ago(2, 17), 'opened'),
       tunes:key('Café playlist', ago(1, 9), 'opened'), hours:key('opening-hours.sql', ago(1, 12), 'opened'), guests:key('Guest list', ago(1, 15), 'opened')};
 
+    const TRASH = {}; /* written once the boards are made */
     await part('journal', async () => {
       const start = deck(START), then = deck(THEN), more = deck(MORE), end = deck(END), title = deck(TITLES), mood = deck(MOODS);
       for (let n = 11; n < 430; n++) {
@@ -242,8 +243,15 @@ const Demo = (() => {
       await page(K.ideas, '• a loyalty card that is a drawing you finish, one line a coffee\n• bread for the harbour kiosk?\n• soup on Thursdays\n• a shelf where people leave books #cafe\n\n' + font('type', 'Name for the sourdough starter: Doughlores.'), ago(0, 7, 40));
       await page(K.promise, '# Rules for myself\n\n1. Outside every day.\n2. Finish before starting.\n3. Ask for help early.\n4. No work on Sundays.\n\nThis page is locked, so I cannot quietly change them.', ago(88, 8));
       Object.assign(F.pin, {[K.week]:ago(3)}); Object.assign(F.star, {[K.tart]:ago(2), [K.week]:ago(1), [A.dayKey(new Date(when(-10)))]:ago(9)}); F.lock[K.promise] = ago(88);
-      const gone = key('Old opening hours', ago(30, 10)), gone2 = key('Names we did not pick', ago(35, 10)); delete F.names[gone2];
-      await meta('ztrash', {d:{[gone]:{at:ago(1, 15), text:'Monday to Friday, seven to three. Nobody should work these hours.'}, [gone2]:{at:ago(4, 15), text:'# Names we did not pick\n\nThe Soggy Biscuit\nCrumbs\nTea and Sympathy'}}});
+      /* what was deleted, in Trash: two pages, a picture, a PDF, and a folder with its pages. A board joins them below */
+      const gone = key('Old opening hours', ago(30, 10)), gone2 = key('Names we did not pick', ago(35, 10)), fair = key('Winter stall', ago(50, 10)), soup = key('Soup for forty', ago(49, 10)), wrong = key('Sign, wrong green', ago(8, 10)), copy = key('Oven manual, second copy', ago(7, 10)); delete F.names[gone2];
+      F.src[wrong] = {t:'pic', n:'Sign, wrong green.jpg', h:'demoWrongSgn', s:30110}; F.src[copy] = {t:'pdf', n:'Oven manual.pdf', h:mark12, s:book.length, c:1};
+      Object.assign(TRASH, {[gone]:{at:ago(1, 15), text:'Monday to Friday, seven to three. Nobody should work these hours.\n\n' + table([['Day', 'Open'], ['Monday', '7 to 3'], ['Friday', '7 to 3'], ['Sunday', 'shut']]), f:'cafe'},
+        [copy]:{at:ago(1, 12), text:'Oven manual.pdf\n\n' + MANUAL.map(p => p.join('\n')).join('\n\n'), f:'opened'},
+        [gone2]:{at:ago(4, 15), text:'# Names we did not pick\n\nThe Soggy Biscuit\nCrumbs\nTea and Sympathy'}, [wrong]:{at:ago(4, 11), text:'\n' + A.picText(hills, 'center') + '\n\nToo green. Mia agrees.', f:'opened'},
+        'zf:winter':{at:ago(12, 16), fo:{F:[{id:'winter', name:'Winter market'}], B:[], T:[], P:[fair, soup]}},
+        [fair]:{at:ago(12, 16), f:'winter', text:head(1, 'Winter stall') + '\n\nOne table, two thermos flasks, no electricity.\n\n• ' + bold('gloves without fingers') + '\n• a lamp\n• ' + strike('the big oven') + '\n\nThey gave our place to the candle people. Next year.'},
+        [soup]:{at:ago(12, 16), f:'winter', text:head(1, 'Soup for forty') + '\n\n' + table([['What', 'How much'], ['Onions', '4 kg'], ['Lentils', '3 kg'], ['Stock', '12 l']]) + '\n\nStart the evening before.'}});
     });
 
     /* ---- boards. make(name, o): lists = names (* = finished), cards = [title, list number, more] ---- */
@@ -292,10 +300,13 @@ const Demo = (() => {
         ['Stall list', 2, {mem:[ANA], pts:'2', code:['stalls.csv', 'stall,who,table\nbread,Robin,1\nlemonade,Ana,2\nbooks,Tom,3', 'csv']}],
         ['Pick a date', 3, {mem:[ME], pts:'1'}], ['Tell the neighbours', 3, {mem:[TOM], pts:'2'}], ['Find a rain plan', 3, {mem:[MIA], pts:'3'}]],
         events:[[MIA, 'add', 'Poster', 6, false, {l:'To do'}], [TOM, 'move', 'Tell the neighbours', 2, false, {from:'Doing', to:'Done'}], [TOM, 'done', 'Tell the neighbours', 2, true], [MIA, 'assign', 'Poster', 1, true, {n:'Robin'}], [MIA, 'mention', 'Ask the council for the street permit', 0, true, {n:'Robin', text:'@Robin they close at noon on Fridays!'}]]});
+      const old = await make('Food truck', {color:'#3aa9a3', sym:'🚚', lists:['Dreams', 'To do', 'Done*'], cards:[['Paint it harbour blue', 0], ['A name for the truck', 0], ['Ask what a permit costs', 1], ['Find out if any of us can park it', 1], ['Look at one, in the rain', 2]]});
+      { const i = L0.findIndex(b => b.id === old.id); TRASH['zb:' + old.id] = {at:ago(2, 18), fo:{F:[], B:L0.splice(i, 1), T:[], P:[]}}; }
       await make('Flat repairs', {color:'#76763a', sym:'tool', lists:['Someday', 'This week', 'Done*'], cards:[['Paint the hallway', 0, {cover:'#94762e'}], ['New lamp for the desk', 0], ['Fix the dripping tap', 1, {due:ahead(2), prio:2}], ['Return the drill', 1, {due:ahead(0, 19), lb:[3]}], ['Squeaky door', 2], ['Curtains', 2]]});
       const trip = await make('Lisbon', {fo:'trips', color:'#c9a227', sym:'~sun', lists:['To book', 'Booked*'], cards:[['Tram day pass', 0], ['Table for Saturday', 0, {due:ahead(12)}], ['Flights', 1], ['Room with a view', 1, {img:'sea'}]]});
       Object.assign(F.f.X.find(f => f.id === 'trips'), {b:trip.id, td:1});
     });
+    await part('trash', () => meta('ztrash', {d:TRASH}));
 
     await part('atlas', async () => {
       const cards = (done, open, d) => [...open.map((t, i) => [t, i ? 0 : 1, {mem:[ME], ...(d && !i ? {due:ahead(d)} : {})}]), ...done.map(t => [t, 2])], Q = {};
