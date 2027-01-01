@@ -29,6 +29,7 @@ if (new URLSearchParams(location.search).has('demo')) {
 <script>/* keep the first screen hidden until it is known which one it is: the landing page, a password, or a shared page */ document.documentElement.classList.add('opening');</script>
 <style>
 html.opening #boot{visibility:hidden}
+html.goto #ed{opacity:0} /* opened by its address: nothing else shows on the way there (Addr) */
 /* Px437/WebPlus IBM VGA 8x16 from the Ultimate Oldschool PC Font Pack by VileR (int10h.org), CC BY-SA 4.0 */
 @font-face{font-family:'IBM VGA';src:url(fonts/WebPlus_IBM_VGA_8x16.woff) format('woff');font-display:swap}
 /* VOICE: a quiet machine that exists only for writing
@@ -4596,6 +4597,7 @@ const confirmBack = (() => {
   return {ok:!q.get('error') && !q.get('error_code') && !!q.get('access_token'), type:q.get('type')||'', mail, why:q.get('error_code')||'', google,
     desc:q.get('error_description')||'', at:q.get('access_token')||'', rt:q.get('refresh_token')||'', pt:q.get('provider_token')||''}; /* pt: Google's own short-lived pass, for the key in Drive (gkey.js) */
 })();
+let addrSoon=()=>{}; /* the address bar follows what is on the screen: see Addr */
 let sb=null, uid=null, online=false, localMode=false;
 /* offPw: after an offline login, the password is held in memory (never stored)
    only until the connection is back and the login can be made; LOCK forgets it.
@@ -5328,7 +5330,7 @@ function offPwHint(){
   hint.hidden=false;
 }
 /* a first visit gets the landing page at once, without waiting for the login library (submit() waits for it) */
-const early=!window.FDEMO && !!(CFG.supabaseUrl && CFG.supabaseKey) && !email && !offMode() && !confirmBack && !location.hash;
+const early=!window.FDEMO && !!(CFG.supabaseUrl && CFG.supabaseKey) && !email && !offMode() && !confirmBack && (!location.hash || /^#\//.test(location.hash));
 if (early) { emailHint(); ask('email','EMAIL: '); document.documentElement.classList.remove('opening'); }
 ready.then(async()=>{
   Share.parse();
@@ -5861,6 +5863,7 @@ ta.addEventListener('keydown', e=>{
 async function unlock(){
   if (typeof Packages !== 'undefined') Packages.start(uid || offEmail || 'local');
   mode='edit'; boot.hidden=true; ed.hidden=false; ki.type='text'; armLock(); rememberNow();
+  const to=Addr.take(); /* a link to one thing in this journal */
   await openEntry(today());
   prefBase={...prefSnap(), at:{}, t:0};
   /* a name given at signup becomes NAME now that the journal is open */
@@ -5875,15 +5878,17 @@ async function unlock(){
   autoBackup(); GCal.start().catch(()=>{});
   const welcome=!gget('welcomed:'+(uid||'local'));
   /* first sign-in lands on the home screen too (it explains itself; F1 and Help have the rest) */
-  const home=!/^#p\//.test(location.hash) && Home.enabled();
+  const went=!!to && await Addr.arrive(to), home=!went && !/^#p\//.test(location.hash) && Home.enabled();
   if (home) await Home.show();
+  if (to && !went) Addr.late(to, prefs).catch(()=>{});
   if (Boards.parse()) await Boards.takeLink().catch(()=>{});
   await prefs; if (!welcome) asked=askOldLock();
-  if (welcome) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); if (!home) { openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); } }
+  if (welcome) { gset('welcomed:'+(uid||'local'), true); gset('news', NEWS_V); if (!home && !went) { openCmd(); show([...WELCOME, ...HELP.slice(5)], 1); } }
   else if (!asked && gget('news')!==NEWS_V) { const seen=gget('news'); gset('news', NEWS_V); const fresh=NEWS.filter(n=>typeof seen!=='number' || n[0]>seen); toast('New: '+fresh.slice(0,2).map(n=>n[1]).join(', ')+'. Type WHATSNEW for more.', 9); }
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [161,'a link for everything', ['The address bar shows where you are now: every page, day, board, card, folder, to-do stack and year of goals has a link of its','own, like fournal.net/#/you/scratch/golden-island. Bookmark it, keep it in a tab, or reload and you are back at the same place.','It still works after you rename the page. Only you can open these; to show a page to somebody, use the Share button.'], '2027-01-01'],
  [160,'a tab for opened files', ['Beside a scratch page, the strip down the left has a tab of its own for the files you opened, under Scratch, and the Scratch','tab lists only scratch pages. The tab follows the page you are on. Drag a page onto the other tab to move it there, and','open another file with the button at the top of the list.'], '2027-01-01'],
  [159,'duplicate a scratch page', ['File > This scratch > Duplicate (it was called This page) makes a copy of the page you are on and opens it; right-click a','page or its tab for the same. Copies are named Plan copy, Plan copy 2, Plan copy 3, and a code page keeps its ending:','prices.py gives prices copy.py. On a day the menu is called This day.'], '2027-01-01'],
  [158,'a colour for a folder', ['Right-click a scratch folder (hold it on a phone) and pick Colour: twenty to choose from, or any other with the last one.','Its icon takes the colour everywhere you see the folder; tick Colour the name too and its name does as well.'], '2027-01-01'],
@@ -8308,7 +8313,7 @@ function xRename(){
   i.addEventListener('blur', ()=>end(true));
 }
 let lastS='READY';
-function status(s){ lastS=s; lastStatus = s+(!localMode && uid && !online ? '  │  OFFLINE' : '')+'  │  '+words(ta.value)+' WORDS' + (lockedHere() && !/LOCKED|READ ONLY/.test(s) && !document.documentElement.classList.contains('homeon') ? '  │  LOCKED' : '') + (localMode?'  │  THIS DEVICE ONLY':'') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
+function status(s){ lastS=s; addrSoon(); lastStatus = s+(!localMode && uid && !online ? '  │  OFFLINE' : '')+'  │  '+words(ta.value)+' WORDS' + (lockedHere() && !/LOCKED|READ ONLY/.test(s) && !document.documentElement.classList.contains('homeon') ? '  │  LOCKED' : '') + (localMode?'  │  THIS DEVICE ONLY':'') + Share.tag(); if (!hinting) sl.textContent=lastStatus; }
 ta.addEventListener('input', e => {
   histInput(e);
   lastEdit=Date.now();
@@ -8391,7 +8396,7 @@ const Web=(()=>{
   /* surely an address, not a page called a.py or notes.md */
   const sure=x=>{ x=String(x||'').trim(); return !!norm(x) && (/^(https?:\/\/|mailto:|www\.)/i.test(x) || MAIL.test(x) || /^[^\/]+\.[^\/]+\/\S/.test(x)); };
   const show=u=>String(u).replace(/^(https?:\/\/(www\.)?|mailto:)/i,'').replace(/\/$/,'');
-  const open=u=>{ u=norm(u); if (!u) return false; if (/^mailto:/.test(u)) location.href=u; else window.open(u, '_blank', 'noopener,noreferrer'); return true; };
+  const open=u=>{ u=norm(u); if (!u) return false; if (!window.FDEMO && u.startsWith(location.origin+'/#/')) location.hash=u.slice(location.origin.length+1); /* something of one's own: right here */ else if (/^mailto:/.test(u)) location.href=u; else window.open(u, '_blank', 'noopener,noreferrer'); return true; };
   const RX=()=>/\[([^\[\]\n]+)\]\(([^\s()]+)\)|(?<![\p{L}\p{N}@\/.])(?:https?:\/\/|www\.)[^\s<>"]+/giu;
   /* the text cut into plain pieces and links: {t} or {t, u} */
   function parts(t){
@@ -13681,7 +13686,7 @@ const Folders={
   async load(){ let d=null; try { await this.busy; } catch(e){} if (this.up) await Promise.race([this.up, new Promise(r=>setTimeout(r, 4000))]); const rev=this.rev; let tx=null; try { const e=await getEntry('zfolders'); tx=e && e.text || null; d=tx ? JSON.parse(tx) : null; } catch(e){} if (rev!==this.rev) return this.load(); /* changed here while it was read */ this.d = d && d.f && d.in ? d : {f:{S:[],X:[]}, in:{}}; this.d.names=this.d.names||{}; this.d.f.X=this.d.f.X||[];
     this.seen=tx; const o=ls.get('e:zfolders'); if (tx && o && !o.p && o.s) this.cl={s:o.s, text:tx};
     if ((this.d.f.S||[]).length) { for (const f of this.d.f.S) if (f && f.id && !this.d.f.X.some(x=>x.id===f.id)) this.d.f.X.push(f); this.d.f.S=[]; this.save(); }
-    this.d.f.S=[]; this.ok=uid||true; try { if (Opened.isPdf(cur)) Reader.sync(); } catch(e){} /* its pages changed on another device */ return this.d; },
+    this.d.f.S=[]; this.ok=uid||true; addrSoon(); try { if (Opened.isPdf(cur)) Reader.sync(); } catch(e){} /* its pages changed on another device */ return this.d; },
   /* before the first load: the list as this device has it, so a tree can be drawn at once */
   async peek(){ if (this.ok===(uid||true)) return true; const o=ls.get('e:zfolders'), l=await cacheRead(o, 'zfolders'); if (this.ok===(uid||true)) return true; if (!l || !l.text) return false;
     try { this.d=this.fix(JSON.parse(l.text)); } catch(e){ return false; } this.seen=l.text; if (!o.p && o.s) this.cl={s:o.s, text:l.text}; return true; },
@@ -13689,7 +13694,7 @@ const Folders={
   named(k){ return (this.d.names||{})[k]||''; },
   async setName(k,v){ await this.load(); if (Locks.has(k)) return false; if (v) this.d.names[k]=String(v).slice(0,80); else delete this.d.names[k]; await this.save(); },
   /* saves run one after another, and a load waits for them, so it never reads back an older list */
-  save(){ const rev=++this.rev, one=f=>navigator.locks ? navigator.locks.request('fournal:zfolders', f) : f();
+  save(){ addrSoon(); const rev=++this.rev, one=f=>navigator.locks ? navigator.locks.request('fournal:zfolders', f) : f();
     const w=this.busy=(this.busy||Promise.resolve()).catch(()=>{}).then(()=>one(()=>this.keep()));
     /* to the cloud one after another too, and only the newest: two quick changes never land the wrong way round */
     return this.up=(this.up||Promise.resolve()).then(()=>w).then(async()=>{ if (rev!==this.rev) return; try { await this.send(rev); } catch(e){} }).catch(()=>{}); },
@@ -14561,7 +14566,7 @@ async function lock(msg){
   if (mode==='hist') closeHist();
   if (mode!=='edit' && mode!=='cmd') return;
   clearTimeout(lockT); await flush(); await Ver.snap(); await Ver.q; Ver.mem.clear(); Img.forget(); Inbox.forget(); Home.forget(); Side.forget(); try { Boards.forget(); } catch(e){} try { Todo.forget(); } catch(e){} try { Goals.forget(); } catch(e){} try { Sign.forget(); } catch(e){} try { Due.forget(); } catch(e){} try { GCal.forget(); } catch(e){} try { Search.forget(); } catch(e){} vFor=null; await Share.leaving(null); await Share.stop(); await forget(); uncls(); ta.value=''; mir.textContent=''; cur=null; Ink.mount(null,''); out.hidden=true;
-  cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; askOpen();
+  cl.hidden=true; st.hidden=false; ed.hidden=true; boot.hidden=false; Addr.clear(); askOpen();
   if (sb && online && !viaGoogle()) { try { await sb.auth.signOut({scope:'local'}); } catch(e){} }
   uid=null; online=false; DEK=null; offPw=null; Cloud.forget(); line(msg); line(); focusAsk();
   wasLocked=true;
@@ -17852,16 +17857,18 @@ const Home=(()=>{
   /* the browser's Back button: leaving home adds one history step, so Back comes home and Forward goes to the page again.
      Only ever one step: coming home any other way (HOME, Esc, the menu) quietly takes that step back */
   const AWAY='fournal-away', isAway=()=>!!(history.state && history.state.fk===AWAY);
-  let skipPop=0, fwdK=null;
+  let skipPop=0, fwdK=null, popped=null;
   function away(){ if (!ed || ed.hidden || isAway()) return; try { history.pushState({fk:AWAY}, ''); } catch(e){} }
   function backHome(){ if (!isAway()) return; fwdK=cur; skipPop++; try { history.back(); } catch(e){ skipPop--; } }
   addEventListener('popstate', ()=>{
-    if (skipPop) { skipPop--; return; }
-    if (!ed || ed.hidden || (Share.L && Share.L.guest) || /^#p\//.test(location.hash||'')) return;
+    if (skipPop) { skipPop--; if (popped) popped(); addrSoon(); return; }
+    if (!ed || ed.hidden || (Share.L && Share.L.guest) || /^#p\//.test(location.hash||'') || Addr.typed()) return; /* typed: hashchange has it */
     if (!isAway()) { if (Boards.goBack()) return away(); if (!on) { fwdK=cur; show(); } return; } /* from a board on an atlas, Back goes to the atlas */
     /* Forward, back to the page Back left */
-    if (on) { const k=fwdK; fwdK=null; if (k && k!==cur) openEntry(k, undefined, hide); else { hide(); ta.focus(); } }
+    if (on) { const k=fwdK; fwdK=null; if (Addr.leads()) return Addr.forward(); if (k && k!==cur) openEntry(k, undefined, hide); else { hide(); ta.focus(); } }
   });
+  /* an address typed or pasted over this one added a history step: taken back, so there is never more than the one */
+  function unstep(){ return new Promise(res=>{ const t=setTimeout(()=>{ popped=null; skipPop=0; res(); }, 800); popped=()=>{ clearTimeout(t); popped=null; res(); }; skipPop++; try { history.back(); } catch(e){ popped(); skipPop--; } }); }
   /* J: today's page; X: a new scratch page; W: a new scratch page with the Collaborate window over it */
   async function start(c){
     if (c==='J') { if (cur!==today()) await openEntry(today(), undefined, hide); else { hide(); ta.focus(); paint(); } if (cur===today()) status('TODAY'); return; }
@@ -18389,7 +18396,7 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   /* the text size changed: measure again */
   const fit=()=>{ if (on) place(); };
-  return {fit, show, hide, forget, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, withPage, delPage, delFolder, duplicate, duplicateOpen};
+  return {fit, show, hide, forget, cmd, get on(){ return on; }, AWAY, unstep, backHome, get popping(){ return skipPop>0; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, withPage, delPage, delFolder, duplicate, duplicateOpen};
 })();
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
@@ -18998,7 +19005,7 @@ const Boards=(()=>{
   const bare=b=>{ const o={...b}; delete o.key; delete o._pn; delete o._up; delete o._c; delete o._w; return o; };
   async function putBack(bs){ await loadList(); for (const b of bs) { if (!byId(b.id)) L.push(...await withKeys([{...b}])); else byId(b.id).mail=b.mail; mailSet(b, b.mail||{due:true, done:'mine', assign:true}); } await listSave(); }
   async function purge(bs){ for (const b of bs) { if (b.cloud) { if (!cloud()) return false; const {error}=await sb.from('boards').delete().eq('id', b.id); if (error) return false; } kv('del', ck(b.id)).catch(()=>{}); } return true; }
-  async function listSave(){ if (!L) return; try { ls.set('boards', await enc(JSON.stringify(L.map(bare)))); } catch(e){} }
+  async function listSave(){ if (!L) return; addrSoon(); try { ls.set('boards', await enc(JSON.stringify(L.map(bare)))); } catch(e){} }
   async function listRead(){ const s=ls.get('boards'); if (!s) return []; try { const a=JSON.parse(await dec(s)); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   async function withKeys(a){ for (const b of a) if (!b.key && b.raw) { try { b.key=await keyOf(b.raw); } catch(e){} } return a.filter(b=>b.key); }
   /* the list as this device has it: no wait for the cloud. False when it has none */
@@ -19678,6 +19685,7 @@ const Boards=(()=>{
     if (cloud() && info.cloud) { await Promise.all([fresh ? null : pull(bd).catch(()=>{}), people(bd).catch(()=>{})]); if (B===bd) { draw(); push(bd); listen(bd); } }
     else if (!info.cloud && sb && uid && online && !localMode && dbOk!==false) { upload(info).then(ok=>{ if (ok && B===bd) { draw(); listen(bd); } }).catch(()=>{}); }
     if (B===bd) { noteDue(bd); numSoon(); tallySoon(); }
+    if (cid && cid[0]==='#' && B===bd) { await number(bd).catch(()=>{}); if (B===bd) for (const [c,n] of nums(bd).M) if ('#'+n===cid) cid=c; } /* by its number, from an address */
     if (cid && B===bd && B.items.has(cid)) openCard(cid);
   }
   /* back online: send every board's changes made here meanwhile (not only the open one) */
@@ -21215,7 +21223,7 @@ const Boards=(()=>{
     return out;
   }
   /* an atlas counts as Boards for every other screen, as a folder does for T0D0 */
-  return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, markOf, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, foldPop, homeItem, homeCount:()=>homeL().length, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
+  return {show, hide:()=>{ Atlas.hide(); hide(); }, here:()=>on && B ? {id:B.id, atlas:B.info.k==='atlas', no:card && numOf(card) || 0} : null, every:()=>L||[], relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, markOf, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, foldPop, homeItem, homeCount:()=>homeL().length, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
 })();
 /* ---------- TREES: the plants of the garden on an atlas, drawn square by square like Pix ----------
    Trees.src(kind, f, n) is the picture of one that is f (0 to 1) of the way, on a grid of n by n standing on its bottom
@@ -21909,7 +21917,7 @@ const Atlas=(()=>{
     if (b) return show(b.id); if (arg) return toast('No atlas called '+arg+'. ATLAS NEW '+arg+' makes one.', 7); return make(); }
   addEventListener('resize', ()=>{ if (on) { const k0=k; place(); drawGarden(); rescale(k0); view(); } });
   document.addEventListener('visibilitychange', ()=>{ if (on && !document.hidden) sync().catch(()=>{}); });
-  return {EMO, show, hide, redraw, sync, make, making, bin, cmd, get on(){ return on; }};
+  return {EMO, show, hide, redraw, sync, make, making, bin, cmd, get on(){ return on; }, get id(){ return on && bd ? bd.id : ''; }};
 })();
 /* ---------- T0D0: to-dos sorted into stacks, with due dates, inbox reminders and karma ----------
    Home has a T0D0 row (a notebook) above Boards; it opens #tdo, which lies where #home does.
@@ -22588,7 +22596,7 @@ const Todo=(()=>{
       +S.map(s=>{ const n=left.filter(x=>x.s===s.id).length; return '<button class="hr" data-st="'+E(s.id)+'">'+(s.i ? '<span class="pg">'+mark(s.c, s.i)+'</span>' : '<span class="pg bsq" style="background:'+E(s.c)+';border-radius:50%"></span>')+'<span class="nm">'+E(s.n)+'</span>'+(n?'<span class="wd" title="Still to do">'+n+'</span>':'')+'</button>'; }).join('')+'</div></div>';
   }
   /* T0D0 with one stack showing, or all of them ('') */
-  function openStack(id){ sel=stack(id) ? id : ''; draft.s=''; if (sel && view!=='list') { view='list'; ls.set('tdview', view); } return show(); }
+  function openStack(id){ sel=stack(id) ? id : ''; draft.s=''; if (kept) { kept.sel=sel; kept.draft.s=''; } /* from a folder's to-dos: this is what T0D0 comes back with */ if (sel && view!=='list') { view='list'; ls.set('tdview', view); } return show(); }
   /* ---- T0D0 in the middle of home, when picked in Settings > Home page: what is still open, soonest first ---- */
   const openN=()=>items().filter(x=>!x.done).length;
   function homeList(){
@@ -22622,7 +22630,7 @@ const Todo=(()=>{
   async function searchAll(){ if (!DEK) return []; await load(); return alive().map(x=>{ const s=stack(x.s); return {id:x.id, fn:foldName(x), t:String(x.t||''), day:x.day||'', time:x.time||'', done:x.done||0, made:x.made||0, urg:!!x.urg, sn:s?s.n:'', sc:s?s.c:''}; }); }
   async function go(id){ if (!await peek() || !d.T[id]) await load(); const it=d.T[id]; if (it && it.done && !fading.has(id) && !finOpen()) ls.set('tdfin', true); if (it && foldOf(it)) return Fld.show(foldOf(it), {td:id}); if (fold) return show(id); if (it && sel && sel!==it.s) sel=''; if (view!=='list') { view='list'; ls.set('tdview', view); } if (on) { flash=id; draw(); const r=el.querySelector('.trow[data-id="'+CSS.escape(id)+'"]'); if (r) r.scrollIntoView({block:'center'}); return; } return show(id); }
   /* a folder's screen counts as T0D0 for every other screen: what asks if T0D0 is showing, or puts it away, means the folder too */
-  return {scratch, show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, SYM, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, quick, quickPick, searchAll, LEAD,
+  return {scratch, show, hide:()=>{ if (Fld.on) Fld.hide(); hide(); }, get on(){ return on || Fld.on; }, host, unhost, lit, fromFolders, inFolders, dropAll, putBack, countIn, doneIn, clearFin, SYM, load:()=>DEK ? load() : Promise.resolve(null), homeHtml, homeList, homeCount:()=>d ? openN() : '', msgs, arrive, tick, cmd, forget, due, go, openStack, stacks:()=>d ? d.S : [], get sel(){ return on && !fold ? sel : ''; }, quick, quickPick, searchAll, LEAD,
     /* for Settings > Calendar and GCal: the settings kept with the to-dos (d.lead, d.G), every to-do as it is */
     get data(){ return d; }, set:f=>mut(f, true), remAt};
 })();
@@ -22970,7 +22978,7 @@ const Goals=(()=>{
   function cmd(a){ a=String(a||'').trim(); if (!a) return show(today().slice(0,4)); return /^(19|20)\d\d$/.test(a) ? show(a) : toast('GOALS opens this year, GOALS 2027 another year.', 6); }
   /* for SEARCH */
   async function searchAll(){ await load(); return years().filter(has).map(y=>{ const L=list(y); return {y, text:L.map(x=>[x.t, ...subs(x).map(s=>s.t), x.c||''].filter(Boolean).join('\n')).join('\n'), at:Math.max(0, ...L.map(x=>x.done||x.at)), days:L.flatMap(x=>[x.at, x.done]).filter(Boolean).map(t=>dayKey(new Date(t)))}; }); }
-  return {icon, name, has, years, load, peek, show, hide, forget, del, items, cmd, searchAll, get on(){ return on; }};
+  return {icon, name, has, years, load, peek, show, hide, forget, del, items, cmd, searchAll, get on(){ return on; }, get year(){ return on ? y : ''; }};
 })();
 /* ---------- a scratch folder's own screen: its pages, its to-dos and its board ----------
    "open" on a folder in the scratch tree on home (or Open in its menu) shows #fld: the pages and
@@ -23177,7 +23185,7 @@ const Fld=(()=>{
     if (a===ta) { e.preventDefault(); e.stopImmediatePropagation(); el.focus({preventScroll:true}); return; }
     if (e.key.length===1 && e.key!==' ') e.stopImmediatePropagation();
   }, true);
-  return {show, hide, redraw:draw, get on(){ return on; }, marks, addItems, rows, ownItems, boardName, makeBoard, owns, going, what, trash, take, heal, noBoard};
+  return {show, hide, redraw:draw, get on(){ return on; }, get id(){ return on ? fid : ''; }, marks, addItems, rows, ownItems, boardName, makeBoard, owns, going, what, trash, take, heal, noBoard};
 })();
 /* ---------- Google Calendar (Settings > Calendar) ----------
    Two switches, both off until picked, and only then is Google asked. Never part of signing in with
@@ -25194,6 +25202,125 @@ const Landing=(()=>{
       para('Questions, ideas or bugs: ', mail()), para(a('Privacy policy','/privacy'), ' · ', a('Terms','/terms')), para('Version '+fVersion()+' · (C) 2026 Fournal')];
   }
   return {open};
+})();
+
+/* ---------- ADDRESSES: everything has one, and it is in the address bar while you look at it ----------
+     fournal.net/#/robin                     home
+       .../journal/2026-12-31   .../scratch/golden-island   .../opened/lease-notes   .../shared/trip
+       .../board/opening-week   .../board/opening-week/14 (card #14)   .../atlas/cafe   .../atlas/cafe/board
+       .../folder/recipes       .../todo   .../todo/house   .../calendar   .../goals/2027
+   It all comes after a #, and a browser never sends that part to a server: names of pages are encrypted
+   everywhere else, so they must not end up in the web host's logs either. Nobody else can open these; the link
+   in the Share window (#p/...) is the one to give away.
+   Names change and two pages can have the same one, so the first to be seen under a name keeps it: url in
+   the folder list (encrypted, on all devices) is {'s/test': page, 's/test-2': another page, '@name': 1}. Old names
+   stay in it, so a link still opens its page after the page was renamed. s page, b board, f folder, t stack.
+   The browser's history stays as Home has it: one step, Back is home. So moving around replaces the address.
+   Only text() and read() know what an address looks like. */
+const Addr=(()=>{
+  const root=document.documentElement, KEEP='fournal:goto';
+  const own=h=>/^#\//.test(h||''), vis=id=>{ const e=$(id); return !!e && !e.hidden; };
+  const text=a=>'#/'+a.map(encodeURIComponent).join('/');
+  const read=h=>{ const a=String(h).slice(2).split('/').filter(Boolean).map(x=>{ try { return decodeURIComponent(x); } catch(e){ return x; } }); return {user:slug(a[0]||'me'), kind:(a[1]||'').toLowerCase(), name:a[2]||'', sub:a[3]||''}; };
+  function slug(n){ return String(n||'').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}._]+/gu,'-').replace(/^[-.]+|[-.]+$/g,'').slice(0,60) || 'untitled'; }
+  const loaded=()=>Folders.ok===(uid||true), map=()=>Folders.d.url||{};
+  const user=()=>{ const n=String(ls.get('name')||'').trim(); return n ? slug(n) : 'me'; };
+  const mine=u=>u==='me' || u===user() || !!map()['@'+u];
+  /* is it surely gone? Only then may something else have its name */
+  function gone(ns, id){
+    if (ns==='s') return id!==cur && (Trash.gone(id) || ((localMode || (Cloud.who===uid && Cloud.ready)) && !ls.get('e:'+id) && !Cloud.E.has(id)));
+    if (ns==='b') return Boards.info(id)===null; if (ns==='f') return loaded() && !Folders.get(id);
+    return Todo.stacks().length>0 && !Todo.stacks().some(s=>s.id===id); }
+  /* the name of a thing in its address; kept for it from now on */
+  function called(ns, id, name){
+    const base=slug(name), m=map();
+    for (let i=1;;i++) { const s=i>1 ? base+'-'+i : base, k=ns+'/'+s, h=m[k];
+      if (h===id) return s; if (h!==undefined && !gone(ns, h)) continue;
+      if (loaded()) { (Folders.d.url=Folders.d.url||{})[k]=id; Folders.save(); } return s; } }
+  /* and back: the thing with that name, '' if there is none */
+  async function find(ns, name){
+    if (!await Folders.peek()) await Folders.ready();
+    if (ns==='t') await Todo.load(); const s=slug(name), h=map()[ns+'/'+s]; if (h!==undefined && !gone(ns, h)) return h;
+    const L=ns==='s' ? (await loadItems(true).catch(()=>null) || await loadItems()).map(x=>x[0]).filter(isScratch).sort((a,b)=>xTime(a)-xTime(b)).map(k=>[k, Scratch.name(k, '')])
+      : ns==='b' ? (await Boards.A.list(), Boards.every()).map(b=>[b.id, b.name]) : ns==='f' ? Folders.d.f.X.map(f=>[f.id, f.name]) : Todo.stacks().map(t=>[t.id, t.n]);
+    const x=L.find(x=>slug(x[1])===s); return x ? x[0] : ''; }
+  /* the address of what is on the screen */
+  function here(){
+    const u=user(), b=Boards.here(), no=b && b.no ? [String(b.no)] : [], bn=id=>(Boards.info(id)||{}).name;
+    if (Fld.id) return [u, 'folder', called('f', Fld.id, (Folders.get(Fld.id)||{}).name), ...no];
+    if (Atlas.id) return [u, 'atlas', called('b', Atlas.id, bn(Atlas.id))];
+    if (b) return b.atlas ? [u, 'atlas', called('b', b.id, bn(b.id)), ...(no.length ? no : ['board'])] : [u, 'board', called('b', b.id, bn(b.id)), ...no];
+    if (vis('tdo')) { const s=Todo.sel && Todo.stacks().find(x=>x.id===Todo.sel); return [u, 'todo', ...(s ? [called('t', s.id, s.n)] : [])]; }
+    if (CalPage.on) return [u, 'calendar'];
+    if (Goals.year) return [u, 'goals', String(Goals.year)];
+    if (vis('home')) return [u];
+    if (isShared(cur)) { const g=Share.got.find(x=>'p'+x.id===cur); return g ? [u, 'shared', slug(g.title)] : [u]; }
+    if (!isScratch(cur)) return [u, 'journal', cur];
+    return [u, (Folders.d.src||{})[cur] ? 'opened' : 'scratch', called('s', cur, Scratch.name(cur, ''))]; }
+  let timer=0, want='', linkAt=-1, linking=false;
+  function put(h, st){ try { history.replaceState({...(st||history.state), u:1}, '', location.pathname+location.search+h); } catch(e){} }
+  function sync(){
+    timer=0; if (!ed || ed.hidden || !DEK || !cur || Home.popping || root.classList.contains('goto') || typed()) return;
+    /* a link somebody shared stays as it is while it opens, while its page is on show, and if it could not be opened */
+    if (/^#b\//.test(location.hash) || (/^#p\//.test(location.hash) && (Share.pending || linking || linkAt===askSeq || (isShared(cur) && !vis('home'))))) return;
+    const u=user(); if (loaded() && u!=='me' && !map()['@'+u]) { (Folders.d.url=Folders.d.url||{})['@'+u]=1; Folders.save(); }
+    const h=text(here()); if (location.hash!==h || !(history.state && history.state.u)) put(h); }
+  addrSoon=()=>{ if (!timer) timer=setTimeout(sync, 40); };
+  { const o=new MutationObserver(()=>addrSoon()); for (const id of ['ed','home','brd','atl','tdo','gol','fld','bdo','cpg']) if ($(id)) o.observe($(id), {attributes:true, attributeFilter:['hidden']}); }
+  { const f=Share.openLink; Share.openLink=async function(...a){ linking=true; try { return await f.apply(this, a); } finally { linking=false; linkAt=askSeq; addrSoon(); } }; }
+
+  /* typed or pasted by somebody, not put there by sync */
+  const typed=()=>own(location.hash) && !history.state;
+  /* f opens a screen and may then wait for the cloud: done as soon as the screen is there */
+  const until=(f, id)=>new Promise(res=>{ let over=false; const end=v=>{ over=true; res(v); }; Promise.resolve(f).then(()=>end(vis(id)), ()=>end(false)); const look=()=>{ if (over) return; if (vis(id)) return end(true); setTimeout(look, 15); }; setTimeout(look, 15); });
+  async function page(k){ if (k===cur) { homeOff(); ta.focus(); paint(); } else await openEntry(k, undefined, homeOff); return cur===k; }
+  /* open what an address leads to; false when there is no such thing */
+  async function go(h){
+    const a=read(h), day=/^(\d{4})-(\d\d)-(\d\d)$/.exec(a.name); if (!mine(a.user)) return false;
+    if (mode==='hist') closeHist(); else if (mode==='cfg') await closeConfig(); else if (mode==='cmd') closeCmd();
+    const card=/^\d+$/.test(a.sub) ? '#'+a.sub : undefined; let id;
+    switch (a.kind) {
+      case '': await Home.show(); return true;
+      case 'journal': if (!a.name) return page(today()); if (!day || a.name>today() || dayKey(new Date(+day[1], day[2]-1, +day[3]))!==a.name) return false; return page(a.name);
+      case 'scratch': case 'opened': id=await find('s', a.name); return !!id && page(id);
+      case 'shared': { const g=Share.got.find(x=>slug(x.title)===slug(a.name)); if (!g) return false; homeOff(); await Share.openGot(g.id); return true; }
+      case 'board': case 'atlas': id=await find('b', a.name); if (!id) return false; { const main=a.sub==='board', at=(Boards.info(id)||{}).k==='atlas' && !main && !card; return until(Boards.show(id, card, {main}), at ? 'atl' : Folders.ofBoard(id) ? 'fld' : 'brd'); }
+      case 'folder': id=await find('f', a.name); return !!id && until(Fld.show(id, {card}), 'fld');
+      case 'todo': id=a.name ? await find('t', a.name) : ''; return a.name && !id ? false : until(Todo.openStack(id), 'tdo');
+      case 'calendar': return until(CalPage.show(), 'cpg');
+      case 'goals': { const y=a.name||today().slice(0,4); return /^\d{4}$/.test(y) && until(Goals.show(y), 'gol'); }
+    }
+    return false; }
+  function say(h){ const a=read(h); toast(mine(a.user) ? 'Nothing here has the address '+[a.kind, a.name, a.sub].filter(Boolean).join('/')+'. It may have been deleted.' : 'That link is to something in the Fournal of “'+a.user+'”, and only they can open it. Ask them for a link from the Share button.', 9); }
+
+  /* ---- an address opened from outside: it waits for the journal to be unlocked, also through a trip to Google ---- */
+  function wait(h){ want=h; try { h ? sessionStorage.setItem(KEEP, h) : sessionStorage.removeItem(KEEP); } catch(e){} }
+  { let h=own(location.hash) ? location.hash : ''; if (!h && confirmBack && confirmBack.google) try { h=sessionStorage.getItem(KEEP)||''; } catch(e){} wait(h); }
+  function take(){ const h=want; wait(''); if (h) { root.classList.add('goto'); if (typed()) put(location.hash); } return h; }
+  /* straight there after unlocking, with home one step back */
+  async function arrive(h){
+    try {
+      if (!read(h).kind) return false;
+      if (!(history.state && history.state.fk===Home.AWAY) && Home.enabled()) { put(text([user()]), {}); try { history.pushState({fk:Home.AWAY, u:1}, '', location.pathname+location.search+h); } catch(e){} }
+      return await go(h);
+    } catch(e){ return false; } finally { root.classList.remove('goto'); addrSoon(); } }
+  /* this device does not know it: once the cloud was asked, unless something else was opened meanwhile */
+  async function late(h, prefs){
+    if (!read(h).kind && mine(read(h).user)) return; const s=askSeq;
+    for (let i=0; i<40 && !online && !localMode; i++) await new Promise(r=>setTimeout(r, 250));
+    await prefs; await Folders.load(); await loadItems().catch(()=>{});
+    if (!DEK || ed.hidden || s!==askSeq) return; if (!await go(h)) say(h); }
+  addEventListener('hashchange', async()=>{
+    const h=location.hash; if (!typed()) return;
+    if (Share.L && Share.L.guest) return location.reload(); /* reading a shared page without being signed in */
+    if (!DEK || !unlockedNow() || ed.hidden) return wait(h);
+    await Home.unstep(); if (typed()) put(h); if (!await go(h).catch(()=>false)) { if (read(h).user && !mine(read(h).user)) say(h); else late(h).catch(()=>{}); } addrSoon(); });
+  return {take, arrive, late, typed,
+    /* the browser's Forward: to what Back left */
+    leads:()=>own(location.hash) && !!read(location.hash).kind,
+    async forward(){ const h=location.hash; if (!await go(h).catch(()=>false)) { say(h); if (Home.on) Home.backHome(); } },
+    /* locked: no name of a page stays in the address bar */
+    clear(){ wait(''); put(''); }};
 })();
 
 /* the hidden typing box sits on the blinking cursor it types into. At the

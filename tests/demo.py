@@ -138,7 +138,7 @@ with sync_playwright() as playwright:
     page.goto(URL)
     answer(page, 'EMAIL:', 'demo')
     opened(page)
-    assert page.url == URL + '?demo'
+    assert page.url.split('#')[0] == URL + '?demo'
 
     assert not errors, errors
     assert not outside, outside

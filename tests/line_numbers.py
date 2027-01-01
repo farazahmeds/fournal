@@ -80,13 +80,15 @@ with sync_playwright() as playwright:
         return p.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /:prefs$/.test(k))))")
     view()
     assert kept()['LINENUMBERS'] == 'ON'
-    p.reload()
-    p.wait_for_selector('.hnew')
+    p.reload()  # back on the page it was on (Addr)
+    p.wait_for_function("() => document.getElementById('ed').checkVisibility() && document.querySelector('#xtabs .xt.act')")
+    p.wait_for_timeout(600)
     assert kept()['LINENUMBERS'] == 'ON' and p.evaluate("document.documentElement.classList.contains('lnall')")
     p.evaluate("""() => { const k = Object.keys(localStorage).find(k => /:prefs$/.test(k)), v = JSON.parse(localStorage.getItem(k));
       v.at.LINENUMBERS = Date.UTC(2026, 11, 20); localStorage.setItem(k, JSON.stringify(v)); localStorage.setItem('fournal:lnum', '1'); localStorage.removeItem('fournal:lines'); }""")
-    p.reload()
-    p.wait_for_selector('.hnew')
+    p.reload()  # back on the page it was on (Addr)
+    p.wait_for_function("() => document.getElementById('ed').checkVisibility() && document.querySelector('#xtabs .xt.act')")
+    p.wait_for_timeout(600)
     assert kept()['LINENUMBERS'] == 'OFF' and not p.evaluate("document.documentElement.classList.contains('lnum')")
     assert not errors, errors
     print('line numbers: ok')
