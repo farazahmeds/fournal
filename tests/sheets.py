@@ -252,5 +252,49 @@ with sync_playwright() as pw:
         d.evaluate("document.querySelector('#ta').scrollTop = 1100")
         d.wait_for_timeout(300)
         d.screenshot(path=f'{SHOTS}/sheets.png')
+    # from left to right: one sheet is the real one, the others are copies that look the same
+    d.click('#hmb')
+    d.wait_for_timeout(500)
+    d.evaluate("[...document.querySelectorAll('#home .hr[data-k]')].find(e => e.textContent.includes('A walk for guests')).click()")
+    d.wait_for_timeout(900)
+    d.click('#zmb')
+    d.click('#zmp [data-z=side]')
+    d.keyboard.press('Escape')
+    d.wait_for_timeout(400)
+    at = lambda: d.evaluate("[...document.querySelectorAll('.sdp')].findIndex(e => e.style.left === document.querySelector('.page').style.left)")
+    sheets = d.locator('.sdp').count()
+    assert sheets >= 2
+    d.evaluate("document.querySelector('#ta').focus()")
+    d.keyboard.press('Control+Home')
+    d.wait_for_timeout(300)
+    assert at() == 0
+    d.evaluate("document.querySelector('.pgv').scrollLeft = document.querySelectorAll('.sdp')[1].offsetLeft - 60")
+    d.wait_for_timeout(400)
+    LOOK = '''live => { const s = live ? document.querySelector('.page') : document.querySelectorAll('.sdp')[1], m = live ? document.querySelector('#mir') : s.querySelector('.mirc');
+      const B = s.getBoundingClientRect(), w = document.createTreeWalker(m, 4), O = []; let n;
+      while ((n = w.nextNode())) { if (!n.data.trim() || n.parentNode.closest('.cur')) continue; const r = document.createRange(); r.selectNodeContents(n);
+        for (const q of r.getClientRects()) if (q.width && q.top > B.top && q.bottom < B.bottom) O.push([n.data.slice(0, 9), Math.round(q.left - B.left), Math.round(q.top - B.top)]); }
+      return O; }'''
+    copy = d.evaluate(LOOK, False)
+    b = d.locator('.sdp').nth(1).bounding_box()
+    d.mouse.move(b['x'] + 120, b['y'] + 200)
+    d.mouse.click(b['x'] + 125, b['y'] + 200)
+    d.wait_for_timeout(300)
+    real = d.evaluate(LOOK, True)
+    assert at() == 1 and len(copy) == len(real) > 3, (at(), len(copy), len(real))
+    assert all(abs(x[1] - y[1]) < 3 and abs(x[2] - y[2]) < 3 for x, y in zip(copy, real))
+    d.keyboard.press('Control+End') # typing past the end of a sheet makes the next one and goes there
+    for _ in range(40):
+        d.keyboard.press('Enter')
+    d.keyboard.type('more')
+    d.wait_for_timeout(400)
+    assert d.locator('.sdp').count() > sheets and at() == d.locator('.sdp').count() - 1
+    c = d.evaluate("(() => { const c = document.querySelector('#mir .cur').getBoundingClientRect(), v = document.querySelector('.pgv').getBoundingClientRect(); return c.left > v.left && c.right < v.right && c.top > v.top && c.bottom < v.bottom; })()")
+    assert c
+    d.click('#zmb')
+    d.click('#zmp button:has-text("Pages")')
+    d.keyboard.press('Escape')
+    d.wait_for_timeout(300)
+    assert not d.evaluate("document.documentElement.classList.contains('sideways')")
     assert not d.errors, d.errors
     print('sheets: ok')
