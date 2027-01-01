@@ -159,6 +159,51 @@ with sync_playwright() as pw:
     panel('fit')
     assert not has('zmd')
 
+    # a pinch: the page follows, and the line under the fingers stays there
+    def pinch(dy, times):
+        for _ in range(times):
+            p.evaluate("d => document.elementFromPoint(700, 500).dispatchEvent(new WheelEvent('wheel', {deltaY:d, ctrlKey:true, bubbles:true, cancelable:true, clientX:700, clientY:500}))", dy)
+            p.wait_for_timeout(16)
+        p.wait_for_timeout(400)
+    def zoom(): return int(re.search(r'(\d+)%', p.get_attribute('#zmb', 'title'))[1])
+    def tiles(): return p.locator('.ovt').count()
+    off = LONG.index('\n\n20 ') + 2
+    p.evaluate('o => show(o)', off)
+    p.wait_for_timeout(100)
+    p.evaluate("o => { document.querySelector('#ta').scrollTop += at(o).y - 500; }", off)
+    p.wait_for_timeout(100)
+    for dy, times in [(3, 10), (-3, 22)]:
+        before = p.evaluate('o => at(o).y', off)
+        pinch(dy, times)
+        assert abs(p.evaluate('o => at(o).y', off) - before) < 3, (before, p.evaluate('o => at(o).y', off))
+        assert (zoom() < 75) if dy > 0 else zoom() > 140, zoom()
+        assert p.evaluate("document.querySelector('.page').style.transform") == ''
+    clicks(LONG, 4)
+    panel('100')
+    # smaller still: all pages side by side, down to thumbnails; a click goes to one, Esc back
+    pinch(5, 25)
+    assert tiles() == n + 1 and zoom() < 30, (tiles(), zoom())
+    pinch(5, 25)
+    assert zoom() == 8 and tiles() == n + 1
+    p.keyboard.press('Escape')
+    p.wait_for_timeout(200)
+    assert tiles() == 0 and zoom() == 100 and p.locator('#cl').is_hidden()
+    menu('View', 'Zoom', 'All pages')
+    assert tiles() == n + 1
+    p.locator('.ovt').nth(2).click()
+    p.wait_for_timeout(200)
+    assert tiles() == 0 and bar() == ('3', str(n + 1)) and zoom() == 100, bar()
+    p.keyboard.type('Q')
+    assert p.evaluate("document.querySelector('#ta').value.length") == len(LONG) + 1 and p.evaluate('seen()')
+    panel('all')
+    pinch(-5, 25)
+    assert tiles() == 0 and zoom() > 55
+    panel('100', 'all')
+    p.keyboard.type('w')  # writing goes on where the cursor is
+    p.wait_for_timeout(200)
+    assert tiles() == 0 and p.evaluate("document.querySelector('#ta').value.includes('Qw')") and p.evaluate('seen()')
+    write(LONG, 0)
+
     # sizes, and how many pages in Details
     assert 'Pages' in pages() and f'{n + 1}' in pages().split('Pages')[1][:12]
     menu('Edit', 'Page format', 'Page size', 'A5')
@@ -197,12 +242,12 @@ with sync_playwright() as pw:
     m.wait_for_timeout(900)
     assert not m.evaluate("document.documentElement.classList.contains('sheet')") and not m.errors
 
-    # the demo has a page of two sheets
+    # the demo has a page of a few small sheets
     d = start(URL + '?demo')
     d.wait_for_selector('#home .pgr.now')
     d.evaluate("[...document.querySelectorAll('#home .hr[data-k]')].find(e => e.textContent.includes('Handbook')).click()")
     d.wait_for_timeout(900)
-    assert d.locator('.pgb').count() == 1, d.locator('.pgb').count()
+    assert d.locator('.pgb').count() >= 3, d.locator('.pgb').count()
     if SHOTS:
         d.evaluate("document.querySelector('#ta').scrollTop = 1100")
         d.wait_for_timeout(300)

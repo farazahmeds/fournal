@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 162;
+  const UPTO = 163;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -102,7 +102,7 @@ const Demo = (() => {
     const image = async kind => { const d = picture(kind, 320, 200), h = await A.sha12(d); if (!T.shorts.some(r => r.id === 'i' + h)) await row('i' + h, await A.enc(d), ago(3)); return h; };
 
     /* folders, and where every scratch page is. Pages are named here, so they can link to each other */
-    const F = {f:{S:[], X:[]}, in:{}, names:{}, pin:{}, star:{}, lock:{}, src:{}};
+    const F = {f:{S:[], X:[]}, in:{}, names:{}, fmt:{}, pin:{}, star:{}, lock:{}, src:{}};
     const folder = (id, name, more) => { F.f.X.push({id, name, ...more}); return id; };
     const key = (name, t, fo) => { const k = 'x' + Math.floor(t).toString(36) + '-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); F.names[k] = name; if (fo) F.in[k] = fo; return k; };
     const page = async (k, text, t) => row(k, await A.enc(text), t, count(text));
@@ -147,7 +147,8 @@ const Demo = (() => {
       const cup = await image('cup'), hills = await image('hills');
       await page(K.week, head(1, 'Opening week') + '\n\n' + font('serif', 'The doors open on Saturday at nine. Everything here is about making that morning calm.') + '\n\n' + head(2, 'Who does what') + '\n\n'
         + table([['', 'Mia', 'Tom', 'Me'], ['Thu', 'menus', 'shelf', 'dough'], ['Fri', 'sign', 'tables', 'cakes'], ['Sat', 'door', 'coffee', 'bread']]) + '\n\n' + head(2, 'Still open') + '\n\n• Is the ' + link(K.menu, 'menu') + ' short enough?\n• ' + col('red', 'Change for the till') + '\n• ' + mark('yellow', 'Ask the neighbours if music until ten is fine') + '\n\n#cafe', ago(0, 9, 5));
-      /* long enough for two sheets of A4 */
+      /* on small sheets, so there are a few to look through (zoom out: All pages) */
+      F.fmt[K.hand] = 'A5';
       await page(K.hand, head(1, 'Handbook') + '\n\n' + font('serif', 'How we do things at Low Tide. Mia, Tom and I each wrote a part, and we argued about all of it.')
         + '\n\n' + head(2, 'Opening') + '\n\nThe first one in puts the lights on, then the oven, then the kettle. In that order. The oven needs forty minutes and does not care how late you are.\n\n• unlock the back door and prop it open\n• take the bread delivery in before it rains on it\n• chairs down, tables wiped, candles out of the reach of small hands\n• write the soup on the board, spelled right'
         + '\n\n' + head(2, 'The coffee') + '\n\nGrind for each cup. Taste the first one yourself, every morning, and change the grind until you like it. Milk is hot when the jug is almost too warm to hold, and not one degree more.\n\nIf somebody asks for it extra hot, smile and do it. It is their coffee.'

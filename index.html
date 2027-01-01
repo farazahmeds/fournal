@@ -114,17 +114,17 @@ html.modern #who .av.tip::after{opacity:1}
 html.cu-line #cmir .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:inherit}
 html.cu-line #cmir .cur.b,html.cu-line #cmir .cur.bad{background:linear-gradient(to top,var(--hi) 0 .14em,transparent .14em)}
 html.cu-line #cmir .cur.n{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:var(--dim)}
-#mir .cur{background:var(--fg);color:var(--ink);animation:blinkc 1.06s steps(1) infinite}
+:is(#mir,.mirc) .cur{background:var(--fg);color:var(--ink);animation:blinkc 1.06s steps(1) infinite}
 @keyframes blinkc{50%{background:transparent;color:var(--fg)}}
-#mir .b{color:var(--hi)} #mir .i{font-style:italic} #mir .s{text-decoration:line-through;text-decoration-thickness:1px} #mir .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} #mir .u.s{text-decoration-line:underline line-through} #mir .mk{color:var(--dim)} #mir .tag{color:var(--ink);background:var(--dim)}
+:is(#mir,.mirc) .b{color:var(--hi)} :is(#mir,.mirc) .i{font-style:italic} :is(#mir,.mirc) .s{text-decoration:line-through;text-decoration-thickness:1px} :is(#mir,.mirc) .u{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em} :is(#mir,.mirc) .u.s{text-decoration-line:underline line-through} :is(#mir,.mirc) .mk{color:var(--dim)} :is(#mir,.mirc) .tag{color:var(--ink);background:var(--dim)}
 .chip{color:var(--ink);cursor:pointer}
 /* maths ($x^2$): the source stays in the text, drawn invisibly; the formula is laid over its cells */
-#mir .mx{position:relative}
-#mir .mx>.ms{color:transparent;text-shadow:none}
-#mir .mr{position:absolute;left:0;top:50%;white-space:nowrap;transform:translateY(-50%);transform-origin:0 50%}
-#mir .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
+:is(#mir,.mirc) .mx{position:relative}
+:is(#mir,.mirc) .mx>.ms{color:transparent;text-shadow:none}
+:is(#mir,.mirc) .mr{position:absolute;left:0;top:50%;white-space:nowrap;transform:translateY(-50%);transform-origin:0 50%}
+:is(#mir,.mirc) .mr .katex{font-size:1.1em;line-height:1.2;text-rendering:auto}
 /* pictures: 10 rows tall, big square pixels; the marker's cells stay blank under them */
-#mir .pic>.ps{color:transparent;text-shadow:none}
+:is(#mir,.mirc) .pic>.ps{color:transparent;text-shadow:none}
 .pimg{height:calc(10em * var(--lh));max-width:100%;object-fit:contain;object-position:left top;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;vertical-align:top}
 /* the blank cells under a picture (U+2800): one text cell wide, or none where a picture with text beside it can't fit (picnarrow) */
 @font-face{font-family:'PicCell';src:url(data:font/woff;base64,d09GRgABAAAAAAIwAAoAAAAAAlwAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABXAAAACwAAABgbN9rlGNtYXAAAAGQAAAAKgAAADQADChTZ2x5ZgAAAcQAAAABAAAAAQAAAABoZWFkAAAA9AAAADYAAAA2LZD4nmhoZWEAAAEsAAAAGwAAACQDIgEuaG10eAAAAYgAAAAGAAAABgH0AABsb2NhAAABvAAAAAYAAAAGAAAAAG1heHAAAAFIAAAAEwAAACAAAwACbmFtZQAAAcgAAABPAAAAYEgwh6Vwb3N0AAACGAAAABYAAAAsbWdzzQABAAAAAQAA+z2Kzl8PPPUAAwPoAAAAAOc9W98AAAAA5z1b3wAAAAAAAAAAAAAAAwACAAAAAAAAeJxjYGRgYFb4b8HAwPiFAQIYGVABIwBAwQJTAHicY2BkYGBgYoABBAsKAACXAAYAeJxjYGb8wjiBgZWBhYFYAFVpDwQMDBpAyKzw34IBSDKcQFOpwMAAAPSiBUgB9AAAAAAAAHicY2BgYGJgYGAGYhEgyQimWRgUgDQLEAL5Ggz//0PIG4xgeQYASboFhQAAAAAAAAAAAAAAAAAAeJwliMEJwCAQBEcjSD6pIHWkARsQOxA5RLiXYP85kx3YHRYIPDh2HPHrHW8eOXDhtOcyfvdmdx4tiWqRvrROMoNGQlCj2HaWWWW+OkMLnAB4nGNgYsAPgPKMTKxJOYl52QAG0AIVAAA=) format('woff');unicode-range:U+2800}
@@ -143,14 +143,14 @@ html.picnarrow .page,#htext.picnarrow{font-family:'StyleZero','CodeFold','PicZer
 .pchip{background:var(--fg);color:var(--ink);text-shadow:none;padding:0 1ch;cursor:pointer}
 #picview{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer}
 #picview img{width:96vw;height:90vh;object-fit:contain;image-rendering:pixelated}
-#mir .pic.sel .pimg{outline:2px solid var(--hi);outline-offset:2px}
-#mir .pic.fd .pimg{opacity:.35}
+:is(#mir,.mirc) .pic.sel .pimg{outline:2px solid var(--hi);outline-offset:2px}
+:is(#mir,.mirc) .pic.fd .pimg{opacity:.35}
 .pnone{display:inline-flex;align-items:center;justify-content:center;width:min(100%,16em);border:1px dashed var(--dim);color:var(--dim);font-size:.75em;height:calc(13.334em * var(--lh));vertical-align:top}
 #htext .ha .pimg{outline:3px solid var(--ac);outline-offset:-3px} #htext .hd .pimg{opacity:.35}
 #out .n{color:var(--dim)}
-#mir .rc{position:relative;display:inline-block;width:0;height:1.15em;vertical-align:top}
-#mir .rc::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--rc)}
-#mir .rc.nm::after{content:attr(data-n);position:absolute;left:-1px;bottom:100%;font-size:.7em;line-height:1.2;padding:0 .3em;background:var(--rc);color:var(--ink);white-space:nowrap}
+:is(#mir,.mirc) .rc{position:relative;display:inline-block;width:0;height:1.15em;vertical-align:top}
+:is(#mir,.mirc) .rc::before{content:'';position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--rc)}
+:is(#mir,.mirc) .rc.nm::after{content:attr(data-n);position:absolute;left:-1px;bottom:100%;font-size:.7em;line-height:1.2;padding:0 .3em;background:var(--rc);color:var(--ink);white-space:nowrap}
 #out .slink{color:var(--hi)} #out .hv{cursor:pointer}
 #out .gap1{display:block;height:.45em}
 /* HISTORY: the page on the left with each change marked, the versions in a panel on the right */
@@ -276,21 +276,21 @@ html.modern #sttip{border-color:#55595c;border-radius:7px;background:#1e1f22;box
 #sttip b{display:block;font-weight:600;color:var(--fg)}
 #out .mline{display:inline-flex;gap:1ch;vertical-align:top} #out .ml{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;flex:none} #out .mline svg{display:block;flex:none;overflow:visible}
 #out .tree.cols{display:flex;align-items:flex-start;padding-left:1ch;overflow:hidden} #out .tc{flex:none;white-space:pre} #out .tc+.tc{padding-left:1ch} #out .tb{overflow-y:scroll;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--dim) var(--bg)} #out .tb::-webkit-scrollbar{width:10px;background:var(--bg)} #out .tb::-webkit-scrollbar-thumb{background:var(--dim);border:2px solid var(--bg)} #out .tr{cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} #out .tr.drop .lb,#out .hd.drop{outline:1px dashed var(--fg)} #out .ren,#out .rm,#out .del{text-decoration:underline;text-underline-offset:.15em} #out .yn,#out .delo{cursor:pointer;color:var(--hi)} #out .yn:hover,#out .delo:hover{text-decoration:underline} #out .hd{cursor:default} #out .fi{display:inline-block;width:1ch;height:.8em;vertical-align:-.05em;fill:currentColor} #out .tr.sel .lb{background:var(--fg);color:var(--ink);text-shadow:none} #out .tr.sel .n{color:var(--ink)} #out .shl{opacity:.8}
-#mir .cur.b,#mir .cur.tag{background:var(--hi);color:var(--ink)}
+:is(#mir,.mirc) .cur.b,:is(#mir,.mirc) .cur.tag{background:var(--hi);color:var(--ink)}
 #out{background:var(--bg);overflow-y:auto;color:var(--fg)}
 .st{background:var(--fg);color:var(--ink);padding:0 1ch;margin:0 -1ch}
 .cl{padding:0}
 @media (max-width:600px){.hide-s{display:none}}
 .top{justify-content:flex-end;opacity:.6;margin:0 0 .8em}
 html.cu-line .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em)}
-html.cu-line #mir .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:var(--fg)}
-html.cu-line #mir .cur.b,html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,transparent .14em);color:var(--hi)}
-html.cu-line #mir .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,var(--dim) .14em)}
+html.cu-line :is(#mir,.mirc) .cur{background:linear-gradient(to top,var(--fg) 0 .14em,transparent .14em);color:var(--fg)}
+html.cu-line :is(#mir,.mirc) .cur.b,html.cu-line :is(#mir,.mirc) .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,transparent .14em);color:var(--hi)}
+html.cu-line :is(#mir,.mirc) .cur.tag{background:linear-gradient(to top,var(--hi) 0 .14em,var(--dim) .14em)}
 #escb{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #escb .tap,#escc{display:none}
 #escc{cursor:pointer;flex:none}
 @media (pointer:coarse){#escb .key{display:none} #escb .tap,#escc{display:inline}}
-#mir .fd{opacity:.35}
+:is(#mir,.mirc) .fd{opacity:.35}
 /* code blocks: a soft box behind, colours on the mirror, a small bar at the top right (on hover or with the cursor in) */
 #cbg{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 -3ch)}
 #cbg .cbx{position:absolute;box-sizing:border-box;background:#0b0b0b;border:1px solid #2a2a2a}
@@ -320,14 +320,14 @@ html.cdragging,html.cdragging *{cursor:grabbing!important;user-select:none!impor
 #cpop .cpx{color:var(--dim)}
 #cpop .cps{border-top:1px solid #444;margin:.25em 0}
 /* the colours: soft, so code reads like the rest of the page (DOS first, MODERN below) */
-#mir .cfence{color:var(--dim)}
-#mir .ckw{color:#8f8fd8} #mir .cstr{color:#72a872} #mir .cnum{color:#5fa8a8} #mir .ccom{color:#6a6a6a}
-#mir .cfn{color:#c8b56e} #mir .cty{color:#5fb3b3} #mir .cbi{color:#c48a8a} #mir .cmeta{color:#a8a35a}
-#mir .cvar{color:#b394c8} #mir .ctag{color:#7fa5d0} #mir .cattr{color:#b394c8} #mir .cins{color:#72a872} #mir .cdel{color:#c87a7a}
+:is(#mir,.mirc) .cfence{color:var(--dim)}
+:is(#mir,.mirc) .ckw{color:#8f8fd8} :is(#mir,.mirc) .cstr{color:#72a872} :is(#mir,.mirc) .cnum{color:#5fa8a8} :is(#mir,.mirc) .ccom{color:#6a6a6a}
+:is(#mir,.mirc) .cfn{color:#c8b56e} :is(#mir,.mirc) .cty{color:#5fb3b3} :is(#mir,.mirc) .cbi{color:#c48a8a} :is(#mir,.mirc) .cmeta{color:#a8a35a}
+:is(#mir,.mirc) .cvar{color:#b394c8} :is(#mir,.mirc) .ctag{color:#7fa5d0} :is(#mir,.mirc) .cattr{color:#b394c8} :is(#mir,.mirc) .cins{color:#72a872} :is(#mir,.mirc) .cdel{color:#c87a7a}
 html.modern #cbg .cbx{background:#232425;border-color:#35383b;border-radius:6px}
-html.modern #mir .ckw{color:#a99bd6} html.modern #mir .cstr{color:#8fae7c} html.modern #mir .cnum{color:#7aa3c8} html.modern #mir .ccom{color:#727780;font-style:italic}
-html.modern #mir .cfn{color:#d4c08e} html.modern #mir .cty{color:#72b6b2} html.modern #mir .cbi{color:#c99a90} html.modern #mir .cmeta{color:#b5ae6a}
-html.modern #mir .cvar{color:#c3a4d6} html.modern #mir .ctag{color:#8fb0d6} html.modern #mir .cattr{color:#bba7d8} html.modern #mir .cins{color:#8fae7c} html.modern #mir .cdel{color:#d08a8a}
+html.modern :is(#mir,.mirc) .ckw{color:#a99bd6} html.modern :is(#mir,.mirc) .cstr{color:#8fae7c} html.modern :is(#mir,.mirc) .cnum{color:#7aa3c8} html.modern :is(#mir,.mirc) .ccom{color:#727780;font-style:italic}
+html.modern :is(#mir,.mirc) .cfn{color:#d4c08e} html.modern :is(#mir,.mirc) .cty{color:#72b6b2} html.modern :is(#mir,.mirc) .cbi{color:#c99a90} html.modern :is(#mir,.mirc) .cmeta{color:#b5ae6a}
+html.modern :is(#mir,.mirc) .cvar{color:#c3a4d6} html.modern :is(#mir,.mirc) .ctag{color:#8fb0d6} html.modern :is(#mir,.mirc) .cattr{color:#bba7d8} html.modern :is(#mir,.mirc) .cins{color:#8fae7c} html.modern :is(#mir,.mirc) .cdel{color:#d08a8a}
 html.modern #cpop{background:var(--panel);border-color:#555a5e;border-radius:6px;color:#bbbbbb}
 html.modern #cpop .cpi.hot,html.modern #cpop .cpi:hover{background:#4b6eaf;color:#fff}
 html.focus #ta,html.focus #mir{padding-bottom:60vh}
@@ -386,28 +386,28 @@ html.sysf .page.pgmono,html.sysf #htext.pgmono{font-family:'StyleZero','CodeFold
 html.sysf.picnarrow .page.pgmono,html.sysf #htext.pgmono.picnarrow{font-family:'StyleZero','CodeFold','PicZero',var(--mono)}
 html.sysf #out.omono,html.sysf #boot{font-family:var(--mono)}
 /* the caret: a thin bar (LINE) or a soft block (BLOCK), fading rather than snapping */
-html.modern .cur,html.modern #mir .cur,html.modern #cmir .cur{animation:mblink 1.1s ease-in-out infinite;border-radius:1px}
-html.modern #mir .cur,html.modern #cmir .cur{background:color-mix(in srgb,var(--fg) 55%,transparent);color:var(--bg)}
-html.modern.cu-line .cur,html.modern.cu-line #mir .cur,html.modern.cu-line #cmir .cur,html.modern.cu-line #mir .cur.b,html.modern.cu-line #cmir .cur.b,html.modern.cu-line #cmir .cur.bad,html.modern.cu-line #cmir .cur.n,html.modern.cu-line #mir .cur.tag{background:linear-gradient(to right,#bbbbbb 0 2px,transparent 2px);color:inherit}
-html.modern.cu-line #mir .cur.tag{background:linear-gradient(to right,#bbbbbb 0 2px,transparent 2px),color-mix(in srgb,var(--str) 16%,transparent)}
+html.modern .cur,html.modern :is(#mir,.mirc) .cur,html.modern #cmir .cur{animation:mblink 1.1s ease-in-out infinite;border-radius:1px}
+html.modern :is(#mir,.mirc) .cur,html.modern #cmir .cur{background:color-mix(in srgb,var(--fg) 55%,transparent);color:var(--bg)}
+html.modern.cu-line .cur,html.modern.cu-line :is(#mir,.mirc) .cur,html.modern.cu-line #cmir .cur,html.modern.cu-line :is(#mir,.mirc) .cur.b,html.modern.cu-line #cmir .cur.b,html.modern.cu-line #cmir .cur.bad,html.modern.cu-line #cmir .cur.n,html.modern.cu-line :is(#mir,.mirc) .cur.tag{background:linear-gradient(to right,#bbbbbb 0 2px,transparent 2px);color:inherit}
+html.modern.cu-line :is(#mir,.mirc) .cur.tag{background:linear-gradient(to right,#bbbbbb 0 2px,transparent 2px),color-mix(in srgb,var(--str) 16%,transparent)}
 @keyframes mblink{0%,45%{opacity:1}55%,95%{opacity:.15}100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){html.modern .cur,html.modern #mir .cur,html.modern #cmir .cur{animation:none}}
+@media (prefers-reduced-motion:reduce){html.modern .cur,html.modern :is(#mir,.mirc) .cur,html.modern #cmir .cur{animation:none}}
 html.modern #ta::selection,html.modern #cta::selection{background:rgba(33,66,131,.85);color:transparent}
 /* writing: bold is heavier, not another colour (orange bold looked wrong); markers are comments (grey), #labels are strings (green) */
-html.modern #mir .b{color:inherit;-webkit-text-stroke:.03em currentColor}
-html.modern #mir .tag{color:var(--str);background:color-mix(in srgb,var(--str) 16%,transparent);border-radius:3px}
-html.modern #mir .cur.b{background:var(--fg);color:var(--bg)}
-html.modern #mir .cur.tag{background:var(--str);color:var(--bg)}
+html.modern :is(#mir,.mirc) .b{color:inherit;-webkit-text-stroke:.03em currentColor}
+html.modern :is(#mir,.mirc) .tag{color:var(--str);background:color-mix(in srgb,var(--str) 16%,transparent);border-radius:3px}
+html.modern :is(#mir,.mirc) .cur.b{background:var(--fg);color:var(--bg)}
+html.modern :is(#mir,.mirc) .cur.tag{background:var(--str);color:var(--bg)}
 
 /* styles from the / menu: fonts, colours, headings, inline code (Sty) */
-#mir .zm{color:transparent}
-#mir .sk,#printv .sk{background:rgba(135,131,120,.2);color:#eb5757;border-radius:3px}
-html.modern #mir .sk{color:#e0857a}
-#mir .hx .hs{color:transparent!important;background:none!important;-webkit-text-stroke:0}
-#mir .hr{position:absolute;left:0;top:0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.12;font-weight:normal;-webkit-text-stroke:.035em currentColor;color:var(--hi);pointer-events:none}
-html.modern #mir .hr{color:#e6e6e6} html.modern.light #mir .hr{color:#222}
-#mir .hr .b{-webkit-text-stroke:.06em currentColor}
-#mir .sh1,#mir .sh2,#mir .sh3{-webkit-text-stroke:.03em currentColor}
+:is(#mir,.mirc) .zm{color:transparent}
+:is(#mir,.mirc) .sk,#printv .sk{background:rgba(135,131,120,.2);color:#eb5757;border-radius:3px}
+html.modern :is(#mir,.mirc) .sk{color:#e0857a}
+:is(#mir,.mirc) .hx .hs{color:transparent!important;background:none!important;-webkit-text-stroke:0}
+:is(#mir,.mirc) .hr{position:absolute;left:0;top:0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.12;font-weight:normal;-webkit-text-stroke:.035em currentColor;color:var(--hi);pointer-events:none}
+html.modern :is(#mir,.mirc) .hr{color:#e6e6e6} html.modern.light :is(#mir,.mirc) .hr{color:#222}
+:is(#mir,.mirc) .hr .b{-webkit-text-stroke:.06em currentColor}
+:is(#mir,.mirc) .sh1,:is(#mir,.mirc) .sh2,:is(#mir,.mirc) .sh3{-webkit-text-stroke:.03em currentColor}
 /* the / menu, its submenus and the colour window */
 #sm,#sm2,#scol{position:fixed;z-index:70;min-width:22ch;max-width:min(36ch,calc(100vw - 16px));max-height:min(60vh,26em);overflow-y:auto;padding:.3em;background:#1e1e1e;border:1px solid #555;color:#ccc;font:var(--menu)/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5);scrollbar-width:thin}
 html.modern #sm,html.modern #sm2,html.modern #scol{background:var(--panel);border-color:#555a5e;border-radius:8px;color:#bbbbbb}
@@ -447,7 +447,7 @@ html.modern #hacc{background:var(--panel);border-color:#555a5e;border-radius:8px
 #hacc b i{font:.6em/1.2 var(--font);font-style:normal;color:#888;min-height:1.2em}
 #hacc b:hover{background:rgba(255,255,255,.08)} #hacc b.hot{background:var(--mhi,#cc7832);color:var(--mhi-ink,#111)} #hacc b.hot i{color:inherit}
 /* links between pages (Lnk): the link in the text, the box that picks a page, the bar under a clicked link */
-#mir .lnk{color:var(--num,#6897bb);text-decoration:underline;text-decoration-color:rgba(104,151,187,.55);text-underline-offset:.2em}
+:is(#mir,.mirc) .lnk{color:var(--num,#6897bb);text-decoration:underline;text-decoration-color:rgba(104,151,187,.55);text-underline-offset:.2em}
 #printv .lnk{color:#337ea9;text-decoration:underline} #printv .lnk a{color:inherit}
 #lnp{position:fixed;z-index:130;width:min(54ch,calc(100vw - 16px));padding:.45em;background:#1e1e1e;border:1px solid #555;color:#ccc;font:var(--menu)/1.35 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5)}
 html.modern #lnp,html.modern #lnb{background:var(--panel);border-color:#555a5e;border-radius:8px;color:#bbbbbb}
@@ -499,13 +499,23 @@ html.sheet .pgv:has(#out:not([hidden]),#cfg:not([hidden])){background:none;box-s
 html.sheet.homeon .pgv{visibility:hidden}
 html.sheet .page{max-width:none!important} .pgv.wide{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#6a6e72 transparent}
 html.zmd :is(#out,#cfg,#rd){font-size:var(--fs)}
-#mir .pgb{display:block;position:relative;box-sizing:border-box;margin:0 calc(-1 * var(--sm));background:var(--bg);border:solid var(--edge1);border-width:0 1px;user-select:none;-webkit-text-stroke:0;text-decoration:none}
-#mir .pgb::after{content:'';position:absolute;box-sizing:border-box;left:-2px;right:-2px;height:14px;top:calc(var(--r) + var(--mb));background:var(--desk);border:solid var(--edge1);border-width:1px 0}
+:is(#mir,.mirc) .pgb{display:block;position:relative;box-sizing:border-box;margin:0 calc(-1 * var(--sm));background:var(--bg);border:solid var(--edge1);border-width:0 1px;user-select:none;-webkit-text-stroke:0;text-decoration:none}
+:is(#mir,.mirc) .pgb::after{content:'';position:absolute;box-sizing:border-box;left:-2px;right:-2px;height:14px;top:calc(var(--r) + var(--mb));background:var(--desk);border:solid var(--edge1);border-width:1px 0}
 #tas{position:absolute;inset:0} html.sheets #tas{overflow:hidden auto;scrollbar-width:none;overflow-anchor:none} #tas::-webkit-scrollbar{display:none} html.sheets #ta{overflow:hidden;bottom:auto}
 html.sheet .pgv{margin-top:calc(.4em - var(--lift,0px))}
 html.sheet #ta{overflow-anchor:none}
 html.sheet #mir[data-paper]{background:none} .shl{position:absolute}
 html.pgsel #ta::selection{background:transparent!important} ::highlight(pgsel){background-color:rgba(33,66,131,.85)}
+/* all pages, small (Sheet) */
+#ovw{position:absolute;top:0;bottom:0;left:0;z-index:20;box-sizing:border-box;overflow:hidden auto;padding:20px 24px 40px;background:var(--desk);display:grid;grid-template-columns:repeat(auto-fit,calc(var(--w)*var(--r)*1px));justify-content:center;align-content:start;gap:16px 20px;outline:none;font-size:var(--fs);scrollbar-width:thin;scrollbar-color:#6a6e72 transparent} #ovw[hidden]{display:none}
+.ovt{cursor:pointer;outline:none;user-select:none;-webkit-user-select:none} .ovt *{pointer-events:none}
+.ovf{position:relative;box-sizing:border-box;width:calc(var(--w)*var(--r)*1px);height:calc(var(--h)*var(--r)*1px);overflow:hidden;background:var(--bg);border-radius:2px;box-shadow:0 0 0 1px var(--edge1),0 2px 8px rgba(0,0,0,.25);content-visibility:auto}
+.ovs{position:absolute;left:0;top:0;transform:scale(var(--r));transform-origin:0 0} .mirc{position:absolute;color:var(--fg);letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4}
+.ovi{position:absolute;width:10px;height:10px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;transform-origin:0 0}
+.ovs .cbx{position:absolute;box-sizing:border-box;background:#232425;border:1px solid #35383b;border-radius:6px}
+.ovn{padding:.35em 0 .1em;text-align:center;font-size:12px;line-height:1.3;color:var(--dim)}
+.ovt.on .ovf{box-shadow:0 0 0 2px var(--num,#6897bb)} .ovt.on .ovn{color:var(--num,#6897bb)} .ovt:focus-visible .ovf{box-shadow:0 0 0 2px var(--mhi,#cc7832)}
+@media (hover:hover){.ovt:hover .ovf{box-shadow:0 0 0 2px var(--mhi,#cc7832)}}
 /* the zoom button, between the lock and Share, and what it opens */
 #zmb,#zmp{display:none}
 html.modern #zmb:not([hidden]){display:inline-flex;align-items:center;flex:none;margin-left:.9ch;padding:.18em;border-radius:4px;color:var(--dim);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
@@ -664,9 +674,9 @@ html.modern #fr .fn{color:#8c8c8c;margin:0 .6ch;white-space:nowrap;flex:1}
 html.modern #fr .fn.none{color:#d08a8f}
 html.modern #fr .fx{color:#8c8c8c;font-size:1.1em}
 html.modern #fr .fw{padding:0 1.4ch;font-weight:bold;color:#d0d0d0;border-color:#5e6265;background:#45494a}
-html.modern #mir .fs{background:color-mix(in srgb,#a9b7c6 9%,transparent)}
-html.modern #mir .fm{background:color-mix(in srgb,var(--mhi) 30%,transparent)!important;border-radius:2px}
-html.modern #mir .fc{background:var(--mhi)!important;color:var(--mhi-ink)!important;border-radius:2px}
+html.modern :is(#mir,.mirc) .fs{background:color-mix(in srgb,#a9b7c6 9%,transparent)}
+html.modern :is(#mir,.mirc) .fm{background:color-mix(in srgb,var(--mhi) 30%,transparent)!important;border-radius:2px}
+html.modern :is(#mir,.mirc) .fc{background:var(--mhi)!important;color:var(--mhi-ink)!important;border-radius:2px}
 /* small windows from the menu: About, Word count */
 html.modern #pop{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.35);align-items:center;justify-content:center;padding:1em}
 html.modern #pop.on{display:flex}
@@ -930,7 +940,7 @@ html.modern.homeon:not(.brdon) #lmb{display:flex;align-items:center;justify-cont
 @media (hover:hover){html.modern #lmb:hover{color:var(--fn);border-color:var(--fn)}}
 html.modern #lmb:focus-visible{outline:2px solid var(--num);outline-offset:2px}
 html.modern.light body{background:#f5f2ea} html.modern.light.offwhite body{background:#ece6d8}
-html.modern.light .chip,html.modern.light #mir .tag:not(.cur){color:#262a30}
+html.modern.light .chip,html.modern.light :is(#mir,.mirc) .tag:not(.cur){color:#262a30}
 html.homeon .page{visibility:hidden} html.homeon #day,html.homeon #who,html.homeon #stb,html.homeon #lkb,html.homeon #shb,html.homeon #shp{display:none!important}
 /* the greeting at the top right of the home screen; the name in the accent */
 #hi{display:none} html.homeon #hi{display:inline;margin-left:auto;min-width:0;text-overflow:ellipsis}
@@ -3343,7 +3353,7 @@ html:not(.modern) :is(#ltop,#lguide,#lbulb),html:not(.modern) :is(#ltop,#lguide)
 @media(max-width:385px){#lthemes svg {display:none}}
 @media(max-width:350px){#lthemes button {padding:0 5px} #bootin #hint:not([hidden]) button {font-size:.8em!important}}
 @media(prefers-reduced-motion:reduce){#lmenuList:not([hidden]) {animation:none}}
-#inkSurface,#inkTools{--blue:#529ad6;--green:#45ab83;--pink:#e06585;--orange:#dc8537;--violet:#a880dd}
+#inkSurface,#inkTools,.ovi{--blue:#529ad6;--green:#45ab83;--pink:#e06585;--orange:#dc8537;--violet:#a880dd}
 #inkSurface{position:absolute;inset:0;z-index:12;overflow:hidden;pointer-events:none}
 #inkPaths{position:absolute;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .inkSelection{stroke:var(--blue);stroke-width:1.6;fill:var(--bg)}
@@ -5933,6 +5943,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [163,'zoom with two fingers', ['Pinch on the trackpad and the page follows your fingers, much faster than before. Keep going and the pages get small and stand','side by side, down to thumbnails, so a long text is quick to look through. Click one to go to it, or press Esc to go back. The zoom','button has it too: All pages. (Ctrl and the mouse wheel do the same.)'], '2027-01-01'],
  [162,'pages you can see', ['Scratch pages are sheets of A4 now, one after another, with a different colour around them. Journal days are one long sheet with','no page breaks. The magnifying glass between the lock and Share zooms, and switches a page between Pages and Continuous. More','sizes, and landscape, are in Edit > Page format. The bottom bar says which page you are on, Details counts them, and PDFs use the size you pick.'], '2027-01-01'],
  [161,'a link for everything', ['The address bar shows where you are now: every page, day, board, card, folder, to-do stack and year of goals has a link of its','own, like fournal.net/#/you/scratch/golden-island. Bookmark it, keep it in a tab, or reload and you are back at the same place.','It still works after you rename the page. Only you can open these; to show a page to somebody, use the Share button.'], '2027-01-01'],
  [160,'a tab for opened files', ['Beside a scratch page, the strip down the left has a tab of its own for the files you opened, under Scratch, and the Scratch','tab lists only scratch pages. The tab follows the page you are on. Drag a page onto the other tab to move it there, and','open another file with the button at the top of the list.'], '2027-01-01'],
@@ -13597,7 +13608,8 @@ const Sheet=(()=>{
 
   /* ---- zoom: AUTO is 100%, smaller where the window is too narrow for the sheet; FIT the whole width ---- */
   const STEPS=[.5,.67,.75,.8,.9,1,1.1,1.25,1.5,1.75,2,2.5,3];
-  const zoomOf=()=>{ const z=gget('zoom'); return z==='FIT' ? z : typeof z==='number' && z>=.5 && z<=3 ? z : 'AUTO'; };
+  let live=null; /* the zoom while it is being changed, not kept yet */
+  const zoomOf=()=>{ const z=live ?? gget('zoom'); return z==='FIT' ? z : typeof z==='number' && z>=.25 && z<=3 ? z : 'AUTO'; };
   let G={mode:'WIDE', z:1, x0:0, y0:0}, P=[{row:0, off:0, top:0}], rows=1, shift=0, C=null, tbl={v:null, n:0}, key='';
   const paged=()=>G.mode==='PAGES';
   function tableCols(v){ /* the widest table row: its sheet is as wide as it needs, or the table would fall apart */
@@ -13607,14 +13619,14 @@ const Sheet=(()=>{
   }
   function measure(v){
     const em=curSize(), avail=view.clientWidth, want=zoomOf(), f=layout(cur), small=innerWidth<700 || root.classList.contains('xsplit');
-    const W={mode:'WIDE', fmt:f, z:typeof want==='number' ? want : 1, w:avail, x0:0, y0:0};
+    const W={mode:'WIDE', fmt:f, z:typeof want==='number' ? Math.max(.5, want) : 1, w:avail, x0:0, y0:0};
     if (Opened.isPdf(cur)) W.z=1;
     if (f==='WIDE' || small || !avail) return W;
     const p=paper(f==='CONT' ? 'A4' : f), pw=p.w/PT, ph=p.h/PT, tw=textW(pw), n=tableCols(v), cw=Math.max(tw, n ? n*.6+.4 : 0), m=(pw-tw)/2;
     const ln=Code.lnShown() ? 3.4 : 0, mn=Math.max(1.5, ln), full=cw+2*Math.max(m, mn), least=cw+2*mn;
     let z = want==='FIT' ? avail/(full*em) : want==='AUTO' ? Math.min(1, avail/(least*em)) : want;
     if (want==='AUTO' && z<.55) return W; /* too narrow for a sheet one can read */
-    z=Math.max(.3, Math.min(3, z));
+    z=Math.max(f==='CONT' ? .25 : .5, Math.min(3, z));
     const fs=em*z, w=Math.min(full*fs, Math.max(avail, least*fs)), side=(w-cw*fs)/2, all=Math.max(avail, w), l1=Math.round(LH*em), lh=Math.floor(l1*z*64)/64; /* whole pixels at 100%, and in step with the zoom, so that drawings stay beside their words (browsers place lines on 64ths) */
     const g={mode:f==='CONT' ? 'CONT' : 'PAGES', fmt:f, z, w:all, sw:w, sx:(all-w)/2, side, lh, x0:(all-w)/2+side, cw:cw*fs};
     if (f==='CONT') { g.mt=Math.round(2.2*em)*z; g.mb=Math.round(3*fs); }
@@ -13624,7 +13636,10 @@ const Sheet=(()=>{
   }
   /* before the text is drawn: how wide, how big, where it starts */
   function fit(){
-    const v=ta.value, g=measure(v), k=JSON.stringify(g); if (k===key) return false; const was=G, top=ta.scrollTop; G=g; key=k; C=null;
+    if (pg.style.transform) { pg.style.transform=''; stretched=true; } /* measured as it is, not stretched by a pinch */
+    const v=ta.value, g=measure(v), k=JSON.stringify(g); if (k===key) return false; const was=G, top=ta.scrollTop, old=C; G=g; key=k; C=null;
+    /* only the zoom is different: the same words start each sheet */
+    if (old && g.mode==='PAGES' && was.mode==='PAGES' && was.fmt===g.fmt && Math.abs(was.cw/was.z-g.cw/g.z)<.02 && was.z!==g.z) { C={v:old.v, P:tops(old.P.map(p=>({row:p.row, off:p.off})))}; clearTimeout(late); late=setTimeout(()=>{ if (pin_) return; C=null; repaint(); }, 700); }
     const on=g.mode!=='WIDE'; root.classList.toggle('sheet', on); root.classList.toggle('sheets', g.mode==='PAGES'); if ((was.mode==='PAGES')!==(g.mode==='PAGES')) { ta.style.height=g.mode==='PAGES' ? mir.scrollHeight+'px' : ''; box.scrollTop=0; ta.scrollTop=top; } root.classList.toggle('zmd', g.z!==1);
     pg.style.fontSize=g.z===1 ? '' : g.z+'em'; pg.style.setProperty('--z', g.z); view.classList.toggle('wide', on && g.w>view.clientWidth+1); pg.style.width=on && g.w>view.clientWidth+1 ? g.w+'px' : '';
     for (const e of [ta, mir]) { const s=e.style; if (on) { s.paddingLeft=g.x0+'px'; s.paddingRight=(g.w-g.x0-g.cw)+'px'; s.lineHeight=g.lh+'px'; } else if (was.mode!=='WIDE') s.paddingLeft=s.paddingRight=s.lineHeight=s.paddingTop=s.paddingBottom=''; }
@@ -13743,7 +13758,7 @@ const Sheet=(()=>{
   }
   /* last of all, when the copy is complete */
   function done(){
-    if (G.mode==='WIDE') { back.hidden=true; pageMoved(); return; } back.hidden=false;
+    if (ov) keepUp(); if (stretched) { stretched=false; if (pin_ && !ov && G.mode!=='WIDE') stretch(pin_); } if (G.mode==='WIDE') { back.hidden=true; pageMoved(); return; } back.hidden=false;
     const at=ta.selectionStart+'/'+ta.selectionEnd+'/'+ta.value.length;
     if (paged()) { if (typed) { setShift(pageOf(caretOff())); if (at!==lastAt && !focusOn) see(); } marks(); } else if (typed && at!==lastAt) side(caretBox());
     lastAt=at; lines.dataset.paper=mir.dataset.paper||''; if (!mir.dataset.paper) delete lines.dataset.paper;
@@ -13752,9 +13767,9 @@ const Sheet=(()=>{
   }
   const roll=()=>{ if (G.mode!=='WIDE') strip.style.transform='translateY('+(OUT-ta.scrollTop)+'px)'; pageMoved(); };
   /* the page you are on: where the cursor is, until you scroll away from there; then the one in the middle of the window */
-  let looked=false;
+  let looked=false, ov=null, stretched=false;
   function here(){
-    if (!paged() || !cur || root.classList.contains('homeon')) return null; const n=P.length, c=pageOf(caretOff()), h=ta.clientHeight, s=ta.scrollTop, top=OUT+c*G.H-s;
+    if (!paged() || !cur || root.classList.contains('homeon')) return null; if (ov) return [ov.on+1, P.length]; const n=P.length, c=pageOf(caretOff()), h=ta.clientHeight, s=ta.scrollTop, top=OUT+c*G.H-s;
     if (!looked && top<h && top+G.H-GAP>0) return [c+1, n];
     return [s<=1 ? 1 : s>=ta.scrollHeight-h-1 ? n : Math.max(0, Math.min(n-1, Math.floor((s+h/2-OUT+GAP/2)/G.H)))+1, n];
   }
@@ -13800,16 +13815,118 @@ const Sheet=(()=>{
   /* a point on screen, moved onto the nearest writing of its sheet */
   const near=(x, y)=>{ if (G.mode==='WIDE') return [x, y]; const M=mir.getBoundingClientRect(), i=pageAt(y), [a,b]=paged() ? span(i) : [origin(), 1e9]; return [Math.max(M.left+G.x0+1, Math.min(x, M.left+G.x0+G.cw-1)), Math.max(a+2, Math.min(y, b-2))]; };
   /* Ctrl and the wheel (or a pinch on a trackpad) zoom the page, not the browser */
-  let wz=0; view.addEventListener('wheel', e=>{ if (!e.ctrlKey || !isModern() || Reader.on || !out.hidden || mode!=='edit') return; e.preventDefault(); wz+=e.deltaMode ? e.deltaY*20 : e.deltaY; if (Math.abs(wz)<(Math.abs(e.deltaY)>=50 ? 1 : 24)) return; step(wz<0 ? 1 : -1); wz=0; }, {passive:false});
+  const zooms=e=>isModern() && !Reader.on && out.hidden && mode==='edit' && !!cur && unlockedNow();
+  view.addEventListener('wheel', e=>{ if (!e.ctrlKey || !zooms()) return; e.preventDefault();
+    if (e.deltaMode || Math.abs(e.deltaY)>=50 && Number.isInteger(e.deltaY)) step(e.deltaY<0 ? 1 : -1, e.clientX, e.clientY); else pinch(Math.exp(-e.deltaY*.0125), e.clientX, e.clientY); }, {passive:false});
+  /* Safari tells of a pinch in its own way */
+  view.addEventListener('gesturestart', e=>{ if (!zooms()) return; e.preventDefault(); pin_=null; }); view.addEventListener('gesturechange', e=>{ if (!zooms()) return; e.preventDefault(); pinch(e.scale, e.clientX, e.clientY, true); });
   new ResizeObserver(()=>{ edges(); repaint(); }).observe(view);
 
   /* ---- picking ---- */
-  function setZoom(z){
-    const M=mir.getBoundingClientRect(), on=G.mode!=='WIDE', f=on ? (ta.scrollTop+ta.clientHeight/2)/Math.max(1, mir.scrollHeight) : 0;
-    gset('zoom', z); paint(); if (on && ta.scrollTop>0) { ta.scrollTop=f*mir.scrollHeight-ta.clientHeight/2; mir.scrollTop=ta.scrollTop; roll(); } status('ZOOM '+pct()); draw();
+  /* ---- zooming: what the fingers do is shown at once by stretching the page as it is, and laid out anew as often as that is cheap ---- */
+  const LOW=.08, LAST=.5; /* under LAST sheets are not written on but looked at: small, side by side (All pages) */
+  const floorZ=()=>paged() ? LOW : G.mode==='CONT' ? .25 : .5;
+  const snap=z=>Math.abs(z-1)<.03 ? 'AUTO' : Math.round(z*100)/100;
+  /* lay out at z; what is under the point (x, y) on screen stays there */
+  function zoomTo(z, x, y){
+    pg.style.transform=pg.style.willChange=''; const V=view.getBoundingClientRect(); x=x??V.left+V.width/2; y=y??(ta.scrollTop>0 ? V.top+V.height/2 : V.top);
+    const was=G, on=G.mode!=='WIDE', M=mir.getBoundingClientRect(), s=ta.scrollTop, c=on ? y-M.top+s-OUT : (s+y-M.top)/Math.max(1, mir.scrollHeight), dx=(x-M.left-G.x0)/G.z;
+    live=z; paint(); if (G.z===was.z) return; if (s>0 || y>M.top+OUT) { ta.scrollTop=on ? c*G.z/was.z+OUT-(y-M.top) : c*mir.scrollHeight-(y-M.top); mir.scrollTop=ta.scrollTop; }
+    if (on && view.classList.contains('wide')) view.scrollLeft+=mir.getBoundingClientRect().left+G.x0+dx*G.z-x;
+    roll(); try { Ink.align(); Sign.place(); drawLnum(); } catch(e){}
   }
-  const pct=()=>Math.round(G.z*100)+'%';
-  function step(d){ const z=G.z, n=d>0 ? STEPS.find(s=>s>z+.011) : [...STEPS].reverse().find(s=>s<z-.011); if (n) setZoom(n===1 ? 'AUTO' : n); }
+  function setZoom(z, x, y){ /* picked, and kept */
+    if (paged() && typeof z==='number' && z<LAST) { view_(z, x, y); return said(); }
+    if (ov) { const i=mid(); shut(); gset('zoom', z); live=null; zoomTo(null); toPage(i); return said(); }
+    zoomTo(z, x, y); gset('zoom', z); live=null; said();
+  }
+  const said=()=>{ status('ZOOM '+pct()); draw(); button(); };
+  const pct=()=>Math.round((ov ? ov.z : G.z)*100)+'%';
+  function step(d, x, y){ const z=ov ? ov.z : G.z, L=paged() ? [.1,.15,.2,.25,.33,.4,...STEPS] : G.mode==='CONT' ? [.25,.33,.4,...STEPS] : STEPS, n=d>0 ? L.find(s=>s>z+.011) : [...L].reverse().find(s=>s<z-.011); if (n) setZoom(n===1 ? 'AUTO' : n, x, y); }
+
+  /* a pinch: t is where the fingers are */
+  let pin_=null;
+  function pinch(f, x, y, abs){
+    const p=pin_||(pin_={t:ov ? ov.z : G.z, from:ov ? ov.z : G.z, cost:12, last:0}); p.t=Math.max(floorZ(), Math.min(3, abs ? p.from*f : p.t*f)); p.x=x; p.y=y;
+    if (!p.raf) p.raf=requestAnimationFrame(frame); clearTimeout(p.end); p.end=setTimeout(rest, 160);
+  }
+  function frame(){
+    const p=pin_; if (!p) return; p.raf=0;
+    if (ov) { if (p.t>LAST+.04) { const i=ov.at(p.x, p.y); shut(); live=p.t; paint(); toPage(i.i, i.f, p.y); } else ov.size(p.t, p.x, p.y); return; }
+    if (paged() && p.t<LAST) { view_(p.t, p.x, p.y); return; }
+    const now=performance.now(), r=p.t/G.z;
+    if (now-p.last>p.cost*5) { if (Math.abs(r-1)>.004) { zoomTo(p.t, p.x, p.y); void mir.scrollHeight; p.last=performance.now(); p.cost=p.last-now; } return; }
+    if (G.mode==='WIDE') { p.raf=requestAnimationFrame(frame); return; } /* its lines break anew: nothing to stretch */
+    stretch(p);
+  }
+  function stretch(p){
+    const r=p.t/G.z, M=view.getBoundingClientRect(), W=view.clientWidth, h=ta.clientHeight, s=ta.scrollTop, y=p.y-M.top, to=s<=0 && y<OUT ? 0 : Math.max(0, Math.min((s+y)*r-y, ta.scrollHeight*r-h)), L=G.sx-view.scrollLeft;
+    const tx=G.sw*r<=W ? (W-G.sw*r)/2-L*r : (p.x-M.left)*(1-r);
+    pg.style.willChange='transform'; pg.style.transformOrigin=view.scrollLeft+'px 0'; pg.style.transform='translate('+tx+'px,'+(s*r-to)+'px) scale('+r+')';
+  }
+  function rest(){ const p=pin_; if (!p) return; cancelAnimationFrame(p.raf); p.raf=0; frame(); pin_=null; if (ov) return said(); const z=snap(p.t); zoomTo(z, p.x, p.y); gset('zoom', z); live=null; said(); }
+
+  /* ---- all pages: copies of the sheets, small and side by side; a click goes to one ---- */
+  const O=mk('ovw'); O.tabIndex=-1; O.hidden=true; O.setAttribute('role','list'); O.setAttribute('aria-label','All pages'); pg.append(O);
+  function tiles(){
+    const M=mir.getBoundingClientRect(), S=mir.scrollTop, kids=[...mir.querySelectorAll('.pgb')], L=[], H=G.H-GAP, n=P.length, fs=getComputedStyle(pg).fontSize;
+    const laid=[]; /* code boxes and signatures lie over the text: where, counted from the top of the first sheet */
+    const near_=(e, y0, y1, x, w)=>laid.push({e, y:y0-M.top+S-OUT, h:y1-y0, x:x-M.left-G.sx, w});
+    Code.blocks(ta.value).forEach((b, i)=>{ const E=mir.getElementsByClassName('cb'+i); if (!E.length) return; const a=E[0].getClientRects()[0], R=E[E.length-1].getClientRects(), z=R[R.length-1]; if (!a || !z) return; near_(mk('', 'cbx'), a.top-(G.lh-a.height)/2-2, z.bottom+(G.lh-z.height)/2+2, M.left+G.x0-G.lh*.3, G.cw+G.lh*.3); });
+    for (const e of document.querySelectorAll('#sigs .sig')) { const r=e.getBoundingClientRect(), c=e.cloneNode(true); c.className='sig'; c.querySelectorAll('i,button').forEach(x=>x.remove()); near_(c, r.top, r.bottom, r.left, r.width); }
+    const ink=[...document.querySelectorAll('#inkPaths>path')].map(e=>{ const b=e.getBBox(), q=(parseFloat(e.getAttribute('stroke-width'))||2); return {e, a:G.mt+(b.y-q)*G.z, b:G.mt+(b.y+b.height+q)*G.z}; });
+    for (let i=0;i<n;i++) {
+      const t=mk('', 'ovt'), sh=mk('', 'ovs'), m=mk('', 'mirc'), r=document.createRange(), top=i*G.H, num=mk('', 'ovn'); num.textContent=i+1;
+      t.setAttribute('role','listitem'); t.tabIndex=i ? -1 : 0; t.setAttribute('aria-label','Page '+(i+1)); t.dataset.i=i;
+      if (i) r.setStartAfter(kids[i-1]); else r.setStart(mir, 0); if (i<n-1) r.setEndBefore(kids[i]); else r.setEnd(mir, mir.childNodes.length);
+      m.append(r.cloneContents()); m.querySelectorAll('.rc').forEach(e=>e.remove()); m.querySelectorAll('.cur').forEach(e=>{ if (e.textContent==='\u00a0') e.remove(); else e.classList.remove('cur'); });
+      for (const e of m.querySelectorAll('.hr')) { e.style.left=parseFloat(e.style.left)-G.x0+'px'; e.style.top=parseFloat(e.style.top)-G.y0-top+'px'; } /* headings are placed in the copy, not in their line */
+      sh.style.cssText='width:'+G.sw+'px;height:'+H+'px;font-size:'+fs+';line-height:'+G.lh+'px'; m.style.cssText='left:'+G.side+'px;top:'+G.mt+'px;width:'+G.cw+'px';
+      if (mir.dataset.paper) { const l=lines.cloneNode(false); l.style.height=G.k*G.lh+'px'; sh.append(l); }
+      for (const o of laid) if (o.e.className==='cbx' && o.y+o.h>top && o.y<top+H) { const e=o.e.cloneNode(true); e.style.cssText='left:'+o.x+'px;top:'+(o.y-top)+'px;width:'+o.w+'px;height:'+o.h+'px'; sh.append(e); }
+      sh.append(m);
+      const mine=ink.filter(o=>o.b>top && o.a<top+H); if (mine.length) { const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','ovi'); s.style.cssText='left:'+G.side+'px;top:'+(G.mt-top)+'px;transform:scale('+G.z+')'; for (const o of mine) s.append(o.e.cloneNode(true)); sh.append(s); }
+      for (const o of laid) if (o.e.className==='sig' && o.y+o.h>top && o.y<top+H) { const e=o.e.cloneNode(true); e.style.cssText='left:'+o.x+'px;top:'+(o.y-top)+'px;width:'+o.w+'px;height:'+o.h+'px'; sh.append(e); }
+      const f=mk('', 'ovf'); f.append(sh); t.append(f, num); L.push(t);
+    }
+    O.replaceChildren(...L); O.style.setProperty('--w', G.sw); O.style.setProperty('--h', H);
+  }
+  function view_(z, x, y){
+    z=Math.max(LOW, Math.min(LAST, z)); if (ov) return ov.size(z, x, y);
+    const V=view.getBoundingClientRect(), i=y==null ? (here()||[1])[0]-1 : pageAt(y), at=(here()||[1])[0]-1, back=zoomOf();
+    pg.style.transform=pg.style.willChange=''; if ($('fr').offsetWidth && findOff) findOff();
+    if (G.z<.45 || G.z>.8) { live=.6; paint(); } /* small copies of big letters cost more to draw */
+    ov={z:0, on:at, k:cur, v:ta.value, key, back:typeof back==='number' && back<.6 ? 'AUTO' : back, at:tileAt, size:sized};
+    view.scrollLeft=0; O.hidden=false; root.classList.add('ovw'); tiles(); O.children[at]?.classList.add('on'); O.style.width=view.clientWidth+'px'; sized(z);
+    const t=O.children[i]; if (t) { const r=t.getBoundingClientRect(); O.scrollTop+=r.top+r.height/2-(y??V.top+V.height/2); } if (!W.contains(document.activeElement)) O.focus({preventScroll:true}); status('ZOOM '+pct());
+  }
+  /* the sheet under a point, or the closest, and how far down it */
+  function tileAt(x, y){ let best=null, d=1e9; for (const t of O.children) { const r=t.firstChild.getBoundingClientRect(), a=Math.hypot(Math.max(r.left-x, 0, x-r.right), Math.max(r.top-y, 0, y-r.bottom)); if (a<d) { d=a; best={i:+t.dataset.i, f:Math.max(0, Math.min(1, (y-r.top)/r.height))}; } } return best||{i:0, f:0}; }
+  const mid=()=>{ const on=O.querySelector('.on'), V=O.getBoundingClientRect(), r=on && on.getBoundingClientRect(); return r && r.bottom>V.top && r.top<V.bottom ? +on.dataset.i : tileAt(V.left+V.width/2, V.top+V.height/2).i; };
+  function sized(z, x, y){
+    if (ov.z===z) return; const a=ov.z && tileAt(x??O.clientWidth/2, y??O.getBoundingClientRect().top+O.clientHeight/2); ov.z=z; O.style.setProperty('--r', z/G.z);
+    if (a) { const r=O.children[a.i].firstChild.getBoundingClientRect(); O.scrollTop+=r.top+a.f*r.height-(y??O.getBoundingClientRect().top+O.clientHeight/2); }
+  }
+  function shut(){ if (!ov) return; ov=null; O.hidden=true; O.replaceChildren(); root.classList.remove('ovw'); }
+  /* page i in sight, a part f of it at y on screen */
+  function toPage(i, f, y){ i=Math.min(i, P.length-1); typed=false; looked=true; ta.scrollTop=f==null ? i*G.H+(i ? OUT/2 : 0) : OUT+i*G.H+f*(G.H-GAP)-(y-view.getBoundingClientRect().top); mir.scrollTop=ta.scrollTop; setShift(i); paint(); }
+  function leave(i, put){ if (!ov) return; const back=ov.back; shut(); live=null; gset('zoom', back); paint(); if (i!=null) { if (put) { ta.setSelectionRange(P[i]?.off||0, P[i]?.off||0); } toPage(i); } ta.focus({preventScroll:true}); said(); }
+  /* the page below changed: new copies; another page, or no sheets any more: over */
+  function keepUp(){ if (!ov) return; if (ov.k!==cur || !paged() || $('fr').offsetWidth || root.classList.contains('homeon') || ed.hidden) { shut(); live=null; return repaint(); } if (ov.v!==ta.value || ov.key!==key) { ov.v=ta.value; ov.key=key; tiles(); O.style.setProperty('--r', ov.z/G.z); O.style.width=view.clientWidth+'px'; } }
+  O.addEventListener('click', e=>{ const t=e.target.closest('.ovt'); if (t) leave(+t.dataset.i, true); });
+  O.addEventListener('keydown', e=>{
+    if (!ov) return;
+    if ((e.ctrlKey || e.metaKey) && /^[fh]$/i.test(e.key) && !e.altKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); leave(mid()); return void ta.dispatchEvent(new KeyboardEvent('keydown', {key:e.key, ctrlKey:true, bubbles:true, cancelable:true})); } /* find on the page */
+    if (e.ctrlKey || e.metaKey || e.altKey) return; const T=[...O.children], t=document.activeElement.closest('.ovt'), i=t ? +t.dataset.i : mid(), row=T.filter(x=>x.offsetTop===T[0].offsetTop).length;
+    const to={ArrowRight:i+1, ArrowLeft:i-1, ArrowDown:i+row, ArrowUp:i-row, Home:0, End:T.length-1}[e.key];
+    if (to!=null) { const n=T[t ? Math.max(0, Math.min(T.length-1, to)) : i]; n.focus({preventScroll:true}); n.scrollIntoView({block:'nearest'}); }
+    else if (e.key==='Enter' || e.key===' ') leave(i, true); else if (e.key==='+' || e.key==='=') step(1); else if (e.key==='-') step(-1); else { if (e.key.length===1) { leave(); see(); roll(); } return; } /* a letter: writing goes on where it was */
+    e.preventDefault(); e.stopPropagation();
+  });
+  addEventListener('keydown', e=>{ if (ov && !on && e.key==='Escape' && !document.querySelector('.mn:not([hidden]) .hot') && (O.contains(document.activeElement) || document.activeElement===ta || document.activeElement===document.body)) { e.preventDefault(); e.stopImmediatePropagation(); leave(mid()); } }, true);
+  /* writing goes on where it was */
+  ta.addEventListener('keydown', e=>{ if (ov && !/^(Shift|Control|Alt|Meta|CapsLock|Escape)$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { leave(); see(); roll(); } }, true);
+  const allPages=()=>ov ? leave(mid()) : setZoom(.25);
   async function keep(k, f){ held.set(k, f); await Folders.load(); const d=Folders.d; d.fmt=d.fmt||{}; d.fmt[k]=f; await Folders.save(); }
   /* drawings move along with their sheet when the sheets change */
   function moveInk(was, WP){
@@ -13840,7 +13957,7 @@ const Sheet=(()=>{
 
   /* ---- the button in the top bar and what it opens ---- */
   const B=$('zmb'), W=$('zmp'); let on=false;
-  const I={zoom:'<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5M8 11h6M11 8v6"/>', minus:'<path d="M5 12h14"/>', plus:'<path d="M5 12h14M12 5v14"/>', fit:'<path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/>', full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>'};
+  const I={zoom:'<circle cx="11" cy="11" r="7"/><path d="m21 21-5-5M8 11h6M11 8v6"/>', minus:'<path d="M5 12h14"/>', plus:'<path d="M5 12h14M12 5v14"/>', fit:'<path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/>', all:'<path d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/>', full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>'};
   const svg=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>';
   B.innerHTML=svg('zoom');
   function button(){ const show=!!cur && isModern() && unlockedNow() && !Opened.isPdf(cur); if (B.hidden===show) { B.hidden=!show; if (!show) close(); Menu.fitSoon(); } const t='Zoom and page size ('+pct()+')'; if (B.title!==t) { B.title=t; B.setAttribute('aria-label', t); } }
@@ -13848,9 +13965,10 @@ const Sheet=(()=>{
     if (!on) return; const had=document.activeElement && W.contains(document.activeElement) ? document.activeElement.dataset.z : null; W.replaceChildren();
     const b=(z, html, title, f, cls)=>{ const e=document.createElement('button'); e.type='button'; e.dataset.z=z; e.innerHTML=html; if (title) { e.title=title; e.setAttribute('aria-label', title); } if (cls) e.className=cls; e.onclick=f; return e; };
     const r=mk('', 'zr'), q=zoomOf(), out_=b('out', svg('minus'), 'Smaller', ()=>step(-1), 'rd'), in_=b('in', svg('plus'), 'Bigger', ()=>step(1), 'rd');
-    out_.disabled=G.z<=STEPS[0]+.011; in_.disabled=G.z>=STEPS[STEPS.length-1]-.011;
+    out_.disabled=(ov ? ov.z : G.z)<=(paged() ? .1 : G.mode==='CONT' ? .25 : .5)+.011; in_.disabled=G.z>=STEPS[STEPS.length-1]-.011;
     const l=mk('', 'zl'); l.innerHTML=svg('zoom')+'<span>Zoom</span>'; r.append(l, out_, b('100', pct(), 'Back to 100%', ()=>setZoom('AUTO'), 'pc'), in_, mk('', 'zv'));
-    if (G.mode!=='WIDE') { const f=b('fit', svg('fit'), 'Fit the width', ()=>setZoom(zoomOf()==='FIT' ? 'AUTO' : 'FIT'), 'rd'); f.setAttribute('aria-pressed', q==='FIT'); r.append(f); }
+    if (G.mode!=='WIDE') { const f=b('fit', svg('fit'), 'Fit the width', ()=>setZoom(zoomOf()==='FIT' ? 'AUTO' : 'FIT'), 'rd'); f.setAttribute('aria-pressed', !ov && q==='FIT'); r.append(f); }
+    if (paged()) { const f=b('all', svg('all'), 'All pages', allPages, 'rd'); f.setAttribute('aria-pressed', !!ov); r.append(f); }
     if (document.fullscreenEnabled) { const f=b('full', svg('full'), document.fullscreenElement ? 'Leave full screen' : 'Full screen', ()=>{ (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(()=>{}); }, 'rd'); f.setAttribute('aria-pressed', !!document.fullscreenElement); r.append(f); }
     W.append(r);
     if (can(cur) && innerWidth>=700) { const f=layout(cur), c=f==='CONT' || f==='WIDE', s=mk('', 'zr zs'), g=mk('', 'zg'); g.setAttribute('role','group'); g.setAttribute('aria-label','Layout');
@@ -13861,7 +13979,7 @@ const Sheet=(()=>{
   }
   function place(){ if (!on) return; const r=B.getBoundingClientRect(), w=W.offsetWidth; W.style.top=Math.round(r.bottom+6)+'px'; W.style.left=Math.round(Math.max(10, Math.min(r.left+r.width/2-w/2, innerWidth-w-10)))+'px'; }
   function open(){ menuOpens(B); on=true; W.hidden=false; B.classList.add('open'); B.setAttribute('aria-expanded','true'); draw(); place(); W.focus({preventScroll:true}); }
-  function close(b){ if (!on) return; on=false; W.hidden=true; B.classList.remove('open'); B.setAttribute('aria-expanded','false'); if (b && mode==='edit') ta.focus({preventScroll:true}); }
+  function close(b){ if (!on) return; on=false; W.hidden=true; B.classList.remove('open'); B.setAttribute('aria-expanded','false'); if (b && mode==='edit') (ov ? O : ta).focus({preventScroll:true}); }
   B.addEventListener('mousedown', e=>e.preventDefault());
   B.addEventListener('click', ()=>on ? close(true) : open());
   B.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); e.stopPropagation(); on ? close(true) : open(); } });
@@ -13872,7 +13990,7 @@ const Sheet=(()=>{
 
   /* ---- the menus ---- */
   const size=f=>{ const L=/-L$/.test(layout(cur)); choose(f+(L ? '-L' : '')); };
-  const back2=f=>()=>{ f(); if (mode==='edit') ta.focus({preventScroll:true}); };
+  const back2=f=>()=>{ f(); if (mode==='edit' && !ov) ta.focus({preventScroll:true}); };
   const kind=()=>isScratch(cur) ? 'scratch pages' : 'days';
   const MENU=[
     {t:'Page size', sub:[
@@ -13884,7 +14002,7 @@ const Sheet=(()=>{
       {t:'Landscape', on:()=>/-L$/.test(layout(cur)), act:back2(()=>choose(sizeNow().replace(/-L$/,'')+'-L'))}]},
     '-',
     {get t(){ return 'Use this for all '+kind(); }, get dis(){ return !cur || isShared(cur) || layout(cur)===usual(cur); }, act:back2(()=>{ const f=layout(cur); setUsual(f, isScratch(cur)); toast(fmtName(f)+' is now the usual layout for '+kind()+'. A page with a size of its own keeps it.', 6); })}];
-  const ZOOM=[{t:'Zoom in', act:back2(()=>step(1))}, {t:'Zoom out', act:back2(()=>step(-1))}, '-', {t:'100%', on:()=>zoomOf()==='AUTO', act:back2(()=>setZoom('AUTO'))}, {t:'Fit the width', on:()=>zoomOf()==='FIT', act:back2(()=>setZoom('FIT'))}];
+  const ZOOM=[{t:'Zoom in', act:back2(()=>step(1))}, {t:'Zoom out', act:back2(()=>step(-1))}, '-', {t:'100%', on:()=>!ov && zoomOf()==='AUTO', act:back2(()=>setZoom('AUTO'))}, {t:'Fit the width', on:()=>!ov && zoomOf()==='FIT', act:back2(()=>setZoom('FIT'))}, {t:'All pages', get dis(){ return !paged(); }, on:()=>!!ov, act:()=>allPages()}];
 
   /* the rows on screen, for the line numbers */
   const rowTops=()=>{ const o=origin(), L=[]; for (let i=0;i<P.length;i++) for (let r=P[i].row, e=i+1<P.length ? P[i+1].row : rows; r<e; r++) L.push(o+P[i].top+r*G.lh); return L; };
