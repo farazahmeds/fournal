@@ -1,4 +1,4 @@
-"""Version history and Details of a page, from File > This page and from right-clicks.
+"""Version history and Details of a page, from File > This scratch and from right-clicks.
 Run like demo.py (served on port 3000, CHROMIUM=path): it works in the demo's pages."""
 import os
 from playwright.sync_api import sync_playwright
@@ -25,7 +25,7 @@ with sync_playwright() as playwright:
     def this_page(item):
         p.mouse.move(700, 800)
         p.locator('#mbar').get_by_text('File', exact=True).click()
-        p.locator('.mi:visible', has_text='This page').first.hover(position={'x': 40, 'y': 9})
+        p.locator('.mi:visible', has_text='This scratch').first.hover(position={'x': 40, 'y': 9})
         p.locator('.mi:visible').get_by_text(item, exact=True).click()
 
     def details():
