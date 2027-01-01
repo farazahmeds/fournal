@@ -28,9 +28,9 @@
 
 <sub>DOS font by [VileR](https://int10h.org/oldschool-pc-fonts/), [CC BY-SA 4.0](fonts/oldschool-pc-fonts-LICENSE.txt).</sub>
 
-### Opening Word, text and PDF files
+### Opening files
 
-**File > Open**, or a file dropped on home, takes Word files (`.docx`, `.docm`, `.dotx`, `.dotm`, `.doc`, `.dot`, `.rtf`), text files (`.txt`) and PDFs. A Word or text file becomes a scratch page you can change; `.docx` brings headings, formatting, links, lists, tables, pictures and footnotes, `.doc` its words and tables. A PDF stays as it is and opens in a reader with find, zoom, links and download; its words are searchable. Everything is read on the device. Opened files are saved, encrypted, in the Scratch folder **Opened**. A PDF over 4 MB stays on the device it was opened on; other devices get its words.
+**File > Open** takes every kind of file Scratch can hold: Word files (`.docx`, `.docm`, `.dotx`, `.dotm`, `.doc`, `.dot`, `.rtf`), text files (`.txt`, `.md`, `.log` and others), code in every language Scratch knows (`.py`, `.js`, `.sql`, `.csv`, `Dockerfile`...), pictures and PDFs. Code opens in the colours of its language, a picture on a page of its own. A Word, text or PDF file dropped on home opens the same way. A Word or text file becomes a scratch page you can change; `.docx` brings headings, formatting, links, lists, tables, pictures and footnotes, `.doc` its words and tables. A PDF stays as it is and opens in a reader with find, zoom, links and download; its words are searchable. Everything is read on the device. Opened files are saved, encrypted, in the Scratch folder **Opened**. A PDF over 4 MB stays on the device it was opened on; other devices get its words.
 
 ### Drawing in Journal and Scratch
 
