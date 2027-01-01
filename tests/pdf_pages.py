@@ -47,6 +47,10 @@ with sync_playwright() as playwright:
     p.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'pdf' in m.text else None)
     p.goto(URL)
 
+    def annotate(kind):
+        p.click('[data-r=an]')
+        p.click(f'[data-an={kind}]')
+
     def shot(name):
         if SHOTS:
             p.wait_for_timeout(500)
@@ -112,7 +116,7 @@ with sync_playwright() as playwright:
         p.keyboard.press('Enter')
         p.wait_for_timeout(300)
         b = p.locator('.rdpg').nth(n - 1).bounding_box()
-        p.click('[data-r=tx]')
+        annotate('tx')
         p.mouse.click(b['x'] + 300, b['y'] + 300)
         p.wait_for_selector('.pmk.ed textarea')
         p.keyboard.type(t)
