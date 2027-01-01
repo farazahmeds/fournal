@@ -262,5 +262,25 @@ with sync_playwright() as playwright:
     assert b['x'] >= 0 and b['x'] + b['width'] <= 390, b
     shot('phone')
 
+    # the PDFs from before a change are cleared away after a day; the ones in use stay
+    p.set_viewport_size({'width': 1440, 'height': 900})
+    p.keyboard.press('Escape')
+    kept = """async () => { let n = 0; for (const { name } of await indexedDB.databases()) n += await new Promise(done => { const o = indexedDB.open(name);
+      o.onsuccess = async () => { let c = 0; for (const s of o.result.objectStoreNames) c += await new Promise(r => { const q = o.result.transaction(s).objectStore(s).getAllKeys(); q.onsuccess = () => r(q.result.filter(k => String(k).startsWith('f:')).length); }); o.result.close(); done(c); }; }); return n; }"""
+    assert p.evaluate(kept) > 4
+    p.evaluate("""() => { const k = Object.keys(localStorage).find(k => k.includes('fgone')), g = JSON.parse(localStorage[k]); for (const h in g) g[h].at -= 9e7; localStorage[k] = JSON.stringify(g); }""")
+    p.click('[data-r=rm]')
+    first().fill('1')
+    p.keyboard.press('Enter')
+    pages(n - 2)
+    p.wait_for_timeout(800)
+    assert p.evaluate(kept) == 4, p.evaluate(kept)  # three open PDFs, and the one Ctrl+Z goes back to
+    p.keyboard.press('Control+z')
+    pages(n - 1)
+    for name, count in [('letters', 8), ('mine', 2)]:
+        home()
+        p.locator('#home .hr[data-src=pdf]', has_text=name).click()
+        pages(count)
+
     assert not errors, errors
     browser.close()

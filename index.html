@@ -5038,7 +5038,7 @@ function syncPending(){
     }
     await Ver.syncPending();
     await Img.syncPending();
-    await Opened.syncPending();
+    await Opened.syncPending(); if (Object.values(Folders.d.src||{}).some(o=>o.t==='pdf')) Reader.warm();
     try { await Boards.syncPending(); } catch(e){}
   })().finally(()=>{ syncing=null; }));
 }
@@ -5845,6 +5845,7 @@ async function unlock(){
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
  [149,'add and remove pages in a PDF', ['Open a PDF and use Add page and Remove page at its top. Remove page asks which ones (3, or 2, 5-7) and marks them red before they go.','Add page takes pages of another PDF and asks where they go. Your signatures and text stay on their pages, Ctrl+Z brings everything back,','and the download arrow gives you the new PDF. The file you opened it from stays as it was.'], '2027-01-01'],
+ [148,'PDFs open faster', ['A scanned PDF opened on another of your devices shows in about a second instead of five or more, and opening the same one','again is quicker too.'], '2027-01-01'],
  [147,'a tidier Scratch panel', ['The folders beside a scratch page start closed, except the one your page is in. A folder you open stays open until you close it','or open Fournal again. The page you are on is always scrolled into view.'], '2026-12-31'],
  [146,'Open, in one click', ['Click File > Open and the file window shows every kind of file Fournal can open. The list beside it is still there for','when you want only one kind.'], '2026-12-30'],
  [145,'sign and fill in PDFs', ['Open a PDF (File > Open) and use Sign and Text at its top: drop your signature or a text box anywhere on any page, drag it, make it','bigger or smaller, pick black or blue. Click a text to change its words. Ctrl+Z undoes.','The download arrow and printing give you the PDF with all of it on. The PDF you opened stays as it was.'], '2026-12-30'],
@@ -7282,9 +7283,12 @@ const Opened=(()=>{
   async function mine(h){ try { const r=await kv('get', kk(h)); return r ? await unseal(r) : null; } catch(e){ return null; } }
   async function bytes(o){
     const u=await mine(o.h); if (u || !o.c || !Img.cloud()) return u;
-    const bits=[]; let n=0;
-    for (const id of ids(o)) { const {data}=await sb.from('shorts').select('body').eq('id', id).maybeSingle(); if (!data || !data.body) return null; const b=await unseal(unb64(data.body)); bits.push(b); n+=b.length; }
-    const all=new Uint8Array(n); let at=0; for (const b of bits) { all.set(b, at); at+=b.length; }
+    /* its parts all at once, three to a request: one after the other took seconds for a scan */
+    const L=ids(o), got=await Promise.all(Array.from({length:Math.ceil(L.length/3)}, async (_,i)=>{
+      const {data}=await sb.from('shorts').select('id,body').in('id', L.slice(i*3, i*3+3));
+      return Promise.all((data||[]).filter(r=>r.body).map(async r=>[r.id, await unseal(unb64(r.body))]));
+    })), part=new Map(got.flat()); if (L.some(id=>!part.has(id))) return null;
+    const bits=L.map(id=>part.get(id)), all=new Uint8Array(bits.reduce((n,b)=>n+b.length, 0)); let at=0; for (const b of bits) { all.set(b, at); at+=b.length; }
     if (await markOf(all)!==o.h) return null;
     await keep(o.h, all); return all;
   }
@@ -7311,9 +7315,9 @@ const Opened=(()=>{
   async function syncPending(){ sweep().catch(()=>{}); for (const h of Object.keys(ls.get('fpend')||{})) { const u=await mine(h); if (!u) { pend(h, 0); continue; } try { await send(h, u); } catch(e){ return; } } }
   async function fits(n){ if (n>CLOUD) return false; if (!Img.cloud()) return true; try { const {data, error}=await sb.rpc('storage_fits', {p_board:null, p_bytes:Math.ceil(n*4/3)}); return !!error || data!==false; } catch(e){ return true; } }
   /* keep a PDF: here, and in the cloud where it fits (sent behind your back). Its number of parts, 0 for this device only */
-  async function store(h, u){
+  async function store(h, u, room){
     if (!await keep(h, u)) return null;
-    if (localMode || !await fits(u.length)) return 0;
+    if (localMode || !await (room || fits(u.length))) return 0;
     const c=Math.ceil(u.length/PART); pend(h, c); send(h, u).catch(()=>{}); return c;
   }
   /* pages gone from the trash for good: a PDF no other page shows goes too */
@@ -7367,6 +7371,7 @@ const Opened=(()=>{
     if (f.size>MAX) return say('"'+f.name+'" is too big (over 60 MB).');
     if (!f.size) return say('"'+f.name+'" is empty.');
     const key=DEK, same=()=>DEK && DEK===key; status('OPENING '+f.name.toUpperCase());
+    if (PDF.test(f.name||'')) Reader.warm();
     let u; try { u=new Uint8Array(await f.arrayBuffer()); } catch(e){ return say('"'+f.name+'" could not be read.'); }
     const h=await markOf(u); if (!await Folders.peek()) await Folders.load().catch(()=>{}); await Trash.here(); if (!same()) return;
     const old=await here(h); if (!same()) return;
@@ -7392,7 +7397,7 @@ const Opened=(()=>{
       if (r.left) say('"'+name+'" is open.'+leftOut(r.left));
       return status('OPENED '+f.name.toUpperCase());
     }
-    let d=null, pw;
+    let d=null, pw; const room=localMode ? null : fits(u.length); /* asked while the PDF is read */
     try { d=await Reader.load(u); }
     catch(e){
       if (!e || e.name!=='PasswordException') return say(e && e.message==='load' ? 'The PDF reader could not load'+(online ? '' : ' (you are offline)')+'. Try again.' : '"'+f.name+'" could not be read as a PDF.');
@@ -7400,7 +7405,7 @@ const Opened=(()=>{
       if (!a || !d) { if (d) Reader.end(d); return; }
     }
     if (!same()) { Reader.end(d); return; }
-    const c=await store(h, u); if (!same()) { Reader.end(d); return; }
+    const c=await store(h, u, room); if (!same()) { Reader.end(d); return; }
     if (c===null) { Reader.end(d); return say('This browser has no room left for "'+f.name+'".'); }
     mark(k, {t:'pdf', n:f.name.slice(0,200), h, s:u.length, c, ...(pw ? {pw} : {})});
     Reader.ready(h, d); await T.put(k, f.name, name); status('OPENED '+f.name.toUpperCase());
@@ -7444,9 +7449,16 @@ const Reader=(()=>{
   const el=$('rd'), box=el.querySelector('.rdp'), bar=el.querySelector('.rdb'), q=a=>bar.querySelector('[data-r="'+a+'"]'), no=q('no'), fi=q('fi');
   let m=null, D=null, on=false, key='', want=0, O=null, P=[], scale=1, zoom=1, next=null, tm=0, io=null, moved=false, F={t:'', L:[], i:-1, n:0}, paper=[], paperOf='';
   const opts=(u, pw)=>({data:u.slice(), password:pw, cMapUrl:'/vendor/pdfjs/cmaps/', cMapPacked:true, wasmUrl:'/vendor/pdfjs/wasm/', useSystemFonts:true, enableXfa:false});
-  async function load(u, pw){ try { m=await Drop.pdfjs(); } catch(e){ throw new Error('load'); } return m.getDocument(opts(u, pw)).promise; }
+  /* the reader and its worker take a while to arrive, so one worker is made ahead and waits for the next PDF */
+  let spare=null; const workers=new WeakMap();
+  async function warm(){ try { m=await Drop.pdfjs(); if (!spare) spare=new m.PDFWorker(); } catch(e){} }
+  async function load(u, pw){
+    try { m=await Drop.pdfjs(); } catch(e){ throw new Error('load'); }
+    const w=spare || new m.PDFWorker(); spare=null;
+    try { const d=await m.getDocument({...opts(u, pw), worker:w}).promise; workers.set(d, w); return d; } catch(e){ w.destroy(); throw e; }
+  }
   /* the file it was read from closes it, and its worker with it */
-  const end=d=>{ try { d.loadingTask.destroy(); } catch(e){} };
+  const end=d=>{ const w=workers.get(d), off=()=>{ if (w) w.destroy(); }; try { d.loadingTask.destroy().then(off, off); } catch(e){ off(); } };
   /* a document already read while it was opened */
   function ready(h, d){ if (next) end(next.d); next={h, d}; }
   function close(){
@@ -7459,7 +7471,7 @@ const Reader=(()=>{
   async function sync(){
     const k=cur, o=Opened.of(k); if (!o || o.t!=='pdf') { if (key) close(); return; }
     if (key===k+o.h) return;
-    close(); key=k+o.h; O=o; const g=want; show(true); bar.classList.add('rdw'); note('Opening…');
+    close(); key=k+o.h; O=o; const g=want; show(true); bar.classList.add('rdw'); note('Opening…'); if (!next) warm();
     if (document.activeElement===ta) box.focus({preventScroll:true});
     let d=null;
     if (next && next.h===o.h) { d=next.d; next=null; }
@@ -7478,6 +7490,7 @@ const Reader=(()=>{
     if (at>1 || s.f) go(at, s.f); for (const p of P) io.observe(p.el); num();
     /* pages of another size than the first */
     for (const p of P) { const v=(await d.getPage(p.n)).getViewport({scale:1}); if (g!==want) return; if (Math.abs(v.width-p.w)>.5 || Math.abs(v.height-p.h)>.5) { const c=where(); p.w=v.width; p.h=v.height; size(p); marks(); go(c.p, c.f); if (p.near) { drop(p); draw(p); } } }
+    warm(); /* for the next one */
   }
   function size(p){ p.el.style.width=Math.floor(p.w*scale)+'px'; p.el.style.height=Math.floor(p.h*scale)+'px'; p.el.style.setProperty('--total-scale-factor', scale); }
   function layout(){ const w=box.clientWidth-(innerWidth<700 ? 12 : 48), base=P[0] ? P[0].w : 600; scale=Math.max(.1, Math.min(w, 940)/base*zoom); for (const p of P) size(p); marks(); }
@@ -7493,7 +7506,8 @@ const Reader=(()=>{
     const c=document.createElement('canvas'), vp=pg.getViewport({scale:s*k}); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
     p.task=pg.render({canvas:c, canvasContext:c.getContext('2d'), viewport:vp, background:'#fff'});
     try { await p.task.promise; } catch(e){ if (e && e.name!=='RenderingCancelledException') console.error('pdf page:', e); return; }
-    if (!still()) return; const t=document.createElement('div'); t.className='textLayer';
+    if (!still()) return; p.el.replaceChildren(c); /* seen at once, its words come after */
+    const t=document.createElement('div'); t.className='textLayer';
     const tl=new m.TextLayer({textContentSource:await pg.getTextContent(), container:t, viewport:v}); try { await tl.render(); } catch(e){}
     if (!still()) return; p.el.replaceChildren(c, t); p.tl=tl; paintHits(p);
     for (const a of await pg.getAnnotations().catch(()=>[])) {
@@ -7813,7 +7827,7 @@ const Reader=(()=>{
   /* the text under it never takes the keys */
   ta.addEventListener('focus', ()=>{ if (on && mode==='edit') box.focus({preventScroll:true}); });
   document.fonts.load('12px "Fournal Sans"').then(()=>marks()).catch(()=>{});
-  return {load, end, ready, sync, close, find, print, marks, sign, stamp, undo, add, remove, text:()=>{ shut(); arm(true); }, get can(){ return markable(); }, get on(){ return on; }, fill};
+  return {load, warm, end, ready, sync, close, find, print, marks, sign, stamp, undo, add, remove, text:()=>{ shut(); arm(true); }, get can(){ return markable(); }, get on(){ return on; }, fill};
 })();
 Scratch
   .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+', locked = encrypted)', run:exportPage})
