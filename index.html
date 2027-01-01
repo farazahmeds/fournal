@@ -916,6 +916,13 @@ html.homeon #mbar{flex-shrink:0}
 #home .hr .ch{font-size:.8em;color:#7b7f82;transition:transform .15s}
 #home .hf.open>.hr .ch{transform:rotate(90deg)}
 #home .hr .fo{color:#a9b7c6}
+/* a folder's own colour: filled with it just as picked, the edge and the name a little nearer to the ink, so they stay readable */
+.fcol{font-style:normal;display:inline-flex;color:color-mix(in srgb,var(--fc) 70%,#fff)} .fcn{color:color-mix(in srgb,var(--fc) 62%,#fff)}
+/* any colour, even a pale yellow on paper: only as light or as dark as the look allows */
+@supports (color:oklch(from red l c h)){.fcol{color:oklch(from var(--fc) max(l,.62) c h)} .fcn{color:oklch(from var(--fc) max(l,.72) c h)}
+  html.light .fcol{color:oklch(from var(--fc) min(l,.55) c h)} html.light .fcn{color:oklch(from var(--fc) min(l,.45) c h)}}
+.fcol svg:not(.ofo){fill:var(--fc)!important} .fcol svg.ofo{color:inherit} #out .fcol{display:inline}
+#bpp .ate2 [data-col]{background:color-mix(in srgb,var(--mhi,#888) 14%,transparent)} #bpp .ate2 [data-col].on{border-color:var(--num,var(--fg))} #bpp label.dim{cursor:default;opacity:.6}
 /* a pinned folder or page: a small pin over the top left of its icon */
 #home .hr .fo,#home .hr .pg,#home .hr .ki,#xside .xr .fo,#xside .xr .ic{position:relative}
 .pnm{position:absolute;left:-.36em;top:-.4em;width:.8em;height:.8em;display:block;color:#8fb3d4;pointer-events:none;font-style:normal;line-height:0}
@@ -5874,6 +5881,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [158,'a colour for a folder', ['Right-click a scratch folder (hold it on a phone) and pick Colour: twenty to choose from, or any other with the last one.','Its icon takes the colour everywhere you see the folder; tick Colour the name too and its name does as well.'], '2027-01-01'],
  [157,'starred pages below Opened', ['On home, Starred moved from under Scratch to below Opened: side by side across the whole width, and only there while you','have something starred. Star a page with the star at its top or right-click > Star. There is less empty space above Opened too.'], '2027-01-01'],
  [156,'opened files below the columns', ['On home, the folder Opened now lies under the journal and Scratch, as wide as both. Your files sit side by side there,','and go on to the next row when one is full. Click its name to fold it. Everything else about it works as before.'], '2027-01-01'],
  [155,'bold without the asterisks', ['Bold, italic, underline and strike through show as just that now, with no ** or * around the words, on your older pages too.','Ctrl+B, Ctrl+I and Ctrl+U work on selected words or on what you type next; press again to stop. New keys: Ctrl+E inline code,','Ctrl+Shift+H highlight, Ctrl+\\ clear formatting, Ctrl+Alt+1, 2, 3 headings, Ctrl+Shift+8 and 7 lists. Typing **bold** still works.'], '2027-01-01'],
@@ -7324,7 +7332,16 @@ const OpenPage=(()=>{
    A PDF's bytes: encrypted, in this browser (kv f:) and in the cloud in parts (shorts, ids iF<h>-<n>, so they
    count with the pictures and are never taken for a page). Over 4 MB, or with no room left, on this device only. */
 const OPENED='opened', OPENED_SVG='<svg viewBox="0 0 24 24" class="ofo"><path d="M7.5 11V4.5h6l3 3V11M13.5 4.5v3h3"/><path d="M3.5 11h17l-1.7 8.5H5.2z"/><path d="M12 17v-3.6M10.4 14.8 12 13.2l1.6 1.6"/></svg>';
-const foldIcon=(id, usual)=>id===OPENED ? OPENED_SVG : usual;
+/* a folder's own colour (Folders.d.f.X[] c: '#rrggbb', cn: 1 = its name too). Set through --fc, which the light look leaves alone */
+const foldCol=id=>{ const f=Folders.get(id), c=f && f.c; return /^#[0-9a-f]{6}$/i.test(c||'') ? c : ''; };
+const foldTint=(id, v)=>{ const c=foldCol(id); return c ? '<i class="fcol" data-fc="'+htm(id)+'" style="--fc:'+c+'">'+v+'</i>' : v; };
+const foldIcon=(id, usual)=>foldTint(id, id===OPENED ? OPENED_SVG : usual);
+const foldName=(id, name)=>{ const c=foldCol(id); return c && Folders.get(id).cn ? '<span class="fcn" data-fc="'+htm(id)+'" style="--fc:'+c+'">'+name+'</span>' : name; };
+/* picking it, from the menu of a folder; at() = what the small window opens beside */
+const foldColItem=(id, at)=>({t:'Colour', act:()=>Boards.foldPop(id, at())});
+function foldColShow(){
+  try { Home.relayout(); } catch(e){} try { if (treeOn()) drawTree(); } catch(e){} try { Side.redraw(); } catch(e){} try { Fld.redraw(); } catch(e){}
+}
 const Opened=(()=>{
   const WORD=/\.(docx|docm|dotx|dotm|doc|dot|rtf)$/i, PDF=/\.pdf$/i, TEXT=/\.(txt|text)$/i, MAX=60e6, CLOUD=4*1024*1024, PART=192*1024, WORDS=200000;
   const of=k=>(k && !isShared(k) && Folders.d.src && Folders.d.src[k]) || null;
@@ -13829,7 +13846,7 @@ function drawTree(){
   const flat=(nodes, pre, up, col, L)=>{
     nodes.forEach((n,i)=>{
       const last=i===nodes.length-1, o=n.f && treeOpen.has(n.id);
-      const parts = n.f ? [[(o?'[-] ':'[+] '),0], ...(n.fold?[...(n.pin?[[PIN_SVG.replace('class="pin"','class="fi pin"'),0,'',1]]:[]),[FICON,0,'',1],[' ',0]]:[]), [n.name,0],['  ('+n.n+')',1]] : n.parts.slice();
+      const parts = n.f ? [[(o?'[-] ':'[+] '),0], ...(n.fold?[...(n.pin?[[PIN_SVG.replace('class="pin"','class="fi pin"'),0,'',1]]:[]),[foldTint(n.id.slice(1), FICON),0,'',1],[' ',0]]:[]), [n.name,0,'',0,n.fold ? n.id.slice(1) : ''],['  ('+n.n+')',1]] : n.parts.slice();
       /* the page you are on gets [x] (delete) at its left, and rename at its right; a folder gets rename and remove */
       let acts=[], lead=[];
       if (n.fold && n.id===tree.sel && !tree.moving) { parts.pop(); acts=[['  ',1],['rename',1,'ren'],['  ',1],['[x] remove',1,'rm']]; }
@@ -13858,7 +13875,7 @@ function drawTree(){
     if (acts.length && w-r.g.length-plen(acts)<8) acts=acts.map(x=>x[2]==='rm' ? ['[x]',1,'rm'] : x[0]==='  ' ? [' ',1] : x);
     const an=plen(acts), keep=an && w-r.g.length-plen(r.lead||[])-an>=6 ? an : 0;
     let room=w-r.g.length-keep, h='';
-    const put=parts=>{ for (const [t,dim,cls,raw] of parts){ if (room<=0) break; if (raw) { h+=dim?'<span class="n">'+t+'</span>':t; room--; continue; } let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; } };
+    const put=parts=>{ for (const [t,dim,cls,raw,fo] of parts){ if (room<=0) break; if (raw) { h+=dim?'<span class="n">'+t+'</span>':t; room--; continue; } let x=t; if (x.length>room) x=x.slice(0,Math.max(0,room-1))+'…'; room-=x.length; x=htm(x); if (fo) x=foldName(fo, x); h+=cls?'<span class="n '+cls+'">'+x+'</span>':dim?'<span class="n">'+x+'</span>':x; } };
     put(r.lead||[]); put(r.parts); room+=keep; put(acts);
     const i=R.push(r)-1;
     /* under a page someone else changed through its share link: when, and by whom, in their colour */
@@ -14298,6 +14315,7 @@ const HELP=['FOURNAL HELP','',
  '                   the two buttons beside the word Scratch make a new page',
  '                   or a new folder, named right there,',
  '                   a right-click on a folder adds a page, a board or to-dos in it,',
+ '                   or gives it a colour (its icon, and its name if you like),',
  '                   (beside a scratch page: right-click the empty space in the',
  '                   Scratch list for a new page or folder)',
  '                   and open shows it all on one screen,',
@@ -17529,7 +17547,7 @@ const Home=(()=>{
     return '<button class="hr pgr'+(k===today()&&isDay(k)?' now':'')+(sel.has(k)?' hsel':'')+'" data-k="'+E(k)+'"'+(Opened.of(k)?' data-src="'+Opened.of(k).t+'" title="'+E(Opened.tip(k))+'"':'')+'>'+(flat?'<span class="ki">'+ic+'</span>':'<span class="pg">'+(isScratch(k)?ic:I.P)+'</span>')+(dt?'<span class="dt">'+E(dt)+'</span>':'')+'<span class="nm'+(nm?'':' e')+'">'+E(nm||(k===today()?'not started':'empty'))+'</span>'+(Locks.mine(k)?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+(right?'<span class="wd"'+(ago?' data-t="'+ago+'" title="Last edited '+E(dayText(ago, {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'"':'')+'>'+E(right)+'</span>':'')+'</button>';
   }
   function tree(ns){
-    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+foldIcon(n.id.slice(1), I.F)+'</span>':'')+'<span class="nm">'+E(n.name)+'</span>'+(n.fold?Fld.marks(n.id.slice(1)):'')+(n.n||n.fold?'<span class="ct">'+n.n+'</span>':'')+'</button><div class="hk">'+(n.fold?Fld.rows(n.id.slice(1)):'')+(n.kids.length?tree(n.kids):n.fold && Fld.rows(n.id.slice(1)) ? '' : '<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
+    return ns.map(n=>n.kids ? '<div class="hf'+(open.has(n.id)?' open':'')+'"><button class="hr" data-f="'+E(n.id)+'" aria-expanded="'+open.has(n.id)+'"><span class="ch">'+I.C+'</span>'+(n.fold?'<span class="fo">'+pinMark(n.pin)+foldIcon(n.id.slice(1), I.F)+'</span>':'')+'<span class="nm">'+(n.fold?foldName(n.id.slice(1), E(n.name)):E(n.name))+'</span>'+(n.fold?Fld.marks(n.id.slice(1)):'')+(n.n||n.fold?'<span class="ct">'+n.n+'</span>':'')+'</button><div class="hk">'+(n.fold?Fld.rows(n.id.slice(1)):'')+(n.kids.length?tree(n.kids):n.fold && Fld.rows(n.id.slice(1)) ? '' : '<div class="hnone">empty</div>')+'</div></div>' : leaf(n)).join('');
   }
   /* every tree ends with a row that starts a new page of its kind, so even an empty one has something to click */
   const ADD={J:'open today', X:'new scratch page'};
@@ -18165,6 +18183,7 @@ const Home=(()=>{
       ...(dir ? Fld.addItems(o.fid) : Fld.addItems(o.fid, newBoardIn, newTodosIn)),
       pinItem('F'+o.fid, Folders.pinLit(o.fid)),
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid, dir)},
+      foldColItem(o.fid, ()=>dir ? out.querySelector('.tr.sel .lb') : el.querySelector(fSel(o.fid))),
       folderMoveItem(o.fid, (id,p)=>moveFolder(id, p, dir)),
       '-',
       {t:'Delete folder', k:'Del', dng:1, act:()=>delFolder(o.fid, dir)}];
@@ -18809,11 +18828,11 @@ const Boards=(()=>{
   const BCOL=[...PAL, ...LCOL.map((c,i)=>[['Bright green','Yellow','Orange','Red','Purple','Sky blue','Turquoise','Pink','Grey','Dark green'][i], c])];
   /* a colour somebody picked, shown exactly as it is: through --sw the light look leaves it alone */
   const swBg=c=>'--sw:'+E(c)+';background:var(--sw)';
-  const bcolHtml=cur=>{ const own=!BCOL.some(([,c])=>c===cur);
+  const bcolHtml=cur=>{ const own=!!cur && !BCOL.some(([,c])=>c===cur);
     return '<div class="bsws">'+BCOL.map(([n,c])=>'<button class="bswb'+(cur===c?' on':'')+'" data-col="'+c+'" style="'+swBg(c)+'" title="'+n+'" aria-label="'+n+'"></button>').join('')
       +'<button class="bswb own'+(own?' on':'')+'" data-col="'+E(cur)+'" style="'+swBg(cur)+'" title="Your own colour" aria-label="Your own colour"'+(own?'':' hidden')+'></button>'
       +'<label class="bswb any" title="Any colour"><input type="color" data-anyc aria-label="Any colour" value="'+E(okCol(cur)||PAL[1][1])+'"></label></div>'; };
-  const bcolMark=(box, c)=>{ const y=box.querySelector('.bswb.own'); if (y && !BCOL.some(([,x])=>x===c)) { y.hidden=false; y.dataset.col=c; y.style.setProperty('--sw', c); }
+  const bcolMark=(box, c)=>{ const y=box.querySelector('.bswb.own'); if (y && c && !BCOL.some(([,x])=>x===c)) { y.hidden=false; y.dataset.col=c; y.style.setProperty('--sw', c); }
     box.querySelectorAll('.bswb[data-col]').forEach(b=>b.classList.toggle('on', b.dataset.col===c && !b.hidden)); };
   /* ---- a board's symbol, 'sym' in its meta (and in the list): none = a square in its colour; a name from Todo.SYM = a drawing in its colour;
      '~' and a name from DSG = a design on a tile of its colour; data: = a small picture of one's own; else an emoji or one letter ---- */
@@ -19690,6 +19709,15 @@ const Boards=(()=>{
     popAt(anchor, nb ? 'Symbol' : 'Symbol and colour', symHtml()+(nb ? '' : '<div class="ath"><b>Colour</b></div>'+bcolHtml(lookNow().c)), 'bcol'); { const {s}=lookNow(); symTab(s[0]==='~' && s.length>1 ? 'd' : has1(Todo.SYM, s) ? 'l' : 'e'); } symDraw(); popPlace(anchor);
     const f=PP.querySelector('.ats .on')||PP.querySelector('[data-bs].on'); if (f) { if (f.closest('.ats')) f.scrollIntoView({block:'nearest'}); if (!coarse()) f.focus({preventScroll:true}); }
   }
+  /* the same colours for a scratch folder: its icon, and its name too if you like */
+  let fcId='', fcNew=null, fcT=0;
+  function foldPop(id, anchor){
+    const f=Folders.get(id); if (!f) return; closePop(); fcId=id; const c=foldCol(id);
+    popAt(anchor, 'Folder colour', '<div class="ate2"><button data-col="">No colour</button></div>'+bcolHtml(c)+'<label class="bplr"><input type="checkbox" data-fcn'+(f.cn ? ' checked' : '')+'><span>Colour the name too</span></label>', 'fcol'); foldMark(c);
+  }
+  function foldMark(c){ bcolMark(PP, c); PP.querySelector('.ate2 [data-col=""]').classList.toggle('on', !c); const n=PP.querySelector('[data-fcn]'); n.disabled=!c; n.closest('label').classList.toggle('dim', !c); }
+  function foldSet(l){ const f=Folders.get(fcId); if (!f) return; for (const k in l) if (l[k]) f[k]=l[k]; else delete f[k]; Folders.save(); foldColShow(); }
+  function foldFlush(){ clearTimeout(fcT); const c=fcNew; fcNew=null; if (c) foldSet({c}); }
   function symPick(s, stay){
     if (colFor) { colFor.sym=okSym(s); colFor.name=($('bnname')||{}).value; const p=W._nbp; if (!stay) closePop(); if (p && W._nb) p(stay); if (stay) symDraw(); return; }
     if (colId) { colFlush(); setSym(colId, s); symDraw(); }
@@ -19990,7 +20018,7 @@ const Boards=(()=>{
   /* ---- small pop-overs: labels, people, dates, points, cover, checklist name ---- */
   const PP=document.createElement('div'); PP.id='bpp'; PP.hidden=true; document.body.append(PP);
   let ppKind=null;
-  function closePop(){ if (ppKind==='bcol') { colFlush(); colId=null; colFor=null; } if (ppKind==='pmsg' && mcard) { const t=$('bpmt'); if (t) mDraft[mcard]=t.value; } PP.hidden=true; PP.innerHTML=''; ppKind=null; mcard=null; PP.classList.remove('wide'); }
+  function closePop(){ if (ppKind==='fcol') foldFlush(); if (ppKind==='bcol') { colFlush(); colId=null; colFor=null; } if (ppKind==='pmsg' && mcard) { const t=$('bpmt'); if (t) mDraft[mcard]=t.value; } PP.hidden=true; PP.innerHTML=''; ppKind=null; mcard=null; PP.classList.remove('wide'); }
   function popAt(anchor, title, html, kind){
     ppKind=kind; PP.innerHTML='<div class="bpph"><b>'+E(title)+'</b><span class="cx" data-pa="close" role="button" tabindex="0" aria-label="Close">'+SV.x+'</span></div><div class="bppb">'+html+'</div>'; PP.hidden=false; popPlace(anchor);
     const f=PP.querySelector('input:not([type=checkbox]):not([type=color]),textarea'); if (f && !coarse()) f.focus(); else PP.focus();
@@ -20893,6 +20921,10 @@ const Boards=(()=>{
   }
   /* ---- the pop-over's clicks ---- */
   PP.addEventListener('click', e=>{ const b=e.target.closest('[data-col]'); if (!b || ppKind!=='bcol') return; colNew=null; clearTimeout(colT); bcolMark(PP, b.dataset.col); setColor(colId, b.dataset.col); symDraw(); });
+  PP.addEventListener('click', e=>{ const b=ppKind==='fcol' && e.target.closest('[data-col]'); if (!b) return; fcNew=null; clearTimeout(fcT); foldMark(b.dataset.col); foldSet({c:b.dataset.col}); });
+  PP.addEventListener('change', e=>{ if (ppKind==='fcol' && e.target.matches('[data-fcn]')) { foldFlush(); foldSet({cn:e.target.checked ? 1 : 0}); } });
+  PP.addEventListener('input', e=>{ if (ppKind!=='fcol' || !e.target.matches('[data-anyc]')) return; const c=fcNew=e.target.value; foldMark(c);
+    document.querySelectorAll('[data-fc="'+CSS.escape(fcId)+'"]').forEach(n=>n.style.setProperty('--fc', c)); clearTimeout(fcT); fcT=setTimeout(foldFlush, 400); });
   PP.addEventListener('click', e=>{ if (ppKind!=='bcol') return; const b=e.target.closest('[data-bs]'); if (b) return symPick(b.dataset.bs); const tb=e.target.closest('[data-bt]'); if (tb) return symTab(tb.dataset.bt); if (e.target.closest('[data-bpic]')) { sfTo=colFor ? {nb:colFor} : {id:colId}; SF.click(); } });
   PP.addEventListener('input', e=>{ if (ppKind!=='bcol' || !e.target.matches('.ate')) return; const t=e.target.value.trim(); if (!t) return; let g; try { g=[...new Intl.Segmenter().segment(t)].pop().segment; } catch(x){ g=[...t].pop(); } symPick(g, true); });
   /* the browser's picker: the board follows while you drag in it, and is saved when you rest */
@@ -20948,7 +20980,7 @@ const Boards=(()=>{
     if (e.key==='Enter' && e.target.tagName==='INPUT' && !/^(checkbox|color)$/.test(e.target.type)) { e.preventDefault(); const b=PP.querySelector('.bbt.pri,[data-pa="lquick"]'); if (e.target.id==='bppq') { const q=PP.querySelector('[data-pa="lquick"]'); if (q) q.click(); else { const r=[...PP.querySelectorAll('.bplr[data-lid]')].find(x=>!x.hidden); if (r) r.querySelector('input').click(); } return; } if (b) b.click(); }
   });
   addEventListener('pointerdown', e=>{ if (!PP.hidden && !PP.contains(e.target) && !e.target.closest('#pop,#lnp')) closePop(); }, true);
-  addEventListener('resize', ()=>{ if (on) place(); if (ppKind==='bcol' && document.activeElement && document.activeElement.matches('#bpp .ate')) return; if (on || ppKind==='bcol') closePop(); }); /* not when a phone's keyboard opens for the emoji box */
+  addEventListener('resize', ()=>{ if (on) place(); if (ppKind==='bcol' && document.activeElement && document.activeElement.matches('#bpp .ate')) return; if (on || ppKind==='bcol' || ppKind==='fcol') closePop(); }); /* not when a phone's keyboard opens for the emoji box */
   /* ---- the board is a canvas: whole lists, scroll or drag empty space to move around, pinch (or Ctrl+wheel) to zoom,
      drag a list's right edge to set the width of every list (this device, ls 'blw'; zoom in ls 'bzoom'). ---- */
   let dg=null, armed=null, ptype='mouse', dragEat=false, hold=0;
@@ -21151,7 +21183,7 @@ const Boards=(()=>{
     return out;
   }
   /* an atlas counts as Boards for every other screen, as a folder does for T0D0 */
-  return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, markOf, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, homeItem, homeCount:()=>homeL().length, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
+  return {show, hide:()=>{ Atlas.hide(); hide(); }, relayout, get on(){ return on || Atlas.on; }, hideOwn:hide, goBack, delAtlas, takeOut, A:{load:atLoad, use:atUse, close:atClose, set:atSet, rows:atRows, prog:atProg, drop:atDrop, par:atPar, pull:atPull, check:atCheck, count:atCount, wipe:atWipe, empty:atEmpty, mute:atMute, twin, fits, shrinkUrl:blobUrl, noRoom, list:loadList}, setColor, markOf, PAL, colorBox:bcolHtml, colorMark:bcolMark, okCol, homeHtml, homeList, newBoard, refresh, msgs, syncPending, cmd, takeLink, parse, forget, importPick, importFile, FBOARD, list:mainL, open:(b,c)=>show(b,c), host, create, newId, setName, rename, delBoard, rowItems, colorItem, foldPop, homeItem, homeCount:()=>homeL().length, setFo, putAway, putBack, purge, bare, own:()=>(L||[]).filter(b=>b.own), info:id=>L ? byId(id)||null : undefined, has:async id=>!!await known(id), dueAll, forGoogle, searchAll};
 })();
 /* ---------- TREES: the plants of the garden on an atlas, drawn square by square like Pix ----------
    Trees.src(kind, f, n) is the picture of one that is f (0 to 1) of the way, on a grid of n by n standing on its bottom
@@ -23024,7 +23056,7 @@ const Fld=(()=>{
   function draw(){
     const f=get(); if (!on || !f || naming) return;
     const up=Folders.parent(fid), td=!!(f.td || Todo.countIn(fid));
-    part('fhd').innerHTML='<span class="fic">'+foldIcon(fid, SV.fo)+'</span>'+(up ? '<button class="fup" data-fo="'+E(up)+'">'+E(Folders.get(up).name)+'</button><span class="fsl">/</span>' : '')+'<b class="fnm">'+E(f.name)+'</b><button class="fdt" data-fa="menu" aria-label="Folder menu" title="Folder menu">'+SV.dots+'</button>';
+    part('fhd').innerHTML='<span class="fic">'+foldIcon(fid, SV.fo)+'</span>'+(up ? '<button class="fup" data-fo="'+E(up)+'">'+E(Folders.get(up).name)+'</button><span class="fsl">/</span>' : '')+'<b class="fnm">'+foldName(fid, E(f.name))+'</b><button class="fdt" data-fa="menu" aria-label="Folder menu" title="Folder menu">'+SV.dots+'</button>';
     part('fbody').classList.toggle('nob', !hasB); part('fbrd').hidden=!hasB; part('ftd').hidden=!td;
     const row=(a, ic, t)=>'<button class="fadd" data-fa="'+a+'">'+ic+'<span><b>'+t+'</b><small>Only for '+E(f.name)+'</small></span></button>';
     part('fadds').innerHTML=(td ? '' : row('t', SV.note, 'Add to-dos'))+(hasB ? '' : row('b', SV.brd, 'Add a board')); part('fadds').hidden=td && hasB;
@@ -23034,7 +23066,7 @@ const Fld=(()=>{
     const f=get(); if (!on || !f || naming) return;
     const L=pages ? Folders.level(fid, pages) : [], n=L.filter(x=>x.p).length;
     part('fpg').innerHTML='<div class="flab">Pages<span>'+(n||'')+'</span></div>'
-      +(pages ? L.map(x=>x.f ? '<button class="hr" data-fo="'+E(x.f.id)+'"><span class="pg">'+foldIcon(x.f.id, SV.fo)+'</span><span class="nm">'+E(x.f.name)+'</span></button>'
+      +(pages ? L.map(x=>x.f ? '<button class="hr" data-fo="'+E(x.f.id)+'"><span class="pg">'+foldIcon(x.f.id, SV.fo)+'</span><span class="nm">'+foldName(x.f.id, E(x.f.name))+'</span></button>'
         : '<button class="hr" data-k="'+E(x.p[0])+'"'+(Opened.of(x.p[0])?' data-src="'+Opened.of(x.p[0]).t+'" title="'+E(Opened.tip(x.p[0]))+'"':'')+'><span class="pg">'+fileIcon(x.p[0])+'</span><span class="nm">'+E(Scratch.name(x.p[0], x.p[1]))+'</span>'+(Locks.mine(x.p[0])?'<span class="lk" title="Locked">'+LBOX_SVG(true)+'</span>':'')+'<span class="wd">'+E(agoText(xEdited(x.p[0])))+'</span></button>').join('') : '<div class="hnone">Reading…</div>')
       +'<button class="hr add" data-fa="page"><span class="pg">'+SV.plus+'</span><span class="nm">new page in '+E(f.name)+'</span></button>';
   }
@@ -23056,6 +23088,7 @@ const Fld=(()=>{
     const f=get(), id=fid, td=!part('ftd').hidden, fin=Todo.doneIn(id);
     Ctx.open([
       {t:'Rename', act:rename},
+      foldColItem(id, ()=>part('fnm')),
       ...(hasB ? [{t:'Move the board to Boards', act:()=>boardOut(id)}] : [{t:'Add a board', act:()=>add('b')}]),
       ...(td ? [{t:'Move the to-dos to T0D0', act:()=>todosOut(id)}, {t:'Clear finished to-dos'+(fin?' ('+fin+')':''), dis:!fin, act:Todo.clearFin}] : [{t:'Add to-dos', act:()=>add('t')}]),
       '-',
@@ -23112,7 +23145,7 @@ const Fld=(()=>{
     if (a===ta) { e.preventDefault(); e.stopImmediatePropagation(); el.focus({preventScroll:true}); return; }
     if (e.key.length===1 && e.key!==' ') e.stopImmediatePropagation();
   }, true);
-  return {show, hide, get on(){ return on; }, marks, addItems, rows, ownItems, boardName, makeBoard, owns, going, what, trash, take, heal, noBoard};
+  return {show, hide, redraw:draw, get on(){ return on; }, marks, addItems, rows, ownItems, boardName, makeBoard, owns, going, what, trash, take, heal, noBoard};
 })();
 /* ---------- Google Calendar (Settings > Calendar) ----------
    Two switches, both off until picked, and only then is Google asked. Never part of signing in with
@@ -24452,7 +24485,7 @@ const Side=(()=>{
     const count=id=>[...Folders.under(id)].reduce((a,i)=>a+(per.get(i)||0),0);
     const lvl=pid=>Folders.level(pid, list).map(x=>x.f ? fold(x.f, x.pin) : pageRow(x.p[0], x.p[1])).join('');
     const fold=(f, pin)=>{ const inner=lvl(f.id), o=isOpen(f.id);
-      const own=ownRows(f.id); return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(Folders.pathName(f.id))+'"><span class="ch">'+IC.C+'</span><span class="fo">'+pinMark(pin)+foldIcon(f.id, IC.F)+'</span><span class="nm">'+E(f.name)+'</span><span class="ct">'+count(f.id)+'</span></button><div class="xk">'+own+(inner || own ? inner : '<div class="xnone">empty</div>')+'</div></div>'; };
+      const own=ownRows(f.id); return '<div class="xf'+(o?' open':'')+'"><button class="xr" data-f="'+E(f.id)+'" aria-expanded="'+o+'" title="'+E(Folders.pathName(f.id))+'"><span class="ch">'+IC.C+'</span><span class="fo">'+pinMark(pin)+foldIcon(f.id, IC.F)+'</span><span class="nm">'+foldName(f.id, E(f.name))+'</span><span class="ct">'+count(f.id)+'</span></button><div class="xk">'+own+(inner || own ? inner : '<div class="xnone">empty</div>')+'</div></div>'; };
     const loose=list.filter(([k])=>!Folders.of(k));
     return head('Scratch', '<button data-x="page" title="New scratch page" aria-label="New scratch page">'+IC.N+'</button><button data-x="folder" title="New folder" aria-label="New folder">'+IC.NF+'</button>')
       +'<div class="xpb" data-v="tree">'+(items===null && !X.length ? '<div class="xnone">Reading…</div>' : lvl(null)+(X.length||fs.length ? '' : '<div class="xnone">No scratch pages yet.</div>'))+'</div>';
@@ -24545,6 +24578,7 @@ const Side=(()=>{
       ...Fld.addItems(o.fid, newBoardIn, newTodosIn),
       pinItem('F'+o.fid, Folders.pinLit(o.fid)),
       {t:'Rename', k:'F2', act:()=>renameFolder(o.fid)},
+      foldColItem(o.fid, ()=>rowF(o.fid)),
       folderMoveItem(o.fid, moveFolder),
       '-',
       {t:'Delete folder', k:'Del', dng:1, act:async()=>{ await Home.delFolder(o.fid, false, scratchList()); items=null; reload(); }}];
@@ -25000,7 +25034,7 @@ const Side=(()=>{
   bar.addEventListener('pointerdown', e=>tdDown(e, bar, actI()));
   box.addEventListener('pointerdown', e=>{ const pe=e.target.closest('.xpane'); if (pe && e.target.closest('.xps')) tdDown(e, pe.firstChild, +pe.dataset.i); });
   addEventListener('keydown', e=>{ if (e.key==='Escape' && td) { e.preventDefault(); e.stopPropagation(); tdEnd(false); } }, true);
-  return {sync, changed, mirror, split:(k,d)=>split(k||cur, d||1), unsplit:unsplitAll, reload:()=>{ if (on) { redraw(); reload(); } else items=null; }, forget, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
+  return {sync, changed, mirror, split:(k,d)=>split(k||cur, d||1), unsplit:unsplitAll, redraw, reload:()=>{ if (on) { redraw(); reload(); } else items=null; }, forget, setView, get view(){ return on ? view : ''; }, get on(){ return on; }};
 })();
 
 /* the landing page (the first screen, with the tour): themes to try and a menu at the top, the light
