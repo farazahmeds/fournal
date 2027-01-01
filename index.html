@@ -72,7 +72,7 @@ html.modern .page{max-width:none}
 body{text-shadow:0 0 var(--glow) var(--fg)}
 .st{text-shadow:none}
 #mir{color:var(--fg);pointer-events:none;overflow:hidden}
-/* line numbers in the left margin (CONFIG LINENUMBERS=ON or View > Line numbers; off unless asked for) */
+/* line numbers in the left margin (CONFIG LINENUMBERS=ON or View > Line numbers; off unless asked for, on every kind of page) */
 #lnum{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:none}
 html.lnum #lnum{display:block}
 .page:has(#out:not([hidden])) #lnum,.page:has(#cfg:not([hidden])) #lnum{display:none!important}
@@ -856,7 +856,7 @@ html.xsize,html.xsize *{cursor:col-resize!important;user-select:none!important}
   :is(#xtabs,.xps) .xt:not(.act) .xtx{display:none}
 }
 /* SPLIT VIEW (Side module): more scratch panes side by side, PyCharm style. The page you type
-   in sits in one pane; the others show their page as it is (with line numbers, kept live when it
+   in sits in one pane; the others show their page as it is (kept live when it
    is the same page) until you click into them. Grey dividers drag; tabs drag between panes. */
 #xpanes{display:none}
 html.xon.xsplit:not(.homeon):not(.histon) #xpanes{display:block}
@@ -868,6 +868,7 @@ html:has(#out:not([hidden])) #xpanes,html:has(#cfg:not([hidden])) #xpanes{displa
 .xps .xt.act{box-shadow:none!important;color:#b8bbbd!important}
 .xpb2{flex:1;box-sizing:border-box;overflow:auto;padding:.5em 10px 1.2em 0;scrollbar-width:thin;scrollbar-color:#45494c transparent;cursor:text}
 .xpb2 .xl{display:flex}
+html:not(.lnall) .xpb2:not(.code) .xn,html:not(.lnall):not(.lncode) .xpb2 .xn{display:none}
 .xpb2 .xn{flex:none;box-sizing:content-box;width:var(--gw,3ch);padding-right:1.2ch;text-align:right;color:#606366;user-select:none;-webkit-user-select:none}
 .xpb2 .xx{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;color:var(--fg)}
 .xdiv{position:absolute;width:7px;margin-left:-4px;cursor:col-resize;z-index:6;touch-action:none;background:linear-gradient(to right,transparent 3px,#393c3f 3px 4px,transparent 4px)}
@@ -4535,7 +4536,10 @@ function applyWidth(n){ const pg=document.querySelector('.page'); if (pg) pg.sty
 let focusOn=false, soundOn=false;
 function applyFocus(on){ focusOn=!!on; document.documentElement.classList.toggle('focus', focusOn); try{ localStorage.setItem('fournal:focus', focusOn?'1':''); }catch(e){} }
 let lnumOn=false;
-function applyLnum(on){ lnumOn=!!on; document.documentElement.classList.toggle('lnum', lnumOn); try{ localStorage.setItem('fournal:lnum', lnumOn?'1':''); }catch(e){} }
+function applyLnum(on){ lnumOn=!!on; document.documentElement.classList.toggle('lnum', lnumOn); try{ Code.sync(); }catch(e){} try{ localStorage.setItem('fournal:lines', lnumOn?'1':''); }catch(e){} }
+/* an ON from before line numbers were off everywhere counts as OFF, once: one picked after that (LN_FROM) is kept */
+const LN_FROM=1798823386528;
+const lnFresh=p=>p && p.LINENUMBERS==='ON' && prefAt(p,'LINENUMBERS')<LN_FROM ? {...p, LINENUMBERS:'OFF'} : p;
 function applySound(on){ soundOn=!!on; try{ localStorage.setItem('fournal:sound', soundOn?'1':''); }catch(e){} }
 let actx=null;
 function click(big){
@@ -4553,7 +4557,7 @@ function click(big){
    (the old fournal:cursor key was written for everyone, so it is ignored) */
 function applyCursor(n, keep){ document.documentElement.classList.toggle('cu-line', n!=='BLOCK'); if (keep) try{ localStorage.setItem('fournal:cursor2', n==='BLOCK'?'BLOCK':'LINE'); }catch(e){} }
 try{ applyCursor(localStorage.getItem('fournal:cursor2')||'LINE'); }catch(e){ applyCursor('LINE'); }
-try{ applyLnum(localStorage.getItem('fournal:lnum')==='1'); applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localStorage.getItem('fournal:sound')==='1'); }catch(e){}
+try{ applyLnum(localStorage.getItem('fournal:lines')==='1'); applyFocus(localStorage.getItem('fournal:focus')==='1'); applySound(localStorage.getItem('fournal:sound')==='1'); }catch(e){}
 
 /* ---------- storage ----------
    Cloud mode (config.js holds Supabase keys): log in with email + password,
@@ -5866,6 +5870,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [154,'no line numbers until you ask', ['Line numbers are off now on every page, files you open, code pages and split view too. View > Line numbers turns them on:','on a code page for code pages only, on any other page for every page. If you had them on before, turn them on once more.'], '2027-01-01'],
  [153,'opening every kind of file', ['File > Open takes every file Scratch can hold now: code (.py, .js, .sql and some 60 other languages), Markdown, CSV, logs and','pictures too, not only Word, PDF and text. A code file opens in the colours of its language, a picture on a page of its own.','They are in the folder Opened in Scratch, each kind with its own icon and colour.'], '2027-01-01'],
  [152,'print a PDF, and Edit for its pages', ['An opened PDF has a print button at its top, beside the download arrow. It opens the print window, with everything you put on','the pages (Ctrl+P does the same). Add page and Remove page are now together under Edit, next to Annotate.'], '2027-01-01'],
  [151,'rotate a PDF page', ['Open a PDF and click the round arrow next to + at its top: the page you are on turns a quarter to the right, and further with every','click. What you put on it turns along, Ctrl+Z turns it back, and the PDF you download or print is turned too.'], '2027-01-01'],
@@ -9317,7 +9322,7 @@ const Code=(()=>{
       ['Copy', ()=>copy(i)],
       ['Raw (plain text in a new tab)', ()=>raw(i)],
       ['Download as '+fileName(i), ()=>download(i)],
-      ['Line numbers', ()=>{ toggleLn(); }, lnShown()],
+      ['Line numbers', ()=>{ toggleLn(); repaint(); status('LINE NUMBERS '+(lnShown()?'ON':'OFF')); prefStore().catch(()=>{}); }, lnShown()],
       ...(ro ? [] : pg ? [] : ['-',
         [blockOf(i)&&blockOf(i).fold ? 'Open (unfold)' : 'Fold away', ()=>fold(i)],
         ['Move up', ()=>move(i,-1)],
@@ -9369,14 +9374,17 @@ const Code=(()=>{
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   }
 
-  /* ---- line numbers: on by themselves on a code page (the ⋯ menu turns them off) ---- */
-  const lnShown=()=>lnumOn || document.documentElement.classList.contains('xsplit') || (!!pageLang(cur) && localStorage.getItem('fournal:codeln')!=='0');
+  /* ---- line numbers: off until asked for, in code and split view too. Asked for on a code page, they are for code
+     pages only (fournal:codeln); anywhere else, or in Settings, for every page (lnumOn) ---- */
+  const codeLn=()=>{ try { return localStorage.getItem('fournal:codeln')==='1'; } catch(e){ return false; } };
+  const lnShown=()=>lnumOn || (!!pageLang(cur) && codeLn());
   function toggleLn(){
-    if (pageLang(cur) && !lnumOn) { try { localStorage.setItem('fournal:codeln', lnShown() ? '0' : '1'); } catch(e){} }
-    else applyLnum(!lnumOn);
-    sync(); repaint(); status('LINE NUMBERS '+(lnShown()?'ON':'OFF'));
+    const on=!lnShown();
+    if (pageLang(cur)) { try { localStorage.setItem('fournal:codeln', on ? '1' : '0'); } catch(e){} if (!on && lnumOn) applyLnum(false); }
+    else applyLnum(on);
+    sync();
   }
-  function sync(){ document.documentElement.classList.toggle('lnum', lnShown()); }
+  function sync(){ const c=document.documentElement.classList; c.toggle('lnum', lnShown()); c.toggle('lnall', lnumOn); c.toggle('lncode', codeLn()); }
 
   /* ---- typing in code: Enter keeps the indent, Tab / Shift+Tab indent the lines ---- */
   ta.addEventListener('keydown', e=>{
@@ -9487,7 +9495,7 @@ const Code=(()=>{
     const c=a+before.length+3+tag.length+1; ta.setSelectionRange(c, c); paint();
     if (!lang) setTimeout(()=>{ const i=blocks(ta.value).findIndex(b=>c>b.s && c<=b.e); const t=bar.querySelector('.cbt[data-i="'+i+'"] .cln'); if (t) langPick(i, t); }, 30);
   }
-  return {blocks, open, parts, pageLang, draw, sync, insert, lnShown, isFolded:v=>ZANY.test(v||''), popClose};
+  return {blocks, open, parts, pageLang, draw, sync, insert, lnShown, toggleLn, isFolded:v=>ZANY.test(v||''), popClose};
 })();
 let findHook=null, findShow=null, findOff=null; /* set by Find (find and replace box) */
 function paint(){
@@ -14332,7 +14340,7 @@ const HELP=['FOURNAL HELP','',
  '                   it). The bar there also copies, folds it away, moves it',
  '                   (drag ⠿) and, under ⋯, shows it raw or downloads it.',
  '                   Name a scratch page like a file (a.py, query.sql) and the',
- '                   whole page is code, with line numbers',
+ '                   whole page is code',
  '  /print           Print this page: your browser\'s print window opens',
  '  /table(2,3)      Insert an empty table: 2 rows, 3 columns. TAB moves',
  '                   between cells; /row and /col add more',
@@ -15005,7 +15013,7 @@ async function prefStore(){
 }
 /* at unlock: this journal's settings come back, each one the newer of here and the account */
 async function prefLoad(){
-  const p=ls.get('prefs'); prefApply(p);
+  let p=ls.get('prefs'); if (p!==lnFresh(p)) ls.set('prefs', p=lnFresh(p)); prefApply(p);
   /* a setting that was not kept with the others before (the font): what this device has goes along, but as an old
      choice (no time in at), so it only fills in what the account does not have yet */
   if (p) { const now=prefSnap(); if (PREF_KEYS.some(k=>now[k]!==undefined && p[k]===undefined)) ls.set('prefs', {...now, ...p}); }
@@ -15021,6 +15029,7 @@ async function prefSyncNow(take){
   const plain = !!(there && there.NAME && !/^enc1:/.test(String(there.NAME))); /* an older plain name gets sealed */
   if (there && !plain && there.NAME) { there={...there}; try { there.NAME=await dec(there.NAME); } catch(e){ delete there.NAME; } }
   if (uid!==who) return;
+  there=lnFresh(there);
   const here=ls.get('prefs'), m=prefMerge(here||prefBase, there);
   /* settings from other devices are put on at unlock only, not in the middle of a change here */
   if (take) { prefApply(m); ls.set('prefs', {...m, ...prefSnap(), pend:true}); }
@@ -16181,7 +16190,7 @@ const Menu=(()=>{
       {t:'Paper', doc:1, sub:Paper.options.map(([id,name])=>({
         t:name,on:()=>Paper.selected()===id,act:()=>{leave();Paper.choose(id);ta.focus();}
       }))},
-      {t:'Line numbers', on:()=>lnumOn, act:quiet(()=>applyLnum(!lnumOn), ()=>'LINE NUMBERS '+(lnumOn?'ON':'OFF'))},
+      {t:'Line numbers', on:()=>Code.lnShown(), act:quiet(()=>Code.toggleLn(), ()=>'LINE NUMBERS '+(Code.lnShown()?'ON':'OFF'))},
       {t:'Typewriter sound', on:()=>soundOn, act:quiet(()=>{ applySound(!soundOn); if (soundOn) click(true); }, ()=>'SOUND '+(soundOn?'ON':'OFF'))},
       {t:'Text size', sub:[
         {t:'Bigger', act:size(1)},
@@ -24579,7 +24588,7 @@ const Side=(()=>{
   ta.addEventListener('focus', ()=>{ if (on && closedCur && closedCur===cur && !Home.on) { closedCur=null; sync(); } });
   /* ---- split view, PyCharm style: right-click a tab > Split right / left. Panes side by side, each
      with its own tabs; the page you type in sits in one pane (P.a), the others show their page as it
-     is, with line numbers, kept live while the same page is typed in elsewhere. Click into a pane to
+     is, kept live while the same page is typed in elsewhere. Click into a pane to
      type there. Grey dividers drag; tabs drag between panes (or to a pane's edge for a new split).
      Kept per journal on this device (ls xsplit). Phones show one pane. ---- */
   let P=null; const txt=new Map(), pend=new Set(); let mq=0, lastL=null, areaL=28;
@@ -24612,7 +24621,6 @@ const Side=(()=>{
     const was=root.classList.contains('xsplit'), now=splitOn();
     root.classList.toggle('xsplit', now);
     const set=(n,v)=>{ if (v==null) root.style.removeProperty(n); else if (root.style.getPropertyValue(n)!==v) root.style.setProperty(n, v); };
-    if (was!==now) Code.sync();
     if (!now) { set('--xtr', null); set('--xmr', null); if (was) { box.innerHTML=''; lastL=null; try { repaint(); } catch(e){} } return; }
     const R=rects(), p=pad(), [x0,x1]=R[P.a];
     set('--xtl', (x0-p)+'px'); set('--xml', (x0+(P.a ? 12 : Math.max(p, x0+14)-x0)-p)+'px');
@@ -24653,7 +24661,7 @@ const Side=(()=>{
       const i=+e.dataset.i, x=P.p[i], s=e.firstChild, b=e.lastChild;
       const sH=stripHtml(i); if (s._h!==sH) { s._h=sH; s.innerHTML=sH; }
       b.style.font=cs.font; b.style.lineHeight=cs.lineHeight; b.style.paddingLeft=(i ? 8 : 14)+'px'; b.style.paddingTop=Math.max(0, pb.top-tb.bottom)+'px';
-      const v=textFor(x.k), bH=x.k+'\0'+v; if (b._h!==bH) { b._h=bH; b.style.setProperty('--gw', (String(v.split('\n').length).length)+'ch'); b.innerHTML=bodyHtml(v); }
+      b.classList.toggle('code', !!Code.pageLang(x.k)); const v=textFor(x.k), bH=x.k+'\0'+v; if (b._h!==bH) { b._h=bH; b.style.setProperty('--gw', (String(v.split('\n').length).length)+'ch'); b.innerHTML=bodyHtml(v); }
       if (b._sc!==x.sc && b.scrollHeight>b.clientHeight) { b.scrollTop=x.sc||0; b._sc=x.sc; }
     }
   }
