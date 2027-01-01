@@ -262,7 +262,7 @@ with sync_playwright() as playwright:
 
     # a locked page: comments can be read and links opened, nothing changed
     p.locator('#mbar .mt', has_text='File').click()
-    p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("This page")')).hover()
+    p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("This scratch")')).hover()
     p.locator('#mbar .ml:text-is("Lock page")').click()
     p.wait_for_selector('.rdm.still', state='attached')
     p.locator('.pmk.cm').click()

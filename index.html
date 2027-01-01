@@ -539,7 +539,7 @@ html.modern #hlist .acts{margin:.5em 0 .15em}
 html.modern #hlist .acts span{border-color:#5e6366;border-radius:4px;color:#d0d0d0;padding:.1em 1ch}
 html.modern #hlist .acts span:hover{background:var(--mhi);border-color:var(--mhi);color:var(--mhi-ink)}
 html.modern #hlist .lin input{color:#d0d0d0;caret-color:#d0d0d0;border-color:#8c8c8c}
-/* File > This page > Details */
+/* File > This scratch > Details */
 html.modern #popb .pgd .pdn{display:flex;align-items:center;gap:1.2ch;margin-bottom:.9em;color:#d0d0d0;overflow-wrap:anywhere}
 html.modern #popb .pgd .pdn svg{flex:none;width:1.9em;height:1.9em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 html.modern #popb .pgd small{display:block;font-size:.88em;color:#8c8c8c}
@@ -4828,7 +4828,7 @@ const slugOf = s => String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').
 async function keepCopy(k, text){
   if (isMeta(k)) return;
   if (!String(text||'').trim()) return;
-  if (!isScratch(k) && await Ver.keepOther(k, text)) { toast('This day was changed on two devices. The newer is kept; the other is in this day\'s History (File > This page > Version history).', 10); return; }
+  if (!isScratch(k) && await Ver.keepOther(k, text)) { toast('This day was changed on two devices. The newer is kept; the other is in this day\'s History (File > This day > Version history).', 10); return; }
   const title=otherTitle(k, text), slug=slugOf(title.slice(2)); let n=0, key;
   do { key='x'+(Date.now()+n++).toString(36)+'-'+slug; } while (ls.get('e:'+key) && n<60);
   const body=title+'\n\n'+text;
@@ -5243,7 +5243,7 @@ let mode='pw', first='', busy=false, email=gget('email')||'', signup=false;
 let newName='';
 const cleanName = v => String(v||'').replace(/[\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim();
 /* command words are never a name ("home" typed at the name question was taken as one) */
-const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DEMO DETAILS DIR EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOALS GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT PROPERTIES QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
+const NOT_NAMES=new Set('MCP LOCKDOC UNLOCKDOC ATLAS ATLASES BOARD BOARDS TASKS T0D0 TODO TODOS ABOUT APIKEY AUTOLOCK BACKUP BUG BUGS CALENDAR CD CITATIONS CITES CLAUDE CLEAR CLS COLOR COLOUR CONFIG CURSOR DELETE DEMO DETAILS DIR DUPLICATE EDIT ENTER ERASE ESC EXIT EXPORT FAQ FIND FOCUS FONT FOURNAL_IN FOURNAL_OUT GOALS GOOGLE GREP GUEST HELP HISTORY HOME IMPORT INSTALL LABEL LABELS LIST LOCAL LOCK LOGIN LOGOFF LOGOUT LS MENU MOOD MOODS MYNAME NAME NEVER NEW NEWS NEWSCRATCH NEWSHORT NONE NULL OFFLINE ONTHISDAY OPEN OWNER PASTLOCK PAPERS POM POMODORO POMODOROOFF POMOFF PROMPT PROPERTIES QUIT REFS REMEMBER REMIND REMINDME REPORT RESTORE RM SAVER SCRATCH SCREENSAVER SEARCH SETTINGS SETUP SHARE SHARED SHORT SHORTS SIGNOFF SIGNOUT SIZE SOUND STAR STARRED STARS STAT STATS STOPWATCH SW TAGS THEME THEN TIMEME TIMERS TITLE TODAY TRASH TREE TRY UNDEFINED UNDEL UNDELETE UNSTAR USERS VERSIONS WHATSNEW WIDTH YESTERDAY'.split(' '));
 const cmdName = v => NOT_NAMES.has(cleanName(v).toUpperCase().replace(/^[\/\\]+/,''));
 function askCallMe(){ line('What should we call you?'); line('Only you, and people you write with, see it.','dim'); ask('nick','NAME: '); }
 function gotCallMe(v){
@@ -5695,7 +5695,7 @@ async function enterCloud(user){
 /* ---------- editor ---------- */
 let cur=null, dirty=false, tSave=0, inflight=null;
 /* ---------- locked pages ----------
-   LOCKDOC (/lockdoc, the L box at the top, File > This page > Lock page, or a right-click on
+   LOCKDOC (/lockdoc, the L box at the top, File > This scratch > Lock page, or a right-click on
    home or in DIR) locks a page: nothing can be typed, pasted, restored, renamed or
    deleted until UNLOCKDOC. Links that let people change it show it read only (view
    links keep working), and no new edit link can be made. The list rides with the
@@ -5787,7 +5787,7 @@ async function lockToggle(k, on){
   b.addEventListener('keydown', e=>{ if (e.key==='Enter'||e.key===' ') { e.preventDefault(); b.click(); } });
 }
 /* ---------- starred pages ----------
-   The star left of the L box (or STAR, File > This page > Star page, a right-click) stars the page;
+   The star left of the L box (or STAR, File > This scratch > Star page, a right-click) stars the page;
    Starred, at the bottom of the strip on the left of a scratch page, lists them, and so does
    STARS. Stars ride with the folders (zfolders: star {pageKey: time}), encrypted, so they
    follow you to your devices and never touch the text, which is why a locked page can be
@@ -5881,6 +5881,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [159,'duplicate a scratch page', ['File > This scratch > Duplicate (it was called This page) makes a copy of the page you are on and opens it; right-click a','page or its tab for the same. Copies are named Plan copy, Plan copy 2, Plan copy 3, and a code page keeps its ending:','prices.py gives prices copy.py. On a day the menu is called This day.'], '2027-01-01'],
  [158,'a colour for a folder', ['Right-click a scratch folder (hold it on a phone) and pick Colour: twenty to choose from, or any other with the last one.','Its icon takes the colour everywhere you see the folder; tick Colour the name too and its name does as well.'], '2027-01-01'],
  [157,'starred pages below Opened', ['On home, Starred moved from under Scratch to below Opened: side by side across the whole width, and only there while you','have something starred. Star a page with the star at its top or right-click > Star. There is less empty space above Opened too.'], '2027-01-01'],
  [156,'opened files below the columns', ['On home, the folder Opened now lies under the journal and Scratch, as wide as both. Your files sit side by side there,','and go on to the next row when one is full. Click its name to fold it. Everything else about it works as before.'], '2027-01-01'],
@@ -14391,6 +14392,7 @@ const HELP=['FOURNAL HELP','',
  '  HISTORY          Earlier versions of this page, in a panel on the right.',
  '                   Pick one to see what it added and removed; L labels it,',
  '                   R restores it (the text now is kept first), ESC closes',
+ '  DUPLICATE        Make a copy of the scratch page you are on, and open it',
  '  DETAILS          The page\'s size, owner, who can open it, when it was made and',
  '                   last edited, and how it is kept',
  '  NAME Sam         What Fournal calls you: home hello, HISTORY, shared pages',
@@ -15848,6 +15850,7 @@ async function runCmd(v){
   if (c==='FAQ') return show(reflow(FAQ, screenCols()-1));
   if (c==='HISTORY'||c==='VERSIONS') return historyCmd(a);
   if (c==='DETAILS'||c==='PROPERTIES') return Details.open();
+  if (c==='DUPLICATE') { if (!isScratch(cur)) return showW(['DUPLICATE copies a scratch page. Open one first.']); closeCmd(); return Home.duplicateOpen(cur); }
   if (c==='DEL'||c==='DELETE'||c==='ERASE'||c==='RM') return delCmd(a);
   if (c==='UNDELETE'||c==='TRASH'||c==='UNDEL') return undeleteCmd(a);
   if (c==='SHARE') return Share.cmd(a);
@@ -16289,10 +16292,12 @@ const Menu=(()=>{
         {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)},
         {t:'Encrypted (.'+FPAGE+')', act:plug('export','locked')}]},
       {t:'Upload into page', doc:1, act:plug('upload')},
-      {t:'This page', doc:1, sub:[
+      /* named after what is open: a scratch page, a day, or a page someone shared with you */
+      {get t(){ return isScratch(cur) ? 'This scratch' : isShared(cur) ? 'This page' : 'This day'; }, doc:1, sub:[
         {t:'Share', act:()=>sharePop()},
         {t:'Collaborate', act:()=>Collab.open()},
         '-',
+        {t:'Duplicate', k:'DUPLICATE', scratch:1, get dis(){ return !Ink.body().trim(); }, act:()=>{ leave(); return Home.duplicateOpen(cur); }},
         {t:'Lock page', k:'LOCKDOC', on:()=>Locks.has(cur), act:()=>{ leave(); if (!isShared(cur)) lockToggle(cur); }},
         {t:'Star page', k:'STAR', on:()=>Stars.has(cur), act:()=>{ leave(); if (!isShared(cur)) starToggle(cur); }},
         '-',
@@ -16490,7 +16495,7 @@ const Menu=(()=>{
     'Start the demo over':'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
     'Report a bug':'<path d="M12 20v-9"/><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/><path d="M14.12 3.88 16 2"/><path d="M21 21a4 4 0 0 0-3.81-4"/><path d="M21 5a4 4 0 0 1-3.55 3.97"/><path d="M22 13h-4"/><path d="M3 21a4 4 0 0 1 3.81-4"/><path d="M3 5a4 4 0 0 0 3.55 3.97"/><path d="M6 13H2"/><path d="m8 2 1.88 1.88"/><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/>',
   };
-  const icon=t=>'<svg class="mg" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[t.startsWith('Sign out') ? 'Sign out' : t]||'')+'</svg>';
+  const icon=t=>'<svg class="mg" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[t.startsWith('Sign out') ? 'Sign out' : /^This (scratch|day)$/.test(t) ? 'This page' : t]||'')+'</svg>';
   const aim=menuAim();
   let open=-1, path=[], narrow=false, kb=false;   /* open top menu; hot item index at each depth */
   const el=(tag, cls, txt)=>{ const e=document.createElement(tag); if (cls) e.className=cls; if (txt!=null) e.textContent=txt; return e; };
@@ -16513,7 +16518,7 @@ const Menu=(()=>{
   const inDoc=()=>!document.documentElement.classList.contains('homeon');
   function vis(items){
     const o=[]; for (let it of items) {
-      if (it!=='-' && ((it.doc && !inDoc()) || (it.pdf && !Reader.on))) continue; if (it==='-' && (!o.length || o[o.length-1]==='-')) continue;
+      if (it!=='-' && ((it.doc && !inDoc()) || (it.pdf && !Reader.on) || (it.scratch && !isScratch(cur)))) continue; if (it==='-' && (!o.length || o[o.length-1]==='-')) continue;
       if (it!=='-' && it.sub && it.act && narrow) it={...it, sub:undefined}; /* nothing to hover on a phone: a tap does what the row itself does */
       if (it!=='-' && it.sub) { const sub=vis(it.sub); if (!sub.length) continue; it = sub.length===1 ? sub[0] : {...it, sub}; } /* one item left needs no submenu */
       o.push(it); }
@@ -17307,7 +17312,7 @@ async function wordCount(){
 }
 
 /* ---------- DETAILS: what there is to know about one page ----------
-   File > This page > Details, a right-click on a page or its tab, or DETAILS. Its size, whose it is, who can
+   File > This scratch > Details, a right-click on a page or its tab, or DETAILS. Its size, whose it is, who can
    open it, when it was made and last written on, its earlier versions, and where it is kept.
    The window opens at once; pictures, versions and people are filled in as they are read. */
 const Details=(()=>{
@@ -18031,10 +18036,31 @@ const Home=(()=>{
     Folders.move(k, id); if (id) { open.add('F'+id); open.delete('-F'+id); } draw();
     status(id ? 'MOVED TO '+Folders.pathName(id).toUpperCase() : 'MOVED OUT OF ITS FOLDER');
   }
-  async function duplicate(k, t, dir){
-    const nm=(Scratch.name(k,t)+' copy').slice(0,80), nk=Scratch.newKey(nm), f=Folders.of(k);
+  /* what a copy is called: "Plan" gives "Plan copy", then "Plan copy 2", "Plan copy 3". A copy of a copy counts
+     on too ("Plan copy 2", never "Plan copy copy"), always one past the highest there is. A code page keeps its
+     ending, which says its language: "a.py" gives "a copy.py" */
+  function copyName(name, names){
+    const ext=CodeLex.ofName(name) && (/(?!^)\.[^.\s]+$/.exec(name)||[''])[0]||'', stem=name.slice(0, name.length-ext.length), base=stem.replace(/(\S) copy(?: \d+)?$/i,'$1');
+    const make=n=>{ const end=' copy'+(n>1 ? ' '+n : '')+ext; return base.slice(0, 80-end.length).trimEnd()+end; };
+    const have=new Set(names.map(x=>x.toLowerCase())); let top=0;
+    for (let n=1; n<=names.length+1; n++) if (have.has(make(n).toLowerCase())) top=n;
+    return make(top+1);
+  }
+  let copying=Promise.resolve(); /* one after another, so two quick ones never get the same name */
+  const copyPage=(k, t)=>copying=copying.catch(()=>{}).then(async()=>{
+    await Folders.load();
+    const all=(await loadItems(true).catch(()=>null)) || await allScratch();
+    const nm=copyName(Scratch.name(k,t), all.filter(([x])=>isScratch(x)).map(([x,y])=>Scratch.name(x,y))), nk=Scratch.newKey(nm), f=Folders.of(k);
     await Folders.setName(nk, nm); if (f) Folders.move(nk, f); Opened.copy(k, nk);
-    await saveDay(nk, t); status('MADE "'+nm.toUpperCase()+'"');
+    await saveDay(nk, t); return [nk, nm];
+  });
+  /* from the page itself (File > This scratch, its tab, DUPLICATE): the copy opens, so you write on that one */
+  async function duplicateOpen(k){
+    const t=await textOf(k); if (!t.trim()) return toast('This page is empty, so there is nothing to duplicate.', 5);
+    const [nk, nm]=await copyPage(k, t); await withPage(nk); toast('Duplicated. You are now on "'+nm+'".', 5);
+  }
+  async function duplicate(k, t, dir){
+    const [nk, nm]=await copyPage(k, t); status('MADE "'+nm.toUpperCase()+'"');
     await refresh(dir);
     if (!dir) { const b=el.querySelector(kSel(nk)); if (b) b.focus(); }
   }
@@ -18357,7 +18383,7 @@ const Home=(()=>{
   const ready=()=>{ prefsIn=true; hello(); };
   /* the text size changed: measure again */
   const fit=()=>{ if (on) place(); };
-  return {fit, show, hide, forget, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, withPage, delPage, delFolder, duplicate};
+  return {fit, show, hide, forget, cmd, get on(){ return on; }, enabled, menu, todos, hello, wait, ready, redraw:()=>refresh(false), relayout, withPage, delPage, delFolder, duplicate, duplicateOpen};
 })();
 function homeOff(){ try { CalPage.hide(); } catch(e){} try { Goals.hide(); } catch(e){} try { Boards.hide(); } catch(e){} try { Todo.hide(); } catch(e){} try { Home.hide(); } catch(e){} }
 /* ---------- time capsule: letters to future me, and the inbox ----------
@@ -24760,6 +24786,7 @@ const Side=(()=>{
         {t:'All tabs', act:()=>closeTabs(tabs.slice())}]},
       '-',
       {t:'Rename', dis:Locks.has(k), act:async()=>{ if (k!==cur) await go(k); xRename(); }},
+      {t:'Duplicate', act:()=>Home.duplicateOpen(k)},
       {t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)},
       {t:'Download encrypted', act:async()=>{ if (k!==cur) await go(k); lockedOut(); }},
       {t:'Version history', act:async()=>{ if (k!==cur) await go(k); return historyOpen(); }},

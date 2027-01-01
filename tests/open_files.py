@@ -234,7 +234,7 @@ with sync_playwright() as playwright:
     home()
     row = p.locator('#home .hr[data-src=pdf]', has_text='oven')
     row.click(button='right')
-    p.locator('text=Duplicate').first.click()
+    p.locator('#ctx').get_by_text('Duplicate', exact=True).click()
     p.wait_for_timeout(500)
     p.locator('#home .hr[data-src=pdf]', has_text='oven copy').click()
     drawn()

@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 158;
+  const UPTO = 159;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -109,7 +109,7 @@ const Demo = (() => {
     /* some with a colour of their own (c), one with its name coloured too (cn) */
     folder('cafe', 'Low Tide Café', {c:'#3aa9a3', cn:1}); folder('menu', 'Menu', {p:'cafe'}); folder('trips', 'Trips', {c:'#d9803a'}); folder('code', 'Code'); folder('read', 'Reading', {c:'#9c6ad0'}); folder('opened', 'Opened');
     const K = {week:key('Opening week', ago(9, 10), 'cafe'), sign:key('Letter to the harbour office', ago(5, 11), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
-      pack:key('Packing list', ago(5, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
+      pack:key('Packing list', ago(5, 20), 'trips'), pack2:key('Packing list copy', ago(3, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
       heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
       lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened'), rota:key('rota.py', ago(2, 16), 'opened'), front:key('Shop front', ago(2, 17), 'opened'),
       tunes:key('Café playlist', ago(1, 9), 'opened'), hours:key('opening-hours.sql', ago(1, 12), 'opened'), guests:key('Guest list', ago(1, 15), 'opened')};
@@ -149,7 +149,7 @@ const Demo = (() => {
         + table([['', 'Mia', 'Tom', 'Me'], ['Thu', 'menus', 'shelf', 'dough'], ['Fri', 'sign', 'tables', 'cakes'], ['Sat', 'door', 'coffee', 'bread']]) + '\n\n' + head(2, 'Still open') + '\n\n• Is the ' + link(K.menu, 'menu') + ' short enough?\n• ' + col('red', 'Change for the till') + '\n• ' + mark('yellow', 'Ask the neighbours if music until ten is fine') + '\n\n#cafe', ago(0, 9, 5));
       await page(K.menu, '# Menu ideas\n\n' + table([['', 'price', 'cost'], ['Flat white', '3.40', '0.62'], ['Lemon tart', '4.20', '1.10'], ['Fig bread', '3.80', '1.35'], ['Oat biscuit', '1.90', '0.31'], ['Soup', '5.50', '1.80']]) + '\n\nFive things, done well. The recipe for the tart is ' + link(K.tart, 'here') + '. #cafe', ago(1, 16));
       await page(K.tart, '# Lemon tart\n\n' + A.picText(cup) + '\n\nServes eight, or Tom.\n\n• pastry: 200 g flour, 100 g butter, 50 g sugar, one egg, salt\n• filling: 4 lemons, 5 eggs, 180 g sugar, 150 ml cream' + '\n\n1. Rub the butter into the flour, bind with the egg, chill for an hour.\n2. Bake the case blind at 180 °C for 20 minutes.\n3. Whisk the filling, pour it in warm, bake at 140 °C for 25 minutes.\n4. Wait. This is the hard part.\n\n#baking', ago(2, 22));
-      /* a page with a history worth opening: File > This page > Version history, and Details under it */
+      /* a page with a history worth opening: File > This scratch > Version history, and Details under it */
       const wk = '# Opening week\n\nThe doors open on Saturday at nine.';
       await versions(K.week, [[ago(9, 10), wk], [ago(6, 17), wk + '\n\nThu: dough\nFri: cakes\nSat: bread'], [ago(4, 20), wk + '\n\nThu: menus, shelf, dough\nFri: sign, tables, cakes\nSat: door, coffee, bread', {lb:[{id:'dv3', n:'everyone agreed', t:ago(4, 20), bid:author(ME), by:ME.n}]}],
         [ago(1, 19), wk + ' Everything here is about making that morning calm.\n\nThu: menus, shelf, dough\nFri: sign, tables, cakes\nSat: door, coffee, bread\n\nStill open:\n• Is the menu short enough?\n• Change for the till']]);
@@ -166,6 +166,8 @@ const Demo = (() => {
       await page(K.sign, letter + '\n\n\n\n\nRobin, Low Tide Café' + A.PageInk.pack([[mine.c, mine.p, mine.d, {w:mine.w, h:mine.h, i:letter.length, x:0, y:.4, z:10}]]), ago(5, 11));
       await meta('zsigns', {v:1, L:{s1:{id:'s1', at:ago(5, 11), s:mine}}});
       await page(K.pack, 'Lisbon, six days, one small bag.\n\n• good shoes\n• raincoat, sadly\n• notebook, two pens\n• charger\n• the book Ana lent me\n• ' + strike('the big camera') + ' the small one', ago(3, 20));
+      /* made from it with File > This scratch > Duplicate, then changed */
+      await page(K.pack2, 'The coast, two days, an even smaller bag.\n\n• good shoes\n• swimsuit\n• notebook, one pen\n• charger\n• ' + strike('the book Ana lent me') + ' still not finished, stays home', ago(3, 20));
       await page(K.lisbon, head(1, 'Lisbon') + '\n\n' + A.picText(hills) + '\n\n' + head(3, 'Friday') + '\nLand at eleven. Soup. Walk uphill until there is a view.\n\n' + head(3, 'Saturday') + '\nMarket early, tiles after, music in the evening.\n\n' + head(3, 'Sunday') + '\nTrain to the sea. __Nothing planned__, on purpose.\n\nPack with the ' + link(K.pack, 'packing list') + '. The ' + link('https://www.openstreetmap.org/#map=14/38.7139/-9.1394', 'map of the hills') + ' and the ' + link('https://en.wikipedia.org/wiki/Trams_in_Lisbon', 'old trams') + ' are worth a look before we go.', ago(3, 19));
       await page(K.price, 'from dataclasses import dataclass\n\n\n@dataclass\nclass Item:\n    name: str\n    cost: float\n    price: float\n\n    @property\n    def margin(self) -> float:\n        """What is left of the price, as a share."""\n        return (self.price - self.cost) / self.price\n\n\nMENU = [\n    Item("Flat white", 0.62, 3.40),\n    Item("Lemon tart", 1.10, 4.20),\n    Item("Oat biscuit", 0.31, 1.90),\n]\n\nfor item in sorted(MENU, key=lambda i: i.margin, reverse=True):\n    print(f"{item.name:<14}{item.margin:6.0%}")', ago(11, 11));
       await page(K.sql, '-- what sells best on a rainy day\nSELECT item, SUM(qty) AS sold\nFROM sales\nJOIN weather USING (day)\nWHERE weather.rain_mm > 2\nGROUP BY item\nORDER BY sold DESC\nLIMIT 5;', ago(13, 15));
