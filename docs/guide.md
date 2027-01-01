@@ -10,6 +10,12 @@ Fournal was born out of necessity. As a graduate student I needed a place for un
 
 ## Use
 
+Everything has a link of its own, shown in the address bar while you look at it:
+`fournal.net/#/you/scratch/golden-island`, `.../journal/2027-01-01`,
+`.../board/opening-week/14` (a card). It opens only in your own journal, and keeps
+working after a rename. Browsers do not send what follows the `#` to the server,
+so page names stay private. To show a page to somebody, use **Share**.
+
 On Home, choose **Customize Home** beside the date to show or hide Journal,
 Scratch, T0D0, Boards and Time capsule. Hover over a heading and choose **×**
 to hide that section without deleting its contents. Drag a section by
