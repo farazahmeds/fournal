@@ -226,7 +226,7 @@ with sync_playwright() as playwright:
     p.wait_for_function("document.querySelector('[data-r=no]').value === '5'")
     with p.expect_download() as got:
         p.locator('#mbar .mt', has_text='File').click()
-        p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("Export page")')).hover()
+        p.locator('#mbar .mi', has=p.locator(':scope > .ml:text-is("Export")')).hover()
         p.locator('#mbar .ml', has_text='Fournal page').locator('visible=true').click()
     assert json.load(open(got.value.path()))['file']['name'] == 'oven.pdf'
 

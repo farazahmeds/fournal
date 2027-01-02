@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 167;
+  const UPTO = 168;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -111,7 +111,7 @@ const Demo = (() => {
     const K = {ls1:key('Lease, first draft', ago(16, 10), 'lease'), ls2:key('Lease, second draft', ago(13, 10), 'lease'), ls3:key('Lease, as signed', ago(11, 10), 'lease'),
       week:key('Opening week', ago(9, 10), 'cafe'), sign:key('Letter to the harbour office', ago(5, 11), 'cafe'), logo:key('Logo sketches', ago(6, 16), 'cafe'), menu:key('Menu ideas', ago(12, 9), 'menu'), tart:key('Lemon tart', ago(40, 18), 'menu'),
       pack:key('Packing list', ago(5, 20), 'trips'), pack2:key('Packing list copy', ago(3, 20), 'trips'), lisbon:key('Lisbon, day by day', ago(4, 19), 'trips'), price:key('prices.py', ago(15, 11), 'code'), sql:key('best-sellers.sql', ago(14, 15), 'code'), invoice:key('invoice.tex', ago(20, 15), 'code'),
-      heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), hand:key('Handbook', ago(6, 15), 'cafe'), walk:key('A walk for guests', ago(6, 11), 'cafe'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
+      heat:key('Why bread browns', ago(22, 21), 'read'), books:key('Books this year', ago(60, 21), 'read'), hand:key('Handbook', ago(6, 15), 'cafe'), walk:key('A walk for guests', ago(6, 11), 'cafe'), talk:key('Talk at the harbour hall', ago(3, 19), 'cafe'), party:key('Opening party', ago(2, 17)), cakes:key('Cakes from Mia', ago(1, 13), 'menu'), ideas:key('Loose ideas', ago(1, 22)), promise:key('Rules for myself', ago(90, 8)),
       lease:key('Lease notes', ago(3, 11), 'opened'), oven:key('Oven manual', ago(3, 12), 'opened'), shop:key('Shop list', ago(2, 15), 'opened'), rota:key('rota.py', ago(2, 16), 'opened'), front:key('Shop front', ago(2, 17), 'opened'),
       tunes:key('Café playlist', ago(1, 9), 'opened'), hours:key('opening-hours.sql', ago(1, 12), 'opened'), guests:key('Guest list', ago(1, 15), 'opened')};
 
@@ -167,6 +167,14 @@ const Demo = (() => {
         'At the top, turn round. That is the picture on our cups.',
         head(2, 'The market square'), 'Fish until ten, flowers until noon, a brass band on the first Sunday. The well in the middle is older than the town hall and works better.',
         'Then down the lane with the lamps, and you are back with us. Show this page and the coffee is on the house.'].join('\n\n'), ago(6, 11));
+      /* a talk, one slide a page: File > Export > PowerPoint. 26 rows are a landscape A5 page */
+      F.fmt[K.talk] = 'A5-L';
+      const slide = t => t + '\n'.repeat(26 - t.split('\n').length);
+      await page(K.talk, [
+        head(1, 'A café on the old quay') + '\n\n' + font('serif', 'Five minutes for the harbour evening. Robin, with Mia and Tom in the front row.') + '\n\nWe open on Saturday at nine.',
+        head(1, 'Why here') + '\n\n• The net shed stood empty for six years\n• Two hundred people walk past on a Sunday, and ' + mark('yellow', 'nowhere to sit') + '\n• Nobody bakes bread on this side of the water',
+        head(1, 'What it costs') + '\n\n' + table([['What', 'A month'], ['Rent', '840'], ['Flour and coffee', '610'], ['Water', '35']]) + '\n\nThat is forty cups a day. We counted twice.',
+        head(1, 'What we ask of you') + '\n\n1. Come on Saturday\n2. Tell us what is missing\n3. ' + col('red', 'Bring a chair') + ' if you have one to spare'].map(slide).join('\n').trimEnd(), ago(3, 19));
       F.fmt[K.hand] = 'A5';
       await page(K.hand, head(1, 'Handbook') + '\n\n' + font('serif', 'How we do things at Low Tide. Mia, Tom and I each wrote a part, and we argued about all of it.')
         + '\n\n' + head(2, 'Opening') + '\n\nThe first one in puts the lights on, then the oven, then the kettle. In that order. The oven needs forty minutes and does not care how late you are.\n\n• unlock the back door and prop it open\n• take the bread delivery in before it rains on it\n• chairs down, tables wiped, candles out of the reach of small hands\n• write the soup on the board, spelled right'

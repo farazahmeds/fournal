@@ -6047,6 +6047,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [168,'PowerPoint slides', ['File > Export > PowerPoint makes a presentation of a page: every page becomes a slide, with writing, lists and tables you can','go on editing there. Slides have the shape of your pages (landscape ones fill a screen best); a day or a continuous page gives','ordinary wide slides. Opened PDFs work too, each page as a picture. Export page is just called Export now.'], '2027-01-02'],
  [167,'Trash', ['Everything you deleted in the last 30 days in one place: Trash, at the bottom of the list on home (also File > Trash). Pages,','days, opened files, folders and boards are on the left, and the one you click shows on the right. Recover puts it back where','it was. A deleted board goes there too now, instead of being gone at once. Empty Trash deletes it all for good.'], '2027-01-02'],
  [166,'pick several pages beside a page too', ['The Scratch panel beside a page picks like home does: hold Ctrl (Cmd on a Mac) and click pages one by one, or Shift and click','for a run. Right-click them to compare, move, pin, star, lock or delete them together, or drag them into a folder. On a phone:','hold a page, Select, then tap more. And a double click on a page or a folder there renames it.'], '2027-01-02'],
  [165,'compare pages side by side', ['On home, hold Ctrl (Cmd on a Mac) and click two, three or four pages, then right-click > Compare. They open side','by side and scroll together, with the words that differ marked. Next and Previous go through the differences, and any of','them can be the base. Save report writes it all on a page. Word files, PDFs and code work too. Also Tools > Compare documents.'], '2027-01-01'],
@@ -7056,6 +7057,7 @@ Scratch
 /* ---------- /export and /upload: one page out to a file, or a file into a page ----------
    Plugins with all:true work on every page (days and scratch), not just scratch.
      /export pdf     the page as a PDF in a plain sans font, tables and code monospaced (/export pdf dark: your screen colours)
+     /export pptx    PowerPoint, each page a slide (slides.js)
      /export txt     the page's plain text
      /export fpage   Fournal's own page file (below)
      /upload         a .txt or .fpage file's text goes in at the cursor
@@ -7124,6 +7126,12 @@ function pdfFont(id){
     return {ttf:f, map, adv, name:id==='s'?'FournalSans':id==='sb'?'FournalSans-Bold':id==='m'?'FournalMono':id==='mb'?'FournalMono-Bold':'Fournal'+id[1].toUpperCase()+id.slice(2)};
   })().catch(e=>{ delete pdfFontP[id]; throw e; }));
 }
+/* a page's picture as a JPEG on a plain background: {w, h, data} */
+async function picJpeg(d, bg){
+  const im=new Image(); im.src=d; await im.decode(); const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
+  const cx=cv.getContext('2d'); cx.fillStyle=bg; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); return {w:cv.width, h:cv.height, data:new Uint8Array(await b.arrayBuffer())};
+}
 /* a small PDF writer: writing in a sans font, tables and code blocks in a
    monospace, styles kept (bold, italic, strike through, underline, colours, fonts, #labels) */
 async function makePdf(text, head, dark, key, signed){
@@ -7146,9 +7154,7 @@ async function makePdf(text, head, dark, key, signed){
   const pics=[];
   text=String(text).replace(PIC_BLOCK, (m, h, pos, K, fill)=>{ pics.push({h, ...picLay(pos, K)}); return ''+fill; });
   const picImgs=await Promise.all(pics.map(async ({h, pos, wrap, K})=>{ const d=Img.mem.get(h) || await Img.load(h); if (!d) return null;
-    try { const im=new Image(); im.src=d; await im.decode(); const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
-      const cx=cv.getContext('2d'); cx.fillStyle=dark?'#000':'#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0);
-      const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92)); return {pos, wrap, K, w:cv.width, h:cv.height, data:new Uint8Array(await b.arrayBuffer())}; } catch(e){ return null; } }));
+    try { return {pos, wrap, K, ...await picJpeg(d, dark?'#000':'#fff')}; } catch(e){ return null; } }));
   /* the text as lines of styled cells [char, style]; a line with box lines or code is monospaced */
   const lines=[[]]; let url='';
   for (const [t,c0] of Code.parts(text.replace(/\t/g,'    '), key)){
@@ -7305,7 +7311,8 @@ async function makePdf(text, head, dark, key, signed){
   put('trailer\n<</Size '+objs.length+' /Root 1 0 R /Info <</Producer (Fournal) /Creator (Fournal)>>>>\nstartxref\n'+xref+'\n%%EOF\n');
   return {blob:new Blob(parts,{type:'application/pdf'}), pages:pages.length};
 }
-const EXPORT_HINT='/export  pdf  txt  '+FPAGE+'  locked';
+const EXPORT_HINT='/export  pdf  pptx  txt  '+FPAGE+'  locked';
+const SLIDES_RE=/^(pptx?|powerpoint|slides?)$/;
 const LOCKED_RE=/^(locked|lock|encrypted|encrypt)$/;
 /* the page as the object a .fpage file holds */
 async function pageObj(c, P){
@@ -7337,16 +7344,36 @@ async function exportLocked(c, P){
     return say(['Saved '+name+', encrypted with its own password.','','File > Open opens it, here or in any Fournal, and asks for the','password. Keep the password somewhere other than the file.']);
   } catch(e){ return say(['Could not encrypt the page: '+(e&&e.message||e)]); }
 }
+/* /export pptx: slides.js, loaded only then, makes one slide of each page. A page without a paper size (a day, a code
+   page) fills ordinary wide slides; an opened PDF becomes pictures of its pages, with what was put on them */
+let slidesP=null;
+const slidesLib=()=>slidesP || (slidesP=new Promise((res, rej)=>{ const t=document.createElement('script'); t.src='/slides.js'; t.onload=()=>res(Slides); t.onerror=()=>{ slidesP=null; t.remove(); rej(new Error('the PowerPoint part could not load'+(online ? '' : ' (you are offline)'))); }; document.head.append(t); }));
+async function exportSlides(c, P, signs){
+  c.status('MAKING SLIDES...'); const lib=await slidesLib(); let r, name=P.base;
+  const made=Opened.isPdf(c.key) ? await Opened.made(c.key) : null;
+  if (made && made.failed) return;
+  if (made) {
+    const d=await Reader.load(made.u, made.pw); name=made.n.replace(/\.pdf$/i,'');
+    try { r=await lib.pdf(d, {name, step:(i,n)=>c.status('MAKING SLIDES... '+i+' OF '+n)}); } finally { Reader.end(d); }
+  } else {
+    const t=Code.open(c.text), code=!!Code.pageLang(c.key);
+    const pic=async h=>{ const u=Img.mem.get(h) || await Img.load(h); if (!u) return null; try { return await picJpeg(u, '#fff'); } catch(e){ return null; } };
+    r=await lib.page(t, {name:c.name||P.base, head:P.head, signs, code, grid:Sheet.grid(c.key), breaks:Sheet.starts(c.key, t), parts:Code.parts(t, c.key), blocks:code ? [] : Code.blocks(t), pics:code ? [] : picBlocks(t), pic,
+      Sty, chip:chipColor, ops:Sign.ops, signColor:x=>Sign.paper(x), fonts:{s:await pdfFont('s'), sb:await pdfFont('sb')}});
+  }
+  saveFile(name+'.pptx', r.blob); return c.status('SAVED '+name.toUpperCase()+'.PPTX  ('+nOf(r.n,'slide').toUpperCase()+')');
+}
 async function exportPage(c, a){
   const how=(a||'').trim().toLowerCase().replace(/^\./,'');
   if (!c.text.trim()&&!c.ink?.length) return c.status('NOTHING TO EXPORT ON THIS PAGE');
   const signed=(c.ink||[]).filter(s=>!PageInk.draw(s)), txt=/^(txt|text)/.test(how);
-  if(c.ink?.length && (txt || signed.length<c.ink.length) && /^(pdf|dark|txt|text)/.test(how)){
-    toast(signed.length===c.ink.length ? 'A text file cannot hold a signature. A PDF or a Fournal page (.fpage) keeps it.' : 'Text and PDF exports omit drawings. Use Fournal page (.fpage) to keep ink.',6);
+  if(c.ink?.length && (txt || signed.length<c.ink.length) && (SLIDES_RE.test(how) || /^(pdf|dark|txt|text)/.test(how))){
+    toast(signed.length===c.ink.length ? 'A text file cannot hold a signature. A PDF, PowerPoint or a Fournal page (.fpage) keeps it.' : 'Text, PDF and PowerPoint exports omit drawings. Use Fournal page (.fpage) to keep ink.',6);
     if(!c.text.trim() && (txt || !signed.length))return;
   }
   if (/^(dark )?pdf( dark)?$/.test(how) && Opened.isPdf(c.key) && await Opened.save(c.key)) return;
   const P=await pageInfo(c);
+  if (SLIDES_RE.test(how)) { try { return await exportSlides(c, P, signed.filter(PageInk.sig)); } catch(e){ return c.show(['Could not make the PowerPoint file: '+(e&&e.message||e)]); } }
   if (how==='txt'||how==='text') { const cn=Code.pageLang(c.key) && c.name; if (cn) { saveFile(cn, c.text, 'text/plain'); return c.status('SAVED '+cn.toUpperCase()); } saveFile(P.base+'.txt', Sty.text(c.text), 'text/plain'); return c.status('SAVED '+P.base.toUpperCase()+'.TXT'); }
   if (LOCKED_RE.test(how) || /^(fpage|page) (locked|encrypted)$/.test(how)) return exportLocked(c, P);
   if (how===FPAGE||how==='page') {
@@ -7362,6 +7389,7 @@ async function exportPage(c, a){
   return c.show(reflow([' Download this page as a file:','',
     '   /export pdf        a PDF, ready to print',
     '   /export pdf dark   the same in your screen colours',
+    '   /export pptx       PowerPoint, each page a slide',
     '   /export txt        plain text',
     '   /export '+FPAGE+'      a Fournal page file: File > Open opens it',
     '   /export locked     the same, encrypted with a password of its own','',
@@ -7456,7 +7484,7 @@ const OpenPage=(()=>{
   async function read(f){
     if (f.size>MAX) return say('That file is too big for one page (over 60 MB).');
     let j=null; try { j=JSON.parse(await f.text()); } catch(e){}
-    if (!j || typeof j!=='object' || !j.fournal) return say('"'+f.name+'" is not a Fournal page (.'+FPAGE+'). File > Export page makes one.');
+    if (!j || typeof j!=='object' || !j.fournal) return say('"'+f.name+'" is not a Fournal page (.'+FPAGE+'). File > Export makes one.');
     if (j.type==='board') return say('That file is a board. File > Boards > Import a board opens it.');
     if (j.type==='journal') return say('That file is a whole journal. File > Whole journal > Load a journal file opens it.');
     if (j.type!=='page' || j.fournal>JFILE_V) return say('This file was made by a newer Fournal. Reload Fournal and try again.');
@@ -7740,13 +7768,17 @@ const Opened=(()=>{
     const n={...o}; if (now.length) n.im=now; else delete n.im; note(k, n); Folders.save();
   }
   const used=(S, h)=>Object.values(S).some(o=>o.h===h || (o.im||[]).some(x=>x.h===h));
-  /* the PDF, with the signatures and text put on it, if any */
-  async function save(k){
-    const o=of(k); let u=o && await bytes(o).catch(()=>null), n=o && o.n; if (!u) return false;
+  /* the PDF, with the signatures and text put on it, if any: {u bytes, n name, pw}, {failed} (and it has said why), or null when its file is not here */
+  async function made(k){
+    const o=of(k); let u=o && await bytes(o).catch(()=>null), n=o && o.n; if (!u) return null;
     const M=(k===cur ? Ink.marks() : PageInk.unpack(((await getEntry(k).catch(()=>null))||{}).text||'').ink).filter(PageInk.pdf);
-    if (M.length) { status('MAKING PDF...'); try { u=await Reader.stamp(u, o.pw, M); } catch(e){ console.error('pdf:', e); toast((e && e.message==='image' ? 'An image on this PDF has not arrived on this device yet.' : 'The PDF could not be made with what you added.')+' Nothing was downloaded; what you added is still here.', 8); return true; }
-      n=n.replace(/\.pdf$/i,'')+(M.some(s=>s[3].t==null && !s[3].k) ? ' signed' : ' edited')+'.pdf'; status('SAVED '+n.toUpperCase()); }
-    saveFile(n, new Blob([u], {type:'application/pdf'})); return true;
+    if (M.length) { status('MAKING PDF...'); try { u=await Reader.stamp(u, o.pw, M); } catch(e){ console.error('pdf:', e); toast((e && e.message==='image' ? 'An image on this PDF has not arrived on this device yet.' : 'The PDF could not be made with what you added.')+' Nothing was downloaded; what you added is still here.', 8); return {failed:true}; }
+      n=n.replace(/\.pdf$/i,'')+(M.some(s=>s[3].t==null && !s[3].k) ? ' signed' : ' edited')+'.pdf'; }
+    return {u, n, pw:o.pw, edited:!!M.length};
+  }
+  async function save(k){
+    const r=await made(k); if (!r) return false; if (r.failed) return true;
+    saveFile(r.n, new Blob([r.u], {type:'application/pdf'})); if (r.edited) status('SAVED '+r.n.toUpperCase()); return true;
   }
   /* the PDF whose pages go into another one: {u, pw, n pages, name}, or null (and it has said why) */
   async function other(f, ask){
@@ -7763,7 +7795,7 @@ const Opened=(()=>{
   }
   /* how many pages a PDF that is not open has */
   async function pageCount(k){ const o=of(k), u=await bytes(o); if (!u) return 0; const d=await Reader.load(u, o.pw), n=d.numPages; Reader.end(d); return n; }
-  return {pageCount, markOf, sealed, turn, words, other, MAX, of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, save, copy, pack, adopt, purge, pics, takePics, syncPending, get KINDS(){ return {word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text,.md,.markdown,.log,.srt,.vtt,.org,.rst,.adoc', pic:'image/*,.heic,.heif',
+  return {pageCount, markOf, sealed, turn, words, other, MAX, of, isPdf, isWord, takes, tip, icon, open, word, leftOut, bytes, made, save, copy, pack, adopt, purge, pics, takePics, syncPending, get KINDS(){ return {word:'.docx,.docm,.dotx,.dotm,.doc,.dot', rtf:'.rtf', pdf:'.pdf', text:'.txt,.text,.md,.markdown,.log,.srt,.vtt,.org,.rst,.adoc', pic:'image/*,.heic,.heif',
     code:Object.values(CodeLex.L).filter(l=>!/^(text|markdown)$/.test(l.id)).flatMap(l=>l.ext.map(e=>'.'+e)).join(',')}; }, get store(){ return store; }, mark};
 })();
 /* the reader: the open page's PDF over its text. Pages are drawn as they come near (pdf.js), with their words on top
@@ -7908,11 +7940,11 @@ const Reader=(()=>{
     }
     for (const l of L) w=Math.max(w, wide(l)); return {L, w:Math.max(w, o.s*.4), h:L.length*o.s*LH};
   }
-  const pageAt=o=>P[Math.min(o.p, P.length)-1], roomIn=(o, W, H)=>Math.max(30, [W-o.x, H-o.y, o.x, o.y][o.q||0]-3), room=o=>{ const p=pageAt(o); return roomIn(o, p.w, p.h); };
+  const pageAt=o=>P[Math.min(o.p, P.length)-1], roomIn=(o, W, H)=>Math.max(30, [W-o.x, H-o.y, o.x, o.y][o.q||0]-3), room=(o, p=pageAt(o))=>roomIn(o, p.w, p.h);
   /* its box as it is seen (z: its own size), and back to its first corner */
   const seenBox=(o, z)=>{ const q=o.q||0, [w,h]=q%2 ? [z.h, z.w] : [z.w, z.h]; return {x:o.x-(q===1 || q===2 ? w : 0), y:o.y-(q>1 ? h : 0), w, h}; }, corner=(q, b)=>({x:r1(b.x+(q===1 || q===2 ? b.w : 0)), y:r1(b.y+(q>1 ? b.h : 0))});
-  const sizeOf=(s, o)=>{ o=o||s[3]; const k=o.k; if (k==='hl' || k==='ln') return {w:o.w, h:o.h}; if (k==='cm') return {w:CM, h:CM};
-    if (k==='nt') { const m=linesOf(o, o.w-2*NP*o.s); return {w:o.w, h:Math.max(m.h, 3*o.s*LH)+2*NP*o.s, L:m.L}; } if (o.t==null) return {w:o.z, h:o.z*o.h/o.w}; const m=linesOf(o, room(o)); return {w:m.w, h:m.h, L:m.L}; };
+  const sizeOf=(s, o, p)=>{ o=o||s[3]; /* p: its page's size, where that PDF is not the one on screen */ const k=o.k; if (k==='hl' || k==='ln') return {w:o.w, h:o.h}; if (k==='cm') return {w:CM, h:CM};
+    if (k==='nt') { const m=linesOf(o, o.w-2*NP*o.s); return {w:o.w, h:Math.max(m.h, 3*o.s*LH)+2*NP*o.s, L:m.L}; } if (o.t==null) return {w:o.z, h:o.z*o.h/o.w}; const m=linesOf(o, room(o, p)); return {w:m.w, h:m.h, L:m.L}; };
   const boxOf=(s, o, z)=>{ o=o||s[3]; const p=pageAt(o); z=z||sizeOf(s, o); const b=seenBox(o, z); return {x:p.el.offsetLeft+b.x*scale, y:p.el.offsetTop+b.y*scale, w:b.w*scale, h:b.h*scale, L:z.L}; };
   /* where its content goes: one that is turned has a sheet of its own inside */
   const inner=(e, o)=>{ if (!o.q) return e; const d=hEl('div','pmkr'); d.q=o.q; e.append(d); return d; };
@@ -8288,13 +8320,13 @@ const Reader=(()=>{
     try {
       let n=0;
       for (const s of M) {
-        const o=s[3]; if (o.p>d.numPages) continue; const pg=await d.getPage(o.p), v=pg.getViewport({scale:1}), rot=v.rotation, col0=[17,17,17], col=s[0]==='blue' ? [27,63,156] : col0;
+        const o=s[3]; if (o.p>d.numPages) continue; const pg=await d.getPage(o.p), v=pg.getViewport({scale:1}), rot=v.rotation, size=sizeOf(s, null, {w:v.width, h:v.height}), col0=[17,17,17], col=s[0]==='blue' ? [27,63,156] : col0;
         const Q4=o.q||0, pt=(x,y)=>{ const a=x-o.x, b=y-o.y; return v.convertToPdfPoint(...[[x,y], [o.x-b,o.y+a], [o.x-a,o.y-b], [o.x+b,o.y-a]][Q4]); }, rect=(x,y,w,h)=>{ const [a,b]=pt(x,y), [c,e]=pt(x+w,y+h); return [Math.min(a,c), Math.min(b,e), Math.max(a,c), Math.max(b,e)]; };
         const quad=(x,y,w,h)=>[...pt(x,y), ...pt(x+w,y), ...pt(x,y+h), ...pt(x+w,y+h)], Kd=kind(o);
         const save=x=>d.annotationStorage.setValue('pdfjs_internal_editor_'+n++, {pageIndex:o.p-1, rotation:(rot-Q4*90+360)%360, ...x});
-        const over2=(R, x)=>save({annotationType:9, opacity:1, quadPoints:R.flatMap(q=>quad(...q)), outlines:R.map(([x,y,w,h])=>[...pt(x,y), ...pt(x+w,y), ...pt(x+w,y+h), ...pt(x,y+h)]), rect:rect(o.x, o.y, sizeOf(s).w, sizeOf(s).h), ...x});
+        const over2=(R, x)=>save({annotationType:9, opacity:1, quadPoints:R.flatMap(q=>quad(...q)), outlines:R.map(([x,y,w,h])=>[...pt(x,y), ...pt(x+w,y), ...pt(x+w,y+h), ...pt(x,y+h)]), rect:rect(o.x, o.y, size.w, size.h), ...x});
         /* a link goes in as a highlight with no colour and its address as the writer's name; settle() makes it a link */
-        const link=R=>{ over2(R, {user:o.u}); save({annotationType:101, isSignature:true, areContours:false, color:[27,63,156], thickness:.7, lines:R.map(([x,y,w,h])=>[NaN,NaN,NaN,NaN,...pt(x,y+h),NaN,NaN,NaN,NaN,...pt(x+w,y+h)]), rect:rect(o.x, o.y, sizeOf(s).w, sizeOf(s).h+1)}); };
+        const link=R=>{ over2(R, {user:o.u}); save({annotationType:101, isSignature:true, areContours:false, color:[27,63,156], thickness:.7, lines:R.map(([x,y,w,h])=>[NaN,NaN,NaN,NaN,...pt(x,y+h),NaN,NaN,NaN,NaN,...pt(x+w,y+h)]), rect:rect(o.x, o.y, size.w, size.h+1)}); };
         if (Kd==='hl') { over2(o.r.map(q=>[o.x+q[0], o.y+q[1], q[2], q[3]]), {color:TINT[s[0]]}); continue; }
         if (Kd==='ln') { link(o.r.map(q=>[o.x+q[0], o.y+q[1], q[2], q[3]])); continue; }
         if (Kd==='im') { const b=await picBytes(o); if (!b) throw new Error('image'); save({annotationType:13, bitmapId:'t'+n, bitmap:await createImageBitmap(new Blob([b])), rect:rect(o.x, o.y, o.z, o.z*o.h/o.w)}); continue; }
@@ -8304,7 +8336,7 @@ const Reader=(()=>{
           save({annotationType:9, opacity:1, color:[224,160,0], quadPoints:quad(o.x, o.y, CM, CM), outlines:[B, bar(7.200), bar(11.700)].map(L=>L.flatMap(([x,y])=>pt(o.x+x*CM/24, o.y+y*CM/24))), rect:rect(o.x, o.y, CM, CM), popup:{contents:o.t, rect:rect(o.x+CM, o.y+CM, 200, 110)}}); continue;
         }
         if (Kd==='nt') {
-          const z=sizeOf(s), Q=Math.min(5, Math.sqrt(12e6/(z.w*z.h))), c=document.createElement('canvas'), g=c.getContext('2d'); c.width=Math.ceil(z.w*Q); c.height=Math.ceil(z.h*Q); g.scale(Q,Q); g.fillStyle=rgb(s[0]); g.fillRect(0, 0, z.w+1, z.h+1); g.font=o.s+'px '+MF; g.fillStyle='rgb('+col0+')'; z.L.forEach((l,i)=>g.fillText(l, NP*o.s, (NP+i*LH+1.02)*o.s));
+          const z=size, Q=Math.min(5, Math.sqrt(12e6/(z.w*z.h))), c=document.createElement('canvas'), g=c.getContext('2d'); c.width=Math.ceil(z.w*Q); c.height=Math.ceil(z.h*Q); g.scale(Q,Q); g.fillStyle=rgb(s[0]); g.fillRect(0, 0, z.w+1, z.h+1); g.font=o.s+'px '+MF; g.fillStyle='rgb('+col0+')'; z.L.forEach((l,i)=>g.fillText(l, NP*o.s, (NP+i*LH+1.02)*o.s));
           save({annotationType:13, bitmapId:'t'+n, bitmap:await createImageBitmap(c), rect:rect(o.x, o.y, z.w, z.h)}); continue;
         }
         if (o.t==null) {
@@ -8387,7 +8419,7 @@ const Reader=(()=>{
   return {load, warm, end, ready, sync, close, find, print, marks, sign, stamp, undo, add, remove, rotate, annotate, get can(){ return markable(); }, get on(){ return on; }, get pages(){ return on && D ? D.numPages : 0; }, fill};
 })();
 Scratch
-  .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, txt, '+FPAGE+', locked = encrypted)', run:exportPage})
+  .use('export', {all:true, args:true, hint:EXPORT_HINT, help:'download this page (pdf, pptx, txt, '+FPAGE+', locked = encrypted)', run:exportPage})
   .use('upload', {all:true, help:'put a .txt or .'+FPAGE+' file in here', run:uploadPage})
   .use('print', {all:true, help:'print this page (the print window opens)', run:c=>printPage(c.key)})
   .use('image', {all:true, opt:true, hint:'/image  center  right  left', help:'add a picture (Ctrl+V or a dropped file too); /image center or right places it', run:(c,a)=>picPick(c,a)})
@@ -14209,10 +14241,15 @@ const Sheet=(()=>{
   /* the rows on screen, for the line numbers */
   const rowTops=()=>{ const o=origin(), L=[]; for (let i=0;i<P.length;i++) for (let r=P[i].row, e=i+1<P.length ? P[i+1].row : rows; r<e; r++) L.push(o+P[i].top+r*G.lh); return L; };
   /* the paper a page is exported and printed on; none picked: as before */
+  /* for slides, in points: the page's own size, margins and how many rows and columns a page holds; without a paper size, a wide slide with larger writing */
+  const grid=k=>{ const p=paperOf(k); if (!p) return {w:720, h:405, mx:44, my:34, fs:14, rows:18, cols:75};
+    const pw=p.w/PT, ph=p.h/PT, tw=textW(pw), mv=Math.min(4.6, ph*.07); return {w:p.w, h:p.h, mx:(pw-tw)/2*PT, my:mv*PT, fs:PT, rows:Math.max(4, Math.floor((ph-2*mv)/LH)), cols:Math.floor((tw+.01)/.6)}; };
+  /* where the pages start in this text, if it is the one laid out on screen */
+  const starts=(k, v)=>k===cur && paged() && C && C.v===v ? C.P.map(p=>p.off) : null;
   const paperOf=k=>{ const f=layout(k, false); return f==='CONT' || f==='WIDE' ? null : paper(f); };
   /* (from left to right) something in the copy, on whichever sheet, brought into sight */
   const show=el=>{ if (!G.lr) return false; const y=el.getBoundingClientRect().top-mir.getBoundingClientRect().top+mir.scrollTop; setLive(Math.floor((y-OUT+GAP)/G.H)); bring(el.getBoundingClientRect(), true); return true; };
-  return {fit, flow, room, done, end, here, bring:show, get side(){ return !!G.lr; }, near, count, can, pin, choose, rowTops, paperOf, okFmt, usualOf, fmtName, setUsual, button, close, reset:()=>{ C=null; },
+  return {fit, flow, room, done, end, here, bring:show, get side(){ return !!G.lr; }, near, count, can, pin, choose, rowTops, paperOf, grid, starts, okFmt, usualOf, fmtName, setUsual, button, close, reset:()=>{ C=null; },
     get on(){ return G.mode!=='WIDE'; }, get paged(){ return many(); }, get z(){ return G.z; }, get x0(){ return G.mode==='WIDE' ? 0 : G.x0; }, get y0(){ return G.mode==='WIDE' ? 0 : G.y0; }, get pads(){ return G.mode==='WIDE' ? 0 : P[P.length-1].top-P[shift].top; }, get cw(){ return G.mode==='WIDE' ? 0 : G.cw; }, get layout(){ return layout(cur); }, menu:MENU, zoom:ZOOM};
 })();
 
@@ -17043,9 +17080,10 @@ const Menu=(()=>{
         {t:'On this day', act:cmd('THEN')}]},
       '-',
       {t:'Print', doc:1, k:K('Ctrl+P'), act:write(()=>printPage(cur))},
-      {t:'Export page', doc:1, sub:[
+      {t:'Export', doc:1, sub:[
         {t:'PDF', act:plug('export','pdf')},
         {t:'PDF, dark', act:plug('export','pdf dark')},
+        {t:'PowerPoint (.pptx)', act:plug('export','pptx')},
         {t:'Plain text (.txt)', act:plug('export','txt')},
         {t:'Fournal page (.'+FPAGE+')', act:plug('export',FPAGE)},
         {t:'Encrypted (.'+FPAGE+')', act:plug('export','locked')}]},
@@ -17198,7 +17236,7 @@ const Menu=(()=>{
     'Boards':'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
     'Go to':'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     'Print':'<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
-    'Export page':'<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
+    'Export':'<path d="M12 2v13"/><path d="m16 6-4-4-4 4"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>',
     'Upload into page':'<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
     'This page':'<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
     'Whole journal':'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
@@ -18217,7 +18255,7 @@ const Ctx=(()=>{
   box.addEventListener('pointerup', e=>{ const r=e.target.closest('.mi'); if (r && !r._it.sub && Date.now()-opened>250) { eat=Date.now(); pick(r._it); } });
   /* the click that ends that tap would land on whatever is under the closed menu */
   addEventListener('pointerdown', ()=>{ eat=0; }, true);
-  addEventListener('click', e=>{ if (Date.now()-eat<500 && !box.contains(e.target)) { eat=0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  addEventListener('click', e=>{ if (e.isTrusted && Date.now()-eat<500 && !box.contains(e.target)) { eat=0; e.preventDefault(); e.stopImmediatePropagation(); } }, true); /* only a real click: a download started from the menu is a click too */
   box.addEventListener('click', e=>{ const r=e.target.closest('.mi'); if (r && !r._it.sub && Date.now()-opened<=250) pick(r._it); });
   box.addEventListener('pointerover', e=>{ if (e.pointerType!=='mouse') return; const r=e.target.closest('.mi'); if (!r || r._it.dis) return;
     const go=()=>{ if (!r.isConnected) return; kb=false; setHot(r); if (r._it.sub) openSub(r); };
@@ -19011,7 +19049,7 @@ const Home=(()=>{
         {t:'Duplicate', dis:!has, act:()=>duplicate(k, t, dir)}); }
     { const st=Stars.has(k, t); I.push({t:st ? 'Take the star off' : 'Star', act:()=>starToggle(k, !st)}); }
     I.push('-',
-      {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')', act:()=>withPage(k, lockedOut)}]},
+      {t:'Export', dis:!has, sub:[{t:'PDF', act:exp('pdf')}, {t:'PDF, dark', act:exp('pdf dark')}, {t:'PowerPoint (.pptx)', act:exp('pptx')}, {t:'Plain text (.txt)', act:exp('txt')}, {t:'Fournal page (.'+FPAGE+')', act:exp(FPAGE)}, {t:'Encrypted (.'+FPAGE+')', act:()=>withPage(k, lockedOut)}]},
       {t:'Print', dis:!has, act:()=>withPage(k, ()=>printPage(k))},
       {t:'Sharing', dis:!has, sub:[{t:'Share', act:()=>withPage(k, ()=>sharePop())}, {t:'Collaborate', act:()=>withPage(k, ()=>Collab.open())}]},
       {t:'Version history', dis:!has, act:()=>withPage(k, ()=>historyOpen())},
