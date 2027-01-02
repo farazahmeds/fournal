@@ -9,7 +9,7 @@
      3. set UPTO to the feature's number in NEWS (index.html). tests/demo.py fails until that is done.
    Everything is invented. Nothing from a real journal, no real person, no real address. */
 const Demo = (() => {
-  const UPTO = 168;
+  const UPTO = 169;
   const ID = '00000000-0000-4000-8000-0000000000de';
   const DAY = 864e5, NOW = Date.now();
   const failed = [];
@@ -167,14 +167,13 @@ const Demo = (() => {
         'At the top, turn round. That is the picture on our cups.',
         head(2, 'The market square'), 'Fish until ten, flowers until noon, a brass band on the first Sunday. The well in the middle is older than the town hall and works better.',
         'Then down the lane with the lamps, and you are back with us. Show this page and the coffee is on the house.'].join('\n\n'), ago(6, 11));
-      /* a talk, one slide a page: File > Export > PowerPoint. 26 rows are a landscape A5 page */
+      /* a talk, one slide a page: File > Export > PowerPoint. Page breaks (Ctrl+Enter) between them */
       F.fmt[K.talk] = 'A5-L';
-      const slide = t => t + '\n'.repeat(26 - t.split('\n').length);
       await page(K.talk, [
         head(1, 'A café on the old quay') + '\n\n' + font('serif', 'Five minutes for the harbour evening. Robin, with Mia and Tom in the front row.') + '\n\nWe open on Saturday at nine.',
         head(1, 'Why here') + '\n\n• The net shed stood empty for six years\n• Two hundred people walk past on a Sunday, and ' + mark('yellow', 'nowhere to sit') + '\n• Nobody bakes bread on this side of the water',
         head(1, 'What it costs') + '\n\n' + table([['What', 'A month'], ['Rent', '840'], ['Flour and coffee', '610'], ['Water', '35']]) + '\n\nThat is forty cups a day. We counted twice.',
-        head(1, 'What we ask of you') + '\n\n1. Come on Saturday\n2. Tell us what is missing\n3. ' + col('red', 'Bring a chair') + ' if you have one to spare'].map(slide).join('\n').trimEnd(), ago(3, 19));
+        head(1, 'What we ask of you') + '\n\n1. Come on Saturday\n2. Tell us what is missing\n3. ' + col('red', 'Bring a chair') + ' if you have one to spare'].join(A.Sty.BRK + '\n'), ago(3, 19));
       F.fmt[K.hand] = 'A5';
       await page(K.hand, head(1, 'Handbook') + '\n\n' + font('serif', 'How we do things at Low Tide. Mia, Tom and I each wrote a part, and we argued about all of it.')
         + '\n\n' + head(2, 'Opening') + '\n\nThe first one in puts the lights on, then the oven, then the kettle. In that order. The oven needs forty minutes and does not care how late you are.\n\n• unlock the back door and prop it open\n• take the bread delivery in before it rains on it\n• chairs down, tables wiped, candles out of the reach of small hands\n• write the soup on the board, spelled right'

@@ -401,6 +401,9 @@ html.modern :is(#mir,.mirc) .cur.tag{background:var(--str);color:var(--bg)}
 
 /* styles from the / menu: fonts, colours, headings, inline code (Sty) */
 :is(#mir,.mirc) .zm{color:transparent}
+/* a page break where there are no sheets: a dashed line under the last line of the page */
+#mir .pbk::after{content:'';position:absolute;left:0;right:0;height:1.32em;pointer-events:none;background:linear-gradient(to right,var(--dim) 50%,transparent 0) 0 100%/8px 1px repeat-x}
+html.sheet #mir .pbk::after{left:calc(var(--sx,0px) + var(--sm,0px));right:calc(var(--sx,0px) + var(--sm,0px))} html.sheets #mir .pbk::after{content:none}
 :is(#mir,.mirc) .sk,#printv .sk{background:rgba(135,131,120,.2);color:#eb5757;border-radius:3px}
 html.modern :is(#mir,.mirc) .sk{color:#e0857a}
 :is(#mir,.mirc) .hx .hs{color:transparent!important;background:none!important;-webkit-text-stroke:0}
@@ -2899,6 +2902,7 @@ html:not(.modern) #home .hr:focus-visible{background:var(--fg)} html:not(.modern
   #printv .ph{text-align:right;color:#777;padding-bottom:2.4em}
   #printv.nohead thead{display:none}
   #printv .pb{white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;font-family:'StyleZero','PicCell','Fournal Sans',Arial,'Helvetica Neue',sans-serif;font-size:11pt;line-height:1.45}
+  #printv .pgbr{break-after:page;height:0}
   #printv .pb{position:relative} #printv .psig{position:absolute;display:block;break-inside:avoid} #printv .psig svg{display:block;width:100%;height:auto;overflow:visible}
   #printv .ph{font-family:'Fournal Sans',Arial,'Helvetica Neue',sans-serif;font-size:9pt}
   #printv .cd,#printv .pmono{font-family:'StyleZero','CodeFold','Fournal Mono',Menlo,Consolas,'Courier New',monospace;font-size:10pt}
@@ -6047,6 +6051,7 @@ async function unlock(){
 }
 /* WHATSNEW: newest first. A returning browser gets one quiet, fading line after an update. */
 const NEWS=[
+ [169,'page break', ['Ctrl+Enter (Cmd+Enter on a Mac), Insert > Page break or /pagebreak: what follows starts a new page, and a new slide in','PowerPoint. PDFs and printing follow it too. Backspace at the top of the new page takes the break away again. On a page','without sheets (a day, a phone) it shows as a dashed line.'], '2027-01-02'],
  [168,'PowerPoint slides', ['File > Export > PowerPoint makes a presentation of a page: every page becomes a slide, with writing, lists and tables you can','go on editing there. Slides have the shape of your pages (landscape ones fill a screen best); a day or a continuous page gives','ordinary wide slides. Opened PDFs work too, each page as a picture. Export page is just called Export now.'], '2027-01-02'],
  [167,'Trash', ['Everything you deleted in the last 30 days in one place: Trash, at the bottom of the list on home (also File > Trash). Pages,','days, opened files, folders and boards are on the left, and the one you click shows on the right. Recover puts it back where','it was. A deleted board goes there too now, instead of being gone at once. Empty Trash deletes it all for good.'], '2027-01-02'],
  [166,'pick several pages beside a page too', ['The Scratch panel beside a page picks like home does: hold Ctrl (Cmd on a Mac) and click pages one by one, or Shift and click','for a run. Right-click them to compare, move, pin, star, lock or delete them together, or drag them into a folder. On a phone:','hold a page, Select, then tap more. And a double click on a page or a folder there renames it.'], '2027-01-02'],
@@ -7156,10 +7161,10 @@ async function makePdf(text, head, dark, key, signed){
   const picImgs=await Promise.all(pics.map(async ({h, pos, wrap, K})=>{ const d=Img.mem.get(h) || await Img.load(h); if (!d) return null;
     try { return {pos, wrap, K, ...await picJpeg(d, dark?'#000':'#fff')}; } catch(e){ return null; } }));
   /* the text as lines of styled cells [char, style]; a line with box lines or code is monospaced */
-  const lines=[[]]; let url='';
+  const lines=[[]], brk=new Set(); let url=''; /* brk: the lines that start a page because of a page break */
   for (const [t,c0] of Code.parts(text.replace(/\t/g,'    '), key)){
     const c=c0||'', to=/\blnk\b/.test(c) ? url : ''; url=Sty.href(t, url);
-    if (/\bzm\b/.test(c)) continue;
+    if (/\bzm\b/.test(c)) { if (t===Sty.BRK) brk.add(lines.length); continue; }
     for (const ch of t) { if (ch==='\n') lines.push([]); else lines[lines.length-1].push([ch, c, to]); }
   }
   /* which font draws a character: the line's own, else the other one, else '?' */
@@ -7203,7 +7208,7 @@ async function makePdf(text, head, dark, key, signed){
   const body=head ? ROWS-2 : ROWS, pages=[];
   { let pg=[], hgt=0; /* a page break never cuts a picture: it moves to the next page whole; headings take more room */
     const rh=r=>(r.z||1)+(r.gap?0.5:0);
-    for (const r of rows){ if (pg.length && (hgt+Math.max(rh(r), r.keep||0)>body+0.01 || (r.L[0] && r.L[0][0]==='' && hgt+PIC_ROWS>body))) { pages.push(pg); pg=[]; hgt=0; } pg.push(r); hgt+=rh(r); }
+    for (const r of rows){ if (pg.length && (brk.has(r.ln) && !r.c0 || hgt+Math.max(rh(r), r.keep||0)>body+0.01 || (r.L[0] && r.L[0][0]==='' && hgt+PIC_ROWS>body))) { pages.push(pg); pg=[]; hgt=0; } pg.push(r); hgt+=rh(r); }
     pages.push(pg); }
   const FN={s:'/F1', sb:'/F2', m:'/F3', mb:'/F4'}; Object.keys(F).filter(id=>!FN[id]).forEach((id,i)=>{ FN[id]='/F'+(5+i); });
   let picN=0; const picUse=[];
@@ -8437,7 +8442,7 @@ function printFill(k){
   const all=Code.open(ta.value), pb=picBlocks(all);
   const signs=Ink.out().filter(PageInk.sig).map(it=>{ let {i,y}=it[3]; i=Math.min(i, all.length); for (const b of pb) if (i>b.s && i<=b.e) { y+=all.slice(b.s,i).split('\n').length-1; i=b.s; } return {it, i, y}; }).sort((a,b)=>a.i-b.i);
   const upto=signs.length ? signs[signs.length-1].i : 0, v=all.slice(0,upto)+all.slice(upto).replace(/\s+$/,''), boxL=new Set(v.split('\n').map((l,i)=>BOXCH.test(l) ? i : -1));
-  let ln=0, url='', off=0, foot=0; const parts=[], todo=[...signs];
+  let ln=0, url='', off=0, foot=0, brk=false; const parts=[], todo=[...signs];
   for (const [t,c] of Code.parts(v, k)){ /* cut where a signature belongs */
     let a=0; while (todo.length && todo[0].i<off+t.length) { const g=todo.shift(), n=g.i-off; if (n>a) parts.push([t.slice(a,n), c]); a=n; parts.push([null, g]); }
     if (a<t.length) parts.push([t.slice(a), c]); off+=t.length;
@@ -8447,7 +8452,8 @@ function printFill(k){
   for (let [t,c] of parts){
     if (t===null) { h+=Sign.onPaper(c.it, c.y)+(c.i>=v.length ? '\u200b' : ''); continue; }
     const at=ln, to=/\blnk\b/.test(c||'') ? url : ''; ln+=t.split('\n').length-1; url=Sty.href(t, url);
-    if (/\bzm\b/.test(c||'')) continue;
+    if (/\bzm\b/.test(c||'')) { if (t===Sty.BRK) brk=true; continue; }
+    if (brk && t.includes('\n')) { brk=false; const i=t.indexOf('\n'); h+=(i ? htm(t.slice(0,i)) : '')+'<div class="pgbr"></div>'; t=t.slice(i+1); if (!t) continue; }
     if (c==='mk' && BOXCH.test(t[0])) c='mk bx'; /* box lines stretched to the line height, so tables join up */
     const sx=Sty.css(c, true), one = x => c ? '<span class="'+c+'"'+(/\btag\b/.test(c) ? ' style="background:'+chipColor(x)+'"' : sx ? ' style="'+sx.replace(/"/g,"'")+'"' : '')+'>'+(to ? '<a href="'+htm(to).replace(/"/g,'&quot;')+'">'+htm(x)+'</a>' : htm(x))+'</span>' : htm(x);
     if (!t.split('\n').some((_,j)=>boxL.has(at+j))) { h+=one(t); continue; }
@@ -8616,7 +8622,7 @@ const MARK=/(^|[\s(])(#[\p{L}\p{N}_-]+)|^(# .*|── \d\d:\d\d ──|\[ref\] .
    A mark is one private-use character (U+F0100) and then Unicode tag characters
    (U+E0020-E007E, plain ASCII moved up to plane 14): TAG"{c:red}" starts red text, TAG"{/c}" ends it. Kinds: c colour, g highlight,
    f font, k inline code, b bold, i italic, u underline, s strike through, l link (its value is a page's key or a web address, URI-encoded; see Lnk),
-   h heading (anywhere on a line, it makes the line a heading).
+   h heading (anywhere on a line, it makes the line a heading), p page break (anywhere on a line: the next line starts a new page).
    Marks are zero wide on screen (the StyleZero font), and each is one unit for the
    cursor (the tag characters join the private-use one), so it steps over a mark at once
    and stops on both sides: just inside a style or just outside it. A style ends with its line. On screen the text
@@ -8663,7 +8669,7 @@ const Sty=(()=>{
   const LONG=14000; /* the longest a mark can be: a web address of 2000 characters, URI-encoded */
   const un=s=>String.fromCharCode(...[...s].slice(1).map(ch=>ch.codePointAt(0)-0xE0000));
   const parse=m=>{ const x=un(m).slice(1,-1), c=x[0]==='/', [k,v='']=(c?x.slice(1):x).split(':'); return {k, v, c}; };
-  const open=(k,v)=>T('{'+k+(v?':'+v:'')+'}'), close=k=>T('{/'+k+'}');
+  const open=(k,v)=>T('{'+k+(v?':'+v:'')+'}'), close=k=>T('{/'+k+'}'), BRK=open('p');
   const KINDS=['f','c','g','k','l','b','i','u','s'], EMPH='bius', yes=k=>k==='k' || EMPH.includes(k); /* yes: a kind that is only on or off */
   const none=()=>Object.fromEntries(KINDS.map(k=>[k,[]]));
   const FONTS=[['','Default',''],['sans','Sans','Fournal Sans','fonts/pdf/FournalSans-Regular.ttf'],['serif','Serif','Fournal Serif','fonts/styles/FournalLora.ttf'],
@@ -8740,7 +8746,7 @@ const Sty=(()=>{
     while ((m=R.exec(v))){
       if (m.index>pos) segs.push([pos,m.index,suf()]);
       if (m[0]==='\n') { segs.push([m.index,m.index+1,'']); line++; for (const k of KINDS) st[k]=[]; }
-      else { segs.push([m.index, m.index+m[0].length, 'zm'+(heads[line]?' sh'+heads[line]:'')]); const t=parse(m[0]); if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(yes(t.k)?'1':t.v); } }
+      else { segs.push([m.index, m.index+m[0].length, m[0]===BRK ? 'zm pbk' : 'zm'+(heads[line]?' sh'+heads[line]:'')]); const t=parse(m[0]); if (st[t.k]) { if (t.c) st[t.k].pop(); else st[t.k].push(yes(t.k)?'1':t.v); } }
       pos=m.index+m[0].length;
     }
     if (pos<v.length) segs.push([pos,v.length,suf()]);
@@ -8821,7 +8827,7 @@ const Sty=(()=>{
       const D=decode(line), vis=x=>strip(line.slice(0,Math.max(0,x-o))).length; /* visible chars before raw offset x of this line */
       const la=Math.min(Math.max(a,o),o+line.length), lb=Math.min(Math.max(b,o),o+line.length);
       const r=fn(D.out, vis(la), vis(lb), D.h, a<=o+line.length && b>=o, o);
-      outL.push(encode(r.out||D.out, r.h!=null?r.h:D.h)); map.push({va:vis(la), vb:vis(lb)});
+      outL.push(encode(r.out||D.out, r.h!=null?r.h:D.h)+(line.includes(BRK) ? BRK : '')); map.push({va:vis(la), vb:vis(lb)});
       o+=line.length+1;
     }
     const nv=outL.join('\n');
@@ -8947,6 +8953,7 @@ const Sty=(()=>{
   function key(e){
     if (e.ctrlKey||e.metaKey||e.altKey || (e.key!=='Backspace' && e.key!=='Delete')) return false;
     const v=ta.value, a=ta.selectionStart; if (a!==ta.selectionEnd) return false;
+    const pg=breakAt(v, a, e.key==='Backspace'); if (pg>=0) { ta.setSelectionRange(pg, pg+BRK.length); document.execCommand('delete'); const q=pg<a ? a-BRK.length : a; ta.setSelectionRange(q, q); return true; }
     if (e.key==='Backspace'){
       if (a===0 || v[a-1]==='\n') { /* at the very start of a heading line: it becomes normal text */
         let q=a, m; while ((m=STARTTOK.exec(v.slice(q,q+LONG)))){ if (parse(m[0]).k==='h') { ta.setSelectionRange(q, q+m[0].length); document.execCommand('delete'); return true; } q+=m[0].length; }
@@ -8964,16 +8971,36 @@ const Sty=(()=>{
     const n=/[\uD800-\uDBFF]/.test(v[q]) ? 2 : 1;
     ta.setSelectionRange(q, q+n); document.execCommand('delete'); ta.setSelectionRange(a, a); return true;
   }
+  /* the page break that Backspace (at the start of a page, or right behind the break) or Delete (at the end of one) takes away: its place, or -1 */
+  function breakAt(v, a, back){
+    if (v.startsWith(BRK, a) && !back) return a;
+    if (v.endsWith(BRK, a) && a && (back || v[a]==='\n')) return a-BRK.length;
+    if (!back || v[a-1]!=='\n') return -1; const i=v.lastIndexOf(BRK, a-1); return i>=0 && i>v.lastIndexOf('\n', a-2) ? i : -1;
+  }
+  /* a new page from the cursor on. The mark goes to the end of the line before it; a line that is known by how it is written
+     (a table's, a picture's, the end of a code block) is left alone: the mark gets a line of its own under it */
+  function pageBreak(){
+    const v=ta.value; let a=ta.selectionEnd; if (ta.readOnly) return;
+    const code=Code.blocks(v).find(b=>a>b.s && a<=b.e), pic=picBlocks(v).find(b=>a>b.s && a<=b.e), tab=tblBlock(v, a), own=/^(\[(img|ref|mood)\b|```|── \d\d:|[┌│├└⠀])/;
+    if (Code.pageLang(cur)) return status('CODE HAS NO PAGES'); ta.focus();
+    if (code) a=code.e; else if (pic) a=pic.e; else if (tab && a>tab.a) a=tab.b;
+    const s=v.lastIndexOf('\n', a-1)+1, e0=v.indexOf('\n', a), e=e0<0 ? v.length : e0, line=v.slice(s, e), before=s ? v.slice(v.lastIndexOf('\n', s-2)+1, s-1) : '', go=(at, t, to)=>{ ta.setSelectionRange(at, at); ins(t); ta.setSelectionRange(to, to); repaint(); };
+    if (own.test(line) && a>s) return e<v.length ? go(e, '\n'+BRK, e+BRK.length+2) : go(e, '\n'+BRK+'\n', e+BRK.length+2);
+    if (a===s) return s && !own.test(before) && !before.includes(BRK) ? go(s-1, BRK, a+BRK.length) : go(a, BRK+'\n', a+BRK.length+1);
+    if (!strip(v.slice(a, e)).trim()) return e<v.length ? go(e, BRK, e+BRK.length+1) : go(e, BRK+'\n', e+BRK.length+1);
+    ta.setSelectionRange(a, a); const t=BRK+split(v, a); go(a, t, a+t.length);
+  }
+  /* what goes between the two halves of a line cut at a */
+  function split(v, a){ const s=at(v, a), L=KINDS.filter(k=>s[k]); return L.slice().reverse().map(k=>close(k)).join('')+'\n'+(s.h?open('h',String(s.h)):'')+L.map(k=>open(k,yes(k)?'':s[k])).join(''); }
   /* Enter in the middle of styled words: the words after it keep their styles on the new line */
   function enter(){
     const v=ta.value, a=ta.selectionStart; if (a!==ta.selectionEnd) return false;
     if (/^[┌│├└]/.test(v.slice(v.lastIndexOf('\n',a-1)+1))) return false; /* in a table Enter adds a row */
     const s=at(v,a), le=v.indexOf('\n',a), rest=strip(v.slice(a, le<0?v.length:le));
     if (!rest.trim() || !(KINDS.some(k=>s[k]) || s.h)) return false;
-    const cl=KINDS.filter(k=>s[k]).reverse().map(close).join(''), op=(s.h?open('h',String(s.h)):'')+KINDS.filter(k=>s[k]).map(k=>open(k,yes(k)?'':s[k])).join('');
-    ins(cl+'\n'+op); return true;
+    ins(split(v, a)); return true;
   }
-  return {apply, info, css, color, node, headHtml, fitHead, set, toggle, out, back, tidy, html, inCode, calc, clear, key, enter, at, has, strip, text, href, edit, put, runs, FONTS, COLORS, font, open, close, ANY};
+  return {apply, info, css, color, node, headHtml, fitHead, set, toggle, out, back, tidy, html, inCode, calc, clear, key, enter, pageBreak, BRK, at, has, strip, text, href, edit, put, runs, FONTS, COLORS, font, open, close, ANY};
 })();
 function segs(v){
   const h=hashLine(v);
@@ -9894,6 +9921,7 @@ function paint(){
   let hx=null, hxP=[];
   const hxEnd=()=>{ if (!hx) return; const r=document.createElement('span'); r.className='hr'; r.innerHTML=Sty.headHtml(hxP); hx.append(r); hx=null; hxP=[]; };
   const add=(t,c)=>{ if (!t) return;
+    if (c && /\bpbk\b/.test(c)) { hxEnd(); const e=document.createElement('span'); e.className=c; e.textContent=t; frag.append(e); return; }
     const hl=c && /\bsh([1-3])\b/.exec(c);
     if (hl && (!foc || off<la || off>lb)) {
       if (!hx) { hx=document.createElement('span'); hx.className='hx'; hx.dataset.h=hl[1]; frag.append(hx); }
@@ -10892,6 +10920,7 @@ const SLASH={
   time:{help:'insert the time', run:()=>ins(hm(Date.now()))},
   date:{help:'insert the date', run:()=>ins(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))},
   line:{help:'divider line', run:()=>ins('─'.repeat(40))},
+  pagebreak:{help:'page break: what follows starts a new page (also Ctrl+Enter)', run:()=>Sty.pageBreak()},
   symbols:{help:'special characters: accents, other languages, money, maths, arrows', run:()=>Chars.open()},
   symbol:{help:'special characters (same as /symbols)', run:()=>Chars.open()},
   chars:{help:'special characters (same as /symbols)', run:()=>Chars.open()},
@@ -12591,7 +12620,7 @@ function listKey(num){
   if (a===b) { const q=Math.max(s, a+t.length-(e-s)); ta.setSelectionRange(q,q); } else ta.setSelectionRange(s, s+t.length); repaint();
 }
 /* the usual keys for styles besides Ctrl+B, I, U: Ctrl+E inline code, Ctrl+Shift+H highlight, Ctrl+\ clear, Ctrl+Alt+1 2 3 headings
-   (0 normal), Ctrl+Shift+7 and 8 lists. AltGr with a digit types a character on many keyboards, so that is let through */
+   (0 normal), Ctrl+Shift+7 and 8 lists, Ctrl+Enter a page break. AltGr with a digit types a character on many keyboards, so that is let through */
 function styleKey(e){
   const mac=/Mac|iP/.test(navigator.platform||''), k=e.key.toLowerCase(); if (!(mac ? e.metaKey : e.ctrlKey) || (e.getModifierState && e.getModifierState('AltGraph'))) return false;
   let f=null; const d=/^Digit(\d)$/.exec(e.code||'');
@@ -12600,6 +12629,7 @@ function styleKey(e){
   else if (e.shiftKey && d && (d[1]==='7' || d[1]==='8')) f=()=>listKey(d[1]==='7');
   else if (e.shiftKey && k==='h') f=()=>Sty.set('g', Sty.at(ta.value, ta.selectionStart).g ? '' : 'yellow');
   else if (!e.shiftKey && k==='e') f=()=>Sty.toggle('k');
+  else if (!e.shiftKey && k==='enter') { if (!ta.readOnly) Sty.pageBreak(); return true; }
   else if (!e.shiftKey && (k==='\\' || e.code==='Backslash')) f=()=>Sty.clear();
   if (!f) return false;
   if (!ta.readOnly) { if (Sty.inCode(ta.value, ta.selectionStart)) status('NO STYLES INSIDE CODE'); else f(); }
@@ -13825,17 +13855,21 @@ const Sheet=(()=>{
   }
   function find({N,S}, off){ let a=0, b=N.length-1; while (a<b) { const m=(a+b+1)>>1; if (S[m]<=off) a=m; else b=m-1; } return [N[a], off-S[a]]; }
   const origin=()=>mir.getBoundingClientRect().top+mir.clientTop-mir.scrollTop+G.y0;
+  /* where a page break says that a page starts */
+  const breaks=v=>{ const L=[]; if (!v.includes(Sty.BRK)) return L; for (let i=-1; (i=v.indexOf(Sty.BRK, i+1))>=0;) { const e=v.indexOf('\n', i); if (e<0) break; if (L[L.length-1]!==e+1) L.push(e+1); } return L; };
   function full(v){ /* from the text as it runs without gaps: which words start each sheet */
     for (const e of mir.querySelectorAll('.pgb')) e.remove();
     const T=nodes(), r=document.createRange(), o0=origin(), len=v.length;
     const rowAt=off=>{ for (let i=off;i>=0;i--) { const [n,j]=find(T,i); if (!n) return 0; r.setStart(n,j); r.setEnd(n,Math.min(j+1,n.data.length)); const R=r.getClientRects(), q=R[R.length-1]; if (q && q.height) return Math.max(0, Math.floor((q.top+q.height/2-o0)/G.lh)); } return 0; };
     const last=!len ? 0 : rowAt(len-1)+(v[len-1]==='\n' ? 1 : 0); rows=last+1;
     const out=[{row:0, off:0}];
-    if (rows>G.k) {
+    const F=breaks(v);
+    if (rows>G.k || F.length) {
       const whole=picBlocks(v).map(b=>[b.s, b.e]); /* what stays on one sheet if it fits: pictures, code, tables */
       for (const b of Code.blocks(v)) whole.push([b.s, b.e]);
       for (const m of v.matchAll(/^[┌│├└].*(?:\n[┌│├└].*)*/gm)) whole.push([m.index, m.index+m[0].length]);
-      for (let at=0; last-at>=G.k;) {
+      for (let at=0, f=0;;) {
+        if (f<F.length) { const row=rowAt(F[f]-1)+1; if (row-at<=G.k) { out.push({row, off:F[f++]}); at=row; continue; } } else if (last-at<G.k) break;
         const want=at+G.k; let lo=out[out.length-1].off, hi=len; while (lo<hi) { const m=(lo+hi)>>1; if (rowAt(m)>=want) hi=m; else lo=m+1; }
         let off=lo, row=want; if (off>=len && v[len-1]!=='\n') break;
         const w=whole.find(([a,b])=>off>a && off<=b); if (w) { const ro=rowAt(w[0]); if (ro>at && rowAt(Math.max(w[0], w[1]-1))-ro<G.k) { off=w[0]; row=ro; } }
@@ -13859,7 +13893,7 @@ const Sheet=(()=>{
   }
   /* after an edit that moved no line across a sheet's end, the ends are where they were: cheaper than measuring again */
   function carry(v){
-    const a0=C.v, n=Math.min(a0.length, v.length); let a=0, b=0; while (a<n && a0[a]===v[a]) a++; while (b<n-a && a0[a0.length-1-b]===v[v.length-1-b]) b++;
+    const a0=C.v, n=Math.min(a0.length, v.length); if (v.includes(Sty.BRK) || a0.includes(Sty.BRK)) { const x=breaks(a0), y=breaks(v); if (x.length!==y.length || y.some(o=>!C.P.some(p=>p.off===o || p.off===o-(v.length-a0.length)))) return null; } let a=0, b=0; while (a<n && a0[a]===v[a]) a++; while (b<n-a && a0[a0.length-1-b]===v[v.length-1-b]) b++;
     const d=v.length-a0.length, end=a0.length-b, ls=v.lastIndexOf('\n', a-1)+1, e=v.indexOf('\n', v.length-b), le=e<0 ? v.length : e, L=[];
     for (const p of C.P) { const off=!p.off || p.off<=a ? p.off : p.off>=end ? p.off+d : -1; if (off<0 || off>=v.length && off) return null;
       if (off && off>=ls && off<=le+1) return null; /* the line written on runs across, or ends, a sheet */
@@ -14181,9 +14215,10 @@ const Sheet=(()=>{
   function count(k, text, ink){
     const f=layout(k, ink), c=f==='CONT' || f==='WIDE', s=c ? 'A4' : f, p=paper(s), name=fmtName(s)+', '+p.mm.map(x=>Math.round(x*10)/10).join(' × ')+' mm';
     if (k===cur && paged() && ta.value===text) return {n:P.length, name, c};
-    const pw=p.w/PT, ph=p.h/PT, t=tableCols(text), cw=Math.max(textW(pw), t ? t*.6+.4 : 0), d=mk('');
-    d.style.cssText='position:absolute;visibility:hidden;left:0;top:0;font-size:16px;line-height:21px;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;width:'+cw*16+'px'; d.textContent=text+'\u200b'; pg.append(d); const h=d.offsetHeight; d.remove();
-    return {n:Math.max(1, Math.ceil(Math.round(h/21)/Math.max(4, Math.floor((ph-2*Math.min(4.6, ph*.07))/LH)))), name, c};
+    const pw=p.w/PT, ph=p.h/PT, t=tableCols(text), cw=Math.max(textW(pw), t ? t*.6+.4 : 0), d=mk(''); let n=0;
+    d.style.cssText='position:absolute;visibility:hidden;left:0;top:0;font-size:16px;line-height:21px;white-space:pre-wrap;overflow-wrap:break-word;tab-size:4;width:'+cw*16+'px'; pg.append(d);
+    const F=[0, ...breaks(text), text.length+1]; for (let i=1;i<F.length;i++) { d.textContent=text.slice(F[i-1], F[i]-1)+'\u200b'; n+=Math.max(1, Math.ceil(Math.round(d.offsetHeight/21)/Math.max(4, Math.floor((ph-2*Math.min(4.6, ph*.07))/LH)))); } d.remove();
+    return {n, name, c};
   }
 
   /* ---- the button in the top bar and what it opens ---- */
@@ -15268,6 +15303,7 @@ const HELP=['FOURNAL HELP','',
  '  /label work      Label this paragraph #work (a label on its own line labels the day)',
  '  /time  /date     Insert the time or date',
  '  /line            Insert a divider line',
+ '  /pagebreak       What follows starts a new page (also Ctrl+Enter)',
  '  /symbols         Special characters: letters of other languages, money, maths,',
  '                   arrows, Greek... Hold a letter (a, e, o...) for its accents',
  '  /link  [[       Link the selected words to another page (Ctrl+K too), or put',
@@ -17152,7 +17188,9 @@ const Menu=(()=>{
       {t:'List', sub:[
         {t:'Bullet list', k:'/bullet', act:write(()=>bulletStart())},
         {t:'Numbered list', k:'/numbers', act:write(()=>numberStart())}]},
-      {t:'Divider line', k:'/line', act:write(()=>SLASH.line.run())},
+      {t:'Page break, divider', sub:[
+        {t:'Page break', k:K('Ctrl+Enter'), act:write(()=>Sty.pageBreak())},
+        {t:'Divider line', k:'/line', act:write(()=>SLASH.line.run())}]},
       {t:'Special characters', k:'/symbols', act:write(()=>Chars.open())},
       {t:'Code block', k:'/code', act:write(()=>Code.insert())},
       {t:'Link', k:K('Ctrl+K with selection'), act:write(()=>Lnk.open())},
@@ -17262,7 +17300,7 @@ const Menu=(()=>{
     'Picture':'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
     'Table':'<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
     'List':'<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
-    'Divider line':'<path d="M5 12h14"/>',
+    'Page break, divider':'<path d="M4 3v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3"/><path d="M4 21v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M3 12h2M9 12h2M13 12h2M19 12h2"/>',
     'Special characters':'<path d="M3 20h4.5a.5.5 0 0 0 .5-.5v-.282a.52.52 0 0 0-.247-.437 8 8 0 1 1 8.494-.001.52.52 0 0 0-.247.438v.282a.5.5 0 0 0 .5.5H21"/>',
     'Code block':'<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
     'Link':'<path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/><path d="m9 15 6-6"/>',
