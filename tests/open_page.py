@@ -64,7 +64,7 @@ with sync_playwright() as playwright:
 
     def export(p, kind):
         with p.expect_download() as download:
-            menu(p, 'Export page', kind)
+            menu(p, 'Export', kind)
             if kind.startswith('Encrypted'):
                 for prompt in ['FILE PASSWORD>', 'AGAIN>']:
                     p.wait_for_function("t => document.querySelector('#cpr').textContent.trim() === t", arg=prompt)

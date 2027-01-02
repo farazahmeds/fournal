@@ -212,7 +212,7 @@ with sync_playwright() as pw:
     small = p.evaluate('gaps().length')
     clicks(LONG, 5)
     with p.expect_download() as got:
-        menu('File', 'Export page', 'PDF')
+        menu('File', 'Export', 'PDF')
     pdf = open(got.value.path(), 'rb').read()
     box = re.search(rb'/MediaBox ?\[ ?0 0 ([\d.]+) ([\d.]+)', pdf)
     assert [round(float(x)) for x in box.groups()] == [595, 420], box.groups()
