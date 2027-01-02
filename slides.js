@@ -87,6 +87,7 @@ const Slides = (() => {
   function linesOf(text, o) {
     const lines = []; let L = {a:0, c:[]}, at = 0, url = '';
     for (const [t, c0] of o.parts) {
+      if (t === o.Sty.BRK) L.brk = true; /* the next line starts a page */
       const st = c0 || '', to = /\blnk\b/.test(st) ? url : '', hid = /\bzm\b/.test(st); url = o.Sty.href(t, url);
       for (const ch of t) {
         if (ch === '\n') { lines.push(L); L = {a:at + 1, c:[]}; }
@@ -106,16 +107,20 @@ const Slides = (() => {
   }
   /* where the pages start, when the page is not laid out on screen: as it would be there, counted in columns and rows */
   function breaksOf(lines, {rows:k, cols}) {
-    const R = []; let g = 0, was = null;
+    const R = []; let g = 0, was = null, brk = false;
     for (const l of lines) {
       const own = l.pic || l.code || (l.table ? 'table' : null); if (own !== was) { g++; was = own; } const id = own ? g : 0;
       let i = 0; const n = l.c.length;
       do { let e = Math.min(n, i + cols); if (e < n && l.c[e].ch !== ' ') { let j = e; while (j > i && l.c[j - 1].ch !== ' ') j--; if (j > i) e = j; } while (e < n && l.c[e].ch === ' ') e++;
-        R.push({o:i ? l.c[i].o : l.a, g:id, h:l.h}); i = e; } while (i < n);
+        R.push({o:i ? l.c[i].o : l.a, g:id, h:l.h, brk}); brk = false; i = e; } while (i < n);
+      brk = l.brk;
     }
     const out = [0];
-    for (let at = 0; R.length - at > k;) {
-      let e = at + k; const id = R[e].g;
+    for (let at = 0;;) {
+      let e = at + 1; while (e < R.length && !R[e].brk && e - at <= k) e++;
+      if (e < R.length && R[e].brk && e - at <= k) { out.push(R[e].o); at = e; continue; }
+      if (R.length - at <= k) break;
+      e = at + k; const id = R[e].g;
       if (id && R[e - 1].g === id) { let s = e; while (s > at && R[s - 1].g === id) s--; let z = e; while (z < R.length && R[z].g === id) z++; if (s > at && z - s <= k) e = s; }
       if (R[e - 1].h && e - 1 > at) e--;
       out.push(R[e].o); at = e;
